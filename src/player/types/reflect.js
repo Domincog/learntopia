@@ -50,6 +50,7 @@ export default function reflect(step, env) {
 
   return {
     el: h('div.reflect', area, h('div', skip), model, rating),
+    resultEl: model,   // shown on "Compare": the player scrolls it into view
     checkLabel: 'Compare',
     check() {
       model.hidden = false;

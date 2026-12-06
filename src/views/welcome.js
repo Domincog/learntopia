@@ -2,7 +2,7 @@
  * First-visit page: says what this is, then a three-question setup
  * (name, interests, daily goal) that ends inside the first lesson.
  */
-import { h, cx, mount } from '../core/dom.js';
+import { h, cx, mount, toTop } from '../core/dom.js';
 import { href, navigate } from '../core/router.js';
 import { store } from '../core/store.js';
 import { config, repoLink } from '../config.js';
@@ -22,7 +22,12 @@ function firstLessonFor(interests) {
   return first ? `/learn/${course.id}/${first.id}` : `/course/${course.id}`;
 }
 
-function setupWizard(root) {
+/**
+ * The three questions take the page over: the rest of the welcome page is put
+ * away while they are open, and every question opens at its top.
+ */
+function setupWizard(root, { onClose }) {
+  const page = root.closest('.welcome');
   const draft = { name: '', interests: [], goal: 40 };
   let stepIdx = 0;
 
@@ -104,22 +109,38 @@ function setupWizard(root) {
     if (stepIdx < steps.length - 1) { stepIdx++; draw(); play('step'); } else finish();
   }
 
+  function back() {
+    if (stepIdx > 0) { stepIdx--; draw(); return; }
+    // from the first question, Back leads out to the welcome page again
+    page.classList.remove('is-setup');
+    mount(root);
+    toTop();
+    onClose();
+  }
+
   function draw() {
     const step = steps[stepIdx]();
+    // While the questions are open they are the whole page, so the question is its main heading.
+    const heading = h('h1', { tabindex: '-1' }, step.title);
     mount(root,
       h('div.setup.card.rise-in',
-        h('div.setup-dots', { 'aria-label': `Step ${stepIdx + 1} of ${steps.length}` },
+        h('div.setup-dots', { role: 'img', 'aria-label': `Step ${stepIdx + 1} of ${steps.length}` },
           steps.map((_, i) => h('span', { class: cx('setup-dot', i <= stepIdx && 'is-on') }))),
-        h('div.setup-head', mascot(step.mood, { size: 96 }), h('div.bubble', h('h2', step.title))),
+        h('div.setup-head', mascot(step.mood, { size: 96 }), h('div.bubble', heading)),
         h('div.setup-body', step.body),
         h('p.small.muted', step.note),
         h('div.setup-actions',
-          stepIdx > 0 ? h('button.btn.btn-ghost', { type: 'button', onclick: () => { stepIdx--; draw(); } }, icon('arrow-left', 18), 'Back') : h('span'),
+          h('button.btn.btn-ghost.setup-back', { type: 'button', 'aria-label': 'Back', onclick: back }, icon('arrow-left', 18), h('span', 'Back')),
           h('button.btn.btn-primary.btn-lg', { type: 'button', onclick: next }, step.cta || 'Continue', icon('arrow-right', 20)),
         ),
       ),
     );
+    toTop();
+    // The first question puts the cursor in the name box. The others start from their heading,
+    // so the keyboard and a screen reader begin at the question, not where the last button was.
+    if (stepIdx > 0) heading.focus({ preventScroll: true });
   }
+  page.classList.add('is-setup');
   draw();
 }
 
@@ -157,14 +178,18 @@ export default {
     const courses = getCourses();
     const lessonTotal = courses.reduce((n, c) => n + countLessons(c), 0);
 
+    const startBtn = h('button.btn.btn-primary.btn-lg', {
+      type: 'button',
+      onclick: () => setupWizard(stage, { onClose: () => startBtn.focus({ preventScroll: true }) }),
+    }, 'Start learning — it’s free', icon('arrow-right', 20));
+
     const hero = h('div.welcome-hero',
       h('div.welcome-copy',
         h('div.wordmark.welcome-wordmark', brandMark(40), h('span', config.name, h('span.wordmark-dot', '.'))),
         h('h1.welcome-title', 'Small steps', h('br'), 'to ', h('span.squiggle', 'big ideas'), '.'),
         h('p.welcome-lead', 'Interactive lessons in math, logic, computer science, science, history, geography, health, psychology and money — built on what research says actually makes learning stick.'),
         h('div.welcome-cta',
-          h('button.btn.btn-primary.btn-lg', { type: 'button', onclick: () => { setupWizard(stage); stage.scrollIntoView({ behavior: 'smooth', block: 'center' }); } },
-            'Start learning — it’s free', icon('arrow-right', 20)),
+          startBtn,
           h('a.btn.btn-ghost', { href: href('/courses'), onclick: () => store.update((s) => { s.profile.onboarded = true; }) }, 'Browse courses first'),
         ),
         h('p.small.faint.welcome-facts',
@@ -181,7 +206,7 @@ export default {
     const features = h('section.welcome-features',
       FEATURES.map((f) => h('div', { class: cx('feature', `hue-${f.hue}`) },
         h('div.feature-icon', icon(f.icon, 24)),
-        h('h3', f.title),
+        h('h2', f.title),
         h('p.muted', f.text),
       )),
     );

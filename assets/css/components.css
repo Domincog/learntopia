@@ -84,6 +84,12 @@
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
 }
+/* Small text links read well and are hard to hit with a thumb. On touch screens the area that
+   answers a tap reaches out past the words, to about 44px tall. Nothing moves or looks different. */
+@media (pointer: coarse) {
+  .link-btn, .back-link, .section-head > a { position: relative; }
+  .link-btn::after, .back-link::after, .section-head > a::after { content: ''; position: absolute; inset: -11px -8px; }
+}
 
 /* ---------------------------------------------------------------- cards */
 .card {
@@ -180,7 +186,8 @@ a.card, button.card { display: block; width: 100%; text-align: left; color: inhe
 .bar-thin { height: 8px; border-width: 0; background: var(--hair); }
 
 .ring { position: relative; display: inline-grid; place-items: center; }
-.ring svg { transform: rotate(-90deg); }
+/* only the ring itself is turned to start at twelve o’clock: an icon used as its label stays upright */
+.ring > svg { transform: rotate(-90deg); }
 .ring .ring-track { stroke: var(--hair); }
 .ring .ring-fill { stroke: var(--accent, var(--brand)); transition: stroke-dashoffset 0.7s var(--ease-out); }
 .ring .ring-label { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }

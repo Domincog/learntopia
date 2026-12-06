@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Regenerates two small generated files:
+ * Regenerates three small generated things:
  *
  *   precache.json            every file the service worker should download
  *                            up front, so the whole site works offline
@@ -9,20 +9,40 @@
  *                            first time it is shown, see sw.js)
  *   src/dev/widget-list.js   the names of all widgets, for the gallery at
  *                            #/dev/widgets and the smoke test
+ *   index.html               the list of <link rel="modulepreload"> lines
+ *                            between the two "preload" markers: every module
+ *                            the first screen needs, so the browser fetches
+ *                            them together instead of finding them one level
+ *                            of imports at a time
  *
  *   node tools/gen-precache.mjs
  *
- * Run it after adding or removing lessons, widgets or assets. Forgetting is
- * harmless: the site still works, but new files are only cached for offline
- * use once a visitor has opened them, and new widgets are missing from the
- * gallery.
+ * Run it after adding or removing courses, lessons, widgets or assets.
+ * Forgetting is harmless: the site still works, but new files are only cached
+ * for offline use once a visitor has opened them, new widgets are missing
+ * from the gallery, and a new course is fetched a moment later than the rest.
  */
 import { readdirSync, statSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { join, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { preloadList, preloadBlock, PRELOAD_START, PRELOAD_END } from './preload-list.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+// index.html is rewritten first: its content is part of the precache version below.
+{
+  const file = join(root, 'index.html');
+  const html = readFileSync(file, 'utf8');
+  const a = html.indexOf(PRELOAD_START);
+  const b = html.indexOf(PRELOAD_END);
+  if (a < 0 || b < a) {
+    console.error(`index.html: the markers "${PRELOAD_START}" and "${PRELOAD_END}" are missing`);
+    process.exit(1);
+  }
+  const next = html.slice(0, a) + preloadBlock(root) + html.slice(b + PRELOAD_END.length);
+  if (next !== html) writeFileSync(file, next);
+}
 
 const INCLUDE_DIRS = ['assets', 'vendor', 'src', 'content'];
 const INCLUDE_FILES = ['index.html', 'manifest.webmanifest'];
@@ -73,3 +93,4 @@ if (media.length) {
   console.log(`  not precached: ${media.length} pictures under content/media (${(mediaBytes / 1024 / 1024).toFixed(2)} MB), cached when first shown`);
 }
 console.log(`src/dev/widget-list.js: ${widgets.length} widgets`);
+console.log(`index.html: ${preloadList(root).length} modules preloaded for the first screen`);

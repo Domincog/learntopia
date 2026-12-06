@@ -1,5 +1,5 @@
 /** Runs one lesson in the step player, then shows the summary. */
-import { h, mount } from '../core/dom.js';
+import { h, mount, toTop } from '../core/dom.js';
 import { href, navigate } from '../core/router.js';
 import { store } from '../core/store.js';
 import { clock, DAY_MS, relativeDays } from '../core/dates.js';
@@ -101,7 +101,6 @@ export default {
       }));
       const earned = store.update((s) => checkAchievements(s, at, getCourses()));
       if (outcome.levelUp) toast({ icon: 'zap', hue: 'yellow', title: `Level ${outcome.levelUp.to}: ${outcome.levelUp.title}`, duration: 4500 });
-      if (outcome.goalMet) toast({ icon: 'target', hue: 'green', title: 'Daily goal reached' });
       if (player) { player.destroy(); player = null; }
       mount(root, h('div.player.is-summary', lessonSummary({
         course, lesson: meta, lessonData: lesson, summary, outcome, bonusXp, earned,
@@ -109,7 +108,7 @@ export default {
         nextCourse: nextCourseAfter(courseId),
         onReplay: () => run({ fresh: true }),
       })));
-      window.scrollTo(0, 0);
+      toTop();
     }
 
     function run({ fresh = false } = {}) {
@@ -141,7 +140,7 @@ export default {
       });
       window.__lemmaPlayer = player; // handy for tools/smoke.mjs and debugging
       mount(root, player.el);
-      window.scrollTo(0, 0);
+      toTop();
     }
 
     /** Cumulative retrieval: start with a couple of due questions from earlier lessons. */
@@ -166,7 +165,7 @@ export default {
       });
       window.__lemmaPlayer = player;
       mount(root, player.el);
-      window.scrollTo(0, 0);
+      toTop();
     }
 
     const rec0 = lessonRecord(store.state, courseId, lessonId);

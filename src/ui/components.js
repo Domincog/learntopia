@@ -9,7 +9,7 @@ export function ring({ pct = 0, size = 64, stroke = 8, hue = null, label = null,
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const clamped = Math.max(0, Math.min(1, pct));
-  const svgEl = s('svg', { width: size, height: size, viewBox: `0 0 ${size} ${size}`, 'aria-hidden': 'true' },
+  const svgEl = s('svg', { width: '100%', height: '100%', viewBox: `0 0 ${size} ${size}`, 'aria-hidden': 'true' },
     s('circle.ring-track', { cx: size / 2, cy: size / 2, r, fill: 'none', 'stroke-width': stroke }),
     s('circle.ring-fill', {
       cx: size / 2, cy: size / 2, r, fill: 'none', 'stroke-width': stroke, 'stroke-linecap': 'round',
@@ -18,7 +18,8 @@ export function ring({ pct = 0, size = 64, stroke = 8, hue = null, label = null,
   );
   return h('div', {
     class: cx('ring', hue && `hue-${hue}`),
-    style: { width: size + 'px', height: size + 'px' },
+    // in rem: the label inside is text, and grows with the text-size setting and on large monitors
+    style: { width: `${size / 16}rem`, height: `${size / 16}rem` },
     role: 'img',
     'aria-label': title || `${Math.round(clamped * 100)}%`,
   }, svgEl, label != null ? h('div.ring-label', label) : null);

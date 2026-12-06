@@ -76,9 +76,50 @@ function errorView(err) {
   ));
 }
 
+/*
+ * Scroll memory. Going Back to a long page (the course list, a course) puts
+ * it where the reader left it, instead of at the top. The position of each
+ * history entry is noted as the reader scrolls and survives a reload.
+ */
+const SCROLL_KEY = 'lemma:scroll';
+const scrollMemory = new Map();   // history entry key -> scrollY
+let scrollEntry = null;           // the entry now on screen
+let scrollSettled = false;        // false while a page is being swapped in
+try { history.scrollRestoration = 'manual'; } catch { /* older browsers */ }
+try {
+  for (const [k, y] of JSON.parse(sessionStorage.getItem(SCROLL_KEY) || '[]')) scrollMemory.set(k, y);
+} catch { /* private mode, or nothing saved */ }
+function rememberScroll() {
+  if (!scrollSettled || !scrollEntry) return;
+  scrollMemory.delete(scrollEntry);            // keep the newest entries last
+  scrollMemory.set(scrollEntry, Math.round(window.scrollY));
+  if (scrollMemory.size > 60) scrollMemory.delete(scrollMemory.keys().next().value);
+}
+function saveScrollMemory() {
+  rememberScroll();
+  try { sessionStorage.setItem(SCROLL_KEY, JSON.stringify(Array.from(scrollMemory))); } catch { /* ignore */ }
+}
+/** Put the page at a position at once (the stylesheet makes ordinary scrolling smooth, which is wrong for a page change). */
+function jumpTo(y) {
+  // A page can still settle in its first frames (a button that appears once its text has been measured).
+  // The browser's scroll anchoring would answer by shifting the position that was just set; held off
+  // for that moment, the page settles into exactly the layout the reader left.
+  const root = document.documentElement;
+  root.style.overflowAnchor = 'none';
+  try { window.scrollTo({ top: y, left: 0, behavior: 'instant' }); } catch { window.scrollTo(0, y); }
+  requestAnimationFrame(() => requestAnimationFrame(() => { root.style.overflowAnchor = ''; }));
+}
+window.addEventListener('scroll', rememberScroll, { passive: true });
+window.addEventListener('pagehide', saveScrollMemory);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveScrollMemory(); });
+
 async function render(match, { keepScroll = false } = {}) {
   const token = ++renderToken;
   const samePath = active && active.path === match.path;
+  const scrollBefore = window.scrollY;
+  // Where this page was left, if the reader is coming back to it (read now: swapping the page in moves the scroll).
+  const scrollBack = !keepScroll && match.revisit && scrollMemory.has(match.key) ? scrollMemory.get(match.key) : null;
+  if (!keepScroll) { scrollSettled = false; scrollEntry = match.key || null; }
   teardown();
 
   let view;
@@ -89,6 +130,7 @@ async function render(match, { keepScroll = false } = {}) {
     if (token !== renderToken) return;
     document.body.classList.remove('mode-focus');
     mount(shell.main, errorView(err));
+    scrollSettled = true;
     return;
   }
   if (token !== renderToken) return;
@@ -117,17 +159,40 @@ async function render(match, { keepScroll = false } = {}) {
   }
   if (token !== renderToken) { ctx.d.run(); return; }
 
-  const scrollY = window.scrollY;
   mount(shell.main, el);
   shell.update(match.path);
   const title = typeof view.title === 'function' ? view.title(ctx) : view.title;
   document.title = title ? `${title} · ${config.name}` : `${config.name} — learn by doing`;
-  if (keepScroll || samePath) window.scrollTo(0, scrollY);
+  if (keepScroll) jumpTo(scrollBefore);
   else {
-    window.scrollTo(0, 0);
-    if (navigated) { shell.main.focus({ preventScroll: true }); announce(title || config.name); }
+    // A lesson always opens at its top; any other page the reader returns to opens where it was left.
+    jumpTo(view.focus ? 0 : scrollBack != null ? scrollBack : samePath ? scrollBefore : 0);
+    if (navigated && !samePath) { shell.main.focus({ preventScroll: true }); announce(title || config.name); }
   }
   navigated = true;
+  scrollSettled = true;
+  warmUp();
+}
+
+/*
+ * Once the first page is up and the browser has a quiet moment, fetch the
+ * pages a visit goes to next: the course list, a course and, above all, the
+ * lesson player. Opening the first lesson then does not have to wait for
+ * them. Skipped when the visitor has asked the browser to save data.
+ */
+let warmed = false;
+function warmUp() {
+  if (warmed) return;
+  warmed = true;
+  const conn = navigator.connection;
+  if (conn && conn.saveData) return;
+  const run = () => {
+    for (const load of [() => import('./views/courses.js'), () => import('./views/course.js'), () => import('./views/lesson.js')]) {
+      load().catch(() => { /* offline or a failed request: the page asks again when it is opened */ });
+    }
+  };
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 5000 });
+  else setTimeout(run, 2000);
 }
 
 let navigated = false;

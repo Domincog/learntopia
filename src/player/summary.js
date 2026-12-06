@@ -1,5 +1,5 @@
 /** End-of-session screens for lessons and reviews. */
-import { h, cx } from '../core/dom.js';
+import { h, cx, announce } from '../core/dom.js';
 import { href } from '../core/router.js';
 import { store } from '../core/store.js';
 import { clock, relativeDays, formatMinutes } from '../core/dates.js';
@@ -49,6 +49,27 @@ function goalRow() {
 }
 
 /**
+ * The way forward, kept at the foot of the screen where the lesson's own button
+ * was: the page above it is long. It arrives a moment after the page, so that a
+ * second tap (or a held Enter) on "Finish" cannot land on it, and then takes the
+ * keyboard focus: Enter carries on, as it does all through a lesson.
+ */
+function actionBar(primary, heading) {
+  const bar = h('footer.summary-bar', h('div.summary-bar-inner', primary));
+  primary.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.repeat) ev.preventDefault(); });
+  announce(heading);
+  setTimeout(() => {
+    if (!bar.isConnected) return;
+    bar.classList.add('is-in');
+    // unless the reader has already moved on to a link or a button of the page
+    const active = document.activeElement;
+    if (!active || !active.matches('a, button, input, textarea, select, summary')) primary.focus({ preventScroll: true });
+  }, 700);
+  return bar;
+}
+
+/**
+ * Returns the two parts of the end-of-lesson screen: the page and the bar under it.
  * @param {object} p
  * @param p.course, p.lesson (meta), p.lessonData ({ recap }), p.summary (from player),
  *        p.outcome (from finishLesson), p.bonusXp, p.earned (achievements), p.next (lesson meta|null),
@@ -81,7 +102,13 @@ export function lessonSummary({ course, lesson, lessonData, summary, outcome, bo
       ),
     ) : null;
 
-  return h('div.summary.rise-in',
+  const forward = next
+    ? h('a.btn.btn-primary.btn-lg', { href: href(`/learn/${course.id}/${next.id}`) }, `Next: ${next.title}`, icon('arrow-right', 20))
+    : nextCourse
+      ? h('a.btn.btn-primary.btn-lg', { href: href(`/course/${nextCourse.id}`) }, `Next course: ${nextCourse.title}`, icon('arrow-right', 20))
+      : h('a.btn.btn-primary.btn-lg', { href: href(`/course/${course.id}`) }, 'Course complete — see overview', icon('trophy', 20));
+
+  const page = h('div.summary.rise-in',
     h('div.summary-hero',
       sober ? null : mascot(summary.perfect ? 'proud' : 'cheer', { size: 170 }),
       h('h1', title),
@@ -99,13 +126,8 @@ export function lessonSummary({ course, lesson, lessonData, summary, outcome, bo
     achievementRows(earned),
     lessonData.next ? h('p.summary-teaser', { html: mdInline(lessonData.next) }) : null,
     h('div.summary-actions',
-      next
-        ? h('a.btn.btn-primary.btn-lg', { href: href(`/learn/${course.id}/${next.id}`) }, `Next: ${next.title}`, icon('arrow-right', 20))
-        : nextCourse
-          ? h('a.btn.btn-primary.btn-lg', { href: href(`/course/${nextCourse.id}`) }, `Next course: ${nextCourse.title}`, icon('arrow-right', 20))
-          : h('a.btn.btn-primary.btn-lg', { href: href(`/course/${course.id}`) }, 'Course complete — see overview', icon('trophy', 20)),
       h('div.row.row-wrap', { style: { justifyContent: 'center' } },
-        h('a.btn.btn-ghost', { href: href(`/course/${course.id}`) }, 'Back to course'),
+        next || nextCourse ? h('a.btn.btn-ghost', { href: href(`/course/${course.id}`) }, 'Back to course') : null, // otherwise the main button already goes there
         h('a.btn.btn-ghost', { href: href('/') }, 'Home'),
         onReplay ? h('button.btn.btn-ghost', { type: 'button', onclick: onReplay }, icon('reset', 18), 'Practise again') : null,
       ),
@@ -113,6 +135,7 @@ export function lessonSummary({ course, lesson, lessonData, summary, outcome, bo
     ),
     next ? null : supportNote(course),
   );
+  return [page, actionBar(forward, `${title} ${sub}`)];
 }
 
 /**
@@ -151,6 +174,7 @@ function suggestEdit(course, lesson) {
 }
 
 /**
+ * Returns the two parts of the end-of-review screen: the page and the bar under it.
  * @param {object} p
  * @param p.summary (from player), p.reviewed [{ ivl, correct }], p.earned, p.remaining (due count left)
  */
@@ -163,13 +187,18 @@ export function reviewSummary({ summary, reviewed, earned, remaining, practice }
 
   setTimeout(() => { play('complete'); if (total && recalled / total >= 0.7) confetti({ count: 90 }); }, 250);
 
-  return h('div.summary.rise-in',
+  const sub = practice
+    ? 'Extra practice done. Items that were not due yet keep their schedule.'
+    : 'Each recall just pushed these ideas further into long-term memory.';
+  const forward = remaining > 0
+    ? h('a.btn.btn-violet.btn-lg', { href: href('/review/session') + `?t=${Date.now()}` }, `Keep going (${remaining} more)`, icon('arrow-right', 20))
+    : h('a.btn.btn-primary.btn-lg', { href: href('/') }, 'Done', icon('check', 20));
+
+  const page = h('div.summary.rise-in',
     h('div.summary-hero',
       mascot(recalled === total ? 'proud' : 'happy', { size: 150 }),
       h('h1', title),
-      h('p.muted', practice
-        ? 'Extra practice done. Items that were not due yet keep their schedule.'
-        : 'Each recall just pushed these ideas further into long-term memory.'),
+      h('p.muted', sub),
     ),
     h('div.summary-stats',
       statBox(`${recalled}/${total}`, 'recalled', 'review', 'violet'),
@@ -183,13 +212,11 @@ export function reviewSummary({ summary, reviewed, earned, remaining, practice }
     ) : null,
     achievementRows(earned),
     h('div.summary-actions',
-      remaining > 0
-        ? h('a.btn.btn-violet.btn-lg', { href: href('/review/session') + `?t=${Date.now()}` }, `Keep going (${remaining} more)`, icon('arrow-right', 20))
-        : h('a.btn.btn-primary.btn-lg', { href: href('/') }, 'Done', icon('check', 20)),
       h('div.row.row-wrap', { style: { justifyContent: 'center' } },
         h('a.btn.btn-ghost', { href: href('/review') }, 'Review overview'),
-        h('a.btn.btn-ghost', { href: href('/') }, 'Home'),
+        remaining > 0 ? h('a.btn.btn-ghost', { href: href('/') }, 'Home') : null, // otherwise "Done" already goes there
       ),
     ),
   );
+  return [page, actionBar(forward, `${title} ${sub}`)];
 }

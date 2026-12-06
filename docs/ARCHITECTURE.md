@@ -23,11 +23,11 @@ There is no server-side state at all. Deploying is copying files.
 
 ## Decisions and their reasons
 
-**No build step.** Source files are the deployed files. Anyone can view source, edit a lesson in a text editor and reload. The costs are many small HTTP requests (fine over HTTP/2 and cached by the service worker) and no TypeScript or JSX; we consider that a fair trade for a project whose main contributors are meant to be teachers and curious learners.
+**No build step.** Source files are the deployed files. Anyone can view source, edit a lesson in a text editor and reload. The costs are many small HTTP requests (fine over HTTP/2 and cached by the service worker; `index.html` preloads every module the first screen needs, a list that `tools/gen-precache.mjs` writes from the import graph, so they are fetched in one round instead of level by level) and no TypeScript or JSX; we consider that a fair trade for a project whose main contributors are meant to be teachers and curious learners.
 
 **No framework.** Views build DOM nodes with a 40-line hyperscript helper (`h()` / `s()` in `core/dom.js`). Dashboard views are marked `live` and are simply re-rendered when the store changes; the lesson player manages its own DOM imperatively. The app is small enough that this stays readable.
 
-**Hash routing.** `#/course/algebra` works on every static host with zero configuration and survives being opened from a subdirectory.
+**Hash routing.** `#/course/algebra` works on every static host with zero configuration and survives being opened from a subdirectory. The router gives each history entry a key (kept in `history.state`); `app.js` remembers the scroll position under that key, so Back, Forward and a reload return to where the reader was, while a link always opens a page at its top.
 
 **Local-first data.** Everything a learner does is one JSON document under the `lemma:v1` key in `localStorage` (see `defaultState()` in `core/store.js`). There are no accounts. Export and import (Settings) are the sync story. `migrate()` upgrades older documents; bump `SCHEMA_VERSION` when the shape changes.
 
@@ -40,7 +40,7 @@ There is no server-side state at all. Deploying is copying files.
 | Module | Responsibility |
 |--------|----------------|
 | `dom.js` | `h()`/`s()` element builders, `disposer()` for cleanup, `announce()` for screen readers |
-| `router.js` | Hash router with `:params` and query strings |
+| `router.js` | Hash router with `:params` and query strings; a key per history entry |
 | `store.js` | Load / save / migrate / export / import the learner document; change subscriptions |
 | `dates.js` | Local-day keys and the app clock (shiftable for testing) |
 | `rng.js` | Seeded random numbers (mulberry32) |
@@ -107,11 +107,11 @@ Use `#/dev/time` to move the app clock forward and watch reviews come due.
 
 ## Offline
 
-`sw.js` serves same-origin requests network-first with a cache fallback (so deployments are never stuck behind a stale cache), fonts and vendored libraries cache-first, and on install downloads everything listed in `precache.json`. Regenerate that list with `node tools/gen-precache.mjs`. Two kinds of file are deliberately left out of that list and cached the first time they are used instead: the photographs under `content/media/` (cache-first, with the content hash in the address; opening a lesson also fetches the small copies of its pictures so that it works offline afterwards) and the detailed map layers in `assets/geo/` that the `world-map` widget imports on demand. The service worker is not registered on `localhost` unless you set `localStorage['lemma:sw'] = '1'`, to keep development free of caching surprises.
+`sw.js` serves same-origin requests network-first with a cache fallback (so deployments are never stuck behind a stale cache), fonts and vendored libraries cache-first, and on install downloads everything listed in `precache.json`. Regenerate that list with `node tools/gen-precache.mjs` (the same command rewrites the preload list in `index.html` and the widget gallery index; a unit test fails when the preload list is stale). Two kinds of file are deliberately left out of that list and cached the first time they are used instead: the photographs under `content/media/` (cache-first, with the content hash in the address; opening a lesson also fetches the small copies of its pictures so that it works offline afterwards) and the detailed map layers in `assets/geo/` that the `world-map` widget imports on demand. The service worker is not registered on `localhost` unless you set `localStorage['lemma:sw'] = '1'`, to keep development free of caching surprises.
 
 ## Styling
 
-`assets/css/tokens.css` defines every colour, size and radius as a custom property, once for light and once for dark. Components, widgets and SVG figures use only those tokens, which is how the theme switch reaches inside every interactive. The look: warm paper background, ink outlines, flat fills, hard offset shadows on things you can press.
+`assets/css/tokens.css` defines every colour, size and radius as a custom property, once for light and once for dark. Components, widgets and SVG figures use only those tokens, which is how the theme switch reaches inside every interactive. Sizes are in `rem`: the root size follows the reader's text-size setting and grows a little on large monitors, and everything follows it. Artwork (covers, thumbnails) is sized in `var(--px)` instead, which follows the monitor but not the text setting, so that larger text gets more room rather than larger pictures. The look: warm paper background, ink outlines, flat fills, hard offset shadows on things you can press.
 
 ## Security and privacy
 
@@ -127,4 +127,4 @@ Use `#/dev/time` to move the app clock forward and watch reviews come due.
 | `npm test` | Pure logic: scheduler, progress rules, math engine, markdown, interpreter |
 | `npm run validate` | Every lesson's structure, generators (many seeds), TeX, widget references, quality warnings |
 | `npm run smoke` | Every lesson played in a real browser at laptop and phone size; every solution checked against its own check; a report of steps that need scrolling on a laptop |
-| `npm run a11y` | axe-core accessibility rules on the main pages and on every lesson step, before and after answering |
+| `npm run a11y` | axe-core accessibility rules on the main pages, the welcome page and its setup questions, and on every lesson step, before and after answering |

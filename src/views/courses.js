@@ -5,7 +5,7 @@ import { courseCard } from '../ui/course-card.js';
 import { pathStrip } from '../ui/path-strip.js';
 import { segmented } from '../ui/components.js';
 import { icon } from '../ui/icon.js';
-import { href } from '../core/router.js';
+import { href, replaceAddress } from '../core/router.js';
 import { store } from '../core/store.js';
 import { isLessonDone } from '../core/progress.js';
 
@@ -100,7 +100,7 @@ export default {
         const btn = h('button.filter', { type: 'button', 'aria-pressed': String(cat.id === selected) }, cat.icon ? icon(cat.icon, 16) : null, cat.title);
         btn.addEventListener('click', () => {
           selected = cat.id;
-          history.replaceState(null, '', href(cat.id === 'all' ? '/courses?view=all' : `/courses?cat=${cat.id}`));
+          replaceAddress(cat.id === 'all' ? '/courses?view=all' : `/courses?cat=${cat.id}`);
           filterButtons.forEach((b) => b.setAttribute('aria-pressed', 'false'));
           btn.setAttribute('aria-pressed', 'true');
           search.value = '';
@@ -115,7 +115,7 @@ export default {
     const setView = (next) => {
       view = next;
       filters.hidden = view !== 'all';
-      history.replaceState(null, '', href(view === 'all' ? (selected === 'all' ? '/courses?view=all' : `/courses?cat=${selected}`) : '/courses'));
+      replaceAddress(view === 'all' ? (selected === 'all' ? '/courses?view=all' : `/courses?cat=${selected}`) : '/courses');
       search.value = '';
       query = '';
       draw();
@@ -123,7 +123,7 @@ export default {
     const viewSwitch = paths.length ? h('div.view-switch', segmented({
       label: 'How to show the courses',
       value: view,
-      options: [{ value: 'paths', label: 'Learning paths', icon: 'route' }, { value: 'all', label: 'All courses by subject', icon: 'library' }],
+      options: [{ value: 'paths', label: 'Learning paths', icon: 'route' }, { value: 'all', label: 'By subject', icon: 'library' }],
       onChange: setView,
     })) : null;
     filters.hidden = view !== 'all';

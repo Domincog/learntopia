@@ -101,8 +101,9 @@ export function greeting(t = clock.now()) {
 /** Human duration from minutes: "8 min", "1 h 20 min" */
 export function formatMinutes(mins) {
   const m = Math.max(0, Math.round(mins));
-  if (m < 60) return `${m} min`;
+  // A number stays on the same line as its unit: "1 h 30 min" may break after "1 h", never after "30".
+  if (m < 60) return `${m}\u00a0min`;
   const hrs = Math.floor(m / 60);
   const rest = m % 60;
-  return rest ? `${hrs} h ${rest} min` : `${hrs} h`;
+  return rest ? `${hrs}\u00a0h ${rest}\u00a0min` : `${hrs}\u00a0h`;
 }

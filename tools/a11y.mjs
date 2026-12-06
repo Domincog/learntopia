@@ -3,6 +3,7 @@
  * Accessibility audit. Opens the app in a real (headless) browser and runs
  * the axe-core rule set (WCAG 2.1 A + AA and best practices) on:
  *   - the main pages (home, catalog, a course, review, profile, settings, puzzles …)
+ *   - the welcome page of a first visit and its three setup questions
  *   - every step of every lesson, both before and after it is answered
  *
  *   node tools/a11y.mjs                       # pages + all lessons, light theme
@@ -62,15 +63,17 @@ const browser = await chromium.launch();
 const totals = new Map();
 let findings = 0;
 
-async function newPage() {
+async function newPage({ firstVisit = false } = {}) {
   // a common laptop window, so the side-by-side lesson layout is what gets audited
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 700 }, reducedMotion: 'reduce', colorScheme: dark ? 'dark' : 'light' });
-  // Skip onboarding so every page is reachable.
-  await ctx.addInitScript(() => {
-    try {
-      if (!localStorage.getItem('lemma:v1')) localStorage.setItem('lemma:v1', JSON.stringify({ profile: { onboarded: true, name: 'Tester' } }));
-    } catch { /* storage unavailable */ }
-  });
+  // Skip onboarding so every page is reachable (a first visit keeps it: that is how the welcome page is reached).
+  if (!firstVisit) {
+    await ctx.addInitScript(() => {
+      try {
+        if (!localStorage.getItem('lemma:v1')) localStorage.setItem('lemma:v1', JSON.stringify({ profile: { onboarded: true, name: 'Tester' } }));
+      } catch { /* storage unavailable */ }
+    });
+  }
   return ctx.newPage();
 }
 
@@ -117,6 +120,25 @@ async function auditPages() {
   }
   await page.context().close();
   console.log(`· ${routes.length} pages checked`);
+  await auditWelcome();
+}
+
+/** What a new visitor sees: the welcome page, then the three setup questions. */
+async function auditWelcome() {
+  const page = await newPage({ firstVisit: true });
+  await page.goto(base, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.welcome');
+  await audit(page, 'welcome page');
+  await page.locator('.welcome-cta .btn-primary').click();
+  let questions = 0;
+  for (; questions < 3; questions++) {
+    await page.waitForSelector('.setup');
+    await page.waitForTimeout(300);
+    await audit(page, `welcome page › setup question ${questions + 1}`);
+    if (questions < 2) await page.locator('.setup-actions .btn-primary').click();
+  }
+  await page.context().close();
+  console.log(`· the welcome page and its ${questions} setup questions checked`);
 }
 
 async function auditLesson({ course, lesson }) {

@@ -55,10 +55,25 @@ export function match(path) {
   return null;
 }
 
+/*
+ * Every history entry gets a small key the first time it is shown. An entry
+ * that already has one is being revisited (Back, Forward or a reload), which
+ * is how the app knows to put the page back where the reader left it.
+ */
+let keySeq = 0;
+function entryKey() {
+  let state = null;
+  try { state = history.state; } catch { /* some embedded browsers */ }
+  if (state && state.key) return { key: state.key, revisit: true };
+  const key = `${Date.now().toString(36)}${(keySeq++).toString(36)}`;
+  try { history.replaceState({ ...(state && typeof state === 'object' ? state : {}), key }, ''); } catch { /* ignore */ }
+  return { key, revisit: false };
+}
+
 function handle() {
   const { path, query } = parseHash(location.hash);
   const m = match(path) || { view: notFound, params: {}, pattern: null };
-  currentMatch = { ...m, path, query };
+  currentMatch = { ...m, path, query, ...entryKey() };
   if (onChange) onChange(currentMatch);
 }
 
@@ -78,6 +93,14 @@ export function navigate(path, { replace = false } = {}) {
   } else {
     location.hash = path;
   }
+}
+
+/** Change the address of the page being shown (a filter, a tab) without rendering again. */
+export function replaceAddress(path) {
+  let state = null;
+  try { state = history.state; } catch { /* ignore */ }
+  history.replaceState(state, '', '#' + path);
+  if (currentMatch) Object.assign(currentMatch, parseHash(location.hash));
 }
 
 /** Build an href for a route path: href('/courses') -> '#/courses' */

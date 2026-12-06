@@ -198,13 +198,13 @@ npm install --no-save playwright && npx playwright install chromium
 npm run a11y
 ```
 
-Runs the axe-core accessibility rules (WCAG 2.1 A and AA) on the main pages and on every step of every lesson, before and after it is answered. Add `--dark` for the dark theme. Needs Playwright and axe-core:
+Runs the axe-core accessibility rules (WCAG 2.1 A and AA) on the main pages, on the welcome page with its setup questions, and on every step of every lesson, before and after it is answered. Add `--dark` for the dark theme. Needs Playwright and axe-core:
 
 ```bash
 npm install --no-save playwright axe-core
 ```
 
-After adding or removing files, refresh the offline file list and the widget gallery index:
+After adding or removing files, refresh the offline file list, the widget gallery index and the list of modules that `index.html` preloads:
 
 ```bash
 npm run precache

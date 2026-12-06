@@ -13,7 +13,7 @@
  * The same engine runs lessons, review sessions and previews; the caller
  * decides what happens with the results (see views/lesson.js, review-session.js).
  */
-import { h, mount, cx, disposer, announce, reducedMotion } from '../core/dom.js';
+import { h, mount, cx, disposer, announce, reducedMotion, toTop } from '../core/dom.js';
 import { makeRng, randomSeed } from '../core/rng.js';
 import { resolveStep } from './normalize.js';
 import { RENDERERS, attemptsAllowed } from './steps.js';
@@ -186,12 +186,14 @@ export function createPlayer(opts) {
     updateIdleControls();
   }
 
-  function ensureVisible(node) {
+  /** Scroll until `node` ends above the bottom bar, but never so far that `from` (by default its own top) leaves the screen. */
+  function ensureVisible(node, from = node) {
     requestAnimationFrame(() => {
       if (!node || !node.isConnected) return;
       const rect = node.getBoundingClientRect();
+      const top = (from && from.isConnected ? from : node).getBoundingClientRect().top;
       const limit = window.innerHeight - bottom.getBoundingClientRect().height - 16;
-      if (rect.bottom > limit) window.scrollBy({ top: Math.min(rect.bottom - limit, rect.top - 80), behavior: reducedMotion() ? 'auto' : 'smooth' });
+      if (rect.bottom > limit) window.scrollBy({ top: Math.min(rect.bottom - limit, top - 80), behavior: reducedMotion() ? 'auto' : 'smooth' });
     });
   }
 
@@ -401,7 +403,7 @@ export function createPlayer(opts) {
     setWide(!!split);
     mount(stage, article);
     watchSide(mine.sideEl);
-    window.scrollTo(0, 0);
+    toTop();
 
     // the streak flame in the header steps aside while a sober step is on screen
     if (step.tone === 'sober') comboEl.hidden = true;
@@ -470,7 +472,7 @@ export function createPlayer(opts) {
     bottom.dataset.state = 'info';
     const here = pos;
     setPrimary('Let’s go', () => { if (pos === here) next(); }); // guard against double clicks
-    window.scrollTo(0, 0);
+    toTop();
     void item;
   }
 
@@ -523,6 +525,7 @@ export function createPlayer(opts) {
       bottom.dataset.state = 'wrong';
       showVerdict('invalid', res.title || 'Hmm, I can’t read that', res.message);
       updateIdleControls();
+      ensureVisible(renderer.el);   // the bar just grew: keep the answer in sight above it
       return;
     }
     if (res.ungraded) { resolve({ kind: 'done', wrote: res.wrote }); return; }
@@ -553,6 +556,7 @@ export function createPlayer(opts) {
     showVerdict('wrong', step.tone === 'sober' ? 'Not quite. Look again.' : pick(NUDGE), res.message, [], step.tone === 'sober');
     updateIdleControls();
     if (step.hints.length > current.hints) hintBtn.classList.add('is-nudge');
+    ensureVisible(renderer.el);     // the bar just grew: keep the choices in sight above it for the second try
   }
 
   /* ------------------------------------------------------------ resolve */
@@ -664,13 +668,18 @@ export function createPlayer(opts) {
     }
 
     /* explanation */
+    // What a step shows inside itself once it is answered (the model answer of a "reflect" step)
+    // is brought into view like the explanation: on a phone it would open behind the bottom bar.
+    const shown = renderer.resultEl && renderer.resultEl.isConnected ? renderer.resultEl : null;
     if (step.explain) {
       mount(mine.explainEl, h('div.explain-card.rise-in',
         h('div.explain-head', icon('message', 16), outcome.kind === 'predict' ? 'What is going on' : 'Why'),
         mdBlock(step.explain),
       ));
       mine.explainEl.hidden = false;
-      ensureVisible(mine.explainEl);
+      ensureVisible(mine.explainEl, shown || mine.explainEl);
+    } else if (shown) {
+      ensureVisible(renderer.el, shown);
     }
 
     const last = pos >= queue.length - 1;

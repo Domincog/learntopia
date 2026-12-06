@@ -116,7 +116,11 @@
   --s1: 0.25rem; --s2: 0.5rem; --s3: 0.75rem; --s4: 1rem; --s5: 1.25rem;
   --s6: 1.5rem; --s8: 2rem; --s10: 2.5rem; --s12: 3rem; --s16: 4rem;
 
-  --sidebar-w: 248px;
+  --sidebar-w: 15.5rem;
+  /* For pictures. Text and the boxes that hold it are sized in rem, which follows both the large-monitor
+     scale and the reader's text-size setting. A cover that grew with the text setting would only take
+     room from the words, so artwork is sized in this unit: a pixel that follows the monitor alone. */
+  --px: calc(1px * var(--screen-scale, 1));
   --topbar-h: 56px;
   --tabbar-h: 64px;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);

@@ -189,6 +189,15 @@ export function disposer() {
   return d;
 }
 
+/**
+ * Jump to the top of the page at once. For when new content has replaced the old (the next step,
+ * the end-of-lesson page): the stylesheet's smooth scrolling would glide there instead, showing
+ * the new content from its middle first.
+ */
+export function toTop() {
+  try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch { window.scrollTo(0, 0); }
+}
+
 /** Clamp helper used all over the place. */
 export const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 

@@ -4,7 +4,9 @@
  * A renderer is `(step, env) => controller` (it may be async) where
  *   env = { rng, mode, onReady(bool), submit(), note(data) }
  * and the controller is
- *   { el, check(), reveal(), lock(), retry?(), focus?(), onKey?(ev), solve?(), destroy?(), checkLabel? }
+ *   { el, check(), reveal(), lock(), retry?(), focus?(), onKey?(ev), solve?(), destroy?(), checkLabel?, resultEl? }
+ * (resultEl: something inside `el` that only appears once the step is answered, such as a model
+ * answer; the player scrolls it into view)
  *
  * check() returns one of
  *   { correct: true|false, message? }   graded answer (message is markdown feedback)

@@ -6,7 +6,7 @@
  *   #/review/session?mode=practice    nothing due? practise the weakest items anyway
  *   #/review/session?course=algebra   only items from one course
  */
-import { h, mount } from '../core/dom.js';
+import { h, mount, toTop } from '../core/dom.js';
 import { href, navigate } from '../core/router.js';
 import { store } from '../core/store.js';
 import { clock, relativeDays } from '../core/dates.js';
@@ -110,7 +110,7 @@ export default {
           summary, reviewed, earned, practice,
           remaining: practice ? 0 : dueCount(store.state, now),
         })));
-        window.scrollTo(0, 0);
+        toTop();
       },
     });
     window.__lemmaPlayer = player;
