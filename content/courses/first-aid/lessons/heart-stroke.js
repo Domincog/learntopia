@@ -5,6 +5,8 @@
 // AHA/ASA, British Heart Foundation, Saver 2006).
 //
 // Every step is tone: 'sober'.
+import { photo } from '../../../media.js';
+import { MEDIA } from '../../../media/first-aid/index.js';
 import { ASPIRIN_MG, NEURONS_PER_MINUTE_MILLION as LOST, STROKE_WINDOW_HOURS, FAST, EMERGENCIES, EMERGENCY_CASES, FAST_PEOPLE } from '../helpers.js';
 
 const SIGN_SETS = [
@@ -30,6 +32,30 @@ const HEART_ACTIONS = [
   'Help her sit down, supported, and rest',
   'Offer aspirin to chew, if she is not allergic and the call-taker agrees',
   'Stay with her and watch her breathing until help arrives',
+];
+
+/**
+ * Where the discomfort of a heart attack is felt, outlined on the published drawing of `attack-what`
+ * (dark red: the usual place; pale red: where else it can be felt). The outlines follow the shading
+ * printed in the picture. The figure faces the viewer, so the person's left arm is on the right.
+ * Signs: NHS, AHA and British Heart Foundation descriptions of a heart attack.
+ */
+const PAIN_ZONES = [
+  { id: 'pain-chest', x: 0.46, y: 0.4, label: 'Chest', color: 'blue',
+    note: 'The commonest sign: pressure, tightness, heaviness or pain in the centre of the chest, lasting more than a few minutes or coming and going.',
+    shape: [[0.37, 0.21], [0.46, 0.175], [0.56, 0.19], [0.595, 0.27], [0.6, 0.37], [0.67, 0.42], [0.695, 0.49], [0.66, 0.57], [0.56, 0.6], [0.47, 0.625], [0.4, 0.6], [0.33, 0.5], [0.255, 0.4], [0.26, 0.32], [0.31, 0.26]] },
+  { id: 'pain-arm-left', x: 0.86, y: 0.42, label: 'Left arm and shoulder', color: 'blue',
+    note: 'Pain or heaviness can spread into one arm or both. The left arm is the more usual.',
+    shape: [[0.64, 0.27], [0.78, 0.255], [0.88, 0.3], [0.93, 0.4], [0.95, 0.55], [0.935, 0.7], [0.91, 0.79], [0.865, 0.78], [0.84, 0.62], [0.81, 0.5], [0.73, 0.46], [0.7, 0.41], [0.63, 0.36]] },
+  { id: 'pain-arm-right', x: 0.12, y: 0.42, label: 'Right arm and shoulder', color: 'blue',
+    note: 'The right arm can ache as well, alone or together with the left, and so can the shoulders.',
+    shape: [[0.3, 0.25], [0.2, 0.255], [0.12, 0.3], [0.06, 0.4], [0.045, 0.55], [0.055, 0.7], [0.07, 0.81], [0.1, 0.81], [0.115, 0.62], [0.15, 0.5], [0.22, 0.48], [0.245, 0.42], [0.24, 0.33]] },
+  { id: 'pain-jaw', x: 0.5, y: 0.09, label: 'Jaw and neck', color: 'blue',
+    note: 'An ache in the jaw, the neck or the throat, sometimes taken for toothache. Pain can also be felt in the back, between the shoulder blades.',
+    shape: [[0.4, 0.035], [0.6, 0.035], [0.6, 0.15], [0.55, 0.165], [0.45, 0.165], [0.4, 0.15]] },
+  { id: 'pain-abdomen', x: 0.44, y: 0.76, label: 'Upper abdomen', color: 'blue',
+    note: 'Discomfort high in the abdomen, with nausea, is easily taken for indigestion.',
+    shape: [[0.31, 0.68], [0.4, 0.665], [0.5, 0.7], [0.57, 0.715], [0.595, 0.76], [0.585, 0.83], [0.555, 0.875], [0.4, 0.88], [0.37, 0.84], [0.31, 0.8], [0.295, 0.74]] },
 ];
 
 /** A check for a fast-check step: all three checks made, and exactly the signs that are there ticked. */
@@ -82,24 +108,20 @@ const steps = [
       keeps beating, and the person is usually **awake**.
 
       The discomfort is not always felt where the heart is, and it can come with breathlessness,
-      nausea, a cold sweat or light-headedness. **Tap each of the four marked places** to read
-      how a heart attack can feel there.
+      nausea, a cold sweat or light-headedness. The drawing shades the places where it is felt;
+      the person faces you, so their left arm is on the right of the picture.
+      **Tap each of the five shaded places** to read how a heart attack can feel there.
     `,
-    widget: {
-      type: 'body-map', view: 'body', bounds: [70, 24, 330, 470], mode: 'explore', show: ['heart'],
-      groups: [{ ids: ['heart'], color: 'red', label: 'The heart' }],
-      markers: [
-        { id: 'pain-chest', at: 'chest-centre', label: 'Chest', color: 'orange', note: 'The commonest sign: pressure, tightness, heaviness or pain in the centre of the chest, lasting more than a few minutes or coming and going.' },
-        { id: 'pain-arm', at: 'upper-arm:left', label: 'Arm', color: 'orange', note: 'Pain or heaviness can spread into one arm or both. The left arm is the more usual.' },
-        { id: 'pain-jaw', at: 'chin', label: 'Jaw and neck', color: 'orange', labelPos: 'left', note: 'An ache in the jaw, the neck or the throat, sometimes taken for toothache. Pain can also be felt in the back, between the shoulder blades.' },
-        { id: 'pain-abdomen', at: 'upper-abdomen', label: 'Upper abdomen', color: 'orange', note: 'Discomfort high in the abdomen, with nausea, is easily taken for indigestion.' },
-      ],
-      pickable: ['pain-chest', 'pain-arm', 'pain-jaw', 'pain-abdomen'],
-      zoom: false,
-      alt: 'The upper half of a figure facing you, with the heart highlighted in the chest and four marked places where the discomfort of a heart attack can be felt: the centre of the chest, the left arm, the jaw and neck, and the upper abdomen.',
-    },
-    check: (s) => s.seenCount >= 4 || `Tap the other marked places too: ${4 - s.seenCount} to go.`,
-    solution: { seen: ['pain-chest', 'pain-arm', 'pain-jaw', 'pain-abdomen'] },
+    widget: photo(MEDIA['heart-attack-pain'], {
+      alt: 'A drawing of a man\'s chest, shoulders and upper abdomen, seen from the front. A dark red patch covers the middle of the chest and reaches towards his left side. Paler red patches cover the front of the neck up to the jaw, both shoulders and upper arms, and the upper abdomen above the navel.',
+      caption: 'Where the discomfort of a heart attack is felt: a drawing, not a photograph',
+      creditLabel: 'Illustration',
+      mode: 'explore',
+      legend: [{ color: 'red', label: 'Dark red: the most usual place' }, { color: 'pink', label: 'Pale red: other places it can be felt' }],
+      hotspots: PAIN_ZONES,
+    }),
+    check: (s) => s.seenCount >= PAIN_ZONES.length || `Tap the other shaded places too: ${PAIN_ZONES.length - s.seenCount} to go.`,
+    solution: { seen: PAIN_ZONES.map((z) => z.id) },
     explain: `
       Because the person is awake and the pain may be mild or in an odd place, people talk
       themselves out of calling: "It is probably indigestion."

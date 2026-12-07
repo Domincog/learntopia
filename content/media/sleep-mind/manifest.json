@@ -2,6 +2,53 @@
   "course": "sleep-mind",
   "note": "Written by tools/fetch-image.mjs. Do not edit by hand: run the tool.",
   "images": {
+    "apnoea-airway": {
+      "id": "apnoea-airway",
+      "file": "apnoea-airway.jpg",
+      "src": "content/media/sleep-mind/apnoea-airway.jpg?v=14feace6",
+      "width": 1100,
+      "height": 1054,
+      "bytes": 64834,
+      "sha256": "14feace687f7f6790a7f562d851902f9f01d56cb4a5620637c6ad9aa59298b4c",
+      "small": {
+        "file": "apnoea-airway.480.jpg",
+        "src": "content/media/sleep-mind/apnoea-airway.480.jpg?v=c9f32cf2",
+        "width": 480,
+        "height": 460,
+        "bytes": 19020,
+        "sha256": "c9f32cf2f45cfd66247a431f34c075c891406b42211aa6064fba48478fac2afd"
+      },
+      "title": "File:Obstruction ventilation apnée sommeil.svg",
+      "requested": "File:Obstruction ventilation apnée sommeil.svg",
+      "name": "Obstruction ventilation apnée sommeil",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Obstruction_ventilation_apn%C3%A9e_sommeil.svg",
+      "author": "Habib M'henni",
+      "authorDerived": "Habib M'henni",
+      "authorApi": "Habib M'henni",
+      "credit": "Own work based on: http://topnews.in/health/files/sleep-apnea_0.jpg",
+      "date": "2010-07-20",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "attributionRequired": false,
+      "publicDomain": true,
+      "original": {
+        "width": 755,
+        "height": 723,
+        "mime": "image/svg+xml"
+      },
+      "downloaded": {
+        "width": 1280,
+        "height": 1227
+      },
+      "options": {
+        "crop": null,
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "resized",
+      "fetched": "2026-12-07"
+    },
     "cassiopea": {
       "id": "cassiopea",
       "file": "cassiopea.jpg",

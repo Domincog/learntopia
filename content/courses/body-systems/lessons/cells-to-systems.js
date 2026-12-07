@@ -4,49 +4,30 @@
 import { photo } from '../../../media.js';
 import { MEDIA } from '../../../media/body-systems/index.js';
 import { CELL_SIZES, SYSTEMS, LEVELS, ORGANS, systemById, grouped, say } from '../helpers.js';
-import { structureInfo } from '../../../../src/widgets/body-map.js';
 
-// The four cells as simple drawings side by side, with their names (not to scale). Micrographs of the
-// real cells follow in the step 'real-cells', one per answer option.
-const CELLS_SVG = [
-  // red blood cell (top left)
-  '<g transform="translate(10 0)">',
-  '<ellipse class="fill-red-soft stroke-ink" stroke-width="2.5" cx="78" cy="38" rx="46" ry="25"/>',
-  '<ellipse class="fill-red" opacity="0.45" cx="78" cy="38" rx="21" ry="10"/>',
-  '<text class="fig-label" x="78" y="90" text-anchor="middle">Red blood cell</text>',
-  '</g>',
-  // neuron (top right)
-  '<g transform="translate(16 0)">',
-  '<g class="stroke-ink fill-none" stroke-width="2.5" stroke-linecap="round">',
-  '<path d="M186 38 L168 20 M186 38 L160 38 M186 38 L168 58 M168 20 L157 17 M168 20 L165 9 M168 58 L157 65"/>',
-  '<path d="M198 38 C232 30 262 48 296 40 M296 40 L311 29 M296 40 L313 42 M296 40 L308 54"/>',
-  '</g>',
-  '<circle class="fill-violet-soft stroke-ink" stroke-width="2.5" cx="190" cy="38" r="13"/>',
-  '<circle class="fill-violet" cx="190" cy="38" r="4.5"/>',
-  '<text class="fig-label" x="236" y="90" text-anchor="middle">Nerve cell</text>',
-  '</g>',
-  // muscle fibre (bottom left)
-  '<g transform="translate(-319 100)">',
-  '<rect class="fill-pink-soft stroke-ink" stroke-width="2.5" x="340" y="21" width="134" height="34" rx="17"/>',
-  '<path class="stroke-pink fill-none" stroke-width="2" d="M362 24v28M374 22v32M386 22v32M398 22v32M410 22v32M422 22v32M434 22v32M446 22v32M458 24v28"/>',
-  '<text class="fig-label" x="407" y="90" text-anchor="middle">Muscle fibre</text>',
-  '</g>',
-  // skin surface cells (bottom right)
-  '<g transform="translate(-313 100)">',
-  '<g class="fill-yellow-soft stroke-ink" stroke-width="2.5">',
-  '<rect x="506" y="14" width="52" height="13" rx="6"/><rect x="562" y="14" width="52" height="13" rx="6"/>',
-  '<rect x="534" y="31" width="52" height="13" rx="6"/><rect x="590" y="31" width="38" height="13" rx="6"/>',
-  '<rect x="506" y="48" width="52" height="13" rx="6"/><rect x="562" y="48" width="52" height="13" rx="6"/>',
-  '</g>',
-  '<text class="fig-label" x="565" y="90" text-anchor="middle">Skin surface cells</text>',
-  '</g>',
-].join('');
-
-const CELLS_FIGURE = {
-  type: 'svg', viewBox: '0 0 340 198', maxWidth: 340,
-  content: CELLS_SVG,
-  alt: 'Four kinds of cell, not to scale. A red blood cell: a disc with a dimple in the middle. A nerve cell: a small body with short branches and one very long, thin fibre. A muscle fibre: a long striped cylinder. Skin surface cells: flat tiles stacked in overlapping layers.',
-};
+// The labelled plate "Human anatomy" (Mikael Häggström, public domain): a see-through figure seen from the
+// front, with printed names and leader lines. The parts below are small rings on the spots where the
+// plate's own leader lines end, never outlines of our own: the organs overlap in the picture. `system` is
+// the id of the part's organ system in SYSTEMS. The stomach, the pancreas, the gallbladder, the pharynx
+// and the arteries are named on the plate too, but their lines end too close to a neighbour to tap apart.
+const PLATE_PARTS = [
+  { id: 'brain', x: 0.483, y: 0.155, label: 'Brain', system: 'nervous', note: 'Part of the nervous system: it senses, decides and sends fast electrical signals.' },
+  { id: 'larynx', x: 0.468, y: 0.352, label: 'Voice box (larynx)', system: 'respiratory', note: 'Part of the respiratory system: the top of the windpipe, which air passes on its way to the lungs.' },
+  { id: 'lungs', x: 0.513, y: 0.468, label: 'Lungs', system: 'respiratory', note: 'Part of the respiratory system: they bring oxygen into the blood and let carbon dioxide out.' },
+  { id: 'heart', x: 0.478, y: 0.562, label: 'Heart', system: 'circulatory', note: 'Part of the circulatory system: the pump that drives the blood round the body.' },
+  { id: 'veins', x: 0.678, y: 0.75, label: 'Veins', system: 'circulatory', note: 'Part of the circulatory system: the vessels that carry blood back to the heart.' },
+  { id: 'muscles', x: 0.355, y: 0.478, label: 'Muscles', system: 'muscles', note: 'A system of their own: the muscles move the body by pulling on bones.' },
+  { id: 'liver', x: 0.44, y: 0.667, label: 'Liver', system: 'digestive', note: 'Part of the digestive system: it makes bile, which helps to digest fat.' },
+  { id: 'intestines', x: 0.42, y: 0.853, label: 'Intestines', system: 'digestive', note: 'Part of the digestive system: here food is broken down and absorbed into the blood.' },
+  { id: 'kidneys', x: 0.4, y: 0.75, label: 'Kidneys', system: 'urinary', note: 'Part of the urinary system: they filter the blood and make urine.' },
+  { id: 'bladder', x: 0.483, y: 0.955, label: 'Bladder', system: 'urinary', note: 'Part of the urinary system: it stores urine until it is passed.' },
+  { id: 'lymph-nodes', x: 0.596, y: 0.52, label: 'Lymph nodes', system: 'immune', note: 'Part of the immune and lymphatic system: small filters where immune cells catch germs.' },
+  { id: 'spleen', x: 0.568, y: 0.646, label: 'Spleen', system: 'immune', note: 'Part of the immune and lymphatic system: it filters the blood and removes worn-out red cells.' },
+  { id: 'bone', x: 0.273, y: 0.745, label: 'Bone', system: 'skeleton', note: 'Part of the skeleton, which supports and protects the body.' },
+  { id: 'bone-marrow', x: 0.653, y: 0.59, label: 'Bone marrow', system: 'skeleton', note: 'Inside the bones of the skeleton: the marrow makes new blood cells.' },
+];
+const PLATE_SYSTEM = Object.fromEntries(PLATE_PARTS.map((part) => [part.id, part.system]));
+const PLATE_ALT = 'A see-through drawing of a person from the front, from the head to the hips, with printed names joined by lines to the parts: brain, pharynx, larynx, heart, arteries, muscles, liver, gallbladder, kidneys, skeleton, intestines, lymph nodes, lungs, spleen, bone marrow, stomach, veins, pancreas and urinary bladder. The heart lies in the middle of the chest between the lungs, the liver under them on the person\'s right, the intestines fill the lower abdomen and the bladder lies low in the pelvis.';
 
 // The four systems this course follows, and the seven it leaves to The Body II. Both teaching screens are
 // written from the SYSTEMS table, which is also what the generated question "which-system" draws from.
@@ -104,7 +85,7 @@ export default {
       title: 'Shaped for the job',
       text: `
         Cells are not all alike. You have a few hundred kinds, and the shape of
-        each fits its work. Here are four (not drawn to scale).
+        each fits its work. Here are four.
 
         - **Red blood cell**: a bendy disc that folds to pass through the narrowest
           vessels. It has given up its **nucleus**, the control centre of a cell, to
@@ -115,7 +96,11 @@ export default {
         - **Muscle fibre**: packed with threads that slide past each other to shorten it.
         - **Skin surface cells**: flat, tough tiles that overlap like a roof.
       `,
-      figure: CELLS_FIGURE,
+      figure: photo(MEDIA['red-cells'], {
+        alt: 'Smooth, rounded discs lying on top of one another, in black and white. The one at the top dips in the middle, like a saucer.',
+        caption: 'Red blood cells under an electron microscope, many thousands of times enlarged',
+        creditLabel: 'Micrograph', maxWidth: 380,
+      }),
     },
     {
       id: 'shapes',
@@ -124,7 +109,6 @@ export default {
       text: `
         **Match each cell to the way its shape fits its job.**
       `,
-      figure: { ...CELLS_FIGURE, maxWidth: 270 },
       pairs: [
         ['Red blood cell', 'Bendy disc with no nucleus'],
         ['Nerve cell', 'One fibre up to a metre long'],
@@ -142,8 +126,8 @@ export default {
       type: 'choice',
       title: 'The real thing',
       text: `
-        The drawings you just matched were simplified. Here are real cells of the same four
-        kinds, seen through different microscopes at different magnifications.
+        You have seen real red blood cells. Here are real cells of all four kinds, seen
+        through different microscopes at different magnifications.
 
         **Which picture shows a nerve cell?**
       `,
@@ -271,13 +255,13 @@ export default {
         '',
         ...SUPPLY.map((id) => systemLine(systemById(id))),
         '',
-        'The figure is **facing you**, so the person\'s right side is on your left. The liver and the large intestine belong to the digestive system too. The kidneys lie at the back, hidden here behind the intestines.',
+        'The picture is **facing you**, so the person\'s right side is on your left. It is drawn see-through, so that organs lying behind one another all show: the kidneys, for example, lie at the back, behind the liver, the stomach and the intestines. The liver and the large intestine belong to the digestive system too.',
       ].join('\n'),
-      figure: {
-        type: 'body-map', view: 'torso',
-        labels: ['heart', { id: 'right-lung', text: 'Lungs' }, 'liver', 'stomach', 'small-intestine', 'large-intestine', 'bladder'],
-        alt: 'The organs of the chest and abdomen, with seven of them named. The heart lies in the middle of the chest between the two lungs. Below them, the liver is on the person\'s right and the stomach on the person\'s left. The small intestine is coiled in the middle of the abdomen with the large intestine framing it, and the bladder lies low in the pelvis.',
-      },
+      figure: photo(MEDIA['internal-organs'], {
+        alt: PLATE_ALT,
+        caption: 'A labelled drawing, seen from the front. The enlarge button shows it full size.',
+        creditLabel: 'Illustration',
+      }),
     },
     {
       id: 'find-organ',
@@ -312,30 +296,32 @@ export default {
       graded: false,
       title: 'Eleven systems',
       text: `
-        Now see all eleven systems on one body. This figure is **facing you** too,
-        so the person's left side is on your right.
+        One body holds all eleven systems. This drawing shows parts of **eight** of them. It
+        is **facing you**, so the person's left side is on your right.
 
-        Switch layers on and off with the buttons, and **tap at least six parts from at
-        least three different systems** to read what each one does.
+        **Tap at least six parts from at least three different systems** to read what each
+        one does and which system it belongs to.
       `,
-      widget: {
-        type: 'body-map', view: 'body', mode: 'explore', show: ['organs'], toggles: true,
-        alt: 'The human body seen from the front, with its main organs. Buttons switch the skeleton, the muscles and the other organ systems on and off.',
-      },
+      widget: photo(MEDIA['internal-organs'], {
+        alt: PLATE_ALT,
+        creditLabel: 'Illustration',
+        mode: 'explore',
+        hotspots: PLATE_PARTS.map(({ system, ...part }) => ({ ...part, r: 0.04 })),
+      }),
       check: (s) => {
-        const systems = new Set(s.seen.map((id) => (structureInfo(id) || {}).system).filter(Boolean));
+        const systems = new Set(s.seen.map((id) => PLATE_SYSTEM[id]).filter(Boolean));
         if (s.seenCount >= 6 && systems.size >= 3) return true;
         if (s.seenCount < 6) return `You have looked at ${s.seenCount} ${s.seenCount === 1 ? 'part' : 'parts'} so far. Tap ${6 - s.seenCount} more.`;
-        return 'Now switch on another layer with the buttons, and tap a part of a different system.';
+        return 'Now tap a part of a different system: the brain, a muscle, a bone or a lymph node, for example.';
       },
-      solution: { seen: ['heart', 'left-lung', 'stomach', 'liver', 'right-kidney', 'brain'] },
+      solution: { seen: ['heart', 'lungs', 'liver', 'intestines', 'kidneys', 'brain'] },
       explain: `
         The **respiratory** system loads oxygen, the **digestive** system loads fuel, the
         **circulatory** system delivers both to every cell, and the **urinary** system
         cleans the blood: the four supply lines.
 
-        The layers you switched on belong to the other seven systems. The next screen
-        names them.
+        The brain, the lymph nodes, the bones and the muscles belong to four of the other
+        seven systems. The next screen names all seven.
       `,
     },
     {

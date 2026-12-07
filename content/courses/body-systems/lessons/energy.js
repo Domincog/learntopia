@@ -77,7 +77,8 @@ export default {
         the **energy** that is set free.
 
         What is left of the sugar's atoms is **carbon dioxide** and **water**. The blood
-        carries them away, and the carbon dioxide is breathed out.
+        carries them away, and the carbon dioxide is breathed out. The diagram shows
+        what goes into a cell and what comes out of it.
 
         This is **respiration**, and it is why you have lungs and a heart at all. Fat is
         burned in the same way: its carbon atoms leave as carbon dioxide.

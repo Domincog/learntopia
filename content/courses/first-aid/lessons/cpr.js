@@ -6,13 +6,24 @@
 // Every step is tone: 'sober'.
 import { photo } from '../../../media.js';
 import { MEDIA } from '../../../media/first-aid/index.js';
-import { anchorPoint } from '../../../../src/widgets/body-map.js';
 import { CPR, ARREST_MODEL, CHAIN, AED_STEPS, ARREST_OR_ATTACK, WORRIES } from '../helpers.js';
 
-const CENTRE = anchorPoint('body', 'chest-centre');      // where the hands go, in the figure's coordinates
-const HANDS_CM = 4;                                       // how close the marker has to be, in centimetres
-const BONE_CM = 2;                                        // and how far from the midline at most: the breastbone is about 4 cm wide
-const SIDEWAYS = BONE_CM * 5;                             // the same in the figure's units (5 units are 1 cm: docs/BODY.md)
+/**
+ * Where the heel of the hand goes, on the published drawing of the skeleton used in `hands`: the chest seen
+ * from the front. ERC 2025 and AHA 2025: the centre of the chest, which is the lower half of the breastbone.
+ * Every outline follows a bone, or a gap between bones, that is printed in the drawing; the breastbone is
+ * split at half its length (top of the upper piece to the lower end of the long piece; the small tip that
+ * hangs below belongs to the part that is "too low").
+ */
+const HAND_SPOTS = [
+  // HAND_SPOTS_PLACEHOLDER
+];
+const HAND_SAYS = {
+  upper: 'A little too high: that is the upper half of the breastbone. Aim for its lower half, in the centre of the chest.',
+  'ribs-right': 'That is over the ribs, to one side. Come to the midline, onto the breastbone.',
+  'ribs-left': 'That is over the ribs, to one side. Come to the midline, onto the breastbone.',
+  below: 'Too low: that is below the breastbone, where the abdomen begins. Compressions go on the breastbone.',
+};
 
 const [RATE_LO, RATE_HI] = CPR.rate;
 const [DEPTH_LO, DEPTH_HI] = CPR.depthCm;
@@ -34,15 +45,24 @@ const COMPRESSION_SPOTS = [
   { id: 'knees', x: 0.62, y: 0.84, r: 0.07, label: 'Kneeling beside them' },
 ];
 
-/** Where the two pads of a defibrillator go: shown large on the teaching screen, small beside the ordering step. */
-const PADS = {
-  type: 'body-map', view: 'chest', static: true, show: ['ribs', 'breastbone', 'heart'], ghost: ['ribs'], zoom: false, maxWidth: 220,
-  markers: [
-    { at: 'right-upper-chest', label: 'Pad', shape: 'square', size: 'l', color: 'blue', labelPos: 'left' },
-    { at: 'left-side-chest', label: 'Pad', shape: 'square', size: 'l', color: 'blue', labelPos: 'right' },
+/**
+ * Where the two pads of a defibrillator go, on a published drawing: shown on the teaching screen and again
+ * beside the ordering step. ERC 2025 and AHA 2025: one pad below the right collarbone, the other on the left
+ * side of the chest, below the armpit. The outlines follow the two pads printed in the drawing, which itself
+ * prints "Right" and "Left" for the person's own sides.
+ */
+const PADS = photo(MEDIA['aed-pads'], {
+  alt: 'An outline drawing of a person\'s head and trunk, seen from the front, with the words Right and Left printed beside the person\'s own right and left. Two yellow pads are drawn on the chest: one high on the person\'s right, just below the collarbone, and one on the person\'s left side, below the armpit. A heart is drawn between them, and dashed arrows run from pad to pad through it.',
+  caption: 'Where the two pads go: a drawing',
+  creditLabel: 'Illustration',
+  mode: 'label',
+  hotspots: [
+    { id: 'pad-right', x: 0.33, y: 0.42, label: 'Below the right collarbone', color: 'blue',
+      shape: [[0.25, 0.345], [0.262, 0.337], [0.4, 0.337], [0.414, 0.345], [0.417, 0.495], [0.405, 0.504], [0.26, 0.504], [0.246, 0.495]] },
+    { id: 'pad-left', x: 0.77, y: 0.71, label: 'Left side, below the armpit', color: 'blue',
+      shape: [[0.686, 0.632], [0.698, 0.624], [0.838, 0.624], [0.851, 0.632], [0.853, 0.782], [0.841, 0.791], [0.697, 0.791], [0.684, 0.782]] },
   ],
-  alt: 'The chest of a figure facing you, with two defibrillator pads marked: one high on the person\'s right, just below the collarbone, and one on the person\'s left side, below the armpit. The heart lies between them.',
-};
+});
 
 /** A short name for each hesitation of the WORRIES table, for the teaching screen that comes before the practice. */
 const WORRY_TOPICS = { rib: 'A cracked rib', gasp: 'Gasps', untrained: 'No training', aed: 'The defibrillator', beating: 'A heart that may still be beating' };
@@ -209,29 +229,26 @@ ${CHAIN.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
     type: 'interact',
     title: 'Where the hands go',
     text: `
-      On a real chest the bones are hidden; this drawing shows what lies beneath the hands.
-      The figure is facing you. The breastbone runs down the middle of the chest, and the heart
-      lies behind its lower half.
+      On a real chest the bones are hidden. This drawing of a skeleton, seen from the front,
+      shows what lies beneath the hands: the breastbone is the flat bone down the middle of
+      the chest, where the ribs meet, and the heart lies behind its lower half.
 
-      **Put the marker where the heel of your hand goes for chest compressions.** On the
-      breastbone, within ${HANDS_CM} cm of the spot, counts.
+      **Put the marker where the heel of your hand goes for chest compressions.** Tap the
+      drawing, or drag the marker.
     `,
-    widget: {
-      type: 'body-map', view: 'torso', mode: 'place', show: ['ribs', 'breastbone', 'heart'], ghost: ['ribs'],
-      pin: { label: 'Hands', color: 'red', start: [200, 440] }, target: 'chest-centre',
-      alt: 'The chest and abdomen of a figure facing you, with the ribs faintly shown, the breastbone down the middle and the heart behind it. A marker can be placed anywhere on the figure.',
-    },
+    widget: photo(MEDIA['skeleton-chest'], {
+      alt: 'A drawing of the bones of the chest, seen from the front: the two collarbones at the top, the ribs curving round on both sides, and the flat breastbone down the middle, where the ribs meet. Below the ribs, the spine runs on downwards.',
+      caption: 'The bones of the chest, from the front: a drawing',
+      creditLabel: 'Illustration',
+      mode: 'point',
+      hotspots: HAND_SPOTS,
+    }),
     check: (s) => {
-      if (!s.placed) return 'Move the marker onto the figure first.';
-      if (s.distance <= HANDS_CM && Math.abs(s.at[0] - CENTRE[0]) <= SIDEWAYS) return true;
-      if (s.distance <= HANDS_CM) return 'Nearly: that is the right height, but beside the breastbone, over the ribs. Come onto the midline.';
-      if (s.region === 'abdomen' || s.region === 'pelvis') return 'Too low: that is the abdomen. Compressions go on the breastbone.';
-      if (s.region === 'neck' || s.region === 'head') return 'Too high. Compressions go on the chest, on the lower half of the breastbone.';
-      if (s.region !== 'chest') return 'That is off the chest. Aim for its centre, on the breastbone.';
-      if (Math.abs(s.at[0] - CENTRE[0]) > Math.abs(s.at[1] - CENTRE[1])) return 'That is over the ribs, to one side. Come to the midline, onto the breastbone.';
-      return s.at[1] < CENTRE[1] ? 'A little too high. Aim for the lower half of the breastbone, in the centre of the chest.' : 'A little too low. Stay on the breastbone, in the centre of the chest.';
+      if (!s.point) return 'Tap the drawing to place the marker first.';
+      if (s.picked === 'lower') return true;
+      return HAND_SAYS[s.picked] || 'That is off the breastbone. Aim for the centre of the chest: the lower half of the flat bone in the middle.';
     },
-    solution: { at: 'chest-centre' },
+    solution: { picked: 'lower' },
     hints: ['Find the breastbone, the flat bone in the middle. The spot is on its lower half.'],
     explain: `
       **The centre of the chest: the lower half of the breastbone.** Pressing there squeezes the
@@ -391,10 +408,12 @@ ${CHAIN.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
 
 ${AED_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
 
-      The pads go where the drawing shows, so that the heart lies between them. Nobody touches
-      the person while the machine checks the heart or gives a shock.
+      One pad goes high on the person's **right**, just below the collarbone. The other goes on
+      the person's **left side**, below the armpit. The heart then lies between them, as the
+      drawing shows, and each pad carries a picture of its own place. Nobody touches the person
+      while the machine checks the heart or gives a shock.
     `,
-    figure: { ...PADS, maxWidth: 300 },
+    figure: PADS,
   },
   {
     id: 'aed-order',
@@ -403,7 +422,8 @@ ${AED_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
     title: 'Using a defibrillator',
     text: `
       Someone runs up with a defibrillator while you are giving compressions. The drawing
-      shows where its two pads go.
+      shows where its two pads go: below the right collarbone, and on the left side below
+      the armpit.
 
       **Put the steps in order.**
     `,
@@ -412,7 +432,8 @@ ${AED_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
     figure: PADS,
     explain: `
       **Switch on, pads on, stand clear, shock, push again.** The voice of the machine leads.
-      The pads go where the drawing shows, so that the heart lies between them. Nobody touches
+      The pads go below the right collarbone and on the left side below the armpit, so that the
+      heart lies between them. Nobody touches
       the person while the machine checks the heart or gives a shock. With two rescuers, one
       keeps up the compressions while the other sticks on the pads. Afterwards,
       compressions restart at once, shock or no shock, until the machine checks again or

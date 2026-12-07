@@ -365,15 +365,6 @@ export default {
 
         A disease earns a programme only if it is serious, can be found before symptoms, is easier to treat when found early, and has a test good enough that the benefit outweighs the false alarms and the overdiagnosis. Few diseases pass, which is why "a full-body scan, just in case" is not recommended for healthy people.
       `,
-      figure: {
-        type: 'body-map', view: 'torso', show: ['large-intestine', 'rectum', 'uterus'], ghost: ['large-intestine'], zoom: false,
-        groups: [
-          { ids: ['large-intestine', 'rectum'], color: 'orange', label: 'Bowel' },
-          { ids: ['uterus'], color: 'violet', label: 'Womb: the cervix is its lower end' },
-        ],
-        markers: [{ at: [236, 258], label: 'Breast', color: 'pink', shape: 'ring', size: 'l' }],
-        alt: 'The trunk of a figure with three places marked: a ring on the chest for the breast, the large intestine and rectum highlighted as the bowel, and the womb low in the pelvis, whose lower end is the cervix.',
-      },
     },
     {
       id: 'symptoms',

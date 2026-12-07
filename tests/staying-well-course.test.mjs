@@ -19,7 +19,7 @@ import { normalizeLesson, resolveStep } from '../src/player/normalize.js';
 import { makeRng } from '../src/core/rng.js';
 import course from '../content/courses/staying-well/course.js';
 import * as H from '../content/courses/staying-well/helpers.js';
-import { structureInfo, expandIds } from '../src/widgets/body-map.js';
+import { isShape, inShape } from '../src/widgets/photo.js';
 import { effectiveR } from '../src/widgets/outbreak-sim.js';
 import { afterDose, afterGrowth } from '../src/widgets/resistance-sim.js';
 import { acidDay } from '../src/widgets/acid-day.js';
@@ -882,7 +882,7 @@ test('every lesson has the agreed shape', () => {
     const steps = lessons[id].steps;
     assert.ok(steps.length >= 11 && steps.length <= 20, `${id}: ${steps.length} steps`);
     const resolved = steps.map((s) => resolveStep(s, makeRng(5), s.id));
-    const handsOn = resolved.filter((s) => s.type === 'interact' || s.figures.some((f) => HANDS_ON.has(f.type) || (f.type === 'plot' && f.params) || (f.type === 'body-map' && f.mode && f.mode !== 'view'))).length;
+    const handsOn = resolved.filter((s) => s.type === 'interact' || s.figures.some((f) => HANDS_ON.has(f.type) || (f.type === 'plot' && f.params) || (f.type === 'photo' && ['pick', 'pickMany', 'point', 'explore'].includes(f.mode)))).length;
     assert.ok(handsOn >= 3, `${id}: ${handsOn} hands-on steps`);
     const review = steps.filter((s) => s.review).length;
     assert.ok(review >= 2 && review <= 4, `${id}: ${review} review steps`);
@@ -982,24 +982,32 @@ test('safety and care', () => {
   for (const stepId of ['label-pick', 'max-day', 'next-dose']) assert.ok(/sample/i.test(fixed('medicines', stepId).text), stepId);
 });
 
-test('body diagrams use real structures; every picture has a licence, a credit and a description', () => {
-  const known = (id) => {
-    if (Array.isArray(id)) return id.length === 2 && id.every(Number.isFinite);
-    const [name] = String(id).split(':');
-    return !!structureInfo(name) || expandIds([name]).some((x) => x !== name && structureInfo(x));
-  };
+/** The parts marked on a picture: named, inside the picture, and (when outlined) a valid outline that contains its own label point. */
+function checkHotspots(where, spec) {
+  const ids = new Set();
+  for (const h of spec.hotspots || []) {
+    assert.ok(h.id && !ids.has(h.id), `${where}: hotspot ids are unique (${h.id})`);
+    ids.add(h.id);
+    assert.ok(h.label && h.label.length >= 3, `${where}/${h.id}: has a label`);
+    assert.ok(h.x > 0 && h.x < 1 && h.y > 0 && h.y < 1, `${where}/${h.id}: lies inside the picture`);
+    if (h.shape) {
+      assert.ok(isShape(h.shape), `${where}/${h.id}: the outline is a list of points inside the picture`);
+      assert.ok(inShape(h.shape, h.x, h.y), `${where}/${h.id}: the label sits inside its own outline`);
+    } else {
+      assert.ok(h.r >= 0.04 && h.x > h.r && h.x < 1 - h.r, `${where}/${h.id}: a ring of a size that can be tapped, inside the picture`);
+    }
+  }
+}
+
+test('anatomy is shown on published pictures, never drawn; every picture has a licence, a credit and a description', () => {
   const used = new Set();
-  let maps = 0;
+  let marked = 0;
   for (const id of LESSONS) for (const step of lessons[id].steps) {
     const s = resolveStep(step, makeRng(3), step.id);
     for (const spec of figuresOf(s)) {
       assert.ok(spec.alt && spec.alt.length > 20, `${id}/${s.id}: ${spec.type} has a description`);
-      if (spec.type === 'body-map') {
-        maps++;
-        const ids = [...(spec.show || []), ...(spec.hide || []), ...(spec.ghost || []), ...(spec.focus || []), ...(spec.pickable || []), ...[].concat(spec.answer || []),
-          ...(spec.groups || []).flatMap((g) => [].concat(g.ids)), ...(spec.markers || []).map((m) => m.at)];
-        for (const x of ids) assert.ok(known(x), `${id}/${s.id}: body-map id ${JSON.stringify(x)} exists`);
-      }
+      // docs/HEALTH.md, "Anatomy is sourced, not drawn": the drawn body diagram is switched off
+      assert.notEqual(spec.type, 'body-map', `${id}/${s.id}: no drawn body diagram`);
       if (spec.type === 'photo') {
         const key = /staying-well\/([a-z0-9-]+)\.jpg/.exec(spec.src);
         assert.ok(key, `${id}/${s.id}: the picture comes from this course's media folder`);
@@ -1008,10 +1016,11 @@ test('body diagrams use real structures; every picture has a licence, a credit a
         assert.ok(rec.license && rec.sourceUrl && (rec.author || rec.publicDomain), `${key[1]}: licence, source and credit`);
         assert.ok(!/^(a |an |the )?(photo|image|picture)/i.test(spec.alt), 'alt text describes, it does not announce');
         used.add(key[1]);
+        if (spec.hotspots) { marked++; checkHotspots(`${id}/${s.id}`, spec); }
       }
     }
   }
-  assert.ok(maps >= 3, 'the body diagram is used');
+  assert.ok(marked >= 3, `${marked} pictures have parts marked on them`);
   assert.deepEqual([...used].sort(), Object.keys(manifest.images).sort(), 'every picture in the manifest is used, and nothing else');
 });
 

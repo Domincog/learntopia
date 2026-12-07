@@ -245,17 +245,6 @@ export default {
         is water and salt for cooling. Clearing waste is the job of the
         liver and kidneys.
       `,
-      figure: {
-        type: 'body-map', view: 'body', static: true, zoom: false,
-        groups: [{ ids: ['brain', 'heart', 'large-intestine', 'femur'], color: 'orange' }],
-        labels: [
-          { id: 'brain', text: 'Brain' },
-          { id: 'heart', text: 'Heart and arteries' },
-          { id: 'large-intestine', text: 'Bowel' },
-          { id: 'femur', text: 'Bones and muscles' },
-        ],
-        alt: 'A body seen from the front with four parts highlighted and named: the brain, the heart and arteries, the bowel, and the bones and muscles.',
-      },
     },
     {
       id: 'benefits',

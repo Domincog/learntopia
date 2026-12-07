@@ -2,6 +2,102 @@
   "course": "fitness",
   "note": "Written by tools/fetch-image.mjs. Do not edit by hand: run the tool.",
   "images": {
+    "muscles-front": {
+      "id": "muscles-front",
+      "file": "muscles-front.jpg",
+      "src": "content/media/fitness/muscles-front.jpg?v=53a77ecb",
+      "width": 500,
+      "height": 570,
+      "bytes": 39242,
+      "sha256": "53a77ecb620f35fd6228d4bee274596bf25e172c5a2a04d901c9bd843b30084c",
+      "small": {
+        "file": "muscles-front.480.jpg",
+        "src": "content/media/fitness/muscles-front.480.jpg?v=5853c75b",
+        "width": 421,
+        "height": 480,
+        "bytes": 26455,
+        "sha256": "5853c75b996b3cbc9871556b4de6c2d97f7d980f8a46ba7b01b2559dbaca3cdd"
+      },
+      "title": "File:Muscles; anterior view; unlabeled.png",
+      "requested": "File:Muscles; anterior view; unlabeled.png",
+      "name": "Muscles; anterior view; unlabeled",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Muscles;_anterior_view;_unlabeled.png",
+      "author": "OpenStax",
+      "authorDerived": "OpenStax",
+      "authorApi": "OpenStax",
+      "credit": "File:1105_Anterior_and_Posterior_Views_of_Muscles.jpg",
+      "date": "2017-12-24",
+      "license": "CC BY 4.0",
+      "licenseCode": "cc-by-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "attributionRequired": true,
+      "publicDomain": false,
+      "original": {
+        "width": 659,
+        "height": 751,
+        "mime": "image/png"
+      },
+      "downloaded": {
+        "width": 500,
+        "height": 570
+      },
+      "options": {
+        "crop": null,
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "resized",
+      "fetched": "2026-12-07"
+    },
+    "skeleton-back": {
+      "id": "skeleton-back",
+      "file": "skeleton-back.jpg",
+      "src": "content/media/fitness/skeleton-back.jpg?v=24a35f2f",
+      "width": 468,
+      "height": 1100,
+      "bytes": 62496,
+      "sha256": "24a35f2f5b49a3029c387fb1448c6afd0d2ee7ab0366163c44b861ef7ff133a0",
+      "small": {
+        "file": "skeleton-back.480.jpg",
+        "src": "content/media/fitness/skeleton-back.480.jpg?v=e04c0793",
+        "width": 204,
+        "height": 480,
+        "bytes": 12298,
+        "sha256": "e04c0793f3e81b2a091c9188945ccd33b55fff5c12beee8be7d94fe258306d35"
+      },
+      "title": "File:Human skeleton back no-text no-color.svg",
+      "requested": "File:Human skeleton back no-text no-color.svg",
+      "name": "Human skeleton back no-text no-color",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Human_skeleton_back_no-text_no-color.svg",
+      "author": "LadyofHats Mariana Ruiz Villarreal",
+      "authorDerived": "LadyofHats Mariana Ruiz Villarreal",
+      "authorApi": "LadyofHats Mariana Ruiz Villarreal",
+      "authorCheck": "a public-domain work credited to a wiki user: the maker, or only the uploader?",
+      "credit": "made it myself",
+      "date": "2007-09-25",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "attributionRequired": false,
+      "publicDomain": true,
+      "original": {
+        "width": 343,
+        "height": 807,
+        "mime": "image/svg+xml"
+      },
+      "downloaded": {
+        "width": 960,
+        "height": 2256
+      },
+      "options": {
+        "crop": null,
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "resized",
+      "fetched": "2026-12-07"
+    },
     "spine-mri": {
       "id": "spine-mri",
       "file": "spine-mri.jpg",

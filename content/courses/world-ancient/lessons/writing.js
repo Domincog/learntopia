@@ -38,20 +38,6 @@ const LETTER_A =
   '<text class="fig-label-sm" x="185" y="122" text-anchor="middle">Phoenician ’alep</text><text class="fig-label-sm text-muted" x="185" y="139" text-anchor="middle">about 1000 BCE</text>' +
   '<text class="fig-label-sm" x="302" y="122" text-anchor="middle">Greek alpha</text><text class="fig-label-sm text-muted" x="302" y="139" text-anchor="middle">about 750 BCE</text>';
 
-// From counting to writing in three pictures: loose tokens, tokens sealed in a marked ball, marks alone on a tablet.
-function tokens() {
-  const clay = 'class="fill-orange-soft stroke-ink" stroke-width="2.5" stroke-linejoin="round"';
-  const dent = (x, y, r = 4) => `<circle class="fill-none stroke-ink" stroke-width="2" cx="${x}" cy="${y}" r="${r}"/>`;
-  const arrow = (x) => `<g class="stroke-orange fill-none" stroke-width="2.5" stroke-linecap="round"><path d="M${x} 58 L${x + 30} 58"/><path d="M${x + 22} 51 L${x + 30} 58 L${x + 22} 65"/></g>`;
-  const label = (x, a, b) => `<text class="fig-label-sm" x="${x}" y="118" text-anchor="middle">${a}</text><text class="fig-label-sm text-muted" x="${x}" y="135" text-anchor="middle">${b}</text>`;
-  return `<path ${clay} d="M30 76 L42 48 L54 76 Z"/><circle ${clay} cx="74" cy="50" r="11"/><rect ${clay} x="62" y="68" width="26" height="13" rx="6.5"/>`
-    + arrow(104)
-    + `<circle ${clay} cx="182" cy="58" r="36"/>` + dent(168, 46) + dent(184, 40) + dent(198, 52) + '<path class="stroke-ink fill-none" stroke-width="2" stroke-linecap="round" d="M166 68 L174 78 M178 66 L186 76"/>'
-    + arrow(232)
-    + `<rect ${clay} x="276" y="28" width="62" height="60" rx="9"/>` + dent(292, 44) + dent(306, 44) + dent(320, 44) + '<path class="stroke-ink fill-none" stroke-width="2" stroke-linecap="round" d="M290 62 L298 74 M304 62 L312 74"/>'
-    + label(58, 'tokens', 'one each') + label(182, 'sealed in a ball', 'marked outside') + label(307, 'a flat tablet', 'the marks alone');
-}
-
 // A dot on the lesson's timeline, with its date and wording taken from the course table.
 const dot = (id, label, color, short = label) => ({
   id, year: yearOf(id), label, short, color,
@@ -107,12 +93,17 @@ export default {
            a flat tablet, and the tokens are left out.
 
         Each step drops something that is no longer needed.
+
+        The photograph shows step 2: a ball from Susa, just east of
+        Mesopotamia, with the tokens that were sealed inside it. The pattern
+        on this one was made by rolling a carved seal over the wet clay, as
+        a signature.
       `,
-      figure: {
-        type: 'svg', viewBox: '0 0 364 146', maxWidth: 520,
-        alt: 'Three drawings in a row joined by arrows. First, three loose clay tokens of different shapes. Then a clay ball with marks pressed into its surface. Then a flat clay tablet carrying the same kinds of marks.',
-        content: tokens(),
-      },
+      figure: photo(MEDIA['token-envelope'], {
+        alt: 'A museum display. Above, a rough ball of pale clay, its whole surface covered with a raised pattern, held on a stand. Below it, eight small pale clay pieces laid out in rows: six rounded pellets and two larger flat ones.',
+        caption: 'A clay ball and the tokens from inside it, Susa, 3500 to 3100 BCE',
+        creditLabel: 'Object',
+      }),
     },
     {
       id: 'beer-tablet',

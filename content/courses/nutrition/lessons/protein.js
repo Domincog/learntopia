@@ -149,8 +149,12 @@ export default {
         Your body can make **eleven** of the twenty from other materials.
         The other **${ESSENTIAL_AMINO_ACIDS.length}** it cannot make: they are
         the **essential amino acids**, and they have to arrive in food.
+
+        The diagram is a tally, one bead for each amino acid. It does not
+        show a protein: a real one is a chain that is often hundreds of
+        amino acids long.
       `,
-      figure: { type: 'svg', viewBox: '0 0 460 172', maxWidth: 500, content: AMINO_SVG, alt: 'Twenty beads on two strings, one bead for each amino acid. Nine are marked E for essential: they must come from food. The other eleven can be made by the body.' },
+      figure: { type: 'svg', viewBox: '0 0 460 172', maxWidth: 500, content: AMINO_SVG, alt: 'A tally drawn as twenty beads on two strings, one bead for each amino acid. Nine are marked E for essential: they must come from food. The other eleven can be made by the body.' },
     },
     {
       id: 'explore',
@@ -192,8 +196,9 @@ export default {
         little short of one. **Grains** are low in lysine; **pulses** (beans,
         lentils, chickpeas) are low in methionine.
 
-        Eaten together, each covers the other's gap, as the sketch shows:
-        rice and beans, dal and roti, hummus and bread.
+        Eaten together, each covers the other's gap: rice and beans, dal
+        and roti, hummus and bread. The sketch shows the idea. Its bars
+        are not measured amounts.
 
         The body draws on a pool of amino acids that lasts through the day,
         so the two do not have to arrive at the same meal.

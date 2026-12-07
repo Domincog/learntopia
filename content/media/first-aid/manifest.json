@@ -160,6 +160,103 @@
       "changes": "cropped and resized",
       "fetched": "2026-11-14"
     },
+    "aed-pads": {
+      "id": "aed-pads",
+      "file": "aed-pads.jpg",
+      "src": "content/media/first-aid/aed-pads.jpg?v=c372f574",
+      "width": 500,
+      "height": 645,
+      "bytes": 74196,
+      "sha256": "c372f57408074b78fba39314a14fa37da810d3c5b196a47e42e9b16c537a64c3",
+      "small": {
+        "file": "aed-pads.480.jpg",
+        "src": "content/media/first-aid/aed-pads.480.jpg?v=c7f76261",
+        "width": 372,
+        "height": 480,
+        "bytes": 34929,
+        "sha256": "c7f762610e57768b3b0213534f76c8847bbb24c60dfe0fe59bb79890f3ef34cf"
+      },
+      "title": "File:Defibrillation Electrode Position.jpg",
+      "requested": "File:Defibrillation Electrode Position.jpg",
+      "name": "Defibrillation Electrode Position",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Defibrillation_Electrode_Position.jpg",
+      "author": "PhilippN",
+      "authorDerived": "PhilippN",
+      "authorApi": "PhilippN",
+      "credit": "created using Image:Blodpumpe.png and Image:Gray1219.png",
+      "date": "2007-11",
+      "license": "CC BY-SA 3.0",
+      "licenseCode": "cc-by-sa-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attributionRequired": true,
+      "publicDomain": false,
+      "original": {
+        "width": 612,
+        "height": 790,
+        "mime": "image/jpeg"
+      },
+      "downloaded": {
+        "width": 500,
+        "height": 645
+      },
+      "options": {
+        "crop": null,
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "resized",
+      "fetched": "2026-12-07",
+      "creditLabel": "Illustration"
+    },
+    "aed-pads-2": {
+      "id": "aed-pads-2",
+      "file": "aed-pads-2.jpg",
+      "src": "content/media/first-aid/aed-pads-2.jpg?v=ee59ffb8",
+      "width": 759,
+      "height": 1100,
+      "bytes": 43970,
+      "sha256": "ee59ffb8d635647c27487d45d0e9eed8b6f9fc538c742b4223d26c73f0d16a71",
+      "small": {
+        "file": "aed-pads-2.480.jpg",
+        "src": "content/media/first-aid/aed-pads-2.480.jpg?v=b66487a5",
+        "width": 331,
+        "height": 480,
+        "bytes": 13594,
+        "sha256": "b66487a578c6c52a299921c26112f62f3e2cd18cc4d6057be2894e596c6613cc"
+      },
+      "title": "File:Defib electrode placement.png",
+      "requested": "File:Defib electrode placement.png",
+      "name": "Defib electrode placement",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Defib_electrode_placement.png",
+      "author": "Owain Davies",
+      "authorDerived": "Owain Davies",
+      "authorApi": "Owain Davies",
+      "credit": "Original",
+      "date": "2012-02-05",
+      "license": "CC BY 3.0",
+      "licenseCode": "cc-by-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "attributionRequired": true,
+      "publicDomain": false,
+      "original": {
+        "width": 1188,
+        "height": 1723,
+        "mime": "image/png"
+      },
+      "downloaded": {
+        "width": 960,
+        "height": 1392
+      },
+      "options": {
+        "crop": null,
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "resized",
+      "fetched": "2026-12-07"
+    },
     "asthma-airways": {
       "id": "asthma-airways",
       "file": "asthma-airways.jpg",
@@ -312,6 +409,56 @@
       "fetched": "2026-11-23",
       "authorOverride": "Senior Master Sgt. DeAndre Curtiss, U.S. Air Force",
       "creditLabel": "Photo"
+    },
+    "heart-attack-pain": {
+      "id": "heart-attack-pain",
+      "file": "heart-attack-pain.jpg",
+      "src": "content/media/first-aid/heart-attack-pain.jpg?v=036b2f6d",
+      "width": 330,
+      "height": 363,
+      "bytes": 12778,
+      "sha256": "036b2f6d8ac740e811011d1413abd83524b5bddb1df62c3d163aecc9f94e732d",
+      "small": {
+        "file": "heart-attack-pain.480.jpg",
+        "src": "content/media/first-aid/heart-attack-pain.480.jpg?v=c664d34b",
+        "width": 330,
+        "height": 363,
+        "bytes": 10822,
+        "sha256": "c664d34b817477efced96045f02f611f4034eb31b2c625830947280df1dcf813"
+      },
+      "title": "File:AMI pain front.png",
+      "requested": "File:AMI pain front.png",
+      "name": "AMI pain front",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:AMI_pain_front.png",
+      "author": "J. Heuser",
+      "authorDerived": "J. Heuser JHeuser",
+      "authorApi": "J. Heuser JHeuser",
+      "credit": "self made (based upon image:Gray1219.png from Gray's Anatomy) - selbst gemacht unter Verwendung von image:Gray1219.png aus Gray's Anatomy",
+      "date": "2006-05",
+      "license": "CC BY-SA 3.0",
+      "licenseCode": "cc-by-sa-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "attributionRequired": true,
+      "publicDomain": false,
+      "original": {
+        "width": 384,
+        "height": 422,
+        "mime": "image/png"
+      },
+      "downloaded": {
+        "width": 330,
+        "height": 363
+      },
+      "options": {
+        "crop": null,
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "resized",
+      "fetched": "2026-12-07",
+      "authorOverride": "J. Heuser",
+      "creditLabel": "Illustration"
     },
     "recovery-position": {
       "id": "recovery-position",

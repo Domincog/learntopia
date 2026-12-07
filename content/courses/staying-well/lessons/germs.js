@@ -12,6 +12,7 @@ const KIND_OPTIONS = [['bacteria', 'A bacterium'], ['virus', 'A virus'], ['fungu
 // A red blood cell (7 µm across), a bacterium (2 µm long) and a virus (0.1 µm) drawn to one scale: 20 px per µm.
 const SIZES = {
   type: 'svg', viewBox: '0 0 400 190', maxWidth: 460,
+  caption: 'A diagram of sizes, drawn to one scale: not a likeness of the cells',
   alt: 'Three things drawn to the same scale. A red blood cell is a disc 7 micrometres across. A rod-shaped bacterium beside it is 2 micrometres long, less than a third of that. A virus is a dot one tenth of a micrometre across, barely visible.',
   content:
     '<circle class="fill-red-soft stroke-red" stroke-width="2.5" cx="96" cy="78" r="70"/>'
@@ -19,7 +20,7 @@ const SIZES = {
     + '<text class="fig-label" x="96" y="176" text-anchor="middle">red blood cell, 7 µm</text>'
     + '<rect class="fill-teal stroke-ink" stroke-width="2.5" x="280" y="26" width="40" height="18" rx="9"/>'
     + '<text class="fig-label" x="300" y="68" text-anchor="middle">bacterium, 2 µm</text>'
-    + '<circle class="fill-violet" cx="300" cy="112" r="1.6"/>'
+    + '<circle class="fill-violet" cx="300" cy="112" r="1"/>'
     + '<circle class="fill-none stroke-violet" stroke-width="1.5" stroke-dasharray="3 3" cx="300" cy="112" r="10"/>'
     + '<text class="fig-label" x="300" y="146" text-anchor="middle">virus, 0.1 µm</text>'
     + '<text class="fig-label-sm text-muted" x="300" y="164" text-anchor="middle">(the dot inside the ring)</text>',

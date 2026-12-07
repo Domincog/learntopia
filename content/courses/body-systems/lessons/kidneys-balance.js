@@ -36,6 +36,19 @@ const LOOP_FIGURE = {
   alt: 'A loop of four boxes joined by arrows. One: something changes (core temperature drops). Two: sensors in the skin and the brain notice. Three: a control centre compares with the set point. Four: effectors act (shivering pushes the temperature back), which leads round to box one again.',
 };
 
+// Parts of plate 1120 of Gray's Anatomy (1918), "The relations of the kidneys from behind", traced on the
+// stored picture. Seen from behind, so the person's left is on the viewer's left: the spleen lies above the
+// left kidney and the liver above the right one, as the plate's own lettering says.
+const KIDNEY_PLATE = [
+  { id: 'left-kidney', x: 0.265, y: 0.6, label: 'Left kidney', color: 'violet',
+    shape: [[0.235, 0.402], [0.275, 0.397], [0.328, 0.403], [0.353, 0.43], [0.357, 0.468], [0.335, 0.5], [0.33, 0.545], [0.343, 0.588], [0.362, 0.62], [0.348, 0.652], [0.305, 0.667], [0.257, 0.652], [0.217, 0.613], [0.193, 0.55], [0.188, 0.48], [0.202, 0.428]] },
+  { id: 'right-kidney', x: 0.77, y: 0.63, label: 'Right kidney', color: 'violet',
+    shape: [[0.712, 0.428], [0.742, 0.418], [0.798, 0.432], [0.837, 0.472], [0.847, 0.53], [0.838, 0.598], [0.808, 0.652], [0.76, 0.682], [0.702, 0.682], [0.668, 0.653], [0.658, 0.622], [0.682, 0.602], [0.711, 0.59], [0.716, 0.55], [0.706, 0.5], [0.702, 0.46]] },
+  { id: 'spine', x: 0.485, y: 0.205, r: 0.05, label: 'Spine' },
+  { id: 'spleen', x: 0.275, y: 0.352, r: 0.04, label: 'Spleen' },
+  { id: 'liver', x: 0.69, y: 0.365, r: 0.04, label: 'Liver' },
+];
+
 export default {
   id: 'kidneys-balance',
   steps: [
@@ -112,7 +125,7 @@ export default {
         For temperature the control centre is the **hypothalamus**, a small region at the base
         of the brain. A room thermostat works on the same plan.
       `,
-      figure: LOOP_FIGURE,
+      figure: { ...LOOP_FIGURE, caption: 'A diagram of the loop, for a body that is getting cold' },
     },
     {
       id: 'tune',
@@ -216,8 +229,8 @@ export default {
       text: `
         Temperature is one thing held steady. The make-up of the blood is another, and
         that is the work of the **kidneys**. They sit high at the back of the abdomen, one
-        on each side of the spine, partly tucked under the lowest ribs. (The figure is
-        seen **from behind**.)
+        on each side of the spine, partly tucked under the lowest ribs. (The picture is an
+        engraving that shows them **from behind**.)
 
         Each kidney holds about a million tiny units, and each unit works in two steps.
 
@@ -229,10 +242,13 @@ export default {
         What is left is urine. By taking back a little more or a little less, the kidneys
         hold the body's water and salt steady.
       `,
-      figure: {
-        type: 'body-map', view: 'back-torso', show: ['spine', 'ribs', 'pelvis', 'kidneys'], labels: ['kidneys', 'ribs', { id: 'thoracic-spine', text: 'Spine' }],
-        alt: 'The trunk seen from behind, with the spine, the ribs and the pelvis. The two kidneys lie high in the back of the abdomen, one on each side of the spine, partly covered by the lowest ribs.',
-      },
+      figure: photo(MEDIA['kidneys-back'], {
+        alt: 'An old engraving of the inside of the abdomen seen from behind, with the two kidneys coloured yellow. They are bean-shaped and lie one on each side of the spine, the left one a little higher than the right. The spleen lies above the left kidney and the liver above the right one. A tube, the ureter, runs down from each kidney.',
+        caption: 'An engraving from *Gray\'s Anatomy* (1918), seen from behind: the person\'s left is on your left. The kidneys have been coloured in.',
+        creditLabel: 'Illustration', maxWidth: 400,
+        mode: 'label', highlight: [],
+        hotspots: KIDNEY_PLATE,
+      }),
     },
     {
       id: 'kidney-where',

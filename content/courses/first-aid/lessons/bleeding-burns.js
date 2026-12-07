@@ -5,14 +5,32 @@
 // British Burn Association, St John Ambulance, Stop the Bleed, Concussion in Sport Group 2022).
 //
 // Every step is tone: 'sober'. No picture or drawing in this lesson shows an injury.
+import { photo } from '../../../media.js';
+import { MEDIA } from '../../../media/first-aid/index.js';
 import { BURN_COOL_MINUTES, NOSE_PINCH_MINUTES, TOURNIQUET_ABOVE_CM, PRESS_MODEL_MINUTES, BLEED_ACTIONS, BLEED_CASES, BURN_LEVELS, BURN_CASES } from '../helpers.js';
 
 const COOL = BURN_COOL_MINUTES.usual;
 
-// The example on the teaching screen `tourniquet`: a wound on the thigh, and the band 6 cm above it
-// (5 units of the drawing are 1 cm: docs/BODY.md). The graded step that follows has its wound on the lower leg.
-const TEACH_WOUND = [244, 580];
-const TEACH_BAND = [247, 548];
+/**
+ * The leg of `tourniquet-where`, on the published drawing of the skeleton seen from the front: five numbered
+ * points down one leg. Point 4 is where the story puts the wound, about halfway down the shin. The band goes
+ * 5 to 7 cm above it (ERC 2021 First Aid; Stop the Bleed), on the shin, clear of the knee. Distances are
+ * measured in the drawing itself: its thigh bone is taken as 45 cm long, an average adult's.
+ */
+const LEG_SPOTS = [
+  // LEG_SPOTS_PLACEHOLDER
+];
+
+/**
+ * Six bones on the same drawing (`teach-breaks`, `breaks-call`), each outlined where the drawing prints it.
+ * St John Ambulance and the NHS: an ambulance for a suspected break of the back or neck, the hip or the thigh;
+ * someone with a broken collarbone, forearm or hand can usually travel sitting up, the arm supported.
+ */
+const BREAK_SPOTS = [
+  // BREAK_SPOTS_PLACEHOLDER
+];
+const STAY_PUT = ['b-back', 'b-hip', 'b-thigh'];
+const ARM_BREAKS = ['b-collar', 'b-forearm', 'b-hand'];
 
 /** The nosebleed first aid, sentence by sentence: listed in `teach-object-nose`, completed in `nosebleed`. */
 const NOSE_LEAN = 'so that the blood runs out of the nose and is not swallowed';
@@ -111,29 +129,24 @@ const steps = [
     type: 'interact',
     title: 'Where the band goes',
     text: `
-      A deep wound on Viktor's lower leg, marked with a cross, is bleeding in spurts, and
-      firm pressure has not controlled it. Help has been called, and a tourniquet is to hand.
+      A deep wound halfway down Viktor's shin is bleeding in spurts, and firm pressure has not
+      controlled it. Help has been called, and a tourniquet is to hand. The drawing shows the
+      bones of his legs from the front, and **the wound is at point 4**.
 
       **Tap the place where the tourniquet goes.**
     `,
-    widget: {
-      type: 'body-map', view: 'leg', mode: 'pickMarker', show: ['femur', 'kneecap', 'tibia', 'fibula'],
-      markerLabels: 'after', answer: 'above',
-      markers: [
-        { at: [236, 772], label: 'Wound', shape: 'cross', color: 'red', size: 'l' },
-        { id: 'high', at: [252, 492], label: 'High on the thigh' },
-        { id: 'joint', at: [238, 636], label: 'On the knee' },
-        { id: 'above', at: [237, 738], label: 'Just above the wound' },
-        { id: 'below', at: [235, 822], label: 'Below the wound' },
-      ],
-      zoom: false,
-      alt: 'The legs of a figure facing you, with the bones shown. A cross marks a wound low on one shin. Four lettered points lie on the same leg: high on the thigh, on the knee, a few centimetres above the wound, and below the wound near the ankle.',
-    },
+    widget: photo(MEDIA['skeleton-legs'], {
+      alt: 'A drawing of the bones of the legs, seen from the front, from the hips to the feet. Five numbered points lie down one leg: high on the thigh bone, on the knee, on the upper shin, halfway down the shin, and low on the shin near the ankle.',
+      caption: 'The bones of the legs, from the front: a drawing',
+      creditLabel: 'Illustration',
+      hotspots: LEG_SPOTS,
+    }),
     check: (s) => s.picked === 'above'
       || (s.picked === 'high' ? 'A band there would stop the bleeding too, and some courses teach it for a wound that cannot be found. This wound is in plain sight, so the guidelines place the band closer to it, which spares more of the leg.'
         : s.picked === 'joint' ? 'Not over a joint: the band cannot squeeze the vessels shut there.'
-          : s.picked === 'below' ? 'That is beyond the wound. Blood comes from the heart, so it would reach the wound before it reached the band.'
-            : 'Tap one of the four points on the leg.'),
+          : s.picked === 'wound' ? 'That is the wound itself. The band goes round the limb a little way from it, on the side of the heart.'
+            : s.picked === 'below' ? 'That is beyond the wound. Blood comes from the heart, so it would reach the wound before it reached the band.'
+              : 'Tap one of the numbered points on the leg.'),
     solution: { picked: 'above' },
     explain: `
       **A few centimetres above the wound, on the heart's side of it, and never over a joint.**
@@ -313,15 +326,13 @@ const steps = [
       arm supported. For a suspected break of the **back, hip or thigh**, do not move them: call
       the emergency number.
     `,
-    figure: {
-      type: 'body-map', view: 'body', static: true, show: ['skeleton'], zoom: false,
-      markers: [
-        { at: 'lumbar-spine', label: 'Back', color: 'red', labelPos: 'left' },
-        { at: 'hip-joint:right', label: 'Hip', color: 'red', labelPos: 'left' },
-        { at: 'femur:right', label: 'Thigh', color: 'red', labelPos: 'left' },
-      ],
-      alt: 'A skeleton facing you, with three places marked in red: the lower spine, a hip joint and a thigh bone. A suspected break in any of them means "do not move them: call the emergency number".',
-    },
+    figure: photo(MEDIA['skeleton-front'], {
+      alt: 'A drawing of a skeleton from the shoulders to the knees, seen from the front. Three parts are highlighted and named: the lower spine, a hip joint and a thigh bone. A suspected break in any of them means "do not move them: call the emergency number".',
+      caption: 'Back, hip or thigh: do not move them, call',
+      creditLabel: 'Illustration',
+      mode: 'label',
+      hotspots: BREAK_SPOTS.filter((b) => STAY_PUT.includes(b.id)),
+    }),
   },
   {
     id: 'breaks',
@@ -360,24 +371,17 @@ const steps = [
       **Tap the three places where a suspected break means "do not move them: call the
       emergency number".**
     `,
-    widget: {
-      type: 'body-map', view: 'body', mode: 'pickMarkers', show: ['skeleton'], max: 3, markerLabels: 'after',
-      answer: ['b-back', 'b-hip', 'b-thigh'],
-      markers: [
-        { id: 'b-collar', at: 'collarbone:right', label: 'Collarbone' },
-        { id: 'b-forearm', at: 'radius:right', label: 'Forearm' },
-        { id: 'b-hand', at: 'hand-bones:right', label: 'Hand' },
-        { id: 'b-back', at: 'lumbar-spine', label: 'Back' },
-        { id: 'b-hip', at: 'hip-joint:left', label: 'Hip' },
-        { id: 'b-thigh', at: 'femur:left', label: 'Thigh' },
-      ],
-      zoom: false,
-      alt: 'A skeleton facing you, with six lettered points: on a collarbone, a forearm, a hand, the lower spine, a hip joint and a thigh bone.',
-    },
+    widget: photo(MEDIA['skeleton-front'], {
+      alt: 'A drawing of a skeleton from the shoulders to the knees, seen from the front, with six numbered bones: a collarbone, the bones of a forearm, a hand, the lower spine, a hip joint and a thigh bone.',
+      caption: 'A skeleton from the front: a drawing',
+      creditLabel: 'Illustration',
+      mode: 'pickMany', max: 3,
+      hotspots: BREAK_SPOTS,
+    }),
     check: (s) => {
-      const arm = s.picked.filter((id) => ['b-collar', 'b-forearm', 'b-hand'].includes(id)).length;
-      if (s.picked.join() === 'b-back,b-hip,b-thigh') return true;
-      if (s.count < 3) return `Choose three places: ${3 - s.count} to go.`;
+      const arm = s.picked.filter((id) => ARM_BREAKS.includes(id)).length;
+      if (s.picked.length === 3 && STAY_PUT.every((id) => s.picked.includes(id))) return true;
+      if (s.picked.length < 3) return `Choose three places: ${3 - s.picked.length} to go.`;
       return arm === 1 ? 'Two of those are right. Someone with a broken collarbone, forearm or hand can usually sit up and travel with the arm supported.'
         : 'With a broken collarbone, forearm or hand a person can usually sit up and travel, the arm supported. Which breaks make any movement risky?';
     },

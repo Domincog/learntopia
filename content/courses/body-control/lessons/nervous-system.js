@@ -1,9 +1,35 @@
 // The Body II: Control, Defence and Movement · Lesson 1 · Wired
 //
 // Driving question: why does your hand leave a hot pan before you feel the pain?
-import { DISCLAIMER, NERVE, NERVE_PATHS, NERVE_FIBRES, SYNAPSE_STEPS, BRAIN, AUTONOMIC, NEURON_FIGURE, SYNAPSE_FIGURE, REFLEX_FIGURE, tidyNum } from '../helpers.js';
+import { photo } from '../../../media.js';
+import { MEDIA } from '../../../media/body-control/index.js';
+import { DISCLAIMER, NERVE, NERVE_PATHS, NERVE_FIBRES, SYNAPSE_STEPS, BRAIN, AUTONOMIC, NEURON_FIGURE, REFLEX_FIGURE, tidyNum } from '../helpers.js';
 
 const BRAIN_IDS = Object.keys(BRAIN);
+
+/**
+ * The six parts of the brain, outlined on the published drawing "brain-lobes" (a brain seen from its
+ * left side, each part printed in its own colour). Every outline was traced on that picture, just
+ * inside the printed edge of the coloured area.
+ */
+const BRAIN_SHAPES = {
+  'frontal-lobe': { x: 0.22, y: 0.36, color: 'orange', alt: 'the large front part of the brain',
+    shape: [[0.51, 0.08], [0.42, 0.075], [0.32, 0.095], [0.22, 0.145], [0.13, 0.205], [0.07, 0.275], [0.04, 0.36], [0.04, 0.46], [0.065, 0.555], [0.12, 0.62], [0.18, 0.65], [0.22, 0.65], [0.235, 0.6], [0.27, 0.545], [0.32, 0.5], [0.38, 0.465], [0.405, 0.45], [0.415, 0.38], [0.44, 0.28], [0.475, 0.19]] },
+  'parietal-lobe': { x: 0.6, y: 0.25, color: 'red', alt: 'the upper part of the brain, behind the front part',
+    shape: [[0.53, 0.08], [0.6, 0.085], [0.68, 0.135], [0.745, 0.19], [0.79, 0.245], [0.765, 0.3], [0.735, 0.37], [0.715, 0.44], [0.71, 0.47], [0.66, 0.445], [0.6, 0.41], [0.545, 0.38], [0.5, 0.395], [0.46, 0.425], [0.415, 0.45], [0.425, 0.38], [0.45, 0.28], [0.485, 0.19]] },
+  'temporal-lobe': { x: 0.45, y: 0.58, color: 'green', alt: 'the long part low on the side of the brain',
+    shape: [[0.405, 0.46], [0.46, 0.43], [0.5, 0.4], [0.54, 0.385], [0.6, 0.415], [0.66, 0.45], [0.708, 0.48], [0.7, 0.56], [0.7, 0.628], [0.62, 0.665], [0.56, 0.688], [0.5, 0.7], [0.46, 0.71], [0.43, 0.74], [0.395, 0.77], [0.35, 0.78], [0.29, 0.765], [0.245, 0.72], [0.23, 0.665], [0.24, 0.61], [0.27, 0.555], [0.32, 0.51], [0.37, 0.475]] },
+  'occipital-lobe': { x: 0.81, y: 0.47, color: 'blue', alt: 'the part at the very back of the brain',
+    shape: [[0.8, 0.25], [0.83, 0.29], [0.865, 0.36], [0.895, 0.44], [0.905, 0.52], [0.895, 0.585], [0.865, 0.628], [0.835, 0.638], [0.8, 0.628], [0.76, 0.62], [0.72, 0.622], [0.708, 0.585], [0.708, 0.53], [0.718, 0.475], [0.73, 0.43], [0.75, 0.37], [0.778, 0.3]] },
+  cerebellum: { x: 0.7, y: 0.76, color: 'violet', alt: 'the finely ridged part underneath, at the back',
+    shape: [[0.52, 0.71], [0.56, 0.698], [0.62, 0.675], [0.7, 0.64], [0.76, 0.63], [0.815, 0.64], [0.825, 0.67], [0.822, 0.72], [0.805, 0.775], [0.77, 0.82], [0.72, 0.855], [0.66, 0.878], [0.6, 0.882], [0.565, 0.868], [0.542, 0.84], [0.538, 0.815], [0.522, 0.795], [0.52, 0.75]] },
+  brainstem: { x: 0.475, y: 0.76, color: 'teal', alt: 'the stalk that leads down from the underside of the brain',
+    shape: [[0.435, 0.735], [0.46, 0.717], [0.495, 0.708], [0.512, 0.725], [0.513, 0.76], [0.512, 0.79], [0.528, 0.812], [0.535, 0.845], [0.56, 0.87], [0.595, 0.885], [0.625, 0.89], [0.645, 0.915], [0.67, 0.95], [0.64, 0.962], [0.615, 0.95], [0.585, 0.91], [0.555, 0.875], [0.525, 0.842], [0.508, 0.812], [0.485, 0.812], [0.46, 0.797], [0.44, 0.772]] },
+};
+/** The same six parts as hotspots: the name from the BRAIN table, and what the part mainly does as its note. */
+const BRAIN_SPOTS = BRAIN_IDS.map((id) => ({ id, label: BRAIN[id][0], note: `Deals mainly with ${BRAIN[id][1]}.`, ...BRAIN_SHAPES[id] }));
+const BRAIN_ALT = 'A drawing of a brain seen from its left side, each part printed in its own colour and named: the frontal lobe at the front, the parietal lobe behind it at the top, the occipital lobe at the back, the temporal lobe low on the side, the finely ridged cerebellum underneath at the back, and the brain stem leading down from the underside.';
+const BRAIN_CAPTION = 'The brain from its left side: a simplified textbook drawing';
 const IMPULSE = { type: 'nerve-impulse', threshold: 4, speeds: { bare: NERVE.slowSpeed, myelin: NERVE.fastSpeed } };
 
 export default {
@@ -254,9 +280,16 @@ export default {
         tiny packets at the end of the axon. The next cell carries
         **receptors** that the transmitter fits.
 
+        In the diagram, a packet is called a *synaptic vesicle*, the gap
+        the *synaptic cleft*, and the transmitter is drawn as green dots.
+
         **Put the handover in order.**
       `,
-      figure: SYNAPSE_FIGURE,
+      figure: photo(MEDIA.synapse, {
+        alt: 'A labelled diagram of a synapse. At the top, the swollen end of an axon holds round packets full of green dots; one packet has opened at the lower edge and is spilling its dots into a narrow gap. Below the gap is the surface of the next cell, studded with small Y-shaped receptors, some with a dot sitting in them.',
+        caption: 'A synapse, drawn as a diagram: the end of an axon (top) and the next cell (bottom)',
+        creditLabel: 'Diagram',
+      }),
       items: SYNAPSE_STEPS,
       labels: ['First', 'Last'],
       explain: `
@@ -328,10 +361,11 @@ export default {
         The brain and spinal cord form the **central nervous system**; the
         nerves that fan out from them are the **peripheral** one.
 
-        Here is a head cut down the middle, facing left. **Tap at least
-        five parts of the brain** and read what each one does.
+        This drawing shows the brain from its left side, so the forehead
+        would be on the left. **Tap at least five parts of the brain** and
+        read what each one does.
       `,
-      widget: { type: 'body-map', view: 'head', mode: 'explore', show: ['skull', 'cerebrum', 'cerebellum', 'brainstem', 'spinal-cord'], pickable: [...BRAIN_IDS, 'spinal-cord'], alt: 'A head seen from the side and cut open down the middle, showing the brain inside the skull: four large regions of the wrinkled upper brain, a smaller ridged part at the lower back, and a stalk leading down into the spinal cord.' },
+      widget: photo(MEDIA['brain-lobes'], { alt: BRAIN_ALT, caption: BRAIN_CAPTION, creditLabel: 'Illustration', mode: 'explore', hotspots: BRAIN_SPOTS }),
       check: (s) => s.seenCount >= 5 || 'Tap a few more parts of the brain.',
       solution: { seen: ['frontal-lobe', 'parietal-lobe', 'occipital-lobe', 'temporal-lobe', 'cerebellum', 'brainstem'] },
       explain: `
@@ -360,8 +394,8 @@ export default {
 
             **Tap the part of the brain most likely to be injured.**
           `,
-          widget: { type: 'body-map', view: 'head', mode: 'pick', show: ['skull', 'cerebrum', 'cerebellum', 'brainstem', 'spinal-cord'], pickable: BRAIN_IDS, labels: BRAIN_IDS, answer: id, alt: 'A head seen from the side and cut open down the middle, with six parts of the brain named: the frontal, parietal, temporal and occipital lobes, the cerebellum and the brainstem.' },
-          check: (s) => s.picked === id || (BRAIN[s.picked] ? `That is ${s.nameThe}, which deals mainly with ${BRAIN[s.picked][1]}. Injury there would more likely cause ${BRAIN[s.picked][2]}.` : false),
+          widget: photo(MEDIA['brain-lobes'], { alt: BRAIN_ALT, caption: BRAIN_CAPTION, creditLabel: 'Illustration', mode: 'pick', hotspots: BRAIN_SPOTS }),
+          check: (s) => s.picked === id || (BRAIN[s.picked] ? `That is the ${BRAIN[s.picked][0].toLowerCase()}, which deals mainly with ${BRAIN[s.picked][1]}. Injury there would more likely cause ${BRAIN[s.picked][2]}.` : false),
           solution: { picked: id },
           hints: [`Which part deals with ${BRAIN[id][1]}?`],
           explain: `
@@ -392,7 +426,7 @@ export default {
           prunes others. This is **plasticity**: greatest in childhood,
           and it continues throughout life.
       `,
-      figure: { type: 'body-map', view: 'head', show: ['skull', 'cerebrum', 'cerebellum', 'brainstem', 'spinal-cord'], labels: BRAIN_IDS, alt: 'A head seen from the side and cut open down the middle, with six parts of the brain named: the frontal, parietal, temporal and occipital lobes, the cerebellum and the brainstem.' },
+      figure: photo(MEDIA['brain-lobes'], { alt: BRAIN_ALT, caption: BRAIN_CAPTION, creditLabel: 'Illustration' }),
     },
     {
       id: 'myths',
