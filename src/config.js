@@ -38,6 +38,17 @@ export const config = {
      */
     monthlyCost: 200,
   },
+  /**
+   * Widgets that stay in the code base but are switched off. A lesson may not use one (the validator
+   * refuses it), and if one is asked for anyway the app shows a short notice in its place. They remain
+   * in the widget gallery (#/dev/widgets) so that they can be examined and improved.
+   *
+   * 'body-map' draws the organs of the body in code. Shapes like these are easy to get subtly wrong,
+   * so until people who know anatomy have checked and refined the drawings, lessons show published
+   * pictures instead, with their parts highlighted (see docs/BODY.md and docs/IMAGES.md).
+   * Take a name out of this list to switch that widget on again.
+   */
+  disabledWidgets: ['body-map'],
   /** Semantic version of the app shell. */
   version: '1.1.0',
   /**

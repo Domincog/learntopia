@@ -259,11 +259,17 @@ figure: photo(MEDIA['angkor-wat'], {
   hotspots: [                  // parts of the picture: x, y in fractions of width and height, r in fractions of the WIDTH
     { id: 'fuji', x: 0.64, y: 0.69, r: 0.06, label: 'Mount Fuji', alt: 'a small peak in the distance' },
   ],
-  mode: 'pick',                // with hotspots: 'pick' (numbered rings, choose one), 'point' (nothing marked: tap or move a marker),
-                               //   'label' (rings with labels, nothing to answer)
-  hideLabels: true,            // pick: labels appear only once the step is answered (default). false shows them from the start
+  mode: 'pick',                // with hotspots: 'pick' (numbered marks, choose one), 'pickMany' (any number, at most `max`),
+                               //   'point' (nothing marked: tap or move a marker), 'label' (the parts with labels, nothing to answer),
+                               //   'explore' (tap a part to light it up and read its name and `note`)
+  hideLabels: true,            // pick, pickMany: labels appear only once the step is answered (default). false shows them from the start
+  highlight: ['liver'],        // label: which outlined parts are filled in (default: all)
+  legend: [{ color: 'orange', label: 'Makes digestive juices' }],   // a key under the picture
+  debug: true,                 // for authors: a grid in tenths of the picture, every part outlined
 }
 ```
+
+A hotspot with a **`shape`** (`[[x, y], …]`, the outline of the part) lights up as a region of the picture, in its `color`, and a tap anywhere on it counts; `note` is the sentence shown for it in `'explore'`. This is how lessons make a published anatomical plate, scan or map interactive: see [IMAGES.md, "Parts of a picture"](IMAGES.md#parts-of-a-picture), which also has the rule that outlines are traced on the picture and checked on screen.
 
 Under a figure the widget shows the credit as a link to the source page: "Photo: Jane Doe, CC BY-SA 4.0, via Wikimedia Commons", or "Public domain, via Wikimedia Commons". The enlarged view (tap the picture, or the round button; Esc closes) adds the work's name, a link to the licence and what was changed.
 
@@ -271,7 +277,7 @@ As a **choice option** (`options: [{ figure: photo(…), correct: true }, …]`)
 
 A `caption` may use inline Markdown (`*italic*`, `**bold**`, `$math$`). A picture under CC BY or CC BY-SA is never shown without a name: if its record has none, the line reads "Photo: author named on the source page, CC BY 2.5, via Wikimedia Commons" until someone records the author with `tools/fetch-image.mjs --author` (see [IMAGES.md](IMAGES.md#credits-that-need-a-hand)).
 
-**State:** `pick` → `{ picked: 'fuji' | null, label }`; `point` → `{ picked: id of the hotspot under the marker or null, point: { x, y } | null, label }`; otherwise `{}`.
+**State:** `pick` → `{ picked: 'fuji' | null, label }`; `pickMany` → `{ picked: [ids, in the order of hotspots], labels }`; `point` → `{ picked: id of the hotspot under the marker or null, point: { x, y } | null, label }`; `explore` → `{ selected, seen: [ids], seenCount }`; otherwise `{}`.
 
 ```js
 { type: 'interact', text: '**Tap Mount Fuji.**',
@@ -355,6 +361,8 @@ An interactive map of the world or of any region, drawn from public-domain Natur
 It has its own guide, with every option, the country and region identifiers, the state of each mode and advice on writing `check` functions: **[MAPS.md](MAPS.md)**.
 
 ### `body-map`
+
+> **Switched off in lessons** (`disabledWidgets` in `src/config.js`) until its drawings have been reviewed against an anatomy atlas. Lessons show published pictures with outlined parts instead ([photo](#photo)). The widget still runs in the gallery. See the status note at the top of [BODY.md](BODY.md).
 
 Every picture of the human body: the whole figure from the front and from behind, the chest and abdomen enlarged, the head in section, and schematics of the heart, the airways, the skin and a cell. All of it is original artwork drawn in code. Show a system, highlight and label structures, animate a flow, or use it for graded steps where the learner taps a structure, taps a marker or puts a marker on the right spot.
 
