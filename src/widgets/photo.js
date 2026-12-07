@@ -510,9 +510,11 @@ export default function create(spec, env) {
    * Labels that are showing must not cover one another (narrow portrait pictures, spots close
    * together). Labels are taken in order. One that overlaps an earlier label is moved: to the
    * other side of its ring, beside the ring, or pushed clear on its own side, whichever leaves it
-   * overlapping no label, covering the fewest other rings, and inside the picture. A label that
-   * overlaps no earlier label is never moved, so a picture without collisions looks exactly as
-   * it always did.
+   * overlapping no label, covering the fewest other rings, and inside the picture. A place where
+   * the label would sit nearer to another part's mark than to its own is avoided too: a name that
+   * reads as belonging to its neighbour is worse than a name beside its ring, and such a label is
+   * moved even if it overlaps nothing. Every other label that overlaps no earlier label stays
+   * where it is, so a picture without collisions looks exactly as it always did.
    */
   function arrange() {
     if (!layer || !layer.isConnected) return;
@@ -530,11 +532,18 @@ export default function create(spec, env) {
     if (!box.width || items.length < 2) return;
     const rect = (it) => it.tag.getBoundingClientRect();
     const hits = (a, b) => a.width > 0 && b.width > 0 && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
-    for (let i = 1; i < items.length; i++) {
+    // distance from the middle of a mark to the nearest edge of a label
+    const gap = (ring, to) => {
+      const x = ring.left + ring.width / 2;
+      const y = ring.top + ring.height / 2;
+      return Math.hypot(Math.max(to.left - x, 0, x - to.right), Math.max(to.top - y, 0, y - to.bottom));
+    };
+    for (let i = 0; i < items.length; i++) {
       const me = items[i];
       const labels = () => items.filter((o) => o !== me).map(rect);
-      if (!items.slice(0, i).some((o) => hits(rect(me), rect(o)))) continue;
       const rings = items.filter((o) => o !== me).map((o) => o.el.getBoundingClientRect());
+      const astray = () => { const mine = rect(me); const own = gap(me.el.getBoundingClientRect(), mine); return rings.some((o) => gap(o, mine) < own - 1); };
+      if (!items.slice(0, i).some((o) => hits(rect(me), rect(o))) && !astray()) continue;
       // how far to push the label, on the side it is on, to clear the labels it runs into there
       const clearance = (where) => {
         const mine = rect(me);
@@ -544,13 +553,13 @@ export default function create(spec, env) {
         return upward ? mine.bottom - Math.min(...inWay.map((o) => o.top)) + 4 : Math.max(...inWay.map((o) => o.bottom)) - mine.top + 4;
       };
       let best = null;
-      for (const [where, push] of [['flip', false], ['right', false], ['left', false], ['', true], ['flip', true]]) {
+      for (const [where, push] of [['', false], ['flip', false], ['right', false], ['left', false], ['', true], ['flip', true]]) {
         place(me, where, 0);
         const shift = push ? clearance(where) : 0;
         if (push) place(me, where, shift);
         const mine = rect(me);
         const outside = mine.top < box.top || mine.bottom > box.bottom || mine.left < box.left || mine.right > box.right;
-        const cost = labels().filter((o) => hits(mine, o)).length * 10 + rings.filter((o) => hits(mine, o)).length + (outside ? 100 : 0);
+        const cost = labels().filter((o) => hits(mine, o)).length * 10 + rings.filter((o) => hits(mine, o)).length + (outside ? 100 : 0) + (astray() ? 5 : 0);
         if (!best || cost < best.cost) best = { where, shift, cost };
         if (!cost) break;
       }

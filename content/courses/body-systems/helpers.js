@@ -233,7 +233,7 @@ export const TRUNK_PARTS = [
     shape: [[0.255, 0.6], [0.3, 0.595], [0.36, 0.6], [0.385, 0.62], [0.375, 0.655], [0.34, 0.675], [0.3, 0.67], [0.265, 0.645]] },
   { id: 'left-kidney', x: 0.74, y: 0.6, label: 'Left kidney', alt: 'a dark rounded shape at the waist, on the right of the picture', color: 'violet',
     shape: [[0.67, 0.61], [0.7, 0.64], [0.735, 0.652], [0.77, 0.64], [0.795, 0.6], [0.8, 0.55], [0.78, 0.52], [0.74, 0.53], [0.7, 0.56], [0.67, 0.585]] },
-  { id: 'intestines', x: 0.5, y: 0.8, label: 'Intestines', alt: 'pale coils that fill the lower part of the trunk', color: 'green',
+  { id: 'intestines', x: 0.33, y: 0.78, label: 'Intestines', alt: 'pale coils that fill the lower part of the trunk', color: 'green',
     shape: [[0.21, 0.7], [0.27, 0.68], [0.4, 0.69], [0.5, 0.72], [0.62, 0.68], [0.75, 0.67], [0.84, 0.72], [0.85, 0.8], [0.8, 0.86], [0.68, 0.88], [0.5, 0.87], [0.33, 0.88], [0.23, 0.85], [0.2, 0.78]] },
   { id: 'bladder', x: 0.515, y: 0.95, label: 'Bladder', alt: 'a rounded shape at the bottom of the picture, in the middle', color: 'yellow',
     shape: [[0.42, 0.905], [0.5, 0.89], [0.58, 0.9], [0.625, 0.93], [0.635, 0.97], [0.6, 0.995], [0.42, 0.995], [0.395, 0.965], [0.4, 0.925]] },

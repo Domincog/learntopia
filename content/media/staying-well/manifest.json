@@ -101,17 +101,17 @@
       "changes": "resized",
       "fetched": "2026-11-23"
     },
-    "digestive-plain": {
-      "id": "digestive-plain",
-      "file": "digestive-plain.jpg",
-      "src": "content/media/staying-well/digestive-plain.jpg?v=0c5799fe",
+    "digestive-system": {
+      "id": "digestive-system",
+      "file": "digestive-system.jpg",
+      "src": "content/media/staying-well/digestive-system.jpg?v=0c5799fe",
       "width": 470,
       "height": 1100,
       "bytes": 52232,
       "sha256": "0c5799febd36708c9d1392fbafd6b65bdf08867de5292b75dbd942666e4cbb10",
       "small": {
-        "file": "digestive-plain.480.jpg",
-        "src": "content/media/staying-well/digestive-plain.480.jpg?v=d1c6e1fc",
+        "file": "digestive-system.480.jpg",
+        "src": "content/media/staying-well/digestive-system.480.jpg?v=d1c6e1fc",
         "width": 205,
         "height": 480,
         "bytes": 13135,
@@ -149,55 +149,6 @@
       },
       "changes": "resized",
       "fetched": "2026-12-07"
-    },
-    "digestive-system": {
-      "id": "digestive-system",
-      "file": "digestive-system.jpg",
-      "src": "content/media/staying-well/digestive-system.jpg?v=4c1b7efe",
-      "width": 778,
-      "height": 1100,
-      "bytes": 115138,
-      "sha256": "4c1b7efe8dcbee3efe7e89f0212fa937e500910e9845b68f9d2c51921adfb587",
-      "small": {
-        "file": "digestive-system.480.jpg",
-        "src": "content/media/staying-well/digestive-system.480.jpg?v=7f186260",
-        "width": 340,
-        "height": 480,
-        "bytes": 29462,
-        "sha256": "7f186260225da66f24da55f16ea182ff7b94ea25e74a0edbbe2f268cd65e3ba8"
-      },
-      "title": "File:Digestive system diagram en.svg",
-      "requested": "File:Digestive system diagram en.svg",
-      "name": "Digestive system diagram en",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Digestive_system_diagram_en.svg",
-      "author": "Mariana Ruiz, Jmarchn",
-      "authorDerived": "Mariana Ruiz, Jmarchn",
-      "authorApi": "Mariana Ruiz, Jmarchn",
-      "authorCheck": "a public-domain work credited to a wiki user: the maker, or only the uploader?",
-      "credit": "Own work",
-      "date": "2006-12-17",
-      "license": "Public domain",
-      "licenseCode": "pd",
-      "attributionRequired": false,
-      "publicDomain": true,
-      "original": {
-        "width": 620,
-        "height": 876,
-        "mime": "image/svg+xml"
-      },
-      "downloaded": {
-        "width": 1280,
-        "height": 1809
-      },
-      "options": {
-        "crop": null,
-        "aspect": null,
-        "focus": null,
-        "max": 1100
-      },
-      "changes": "resized",
-      "fetched": "2026-12-07",
-      "creditLabel": "Illustration"
     },
     "disk-test": {
       "id": "disk-test",

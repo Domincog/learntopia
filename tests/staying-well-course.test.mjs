@@ -626,6 +626,8 @@ test('substances: the airways and the sites of cancer are marked on published pi
   }
   assert.match(sites.caption, /Six of the seven sites.*The breast is not shown/);
   assert.match(sites.alt, /The breast is not in the diagram/);
+  assert.doesNotMatch(sites.alt, /printed as|labelled diagram/, 'the diagram carries no printed names of its own: the six labels are the only ones');
+  assert.match(sites.src, /digestive-system/);
   for (const h of sites.hotspots) assert.ok(isShape(h.shape) && inShape(h.shape, h.x, h.y), `${h.id}: outlined on the diagram`);
   // down the body in the order food travels: mouth, throat, food pipe, then the liver beside the stomach, the bowel lowest
   const top = (h) => Math.min(...h.shape.map((p) => p[1]));

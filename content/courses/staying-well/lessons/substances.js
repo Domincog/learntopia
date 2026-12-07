@@ -17,16 +17,17 @@ const SMOKE = [
 
 /**
  * Six of the seven sites of `teach-alcohol-long`, outlined on a published diagram of the digestive system
- * where the diagram prints them. The diagram draws the voice box (pale blue, in front of the food pipe)
- * without naming it; the breast is not on it.
+ * where the diagram draws them. The diagram has no printed labels, so the only names on it are these six.
+ * It draws the voice box (pale blue, in front of the food pipe) as the top of the airway; the breast is
+ * not on it.
  */
 const CANCER_SITES = [
-  { id: 'mouth', x: 0.43, y: 0.17, label: 'Mouth', color: 'pink', shape: [[0.373, 0.154], [0.397, 0.135], [0.47, 0.133], [0.483, 0.141], [0.477, 0.161], [0.477, 0.186], [0.485, 0.199], [0.47, 0.215], [0.43, 0.22], [0.403, 0.211], [0.398, 0.193], [0.382, 0.186], [0.373, 0.171]] },
-  { id: 'throat', x: 0.518, y: 0.19, label: 'Throat', color: 'red', shape: [[0.509, 0.15], [0.53, 0.15], [0.532, 0.18], [0.526, 0.223], [0.512, 0.234], [0.498, 0.229], [0.497, 0.21], [0.509, 0.191], [0.512, 0.171]] },
-  { id: 'voice-box', x: 0.485, y: 0.26, label: 'Voice box', color: 'teal', shape: [[0.464, 0.238], [0.482, 0.223], [0.498, 0.23], [0.501, 0.253], [0.512, 0.298], [0.509, 0.303], [0.494, 0.307], [0.485, 0.285], [0.47, 0.261], [0.461, 0.246]] },
-  { id: 'food-pipe', x: 0.513, y: 0.38, label: 'Food pipe', color: 'orange', shape: [[0.512, 0.234], [0.527, 0.225], [0.529, 0.306], [0.531, 0.4], [0.54, 0.5], [0.502, 0.5], [0.496, 0.4], [0.494, 0.307], [0.512, 0.298], [0.501, 0.253], [0.498, 0.232]] },
-  { id: 'liver', x: 0.42, y: 0.555, label: 'Liver', color: 'violet', shape: [[0.333, 0.577], [0.33, 0.659], [0.371, 0.649], [0.401, 0.627], [0.431, 0.613], [0.472, 0.598], [0.507, 0.589], [0.542, 0.574], [0.562, 0.556], [0.583, 0.536], [0.646, 0.516], [0.603, 0.506], [0.497, 0.5], [0.401, 0.504], [0.351, 0.527]] },
-  { id: 'bowel', x: 0.7, y: 0.75, label: 'Bowel', color: 'green', shape: [[0.341, 0.841], [0.31, 0.791], [0.308, 0.741], [0.328, 0.691], [0.341, 0.663], [0.381, 0.656], [0.446, 0.684], [0.502, 0.691], [0.562, 0.684], [0.613, 0.663], [0.653, 0.638], [0.694, 0.625], [0.719, 0.641], [0.726, 0.684], [0.724, 0.756], [0.709, 0.827], [0.683, 0.87], [0.633, 0.895], [0.578, 0.904], [0.532, 0.895], [0.53, 0.92], [0.532, 0.945], [0.512, 0.963], [0.494, 0.941], [0.487, 0.891], [0.492, 0.881], [0.532, 0.881], [0.593, 0.881], [0.628, 0.845], [0.663, 0.813], [0.678, 0.756], [0.678, 0.699], [0.668, 0.67], [0.633, 0.691], [0.593, 0.713], [0.542, 0.727], [0.482, 0.729], [0.431, 0.727], [0.396, 0.716], [0.381, 0.699], [0.376, 0.72], [0.376, 0.763], [0.401, 0.791], [0.414, 0.813], [0.431, 0.841], [0.426, 0.863], [0.396, 0.877], [0.361, 0.87]] },
+  { id: 'mouth', x: 0.36, y: 0.175, label: 'Mouth', color: 'pink', shape: [[0.268, 0.158], [0.308, 0.139], [0.43, 0.137], [0.451, 0.145], [0.441, 0.165], [0.441, 0.191], [0.455, 0.204], [0.43, 0.22], [0.363, 0.225], [0.318, 0.216], [0.31, 0.198], [0.283, 0.191], [0.268, 0.175]] },
+  { id: 'throat', x: 0.51, y: 0.215, label: 'Throat', color: 'red', shape: [[0.495, 0.154], [0.53, 0.154], [0.533, 0.184], [0.523, 0.228], [0.5, 0.239], [0.476, 0.234], [0.475, 0.215], [0.495, 0.196], [0.5, 0.175]] },
+  { id: 'voice-box', x: 0.47, y: 0.285, label: 'Voice box', color: 'teal', shape: [[0.42, 0.243], [0.45, 0.228], [0.476, 0.235], [0.481, 0.258], [0.5, 0.303], [0.495, 0.308], [0.47, 0.312], [0.455, 0.29], [0.43, 0.266], [0.415, 0.251]] },
+  { id: 'food-pipe', x: 0.51, y: 0.42, label: 'Food pipe', color: 'orange', shape: [[0.5, 0.239], [0.525, 0.23], [0.528, 0.311], [0.531, 0.406], [0.546, 0.506], [0.483, 0.506], [0.473, 0.406], [0.47, 0.312], [0.5, 0.303], [0.481, 0.258], [0.476, 0.237]] },
+  { id: 'liver', x: 0.33, y: 0.56, label: 'Liver', color: 'violet', shape: [[0.202, 0.583], [0.197, 0.666], [0.265, 0.656], [0.315, 0.634], [0.365, 0.62], [0.433, 0.605], [0.491, 0.596], [0.55, 0.58], [0.583, 0.562], [0.618, 0.542], [0.723, 0.522], [0.651, 0.512], [0.475, 0.506], [0.315, 0.51], [0.232, 0.533]] },
+  { id: 'bowel', x: 0.8, y: 0.76, label: 'Bowel', color: 'green', shape: [[0.215, 0.849], [0.164, 0.799], [0.16, 0.748], [0.194, 0.698], [0.215, 0.67], [0.282, 0.663], [0.39, 0.691], [0.483, 0.698], [0.583, 0.691], [0.668, 0.67], [0.734, 0.645], [0.802, 0.632], [0.844, 0.648], [0.856, 0.691], [0.852, 0.763], [0.827, 0.835], [0.784, 0.878], [0.701, 0.903], [0.609, 0.912], [0.533, 0.903], [0.53, 0.928], [0.533, 0.953], [0.5, 0.971], [0.47, 0.949], [0.458, 0.899], [0.466, 0.889], [0.533, 0.889], [0.634, 0.889], [0.693, 0.853], [0.751, 0.821], [0.776, 0.763], [0.776, 0.706], [0.759, 0.677], [0.701, 0.698], [0.634, 0.72], [0.55, 0.734], [0.45, 0.736], [0.365, 0.734], [0.307, 0.723], [0.282, 0.706], [0.273, 0.727], [0.273, 0.77], [0.315, 0.799], [0.337, 0.821], [0.365, 0.849], [0.357, 0.871], [0.307, 0.885], [0.248, 0.878]] },
 ];
 
 // Kinds of drug and the main danger of each: taught as a table, then matched.
@@ -322,7 +323,7 @@ export default {
         The risk rises with the amount, starts at low levels, and is the same for beer, wine and spirits: it is the alcohol that matters.
       `,
       figure: photo(MEDIA['digestive-system'], {
-        alt: 'A labelled diagram of the digestive system inside the outline of a head and trunk seen from the side and front: the mouth, the throat (printed as "Pharynx"), the food pipe (printed as "Esophagus") running down to the stomach, the liver in the upper right of the abdomen, and the large intestine framing the small intestine and ending in the rectum. Six parts are lit and named: mouth, throat, voice box, food pipe, liver and bowel. The breast is not in the diagram.',
+        alt: 'A diagram of the digestive system inside the outline of a head seen from the side and a trunk seen from the front: the mouth, the throat behind it, the food pipe running down to the stomach, the liver in the upper right of the abdomen, and the large intestine framing the small intestine and ending in the rectum. Six parts are lit and named: mouth, throat, voice box, food pipe, liver and bowel. The breast is not in the diagram.',
         caption: 'Six of the seven sites, on a diagram of the digestive system. The breast is not shown',
         creditLabel: 'Illustration',
         mode: 'label',
