@@ -12,26 +12,24 @@ const SERVINGS = giFoods(['watermelon', 'rice', 'cola', 'white', 'apple', 'lenti
 const FIBRE_LABELS = { lentils: 'Lentil\nsoup', beans: 'Baked\nbeans', wholemeal: 'Wholemeal\nbread', apple: 'Apple', oats: 'Porridge', white: 'White\nbread', rice: 'White\nrice' };
 const FIBRE_CHART = Object.keys(FIBRE_LABELS).map((id) => ({ ...FIBRE_FOODS.find((f) => f.id === id), label: FIBRE_LABELS[id] }));
 
-// One sugar unit drawn as a hexagon.
-const hex = (cx, cy, r, cls) => {
-  const pts = [];
-  for (let i = 0; i < 6; i++) pts.push(`${(cx + r * Math.cos((Math.PI / 3) * i)).toFixed(1)},${(cy + r * Math.sin((Math.PI / 3) * i)).toFixed(1)}`);
-  return `<polygon points="${pts.join(' ')}" class="${cls} stroke-ink" stroke-width="2.5" stroke-linejoin="round"/>`;
-};
+// One sugar unit drawn as a bead. (A plain circle on purpose: the figure counts units and shows how they are joined.
+// It makes no statement about the shape of the molecules; a hexagon would be wrong for the fructose in table sugar,
+// whose ring has five corners.)
+const bead = (cx, cy, r, cls) => `<circle cx="${cx}" cy="${cy}" r="${r}" class="${cls} stroke-ink" stroke-width="2.5"/>`;
 const link = (x1, x2, y, cls = 'stroke-ink') => `<line x1="${x1}" x2="${x2}" y1="${y}" y2="${y}" class="${cls}" stroke-width="3" stroke-linecap="round"/>`;
 // A chain of units. With `zig`, every second unit sits lower: the different kind of link that makes fibre.
 const chain = (x0, y, n, cls, zig = 0) => {
   let out = '';
   for (let i = 1; i < n; i++) out += `<line x1="${x0 + (i - 1) * 38}" y1="${y + ((i - 1) % 2 ? zig : -zig)}" x2="${x0 + i * 38}" y2="${y + (i % 2 ? zig : -zig)}" class="stroke-ink" stroke-width="3" stroke-linecap="round"/>`;
-  for (let i = 0; i < n; i++) out += hex(x0 + i * 38, y + (i % 2 ? zig : -zig), 13, cls);
+  for (let i = 0; i < n; i++) out += bead(x0 + i * 38, y + (i % 2 ? zig : -zig), 13, cls);
   return out;
 };
 const FAMILY_SVG =
   '<text class="fig-label" x="10" y="24">Sugars: one or two units</text>' +
-  hex(40, 58, 15, 'fill-orange') + '<text class="fig-label-sm" x="40" y="92" text-anchor="middle">glucose</text>' +
-  hex(120, 58, 15, 'fill-pink') + '<text class="fig-label-sm" x="120" y="92" text-anchor="middle">fructose</text>' +
-  link(213, 229, 58) + hex(200, 58, 15, 'fill-orange') + hex(242, 58, 15, 'fill-pink') + '<text class="fig-label-sm" x="221" y="92" text-anchor="middle">table sugar (sucrose)</text>' +
-  link(353, 369, 58) + hex(340, 58, 15, 'fill-orange') + hex(382, 58, 15, 'fill-yellow') + '<text class="fig-label-sm" x="361" y="92" text-anchor="middle">milk sugar (lactose)</text>' +
+  bead(40, 58, 15, 'fill-orange') + '<text class="fig-label-sm" x="40" y="92" text-anchor="middle">glucose</text>' +
+  bead(120, 58, 15, 'fill-pink') + '<text class="fig-label-sm" x="120" y="92" text-anchor="middle">fructose</text>' +
+  link(213, 229, 58) + bead(200, 58, 15, 'fill-orange') + bead(242, 58, 15, 'fill-pink') + '<text class="fig-label-sm" x="221" y="92" text-anchor="middle">table sugar (sucrose)</text>' +
+  link(353, 369, 58) + bead(340, 58, 15, 'fill-orange') + bead(382, 58, 15, 'fill-yellow') + '<text class="fig-label-sm" x="361" y="92" text-anchor="middle">milk sugar (lactose)</text>' +
   '<text class="fig-label" x="10" y="128">Starch: hundreds of glucose units in a chain</text>' +
   chain(40, 156, 10, 'fill-orange') + '<text class="fig-label" x="410" y="161">…</text>' +
   '<text class="fig-label" x="10" y="206">Fibre: chains that human enzymes cannot cut</text>' +
@@ -95,8 +93,12 @@ export default {
         Digestion takes sugars and starch apart into single units, which
         cross into the blood, mostly as **glucose** (*From Plate to
         Bloodstream*, in The Body I). Fibre travels on, uncut.
+
+        In the diagram each bead stands for one sugar unit. It shows how
+        many units there are and that they are joined, not what the
+        molecules look like.
       `,
-      figure: { type: 'svg', viewBox: '0 0 440 262', maxWidth: 500, content: FAMILY_SVG, alt: 'Sugar units drawn as hexagons. Sugars: glucose and fructose are single units; table sugar is one glucose joined to one fructose; milk sugar is glucose joined to another unit. Starch: a long chain of glucose units. Fibre: another long chain, which human enzymes cannot cut.' },
+      figure: { type: 'svg', viewBox: '0 0 440 262', maxWidth: 500, content: FAMILY_SVG, alt: 'A diagram in which every sugar unit is a bead. Sugars: glucose and fructose are single units; table sugar is one glucose joined to one fructose; milk sugar is glucose joined to another unit. Starch: a long chain of glucose units. Fibre: another long chain, which human enzymes cannot cut.' },
     },
     {
       id: 'explore',
