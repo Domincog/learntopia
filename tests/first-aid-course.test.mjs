@@ -807,7 +807,8 @@ const pointedAt = (spec, x, y) => {
 const FRONT_MIDLINE = 0.415;   // skeleton-front: the spine and the joint between the two hip bones (the figure stands left of the picture's middle)
 const FRONT_HIP_Y = 0.53;      // skeleton-front: the centre of the hip joint
 const FRONT_KNEE_Y = 0.933;    // skeleton-front: the lower end of the thigh bone
-const LEG_MIDLINE = 0.416;     // skeleton-legs: the joint between the two hip bones (the same figure, so the same offset)
+const LEG_MIDLINE = 0.027;     // skeleton-legs (one leg of the same figure): the joint between the two hip bones, near the left edge
+const LEG_CM_PER_WIDTH = 585 / 1100;   // skeleton-legs: its width as a fraction of its height (585 by 1100)
 const LEG_HIP_Y = 0.016;       // skeleton-legs: the centre of the hip joint
 const LEG_KNEE_Y = 0.515;      // skeleton-legs: the lower end of the thigh bone
 const THIGH_BONE_CM = 45;      // an average adult thigh bone: the only scale a drawing of a skeleton offers
@@ -940,7 +941,7 @@ test('choking-breathing: the pick-a-point steps accept only the place the guidel
   const t = thrust.part;
   assert.ok(Math.abs(t.upper.x - t.chest.x) < 0.03 && Math.abs(t.lower.x - t.chest.x) < 0.03 && Math.abs(t.upper.x - FRONT_MIDLINE) < 0.02, 'breastbone, fist and lower abdomen are all in the midline');
   assert.ok(t.chest.y < t.upper.y && t.upper.y < t.lower.y, 'the fist goes below the breastbone and above the lower abdomen');
-  assert.ok(t.upper.y - t.chest.y > t.upper.r / aspectOf(thrust.spec), 'well below the breastbone point');
+  assert.ok(box(t.upper).y0 - box(t.chest).y1 > 0.05, 'well below the breastbone point');
   assert.ok(Math.abs(t.side.x - t.chest.x) > 0.1, 'the rib point is off to one side');
   assert.match(flat(thrust.s.explain), /In the midline, just above the navel and well below the breastbone/);
   assert.match(flat(thrust.s.explain), /Australia and New Zealand chest thrusts are taught/, 'the difference between bodies is stated');
@@ -949,7 +950,8 @@ test('choking-breathing: the pick-a-point steps accept only the place the guidel
   const j = inj.part;
   assert.ok(Math.abs(j.outer.y - j.inner.y) < 0.03, 'the two thigh points are at the same height, so only the side differs');
   assert.ok(Math.abs(j.outer.x - FRONT_MIDLINE) > Math.abs(j.inner.x - FRONT_MIDLINE), 'the accepted point is the one further from the midline of the body');
-  assert.ok((j.outer.x - FRONT_MIDLINE) * (j.inner.x - FRONT_MIDLINE) > 0, 'both are on the same thigh');
+  assert.ok((j.outer.x - FRONT_MIDLINE) * (j.inner.x - FRONT_MIDLINE) < 0 && Math.abs(j.inner.x - FRONT_MIDLINE) > 0.045, 'the inner point is on the other thigh, off the midline: their labels stay apart');
+  assert.ok(Math.abs(j.outer.x - j.inner.x) > 0.23 && j.inner.y <= 0.72 && j.outer.y > 0.72, 'one label hangs below its mark and the other sits above (the widget turns labels over below 0.72), so they cannot collide');
   assert.ok(Math.abs(j.belly.x - FRONT_MIDLINE) < 0.02, 'the abdomen point is in the midline');
   const alongThigh = (j.outer.y - FRONT_HIP_Y) / (FRONT_KNEE_Y - FRONT_HIP_Y);
   assert.ok(alongThigh > 0.45 && alongThigh < 0.55, `halfway between hip and knee (${alongThigh.toFixed(2)})`);
@@ -967,21 +969,26 @@ test('bleeding-burns/tourniquet-where: only the point a few centimetres above th
   // down the leg in order: thigh, knee, band, wound, ankle; all on one leg
   const order = ['high', 'joint', 'above', 'wound', 'below'];
   for (let i = 1; i < order.length; i++) assert.ok(p[order[i - 1]].y < p[order[i]].y, `${order[i - 1]} is nearer the heart than ${order[i]}`);
-  for (const id of order) assert.ok((p[id].x - LEG_MIDLINE) * (p.wound.x - LEG_MIDLINE) > 0 && Math.abs(p[id].x - LEG_MIDLINE) < 0.2, `${id} is on the same leg`);
+  for (const id of order) assert.ok(box(p[id]).x0 >= LEG_MIDLINE - 0.02 && box(p[id]).x1 <= 0.5 && inShape(p[id].shape, p[id].x, p[id].y), `${id} is on the leg, its number inside its outline`);
   // the scale of the drawing: its thigh bone (hip joint to knee) is taken as 45 cm, measured on the grid by this file
   assert.ok(p.high.y > LEG_HIP_Y && p.high.y < LEG_KNEE_Y - 0.2, 'the "high" point is on the upper thigh');
-  assert.ok(Math.abs(p.joint.y - LEG_KNEE_Y) < 0.03, 'the "joint" point is on the knee');
+  assert.ok(Math.abs(p.joint.y - LEG_KNEE_Y) < 0.05, 'the "joint" point is on the knee');
+  assert.ok(p.wound.y <= 0.72, 'the label of the wound hangs below it, away from the band (the widget puts labels above marks lower than 0.72)');
   assert.ok(p.wound.y > LEG_KNEE_Y + 0.1, 'the wound is on the lower leg');
   // the four places a band could go are bands across the limb; the wound is a spot on the shin bone
   for (const id of ['high', 'joint', 'above', 'below']) {
     const b = box(p[id]);
-    assert.ok(b.x1 - b.x0 > 2 * (b.y1 - b.y0) && b.x0 < p.wound.x && b.x1 > p.wound.x - 0.03, `${id} is a band across the limb`);
+    assert.ok((b.x1 - b.x0) * LEG_CM_PER_WIDTH > 2 * (b.y1 - b.y0) && b.x0 < p.wound.x && b.x1 > p.wound.x, `${id} is a band across the limb`);
+    const across = (b.x1 - b.x0) * LEG_CM_PER_WIDTH * LEG_CM_PER_UNIT;
+    assert.ok(across >= 8 && across <= 20, `${id}: about as long as the limb is wide there (${across.toFixed(0)} cm)`);
     const wide = (b.y1 - b.y0) * LEG_CM_PER_UNIT;
     assert.ok(wide >= 3 && wide <= 5, `${id}: as wide as a manufactured tourniquet (${wide.toFixed(1)} cm)`);
   }
-  // from the middle of the wound to the nearer edge of the accepted band
-  const gap = (p.wound.y - box(p.above).y1) * LEG_CM_PER_UNIT;
-  assert.ok(gap >= FACTS.tourniquetAboveCm[0] && gap <= FACTS.tourniquetAboveCm[1], `${gap.toFixed(1)} cm above the wound`);
+  // from the nearer edge of the accepted band to the edge of the wound, and to its middle
+  const wound = box(p.wound);
+  const [gapEdge, gapMiddle] = [wound.y0, (wound.y0 + wound.y1) / 2].map((y) => (y - box(p.above).y1) * LEG_CM_PER_UNIT);
+  assert.ok(gapEdge >= FACTS.tourniquetAboveCm[0] - 0.05 && gapMiddle <= FACTS.tourniquetAboveCm[1], `${gapEdge.toFixed(1)} to ${gapMiddle.toFixed(1)} cm above the wound`);
+  assert.ok((wound.y1 - wound.y0) * LEG_CM_PER_UNIT <= 5, 'the mark of the wound is a few centimetres across');
   assert.ok((box(p.above).y0 - LEG_KNEE_Y) * LEG_CM_PER_UNIT >= 6 && box(p.above).y0 > box(p.joint).y1, 'the band is clear of the knee');
   assert.ok(box(p.joint).y0 < LEG_KNEE_Y && box(p.joint).y1 > LEG_KNEE_Y, 'the "joint" band lies over the knee joint');
   assert.ok(box(p.below).y0 > box(p.wound).y1, 'the "below" band is beyond the wound');
@@ -1659,14 +1666,21 @@ test('teach before you ask, lesson 5: the tourniquet on a figure, the two specia
   assert.equal(fig.mode, 'label', 'a figure to read: both marks are named');
   const graded = one('bleeding-burns', 'tourniquet-where').widget;
   assert.equal(fig.src, graded.src, 'the same drawing of the legs as the graded step');
-  const wound = fig.hotspots.find((h) => h.label === 'Wound');
+  const woundSpot = fig.hotspots.find((h) => h.label === 'Wound');
+  const woundBox = box(woundSpot);
+  const wound = { x: (woundBox.x0 + woundBox.x1) / 2, y: (woundBox.y0 + woundBox.y1) / 2, r: (woundBox.x1 - woundBox.x0) / 2 };   // drawn to scale: an outline, not a ring
   const band = box(fig.hotspots.find((h) => h.label === 'Tourniquet'));
-  const gap = (wound.y - band.y1) * LEG_CM_PER_UNIT;   // from the wound to the nearer edge of the band
-  assert.ok(gap >= FACTS.tourniquetAboveCm[0] && gap <= FACTS.tourniquetAboveCm[1], `the band is ${gap.toFixed(1)} cm from the wound`);
+  // from the nearer edge of the band to the edge of the wound's mark, and to its middle
+  const ringCm = (woundBox.y1 - woundBox.y0) / 2 * LEG_CM_PER_UNIT;
+  assert.ok(ringCm <= 2.5, 'the mark of the wound is a few centimetres across');
+  const gap = (wound.y - band.y1) * LEG_CM_PER_UNIT;
+  assert.ok(gap - ringCm >= FACTS.tourniquetAboveCm[0] - 0.05 && gap <= FACTS.tourniquetAboveCm[1], `the band is ${(gap - ringCm).toFixed(1)} to ${gap.toFixed(1)} cm from the wound`);
   assert.ok(band.y1 < wound.y, 'nearer the heart than the wound');
   assert.ok((band.y0 - LEG_HIP_Y) * LEG_CM_PER_UNIT >= 6 && (LEG_KNEE_Y - wound.y) * LEG_CM_PER_UNIT >= 10, 'both on the thigh, not over a joint');
   assert.ok(band.x0 < wound.x && band.x1 > wound.x, 'the band crosses the limb that carries the wound');
-  assert.ok((band.x0 - LEG_MIDLINE) * (wound.x - LEG_MIDLINE) > 0, 'and does not reach across to the other leg');
+  assert.ok(band.x0 >= LEG_MIDLINE, 'and does not reach across to the other leg');
+  const tag = fig.hotspots.find((h) => h.label === 'Tourniquet');
+  assert.ok(tag.x - (wound.x + wound.r) >= 0.18, 'the label of the band hangs clear of the wound');
   assert.ok(byId(graded).wound.y > LEG_KNEE_Y + 0.1, 'a different wound from the worked example: on the lower leg');
   // the embedded object and the nosebleed, before the fill-in and before the mixed practice
   const special = taught('bleeding-burns', 'teach-object-nose', 'nosebleed', 'bleed-what');

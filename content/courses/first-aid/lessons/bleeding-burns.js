@@ -12,29 +12,31 @@ import { BURN_COOL_MINUTES, NOSE_PINCH_MINUTES, TOURNIQUET_ABOVE_CM, PRESS_MODEL
 const COOL = BURN_COOL_MINUTES.usual;
 
 /**
- * The leg of `tourniquet-where`, on the published drawing of the skeleton seen from the front: five numbered
- * places down one leg. Point 4 is where the story puts the wound, about halfway down the shin; the other four
- * are bands across the limb, as wide as a manufactured tourniquet (about 4 cm) and wider than the bones, since
- * a skeleton shows no flesh. The accepted band has its lower edge 6 cm above the wound (5 to 7 cm: ERC 2021
- * First Aid; Stop the Bleed), on the shin, clear of the knee. Distances are measured in the drawing itself:
- * its thigh bone is taken as 45 cm long, an average adult's.
+ * The leg of `tourniquet-where`, on the published drawing of a skeleton seen from the front, cut down to one
+ * leg from the hip to the ankle: five numbered places down the leg. Point 4 is where the story puts the wound,
+ * about halfway down the shin; the other four are bands across the limb, as wide as a manufactured tourniquet
+ * (about 4 cm) and wider than the bones, since a skeleton shows no flesh. The accepted band has its lower edge
+ * 5 cm above the edge of the wound and 7 cm above its middle (5 to 7 cm: ERC 2021 First Aid; Stop the Bleed),
+ * on the shin, clear of the knee. Distances are measured in the drawing itself: its thigh bone is taken as
+ * 45 cm long, an average adult's. Each number sits where its label will not cover the next mark down.
  */
 const LEG_SPOTS = [
-  { id: 'high', x: 0.262, y: 0.162, label: 'High on the thigh', alt: 'a band across the top of a thigh, a little below the hip', shape: [[0.19, 0.14], [0.33, 0.14], [0.33, 0.184], [0.19, 0.184]] },
-  { id: 'joint', x: 0.332, y: 0.525, label: 'On the knee', alt: 'a band across the knee of the same leg', shape: [[0.27, 0.503], [0.4, 0.503], [0.4, 0.547], [0.27, 0.547]] },
-  { id: 'above', x: 0.285, y: 0.626, label: `${TOURNIQUET_ABOVE_CM[0]} to ${TOURNIQUET_ABOVE_CM[1]} cm above the wound`, alt: 'a band across the shin, a few centimetres nearer the knee than point 4', shape: [[0.273, 0.604], [0.407, 0.604], [0.407, 0.648], [0.273, 0.648]] },
-  { id: 'wound', x: 0.352, y: 0.715, label: 'The wound', alt: 'halfway down the shin: the wound', shape: [[0.38, 0.725], [0.363, 0.74], [0.341, 0.74], [0.324, 0.725], [0.324, 0.705], [0.341, 0.69], [0.363, 0.69], [0.38, 0.705]] },
-  { id: 'below', x: 0.355, y: 0.862, label: 'Beyond the wound', alt: 'a band across the shin low down, near the ankle', shape: [[0.29, 0.84], [0.41, 0.84], [0.41, 0.884], [0.29, 0.884]] },
+  { id: 'high', x: 0.28, y: 0.162, label: 'High on the thigh', alt: 'a band across the top of the thigh, a little below the hip', shape: [[0.05, 0.14], [0.45, 0.14], [0.45, 0.184], [0.05, 0.184]] },
+  { id: 'joint', x: 0.145, y: 0.478, label: 'On the knee', alt: 'a band across the knee', shape: [[0.02, 0.473], [0.27, 0.473], [0.27, 0.517], [0.02, 0.517]] },
+  { id: 'above', x: 0.108, y: 0.598, label: `${TOURNIQUET_ABOVE_CM[0]} to ${TOURNIQUET_ABOVE_CM[1]} cm above the wound`, alt: 'a band across the shin, a few centimetres nearer the knee than point 4', shape: [[0.02, 0.594], [0.26, 0.594], [0.26, 0.638], [0.02, 0.638]] },
+  { id: 'wound', x: 0.108, y: 0.715, label: 'The wound', alt: 'halfway down the shin: the wound', shape: [[0.145, 0.723], [0.123, 0.735], [0.093, 0.735], [0.071, 0.723], [0.071, 0.707], [0.093, 0.695], [0.123, 0.695], [0.145, 0.707]] },
+  { id: 'below', x: 0.094, y: 0.886, label: 'Beyond the wound', alt: 'a band across the shin low down, near the ankle', shape: [[0.01, 0.846], [0.19, 0.846], [0.19, 0.89], [0.01, 0.89]] },
 ];
 
 /**
- * The worked example of `tourniquet`, on the same drawing: a wound on the middle of one thigh, and the band
- * across that thigh with its lower edge 6 cm nearer the hip. The band is drawn as wide as a manufactured
- * tourniquet (about 4 cm) and reaches past the bone on both sides, since a skeleton shows no flesh.
+ * The worked example of `tourniquet`, on the same drawing: a wound on the middle of the thigh, and the band
+ * across the thigh with its lower edge 5 cm from the edge of the wound's mark (under 7 cm from its middle). The band
+ * is drawn as wide as a manufactured tourniquet (about 4 cm) and reaches past the bone on both sides, since a
+ * skeleton shows no flesh. Its label hangs from its outer end, clear of the wound.
  */
 const TEACH_BAND = [
-  { id: 'teach-band', x: 0.652, y: 0.182, label: 'Tourniquet', color: 'blue', shape: [[0.5, 0.161], [0.665, 0.161], [0.665, 0.203], [0.5, 0.203]] },
-  { id: 'teach-wound', x: 0.566, y: 0.27, r: 0.03, label: 'Wound', color: 'red' },
+  { id: 'teach-band', x: 0.445, y: 0.174, label: 'Tourniquet', color: 'blue', shape: [[0.05, 0.152], [0.46, 0.152], [0.46, 0.196], [0.05, 0.196]] },
+  { id: 'teach-wound', x: 0.21, y: 0.27, label: 'Wound', color: 'red', shape: [[0.242, 0.277], [0.223, 0.287], [0.197, 0.287], [0.178, 0.277], [0.178, 0.263], [0.197, 0.253], [0.223, 0.253], [0.242, 0.263]] },
 ];
 
 /**
@@ -137,7 +139,7 @@ const steps = [
       gauze and pressed on. Both skills are taught in short bleeding-control classes.
     `,
     figure: photo(MEDIA['skeleton-legs'], {
-      alt: 'A drawing of the lower half of a skeleton, seen from the front: the legs from the hips to the ankles, with the hands hanging beside the thighs. A ring on the middle of one thigh bone is labelled "Wound". A band across the same thigh, a few centimetres nearer the hip, is labelled "Tourniquet".',
+      alt: 'A drawing of the bones of one leg, seen from the front, from the hip to the ankle, with the bones of the hand hanging beside the thigh. A small mark on the middle of the thigh bone is labelled "Wound". A band across the thigh, a few centimetres nearer the hip, is labelled "Tourniquet".',
       caption: 'The band goes round the limb, between the wound and the heart',
       creditLabel: 'Illustration',
       mode: 'label',
@@ -151,13 +153,13 @@ const steps = [
     text: `
       A deep wound halfway down Viktor's shin is bleeding in spurts, and firm pressure has not
       controlled it. Help has been called, and a tourniquet is to hand. The drawing shows the
-      bones of his legs from the front, and **the wound is at point 4**.
+      bones of one leg from the front, and **the wound is at point 4**.
 
       **Tap the place where the tourniquet goes.**
     `,
     widget: photo(MEDIA['skeleton-legs'], {
-      alt: 'A drawing of the lower half of a skeleton, seen from the front: the legs from the hips to the ankles, with the hands hanging beside the thighs. Five numbered places lie down one leg: high on the thigh, on the knee, on the upper shin, halfway down the shin, and low on the shin near the ankle.',
-      caption: 'The bones of the legs, from the front: a drawing',
+      alt: 'A drawing of the bones of one leg, seen from the front, from the hip to the ankle, with the bones of the hand hanging beside the thigh. Five numbered places lie down the leg: high on the thigh, on the knee, on the upper shin, halfway down the shin, and low on the shin near the ankle.',
+      caption: 'The bones of a leg, from the front: a drawing',
       creditLabel: 'Illustration',
       hotspots: LEG_SPOTS,
     }),

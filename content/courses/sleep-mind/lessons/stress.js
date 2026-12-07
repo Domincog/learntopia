@@ -54,9 +54,8 @@ export default {
         ${ALARM_EFFECTS.map((row) => `| **${row.part}** | ${row.effect} |`).join('\n        ')}
 
         Everything points one way: **fuel and oxygen to the muscles, now**.
-        Anything that can wait, such as digestion, is paused. This is the
-        **fight-or-flight** response. For escaping a real danger in the
-        next few minutes it is superb.
+        This is the **fight-or-flight** response. For escaping a real
+        danger in the next few minutes it is superb.
       `,
     },
     {

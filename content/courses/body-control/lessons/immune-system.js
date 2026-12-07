@@ -128,8 +128,8 @@ export default {
         creditLabel: 'Illustration',
         mode: 'label',
         hotspots: [
-          { id: 'vessels', x: 0.44, y: 0.46, r: 0.075, color: 'red', label: 'Blood vessels: widen and leak', alt: 'loops of small red and blue vessels' },
-          { id: 'nerves', x: 0.665, y: 0.45, r: 0.04, color: 'orange', label: 'Nerve endings: grow more sensitive', alt: 'a yellow nerve fibre that branches and ends under the surface' },
+          { id: 'vessels', x: 0.44, y: 0.46, r: 0.075, color: 'red', label: 'Blood vessels', alt: 'loops of small red and blue vessels' },
+          { id: 'nerves', x: 0.665, y: 0.45, r: 0.04, color: 'orange', label: 'Nerve endings', alt: 'a yellow nerve fibre that branches and ends under the surface' },
         ],
       }),
     },

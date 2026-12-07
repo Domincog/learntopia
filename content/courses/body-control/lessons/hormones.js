@@ -249,9 +249,9 @@ export default {
         creditLabel: 'Diagram',
         mode: 'label',
         hotspots: [
-          { id: 'liver', x: 0.4, y: 0.2, color: 'orange', label: 'Liver: stores glucose', alt: 'a large brown organ high on the person\'s right',
+          { id: 'liver', x: 0.4, y: 0.2, color: 'orange', label: 'Liver', alt: 'a large brown organ high on the person\'s right',
             shape: [[0.33, 0.405], [0.325, 0.35], [0.326, 0.28], [0.335, 0.22], [0.352, 0.185], [0.38, 0.158], [0.42, 0.143], [0.46, 0.14], [0.51, 0.148], [0.56, 0.15], [0.6, 0.152], [0.632, 0.158], [0.64, 0.167], [0.625, 0.177], [0.6, 0.187], [0.58, 0.2], [0.567, 0.225], [0.557, 0.25], [0.545, 0.275], [0.525, 0.292], [0.5, 0.3], [0.47, 0.312], [0.445, 0.312], [0.42, 0.318], [0.4, 0.333], [0.385, 0.352], [0.37, 0.377], [0.35, 0.397]] },
-          { id: 'pancreas', x: 0.6, y: 0.345, color: 'violet', label: 'Pancreas: makes insulin and glucagon', alt: 'a long pale organ lying across the upper abdomen, behind the stomach',
+          { id: 'pancreas', x: 0.6, y: 0.345, color: 'violet', label: 'Pancreas', alt: 'a long pale organ lying across the upper abdomen, behind the stomach',
             shape: [[0.49, 0.345], [0.56, 0.335], [0.62, 0.315], [0.655, 0.3], [0.675, 0.295], [0.683, 0.31], [0.67, 0.33], [0.63, 0.355], [0.6, 0.375], [0.57, 0.39], [0.545, 0.4], [0.55, 0.42], [0.535, 0.435], [0.51, 0.45], [0.48, 0.455], [0.45, 0.45], [0.438, 0.43], [0.44, 0.4], [0.447, 0.38], [0.465, 0.365], [0.49, 0.36]] },
         ],
       }),

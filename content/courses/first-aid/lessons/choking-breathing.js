@@ -36,26 +36,29 @@ const BLOW_SAYS = {
  * AHA 2025). A skeleton has no navel: it lies about level with the top of the hip bones, so the accepted
  * point is in the midline just above that level and well below the tip of the breastbone (about 14 cm below
  * it, with the thigh bone of the drawing taken as 45 cm), where the first-aid manual drawing of
- * `teach-choke-where` puts its oval.
+ * `teach-choke-where` puts its oval. Each place is an outline about a fist across (11 cm), so that the
+ * labels hang just below the numbers and do not reach the next place down on a narrow screen.
  */
 const THRUST_SPOTS = [
-  { id: 'chest', x: 0.418, y: 0.15, r: 0.05, label: 'Breastbone', alt: 'on the breastbone, in the middle of the chest' },
-  { id: 'side', x: 0.27, y: 0.264, r: 0.05, label: 'Ribs', alt: 'on the lower ribs, to one side' },
-  { id: 'upper', x: 0.415, y: 0.363, r: 0.05, label: 'Just above the navel', alt: 'in the midline, below the arch of the ribs and above the top of the hip bones' },
-  { id: 'lower', x: 0.413, y: 0.513, r: 0.05, label: 'Lower abdomen', alt: 'in the midline, low down between the hip bones' },
+  { id: 'chest', x: 0.418, y: 0.15, label: 'Breastbone', alt: 'on the breastbone, in the middle of the chest', shape: [[0.464, 0.164], [0.437, 0.184], [0.399, 0.184], [0.372, 0.164], [0.372, 0.136], [0.399, 0.116], [0.437, 0.116], [0.464, 0.136]] },
+  { id: 'side', x: 0.28, y: 0.29, label: 'Ribs', alt: 'on the lower ribs, to one side', shape: [[0.326, 0.304], [0.299, 0.324], [0.261, 0.324], [0.234, 0.304], [0.234, 0.276], [0.261, 0.256], [0.299, 0.256], [0.326, 0.276]] },
+  { id: 'upper', x: 0.415, y: 0.363, label: 'Just above the navel', alt: 'in the midline, below the arch of the ribs and above the top of the hip bones', shape: [[0.461, 0.377], [0.434, 0.397], [0.396, 0.397], [0.369, 0.377], [0.369, 0.349], [0.396, 0.329], [0.434, 0.329], [0.461, 0.349]] },
+  { id: 'lower', x: 0.413, y: 0.513, label: 'Lower abdomen', alt: 'in the midline, low down between the hip bones', shape: [[0.459, 0.527], [0.432, 0.547], [0.394, 0.547], [0.367, 0.527], [0.367, 0.499], [0.394, 0.479], [0.432, 0.479], [0.459, 0.499]] },
 ];
 
 /**
  * Four places on the same drawing (`injector-site`). An auto-injector goes into the outer side of the
  * thigh, halfway between hip and knee (ERC 2025; device labels): in the drawing, beside the thigh bone
  * on the side away from the other leg, at the middle of its length. A skeleton shows no flesh: the outer
- * point is centred about 5 cm outside the bone and the inner point about 5 cm inside it.
+ * point is centred about 5 cm outside the bone. The inner point is on the other thigh, about 5 cm inside
+ * its bone and a finger's breadth higher: the widget hangs a label below a mark at 0.72 or above and puts it
+ * over a lower one, so the two labels stay apart on a narrow screen.
  */
 const INJECTOR_SPOTS = [
   { id: 'arm', x: 0.135, y: 0.223, r: 0.045, label: 'Upper arm', alt: 'on an upper arm, halfway between shoulder and elbow' },
   { id: 'belly', x: 0.415, y: 0.42, r: 0.045, label: 'Abdomen', alt: 'on the abdomen, in the midline, level with the top of the hip bones' },
   { id: 'outer', x: 0.225, y: 0.731, r: 0.045, label: 'Outer thigh', alt: 'beside a thigh bone on the side away from the other leg, halfway between hip and knee' },
-  { id: 'inner', x: 0.35, y: 0.731, r: 0.045, label: 'Inner thigh', alt: 'beside the same thigh bone on the side towards the other leg, halfway between hip and knee' },
+  { id: 'inner', x: 0.4725, y: 0.715, r: 0.045, label: 'Inner thigh', alt: 'between the two thigh bones, on the inner side of the other thigh, halfway between hip and knee' },
 ];
 
 const steps = [
@@ -364,7 +367,7 @@ ${CHOKING_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
       **Tap the place where an auto-injector is used.**
     `,
     widget: photo(MEDIA['skeleton-front'], {
-      alt: 'A drawing of a skeleton from the shoulders to the knees, seen from the front, with four numbered points: one on an upper arm, one on the abdomen between the ribs and the hip bones, and two beside one thigh bone, halfway between hip and knee: one on the side away from the other leg, one on the side towards it.',
+      alt: 'A drawing of a skeleton from the shoulders to the knees, seen from the front, with four numbered points: one on an upper arm, one on the abdomen between the ribs and the hip bones, and two halfway between hip and knee: one beside a thigh bone on its outer side, away from the other leg, and one between the two thigh bones, on the inner side of the other thigh.',
       caption: 'A skeleton from the front: a drawing',
       creditLabel: 'Illustration',
       hotspots: INJECTOR_SPOTS,

@@ -522,10 +522,9 @@
       "requested": "File:Blausen 0597 KneeAnatomy Side.png",
       "name": "Blausen 0597 KneeAnatomy Side",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Blausen_0597_KneeAnatomy_Side.png",
-      "author": "BruceBlaus. When using this image in external sources it can be cited as; Blausen.com staff (2014). \"Medical gallery of Blausen Medical…",
+      "author": "BruceBlaus (Blausen.com staff, 2014)",
       "authorDerived": "BruceBlaus. When using this image in external sources it can be cited as; Blausen.com staff (2014). \"Medical gallery of Blausen Medical…",
       "authorApi": "BruceBlaus. When using this image in external sources it can be cited as: Blausen.com staff (2014). \"Medical gallery of Blausen Medical 2014\". WikiJournal of Medicine 1 (2). DOI:10.15347/wjm/2014.010. ISSN 2002-4436.",
-      "authorCheck": "cut off: the author field is a long text",
       "credit": "Own work",
       "date": "2013-12-03 11:15:09",
       "license": "CC BY 3.0",
@@ -549,7 +548,8 @@
         "max": 1100
       },
       "changes": "resized",
-      "fetched": "2026-12-07"
+      "fetched": "2026-12-07",
+      "authorOverride": "BruceBlaus (Blausen.com staff, 2014)"
     },
     "knee-front": {
       "id": "knee-front",
@@ -672,10 +672,9 @@
       "requested": "File:Blausen 0623 LymphaticSystem Female.png",
       "name": "Blausen 0623 LymphaticSystem Female",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Blausen_0623_LymphaticSystem_Female.png",
-      "author": "BruceBlaus. When using this image in external sources it can be cited as; Blausen.com staff (2014). \"Medical gallery of Blausen Medical…",
+      "author": "BruceBlaus (Blausen.com staff, 2014)",
       "authorDerived": "BruceBlaus. When using this image in external sources it can be cited as; Blausen.com staff (2014). \"Medical gallery of Blausen Medical…",
       "authorApi": "BruceBlaus. When using this image in external sources it can be cited as: Blausen.com staff (2014). \"Medical gallery of Blausen Medical 2014\". WikiJournal of Medicine 1 (2). DOI:10.15347/wjm/2014.010. ISSN 2002-4436.",
-      "authorCheck": "cut off: the author field is a long text",
       "credit": "Own work",
       "date": "2013-09-05 16:38:40",
       "license": "CC BY 3.0",
@@ -704,7 +703,8 @@
         "max": 1100
       },
       "changes": "cropped and resized",
-      "fetched": "2026-12-07"
+      "fetched": "2026-12-07",
+      "authorOverride": "BruceBlaus (Blausen.com staff, 2014)"
     },
     "nervous-system": {
       "id": "nervous-system",
