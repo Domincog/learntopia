@@ -101,6 +101,55 @@
       "changes": "resized",
       "fetched": "2026-11-23"
     },
+    "digestive-plain": {
+      "id": "digestive-plain",
+      "file": "digestive-plain.jpg",
+      "src": "content/media/staying-well/digestive-plain.jpg?v=0c5799fe",
+      "width": 470,
+      "height": 1100,
+      "bytes": 52232,
+      "sha256": "0c5799febd36708c9d1392fbafd6b65bdf08867de5292b75dbd942666e4cbb10",
+      "small": {
+        "file": "digestive-plain.480.jpg",
+        "src": "content/media/staying-well/digestive-plain.480.jpg?v=d1c6e1fc",
+        "width": 205,
+        "height": 480,
+        "bytes": 13135,
+        "sha256": "d1c6e1fc4ad2a4edc1f4eab81c6ca0d580d1175ba2dcc84ebe8db0720c02322b"
+      },
+      "title": "File:Digestive system without labels.svg",
+      "requested": "File:Digestive system without labels.svg",
+      "name": "Digestive system without labels",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Digestive_system_without_labels.svg",
+      "author": "Mariana Ruiz, Jmarchn",
+      "authorDerived": "Mariana Ruiz, Jmarchn",
+      "authorApi": "Mariana Ruiz, Jmarchn",
+      "authorCheck": "a public-domain work credited to a wiki user: the maker, or only the uploader?",
+      "creditLabel": "Illustration",
+      "credit": "Own work",
+      "date": "2008-03-06",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "attributionRequired": false,
+      "publicDomain": true,
+      "original": {
+        "width": 351,
+        "height": 821,
+        "mime": "image/svg+xml"
+      },
+      "downloaded": {
+        "width": 960,
+        "height": 2246
+      },
+      "options": {
+        "crop": null,
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "resized",
+      "fetched": "2026-12-07"
+    },
     "digestive-system": {
       "id": "digestive-system",
       "file": "digestive-system.jpg",
