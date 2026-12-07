@@ -408,8 +408,8 @@ ${CHAIN.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
 
 ${AED_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
 
-      One pad goes high on the person's **right**, just below the collarbone. The other goes on
-      the person's **left side**, below the armpit. The heart then lies between them, as the
+      One pad goes **below the right collarbone**, high on the person's right. The other goes
+      on the person's **left side, below the armpit**. The heart then lies between them, as the
       drawing shows, and each pad carries a picture of its own place. Nobody touches the person
       while the machine checks the heart or gives a shock.
     `,

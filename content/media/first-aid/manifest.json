@@ -160,6 +160,54 @@
       "changes": "cropped and resized",
       "fetched": "2026-11-14"
     },
+    "aed-kit": {
+      "id": "aed-kit",
+      "file": "aed-kit.jpg",
+      "src": "content/media/first-aid/aed-kit.jpg?v=0fd74285",
+      "width": 825,
+      "height": 1100,
+      "bytes": 136302,
+      "sha256": "0fd7428542cac9e12a6240432117fc8eaa99f5375411dcc7b9f473e2ebf7b443",
+      "small": {
+        "file": "aed-kit.480.jpg",
+        "src": "content/media/first-aid/aed-kit.480.jpg?v=6215c110",
+        "width": 360,
+        "height": 480,
+        "bytes": 25437,
+        "sha256": "6215c110c437497ed34c48a580c8094fb94e38b87b27d285781c70cb18a69e1b"
+      },
+      "title": "File:Medtronic aed training kit.jpg",
+      "requested": "File:Medtronic aed training kit.jpg",
+      "name": "Medtronic aed training kit",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Medtronic_aed_training_kit.jpg",
+      "author": "おむこさん志望",
+      "authorDerived": "おむこさん志望",
+      "authorApi": "おむこさん志望",
+      "credit": "Taken by おむこさん志望",
+      "date": "2007-12",
+      "license": "CC BY 3.0",
+      "licenseCode": "cc-by-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "attributionRequired": true,
+      "publicDomain": false,
+      "original": {
+        "width": 2112,
+        "height": 2816,
+        "mime": "image/jpeg"
+      },
+      "downloaded": {
+        "width": 1280,
+        "height": 1707
+      },
+      "options": {
+        "crop": null,
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "resized",
+      "fetched": "2026-12-07"
+    },
     "aed-pads": {
       "id": "aed-pads",
       "file": "aed-pads.jpg",
@@ -508,6 +556,55 @@
       },
       "changes": "resized",
       "fetched": "2026-11-14"
+    },
+    "skeleton-front": {
+      "id": "skeleton-front",
+      "file": "skeleton-front.jpg",
+      "src": "content/media/first-aid/skeleton-front.jpg?v=8cd16fbd",
+      "width": 828,
+      "height": 1600,
+      "bytes": 101103,
+      "sha256": "8cd16fbdb0eea60ecca6bddced57d141b9b6eeeeb68b0e91e1210276b4507188",
+      "small": {
+        "file": "skeleton-front.480.jpg",
+        "src": "content/media/first-aid/skeleton-front.480.jpg?v=4d655833",
+        "width": 248,
+        "height": 480,
+        "bytes": 11595,
+        "sha256": "4d6558333744a5f10b7d23f03fe0f53350e428d24a9c4dacfef7e62ceae50d75"
+      },
+      "title": "File:Human skeleton front - no labels.svg",
+      "requested": "File:Human skeleton front - no labels.svg",
+      "name": "Human skeleton front - no labels",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Human_skeleton_front_-_no_labels.svg",
+      "author": "Mikael Häggström",
+      "authorDerived": "Mikael Häggström",
+      "authorApi": "Mikael Häggström",
+      "authorCheck": "a public-domain work credited to a wiki user: the maker, or only the uploader?",
+      "credit": "Image:Human skeleton front.svg by Mariana Ruiz Villarreal",
+      "date": "2008-11-23",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "attributionRequired": false,
+      "publicDomain": true,
+      "original": {
+        "width": 436,
+        "height": 842,
+        "mime": "image/svg+xml"
+      },
+      "downloaded": {
+        "width": 1920,
+        "height": 3711
+      },
+      "options": {
+        "crop": null,
+        "aspect": null,
+        "focus": null,
+        "max": 1600,
+        "budget": 409600
+      },
+      "changes": "resized",
+      "fetched": "2026-12-07"
     }
   }
 }

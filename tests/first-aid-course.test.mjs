@@ -593,7 +593,7 @@ test('cpr: the fixed steps carry the guideline numbers', () => {
     assert.match(flat(one('cpr', stepId).text + ' ' + (one('cpr', stepId).explain || '')), /below the right collarbone/);
     assert.match(flat(one('cpr', stepId).text + ' ' + (one('cpr', stepId).explain || '')), /left side,? below the armpit/);
   }
-  assert.match(flat(one('cpr', 'teach-aed').text), /high on the person's right, just below the collarbone/);
+  assert.match(flat(one('cpr', 'teach-aed').text), /high on the person's right/);
   assert.match(flat(one('cpr', 'teach-aed').text), /Nobody touches the person while the machine checks the heart or gives a shock/);
   assert.match(flat(one('cpr', 'try').text), /children and babies/i, 'the lesson says that children differ');
   assert.match(lessons.cpr.recap.join(' '), /class/);

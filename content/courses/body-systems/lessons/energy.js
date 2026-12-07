@@ -38,6 +38,25 @@ const RESPIRATION = {
   alt: 'A diagram of respiration. Two boxes at the top, sugar from the gut and oxygen from the lungs, lead by arrows into a box in the middle: a cell, which keeps the energy. From it, arrows lead down to two boxes: carbon dioxide, which is breathed out, and water.',
 };
 
+// Parts of the textbook drawing "Animal cell structure" (Mariana Ruiz, public domain), traced on the stored
+// picture. Two of its mitochondria are outlined; the ring marks the spot where the drawing's own line
+// for "Plasma membrane" ends.
+const MITO_NOTE = 'Mitochondria are the cell\'s power stations: here fuel is burned with oxygen, and the energy is used to make ATP.';
+const CELL_PARTS = [
+  { id: 'nucleus', x: 0.515, y: 0.435, label: 'Nucleus', color: 'blue', note: 'The control centre. It holds the DNA, the instructions for building and running the cell.',
+    shape: [[0.468, 0.405], [0.5, 0.375], [0.54, 0.378], [0.566, 0.412], [0.568, 0.465], [0.55, 0.493], [0.505, 0.5], [0.475, 0.49], [0.462, 0.45]] },
+  { id: 'mitochondria', x: 0.727, y: 0.432, label: 'Mitochondrion', color: 'orange', note: MITO_NOTE,
+    shape: [[0.685, 0.416], [0.7, 0.404], [0.735, 0.406], [0.764, 0.426], [0.767, 0.45], [0.745, 0.462], [0.71, 0.455], [0.69, 0.44]] },
+  { id: 'mitochondria-2', x: 0.582, y: 0.664, label: 'Mitochondrion', color: 'orange', note: MITO_NOTE,
+    shape: [[0.541, 0.636], [0.56, 0.629], [0.6, 0.641], [0.621, 0.665], [0.619, 0.69], [0.6, 0.699], [0.565, 0.685], [0.546, 0.66]] },
+  { id: 'golgi', x: 0.385, y: 0.42, label: 'Golgi apparatus', color: 'green', note: 'A stack of flat sacs that packs proteins and sends them on to where they are needed.',
+    shape: [[0.34, 0.416], [0.365, 0.396], [0.404, 0.367], [0.424, 0.386], [0.424, 0.42], [0.41, 0.444], [0.38, 0.459], [0.356, 0.454], [0.341, 0.435]] },
+  { id: 'rough-er', x: 0.585, y: 0.46, label: 'Endoplasmic reticulum', color: 'violet', note: 'Folded membranes round the nucleus. The dots on them are ribosomes, which build proteins.',
+    shape: [[0.566, 0.364], [0.594, 0.41], [0.599, 0.47], [0.584, 0.519], [0.551, 0.543], [0.551, 0.506], [0.575, 0.47], [0.577, 0.41], [0.551, 0.377]] },
+  { id: 'cell-membrane', x: 0.287, y: 0.34, r: 0.035, label: 'Cell membrane', note: 'The thin skin of the cell. It controls what goes in and what comes out.' },
+];
+const CELL_ALT = 'A textbook drawing of a cell cut open, with printed names for its parts. A thin membrane surrounds it. Near the middle lies the large round nucleus, wrapped in folded membranes. Scattered through the rest of the cell are smaller parts, among them several bean-shaped mitochondria with folded insides.';
+
 export default {
   id: 'energy',
   steps: [
@@ -112,17 +131,19 @@ export default {
       graded: false,
       title: 'Inside the cell',
       text: `
-        Here is one cell, cut open and greatly simplified.
+        Here is a textbook drawing of one cell, cut open and greatly simplified.
 
         **Tap its parts and read about them, until you find the ones where fuel is
         burned with oxygen.**
       `,
-      widget: {
-        type: 'body-map', view: 'cell', mode: 'explore',
-        notes: { mitochondria: 'Mitochondria are the cell\'s power stations: here fuel is burned with oxygen, and the energy is used to make ATP.' },
-        alt: 'A cell cut open, showing its membrane, its nucleus and several kinds of smaller parts.',
-      },
-      check: (s) => s.seen.includes('mitochondria') || (s.seenCount ? 'Not found yet. Keep tapping the smaller parts inside the cell.' : 'Tap a part of the cell.'),
+      widget: photo(MEDIA['animal-cell'], {
+        alt: CELL_ALT,
+        caption: 'A diagram of a typical animal cell. Real cells differ: few have a tail like this one.',
+        creditLabel: 'Diagram',
+        mode: 'explore',
+        hotspots: CELL_PARTS,
+      }),
+      check: (s) => s.seen.some((id) => id.startsWith('mitochondria')) || (s.seenCount ? 'Not found yet. Keep tapping the smaller parts inside the cell.' : 'Tap a part of the cell.'),
       solution: { seen: ['nucleus', 'mitochondria'] },
       explain: `
         The **mitochondria**. A cell that works hard, such as a heart muscle cell, holds
@@ -143,12 +164,14 @@ export default {
 
         So ATP is spending money, not savings. The savings are kept as sugar and fat.
       `,
-      figure: {
-        type: 'body-map', view: 'cell',
-        groups: [{ ids: ['mitochondria'], color: 'orange', label: 'Mitochondria: fuel is burned with oxygen, and ATP is recharged' }],
-        labels: ['mitochondria', 'nucleus', 'cell-membrane'],
-        alt: 'A cell cut open, with its membrane, its nucleus and several kinds of smaller parts. The mitochondria, small oval bodies scattered through the cell, are highlighted.',
-      },
+      figure: photo(MEDIA['animal-cell'], {
+        alt: `${CELL_ALT} Two of the mitochondria are highlighted.`,
+        caption: 'The same diagram of a cell',
+        creditLabel: 'Diagram',
+        mode: 'label', highlight: ['mitochondria', 'mitochondria-2'],
+        legend: [{ color: 'orange', label: 'Mitochondria: fuel is burned with oxygen, and ATP is recharged' }],
+        hotspots: CELL_PARTS.filter((part) => ['mitochondria', 'mitochondria-2', 'nucleus', 'cell-membrane'].includes(part.id)),
+      }),
     },
     {
       id: 'mitochondria',

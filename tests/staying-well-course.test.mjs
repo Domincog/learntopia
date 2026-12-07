@@ -573,14 +573,26 @@ test('picture interactions accept exactly the right spot', () => {
     // a hotspot's hidden description must not give the answer away by naming it
     for (const h of s.widget.hotspots) assert.ok(!/Broad|resistant/i.test(h.alt));
   }
+  // the face: a published picture with the parts outlined; only eyes, nose and mouth together pass, in whatever order they are tapped
   const face = fixed('germs', 'face-entry');
-  const parts = ['ear', 'eye', 'mouth', 'nose'];
-  for (let mask = 0; mask < 16; mask++) {
-    const picked = parts.filter((_, i) => mask & (1 << i));
-    assert.equal(accepts(face, { picked, count: picked.length }), picked.join() === 'eye,mouth,nose', picked.join());
+  assert.equal(face.widget.type, 'photo');
+  assert.equal(face.widget.mode, 'pickMany');
+  assert.equal(face.widget.max, 3);
+  const parts = face.widget.hotspots.map((h) => h.id);
+  for (const need of ['ear', 'eye', 'mouth', 'nose']) assert.ok(parts.includes(need), `the ${need} can be chosen`);
+  const entry = ['eye', 'mouth', 'nose'];
+  for (let mask = 0; mask < 2 ** parts.length; mask++) {
+    const picked = parts.filter((_, i) => mask & (1 << i));   // in the order of the hotspots, as the widget reports
+    if (picked.length > 3) continue;
+    assert.equal(accepts(face, { picked, labels: picked }), picked.slice().sort().join() === entry.join(), picked.join());
   }
+  assert.match(face.check({ picked: ['ear'], labels: [] }), /Not the ear/);
   assert.equal(face.check(face.solution), true);
-  assert.deepEqual(face.widget.answer.slice().sort(), ['eye', 'mouth', 'nose']);
+  assert.deepEqual(face.solution.picked.slice().sort(), entry);
+  // top to bottom on a face: eyes, then nose, then mouth
+  const at = Object.fromEntries(face.widget.hotspots.map((h) => [h.id, h]));
+  assert.ok(at.eye.y < at.nose.y && at.nose.y < at.mouth.y, 'eyes above nose above mouth');
+  for (const h of face.widget.hotspots) assert.ok(h.alt && !/\b(eyes?|ears?|nose|nostrils?|mouth|lips?)\b/i.test(h.alt), `${h.id}: the hidden description does not name the part`);
 });
 
 test('outbreak steps: the settings that satisfy each instruction, and only those', () => {
