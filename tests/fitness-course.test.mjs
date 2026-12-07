@@ -21,7 +21,6 @@ import { physiology, effortForWork, zoneOf, PEOPLE as BODIES } from '../src/widg
 import { recover, overload } from '../src/widgets/training-sim.js';
 import { swayOf, balanceOf, LIMIT } from '../src/widgets/sway-lab.js';
 import { tally } from '../src/widgets/week-planner.js';
-import { structureIds, expandIds, structureInfo } from '../src/widgets/body-map.js';
 
 const SEEDS = 200;
 const LESSONS = ['why-move', 'aerobic', 'strength', 'mobility-balance', 'training-recovery', 'habits'];
@@ -143,7 +142,7 @@ test('course shape: six lessons of 14 to 20 steps, each opening with a predictio
   assert.equal(course.category, 'health');
   assert.deepEqual(course.requires, ['body-systems']);
   assert.deepEqual(course.chapters.flatMap((c) => c.lessons.map((l) => l.id)), LESSONS);
-  const hands = ['effort-lab', 'training-sim', 'sway-lab', 'week-planner', 'body-map', 'plot'];
+  const hands = ['effort-lab', 'training-sim', 'sway-lab', 'week-planner', 'plot'];
   for (const [id, lesson] of Object.entries(lessons)) {
     assert.ok(lesson.steps.length >= 14 && lesson.steps.length <= 20, `${id}: ${lesson.steps.length} steps`);
     const reviews = lesson.steps.filter((s) => s.review);
@@ -740,17 +739,22 @@ test('lesson 3: bone, age, the muscle to tap and the folklore', () => {
   for (const o of ninety.options) assert.equal(!!o.correct, /still answer to training at ninety|can be won back/.test(o.text), o.text);
   near(1 + FACTS.nonagenarians.gain / 100, 2.74, 1e-9, '"nearly three times as much"');
 
+  // the muscle group to tap, on an atlas drawing with outlined parts: only the front of the thigh
   const chair = one('strength', 'chair');
-  const muscles = structureIds('muscles');
-  assert.ok(muscles.includes('quadriceps'));
-  for (const id of muscles) {
-    const info = structureInfo(id);
-    const res = chair.check({ picked: id, nameThe: `the ${info.name.toLowerCase()}` });
-    assert.equal(res === true, id === 'quadriceps', `chair: ${id}`);
-    if (res !== true) assert.match(res, /front of the thigh/);
+  assert.equal(chair.widget.type, 'photo');
+  assert.match(chair.widget.src, /content\/media\/fitness\/muscles-front\.jpg/);
+  assert.equal(chair.widget.mode, 'pick');
+  const muscles = chair.widget.hotspots.map((h) => h.id);
+  assert.ok(muscles.includes('quadriceps') && muscles.length >= 5);
+  for (const h of chair.widget.hotspots) {
+    assert.ok(Array.isArray(h.shape) && h.shape.length >= 3, `chair: ${h.id} is outlined on the picture`);
+    const res = chair.check({ picked: h.id, label: h.label });
+    assert.equal(res === true, h.id === 'quadriceps', `chair: ${h.id}`);
+    if (res !== true) { assert.match(res, /front of the thigh/); assert.doesNotMatch(res, /undefined/); }
   }
+  assert.match(chair.widget.hotspots.find((h) => h.id === 'quadriceps').label, /Front thigh muscles/);
   assert.equal(typeof chair.check({ picked: null }), 'string');
-  assert.equal(chair.widget.answer, 'quadriceps');
+  assert.equal(chair.solution.picked, 'quadriceps');
   assert.equal(chair.check(chair.solution), true);
 
   const myths = one('strength', 'myths');
@@ -838,14 +842,25 @@ test('lesson 4: injuries, stretching, posture, the lower back and its warning si
 
   // the part of the spine to tap: only the lumbar vertebrae
   const where = one('mobility-balance', 'where-back');
-  const spine = expandIds(['spine']);
-  assert.deepEqual(spine.slice().sort(), ['cervical-spine', 'lumbar-spine', 'sacrum', 'tailbone', 'thoracic-spine']);
-  for (const id of spine) {
-    const res = where.check({ picked: id, nameThe: structureInfo(id).name });
-    assert.equal(res === true, id === 'lumbar-spine', `where-back: ${id}`);
+  assert.equal(where.widget.type, 'photo');
+  assert.match(where.widget.src, /content\/media\/fitness\/skeleton-back\.jpg/);
+  assert.equal(where.widget.mode, 'pick');
+  const spine = where.widget.hotspots.map((h) => h.id);
+  assert.deepEqual(spine.slice().sort(), ['chest', 'lower-back', 'neck', 'sacrum']);
+  for (const h of where.widget.hotspots) {
+    assert.ok(Array.isArray(h.shape) && h.shape.length >= 3, `where-back: ${h.id} is outlined on the picture`);
+    const res = where.check({ picked: h.id, label: h.label });
+    assert.equal(res === true, h.id === 'lower-back', `where-back: ${h.id}`);
+    if (res !== true) { assert.match(res, /between the ribs and the pelvis/); assert.doesNotMatch(res, /undefined/); }
   }
-  assert.equal(where.widget.answer, 'lumbar-spine');
-  assert.equal(where.widget.view, 'back-torso');
+  assert.equal(typeof where.check({ picked: null }), 'string');
+  assert.equal(where.solution.picked, 'lower-back');
+  assert.match(where.widget.hotspots.find((h) => h.id === 'lower-back').label, /Lower-back vertebrae/);
+  // the parts follow one another down the picture in the order of the spine, without overlapping
+  const span = (h) => [Math.min(...h.shape.map((pt) => pt[1])), Math.max(...h.shape.map((pt) => pt[1]))];
+  const down = ['neck', 'chest', 'lower-back', 'sacrum'].map((id) => span(where.widget.hotspots.find((h) => h.id === id)));
+  for (let i = 1; i < down.length; i++) assert.ok(down[i][0] >= down[i - 1][1], 'the parts of the spine do not overlap');
+  assert.match(flat(where.text), /seen \*\*from\s+behind\*\*/);
   assert.match(flat(where.text), /24 movable bones .* seven in the neck, twelve in the chest and five in the\s+lower back/);
   assert.equal(7 + 12 + 5, 24);
   assert.match(flat(where.text), /seen \*\*from behind\*\*/);
@@ -1231,23 +1246,31 @@ test('safety: the disclaimer, no requests for personal health data, sober steps,
   for (const lesson of Object.values(lessons)) for (const step of lesson.steps) if (step.type === 'numeric') for (let k = 0; k < 30; k++) assert.doesNotMatch(flat(resolveStep(step, makeRng(k), step.id).text), /% of (your |their |the )?maximum/);
 });
 
-test('every body-map structure used exists, and every photo has a licence and a credit', () => {
-  const known = new Set([...structureIds(), 'skeleton', 'muscles', 'spine', 'organs', 'skin']);
+test('no drawn body is left, every outlined part of a picture is well formed, and every photo has a licence and a credit', () => {
   const manifestPath = fileURLToPath(new URL('../content/media/fitness/manifest.json', import.meta.url));
   const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : { images: {} };
   const used = new Set();
-  let maps = 0;
+  let traced = 0;
   for (const [id, lesson] of Object.entries(lessons)) {
     for (const step of lesson.steps) {
       const s = resolveStep(step, makeRng(3), step.id);
       const specs = [...(s.figures || []), ...(s.widget ? [s.widget] : []), ...(s.options || []).map((o) => o.figure).filter(Boolean)];
       for (const spec of specs) {
         assert.ok(spec.alt && spec.alt.length > 20, `${id}/${step.id}: the ${spec.type} has a description`);
-        if (spec.type === 'body-map') {
-          maps++;
-          const ids = [...(spec.show || []), ...(spec.hide || []), ...(spec.ghost || []), ...(spec.pickable || []), ...(spec.labels || []).map((l) => (typeof l === 'string' ? l : l.id)).filter(Boolean), ...(spec.groups || []).flatMap((g) => g.ids), ...(spec.answer ? [].concat(spec.answer) : [])];
-          for (const sid of ids) assert.ok(known.has(sid) || expandIds([sid]).every((x) => known.has(x)), `${id}/${step.id}: body-map id "${sid}" exists`);
-          if (spec.answer) assert.ok(structureIds().includes(spec.answer));
+        assert.notEqual(spec.type, 'body-map', `${id}/${step.id}: bodies and organs are shown on published pictures, not drawn in code`);
+        if (spec.type === 'photo' && spec.hotspots) {
+          const ids = spec.hotspots.map((h) => h.id);
+          assert.equal(new Set(ids).size, ids.length, `${id}/${step.id}: hotspot ids are unique`);
+          for (const h of spec.hotspots) {
+            assert.ok(h.label, `${id}/${step.id}: "${h.id}" has a name`);
+            assert.ok(h.x > 0 && h.x < 1 && h.y > 0 && h.y < 1, `${id}/${step.id}: "${h.id}" sits on the picture`);
+            if (h.shape) {
+              traced++;
+              assert.ok(h.shape.length >= 3 && h.shape.every((pt) => pt.length === 2 && pt.every((v) => v >= 0 && v <= 1)), `${id}/${step.id}: the outline of "${h.id}" is a list of points on the picture`);
+            }
+          }
+          for (const hid of spec.highlight || []) assert.ok(ids.includes(hid), `${id}/${step.id}: highlighted part "${hid}" exists`);
+          if (s.solution && s.solution.picked) assert.ok(ids.includes(s.solution.picked), `${id}/${step.id}: the answer is one of the parts`);
         }
         if (spec.type === 'photo') {
           const key = /content\/media\/fitness\/([a-z0-9-]+)\.jpg/.exec(spec.src);
@@ -1262,7 +1285,7 @@ test('every body-map structure used exists, and every photo has a licence and a 
       }
     }
   }
-  assert.ok(maps >= 3, 'the body diagram is used where a question has a "where"');
+  assert.ok(traced >= 10, 'parts are outlined on a published picture where a question has a "where"');
   assert.deepEqual([...used].sort(), Object.keys(manifest.images).sort(), 'every picture in the manifest is used, and nothing else');
 });
 
@@ -1436,8 +1459,12 @@ test('teach before you ask: every item a generated question can draw is on a tea
   const [yesPart, noPart] = counts.split('**Does not count**');
   for (const [item, yes] of Object.entries(STRENGTHENS)) assert.ok((yes ? yesPart.split('**Counts**')[1] : noPart).includes(lower(item)), `teach-counts lists "${item}"`);
   const muscles = one('strength', 'teach-counts').figures[0];
-  assert.ok(muscles.labels.some((l) => l.id === 'quadriceps' && /straighten the knee/.test(l.text)), 'the front thigh muscles are named, with what they do');
-  assert.equal(raw('strength', 'chair').widget.answer, 'quadriceps');
+  assert.equal(muscles.type, 'photo');
+  assert.equal(muscles.mode, 'label');
+  assert.ok(muscles.hotspots.some((l) => l.id === 'quadriceps' && /straighten the knee/.test(l.label)), 'the front thigh muscles are named, with what they do');
+  assert.deepEqual(muscles.highlight, ['quadriceps']);
+  assert.equal(raw('strength', 'chair').solution.picked, 'quadriceps');
+  assert.equal(raw('strength', 'chair').widget.src, muscles.src, 'the question is asked on the picture the teaching screen showed');
   // pain-sort: the three answers are worded on the teaching screen exactly as in the options, and every scenario shows a feature it names
   const pains = flat(raw('training-recovery', 'teach-pains').text);
   for (const answer of Object.values(H.PAIN_ANSWERS)) assert.ok(pains.includes(answer), `teach-pains says "${answer}"`);

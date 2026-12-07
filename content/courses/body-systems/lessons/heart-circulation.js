@@ -5,10 +5,53 @@ import { photo } from '../../../media.js';
 import { MEDIA } from '../../../media/body-systems/index.js';
 import { HEART, BLOOD_PATH, VESSEL_KINDS, VESSEL_FACTS, PEOPLE, grouped } from '../helpers.js';
 
+// Outlines traced on the chest X-ray (picture 'chest-xray'): the two dark lung fields and the pale heart shadow between them.
+const XRAY_PARTS = [
+  { id: 'right-lung', x: 0.22, y: 0.4, label: 'Right lung', color: 'blue',
+    shape: [[0.33, 0.14], [0.24, 0.19], [0.15, 0.33], [0.11, 0.52], [0.1, 0.72], [0.14, 0.83], [0.25, 0.81], [0.345, 0.79], [0.34, 0.66], [0.375, 0.57], [0.4, 0.46], [0.42, 0.3], [0.4, 0.16]] },
+  { id: 'left-lung', x: 0.76, y: 0.4, label: 'Left lung', color: 'blue',
+    shape: [[0.6, 0.14], [0.7, 0.15], [0.79, 0.22], [0.86, 0.38], [0.895, 0.58], [0.9, 0.76], [0.86, 0.84], [0.78, 0.82], [0.75, 0.72], [0.7, 0.61], [0.645, 0.51], [0.595, 0.43], [0.585, 0.36], [0.56, 0.3], [0.56, 0.2]] },
+  { id: 'heart', x: 0.54, y: 0.66, label: 'Heart', color: 'red',
+    shape: [[0.45, 0.51], [0.4, 0.57], [0.365, 0.64], [0.36, 0.72], [0.37, 0.79], [0.5, 0.81], [0.64, 0.82], [0.735, 0.81], [0.725, 0.72], [0.68, 0.62], [0.625, 0.53], [0.585, 0.47], [0.52, 0.48]] },
+];
+
+// The six stops of one lap, outlined on the drawing of the opened heart (picture 'heart-diagram'), in the order
+// of BLOOD_PATH. The drawing prints the names itself; each outline was traced on it with a grid and only says
+// which printed chamber or vessel is meant. Blue: blood poor in oxygen. Red: blood rich in oxygen.
+const LAP_STOPS = [
+  { id: 'right-atrium', x: 0.3, y: 0.6, label: 'Right atrium', color: 'blue',
+    note: 'Stop 1. Blood that has given up oxygen comes back from the body through two large veins and collects here.',
+    shape: [[0.263, 0.42], [0.37, 0.407], [0.417, 0.468], [0.413, 0.516], [0.41, 0.57], [0.383, 0.597], [0.37, 0.651], [0.33, 0.685], [0.307, 0.719], [0.257, 0.692], [0.23, 0.61], [0.227, 0.509], [0.24, 0.441]] },
+  { id: 'right-ventricle', x: 0.44, y: 0.76, label: 'Right ventricle', color: 'blue',
+    note: `Stop 2. Pumps the blood out towards the lungs, at about ${HEART.rightPeak} mmHg.`,
+    shape: [[0.38, 0.661], [0.43, 0.604], [0.513, 0.597], [0.54, 0.651], [0.577, 0.726], [0.617, 0.787], [0.667, 0.841], [0.617, 0.856], [0.55, 0.841], [0.47, 0.807], [0.397, 0.773], [0.333, 0.736], [0.35, 0.685]] },
+  { id: 'pulmonary-artery', x: 0.47, y: 0.36, label: 'Artery to the lungs', color: 'blue',
+    note: 'Stop 3. The pulmonary artery carries the blood to the lungs, where it loads oxygen.',
+    shape: [[0.423, 0.502], [0.423, 0.38], [0.443, 0.271], [0.483, 0.234], [0.55, 0.227], [0.657, 0.234], [0.73, 0.237], [0.737, 0.271], [0.71, 0.292], [0.617, 0.285], [0.563, 0.292], [0.523, 0.319], [0.517, 0.38], [0.515, 0.502]] },
+  { id: 'left-atrium', x: 0.63, y: 0.44, label: 'Left atrium', color: 'red',
+    note: 'Stop 4. Blood loaded with oxygen comes back from the lungs through the pulmonary veins and collects here.',
+    shape: [[0.533, 0.332], [0.583, 0.315], [0.657, 0.326], [0.703, 0.393], [0.707, 0.434], [0.677, 0.455], [0.647, 0.488], [0.617, 0.505], [0.61, 0.485], [0.55, 0.478], [0.523, 0.468], [0.52, 0.38]] },
+  { id: 'left-ventricle', x: 0.73, y: 0.6, label: 'Left ventricle', color: 'red',
+    note: `Stop 5. Pumps the blood out to the whole body, at about ${HEART.leftPeak} mmHg.`,
+    shape: [[0.617, 0.516], [0.657, 0.488], [0.717, 0.455], [0.75, 0.536], [0.77, 0.624], [0.77, 0.719], [0.753, 0.78], [0.73, 0.804], [0.71, 0.76], [0.683, 0.763], [0.663, 0.706], [0.63, 0.631], [0.603, 0.583], [0.59, 0.57]] },
+  { id: 'aorta', x: 0.4, y: 0.25, label: 'Artery to the body', color: 'red',
+    note: 'Stop 6. The aorta, the largest artery. Its branches carry the blood to every part of the body.',
+    shape: [[0.372, 0.4], [0.365, 0.305], [0.372, 0.22], [0.405, 0.16], [0.47, 0.126], [0.55, 0.128], [0.608, 0.158], [0.63, 0.215], [0.577, 0.222], [0.55, 0.204], [0.497, 0.197], [0.45, 0.217], [0.43, 0.271], [0.42, 0.38], [0.417, 0.43]] },
+];
+
 const HEART_ALT = 'A diagram of the heart seen from the front, so the person\'s right side is on the left of the picture. On each side an upper chamber, the atrium, leads through an inlet valve to a lower chamber, the ventricle, and an outlet valve leads to an artery. The right side holds blood that is poor in oxygen and sends it to the lungs. The left side holds blood that is rich in oxygen and sends it to the body.';
 
 const VALVE_NAMES = { tricuspid: 'right inlet valve', mitral: 'left inlet valve', pulmonary: 'right outlet valve', aortic: 'left outlet valve' };
 const listValves = (ids) => ids.map((v) => VALVE_NAMES[v]).join(' and the ');
+
+// Three places where a pulse can be felt, as rings on arteries that the drawing 'circulatory-system' shows
+// and names itself: the radial artery where it reaches the wrist on the thumb side, the brachial artery in
+// the upper arm, and the arch of arteries on the top of the foot. (Never the neck: see the course test.)
+const PULSE_POINTS = [
+  { id: 'pulse-arm', x: 0.365, y: 0.34, r: 0.03, label: 'Inner upper arm', color: 'red' },
+  { id: 'pulse-wrist', x: 0.27, y: 0.495, r: 0.03, label: 'Wrist', color: 'red' },
+  { id: 'pulse-foot', x: 0.47, y: 0.937, r: 0.03, label: 'Top of the foot', color: 'red' },
+];
 
 export default {
   id: 'heart-circulation',
@@ -24,11 +67,14 @@ export default {
 
         **Where does the right-hand pump send its blood?**
       `,
-      figure: {
-        type: 'body-map', view: 'chest', show: ['heart', 'lungs', 'windpipe', 'bronchi'], labels: ['heart', { id: 'right-lung', text: 'Lungs' }],
-        alt: 'The chest seen from the front. The heart, about the size of a fist, sits in the middle between the two lungs, with its tip pointing to the person\'s left.',
-        caption: 'The figure faces you: the person\'s left is on your right.',
-      },
+      figure: photo(MEDIA['chest-xray'], {
+        alt: 'An X-ray of a chest seen from the front. Two large dark areas, the lungs, lie on either side of a pale shape in the lower middle, the heart, whose tip reaches towards the side marked Sin, the person\'s left.',
+        caption: 'A chest X-ray, seen from the front. "Dx" marks the person\'s right and "Sin" their left.',
+        creditLabel: 'X-ray',
+        mode: 'label',
+        highlight: ['heart'],
+        hotspots: XRAY_PARTS,
+      }),
       options: [
         { text: 'To the right half of the body' },
         { text: 'Only to the lungs', correct: true },
@@ -49,7 +95,8 @@ export default {
       graded: false,
       title: 'One heartbeat, in slow motion',
       text: `
-        This heart is drawn as if you were **facing the person**, so their right side is on
+        This is a **diagram** of the heart, not a likeness: four boxes stand for its four
+        chambers. It is drawn as if you were **facing the person**, so their right side is on
         your left. Each side has an upper chamber, the **atrium**, that receives blood, and
         a lower one, the **ventricle**, that pumps it out. A **valve** guards the way into
         each ventricle and another the way out. Numbers are pressures in **mmHg**, the
@@ -148,24 +195,20 @@ export default {
 
         The right side collects used blood and sends it to the lungs next door, at about
         ${HEART.rightPeak} mmHg. The left side collects it from the lungs and drives it round the
-        whole body, at about ${HEART.leftPeak} mmHg. **Follow the lap with the arrow under the picture.**
+        whole body, at about ${HEART.leftPeak} mmHg. **Tap the six stops in the picture, in the
+        order of the lap.** The white arrows in the drawing show which way the blood moves.
 
         The colours are only a convention. Real blood is always red: bright red when it
         is loaded with oxygen, darker red when it has given some up.
       `,
-      figure: {
-        type: 'body-map', view: 'heart', stepThrough: true,
-        labels: ['right-atrium', 'right-ventricle', 'left-atrium', 'left-ventricle'],
-        flows: [
-          { path: ['superior-vena-cava', 'right-atrium'], color: 'blue', label: 'From the body into the right atrium' },
-          { path: ['right-atrium', 'tricuspid-valve', 'right-ventricle'], color: 'blue', label: 'Into the right ventricle' },
-          { path: ['right-ventricle', [196, 262], 'pulmonary-artery'], color: 'blue', label: 'Out to the lungs' },
-          { path: ['pulmonary-veins', 'left-atrium'], color: 'red', label: 'Back from the lungs into the left atrium' },
-          { path: ['left-atrium', 'mitral-valve', 'left-ventricle'], color: 'red', label: 'Into the left ventricle' },
-          { path: ['left-ventricle', [240, 262], 'aorta'], color: 'red', label: 'Out to the whole body' },
-        ],
-        alt: 'The heart opened up, seen from the front, with its four chambers and the large vessels joined to them. Arrows can be stepped through one at a time to follow the blood through the right side, out to the lungs, back into the left side and out to the body.',
-      },
+      figure: photo(MEDIA['heart-diagram'], {
+        alt: 'A drawing of the heart cut open and seen from the front, with the names of its parts printed on it. On the left of the picture, the person\'s right, the right atrium lies above the right ventricle, both drawn blue; a lilac artery leads from the right ventricle up and out to the lungs. On the right of the picture the left atrium lies above the left ventricle, both drawn red; the red aorta arches over the top. White arrows show the way the blood moves.',
+        caption: 'A drawing of the heart cut open, seen from the front: the person\'s right is on your left.',
+        creditLabel: 'Diagram',
+        maxWidth: 520,
+        mode: 'explore',
+        hotspots: LAP_STOPS,
+      }),
     },
     {
       id: 'follow-blood',
@@ -198,14 +241,12 @@ export default {
 
         **Why?**
       `,
-      figure: {
-        type: 'body-map', view: 'body', show: ['heart', 'lungs', 'arteries', 'aorta'], dim: false, zoom: false,
-        flows: [
-          { path: ['heart', 'right-lung'], color: 'blue', label: 'Right side: to the lungs and back' },
-          { path: ['heart', 'aorta', 'toes:left'], color: 'red', label: 'Left side: to the whole body and back' },
-        ],
-        alt: 'The whole body with the heart, the lungs and the main arteries. A short arrow runs from the heart to the lungs beside it, and a long one from the heart down to the toes.',
-      },
+      figure: photo(MEDIA['heart-diagram'], {
+        alt: 'The drawing of the heart cut open, seen from the front. The muscle wall, drawn pink, is a thin band round the right ventricle, on the left of the picture, and a much thicker band round the left ventricle, on the right of the picture.',
+        caption: 'Compare the muscle wall (pink) round the right ventricle and round the left ventricle.',
+        creditLabel: 'Diagram',
+        maxWidth: 440,
+      }),
       options: [
         { text: 'The left must push blood much further, against much higher pressure', correct: true },
         { text: 'The left pumps more blood with each beat', why: 'It cannot: the two pumps are in series, so whatever one sends on, the other must send on too. Otherwise blood would pile up in the lungs or in the body.' },
@@ -233,15 +274,11 @@ export default {
         '',
         'Arteries take the full force of each beat, and a pulse is that pressure wave travelling along one. In the veins the pressure is low, so valves keep the blood moving towards the heart.',
       ].join('\n'),
-      figure: {
-        type: 'body-map', view: 'body', show: ['heart', 'arteries', 'veins'], dim: false, zoom: false,
-        groups: [
-          { ids: ['arteries', 'aorta'], color: 'red', label: 'Main arteries: away from the heart' },
-          { ids: ['veins', 'venae-cavae'], color: 'blue', label: 'Main veins: back to the heart' },
-        ],
-        alt: 'The whole body with the heart and the main blood vessels. Arteries, drawn red, run from the heart to the head, the arms and the legs. Veins, drawn blue, run beside them back to the heart. Capillaries are too small to draw.',
-        caption: 'Only the main trunks are drawn. The capillaries between them are far too fine to see.',
-      },
+      figure: photo(MEDIA['circulatory-system'], {
+        alt: 'A drawing of the whole body, seen from the front, with the heart and the main blood vessels. Arteries, drawn red, run from the heart to the head, the arms and the legs. Veins, drawn blue, run beside them back to the heart. Between the heart and the lungs the colours are the other way round. Printed labels give the vessels\' names. Capillaries are too small to draw.',
+        caption: 'The main arteries (red) and veins (blue). The colour follows the oxygen in the blood, so it swaps for the vessels between the heart and the lungs. Only the trunks are drawn: the capillaries are far too fine to see.',
+        creditLabel: 'Illustration', maxWidth: 360,
+      }),
     },
     {
       id: 'vessels',
@@ -381,15 +418,13 @@ export default {
       id: 'pulse',
       type: 'numeric',
       review: true,
-      figure: {
-        type: 'body-map', view: 'body', show: ['heart', 'arteries'], dim: false, zoom: false,
-        markers: [
-          { at: 'pulse-wrist:left', label: 'Wrist', color: 'red', labelPos: 'right' },
-          { at: 'pulse-arm:right', label: 'Inner upper arm', color: 'red', labelPos: 'left' },
-          { at: 'pulse-foot:left', label: 'Top of the foot', color: 'red', labelPos: 'right' },
-        ],
-        alt: 'The body with the heart and the main arteries. Three points are marked where an artery runs close under the skin: the inside of the wrist below the thumb, the inner side of the upper arm and the top of the foot.',
-      },
+      figure: photo(MEDIA['circulatory-system'], {
+        alt: 'A drawing of the whole body with its main arteries in red and its veins in blue. Three points are marked where an artery runs close under the skin: the inside of the wrist below the thumb, the inner side of the upper arm and the top of the foot.',
+        caption: 'Three places where a pulse can be felt',
+        creditLabel: 'Illustration', maxWidth: 340,
+        mode: 'label',
+        hotspots: PULSE_POINTS,
+      }),
       gen: (rng) => {
         const [name, their] = rng.pick(PEOPLE);
         const window = rng.pick([10, 15, 20, 30]);

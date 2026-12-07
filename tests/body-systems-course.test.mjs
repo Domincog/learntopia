@@ -7,8 +7,8 @@
 // 3. Every interact step is fed the states its widget can produce (all of them where the state space is
 //    small), built with physiology written here, so that `check` accepts exactly what the instruction asks for.
 // 4. Safety: the standard disclaimer appears once, no step asks for the learner's own health data, steps
-//    about danger to life are sober and say to call for help, every body-map id exists and every picture
-//    has a licence and a credit.
+//    about danger to life are sober and say to call for help, every part marked on a picture is a valid
+//    region on the right side of the body, and every picture has a licence and a credit.
 //
 //   node --test tests/body-systems-course.test.mjs
 import test from 'node:test';
@@ -27,7 +27,7 @@ import { STOPS as GUT_STOPS, STATIONS, inWords } from '../src/widgets/gut-journe
 import { fuelAt, MIX, EFFORTS, TIMES } from '../src/widgets/fuel-mix.js';
 import { simulate, GAINS, DELAYS } from '../src/widgets/feedback-loop.js';
 import { waterDay, SWEATS } from '../src/widgets/water-balance.js';
-import { structureIds, anchorIds, expandIds, structureName, structureNameThe, structureInfo } from '../src/widgets/body-map.js';
+import { isShape, inShape, hotspotAt, SPOT_COLORS } from '../src/widgets/photo.js';
 
 const SEEDS = 200;
 const LESSONS = ['cells-to-systems', 'heart-circulation', 'blood', 'breathing', 'digestion', 'energy', 'kidneys-balance'];
@@ -72,16 +72,33 @@ const FACTS = {
   organShare: { brain: 20, liver: 20, 'resting muscles': 20, heart: 10, kidneys: 10 },         // rounded from Elia 1992
   balance: { core: [36.5, 37.5], fever: 38, filterMlMin: 125, filterLDay: 180, urine: [1, 2] },   // NHS; Guyton & Hall
   water: { made: 0.3, fixedLoss: 0.9, minUrine: 0.5 },   // litres a day; physiology texts (about 2.5 L in and out)
-  // organs on the body diagram: which body-map structures count, and on which side of the person they lie
+  // organs on the unlabelled trunk picture: which outlined parts count, and what the feedback says about where they lie
   organs: {
     heart: { ids: ['heart'], says: /person's left/ },
     lungs: { ids: ['left-lung', 'right-lung'], says: /either side of the heart/ },
     liver: { ids: ['liver'], says: /upper right/ },
-    stomach: { ids: ['stomach'], says: /upper left/ },
-    'small intestine': { ids: ['small-intestine'], says: /middle of the abdomen/ },
-    'large intestine': { ids: ['large-intestine'], says: /framing the small intestine/ },
+    kidneys: { ids: ['left-kidney', 'right-kidney'], says: /each side of the spine/ },
+    intestines: { ids: ['intestines'], says: /lower abdomen/ },
     bladder: { ids: ['bladder'], says: /low in the pelvis/ },
   },
+  // the parts that can be tapped on the labelled plate "Human anatomy", and the system each belongs to
+  plateSystems: {
+    brain: 'Nervous system', larynx: 'Respiratory system', 'right-lung': 'Respiratory system', 'left-lung': 'Respiratory system',
+    heart: 'Circulatory system', veins: 'Circulatory system', muscles: 'Muscles', liver: 'Digestive system', intestines: 'Digestive system',
+    'right-kidney': 'Urinary system', 'left-kidney': 'Urinary system', bladder: 'Urinary system',
+    'lymph-nodes': 'Immune and lymphatic system', spleen: 'Immune and lymphatic system', bone: 'Skeleton',
+  },
+  // On which half of a picture a part must lie. Seen from the front, the person's right is on the viewer's left
+  // (x < 0.5): the liver and the right lung there, the stomach and the left lung on the other half. Seen from
+  // behind it is the other way round. [picture, part, 'left' | 'right' half of the picture]
+  halves: [
+    ['trunk-organs', 'liver', 'left'], ['trunk-organs', 'right-lung', 'left'], ['trunk-organs', 'left-lung', 'right'],
+    ['trunk-organs', 'right-kidney', 'left'], ['trunk-organs', 'left-kidney', 'right'],
+    ['digestive-system', 'liver', 'left'], ['digestive-system', 'stomach', 'right'],
+    ['chest-xray', 'right-lung', 'left'], ['chest-xray', 'left-lung', 'right'],
+    ['heart-diagram', 'right-atrium', 'left'], ['heart-diagram', 'right-ventricle', 'left'], ['heart-diagram', 'left-atrium', 'right'], ['heart-diagram', 'left-ventricle', 'right'],
+    ['kidneys-back', 'left-kidney', 'left'], ['kidneys-back', 'right-kidney', 'right'],
+  ],
   systemOf: {
     heart: 'Circulatory system', 'arteries and veins': 'Circulatory system', lungs: 'Respiratory system', windpipe: 'Respiratory system',
     stomach: 'Digestive system', 'small intestine': 'Digestive system', kidneys: 'Urinary system', bladder: 'Urinary system',
@@ -177,7 +194,7 @@ test('course shape: seven lessons of 14 to 20 steps, each with a prediction, han
   assert.deepEqual(course.requires, []);
   assert.equal(course.category, 'health');
   assert.deepEqual(course.chapters.flatMap((c) => c.lessons.map((l) => l.id)), LESSONS);
-  const mine = ['cell-turnover', 'heart-cycle', 'blood-match', 'air-sac', 'gut-journey', 'fuel-mix', 'feedback-loop', 'water-balance', 'body-map'];
+  const mine = ['cell-turnover', 'heart-cycle', 'blood-match', 'air-sac', 'gut-journey', 'fuel-mix', 'feedback-loop', 'water-balance'];
   for (const [id, lesson] of Object.entries(lessons)) {
     assert.ok(lesson.steps.length >= 14 && lesson.steps.length <= 20, `${id}: ${lesson.steps.length} steps`);
     const reviews = lesson.steps.filter((s) => s.review);
@@ -487,8 +504,42 @@ test('lesson 1: the cell clock, and what is still original after seven years', (
   assert.equal(map.check(st(map.solution.seen)), true);
   assert.match(map.check(st([])), /0 parts so far/);
   assert.match(map.check(st(['heart'])), /1 part so far\. Tap 5 more/);
-  assert.match(map.check(st(['stomach', 'liver', 'small-intestine', 'large-intestine', 'pancreas', 'gallbladder'])), /different system/);
-  assert.equal(map.check(st(['stomach', 'liver', 'heart', 'aorta', 'left-lung', 'windpipe'])), true);
+  // the parts are the ones the labelled plate names, each with its system (typed here, independently of the lesson)
+  const parts = map.widget.hotspots;
+  assert.equal(map.widget.type, 'photo');
+  assert.equal(map.widget.mode, 'explore');
+  assert.deepEqual(parts.map((p) => p.id).sort(), Object.keys(FACTS.plateSystems).sort());
+  for (const p of parts) {
+    const system = H.SYSTEMS.find((sy) => sy.name === FACTS.plateSystems[p.id]);
+    assert.ok(system, `${p.id}: a system of the course`);
+    const word = system.name.replace(/ system$/, '').toLowerCase();
+    assert.ok(p.note.toLowerCase().includes(word === 'muscles' ? 'the muscles move the body' : word), `${p.id}: the note names the ${system.name}: ${p.note}`);
+    assert.ok(map.widget.alt.toLowerCase().includes(p.label.toLowerCase().replace(/^voice box \(|\)$/g, '').replace(/^(right|left) /, '').replace(/^bone$/, 'skeleton')), `${p.label} is one of the printed names`);
+  }
+  const systemsOf = (seen) => new Set(seen.map((id) => FACTS.plateSystems[id]));
+  assert.equal(new Set(Object.values(FACTS.plateSystems)).size, 8, 'the plate shows parts of eight systems, as the text says');
+  assert.match(flat(map.text), /parts of \*\*eight\*\* of them/);
+  assert.match(map.check(st(['liver', 'intestines', 'left-kidney', 'bladder'])), /4 parts so far\. Tap 2 more/);
+  assert.equal(map.check(st(['liver', 'intestines', 'heart', 'veins', 'left-lung', 'larynx'])), true);
+  // six parts of only two systems are not enough: the airways and the urinary system have three parts each on the plate
+  assert.match(map.check(st(['larynx', 'right-lung', 'left-lung', 'right-kidney', 'left-kidney', 'bladder'])), /different system/);
+  // every choice of six parts: accepted exactly when they come from at least three systems
+  const ids = parts.map((p) => p.id);
+  let sixes = 0;
+  let refused = 0;
+  const choose = (from, picked) => {
+    if (picked.length === 6) {
+      sixes++;
+      const res = map.check(st(picked));
+      assert.equal(res === true, systemsOf(picked).size >= 3, picked.join(', '));
+      if (res !== true) { refused++; assert.match(res, /different system/); }
+      return;
+    }
+    for (let i = from; i < ids.length; i++) choose(i + 1, [...picked, ids[i]]);
+  };
+  choose(0, []);
+  assert.equal(sixes, 5005);
+  assert.equal(refused, 1);
   // only the oxygen supply fails within minutes: the model answer must not say that of every link
   const why = flat(raw('cells-to-systems', 'why-blood').model);
   assert.match(why, /If the oxygen stops, the cell is in trouble within minutes/);
@@ -546,26 +597,31 @@ test('lesson 1: sizes of cells, organ systems and finding an organ on the body d
     assert.equal(/one of the/.test(text), organ.ids.length > 1);
     assert.match(text, /person's right side is on your left/);
     const w = s.widget;
-    assert.equal(w.type, 'body-map');
-    assert.equal(w.view, 'torso');
+    assert.equal(w.type, 'photo');
+    assert.match(w.src, /\/trunk-organs\.jpg/, 'the published drawing of the trunk without names');
     assert.equal(w.mode, 'pick');
-    assert.ok(!w.names && !w.labels, 'no names on the figure');
-    assert.ok(organ.ids.includes(w.answer));
+    assert.ok(w.hideLabels !== false && !w.caption && !w.legend, 'no names on the picture before the answer');
+    assert.ok(organ.ids.includes(s.solution.picked));
     assert.match(flat(s.explain), organ.says);
-    assert.deepEqual([...w.pickable].sort(), Object.values(FACTS.organs).flatMap((o) => o.ids).sort());
-    for (const id of w.pickable) {
-      const res = s.check({ picked: id, name: structureName(id), nameThe: structureNameThe(id), side: structureInfo(id).side });
-      assert.equal(res === true, organ.ids.includes(id), `tapping ${id} when asked for the ${name}`);
-      if (res !== true) { assert.ok(res.startsWith(`That is ${structureNameThe(id)}.`), res); assert.match(res, organ.says); }
+    assert.deepEqual(w.hotspots.map((h) => h.id).sort(), Object.values(FACTS.organs).flatMap((o) => o.ids).sort());
+    for (const h of w.hotspots) {
+      // the state the widget reports for a tap in the middle of the outline
+      const [cx, cy] = h.shape.reduce(([a, b], [x, y]) => [a + x / h.shape.length, b + y / h.shape.length], [0, 0]);
+      assert.equal(hotspotAt(w.hotspots, cx, cy, w.width / w.height), h.id, `a tap in the middle of the ${h.label} lands on it`);
+      const res = s.check({ picked: h.id, label: h.label });
+      assert.equal(res === true, organ.ids.includes(h.id), `tapping ${h.id} when asked for the ${name}`);
+      if (res !== true) { assert.ok(res.startsWith(`That is the ${h.label.toLowerCase()}.`), res); assert.match(res, organ.says); }
     }
-    assert.equal(typeof s.check({ picked: null, name: null, nameThe: null, side: null }), 'string');
-    assert.equal(s.check({ picked: s.solution.picked, nameThe: structureNameThe(s.solution.picked) }), true);
+    assert.equal(typeof s.check({ picked: null, label: null }), 'string');
+    assert.equal(s.check({ picked: s.solution.picked, label: w.hotspots.find((h) => h.id === s.solution.picked).label }), true);
     organs.add(name);
   });
   assert.equal(organs.size, Object.keys(FACTS.organs).length, 'every organ is asked for');
-  // the sides, from the body diagram's own table: the liver is on the person's right, the stomach and spleen on the left
-  assert.equal(structureInfo('left-lung').side, 'left');
-  assert.equal(structureInfo('right-kidney').side, 'right');
+  // the sides, on the picture itself: seen from the front, the person's right lung, liver and right kidney are on the viewer's left
+  const trunk = Object.fromEntries(H.TRUNK_PARTS.map((p) => [p.id, p]));
+  assert.ok(trunk['left-lung'].shape.every(([x]) => x > 0.5) && trunk['right-lung'].shape.every(([x]) => x < 0.5));
+  assert.ok(trunk['right-kidney'].shape.every(([x]) => x < 0.5) && trunk['left-kidney'].shape.every(([x]) => x > 0.5));
+  assert.ok(trunk.liver.shape.every(([x]) => x <= 0.5), 'the liver is on the person\'s right');
 });
 
 /* ---------------------------------------------------------------- lesson 2 */
@@ -666,8 +722,13 @@ test('lesson 2: cardiac output, Harvey\'s sum and counting a pulse', () => {
     assert.ok(/wrist/.test(text) && !/neck/.test(text), 'the pulse is taken at the wrist, never the neck');
     // the figure marks pulse points, and none of them is on the neck
     const fig = s.figures[0];
-    assert.equal(fig.type, 'body-map');
-    assert.ok(fig.markers.every((m) => /^pulse-(wrist|arm|foot)/.test(m.at)), 'pulse points shown');
+    assert.equal(fig.type, 'photo');
+    assert.equal(fig.mode, 'label');
+    assert.equal(fig.hotspots.length, 3);
+    assert.ok(fig.hotspots.every((m) => /^pulse-(wrist|arm|foot)$/.test(m.id)), 'pulse points shown');
+    assert.ok(fig.hotspots.every((m) => !/neck|throat|carotid/i.test(m.label)) && !/neck|carotid/i.test(`${fig.alt} ${fig.caption}`), 'and none of them on the neck');
+    // the whole figure is 1100 px tall for 729 px of width: the head and neck end above a fifth of its height
+    assert.ok(fig.hotspots.every((m) => m.y > 0.3), 'no mark in the upper part of the picture, where the neck is');
   });
   assert.ok(n >= 30, `${n} variants`);
 });
@@ -943,16 +1004,23 @@ test('lesson 5: what each food molecule is cut into, and the surface of the vill
 
   // first stop for the blood from the gut: the liver, on the person's right
   const liver = raw('digestion', 'liver-first');
-  assert.equal(liver.widget.answer, 'liver');
-  assert.ok(!liver.widget.names && !liver.widget.labels, 'no names on the figure');
-  for (const id of expandIds(liver.widget.pickable)) {
-    const res = liver.check({ picked: id, name: structureName(id), nameThe: structureNameThe(id), side: structureInfo(id).side });
-    assert.equal(res === true, id === 'liver', `tapping ${id}`);
-    if (id !== 'liver') { assert.ok(res.includes(`That is ${structureNameThe(id)}`), res); assert.match(res, /upper right of the abdomen|other side of the abdomen/); }
+  assert.equal(liver.widget.type, 'photo');
+  assert.equal(liver.widget.mode, 'pick');
+  assert.ok(liver.widget.hideLabels !== false && !liver.widget.caption && !liver.widget.legend, 'no names on the picture before the answer');
+  assert.deepEqual(liver.widget.hotspots.map((h) => h.id).sort(), ['large-intestine', 'liver', 'oesophagus', 'pancreas', 'small-intestine', 'stomach']);
+  for (const h of liver.widget.hotspots) {
+    const res = liver.check({ picked: h.id, label: h.label });
+    assert.equal(res === true, h.id === 'liver', `tapping ${h.id}`);
+    if (h.id !== 'liver') { assert.ok(res.includes(`That is the ${h.label.toLowerCase()}`), res); assert.match(res, /upper right of the abdomen|other side of the abdomen/); }
   }
-  assert.equal(typeof liver.check({ picked: null }), 'string');
+  assert.equal(typeof liver.check({ picked: null, label: null }), 'string');
   assert.equal(liver.solution.picked, 'liver');
-  assert.equal(structureInfo('liver').name, 'Liver');
+  const spot = (id) => liver.widget.hotspots.find((h) => h.id === id);
+  assert.equal(spot('liver').label, 'Liver');
+  // on the picture itself: the liver on the person's right (the viewer's left), the stomach on the other side
+  const mid = (h) => h.shape.reduce((sum, [x]) => sum + x, 0) / h.shape.length;
+  assert.ok(mid(spot('liver')) < 0.5 && mid(spot('stomach')) > 0.5 && mid(spot('liver')) < mid(spot('stomach')));
+  assert.match(flat(liver.text), /their right side is on your left/);
 });
 
 /* ---------------------------------------------------------------- lesson 6 */
@@ -1023,7 +1091,13 @@ test('lesson 6: the fuel model, and the two steps that search it', () => {
   assert.equal(mito.check({ seen: ['nucleus', 'mitochondria'], seenCount: 2 }), true);
   assert.equal(typeof mito.check({ seen: ['nucleus'], seenCount: 1 }), 'string');
   assert.equal(typeof mito.check({ seen: [], seenCount: 0 }), 'string');
-  assert.equal(mito.widget.view, 'cell');
+  assert.equal(mito.check({ seen: ['mitochondria-2'], seenCount: 1 }), true, 'either of the two mitochondria outlined in the drawing counts');
+  assert.equal(typeof mito.check({ seen: ['nucleus', 'golgi', 'rough-er', 'cell-membrane'], seenCount: 4 }), 'string');
+  assert.equal(mito.widget.type, 'photo');
+  assert.equal(mito.widget.mode, 'explore');
+  assert.match(mito.widget.src, /\/animal-cell\.jpg/);
+  for (const id of ['nucleus', 'mitochondria', 'mitochondria-2', 'cell-membrane']) assert.ok(mito.widget.hotspots.some((h) => h.id === id), `${id} can be tapped`);
+  for (const h of mito.widget.hotspots) assert.equal(/power stations: here fuel is burned with oxygen/.test(h.note), h.id.startsWith('mitochondria'), `${h.id}: only the mitochondria are said to burn fuel`);
   // the bars to predict: the solution is the table
   const bars = raw('energy', 'bmr-predict');
   assert.equal(bars.mode, 'predict');
@@ -1136,15 +1210,47 @@ test('lesson 7: the feedback model, and the strength that suits a five-minute de
 
 test('lesson 7: finding the kidneys, a day\'s filtering and the water budget', () => {
   const where = raw('kidneys-balance', 'kidney-where');
-  assert.equal(where.widget.view, 'back-torso');
-  assert.ok(!expandIds(where.widget.show).some((id) => /kidney/.test(id)), 'the kidneys are not drawn before the answer');
-  assert.deepEqual(where.widget.targets.map((t) => t.at).sort(), ['left-kidney', 'right-kidney']);
-  assert.equal(where.check({ placed: true, distance: 0 }), true);
-  assert.equal(where.check({ placed: true, distance: 4 }), true);
-  assert.match(where.check({ placed: true, distance: 4.1 }), /about 4 cm from the nearest kidney/);
-  assert.match(where.check({ placed: true, distance: 12.4 }), /about 12 cm[\s\S]*lowest ribs/);
-  assert.match(where.check({ placed: false, distance: 30 }), /Move the marker/);
-  assert.match(flat(where.text), /Within 4 cm counts/);
+  const w = where.widget;
+  assert.equal(w.type, 'photo');
+  assert.match(w.src, /\/trunk-organs\.jpg/);
+  assert.equal(w.mode, 'point', 'a marker is placed: nothing is marked before the answer');
+  assert.ok(!w.caption && !w.legend && !/kidney/i.test(w.alt), 'the kidneys are not named before the answer');
+  assert.match(flat(where.text), /from the front.*their right side is on your left.*on a kidney or right beside it counts/s);
+  const aspect = w.width / w.height;
+  // the state the widget reports for a marker at (x, y): the part under it, as the widget itself works it out
+  const at = (x, y) => { const picked = hotspotAt(w.hotspots, x, y, aspect); return { picked, point: { x, y }, label: picked ? w.hotspots.find((h) => h.id === picked).label : null }; };
+  const kidneys = w.hotspots.filter((h) => /-kidney$/.test(h.id));
+  assert.deepEqual(kidneys.map((h) => h.id).sort(), ['left-kidney', 'right-kidney']);
+  for (const k of kidneys) {
+    // every corner of the outline, pulled a little towards its middle, and the middle itself
+    const cx = k.shape.reduce((sum, pt) => sum + pt[0], 0) / k.shape.length;
+    const cy = k.shape.reduce((sum, pt) => sum + pt[1], 0) / k.shape.length;
+    assert.equal(where.check(at(cx, cy)), true, `the middle of the ${k.label}`);
+    for (const [x, y] of k.shape) assert.equal(where.check(at(x * 0.9 + cx * 0.1, y * 0.9 + cy * 0.1)), true, `on the ${k.label}`);
+    // a finger's width beside it still counts; a hand's width does not
+    assert.equal(where.check(at(cx, cy - 0.03)), true, `just above the middle of the ${k.label}`);
+    assert.notEqual(where.check(at(cx, cy + 0.2)), true, `well below the ${k.label}`);
+  }
+  // every other part, tapped in its middle, is named and sent upwards
+  for (const h of w.hotspots.filter((x) => !/-kidney$/.test(x.id))) {
+    const cx = h.shape.reduce((sum, pt) => sum + pt[0], 0) / h.shape.length;
+    const cy = h.shape.reduce((sum, pt) => sum + pt[1], 0) / h.shape.length;
+    const res = where.check(at(cx, cy));
+    assert.ok(typeof res === 'string' && res.startsWith(`That is the ${h.label.toLowerCase()}.`) && /lowest ribs/.test(res), `${h.id}: ${res}`);
+  }
+  // the pelvis, where many people expect them, and a spot outside the body
+  assert.match(where.check(at(0.3, 0.9)), /There is no kidney there\..*lowest ribs/);
+  assert.match(where.check(at(0.03, 0.5)), /There is no kidney there/);
+  assert.match(where.check({ picked: null, point: null, label: null }), /place the marker first/);
+  // across the whole picture: the accepted spots lie in two patches at the level of the waist, one on each side of the spine
+  const okSpots = [];
+  for (let x = 0.01; x < 1; x += 0.02) for (let y = 0.01; y < 1; y += 0.02) if (where.check(at(x, y)) === true) okSpots.push([x, y]);
+  assert.ok(okSpots.length >= 40 && okSpots.length <= 200, `${okSpots.length} of 2,500 spots are accepted`);
+  assert.ok(okSpots.every(([x, y]) => y > 0.45 && y < 0.75 && Math.abs(x - 0.5) > 0.08 && Math.abs(x - 0.5) < 0.4), 'none in the chest, the pelvis or on the midline');
+  assert.ok(okSpots.some(([x]) => x < 0.5) && okSpots.some(([x]) => x > 0.5), 'either kidney counts');
+  // the solution: the widget puts the marker on the middle of the part named
+  const sol = w.hotspots.find((h) => h.id === where.solution.picked);
+  assert.equal(where.check({ picked: sol.id, point: { x: sol.x, y: sol.y }, label: sol.label }), true);
 
   let n = eachVariant('kidneys-balance', 'filter-day', (s, text) => {
     const [ml] = grab(/filter \*\*(\d+) mL\*\* of fluid/, text);
@@ -1273,40 +1379,80 @@ test('safety: the disclaimer, no personal health data, sober steps and plain red
   assert.match(flat(one('heart-circulation', 'blue-blood').explain), /Human blood is always red/);
 });
 
-test('every body-map structure, anchor and system used in the course exists', () => {
-  const structures = new Set(structureIds());
-  const anchors = new Set(anchorIds());
-  const known = (id) => { const base = String(id).split(':')[0]; return structures.has(base) || anchors.has(base) || expandIds([base]).length > 0; };
+test('every part marked on a picture is a valid region of it, on the right side of the body, and no drawn body figure is left', () => {
   let specs = 0;
-  let ids = 0;
-  const need = (id, where) => { if (Array.isArray(id) || typeof id !== 'string') return; ids++; assert.ok(known(id), `${where}: body-map does not know "${id}"`); };
+  let parts = 0;
+  const byPicture = {};
+  const aspects = {};
   for (const { lesson, step } of allSteps()) {
     for (let k = 0; k < 30; k++) {
       const s = resolveStep(step, makeRng(31 + k * 211), step.id);
       for (const spec of figuresOf(s)) {
-        if (spec.type !== 'body-map') continue;
-        specs++;
         const where = `${lesson}/${step.id}`;
-        for (const key of ['show', 'hide', 'ghost', 'focus', 'pickable']) for (const id of spec[key] || []) need(id, where);
-        for (const label of Array.isArray(spec.labels) ? spec.labels : []) need(typeof label === 'string' ? label : label.id, where);
-        for (const g of spec.groups || []) for (const id of [].concat(g.ids)) need(id, where);
-        for (const m of spec.markers || []) need(m.at, where);
-        for (const f of spec.flows || []) for (const stop of f.path) need(stop, where);
-        for (const t of spec.targets || []) need(t.at, where);
-        if (spec.target) need(spec.target, where);
-        for (const id of [].concat(spec.answer || [])) need(id, where);
-        for (const id of Object.keys(spec.notes || {})) need(id, where);
+        assert.notEqual(spec.type, 'body-map', `${where}: the code-drawn anatomy figure is switched off`);
+        if (spec.type !== 'photo' || !spec.hotspots) continue;
+        specs++;
+        const picture = /content\/media\/body-systems\/([a-z0-9-]+)\.jpg/.exec(spec.src)[1];
+        const aspect = spec.width / spec.height;
+        assert.ok(['pick', 'point', 'label', 'explore'].includes(spec.mode || 'pick'), `${where}: mode ${spec.mode}`);
+        assert.equal(new Set(spec.hotspots.map((h) => h.id)).size, spec.hotspots.length, `${where}: every part has its own id`);
+        for (const h of spec.hotspots) {
+          parts++;
+          const name = `${where}: ${h.id}`;
+          assert.ok(h.id && h.label && h.x > 0 && h.x < 1 && h.y > 0 && h.y < 1, `${name} has a name and a place on the picture`);
+          assert.ok(!h.color || SPOT_COLORS.includes(h.color), `${name}: colour ${h.color}`);
+          if (h.shape) {
+            // an outline: enough points to follow an edge, a region of sensible size, not a sliver or the whole picture
+            assert.ok(isShape(h.shape) && h.shape.length >= 6, `${name}: an outline of at least six points`);
+            const xs = h.shape.map((pt) => pt[0]);
+            const ys = h.shape.map((pt) => pt[1]);
+            const [w, hgt] = [Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
+            assert.ok(w >= 0.03 && hgt >= 0.03 && w <= 0.75 && hgt <= 0.75, `${name}: outline ${w.toFixed(2)} by ${hgt.toFixed(2)} of the picture`);
+            const cx = xs.reduce((a, b) => a + b, 0) / xs.length;
+            const cy = ys.reduce((a, b) => a + b, 0) / ys.length;
+            assert.ok(Math.abs(h.x - cx) <= w && Math.abs(h.y - cy) <= hgt, `${name}: its name sits at the part`);
+            assert.ok(h.r == null, `${name}: an outline or a ring, not both`);
+          } else {
+            // a ring: round a whole object in a micrograph, or on a spot that the picture itself points at
+            assert.ok(h.r >= 0.03 && h.r <= 0.25, `${name}: a ring of radius ${h.r}`);
+            assert.equal(hotspotAt([h], h.x, h.y, aspect), h.id);
+          }
+          (byPicture[picture] ||= {})[h.id] = h;
+          aspects[picture] = aspect;
+        }
         assert.ok(spec.alt && spec.alt.length > 30, `${where}: the figure is described`);
         if (s.type === 'interact' && s.widget === spec) {
-          for (const id of [].concat(s.solution.seen || [], s.solution.picked || [])) need(id, where);
-          if (typeof s.solution.at === 'string') need(s.solution.at, where);
+          const ids = new Set(spec.hotspots.map((h) => h.id));
+          for (const id of [].concat(s.solution.seen || [], s.solution.picked || [])) assert.ok(ids.has(id), `${where}: the solution names "${id}", which is not marked on the picture`);
         }
       }
       if (!step.gen) break;
     }
   }
-  assert.ok(specs >= 8 && ids >= 40, `${specs} body-map figures, ${ids} ids checked`);
-  assert.ok(!known('no-such-organ'));
+  assert.ok(specs >= 12 && parts >= 60, `${specs} pictures with marked parts, ${parts} parts checked`);
+  // left and right: on a picture seen from the front the person's right is on the viewer's left; from behind it is not
+  const middle = (h) => (h.shape ? h.shape.reduce((sum, pt) => sum + pt[0], 0) / h.shape.length : h.x);
+  for (const [picture, part, half] of FACTS.halves) {
+    const h = (byPicture[picture] || {})[part];
+    assert.ok(h, `${part} is marked on ${picture}`);
+    assert.equal(middle(h) < 0.5 ? 'left' : 'right', half, `${picture}: the ${part} lies on the ${half} half of the picture`);
+  }
+  // where two outlined parts overlap, a tap goes to the smaller one, so every part must keep a spot of its own
+  for (const [picture, all] of Object.entries(byPicture)) {
+    const list = Object.values(all);
+    for (const h of list.filter((x) => x.shape)) {
+      const own = h.shape.some(([x, y], i) => {
+        const [nx, ny] = h.shape[(i + 1) % h.shape.length];
+        const cx = h.shape.reduce((sum, pt) => sum + pt[0], 0) / h.shape.length;
+        const cy = h.shape.reduce((sum, pt) => sum + pt[1], 0) / h.shape.length;
+        // a point a third of the way from the middle of this edge to the middle of the outline
+        const px = ((x + nx) / 2) * (2 / 3) + cx / 3;
+        const py = ((y + ny) / 2) * (2 / 3) + cy / 3;
+        return inShape(h.shape, px, py) && hotspotAt(list, px, py, aspects[picture]) === h.id;
+      });
+      assert.ok(own, `${picture}: the ${h.id} can be tapped`);
+    }
+  }
 });
 
 test('every photo comes from the course\'s media manifest, with a licence, a credit and a description', () => {
@@ -1327,24 +1473,38 @@ test('every photo comes from the course\'s media manifest, with a licence, a cre
       assert.ok(!/^(a |an |the )?(photo|image|picture)/i.test(spec.alt), `${lesson}/${step.id}: alt should describe, not announce`);
       used.add(id[1]);
     }
-    if (s.type === 'interact' && s.widget.type === 'photo') {
+    if (s.type === 'interact' && s.widget.type === 'photo' && s.widget.mode !== 'explore') {
+      // a part to find: the names stay hidden, and neither description gives the answer away
       const spots = s.widget.hotspots;
+      assert.ok(['pick', 'point'].includes(s.widget.mode || 'pick'), `${lesson}/${step.id}: mode ${s.widget.mode}`);
       assert.ok(spots.length >= 3, `${lesson}/${step.id}: at least three hotspots`);
-      for (const h of spots) assert.ok(h.x > 0 && h.x < 1 && h.y > 0 && h.y < 1 && h.r >= 0.05 && h.label && h.alt, `${lesson}/${step.id}: hotspot ${h.id}`);
+      for (const h of spots) assert.ok(h.x > 0 && h.x < 1 && h.y > 0 && h.y < 1 && (h.shape ? isShape(h.shape) : h.r >= 0.05) && h.label && h.alt, `${lesson}/${step.id}: hotspot ${h.id}`);
       assert.ok(spots.some((h) => h.id === s.solution.picked));
       // the alt text of the picture and of its hotspots does not name the answer
       const answer = spots.find((h) => h.id === s.solution.picked).label.toLowerCase();
       assert.ok(!s.widget.alt.toLowerCase().includes(answer), `${lesson}/${step.id}: the description does not give the answer away`);
       for (const h of spots) assert.ok(!h.alt.toLowerCase().includes(h.label.toLowerCase()), `${lesson}/${step.id}: hotspot ${h.id}`);
     }
+    if (s.type === 'interact' && s.widget.type === 'photo' && s.widget.mode === 'explore') {
+      // parts to read about: each has a name and a line of its own, and the solution has looked at real ones
+      const spots = s.widget.hotspots;
+      assert.ok(spots.length >= 3, `${lesson}/${step.id}: at least three parts`);
+      for (const h of spots) assert.ok(h.label && h.note && h.note.length >= 30, `${lesson}/${step.id}: ${h.id} has a note`);
+      assert.ok(s.solution.seen.length >= 1 && s.solution.seen.every((id) => spots.some((h) => h.id === id)));
+      assert.equal(s.check({ selected: s.solution.seen[s.solution.seen.length - 1], seen: s.solution.seen, seenCount: s.solution.seen.length }), true, `${lesson}/${step.id}: the solution passes`);
+    }
   }
   assert.deepEqual([...used].sort(), Object.keys(manifest.images).sort(), 'every picture in the manifest is used, and nothing else');
-  assert.ok(used.size >= 5 && used.size <= 20, `${used.size} pictures`);
-  // about four pictures a lesson (docs/IMAGES.md); a question with four picture options uses its four
+  assert.ok(used.size >= 5 && used.size <= 26, `${used.size} pictures`);
+  // a handful of different pictures a lesson (docs/IMAGES.md; the validator warns above six), each shown a few times at
+  // most: the anatomy plates that replaced the drawn body figures are looked at first and then worked on
   for (const [id, lesson] of Object.entries(lessons)) {
     const figures = lesson.steps.flatMap((step) => figuresOf(resolveStep(step, makeRng(3), step.id))).filter((f) => f.type === 'photo');
-    assert.ok(new Set(figures.map((f) => f.src)).size <= 4, `${id}: ${figures.length} pictures`);
-    assert.ok(figures.length <= 5, `${id}: ${figures.length} pictures`);
+    assert.ok(new Set(figures.map((f) => f.src)).size <= 6, `${id}: ${new Set(figures.map((f) => f.src)).size} different pictures`);
+    assert.ok(figures.length <= 8, `${id}: ${figures.length} pictures`);
+    const counts = {};
+    for (const f of figures) counts[f.src] = (counts[f.src] || 0) + 1;
+    assert.ok(Object.values(counts).every((n) => n <= 3), `${id}: no picture is shown more than three times`);
   }
 });
 
@@ -1391,11 +1551,14 @@ test('teach before you ask: every lesson teaches before its first graded step, o
 
   // lesson 1: the four cells, the reserves, and every system and organ a generated question can ask for
   serves('cells-to-systems', 'teach-shapes', 'shapes', ['bendy disc', 'nucleus', 'up to a metre long', 'slide past each other', 'flat, tough tiles']);
-  // the figure draws the red cell's dimple as a darker middle, as the nerve cell's nucleus is drawn: the text says which is which
+  // the micrograph shows the red cell's dimple as a darker middle, where a nucleus might be expected: the text says which it is
   assert.match(text('cells-to-systems', 'teach-shapes'), /darker middle in the picture is a dimple in the disc, not a nucleus/);
-  // then the real cells: one micrograph of each of the four kinds as picture options, after the drawing has been matched
+  const shapesFigure = raw('cells-to-systems', 'teach-shapes').figure;
+  assert.ok(shapesFigure.type === 'photo' && /\/red-cells\.jpg/.test(shapesFigure.src) && /dips in the middle/.test(shapesFigure.alt), 'and the picture is a real micrograph of red cells, in which the dimple shows');
+  assert.ok(!raw('cells-to-systems', 'shapes').figure, 'the matching is done from the descriptions, without a drawing of our own');
+  // then the real cells: one micrograph of each of the four kinds as picture options, after the shapes have been matched
   serves('cells-to-systems', 'teach-shapes', 'real-cells', ['bendy disc', 'up to a metre long', 'slide past each other', 'flat, tough tiles']);
-  assert.ok(at('cells-to-systems', 'shapes') < at('cells-to-systems', 'real-cells'), 'the drawing is matched before the real cells are shown');
+  assert.ok(at('cells-to-systems', 'shapes') < at('cells-to-systems', 'real-cells'), 'the shapes are matched before the four real cells are compared');
   const real = raw('cells-to-systems', 'real-cells');
   const pictured = (o) => /content\/media\/body-systems\/([a-z0-9-]+)\.jpg/.exec(o.figure.src)[1];
   assert.deepEqual(real.options.map(pictured).sort(), ['muscle-fibres', 'neuron', 'red-cells', 'skin-cells']);
@@ -1414,10 +1577,14 @@ test('teach before you ask: every lesson teaches before its first graded step, o
   assert.equal(H.SYSTEMS.filter((sy) => text('cells-to-systems', 'teach-supply').includes(`**${sy.name}**`)).length, 4);
   assert.equal(H.SYSTEMS.filter((sy) => text('cells-to-systems', 'teach-rest').includes(`**${sy.name}**`)).length, 7);
   serves('cells-to-systems', 'teach-supply', 'find-organ', [/person's right side is on your left/]);
+  // the labelled plate comes first; the question then shows the same artist's drawing of the trunk without names
   const organFigure = raw('cells-to-systems', 'teach-supply').figure;
-  const named = expandIds(organFigure.labels.map((l) => (typeof l === 'string' ? l : l.id)));
-  for (const organ of H.ORGANS) assert.ok(organ.ids.some((oid) => named.includes(oid)), `the ${organ.name} is named on the figure before it is asked for`);
-  assert.equal(organFigure.view, one('cells-to-systems', 'find-organ').widget.view, 'the same view as the question');
+  assert.ok(organFigure.type === 'photo' && /\/internal-organs\.jpg/.test(organFigure.src) && !organFigure.hotspots, 'the plate is shown whole, with its own printed names');
+  for (const organ of H.ORGANS) assert.ok(organFigure.alt.toLowerCase().includes(organ.name === 'bladder' ? 'urinary bladder' : organ.name), `the ${organ.name} ${organ.name.endsWith('s') ? 'are' : 'is'} named on the plate before being asked for`);
+  const asked = one('cells-to-systems', 'find-organ').widget;
+  assert.equal(manifest.images['internal-organs'].author, manifest.images['trunk-organs'].author, 'both drawings are by the same hand');
+  assert.match(asked.alt, /seen from the front, without names/);
+  assert.match(organFigure.alt, /from the front/, 'the same view as the question');
   assert.match(text('cells-to-systems', 'how-small'), /3 mm is 3,000 µm, and 3,000 ÷ 10 = 300/, 'a worked line');
   assert.ok(!H.CELL_SIZES.some((c) => c.um === 10 || c.spans.includes(3)), 'with numbers the generator cannot produce');
 
@@ -1425,8 +1592,15 @@ test('teach before you ask: every lesson teaches before its first graded step, o
   serves('heart-circulation', 'teach-beat', ['one-way', 'lub-dub'], ['| relax and fill | open | shut |', '| squeeze | shut | open |', /"Lub"\*\*: the inlet valves shut as the ventricles start to squeeze/, /"Dub"\*\*: the outlet valves shut as the ventricles relax/]);
   serves('heart-circulation', 'teach-lap', ['follow-blood', 'why-thicker', 'blue-blood'], [`**${FACTS.bloodPath.join(' → ')}**`, `about ${FACTS.heart.right} mmHg`, `about ${FACTS.heart.left} mmHg`, 'Real blood is always red', 'darker red when it has given some up']);
   const lap = raw('heart-circulation', 'teach-lap').figure;
-  assert.deepEqual(lap.flows.map((f) => f.path[f.path.length - 1]), ['right-atrium', 'right-ventricle', 'pulmonary-artery', 'left-atrium', 'left-ventricle', 'aorta'], 'the arrows follow the lap');
-  assert.deepEqual(lap.flows.map((f) => f.color), ['blue', 'blue', 'blue', 'red', 'red', 'red'], 'oxygen-poor on the right side, oxygen-rich on the left');
+  assert.ok(lap.type === 'photo' && lap.mode === 'explore' && /\/heart-diagram\.jpg/.test(lap.src));
+  assert.deepEqual(lap.hotspots.map((h) => h.id), ['right-atrium', 'right-ventricle', 'pulmonary-artery', 'left-atrium', 'left-ventricle', 'aorta'], 'the stops follow the lap');
+  assert.deepEqual(lap.hotspots.map((h) => h.color), ['blue', 'blue', 'blue', 'red', 'red', 'red'], 'oxygen-poor on the right side, oxygen-rich on the left');
+  lap.hotspots.forEach((h, i) => assert.ok(h.note.startsWith(`Stop ${i + 1}.`), `${h.id} is stop ${i + 1}`));
+  assert.match(lap.hotspots[1].note, new RegExp(`${FACTS.heart.right} mmHg`));
+  assert.match(lap.hotspots[4].note, new RegExp(`${FACTS.heart.left} mmHg`));
+  // the vessel that leaves the right ventricle goes to the lungs, the one that leaves the left ventricle to the body
+  assert.match(lap.hotspots[2].label, /lungs/);
+  assert.match(lap.hotspots[5].label, /body/);
   for (const fact of H.VESSEL_FACTS) serves('heart-circulation', 'teach-vessels', 'vessels', [fact.text]);
   for (const [k, kind] of H.VESSEL_KINDS.entries()) {
     const line = text('heart-circulation', 'teach-vessels').split('- **').find((l) => l.startsWith(`${kind}**`));
@@ -1469,9 +1643,15 @@ test('teach before you ask: every lesson teaches before its first graded step, o
   assert.ok(at('digestion', 'journey') < at('digestion', 'teach-tube'), 'the rooms are named after the meal has been followed');
   for (const [enzyme, cuts] of H.ENZYME_PAIRS) serves('digestion', 'teach-enzymes', ['enzymes', 'intolerance'], [`| **${enzyme}** | ${cuts} |`]);
   assert.match(text('digestion', 'swallow'), /a small flap, the \*\*epiglottis\*\*/);
-  assert.ok(raw('digestion', 'swallow').figure.labels.includes('epiglottis'), 'the flap is named on the figure');
+  const throat = raw('digestion', 'swallow').figure;
+  assert.ok(throat.type === 'photo' && throat.hotspots.some((h) => h.id === 'epiglottis' && h.label === 'Epiglottis'), 'the flap is named on the figure');
+  assert.match(throat.alt, /larynx, the top of the windpipe, in front, and the oesophagus behind it/, 'the windpipe in front, the food pipe behind');
   assert.match(text('digestion', 'liver-first'), /carries it to the \*\*liver\*\* first/);
-  for (const screen of ['teach-tube', 'teach-enzymes']) assert.ok(raw('digestion', screen).figure.labels.includes('liver') && at('digestion', screen) < at('digestion', 'liver-first'), `the liver is named on ${screen}`);
+  for (const screen of ['teach-tube', 'teach-enzymes']) {
+    const figure = raw('digestion', screen).figure;
+    assert.ok(figure.mode === 'label' && figure.hotspots.some((h) => h.id === 'liver' && h.label === 'Liver') && at('digestion', screen) < at('digestion', 'liver-first'), `the liver is named on ${screen}`);
+    assert.equal(figure.src, raw('digestion', 'liver-first').widget.src, 'the same picture as the question');
+  }
 
   // lesson 6: respiration, ATP, the two routes
   serves('energy', 'teach-respiration', 'equation', ['sugar', 'oxygen', 'carbon dioxide', 'water', 'energy', 'respiration']);
@@ -1497,9 +1677,13 @@ test('teach before you ask: every lesson teaches before its first graded step, o
     for (const r of H.TEMP_RESPONSES) assert.equal(line.toLowerCase().includes(r.text.toLowerCase()), r.kind === k, `"${r.text}" stands under "${state}" only`);
   }
   serves('kidneys-balance', 'teach-kidneys', ['kidney-where', 'filter-day', 'water', 'taken-back', 'steady', 'dialysis'], ['high at the back of the abdomen', 'each side of the spine', 'lowest ribs', '**filter**', '**takes back**', 'water and salt steady']);
+  // the teaching picture shows and names both kidneys from behind; the question then turns the body round, and says so
   const kidneys = raw('kidneys-balance', 'teach-kidneys').figure;
-  assert.equal(kidneys.view, raw('kidneys-balance', 'kidney-where').widget.view, 'the same view as the question');
-  assert.ok(expandIds(kidneys.show).includes('left-kidney') && expandIds(kidneys.show).includes('right-kidney'), 'and here the kidneys are drawn');
+  assert.ok(kidneys.type === 'photo' && kidneys.mode === 'label' && /\/kidneys-back\.jpg/.test(kidneys.src));
+  assert.deepEqual(kidneys.hotspots.filter((h) => /kidney/.test(h.id)).map((h) => h.label), ['Left kidney', 'Right kidney'], 'and here the kidneys are named');
+  assert.match(text('kidneys-balance', 'teach-kidneys'), /shows them \*\*from behind\*\*/);
+  assert.match(kidneys.caption, /seen from behind: the person's left is on your left/);
+  assert.match(text('kidneys-balance', 'kidney-where'), /\*\*from the front\*\*/, 'the question says that the view has changed');
   assert.match(text('kidneys-balance', 'head-myth'), /left only the head bare.*about a tenth of the body's surface/s);
   assert.match(text('kidneys-balance', 'adh'), /a hormone, \*\*ADH\*\*, which tells the kidneys to take back more water/);
   assert.match(text('kidneys-balance', 'steady'), /two hormones from the pancreas, insulin and glucagon/);

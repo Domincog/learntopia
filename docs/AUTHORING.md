@@ -264,7 +264,9 @@ The rules in one breath: pictures are added **only** with that tool (never copie
 
 History lessons also have a [`timeline`](WIDGETS.md#timeline) figure (explore it, pick from it, or drag events onto it), and anything with a *where* can use the `world-map` widget: highlighted countries, markers, routes, and graded steps where the learner picks a country or drops a pin. **[MAPS.md](MAPS.md)** is its guide.
 
-Health and biology lessons have the `body-map` widget: the body's systems and organs, the head, the heart, the airways, the skin and a cell, as pictures to read or as graded steps where the learner taps a structure or places a marker. **[BODY.md](BODY.md)** is its guide.
+**Things with a true shape are sourced, not drawn.** An organ, a cell, a bone, a building, an instrument, a coastline: when a step shows something that exists, it shows a published picture of it (or, for places, the `world-map` widget, which is built from published map data), and the parts the learner should tap or explore are outlined on that picture: [IMAGES.md, "Parts of a picture"](IMAGES.md#parts-of-a-picture). Figures drawn in code are for abstractions, charts, processes and models the learner changes, and the lesson calls them diagrams. The reason is simple: a drawing made for a lesson can be subtly wrong and still look convincing.
+
+For the same reason the `body-map` widget, which draws the organs of the body in code, is **switched off in lessons** until its drawings have been reviewed by people who know anatomy; the validator refuses a lesson that uses it. It is kept in the code base and in the gallery. **[BODY.md](BODY.md)** says what needs review and how it is switched on again.
 
 Health, money and psychology lessons follow stricter rules on sources, safety wording and review than the rest of the site. Read **[HEALTH.md](HEALTH.md)** before you change one.
 

@@ -55,7 +55,7 @@ export const SYNAPSE_STEPS = [
   'The next cell becomes more likely (or less likely) to fire',
 ];
 
-/** Brain regions: body-map id → [name, what it mainly does, what damage there can cause]. Matches the body-map notes. */
+/** Brain regions: id → [name, what it mainly does, what damage there can cause]. The ids name the parts outlined on the brain picture of lesson 1. */
 export const BRAIN = {
   'frontal-lobe': ['Frontal lobe', 'planning, decisions, speech and voluntary movement', 'trouble planning, a change in personality, or weakness on one side'],
   'parietal-lobe': ['Parietal lobe', 'touch and the sense of where the body is', 'numbness, or losing track of one side of the body'],
@@ -81,52 +81,13 @@ export const AUTONOMIC = [
 
 /* ------------------------------------------------------------------ diagrams */
 
-const INK = 'class="fill-none stroke-ink" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"';
 const label = (x, y, text, cls = 'fig-label-sm', anchor = 'middle') => `<text class="${cls}" x="${x}" y="${y}" text-anchor="${anchor}">${text}</text>`;
 const badge = (x, y, n, hueName = 'orange') => `<circle class="fill-${hueName} stroke-ink" stroke-width="2.5" cx="${x}" cy="${y}" r="13"/><text class="fig-label" x="${x}" y="${y + 5}" text-anchor="middle" fill="#1D1B26" style="fill:#1D1B26;stroke:none">${n}</text>`;
 
-/** A neuron with its parts named. */
-export const NEURON_FIGURE = {
-  type: 'svg', viewBox: '0 20 560 200', maxWidth: 480,
-  alt: 'A nerve cell drawn from left to right: short branching dendrites, a round cell body with a nucleus, then one long thin axon wrapped in a row of myelin segments with small gaps between them, ending in a spray of small knobs.',
-  content:
-    // dendrites
-    ['M92 110 L50 66', 'M92 110 L40 110', 'M92 110 L52 156', 'M62 78 L50 46', 'M62 78 L30 78', 'M60 146 L32 150', 'M60 146 L52 182', 'M92 110 L84 58', 'M92 110 L88 168'].map((d) => `<path ${INK} d="${d}"/>`).join('') +
-    // axon
-    `<line ${INK} stroke-width="4" x1="118" y1="110" x2="470" y2="110"/>` +
-    // myelin
-    [0, 1, 2, 3, 4].map((i) => `<rect class="fill-yellow-soft stroke-ink" stroke-width="2.5" x="${146 + i * 64}" y="97" width="54" height="26" rx="13"/>`).join('') +
-    // terminals
-    ['M470 110 L512 74', 'M470 110 L520 110', 'M470 110 L512 146', 'M492 91 L520 56', 'M492 129 L520 166'].map((d) => `<path ${INK} d="${d}"/>`).join('') +
-    [[514, 72], [524, 110], [514, 148], [522, 53], [522, 169]].map(([x, y]) => `<circle class="fill-ink" cx="${x}" cy="${y}" r="5.5"/>`).join('') +
-    // cell body
-    '<circle class="fill-violet-soft stroke-ink" stroke-width="3" cx="100" cy="110" r="26"/><circle class="fill-violet" cx="100" cy="110" r="8"/>' +
-    // labels
-    label(40, 212, 'dendrites') + '<path class="stroke-hair fill-none" stroke-width="2" d="M40 198 L46 160"/>' +
-    label(110, 34, 'cell body') + '<path class="stroke-hair fill-none" stroke-width="2" d="M108 40 L102 82"/>' +
-    label(300, 156, 'axon') + '<path class="stroke-hair fill-none" stroke-width="2" d="M270 143 L205 112"/>' +
-    label(300, 70, 'myelin sheath') + '<path class="stroke-hair fill-none" stroke-width="2" d="M300 76 L300 96"/>' +
-    label(498, 212, 'axon endings') + '<path class="stroke-hair fill-none" stroke-width="2" d="M500 198 L514 158"/>' +
-    '<path class="stroke-orange fill-none" stroke-width="3" stroke-linecap="round" d="M150 190 H420 M408 182 L420 190 L408 198"/>' + label(285, 182, 'direction of the signal', 'fig-label-sm text-orange'),
-};
-
-/** A synapse: the end of one neuron, the gap, and the surface of the next cell. */
-export const SYNAPSE_FIGURE = {
-  type: 'svg', viewBox: '0 0 420 250', maxWidth: 360,
-  alt: 'The swollen end of an axon sits just above the surface of another cell, separated from it by a narrow gap. Inside the axon ending are small round packets; dots of transmitter are spilling from them into the gap and reaching cup-shaped receptors on the cell below.',
-  content:
-    '<path class="fill-violet-soft stroke-ink" stroke-width="3" stroke-linejoin="round" d="M180 0 V52 C120 60 104 100 108 128 C112 150 150 156 210 156 C270 156 308 150 312 128 C316 100 300 60 240 52 V0 Z"/>' +
-    [[150, 96], [196, 84], [246, 98], [176, 126], [230, 128], [272, 124]].map(([x, y]) => `<circle class="fill-surface stroke-ink" stroke-width="2.5" cx="${x}" cy="${y}" r="13"/><circle class="fill-orange" cx="${x - 4}" cy="${y - 3}" r="2.6"/><circle class="fill-orange" cx="${x + 4}" cy="${y}" r="2.6"/><circle class="fill-orange" cx="${x - 1}" cy="${y + 5}" r="2.6"/>`).join('') +
-    [[160, 166], [176, 176], [200, 168], [214, 180], [236, 170], [252, 178], [190, 186], [228, 188]].map(([x, y]) => `<circle class="fill-orange" cx="${x}" cy="${y}" r="3.4"/>`).join('') +
-    '<path class="fill-blue-soft stroke-ink" stroke-width="3" stroke-linejoin="round" d="M60 250 V206 C60 198 70 196 84 196 H336 C350 196 360 198 360 206 V250 Z"/>' +
-    [150, 190, 230, 270].map((x) => `<path class="fill-none stroke-ink" stroke-width="3" stroke-linecap="round" d="M${x - 10} 190 V200 H${x + 10} V190"/>`).join('') +
-    label(60, 30, 'end of the axon', 'fig-label-sm', 'start') + '<path class="stroke-hair fill-none" stroke-width="2" d="M150 34 L176 44"/>' +
-    label(336, 96, 'packets of', 'fig-label-sm', 'start') + label(336, 111, 'transmitter', 'fig-label-sm', 'start') + '<path class="stroke-hair fill-none" stroke-width="2" d="M332 100 L288 118"/>' +
-    label(18, 178, 'the gap', 'fig-label-sm', 'start') + '<path class="stroke-hair fill-none" stroke-width="2" d="M72 174 L140 176"/>' +
-    label(210, 236, 'the next cell, with receptors'),
-};
-
-/** The withdrawal reflex: finger on something hot, in at the back of the spinal cord, straight out to the arm muscle. */
+/**
+ * The withdrawal reflex: finger on something hot, in at the back of the spinal cord, straight out to the arm muscle.
+ * A route diagram, not a likeness: the step that shows it says so.
+ */
 export const REFLEX_FIGURE = {
   type: 'svg', viewBox: '16 0 550 280', maxWidth: 560,
   alt: 'A diagram of a reflex. A fingertip touches a hot pan (1). A blue nerve fibre (2) runs from the finger up the arm into the spinal cord. Inside the cord a short green neuron (3) links it to a red nerve fibre (4) that runs back down to a muscle in the upper arm (5). A dashed line continues from the spinal cord upwards, labelled "to the brain".',
@@ -251,7 +212,7 @@ export const GLUCOSE_LOOP = [
   'The pancreas releases less insulin again',
 ];
 
-/** Glands: body-map id → [gland, main hormone(s), what they do]. */
+/** Glands: id → [gland, main hormone(s), what they do]. */
 export const GLANDS = {
   pituitary: ['Pituitary', 'growth hormone and "control" hormones', 'Growth, and orders to other glands'],
   thyroid: ['Thyroid', 'thyroid hormone', 'Sets how fast cells use energy'],
@@ -354,28 +315,6 @@ export const CONNECTORS = [
   ['Cartilage', 'Smooth, slippery cap on the end of a bone'],
   ['Joint fluid', 'Oils the joint from inside'],
 ];
-
-/** A hinge joint cut open, with its four connecting tissues numbered in the order of CONNECTORS. */
-export const JOINT_FIGURE = {
-  type: 'svg', viewBox: '44 30 432 208', maxWidth: 520,
-  alt: 'A joint cut open: the rounded ends of two bones face each other across a narrow space. A muscle lies along one bone and narrows into a cord, numbered 1, that crosses the joint and is fixed to the other bone. A band, numbered 2, runs from one bone to the other across the joint. Each bone end has a smooth cap, numbered 3, and the space between the caps, numbered 4, is filled with fluid.',
-  content:
-    // the capsule, filled with joint fluid
-    '<ellipse class="fill-yellow-soft stroke-ink" stroke-width="2.5" cx="250" cy="125" rx="52" ry="58"/>' +
-    // two bones
-    '<path class="fill-surface stroke-ink" stroke-width="3" stroke-linejoin="round" d="M50 96 H168 C186 96 192 82 208 82 C222 82 228 102 228 125 C228 148 222 168 208 168 C192 168 186 154 168 154 H50 Z"/>' +
-    '<path class="fill-surface stroke-ink" stroke-width="3" stroke-linejoin="round" d="M470 96 H332 C314 96 308 82 292 82 C278 82 272 102 272 125 C272 148 278 168 292 168 C308 168 314 154 332 154 H470 Z"/>' +
-    // cartilage caps
-    '<path class="stroke-teal fill-none" stroke-width="11" stroke-linecap="round" d="M214 88 C231 102 231 148 214 162"/>' +
-    '<path class="stroke-teal fill-none" stroke-width="11" stroke-linecap="round" d="M286 88 C269 102 269 148 286 162"/>' +
-    // ligament: bone to bone
-    '<path class="fill-green-soft stroke-ink" stroke-width="2.5" stroke-linejoin="round" d="M184 97 C214 40 286 40 316 97 L302 101 C280 60 220 60 198 101 Z"/>' +
-    // muscle and its tendon: muscle to bone
-    '<path class="fill-gray-soft stroke-ink" stroke-width="2.5" stroke-linejoin="round" d="M190 190 C250 196 300 186 344 154 L356 160 C312 198 252 208 192 204 Z"/>' +
-    '<path class="fill-red-soft stroke-ink" stroke-width="3" stroke-linejoin="round" d="M58 186 C92 166 160 166 200 197 C160 230 92 230 58 212 Z"/>' +
-    label(112, 130, 'bone') + label(408, 130, 'bone') + label(122, 203, 'muscle') +
-    badge(292, 190, 1) + badge(250, 52, 2, 'green') + badge(224, 106, 3, 'teal') + badge(252, 142, 4, 'yellow'),
-};
 
 /** Three kinds of muscle: [example, kind]. */
 export const MUSCLE_TYPES = [

@@ -391,17 +391,22 @@ export default {
         which the throat collapses and the airway keeps closing during
         sleep. Breathing stops for a moment and sleep is broken, dozens
         of times an hour. It is common, it strains the heart, and it is
-        very treatable, by keeping the airway open during sleep.
+        very treatable, by keeping the airway open during sleep. The
+        picture shows the moment the airway closes.
 
         Another is nodding off at the wheel or at work. At the wheel it
         is dangerous now.
       `,
-      figure: {
-        type: 'body-map', view: 'head', show: ['skull', 'brain', 'nose', 'mouth', 'tongue', 'throat', 'windpipe', 'food-pipe'], static: true, zoom: false,
-        labels: [{ id: 'throat', text: 'Throat: where the airway closes' }, { id: 'windpipe', text: 'Windpipe' }],
-        flows: [{ path: ['nose', 'throat', 'windpipe'], color: 'blue', label: 'The path of air to the lungs', dots: false }],
-        alt: 'A head and neck seen from the side, cut open. An arrow follows the air from the nose down through the throat, behind the tongue, into the windpipe. The throat is named as the place where the airway closes in sleep apnoea.',
-      },
+      figure: pic('apnoea-airway', {
+        alt: 'A simplified drawing of the head of a sleeper lying on the back, cut through the middle and seen from the side, face upwards. Blue streams of air enter through the nose and the mouth. Low in the throat the back of the tongue lies against the back wall, and the blue streams end there: the airway is closed.',
+        caption: 'A simplified drawing, not to scale: a sleeper on the back, face upwards, cut through the middle. The blue streams are air.',
+        creditLabel: 'Illustration',
+        mode: 'label',
+        hotspots: [
+          { id: 'tongue', x: 0.6, y: 0.65, r: 0.04, label: 'Tongue', alt: 'the large pink mass that fills the mouth' },
+          { id: 'block', x: 0.55, y: 0.885, r: 0.045, label: 'The airway closes here', alt: 'the narrow place low in the throat where the blue streams end' },
+        ],
+      }),
     },
     {
       id: 'red-flags',

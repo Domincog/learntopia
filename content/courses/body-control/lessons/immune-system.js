@@ -6,6 +6,19 @@ import { MEDIA } from '../../../media/body-control/index.js';
 import { BARRIERS, INFLAMMATION, ADAPTIVE_STEPS, RESPONSE, IMMUNE_FAULTS, IMMUNE_CLAIMS } from '../helpers.js';
 
 const lower = (t) => t[0].toLowerCase() + t.slice(1);
+// Outlines traced on the picture `lymphatic` (the trunk of a published medical illustration). Only what the
+// original names is marked: its neck, armpit and groin nodes, the thymus and the spleen.
+const LYMPH_SPOTS = [
+  { id: 'lymph-nodes-neck', x: 0.535, y: 0.2, r: 0.06, color: 'blue', label: 'Neck nodes', alt: 'a chain of small green beads down the side of the neck' },
+  { id: 'lymph-nodes-armpit', x: 0.28, y: 0.445, r: 0.055, color: 'red', label: 'Armpit nodes', alt: 'a cluster of small green beads in the armpit' },
+  { id: 'lymph-nodes-groin', x: 0.565, y: 0.885, r: 0.04, color: 'green', label: 'Groin nodes', alt: 'a few small green beads at the top of the thigh' },
+  { id: 'thymus', x: 0.49, y: 0.362, color: 'orange', label: 'Thymus', alt: 'a pale organ behind the breastbone',
+    shape: [[0.476, 0.328], [0.484, 0.326], [0.492, 0.34], [0.497, 0.352], [0.506, 0.358], [0.515, 0.37], [0.518, 0.385], [0.508, 0.392], [0.497, 0.388], [0.488, 0.392], [0.474, 0.39], [0.466, 0.38], [0.466, 0.36], [0.47, 0.343]] },
+  { id: 'spleen', x: 0.615, y: 0.545, color: 'violet', label: 'Spleen', alt: 'a dark organ high in the abdomen on the person\'s left',
+    shape: [[0.612, 0.515], [0.63, 0.51], [0.645, 0.512], [0.648, 0.525], [0.647, 0.545], [0.64, 0.56], [0.628, 0.572], [0.612, 0.578], [0.6, 0.575], [0.582, 0.565], [0.578, 0.552], [0.582, 0.538], [0.594, 0.525]] },
+];
+const LYMPH_ALT = 'A medical illustration of the head and trunk of a body facing the viewer, drawn see-through. Thin green vessels run everywhere under the skin and join in the chest. Small green beads, the lymph nodes, sit along them: in chains down both sides of the neck, in clusters in both armpits, deep in the abdomen and pelvis, and at the top of each thigh. A pale organ lies behind the breastbone and a dark one high in the abdomen on the person\'s left.';
+const LYMPH_CAPTION = 'Lymph vessels and lymph nodes (green): part of a medical illustration, with its printed names cut away';
 const ALT = 'Two pairs of graphs side by side, for a first meeting with a microbe and for a meeting months later. The upper graphs show microbes in the body; the lower graphs show antibodies.';
 
 export default {
@@ -49,16 +62,6 @@ export default {
         Trouble starts only when a barrier is breached: a cut, a burn, or
         a virus that latches onto the cells lining the nose.
       `,
-      figure: {
-        type: 'body-map', view: 'body', bounds: [70, 30, 330, 440], show: ['windpipe', 'bronchi', 'stomach'], zoom: false,
-        labels: [
-          { id: 'eye', text: 'Tears', column: 'right' },
-          { id: 'windpipe', text: 'Mucus and tiny hairs', column: 'left' },
-          { id: 'stomach', text: 'Stomach acid', column: 'right' },
-          { at: [97, 300], text: 'Skin', column: 'left' },
-        ],
-        alt: 'The head and trunk of a body facing the viewer, with four barriers named: tears at the eye, mucus and tiny hairs in the windpipe, acid in the stomach, and the skin all over.',
-      },
     },
     {
       id: 'barriers',
@@ -119,11 +122,16 @@ export default {
         |---|---|
         ${INFLAMMATION.map(([sign, cause]) => `| ${sign} | ${cause} |`).join('\n        ')}
       `,
-      figure: {
-        type: 'body-map', view: 'skin',
-        labels: [{ id: 'skin-vessels', text: 'Blood vessels: widen and leak' }, { id: 'nerve-endings', text: 'Nerve endings: grow more sensitive' }],
-        alt: 'A block of skin cut through, showing its layers, a hair, glands, small blood vessels and nerve endings. The blood vessels and the nerve endings are named.',
-      },
+      figure: photo(MEDIA.skin, {
+        alt: 'A textbook drawing of a block of skin cut through. Under the thin outer layer lie hairs in their follicles, sweat and oil glands, small red and blue blood vessels, and yellow nerve fibres that branch and end just under the surface. The parts are named in print; the small blood vessels and one group of nerve endings are ringed.',
+        caption: 'Skin cut through: a textbook drawing',
+        creditLabel: 'Illustration',
+        mode: 'label',
+        hotspots: [
+          { id: 'vessels', x: 0.44, y: 0.46, r: 0.075, color: 'red', label: 'Blood vessels', alt: 'loops of small red and blue vessels' },
+          { id: 'nerves', x: 0.665, y: 0.45, r: 0.04, color: 'orange', label: 'Nerve endings', alt: 'a yellow nerve fibre that branches and ends under the surface' },
+        ],
+      }),
     },
     {
       id: 'inflammation',
@@ -195,11 +203,10 @@ export default {
         - **killer T cells** destroy body cells it has already invaded
         - **memory cells** stay for years after the rest have died away
       `,
-      figure: {
-        type: 'body-map', view: 'body', bounds: [60, 100, 340, 520], show: ['lymph-nodes'], zoom: false,
-        labels: ['lymph-nodes-neck', 'lymph-nodes-armpit', 'lymph-nodes-groin'],
-        alt: 'The head, trunk and upper legs of a body facing the viewer, with clusters of small bead-like lymph nodes named at the sides of the neck, in the armpits and in the groin.',
-      },
+      figure: photo(MEDIA.lymphatic, {
+        alt: LYMPH_ALT, caption: LYMPH_CAPTION, creditLabel: 'Illustration', mode: 'label',
+        hotspots: LYMPH_SPOTS.filter((h) => h.id.startsWith('lymph-nodes')),
+      }),
     },
     {
       id: 'clonal',
@@ -326,13 +333,14 @@ export default {
       text: `
         That multiplying happens in **lymph nodes**: small bean-shaped
         organs packed with lymphocytes, clustered where they can filter
-        the fluid draining from a region of the body. The figure shows
-        the three main clusters, the spleen and the thymus.
+        the fluid draining from a region of the body. The picture shows
+        them as green beads. Five places are marked: three clusters of
+        nodes, the spleen and the thymus.
 
         A person has a **sore throat** and can feel tender lumps.
         **Tap the lymph nodes that have swollen.**
       `,
-      widget: { type: 'body-map', view: 'body', bounds: [60, 100, 340, 520], mode: 'pick', show: ['lymph-nodes', 'spleen', 'thymus'], pickable: ['lymph-nodes', 'spleen', 'thymus'], answer: 'lymph-nodes-neck', zoom: false, alt: 'The head, trunk and upper legs of a body facing the viewer. Small clusters of bead-like organs are drawn at the sides of the neck, in both armpits and in both groins; one organ lies behind the breastbone and one in the upper abdomen on the person\'s left.' },
+      widget: photo(MEDIA.lymphatic, { alt: LYMPH_ALT, caption: LYMPH_CAPTION, creditLabel: 'Illustration', mode: 'pick', hotspots: LYMPH_SPOTS }),
       check: (s) => s.picked === 'lymph-nodes-neck'
         || (s.picked === 'lymph-nodes-armpit' ? 'Those are the nodes of the armpit. They filter fluid from the arm and the chest wall, so they would swell with an infected cut on the hand.'
           : s.picked === 'lymph-nodes-groin' ? 'Those are the nodes of the groin, which filter fluid from the leg.'

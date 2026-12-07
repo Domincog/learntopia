@@ -2,6 +2,54 @@
   "course": "sleep-mind",
   "note": "Written by tools/fetch-image.mjs. Do not edit by hand: run the tool.",
   "images": {
+    "apnoea-airway": {
+      "id": "apnoea-airway",
+      "file": "apnoea-airway.jpg",
+      "src": "content/media/sleep-mind/apnoea-airway.jpg?v=14feace6",
+      "width": 1100,
+      "height": 1054,
+      "bytes": 64834,
+      "sha256": "14feace687f7f6790a7f562d851902f9f01d56cb4a5620637c6ad9aa59298b4c",
+      "small": {
+        "file": "apnoea-airway.480.jpg",
+        "src": "content/media/sleep-mind/apnoea-airway.480.jpg?v=c9f32cf2",
+        "width": 480,
+        "height": 460,
+        "bytes": 19020,
+        "sha256": "c9f32cf2f45cfd66247a431f34c075c891406b42211aa6064fba48478fac2afd"
+      },
+      "title": "File:Obstruction ventilation apnée sommeil.svg",
+      "requested": "File:Obstruction ventilation apnée sommeil.svg",
+      "name": "Obstruction ventilation apnée sommeil",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Obstruction_ventilation_apn%C3%A9e_sommeil.svg",
+      "author": "Habib M'henni",
+      "authorDerived": "Habib M'henni",
+      "authorApi": "Habib M'henni",
+      "credit": "Own work based on: http://topnews.in/health/files/sleep-apnea_0.jpg",
+      "date": "2010-07-20",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "attributionRequired": false,
+      "publicDomain": true,
+      "original": {
+        "width": 755,
+        "height": 723,
+        "mime": "image/svg+xml"
+      },
+      "downloaded": {
+        "width": 1280,
+        "height": 1227
+      },
+      "options": {
+        "crop": null,
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "resized",
+      "fetched": "2026-12-07",
+      "creditLabel": "Illustration"
+    },
     "cassiopea": {
       "id": "cassiopea",
       "file": "cassiopea.jpg",
@@ -97,6 +145,110 @@
       },
       "changes": "cropped and resized",
       "fetched": "2026-11-14"
+    },
+    "kidney-adrenal": {
+      "id": "kidney-adrenal",
+      "file": "kidney-adrenal.jpg",
+      "src": "content/media/sleep-mind/kidney-adrenal.jpg?v=b79b5c75",
+      "width": 960,
+      "height": 883,
+      "bytes": 109241,
+      "sha256": "b79b5c752aa6382bad4c617c25764802e937169cf3fd3177561c56a5911b75fd",
+      "small": {
+        "file": "kidney-adrenal.480.jpg",
+        "src": "content/media/sleep-mind/kidney-adrenal.480.jpg?v=0d0ae44a",
+        "width": 480,
+        "height": 442,
+        "bytes": 31537,
+        "sha256": "0d0ae44a4388befe283e016ad437ba6aa8654bd4ab77e0416f599e66ec8b9222"
+      },
+      "title": "File:Kidney and adrenal gland.jpg",
+      "requested": "File:Kidney and adrenal gland.jpg",
+      "name": "Kidney and adrenal gland",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kidney_and_adrenal_gland.jpg",
+      "author": "Alan Hoofring, National Cancer Institute",
+      "authorDerived": "Alan Hoofring (Illustrator)",
+      "authorApi": "Alan Hoofring (Illustrator)",
+      "creditLabel": "Illustration",
+      "credit": "This image was released by the National Cancer Institute, an agency part of the National Institutes of Health, with the ID 4355 (image) (next).",
+      "date": "2004",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "attributionRequired": false,
+      "publicDomain": true,
+      "original": {
+        "width": 1141,
+        "height": 1049,
+        "mime": "image/jpeg"
+      },
+      "downloaded": {
+        "width": 960,
+        "height": 883
+      },
+      "options": {
+        "crop": null,
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "resized",
+      "fetched": "2026-12-07",
+      "authorOverride": "Alan Hoofring, National Cancer Institute"
+    },
+    "master-clock": {
+      "id": "master-clock",
+      "file": "master-clock.jpg",
+      "src": "content/media/sleep-mind/master-clock.jpg?v=9bdb0c20",
+      "width": 902,
+      "height": 743,
+      "bytes": 123650,
+      "sha256": "9bdb0c20274c90935ec5648efcc32081428fbb10c225b314792825e3da96da57",
+      "small": {
+        "file": "master-clock.480.jpg",
+        "src": "content/media/sleep-mind/master-clock.480.jpg?v=dee04e7a",
+        "width": 480,
+        "height": 395,
+        "bytes": 37872,
+        "sha256": "dee04e7ab92f37f325d0c23bc5612650f17b04325c18cf3687bf0814eb9c9afe"
+      },
+      "title": "File:The master circadian clock in the human brain.jpg",
+      "requested": "File:The master circadian clock in the human brain.jpg",
+      "name": "The master circadian clock in the human brain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_master_circadian_clock_in_the_human_brain.jpg",
+      "author": "Ian B Hickie, Sharon L Naismith, Rébecca Robillard, Elizabeth M Scott, and Daniel F Hermens",
+      "authorDerived": "Ian B Hickie, Sharon L Naismith, Rébecca Robillard, Elizabeth M Scott, and Daniel F…",
+      "authorApi": "Ian B Hickie, Sharon L Naismith, Rébecca Robillard, Elizabeth M Scott, and Daniel F Hermens",
+      "creditLabel": "Diagram",
+      "credit": "Hickie IB, Naismith SL, Robillard R, Scott EM, Hermens DF. Manipulating the sleep-wake cycle and circadian rhythms to improve clinical management of major…",
+      "date": "2013-05-22",
+      "license": "CC BY 3.0",
+      "licenseCode": "cc-by-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "attributionRequired": true,
+      "publicDomain": false,
+      "original": {
+        "width": 1200,
+        "height": 1696,
+        "mime": "image/jpeg"
+      },
+      "downloaded": {
+        "width": 960,
+        "height": 1357
+      },
+      "options": {
+        "crop": [
+          0.03,
+          0.015,
+          0.97,
+          0.562
+        ],
+        "aspect": null,
+        "focus": null,
+        "max": 1280
+      },
+      "changes": "cropped and resized",
+      "fetched": "2026-12-07",
+      "authorOverride": "Ian B Hickie, Sharon L Naismith, Rébecca Robillard, Elizabeth M Scott, and Daniel F Hermens"
     },
     "mimosa": {
       "id": "mimosa",
@@ -200,6 +352,56 @@
       },
       "changes": "cropped and resized",
       "fetched": "2026-11-23"
+    },
+    "urinary-system": {
+      "id": "urinary-system",
+      "file": "urinary-system.jpg",
+      "src": "content/media/sleep-mind/urinary-system.jpg?v=50ef3d15",
+      "width": 837,
+      "height": 1100,
+      "bytes": 110526,
+      "sha256": "50ef3d15dc01bed7027e163fb7c4bd52ea903fd376f9752ca1eb09cdd93a2ea5",
+      "small": {
+        "file": "urinary-system.480.jpg",
+        "src": "content/media/sleep-mind/urinary-system.480.jpg?v=3153844a",
+        "width": 365,
+        "height": 480,
+        "bytes": 31318,
+        "sha256": "3153844af8caab57658f544f497af6b58266233f75a969c1bd1c68e517b34473"
+      },
+      "title": "File:Urinary system.svg",
+      "requested": "File:Urinary system.svg",
+      "name": "Urinary system",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Urinary_system.svg",
+      "author": "Jordi March i Nogué",
+      "authorDerived": "Jordi March i Nogué [1]",
+      "authorApi": "Jordi March i Nogué [1]",
+      "creditLabel": "Illustration",
+      "credit": "Own work",
+      "date": "2010",
+      "license": "CC BY-SA 3.0",
+      "licenseCode": "cc-by-sa-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attributionRequired": true,
+      "publicDomain": false,
+      "original": {
+        "width": 510,
+        "height": 670,
+        "mime": "image/svg+xml"
+      },
+      "downloaded": {
+        "width": 1280,
+        "height": 1682
+      },
+      "options": {
+        "crop": null,
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "resized",
+      "fetched": "2026-12-07",
+      "authorOverride": "Jordi March i Nogué"
     }
   }
 }

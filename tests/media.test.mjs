@@ -28,7 +28,7 @@ import { photo, creditLine, creditParts } from '../content/media.js';
 import {
   formatYear, formatAgo, yearsBetween, makeScale, yearTicks, agoTicks, staggerLabels, assignRows, exploreState,
 } from '../src/widgets/timeline.js';
-import { hotspotAt, coverBox, cropWindow } from '../src/widgets/photo.js';
+import { hotspotAt, coverBox, cropWindow, isShape, inShape, shapeArea, freeCorner, SPOT_COLORS } from '../src/widgets/photo.js';
 
 /* ------------------------------------------------------------- fixtures */
 
@@ -887,6 +887,51 @@ test('photo geometry: hotspots and the visible part of a cropped picture', () =>
   assert.ok(Math.abs(c.width - 1066.67) < 0.01 && c.height === 800 && Math.abs(c.x - 66.67) < 0.01 && c.y === 0, JSON.stringify(c));
   assert.equal(coverBox(1200, 800, 4 / 3, [1, 0.5]).x + coverBox(1200, 800, 4 / 3, [1, 0.5]).width, 1200);
   assert.deepEqual(coverBox(800, 1200, 1, [0.5, 0]), { x: 0, y: 0, width: 800, height: 800 });
+});
+
+test('photo geometry: outlined parts of a picture', () => {
+  const square = [[0.2, 0.2], [0.6, 0.2], [0.6, 0.6], [0.2, 0.6]];
+  const notch = [[0.1, 0.1], [0.9, 0.1], [0.9, 0.9], [0.5, 0.5], [0.1, 0.9]]; // a concave outline
+  assert.ok(isShape(square) && isShape(notch));
+  for (const bad of [undefined, [], [[0.1, 0.1], [0.2, 0.2]], [[0, 0], [1, 0], [1, 2]], [[0, 0], [1, 0], ['a', 1]], 'x']) assert.ok(!isShape(bad), JSON.stringify(bad));
+  assert.ok(inShape(square, 0.4, 0.4));
+  assert.ok(!inShape(square, 0.7, 0.4));
+  assert.ok(inShape(notch, 0.2, 0.7), 'inside the left leg of the notch');
+  assert.ok(!inShape(notch, 0.5, 0.8), 'inside the cut-out');
+  // areas are in units of the width squared, so they compare with a ring's r*r*pi
+  assert.ok(Math.abs(shapeArea(square, 1) - 0.16) < 1e-9);
+  assert.ok(Math.abs(shapeArea(square, 2) - 0.08) < 1e-9, 'a 2:1 picture is half as tall');
+  assert.ok(Math.abs(shapeArea([...square].reverse(), 1) - 0.16) < 1e-9, 'whichever way round it is traced');
+  // an outline is hit by its own area, not by a ring around its number
+  const spots = [
+    { id: 'region', x: 0.4, y: 0.4, shape: square },
+    { id: 'dot', x: 0.3, y: 0.3, r: 0.05 },
+    { id: 'far', x: 0.9, y: 0.9, r: 0.05 },
+  ];
+  assert.equal(hotspotAt(spots, 0.55, 0.55, 1), 'region');
+  assert.equal(hotspotAt(spots, 0.3, 0.3, 1), 'dot', 'the smaller part wins where two overlap');
+  assert.equal(hotspotAt(spots, 0.65, 0.4, 1), null, 'outside the outline, even if near its number');
+  assert.equal(hotspotAt([{ id: 'big', x: 0.5, y: 0.5, r: 0.45 }, spots[0]], 0.4, 0.4, 1), 'region');
+  assert.equal(new Set(SPOT_COLORS).size, SPOT_COLORS.length);
+  // the enlarge button of a picture with parts goes to a corner that no part's mark sits in
+  assert.equal(freeCorner([]), 'br');
+  assert.equal(freeCorner([{ id: 'a', x: 0.5, y: 0.5, r: 0.1 }]), 'br');
+  assert.equal(freeCorner([{ id: 'a', x: 0.9, y: 0.9, r: 0.05 }]), 'bl');
+  assert.equal(freeCorner([{ id: 'a', x: 0.75, y: 0.75, r: 0.1 }]), 'bl', 'a ring that reaches into the corner counts');
+  assert.equal(freeCorner([{ id: 'a', x: 0.9, y: 0.9, shape: square }, { id: 'b', x: 0.1, y: 0.9, r: 0.05 }]), 'tr');
+  assert.equal(freeCorner([[0.9, 0.9], [0.1, 0.9], [0.9, 0.1], [0.1, 0.1]].map(([x, y], i) => ({ id: `s${i}`, x, y, r: 0.05 }))), 'br');
+});
+
+test('a widget that is switched off is replaced by a notice, except in the gallery', async () => {
+  const { config } = await import('../src/config.js');
+  const { isDisabledWidget } = await import('../src/widgets/index.js');
+  assert.ok(Array.isArray(config.disabledWidgets));
+  assert.ok(isDisabledWidget('body-map'), 'the drawn anatomy is off until it has been reviewed');
+  assert.ok(!isDisabledWidget('photo'));
+  assert.ok(!isDisabledWidget('number-line'));
+  // every name in the list is a widget that exists: a typo would silently switch nothing off
+  const { existsSync } = await import('node:fs');
+  for (const type of config.disabledWidgets) assert.ok(existsSync(new URL(`../src/widgets/${type}.js`, import.meta.url)), type);
 });
 
 /* ---------------------------------------------------------------- timeline */

@@ -1,7 +1,28 @@
 // The Body II: Control, Defence and Movement · Lesson 3 · Chemical Messengers
 //
 // Driving question: a meal pours sugar into your blood, yet two hours later the level is back where it began. Who is steering?
+import { photo } from '../../../media.js';
+import { MEDIA } from '../../../media/body-control/index.js';
 import { GLUCOSE, GLUCOSE_LOOP, GLANDS, GLUCOSE_READINGS, THYROID_CASES, tidyNum } from '../helpers.js';
+
+const ENDOCRINE_ALT = 'A labelled drawing of the hormone glands in two bodies that face the viewer. Round insets enlarge the middle of the brain, with the pineal gland and the pituitary gland, and the thyroid gland with the four small parathyroid glands on it. In each body the thyroid sits at the front of the neck, an adrenal gland sits on top of each kidney, and the long pancreas lies across the upper abdomen between the kidneys. An ovary is named in one body and a testis in the other.';
+
+/**
+ * The three glands of the neck and trunk, outlined on the right-hand body of the published drawing
+ * "endocrine". Traced on that picture, just inside the printed edge of each gland; the adrenal gland
+ * outlined is the one the picture's own label line points to.
+ */
+const TRUNK_GLANDS = [
+  { id: 'thyroid', x: 0.776, y: 0.366, color: 'violet', label: GLANDS.thyroid[0], alt: 'a butterfly-shaped gland at the front of the neck',
+    note: 'Makes thyroid hormone, which sets how fast cells use energy.',
+    shape: [[0.759, 0.343], [0.763, 0.35], [0.766, 0.358], [0.775, 0.362], [0.784, 0.358], [0.789, 0.348], [0.793, 0.343], [0.795, 0.352], [0.794, 0.365], [0.788, 0.374], [0.781, 0.373], [0.777, 0.37], [0.772, 0.374], [0.765, 0.373], [0.758, 0.364], [0.757, 0.352]] },
+  { id: 'adrenals', x: 0.716, y: 0.629, color: 'red', label: GLANDS.adrenals[0], alt: 'a small cap-shaped gland on top of a kidney',
+    note: 'One sits on top of each kidney. They make adrenaline and cortisol: readiness for action and stress.',
+    shape: [[0.714, 0.619], [0.718, 0.619], [0.728, 0.628], [0.736, 0.64], [0.72, 0.637], [0.705, 0.635], [0.706, 0.628]] },
+  { id: 'pancreas', x: 0.812, y: 0.642, color: 'green', label: GLANDS.pancreas[0], alt: 'a long gland lying across the upper abdomen',
+    note: 'Makes insulin and glucagon, which keep blood glucose steady.',
+    shape: [[0.727, 0.672], [0.73, 0.664], [0.738, 0.658], [0.75, 0.652], [0.765, 0.648], [0.785, 0.645], [0.8, 0.638], [0.815, 0.633], [0.83, 0.63], [0.84, 0.631], [0.842, 0.637], [0.838, 0.643], [0.825, 0.65], [0.81, 0.658], [0.795, 0.665], [0.78, 0.672], [0.765, 0.68], [0.763, 0.685], [0.77, 0.692], [0.772, 0.7], [0.768, 0.707], [0.758, 0.709], [0.745, 0.707], [0.735, 0.7], [0.728, 0.69]] },
+];
 
 const LOOP = { type: 'glucose-loop' };
 const ALT = 'Two graphs over five hours with a meal after half an hour: blood glucose above, insulin below.';
@@ -116,14 +137,6 @@ export default {
         every cell, but only cells that carry its matching **receptor**
         respond.
       `,
-      figure: {
-        type: 'body-map', view: 'body', zoom: false, show: ['brain', 'spinal-cord', 'nerves', 'heart', 'arteries', 'veins'],
-        groups: [
-          { ids: ['brain', 'spinal-cord', 'nerves'], color: 'yellow', label: 'Nerves: a line to one place' },
-          { ids: ['heart', 'arteries', 'veins'], color: 'red', label: 'Blood: reaches every cell' },
-        ],
-        alt: 'A whole body facing the viewer with two networks drawn in it: the brain, spinal cord and main nerves in one colour, and the heart and main blood vessels in another. Both reach into the arms and legs.',
-      },
     },
     {
       id: 'nerve-or-hormone',
@@ -230,13 +243,18 @@ export default {
         The **liver** holds that store (as glycogen) and can make more.
         The pancreas only sends the signals.
       `,
-      figure: {
-        type: 'body-map', view: 'torso', show: ['liver', 'pancreas', 'stomach'], zoom: false,
-        groups: [{ ids: ['pancreas'], color: 'violet' }, { ids: ['liver'], color: 'orange' }],
-        labels: [{ id: 'pancreas', text: 'Pancreas: makes insulin and glucagon' }, { id: 'liver', text: 'Liver: stores glucose' }],
-        legend: false,
-        alt: 'The chest and abdomen of a body facing the viewer. The liver, high on the person\'s right, and the pancreas, lying across the upper abdomen behind the stomach, are highlighted and named.',
-      },
+      figure: photo(MEDIA.digestive, {
+        alt: 'A diagram of the digestive organs in the abdomen of a body facing the viewer, each named in print. The large brown liver lies high on the person\'s right. The pancreas, a long pale organ, lies across the upper abdomen behind the stomach. The liver and the pancreas are outlined.',
+        caption: 'The liver and the pancreas among the digestive organs: a diagram',
+        creditLabel: 'Diagram',
+        mode: 'label',
+        hotspots: [
+          { id: 'liver', x: 0.4, y: 0.2, color: 'orange', label: 'Liver', alt: 'a large brown organ high on the person\'s right',
+            shape: [[0.33, 0.405], [0.325, 0.35], [0.326, 0.28], [0.335, 0.22], [0.352, 0.185], [0.38, 0.158], [0.42, 0.143], [0.46, 0.14], [0.51, 0.148], [0.56, 0.15], [0.6, 0.152], [0.632, 0.158], [0.64, 0.167], [0.625, 0.177], [0.6, 0.187], [0.58, 0.2], [0.567, 0.225], [0.557, 0.25], [0.545, 0.275], [0.525, 0.292], [0.5, 0.3], [0.47, 0.312], [0.445, 0.312], [0.42, 0.318], [0.4, 0.333], [0.385, 0.352], [0.37, 0.377], [0.35, 0.397]] },
+          { id: 'pancreas', x: 0.6, y: 0.345, color: 'violet', label: 'Pancreas', alt: 'a long pale organ lying across the upper abdomen, behind the stomach',
+            shape: [[0.49, 0.345], [0.56, 0.335], [0.62, 0.315], [0.655, 0.3], [0.675, 0.295], [0.683, 0.31], [0.67, 0.33], [0.63, 0.355], [0.6, 0.375], [0.57, 0.39], [0.545, 0.4], [0.55, 0.42], [0.535, 0.435], [0.51, 0.45], [0.48, 0.455], [0.45, 0.45], [0.438, 0.43], [0.44, 0.4], [0.447, 0.38], [0.465, 0.365], [0.49, 0.36]] },
+        ],
+      }),
     },
     {
       id: 'glucagon',
@@ -369,12 +387,13 @@ export default {
       title: 'Where the glands are',
       text: `
         The pancreas is one of several glands that work this way. Three
-        of them are in the neck and trunk. (The figure faces you, so its
-        left side is on your right.)
+        of them are in the neck and trunk. The drawing shows them in two
+        bodies. (Both face you, so each one's left side is on your right.)
 
-        **Tap each of the three** and read what it makes.
+        **In the body on the right, tap each of the three** and read what
+        it makes.
       `,
-      widget: { type: 'body-map', view: 'body', bounds: [100, 120, 300, 460], mode: 'explore', show: ['thyroid', 'adrenals', 'pancreas', 'kidneys'], pickable: ['thyroid', 'adrenals', 'pancreas'], dim: false, zoom: false, alt: 'The neck and trunk of a body facing the viewer, with a butterfly-shaped gland at the front of the neck, a long gland lying across the upper abdomen, and a small cap-shaped gland on top of each kidney.' },
+      widget: photo(MEDIA.endocrine, { alt: ENDOCRINE_ALT, caption: 'The hormone glands: a textbook drawing', creditLabel: 'Illustration', mode: 'explore', hotspots: TRUNK_GLANDS }),
       check: (s) => s.seenCount >= 3 || 'Tap all three glands: one in the neck, one across the upper abdomen, and the pair on top of the kidneys.',
       solution: { seen: ['thyroid', 'pancreas', 'adrenals'] },
       explain: `
@@ -390,19 +409,15 @@ export default {
       title: 'Five glands',
       text: `
         Two more glands sit inside the head. The **pituitary** hangs just
-        under the brain. The **pineal gland** lies deep inside the brain
-        (it is not drawn here).
+        under the brain. The **pineal gland** lies deep inside the brain.
+        The round inset at the top of the drawing shows them both, in a
+        brain cut down the middle.
 
         | Gland | Its hormones | What they do |
         |---|---|---|
         ${['pituitary', 'pineal', 'thyroid', 'adrenals', 'pancreas'].map((id) => `| **${GLANDS[id][0]}** | ${GLANDS[id][1]} | ${GLANDS[id][2]} |`).join('\n        ')}
       `,
-      figure: {
-        type: 'body-map', view: 'head', show: ['skull', 'cerebrum', 'cerebellum', 'brainstem', 'spinal-cord', 'pituitary', 'thyroid'],
-        groups: [{ ids: ['pituitary', 'thyroid'], color: 'violet' }], legend: false,
-        labels: ['pituitary', 'thyroid'],
-        alt: 'A head and neck seen from the side and cut open down the middle. A small gland hanging from the underside of the brain and a gland at the front of the neck are highlighted and named: the pituitary and the thyroid.',
-      },
+      figure: photo(MEDIA.endocrine, { alt: ENDOCRINE_ALT, caption: 'The hormone glands: a textbook drawing', creditLabel: 'Illustration' }),
     },
     {
       id: 'glands',

@@ -98,6 +98,12 @@ function stringsOf(step) {
 }
 
 const widgetExists = (type) => /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(type) && existsSync(join(root, 'src/widgets', `${type}.js`));
+const { config: siteConfig } = await import(pathToFileURL(join(root, 'src/config.js')).href);
+const disabledWidgets = new Set(Array.isArray(siteConfig.disabledWidgets) ? siteConfig.disabledWidgets : []);
+/** A widget that is switched off may not appear in a lesson (src/config.js, disabledWidgets). */
+function checkSwitchedOn(where, type, what) {
+  if (disabledWidgets.has(type)) err(where, `${what} uses the widget "${type}", which is switched off (src/config.js, disabledWidgets). Show a published picture instead: docs/IMAGES.md, "Parts of a picture"`);
+}
 
 /* ----------------------------------------------------------------- photos */
 
@@ -139,6 +145,9 @@ function checkPhotoFile(where, what, src, field) {
   return hit.id;
 }
 
+const PHOTO_MODES = ['pick', 'pickMany', 'point', 'label', 'explore'];
+const PHOTO_COLORS = ['blue', 'red', 'green', 'orange', 'violet', 'teal', 'pink', 'yellow'];
+
 /** A `photo` figure, widget or option figure (see src/widgets/photo.js and docs/IMAGES.md). */
 function checkPhoto(where, spec, what, step) {
   const alt = typeof spec.alt === 'string' ? spec.alt.trim() : '';
@@ -162,11 +171,22 @@ function checkPhoto(where, spec, what, step) {
         ids.add(sp.id);
         if (!(sp.x >= 0 && sp.x <= 1 && sp.y >= 0 && sp.y <= 1)) err(where, `${name} ("${sp.id}"): x and y are fractions of the picture, between 0 and 1`);
         if (sp.r != null && !(sp.r > 0 && sp.r <= 0.5)) err(where, `${name} ("${sp.id}"): r is a fraction of the picture's width, between 0 and 0.5`);
-        if (!sp.label && spec.mode !== 'point') warn(where, `${name} ("${sp.id}") has no "label" to show once the step is answered`);
+        if (sp.shape != null) {
+          const ok = Array.isArray(sp.shape) && sp.shape.length >= 3
+            && sp.shape.every((pt) => Array.isArray(pt) && pt.length === 2 && pt.every((v) => Number.isFinite(v) && v >= 0 && v <= 1));
+          if (!ok) err(where, `${name} ("${sp.id}"): "shape" is the outline of the part: at least three [x, y] points, each a fraction of the picture between 0 and 1`);
+        }
+        if (sp.color != null && !PHOTO_COLORS.includes(sp.color)) err(where, `${name} ("${sp.id}"): "color" must be one of ${PHOTO_COLORS.join(', ')}`);
+        if (!sp.label && spec.mode !== 'point') (spec.mode === 'explore' ? err : warn)(where, `${name} ("${sp.id}") has no "label"${spec.mode === 'explore' ? ': an explored part shows its name' : ' to show once the step is answered'}`);
       });
-      if (step && step.type === 'interact' && step.widget === spec && step.solution && typeof step.solution === 'object' && 'picked' in step.solution && !ids.has(step.solution.picked)) {
-        err(where, `${what}: the solution picks "${step.solution.picked}", which is not one of the hotspots`);
+      if (spec.mode != null && !PHOTO_MODES.includes(spec.mode)) err(where, `${what}: "mode" must be one of ${PHOTO_MODES.join(', ')}`);
+      const solved = step && step.type === 'interact' && step.widget === spec && step.solution && typeof step.solution === 'object' ? step.solution : null;
+      if (solved && 'picked' in solved) {
+        const want = Array.isArray(solved.picked) ? solved.picked : [solved.picked];
+        if (spec.mode === 'pickMany' && !Array.isArray(solved.picked)) err(where, `${what}: with mode "pickMany" the solution's "picked" is a list of hotspot ids`);
+        for (const id of want) if (!ids.has(id)) err(where, `${what}: the solution picks "${id}", which is not one of the hotspots`);
       }
+      if (solved && Array.isArray(solved.seen)) for (const id of solved.seen) if (!ids.has(id)) err(where, `${what}: the solution has seen "${id}", which is not one of the hotspots`);
     }
   }
   return id;
@@ -227,6 +247,9 @@ function checkConcreteStep(where, step) {
 
   if (step.type !== 'info' && !step.text && step.type !== 'fill') err(where, 'needs "text" (the question or instruction)');
   for (const fig of step.figures) if (!widgetExists(fig.type)) err(where, `figure uses unknown widget type "${fig.type}" (no src/widgets/${fig.type}.js)`);
+  for (const fig of step.figures) checkSwitchedOn(where, fig.type, 'figure');
+  if (step.widget && typeof step.widget === 'object') checkSwitchedOn(where, step.widget.type, 'the step');
+  for (const o of step.options || []) if (o && o.figure) checkSwitchedOn(where, o.figure.type, 'an option figure');
   for (const fig of step.figures) if (!fig.alt && !['code', 'photo'].includes(fig.type)) warn(where, `figure "${fig.type}" has no "alt" description for screen readers`);
   const photos = checkPictures(where, step);
 

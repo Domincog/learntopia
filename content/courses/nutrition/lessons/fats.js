@@ -256,8 +256,11 @@ export default {
 
         The cholesterol inside is the same substance in both. Only the
         parcel differs.
+
+        The figure is a diagram of the two directions of travel, not a
+        picture of the parcels or the organs.
       `,
-      figure: { type: 'svg', viewBox: '0 0 400 184', maxWidth: 440, content: CARRIERS_SVG, alt: 'Two boxes: the liver on the left, the tissues and artery walls on the right. An arrow from the liver to the tissues carries a parcel marked LDL: it takes cholesterol out. An arrow back to the liver carries a parcel marked HDL: it brings spare cholesterol back.' },
+      figure: { type: 'svg', viewBox: '0 0 400 184', maxWidth: 440, content: CARRIERS_SVG, alt: 'A diagram with two boxes: the liver on the left, the tissues and artery walls on the right. An arrow from the liver to the tissues carries a parcel marked LDL: it takes cholesterol out. An arrow back to the liver carries a parcel marked HDL: it brings spare cholesterol back.' },
     },
     {
       id: 'carriers',

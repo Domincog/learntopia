@@ -1,5 +1,14 @@
 # The body: the `body-map` widget
 
+> **Status: switched off in lessons.** The drawings on this page are made in code, and shapes of real organs are easy to get subtly wrong: a liver a little too far across, a kidney a rib too low. Nobody with training in anatomy has reviewed them yet. Until that has happened, lessons do not use this widget. They show published anatomical pictures instead and outline the parts on them ([IMAGES.md, "Parts of a picture"](IMAGES.md#parts-of-a-picture)).
+>
+> Nothing has been deleted. The widget, its tests and this guide are kept so that the drawings can be examined and improved:
+>
+> - It is listed in `disabledWidgets` in `src/config.js`. A lesson that asks for it gets a short notice in its place, and `node tools/validate.mjs` refuses such a lesson.
+> - It still runs in the widget gallery, `#/dev/widgets` (search for *body-map*), marked "Switched off in lessons".
+> - **What needs review before it is switched on again:** the position, size and overlap of every organ in every view against a standard atlas; the marker positions for pulses, compressions, back blows, thrusts and injection sites against current first-aid guidance; the simplifications listed under [What the drawings simplify](#what-the-drawings-simplify). Please open an issue or a pull request with the atlas plate or guideline you checked against.
+> - To switch it on, take `'body-map'` out of `disabledWidgets`. That decision belongs with the review, not with a single lesson.
+
 One widget draws the human body wherever Learntopia needs it drawn: the whole figure from the front and from behind, the chest and abdomen enlarged, the head cut open, and small schematics of the heart, the airways, the skin and a cell. It can be a picture to read, a figure to explore, or the answer area of a graded step (tap a structure, tap a marker, put a marker on the right spot). You describe what you want with a plain object; nothing is drawn by hand.
 
 Use it for what a photograph cannot show: where things lie inside the whole body, and anything the learner taps, places or explores. A step that only asks the learner to look at a real structure (cells under a microscope, a scan, an organ close up, a technique on a training manikin) uses a sourced picture instead; see [HEALTH.md](HEALTH.md#pictures-and-diagrams) and [IMAGES.md](IMAGES.md).

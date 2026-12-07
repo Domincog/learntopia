@@ -40,30 +40,18 @@ const TUBE = {
 };
 
 // A cut vessel being sealed: the plug of platelets in the gap, the mesh of fibrin over it, red cells caught in the mesh.
-const CLOT = {
-  type: 'svg', viewBox: '0 0 360 222', maxWidth: 460,
-  content: [
-    // the blood inside the vessel
-    '<rect class="fill-red-soft" x="10" y="102" width="340" height="86"/>',
-    // red cells in the stream
-    '<g class="fill-red stroke-ink" stroke-width="1.5"><ellipse cx="48" cy="150" rx="13" ry="7"/><ellipse cx="92" cy="128" rx="13" ry="7"/><ellipse cx="292" cy="146" rx="13" ry="7"/><ellipse cx="326" cy="168" rx="13" ry="7"/><ellipse cx="110" cy="172" rx="13" ry="7"/><ellipse cx="258" cy="170" rx="13" ry="7"/></g>',
-    // the vessel wall, with a gap in its upper side
-    '<path class="stroke-ink fill-none" stroke-width="8" stroke-linecap="round" d="M12 100 H126 M234 100 H348 M12 190 H348"/>',
-    // platelets filling the gap
-    '<g class="fill-yellow stroke-ink" stroke-width="1.5"><circle cx="140" cy="100" r="10"/><circle cx="160" cy="100" r="10"/><circle cx="180" cy="100" r="10"/><circle cx="200" cy="100" r="10"/><circle cx="220" cy="100" r="10"/><circle cx="150" cy="84" r="10"/><circle cx="170" cy="84" r="10"/><circle cx="190" cy="84" r="10"/><circle cx="210" cy="84" r="10"/><circle cx="150" cy="116" r="10"/><circle cx="170" cy="116" r="10"/><circle cx="190" cy="116" r="10"/><circle cx="210" cy="116" r="10"/><circle cx="170" cy="68" r="10"/><circle cx="190" cy="68" r="10"/></g>',
-    // two red cells caught at the inner side of the plug
-    '<g class="fill-red stroke-ink" stroke-width="1.5"><ellipse cx="158" cy="138" rx="13" ry="7"/><ellipse cx="204" cy="140" rx="13" ry="7"/></g>',
-    // threads of fibrin over the plug and the caught cells
-    '<path class="stroke-ink fill-none" stroke-width="1.5" stroke-linecap="round" d="M122 58 L238 150 M238 58 L122 150 M118 92 H242 M118 124 H242 M152 50 L212 154 M212 50 L152 154 M180 48 V156"/>',
-    // labels
-    '<path class="stroke-ink fill-none" stroke-width="2" d="M84 36 L146 78 M272 36 L232 62 M60 204 V195 M252 204 L212 148"/>',
-    '<text class="fig-label" x="70" y="28" text-anchor="middle">Platelet plug</text>',
-    '<text class="fig-label" x="286" y="28" text-anchor="middle">Fibrin threads</text>',
-    '<text class="fig-label" x="60" y="218" text-anchor="middle">Vessel wall</text>',
-    '<text class="fig-label" x="264" y="218" text-anchor="middle">Trapped red cells</text>',
-  ].join(''),
-  alt: 'A blood vessel cut open along its length, with a gap in its upper wall. The gap is filled by a cluster of small round platelets. A mesh of fine threads, fibrin, lies over the cluster, and two red cells are caught in the mesh. Other red cells drift past inside the vessel.',
-};
+// A real clot under a scanning electron microscope (Janice Carr, CDC; public domain). The two rings mark
+// what can be seen in it: one of the smooth red cells, and the mesh of fibrin threads that holds them.
+const CLOT = photo(MEDIA['blood-clot'], {
+  alt: 'A black-and-white picture taken with an electron microscope. Smooth, rounded discs, the red blood cells, are caught in a tangled, spongy mesh of fine threads. A scale bar marks 10 micrometres, a little more than the width of one disc.',
+  caption: 'A real blood clot, about 3,000 times enlarged. The bar is 10 µm long: a hundredth of a millimetre.',
+  creditLabel: 'Micrograph', maxWidth: 460,
+  mode: 'label',
+  hotspots: [
+    { id: 'red-cell', x: 0.478, y: 0.175, r: 0.07, label: 'Trapped red cell' },
+    { id: 'fibrin', x: 0.6, y: 0.62, r: 0.09, label: 'Mesh of fibrin threads' },
+  ],
+});
 
 const CLOT_NOTES = [', which slows the leak.', ': a soft plug.', '. The threads form from proteins in the plasma.', '.'];
 
@@ -108,7 +96,7 @@ export default {
         '',
         'Under a microscope a red cell is a disc with a dimple in the middle, and a white cell is a ball. A platelet is only a fragment, smaller than either cell.',
       ].join('\n'),
-      figure: TUBE,
+      figure: { ...TUBE, caption: 'A diagram of the layers and their shares, not a photograph' },
     },
     {
       id: 'parts',
@@ -324,6 +312,8 @@ export default {
         ...CLOT_STEPS.map((step, i) => `${i + 1}. ${step}${CLOT_NOTES[i]}`),
         '',
         'On the skin the clot dries to a scab, and new cells grow underneath.',
+        '',
+        'The picture shows the result of the last move in a real clot.',
       ].join('\n'),
       figure: CLOT,
     },

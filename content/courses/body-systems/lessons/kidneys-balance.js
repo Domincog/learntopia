@@ -3,7 +3,7 @@
 // Driving question: the world outside keeps changing. How does the body keep the world inside so steady?
 import { photo } from '../../../media.js';
 import { MEDIA } from '../../../media/body-systems/index.js';
-import { BALANCE, TEMP_RESPONSES, ADH_LOOP, STEADY, PEOPLE, grouped, say } from '../helpers.js';
+import { BALANCE, TEMP_RESPONSES, ADH_LOOP, STEADY, PEOPLE, TRUNK_PARTS, grouped, say } from '../helpers.js';
 
 const LOOP_ALT = 'A graph of core body temperature over one hour after a person steps out into the cold, with the healthy range from 36.5 to 37.5 degrees marked. Sliders set how strongly the body responds and how long the response takes to act.';
 const WATER_ALT = 'Two bars for one day: water coming in (drinks and food, and water made by the cells) and water going out (breath, skin and stool; sweat; urine). Above them, how much the kidneys filter and take back, the level of the hormone ADH and the colour of the urine. Sliders set the water taken in and the sweat lost.';
@@ -35,6 +35,28 @@ const LOOP_FIGURE = {
   ].join(''),
   alt: 'A loop of four boxes joined by arrows. One: something changes (core temperature drops). Two: sensors in the skin and the brain notice. Three: a control centre compares with the set point. Four: effectors act (shivering pushes the temperature back), which leads round to box one again.',
 };
+
+// Parts of plate 1120 of Gray's Anatomy (1918), "The relations of the kidneys from behind", traced on the
+// stored picture. Seen from behind, so the person's left is on the viewer's left: the spleen lies above the
+// left kidney and the liver above the right one, as the plate's own lettering says.
+const KIDNEY_PLATE = [
+  { id: 'left-kidney', x: 0.265, y: 0.6, label: 'Left kidney', color: 'violet',
+    shape: [[0.235, 0.402], [0.275, 0.397], [0.328, 0.403], [0.353, 0.43], [0.357, 0.468], [0.335, 0.5], [0.33, 0.545], [0.343, 0.588], [0.362, 0.62], [0.348, 0.652], [0.305, 0.667], [0.257, 0.652], [0.217, 0.613], [0.193, 0.55], [0.188, 0.48], [0.202, 0.428]] },
+  { id: 'right-kidney', x: 0.77, y: 0.63, label: 'Right kidney', color: 'violet',
+    shape: [[0.712, 0.428], [0.742, 0.418], [0.798, 0.432], [0.837, 0.472], [0.847, 0.53], [0.838, 0.598], [0.808, 0.652], [0.76, 0.682], [0.702, 0.682], [0.668, 0.653], [0.658, 0.622], [0.682, 0.602], [0.711, 0.59], [0.716, 0.55], [0.706, 0.5], [0.702, 0.46]] },
+  { id: 'spine', x: 0.485, y: 0.205, r: 0.05, label: 'Spine' },
+  { id: 'spleen', x: 0.275, y: 0.352, r: 0.04, label: 'Spleen' },
+  { id: 'liver', x: 0.69, y: 0.365, r: 0.04, label: 'Liver' },
+];
+
+// "Place the kidney" on the unlabelled drawing of the trunk (TRUNK_PARTS in helpers.js). A marker counts when it
+// is on one of the two outlined kidneys, or within a tenth of the picture's width of the middle of one:
+// the upper half of the right kidney lies behind the liver in this drawing, so a tap there lands on the
+// liver's outline and is still right. The middles were read off the stored picture.
+const KIDNEY_MIDDLES = [[0.32, 0.615], [0.735, 0.59]];
+const TRUNK_ASPECT = MEDIA['trunk-organs'].width / MEDIA['trunk-organs'].height;
+const onKidney = (s) => /-kidney$/.test(s.picked || '')
+  || KIDNEY_MIDDLES.some(([x, y]) => Math.hypot(s.point.x - x, (s.point.y - y) / TRUNK_ASPECT) <= 0.1);
 
 export default {
   id: 'kidneys-balance',
@@ -112,7 +134,7 @@ export default {
         For temperature the control centre is the **hypothalamus**, a small region at the base
         of the brain. A room thermostat works on the same plan.
       `,
-      figure: LOOP_FIGURE,
+      figure: { ...LOOP_FIGURE, caption: 'A diagram of the loop, for a body that is getting cold' },
     },
     {
       id: 'tune',
@@ -216,8 +238,8 @@ export default {
       text: `
         Temperature is one thing held steady. The make-up of the blood is another, and
         that is the work of the **kidneys**. They sit high at the back of the abdomen, one
-        on each side of the spine, partly tucked under the lowest ribs. (The figure is
-        seen **from behind**.)
+        on each side of the spine, partly tucked under the lowest ribs. (The picture is an
+        engraving that shows them **from behind**.)
 
         Each kidney holds about a million tiny units, and each unit works in two steps.
 
@@ -229,32 +251,37 @@ export default {
         What is left is urine. By taking back a little more or a little less, the kidneys
         hold the body's water and salt steady.
       `,
-      figure: {
-        type: 'body-map', view: 'back-torso', show: ['spine', 'ribs', 'pelvis', 'kidneys'], labels: ['kidneys', 'ribs', { id: 'thoracic-spine', text: 'Spine' }],
-        alt: 'The trunk seen from behind, with the spine, the ribs and the pelvis. The two kidneys lie high in the back of the abdomen, one on each side of the spine, partly covered by the lowest ribs.',
-      },
+      figure: photo(MEDIA['kidneys-back'], {
+        alt: 'An old engraving of the inside of the abdomen seen from behind, with the two kidneys coloured yellow. They are bean-shaped and lie one on each side of the spine, the left one a little higher than the right. The spleen lies above the left kidney and the liver above the right one. A tube, the ureter, runs down from each kidney.',
+        caption: 'An engraving from *Gray\'s Anatomy* (1918), seen from behind: the person\'s left is on your left. The kidneys have been coloured in.',
+        creditLabel: 'Illustration', maxWidth: 400,
+        mode: 'label', highlight: [],
+        hotspots: KIDNEY_PLATE,
+      }),
     },
     {
       id: 'kidney-where',
       type: 'interact',
       title: 'Higher than you think',
       text: `
-        Here is the trunk **from behind** again, this time without the kidneys.
+        Now the trunk **from the front**, in a see-through drawing without names. (You are
+        facing the person, so their right side is on your left.)
 
-        **Put the marker where one of the kidneys is.** Within 4 cm counts.
+        **Put the marker on one of the kidneys.** A tap on a kidney or right beside it counts.
       `,
-      widget: {
-        type: 'body-map', view: 'back-torso', mode: 'place', show: ['spine', 'ribs', 'pelvis'],
-        pin: { label: 'Kidney', color: 'violet' },
-        targets: [{ id: 'left', at: 'left-kidney', label: 'the left kidney' }, { id: 'right', at: 'right-kidney', label: 'the right kidney' }],
-        alt: 'The trunk seen from behind, with the spine, the ribs and the pelvis. A marker can be moved to any place on it.',
-      },
+      widget: photo(MEDIA['trunk-organs'], {
+        alt: 'A see-through drawing of the trunk seen from the front, without names: the ribs and the spine, and the organs of the chest and the abdomen. A marker can be put anywhere on it.',
+        creditLabel: 'Illustration', maxWidth: 380,
+        mode: 'point',
+        hotspots: TRUNK_PARTS,
+      }),
       check: (s) => {
-        if (!s.placed) return 'Move the marker first.';
-        if (s.distance <= 4) return true;
-        return `That is about ${Math.round(s.distance)} cm from the nearest kidney. The kidneys lie higher than most people expect: on either side of the spine, partly tucked under the lowest ribs.`;
+        if (!s.point) return 'Tap the picture to place the marker first.';
+        if (onKidney(s)) return true;
+        const high = 'The kidneys lie higher than most people expect: on either side of the spine, partly tucked under the lowest ribs.';
+        return s.picked ? `That is the ${s.label.toLowerCase()}. ${high}` : `There is no kidney there. ${high}`;
       },
-      solution: { at: 'left-kidney' },
+      solution: { picked: 'left-kidney' },
       hints: ['They are not down in the pelvis. Look on either side of the spine, at the level of the lowest ribs.'],
       explain: `
         The kidneys sit **high at the back of the abdomen**, one on each side of the spine,

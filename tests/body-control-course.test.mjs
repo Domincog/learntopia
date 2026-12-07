@@ -7,8 +7,9 @@
 // 3. Every interact step's `check` is fed every state its controls can reach (worked out here from the rules
 //    of the widget), and must accept exactly the states its instruction asks for.
 // 4. Safety: the standard disclaimer once, in lesson 1; no step asks for the learner's own health data; the step
-//    that mentions sexual assault is sober and carries pointers to help; every body-map id exists; every
-//    photograph has a licence and a credit in the course's manifest.
+//    that mentions sexual assault is sober and carries pointers to help; no anatomy is drawn in code: it is
+//    shown on published pictures, and every part marked on one is checked; every picture has a licence and a
+//    credit in the course's manifest.
 //
 //   node --test tests/body-control-course.test.mjs
 import test from 'node:test';
@@ -22,7 +23,7 @@ import * as H from '../content/courses/body-control/helpers.js';
 import { simulateGlucose, describeRun } from '../src/widgets/glucose-loop.js';
 import { describeResponse, responseCurves, ILL_AT } from '../src/widgets/immune-response.js';
 import { hormoneLevels, ovulationDay, phaseOf, liningThickness } from '../src/widgets/cycle-hormones.js';
-import { structureIds, anchorIds, expandIds, systemNames, viewNames, structureInfo } from '../src/widgets/body-map.js';
+import { inShape } from '../src/widgets/photo.js';
 
 const SEEDS = 200;
 const LESSONS = ['nervous-system', 'senses', 'hormones', 'immune-system', 'muscles-bones', 'life-cycle', 'sexual-health'];
@@ -381,6 +382,8 @@ const BRAIN_LOSS = [
   [/breathing and heartbeat/, 'brainstem'],
 ];
 const BRAIN_PARTS = BRAIN_LOSS.map((b) => b[1]);
+/** The parts outlined on the picture of the brain, by the name printed on that picture (typed in here). */
+const BRAIN_NAMES = { 'frontal-lobe': 'frontal lobe', 'parietal-lobe': 'parietal lobe', 'temporal-lobe': 'temporal lobe', 'occipital-lobe': 'occipital lobe', cerebellum: 'cerebellum', brainstem: 'brainstem' };
 
 test('lesson 1: the part of the brain an injury points to; exactly that part is accepted', () => {
   const seen = new Set();
@@ -389,23 +392,27 @@ test('lesson 1: the part of the brain an injury points to; exactly that part is 
     assert.equal(hits.length, 1, 'the description fits one region');
     const want = hits[0][1];
     seen.add(want);
-    assert.equal(s.widget.answer, want);
+    assert.equal(s.widget.type, 'photo');
+    assert.equal(s.widget.mode, 'pick');
     assert.deepEqual(s.solution, { picked: want });
-    assert.deepEqual(s.widget.pickable.slice().sort(), BRAIN_PARTS.slice().sort());
+    assert.deepEqual(s.widget.hotspots.map((h) => h.id).sort(), BRAIN_PARTS.slice().sort());
     for (const picked of BRAIN_PARTS) {
       const out = s.check({ picked, name: 'x', nameThe: 'the x', side: null });
       assert.equal(out === true, picked === want, `${picked} for ${want}`);
       if (picked !== want) assert.equal(typeof out, 'string', 'a wrong part gets feedback');
     }
     assert.equal(s.check({ picked: null, nameThe: null }), false);
-    assert.ok(flat(s.explain).toLowerCase().includes(structureInfo(want).name.toLowerCase()));
+    assert.ok(flat(s.explain).toLowerCase().includes(BRAIN_NAMES[want]));
+    // the name a part shows once the answer is in is the name of that part
+    for (const h of s.widget.hotspots) assert.equal(h.label.toLowerCase(), BRAIN_NAMES[h.id], h.id);
   });
   assert.equal(seen.size, 6);
-  // the widget's own notes agree with the course's table
-  assert.match(structureInfo('occipital-lobe').note, /vision/);
-  assert.match(structureInfo('cerebellum').note, /balance/);
-  assert.match(structureInfo('brainstem').note, /breathing/);
-  assert.match(structureInfo('temporal-lobe').note, /hearing/);
+  // the notes on the picture the learner explores agree with the course's table
+  const noteOf = (id) => raw('nervous-system', 'brain-explore').widget.hotspots.find((h) => h.id === id).note;
+  assert.match(noteOf('occipital-lobe'), /vision/);
+  assert.match(noteOf('cerebellum'), /balance/);
+  assert.match(noteOf('brainstem'), /breathing/);
+  assert.match(noteOf('temporal-lobe'), /hearing/);
 });
 
 const SYMPATHETIC = ['Heart beats faster', 'Pupils widen', 'Airways widen', 'Digestion is put on hold', 'Sweating increases', 'The liver releases stored glucose'];
@@ -641,7 +648,8 @@ test('lesson 3: the glucose model behaves as the lesson says, and the experiment
   for (const runs of all) for (const c of ['normal', 'resistant']) assert.equal(accepts(res, st(c, false, runs.length > 0, runs)), runs.length === 2, JSON.stringify(runs));
   assert.ok(accepts(check('hormones', 'meal-normal'), { ran: true }) && !accepts(check('hormones', 'meal-normal'), { ran: false }));
   for (let n = 0; n <= 3; n++) assert.equal(accepts(check('hormones', 'glands-map'), { seenCount: n }), n >= 3);
-  assert.deepEqual(raw('hormones', 'glands-map').widget.pickable.slice().sort(), ['adrenals', 'pancreas', 'thyroid']);
+  assert.deepEqual(raw('hormones', 'glands-map').widget.hotspots.map((h) => h.id).sort(), ['adrenals', 'pancreas', 'thyroid']);
+  assert.deepEqual(raw('hormones', 'glands-map').solution.seen.slice().sort(), ['adrenals', 'pancreas', 'thyroid']);
   // which statements belong to which type of diabetes
   const sort = raw('hormones', 'type-sort');
   const bucketOf = (re) => sort.items.find((i) => re.test(i.text)).bucket;
@@ -722,7 +730,9 @@ test('lesson 4: what supports the immune system, and the picks on the pictures',
     assert.equal(out === true, id === 'lymph-nodes-neck', id);
     if (id !== 'lymph-nodes-neck') assert.equal(typeof out, 'string');
   }
-  assert.deepEqual(expandIds(raw('immune-system', 'lymph-nodes').widget.pickable).sort(), ['lymph-nodes-armpit', 'lymph-nodes-groin', 'lymph-nodes-neck', 'spleen', 'thymus']);
+  assert.deepEqual(raw('immune-system', 'lymph-nodes').widget.hotspots.map((h) => h.id).sort(), ['lymph-nodes-armpit', 'lymph-nodes-groin', 'lymph-nodes-neck', 'spleen', 'thymus']);
+  // the teaching screen before it names the three clusters of nodes, and only those
+  assert.deepEqual(raw('immune-system', 'teach-adaptive').figure.hotspots.map((h) => h.id).sort(), ['lymph-nodes-armpit', 'lymph-nodes-groin', 'lymph-nodes-neck']);
   const cell = check('immune-system', 'phagocyte');
   for (const h of raw('immune-system', 'phagocyte').widget.hotspots) assert.equal(cell({ picked: h.id }) === true, h.id === 'cell');
   // allergy, autoimmune, weakened
@@ -792,13 +802,17 @@ test('lesson 5: the arm, the leg and the X-ray accept exactly what the instructi
   const pairs = check('muscles-bones', 'pairs');
   for (const bent of [false, true]) for (const straightened of [false, true]) assert.equal(accepts(pairs, { bent, straightened }), bent && straightened);
   const pull = check('muscles-bones', 'pull-only');
-  for (const id of raw('muscles-bones', 'pull-only').widget.pickable) {
-    const out = pull({ picked: id, nameThe: `the ${id}` });
+  const KNEE_BONES = ['femur', 'kneecap', 'tibia'];   // typed in here: which of the parts marked on the knee are bones
+  const kneeParts = raw('muscles-bones', 'pull-only').widget.hotspots.map((h) => h.id);
+  assert.deepEqual(kneeParts.slice().sort(), ['femur', 'hamstrings', 'kneecap', 'quadriceps', 'tibia']);
+  for (const id of kneeParts) {
+    const out = pull({ picked: id });
     assert.equal(out === true, id === 'quadriceps', id);
     if (id !== 'quadriceps') assert.equal(typeof out, 'string');
-    if (typeof out === 'string' && /a bone/.test(out)) assert.equal(structureInfo(id).system, 'skeleton');
+    assert.equal(typeof out === 'string' && /a bone/.test(out), KNEE_BONES.includes(id), `${id}: a bone is called a bone, and a muscle is not`);
   }
-  assert.match(structureInfo('quadriceps').note, /straightens the knee/);
+  assert.equal(pull({ picked: null }), false);
+  assert.match(flat(raw('muscles-bones', 'pull-only').explain), /\*\*quadriceps\*\* on the front of the thigh pulls on the shin \(through the kneecap\) and straightens the knee/);
   const xray = check('muscles-bones', 'xray');
   for (const h of raw('muscles-bones', 'xray').widget.hotspots) assert.equal(xray({ picked: h.id }) === true, h.id === 'wrist');
   // three kinds of muscle
@@ -886,8 +900,12 @@ test('lesson 6: the cycle model and its experiments', () => {
   const kary = check('life-cycle', 'karyotype');
   for (const h of raw('life-cycle', 'karyotype').widget.hotspots) assert.equal(kary({ picked: h.id }) === true, h.id === 'xy');
   const where = check('life-cycle', 'where-it-grows');
-  for (const id of ['ovaries', 'uterus', 'bladder']) assert.equal(where({ picked: id }) === true, id === 'uterus');
-  assert.deepEqual(raw('life-cycle', 'where-it-grows').widget.pickable.slice().sort(), ['bladder', 'ovaries', 'uterus']);
+  for (const id of ['ovaries', 'uterus', 'tube']) {
+    const out = where({ picked: id });
+    assert.equal(out === true, id === 'uterus', id);
+    if (id !== 'uterus') assert.equal(typeof out, 'string', 'a wrong part gets feedback');
+  }
+  assert.deepEqual(raw('life-cycle', 'where-it-grows').widget.hotspots.map((h) => h.id).sort(), ['ovaries', 'tube', 'uterus']);
   // four hormones, four jobs
   const jobs = Object.fromEntries(raw('life-cycle', 'cycle-match').pairs);
   assert.match(jobs.FSH, /ripen/);
@@ -1076,50 +1094,89 @@ test('safety: the disclaimer once, no requests for personal health data, sober t
   assert.equal(raw('senses', 'two-point').mode, 'predict');
 });
 
-test('every body-map id exists, and the reproductive layers appear only where a step needs them', () => {
-  const known = new Set([...structureIds(), ...anchorIds(), ...Object.keys(systemNames())]);
-  const ok = (id) => known.has(id) || (expandIds([id]).length > 0 && expandIds([id]).every((x) => known.has(x)));
-  let maps = 0;
-  const layered = [];
+/** Figures drawn in code that stay: a route diagram (the step says it is one) and two test patterns for the learner's own eyes. */
+const DRAWN = ['nervous-system/reflex-arc', 'senses/hook', 'senses/illusion'];
+
+test('no anatomy is drawn in code: the parts marked on each picture are valid, and reproductive anatomy appears only where a step needs it', () => {
+  let marked = 0;
+  const drawn = [];
+  const reproductive = [];
   for (const [id, lesson] of Object.entries(lessons)) for (const step of lesson.steps) {
     for (let k = 0; k < 30; k++) {
       const s = resolveStep(step, makeRng(11 + k * 17), step.id);
-      for (const spec of [s.widget, s.figure].flat().filter((f) => f && f.type === 'body-map')) {
-        maps++;
-        assert.ok(viewNames().includes(spec.view), `${id}/${step.id}: view ${spec.view}`);
-        const ids = [...(spec.show || []), ...(spec.pickable || []), ...(Array.isArray(spec.labels) ? spec.labels.map((l) => (typeof l === 'string' ? l : l.id)).filter(Boolean) : []), ...(spec.focus || []), ...(spec.hide || []), ...[spec.answer].flat().filter(Boolean)];
-        for (const x of ids) assert.ok(ok(x), `${id}/${step.id}: "${x}" is a body-map id`);
+      for (const spec of [s.widget, s.figure].flat().filter(Boolean)) {
+        assert.notEqual(spec.type, 'body-map', `${id}/${step.id}: no body drawn in code`);
+        if (spec.type === 'svg') drawn.push(`${id}/${step.id}`);
+        if (spec.type !== 'photo') continue;
         assert.ok(spec.alt && spec.alt.length > 40, `${id}/${step.id}: alt text`);
-        if (expandIds(ids).some((x) => structureInfo(x) && structureInfo(x).layer)) layered.push(`${id}/${step.id}`);
-        if (s.solution && s.solution.picked) assert.ok(ok(s.solution.picked));
-        if (s.solution && s.solution.seen) for (const x of s.solution.seen) assert.ok(ok(x));
+        if (/\/female-organs\./.test(spec.src)) {
+          reproductive.push(`${id}/${step.id}`);
+          assert.equal(spec.creditLabel, 'Diagram', 'a schematic drawing, and credited as one');
+          assert.match(spec.caption, /schematic drawing/);
+        }
+        const spots = spec.hotspots || [];
+        const ids = spots.map((h) => h.id);
+        assert.equal(new Set(ids).size, ids.length, `${id}/${step.id}: each part is marked once`);
+        for (const h of spots) {
+          marked++;
+          assert.ok(h.x > 0 && h.x < 1 && h.y > 0 && h.y < 1 && h.label && h.alt, `${id}/${step.id}: ${h.id}`);
+          if (h.shape) {
+            assert.ok(h.shape.length >= 3 && h.shape.every(([x, y]) => x >= 0 && x <= 1 && y >= 0 && y <= 1), `${id}/${step.id}: the outline of ${h.id}`);
+            assert.ok(inShape(h.shape, h.x, h.y), `${id}/${step.id}: the number of ${h.id} sits inside its outline`);
+          } else {
+            // a ring the learner taps is at least as big as before; a ring that only names a small part may be smaller
+            assert.ok(h.r >= (spec === s.widget ? 0.04 : 0.035), `${id}/${step.id}: the ring round ${h.id}`);
+          }
+        }
+        for (const x of spec.highlight || []) assert.ok(ids.includes(x), `${id}/${step.id}: "${x}" is a part of the picture`);
+        if (spec === s.widget && s.solution && s.solution.picked) assert.ok(ids.includes(s.solution.picked), `${id}/${step.id}: the answer is a part of the picture`);
+        if (spec === s.widget && s.solution && s.solution.seen) for (const x of s.solution.seen) assert.ok(ids.includes(x), `${id}/${step.id}: "${x}" is a part of the picture`);
       }
       if (!step.gen) break;
     }
   }
-  assert.ok(maps >= 6, `${maps} body-map figures`);
-  assert.deepEqual([...new Set(layered)], ['life-cycle/where-it-grows']);
+  assert.ok(marked >= 40, `${marked} parts marked on pictures`);
+  assert.deepEqual([...new Set(drawn)].sort(), DRAWN.slice().sort(), 'the only figures drawn in code');
+  assert.match(flat(raw('nervous-system', 'reflex-arc').text), /It is a sketch of the wiring, not a picture of an arm/);
+  for (const name of ['NEURON_FIGURE', 'SYNAPSE_FIGURE', 'JOINT_FIGURE']) assert.equal(name in H, false, `${name}: a drawn structure, replaced by a published picture`);
+  assert.deepEqual([...new Set(reproductive)], ['life-cycle/where-it-grows']);
 });
 
-test('every photograph comes from the course manifest, with a licence, a credit and a description', () => {
+/** What kind of picture each one is (typed in here from looking at it): the word its credit starts with. A photograph has none. */
+const KIND = {
+  'brain-lobes': 'Illustration', 'brain-section': 'Illustration', chromosomes: 'Micrograph', digestive: 'Diagram', ear: 'Illustration', endocrine: 'Illustration',
+  'female-organs': 'Diagram', fundus: undefined, 'hand-xray': 'X-ray', karyotype: 'Image', knee: 'Illustration', 'knee-front': 'Illustration', 'long-bone': 'Illustration',
+  lymphatic: 'Illustration', 'nervous-system': 'Diagram', neuron: 'Illustration', neutrophil: 'Micrograph', skin: 'Illustration', synapse: 'Diagram', 'synovial-joint': 'Illustration',
+};
+
+test('every picture comes from the course manifest, with a licence, a credit and a description, and is used by its step', () => {
   const used = new Set();
-  for (const [id, lesson] of Object.entries(lessons)) for (const step of lesson.steps) {
-    for (const spec of [step.widget, step.figure].flat().filter((f) => f && f.type === 'photo')) {
-      const m = /content\/media\/body-control\/([a-z0-9-]+)\.jpg/.exec(spec.src);
-      assert.ok(m, `${id}/${step.id}: a picture of this course`);
-      const rec = manifest.images[m[1]];
-      assert.ok(rec, `${m[1]} is in the manifest`);
-      used.add(m[1]);
-      assert.ok(rec.license && /commons\.wikimedia\.org/.test(rec.sourceUrl), `${m[1]}: licence and source`);
-      assert.ok(rec.author && rec.author.length > 3, `${m[1]}: a credit`);
-      assert.equal(spec.license, rec.license);
-      assert.ok(spec.alt && spec.alt.length > 60, `${m[1]}: alt text`);
-      assert.ok(spec.hotspots && spec.hotspots.length >= 3, `${m[1]} is used by its step: the learner taps a part of it, or its parts are named on it`);
-      for (const h of spec.hotspots) assert.ok(h.x > 0 && h.x < 1 && h.y > 0 && h.y < 1 && h.r >= 0.05 && h.label && h.alt);
+  for (const [id, lesson] of Object.entries(lessons)) {
+    const here = new Set();
+    for (const step of lesson.steps) {
+      for (const spec of [step.widget, step.figure].flat().filter((f) => f && f.type === 'photo')) {
+        const m = /content\/media\/body-control\/([a-z0-9-]+)\.jpg/.exec(spec.src);
+        assert.ok(m, `${id}/${step.id}: a picture of this course`);
+        const rec = manifest.images[m[1]];
+        assert.ok(rec, `${m[1]} is in the manifest`);
+        used.add(m[1]);
+        here.add(m[1]);
+        assert.ok(rec.license && /commons\.wikimedia\.org/.test(rec.sourceUrl), `${m[1]}: licence and source`);
+        assert.ok(rec.author && rec.author.length > 3, `${m[1]}: a credit`);
+        assert.equal(spec.license, rec.license);
+        assert.ok(spec.alt && spec.alt.length > 60, `${m[1]}: alt text`);
+        assert.ok(m[1] in KIND, `${m[1]}: add it to KIND`);
+        assert.equal(spec.creditLabel, KIND[m[1]], `${id}/${step.id}: ${m[1]} is credited as what it is`);
+        // the picture is used by its step: the learner taps a part of it (three parts or more to choose from),
+        // or its parts are named on it, or its caption says what it shows
+        if (spec === step.widget) assert.ok(spec.hotspots && spec.hotspots.length >= 3, `${id}/${step.id}: at least three parts to tap`);
+        else assert.ok((spec.hotspots && spec.hotspots.length >= 1) || (spec.caption && spec.caption.length > 20), `${id}/${step.id}: parts named on it, or a caption`);
+      }
     }
+    assert.ok(here.size <= 5, `${id}: ${here.size} different pictures`);
   }
   assert.deepEqual([...used].sort(), Object.keys(manifest.images).sort(), 'every picture in the manifest is used, and nothing else');
-  assert.ok(used.size <= 12);
+  assert.deepEqual([...used].sort(), Object.keys(KIND).sort());
 });
 
 /* ------------------------------------------------------------------- guard */

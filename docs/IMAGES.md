@@ -46,7 +46,7 @@ The tool is the **only** way a picture may enter the project: it reads the licen
 A picture earns its place when a question or an explanation **refers to something in it**: "which of these is the Parthenon?", "tap the minaret", "what does the painter put in the centre?". It does not earn it by being pretty.
 
 - **Never decorative.** If the step reads the same without the picture, leave the picture out.
-- **A real picture beats a drawing of a real thing.** When a step shows something that exists (a cell, an organ, a scan, a food, a device, an artefact, a technique being done), prefer a photograph, micrograph, scan or published illustration to a figure drawn in code. Keep drawn figures for what a picture cannot show: abstractions, charts, processes, and anything the learner manipulates.
+- **A real picture beats a drawing of a real thing.** When a step shows something that exists (a cell, an organ, a scan, a food, a device, an artefact, a technique being done), use a photograph, micrograph, scan or published illustration, not a figure drawn in code. A thing with a true shape is easy to draw subtly wrong, and a learner cannot tell. When the learner should tap, find or explore its parts, outline them on the picture ([Parts of a picture](#parts-of-a-picture)). Keep drawn figures for what a picture cannot show: abstractions, charts, processes, and things the learner changes and watches respond; and say in the lesson that such a figure is a diagram, not a likeness.
 - **At most about four pictures per lesson.** (A question with four photo options uses its four.) The validator warns from seven.
 - **One picture per step**, except photo options.
 - **Show, then ask.** A good pattern is one step that looks closely at a picture and a later step that asks the learner to recognise or locate something.
@@ -272,11 +272,60 @@ Give `hotspots`, in fractions of the picture's width and height (`x: 0` is the l
 |--------|-----------------------|-------|
 | `'pick'` (default) | Numbered rings. They choose one. Labels appear once the step is answered (`hideLabels: false` shows them from the start). | `{ picked: 'fuji', label }` |
 | `'point'` | Nothing is marked. They tap the picture or move a marker; the rings and labels appear once the step is answered. | `{ picked: 'fuji' or null, point: { x, y }, label }` |
-| `'label'` | Rings with their labels; nothing to answer. For a figure that names the parts. | `{}` |
+| `'label'` | The parts with their labels; nothing to answer. For a figure that names the parts. | `{}` |
+| `'pickMany'` | As `'pick'`, but any number of parts (`max: 2` allows at most two). | `{ picked: ['liver', 'pancreas'], labels }`, in the order of `hotspots` |
+| `'explore'` | Nothing to answer: the learner taps a part, it lights up, and its name and `note` appear under the picture. | `{ selected, seen: [...], seenCount }` |
 
 A picture with hotspots is always shown whole and in its own shape, so that the fractions stay true: `aspect`, `fit` and `focus` do nothing on it. If a tall picture comes out small on a laptop, store a cropped copy with the tool's `--crop` or `--aspect` instead.
 
 To find the fractions, open the stored picture in any image viewer that shows pixel positions and divide by its width and height (the size is printed by the tool and by `--list`), then check the result at `#/dev/lesson?course=…&lesson=…`. Rings should be at least `r: 0.05`, should not overlap much, and should include one or two plausible wrong parts. A hotspot's `alt` is a neutral description ("a small peak in the distance") read to screen-reader users while the labels are hidden; without it they only hear "Spot 2".
+
+### Parts of a picture
+
+A ring says "about here". When the part itself matters (an organ in an anatomical plate, a bone on an X-ray, a region of a map or a painting), give the hotspot a **`shape`**: the outline of the part, as points round its edge, in the same fractions. The part then lights up when it is chosen, explored or labelled, and a tap anywhere on it counts. This is how a lesson makes a published picture interactive instead of drawing its own.
+
+```js
+{ id: 'explore-digestive', type: 'interact',
+  text: 'Food passes through some of these organs and never enters others. **Tap each organ to read what it does.**',
+  widget: photo(MEDIA['digestive-system'], {
+    alt: 'An anatomical drawing of the digestive organs inside the trunk',
+    creditLabel: 'Illustration',
+    mode: 'explore',
+    hotspots: [
+      { id: 'liver', x: 0.40, y: 0.42, label: 'Liver', color: 'orange', note: 'Makes bile, which breaks fat into small droplets.',
+        shape: [[0.28, 0.36], [0.47, 0.35], [0.55, 0.40], [0.50, 0.46], [0.36, 0.50], [0.28, 0.45]] },
+      { id: 'stomach', x: 0.60, y: 0.46, label: 'Stomach', color: 'green', note: 'Churns food with acid and an enzyme that starts on protein.',
+        shape: [[0.55, 0.39], [0.66, 0.41], [0.68, 0.49], [0.60, 0.54], [0.53, 0.50]] },
+    ],
+  }),
+  check: (s) => s.seenCount >= 2 || 'Tap both organs.',
+  solution: { seen: ['liver', 'stomach'] } }
+```
+
+| Field | Meaning |
+|-------|---------|
+| `shape` | `[[x, y], …]`, at least three points, in order round the edge. Six to twelve points are enough for most parts; follow the edge that is printed in the picture. |
+| `x`, `y` | Where the part's number or name sits. Put it inside the outline. (`r` is not needed with a shape.) |
+| `color` | One of `blue` (default), `red`, `green`, `orange`, `violet`, `teal`, `pink`, `yellow`. Use colour to group parts, and say what the colours mean with `legend`. |
+| `note` | One sentence shown under the picture when the part is tapped in `'explore'`. |
+| `highlight` | In `'label'` mode: the ids of the shaped parts that are filled in (default: all). |
+| `legend` | `[{ color, label }]`: a key under the picture. |
+| `max` | In `'pickMany'`: the largest number of parts that can be chosen. |
+| `debug` | `true` draws a grid in tenths of the picture and outlines every part. For tracing; never leave it in a lesson. |
+
+**The picture is the source of truth.** An outline only says which region of a published picture is meant. Trace it on the picture, with the grid switched on, and look at the result at `#/dev/lesson?course=…&lesson=…&step=…` before you move on; never place a part from memory of where it "should" be. If you cannot see the edge of a structure in the picture, that picture does not show it: find one that does, or name the area with a plain ring, or leave the part out. A label on the wrong structure is worse than no label.
+
+Choosing the picture:
+
+- Prefer a plate **without printed labels**, or one whose labels are numbers or leader lines without words, when the step asks the learner to find something. A picture with the answer printed on it can only be a figure to read.
+- Printed labels in another language, or a mix of labelled and unlabelled parts, confuse. Look for the unlabelled version of the same file (Commons usually has one), or crop the labels away with the tool's `--crop`.
+- The picture must show the thing **in place and in proportion**: an anatomical plate, a scan, a photograph of a model or of the technique being done. A cartoon or a logo-like icon is not a source.
+- When the picture is a simplification (most anatomical drawings are), the caption or the text says what kind of picture it is: "a textbook drawing", "an X-ray, seen from the front", "a section through the middle of the brain".
+- For the body, say whose left and right is meant the first time it matters: in a picture of a person facing the viewer, the person's left is on the viewer's right.
+
+A picture with parts can still be enlarged, to read small print: the round button sits in a corner that no part's mark occupies (`zoom: false` removes it; a `'point'` picture has none, because every tap there is an answer). The enlarged view shows the picture as published, without the outlines.
+
+Keyboard and screen readers: every part is a button with its own name (or its neutral `alt` while the names are hidden), in the order of `hotspots`; in `'explore'` the note is read out when the part is chosen.
 
 ---
 

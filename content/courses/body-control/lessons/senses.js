@@ -17,6 +17,17 @@ const EAR_SPOTS = [
   { id: 'nerve', x: 0.853, y: 0.53, r: 0.06, label: 'Hearing nerve', alt: 'nerve fibres leaving towards the brain' },
 ];
 
+/**
+ * The balance organs and the cochlea, outlined on the same drawing for `teach-hidden-senses`.
+ * Traced on the picture, just inside the printed edge of the loops and of the coil.
+ */
+const INNER_EAR_SPOTS = [
+  { id: 'balance', x: 0.57, y: 0.33, color: 'orange', label: 'Balance organs', alt: 'three looped tubes',
+    shape: [[0.622, 0.098], [0.645, 0.11], [0.66, 0.16], [0.666, 0.23], [0.662, 0.3], [0.65, 0.355], [0.64, 0.4], [0.66, 0.435], [0.63, 0.455], [0.59, 0.45], [0.55, 0.44], [0.515, 0.425], [0.488, 0.4], [0.476, 0.365], [0.48, 0.315], [0.5, 0.28], [0.535, 0.262], [0.578, 0.258], [0.588, 0.2], [0.6, 0.135]] },
+  { id: 'cochlea', x: 0.7, y: 0.63, color: 'blue', label: 'Cochlea (hearing)', alt: 'a snail-shaped coil',
+    shape: [[0.66, 0.45], [0.7, 0.435], [0.735, 0.45], [0.76, 0.49], [0.778, 0.55], [0.783, 0.62], [0.77, 0.69], [0.745, 0.745], [0.7, 0.775], [0.655, 0.78], [0.62, 0.765], [0.6, 0.735], [0.595, 0.69], [0.6, 0.6], [0.62, 0.5], [0.635, 0.46]] },
+];
+
 export default {
   id: 'senses',
   steps: [
@@ -399,22 +410,17 @@ export default {
         | **Body position**: sensors in muscles and joints | how stretched each muscle is and how bent each joint is |
         | **Pain**: pain receptors | damage or the threat of it: strong pressure, heat, cuts |
         | **Touch**: receptors in the skin | contact, texture and pressure on the skin |
+
+        The balance organs are the three loops beside the cochlea, in
+        the drawing of the ear you met earlier.
       `,
-      figure: {
-        type: 'body-map', view: 'body', show: [], zoom: false,
-        markers: [
-          { at: 'ear', color: 'violet' },
-          { at: 'elbow-joint:left', color: 'teal' },
-          { at: 'knee-joint:left', color: 'teal' },
-          { at: 'fingertip:right', color: 'orange' },
-        ],
-        labels: [
-          { at: [241, 91], text: 'Balance: the inner ear', column: 'right' },
-          { at: [313, 344], text: 'Body position: muscles and joints', column: 'right' },
-          { at: [45, 554], text: 'Touch and pain: the skin', column: 'left' },
-        ],
-        alt: 'The outline of a body facing the viewer, with points marked at one ear, at an elbow and a knee, and at a fingertip.',
-      },
+      figure: photo(MEDIA.ear, {
+        alt: 'The cut-away drawing of the inside of the ear again. Deep inside, beside the snail-shaped coil of the cochlea, three looped tubes are highlighted: the balance organs.',
+        caption: 'The balance organs: three loops deep inside each ear',
+        mode: 'label',
+        highlight: ['balance'],
+        hotspots: INNER_EAR_SPOTS,
+      }),
     },
     {
       id: 'hidden-senses',

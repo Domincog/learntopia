@@ -2,6 +2,109 @@
   "course": "fitness",
   "note": "Written by tools/fetch-image.mjs. Do not edit by hand: run the tool.",
   "images": {
+    "muscles-front": {
+      "id": "muscles-front",
+      "file": "muscles-front.jpg",
+      "src": "content/media/fitness/muscles-front.jpg?v=80c3d9f5",
+      "width": 650,
+      "height": 1100,
+      "bytes": 87759,
+      "sha256": "80c3d9f5b167743b2c5ecd83797c341a253e0a7c5688e1fe5c929396d7fa3b72",
+      "small": {
+        "file": "muscles-front.480.jpg",
+        "src": "content/media/fitness/muscles-front.480.jpg?v=a8a054dc",
+        "width": 284,
+        "height": 480,
+        "bytes": 18921,
+        "sha256": "a8a054dc12f42b0603861fed777218e9f1750bfe8e6608862eca3f4596aec034"
+      },
+      "title": "File:Muscles anterior.png",
+      "requested": "File:Muscles anterior.png",
+      "name": "Muscles anterior",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Muscles_anterior.png",
+      "author": "Henry Vandyke Carter (plates of Gray's Anatomy), assembled by Mikael Häggström, M.D.",
+      "authorDerived": "Mikael Häggström, M.D.",
+      "authorApi": "Mikael Häggström, M.D. Author info - Reusing images - Conflicts of interest: None Mikael Häggström, M.D. Henry Vandyke Carter (original images) and User:Mikael Häggström (derivative whole-body image)",
+      "creditLabel": "Illustration",
+      "credit": "Multiple images from Category:Gray's Anatomy plates of muscles",
+      "date": "2007-11-12",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "attributionRequired": false,
+      "publicDomain": true,
+      "original": {
+        "width": 964,
+        "height": 1632,
+        "mime": "image/png"
+      },
+      "downloaded": {
+        "width": 960,
+        "height": 1625
+      },
+      "options": {
+        "crop": null,
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "resized",
+      "fetched": "2026-12-07",
+      "authorOverride": "Henry Vandyke Carter (plates of Gray's Anatomy), assembled by Mikael Häggström, M.D."
+    },
+    "skeleton-back": {
+      "id": "skeleton-back",
+      "file": "skeleton-back.jpg",
+      "src": "content/media/fitness/skeleton-back.jpg?v=50ad5f99",
+      "width": 694,
+      "height": 1100,
+      "bytes": 121976,
+      "sha256": "50ad5f99cee3bbdede45e120077f080a745c44a91bdb837efbae7f53678b7acd",
+      "small": {
+        "file": "skeleton-back.480.jpg",
+        "src": "content/media/fitness/skeleton-back.480.jpg?v=0f5f6945",
+        "width": 303,
+        "height": 480,
+        "bytes": 26266,
+        "sha256": "0f5f6945cbf137eadbbf0f6ed5bb8ba5dee12c1faa8ad36f26cfaf99ece21878"
+      },
+      "title": "File:Human skeleton back no-text no-color.svg",
+      "requested": "File:Human skeleton back no-text no-color.svg",
+      "name": "Human skeleton back no-text no-color",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Human_skeleton_back_no-text_no-color.svg",
+      "author": "Mariana Ruiz Villarreal (LadyofHats)",
+      "authorDerived": "LadyofHats Mariana Ruiz Villarreal",
+      "authorApi": "LadyofHats Mariana Ruiz Villarreal",
+      "credit": "made it myself",
+      "date": "2007-09-25",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "attributionRequired": false,
+      "publicDomain": true,
+      "original": {
+        "width": 343,
+        "height": 807,
+        "mime": "image/svg+xml"
+      },
+      "downloaded": {
+        "width": 1920,
+        "height": 4511
+      },
+      "options": {
+        "crop": [
+          0.1,
+          0,
+          0.9,
+          0.54
+        ],
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "cropped and resized",
+      "fetched": "2026-12-07",
+      "authorOverride": "Mariana Ruiz Villarreal (LadyofHats)",
+      "creditLabel": "Illustration"
+    },
     "spine-mri": {
       "id": "spine-mri",
       "file": "spine-mri.jpg",

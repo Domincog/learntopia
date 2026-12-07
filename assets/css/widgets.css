@@ -23,6 +23,17 @@
   font-size: var(--fs-sm);
 }
 
+/* a widget that is switched off for lessons (config.disabledWidgets): its description stands in */
+.widget-off {
+  padding: var(--s3) var(--s4);
+  border: var(--bw) dashed var(--hair);
+  border-radius: var(--r);
+  background: var(--sunken);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+.widget-off b { color: var(--ink); }
+
 /* ---------------------------------------------------- svg colour classes */
 .fill-none { fill: none; }
 .fill-ink { fill: var(--ink); }

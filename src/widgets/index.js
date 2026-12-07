@@ -21,6 +21,10 @@
  */
 import { h, announce } from '../core/dom.js';
 import { makeRng } from '../core/rng.js';
+import { config } from '../config.js';
+
+/** Is this widget switched off for lessons (config.disabledWidgets)? */
+export const isDisabledWidget = (type) => Array.isArray(config.disabledWidgets) && config.disabledWidgets.includes(type);
 
 const modules = new Map();
 
@@ -78,8 +82,23 @@ export function preloadWidget(type) {
  * Create a widget instance from a spec. Always resolves: if the widget
  * fails to load or throws, a visible error box is returned instead so one
  * broken figure never takes a whole lesson down.
+ *
+ * A widget that is switched off (config.disabledWidgets) is replaced by a short notice that carries
+ * the figure's description; `env.allowDisabled` (the widget gallery) shows it all the same.
  */
 export async function createWidget(spec, env = {}) {
+  if (spec && isDisabledWidget(spec.type) && !env.allowDisabled) {
+    return {
+      type: spec.type,
+      el: h('div.widget-off', { role: 'note' }, h('b', 'This figure is switched off.'), spec.alt ? ` ${spec.alt}` : ''),
+      getState: () => ({}),
+      setState: () => {},
+      setReadOnly: () => {},
+      destroy: () => {},
+      ok: true,
+      disabled: true,
+    };
+  }
   let root = null;
   let frozen = !!env.readOnly;
   let syncQueued = false;

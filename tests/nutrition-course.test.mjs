@@ -18,7 +18,6 @@ import { peakRise, peakTime, glucoseRise, glycaemicLoad } from '../src/widgets/g
 import { describeAcid } from '../src/widgets/fatty-acid.js';
 import { labelKj, labelKcal, perServing, lightBand } from '../src/widgets/food-label.js';
 import { fraction } from '../src/widgets/plate-builder.js';
-import { STRUCTURES, ALIASES, SYSTEMS } from '../assets/body/structures.js';
 
 const SEEDS = 200;
 const LESSONS = ['energy-balance', 'carbohydrates', 'fats', 'protein', 'vitamins-minerals', 'water-salt', 'eating-well'];
@@ -37,7 +36,7 @@ const INTERACT = {
   'energy-balance': { explore: 'food-makeup', build: 'food-makeup', spending: 'bars' },
   carbohydrates: { explore: 'glucose-curve', extremes: 'glucose-curve' },
   fats: { explore: 'fatty-acid', 'build-omega3': 'fatty-acid', trans: 'fatty-acid', swap: 'bars' },
-  protein: { hook: 'bars', explore: 'food-makeup', 'plant-day': 'serving-tally', 'nitrogen-route': 'body-map' },
+  protein: { hook: 'bars', explore: 'food-makeup', 'plant-day': 'serving-tally' },
   'vitamins-minerals': { history: 'timeline', dose: 'plot', world: 'bars', 'salt-pack': 'photo' },
   'water-salt': { sources: 'bars', pressure: 'plot', 'salt-sources': 'bars', 'salt-day': 'serving-tally' },
   'eating-well': { plate: 'plate-builder', 'set-meal': 'photo', ingredients: 'food-label', 'us-label': 'photo' },
@@ -726,31 +725,21 @@ test('lesson 4: the protein steps accept exactly what they ask for', () => {
   assert.ok(flat(day.explain).includes('make 59 g'));
 
   // where surplus nitrogen goes: the liver makes urea, the two kidneys filter it out (any physiology textbook)
-  const route = interact('protein', 'nitrogen-route');
-  const UREA = ['left-kidney', 'liver', 'right-kidney'];
-  assert.equal(route.widget.mode, 'pickMany');
-  assert.equal(route.widget.max, 3);
-  const pickable = route.widget.pickable;
-  for (const id of UREA) assert.ok(pickable.includes(id), `${id} can be picked`);
-  assert.deepEqual(route.widget.answer.slice().sort(), UREA);
-  let right = 0;
-  for (let mask = 0; mask < 1 << pickable.length; mask++) {
-    const picked = pickable.filter((_, i) => mask & (1 << i)).sort();
-    if (picked.length > 3) continue;                    // the widget allows three at most
-    const res = route.check({ picked, count: picked.length });
-    const wanted = picked.join() === UREA.join();
-    assert.equal(res === true, wanted, picked.join('+') || 'nothing');
-    if (wanted) { right++; continue; }
-    assert.equal(typeof res, 'string');
-    const good = picked.filter((id) => UREA.includes(id)).length;
-    const bad = picked.length - good;
-    if (picked.includes('bladder')) assert.match(res, /bladder, which only stores urine/);
-    else if (bad) assert.ok(res.startsWith(`${['None', 'One', 'Two'][good]} of those ${good === 1 ? 'is' : 'are'} right`), `"${res}" for ${picked.join('+')}`);
-    else assert.ok(res.startsWith(['Nothing is chosen yet', 'One right so far', 'Two right so far'][good]), `"${res}" for ${picked.join('+')}`);
-  }
-  assert.equal(right, 1);
-  assert.deepEqual(route.solution.picked.slice().sort(), UREA);
-  assert.ok(!/liver|kidney/i.test(route.widget.alt), 'the alt text does not name the answer');
+  // It is asked in words (the organs are not drawn): of five organs, exactly the liver and the kidneys are right.
+  const route = one('protein', 'nitrogen-route');
+  assert.equal(route.type, 'multi');
+  assert.ok(!route.figures || route.figures.length === 0, 'no drawn body');
+  const organ = (o) => flat(o.text).replace(/^The (two )?/, '').toLowerCase();
+  assert.deepEqual(route.options.map(organ).sort(), ['bladder', 'heart', 'kidneys', 'liver', 'lungs']);
+  assert.deepEqual(route.options.filter((o) => o.correct).map(organ).sort(), ['kidneys', 'liver']);
+  assert.match(route.options.find((o) => organ(o) === 'bladder').why, /bladder only stores urine/);
+  for (const o of route.options) if (!o.correct) assert.ok(o.why && !/undefined/.test(o.why), `${organ(o)} says why it is wrong`);
+  assert.match(flat(route.text), /makes\s+\*\*urea\*\*/);
+  assert.ok(!/liver|kidney/i.test(flat(route.text)), 'the question does not name the answer');
+  assert.match(flat(route.explain), /\*\*liver\*\* makes urea; the two \*\*kidneys\*\* filter it into the\s+urine, which the bladder then stores/);
+  // and it was taught on the screen two steps above
+  assert.match(flat(raw('protein', 'teach-spare').text), /go to the liver.*blood carries the urea\s+to the two kidneys, which filter it out, and the bladder stores/s);
+  assert.ok(lessons.protein.steps.indexOf(raw('protein', 'teach-spare')) < lessons.protein.steps.indexOf(raw('protein', 'nitrogen-route')));
 });
 
 /* ---------------------------------------------------------------- lesson 5 */
@@ -1277,20 +1266,11 @@ test('safety: every photo has a manifest entry with a licence and a credit, and 
   }
   assert.ok(photos >= 3 && photos <= 12, `${photos} photographs in the course`);
   for (const rec of records) if (rec && rec.id) assert.ok(used.has(rec.id), `${rec.id} is in the manifest and used by a lesson`);
-  // every body-map id used by the course exists in the widget's own tables
-  let bodyMaps = 0;
+  // bodies and organs are not drawn in code anywhere in the course
   for (const [id, lesson] of Object.entries(lessons)) for (const step of lesson.steps) {
     const specs = [step.widget, ...(Array.isArray(step.figure) ? step.figure : [step.figure])].filter(Boolean);
-    for (const spec of specs) {
-      if (spec.type !== 'body-map') continue;
-      bodyMaps++;
-      const ids = [spec.show, spec.hide, spec.pickable, spec.answer, spec.focus, spec.ghost, spec.labels, ...(spec.groups || []).map((g) => g.ids)].flat().filter((v) => typeof v === 'string');
-      assert.ok(ids.length > 0, `${id}/${step.id}`);
-      for (const part of ids) assert.ok(part in STRUCTURES || part in ALIASES || part in SYSTEMS || part === 'all', `${id}/${step.id}: "${part}" is not a body-map structure, alias or system`);
-      for (const part of [spec.answer, step.solution && step.solution.picked].flat().filter(Boolean)) assert.ok(part in STRUCTURES, `${id}/${step.id}: answer "${part}" is a structure`);
-    }
+    for (const spec of specs) assert.notEqual(spec.type, 'body-map', `${id}/${step.id}`);
   }
-  assert.equal(bodyMaps, 1);
 });
 
 /* ------------------------------------------------------- teach before you ask */

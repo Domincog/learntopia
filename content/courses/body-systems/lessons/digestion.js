@@ -14,6 +14,32 @@ const VILLI = photo(MEDIA.villi, {
   creditLabel: 'Micrograph',
 });
 
+// The digestive organs in the trunk: a published drawing (picture 'digestive-system'), cut off above the
+// oesophagus so that it is not too tall. Each outline was traced on that picture with a grid, in fractions of
+// its width and height. The outline only says which printed organ is meant; if the picture is ever replaced
+// or cropped differently, every outline has to be traced again. `alt` describes the part without naming it.
+const GUT_PARTS = {
+  oesophagus: { id: 'oesophagus', x: 0.505, y: 0.09, label: 'Oesophagus', alt: 'a narrow tube coming down from the top edge',
+    shape: [[0.468, 0.012], [0.532, 0.012], [0.538, 0.1], [0.545, 0.188], [0.49, 0.188], [0.476, 0.1]] },
+  liver: { id: 'liver', x: 0.3, y: 0.26, label: 'Liver', alt: 'a large brown wedge at the top, mostly on the left of the picture',
+    shape: [[0.2, 0.26], [0.24, 0.215], [0.32, 0.192], [0.45, 0.19], [0.6, 0.197], [0.7, 0.212], [0.62, 0.24], [0.575, 0.268], [0.555, 0.287], [0.545, 0.305], [0.52, 0.325], [0.49, 0.34], [0.455, 0.352], [0.4, 0.352], [0.345, 0.36], [0.31, 0.378], [0.275, 0.405], [0.2, 0.45], [0.187, 0.4], [0.187, 0.3]] },
+  stomach: { id: 'stomach', x: 0.69, y: 0.29, label: 'Stomach', alt: 'a pale, rounded bag at the top right of the picture',
+    shape: [[0.565, 0.29], [0.585, 0.26], [0.62, 0.237], [0.68, 0.224], [0.735, 0.227], [0.775, 0.257], [0.787, 0.31], [0.785, 0.37], [0.76, 0.415], [0.7, 0.437], [0.62, 0.44], [0.565, 0.435], [0.52, 0.42], [0.48, 0.403], [0.455, 0.4], [0.45, 0.372], [0.48, 0.368], [0.52, 0.38], [0.55, 0.375], [0.56, 0.35], [0.55, 0.31]] },
+  pancreas: { id: 'pancreas', x: 0.63, y: 0.385, label: 'Pancreas', alt: 'an orange strip lying across the middle, seen through the pale bag',
+    shape: [[0.415, 0.407], [0.47, 0.402], [0.5, 0.39], [0.6, 0.369], [0.7, 0.346], [0.745, 0.335], [0.765, 0.344], [0.762, 0.372], [0.72, 0.398], [0.66, 0.418], [0.6, 0.433], [0.555, 0.44], [0.53, 0.462], [0.49, 0.466], [0.475, 0.48], [0.468, 0.497], [0.42, 0.495], [0.385, 0.48], [0.372, 0.45], [0.385, 0.42]] },
+  'small-intestine': { id: 'small-intestine', x: 0.5, y: 0.69, label: 'Small intestine', alt: 'a mass of orange coils in the middle',
+    shape: [[0.275, 0.565], [0.3, 0.585], [0.42, 0.6], [0.52, 0.587], [0.62, 0.567], [0.7, 0.535], [0.77, 0.51], [0.795, 0.56], [0.79, 0.66], [0.7, 0.74], [0.685, 0.79], [0.6, 0.8], [0.59, 0.825], [0.47, 0.83], [0.385, 0.815], [0.36, 0.76], [0.33, 0.715], [0.27, 0.67], [0.265, 0.6]] },
+  'large-intestine': { id: 'large-intestine', x: 0.21, y: 0.62, label: 'Large intestine', alt: 'a wide green tube that runs round the edge of the coils',
+    shape: [[0.28, 0.825], [0.205, 0.79], [0.16, 0.7], [0.155, 0.62], [0.168, 0.53], [0.205, 0.475], [0.28, 0.452], [0.33, 0.48], [0.4, 0.505], [0.5, 0.51], [0.6, 0.49], [0.68, 0.455], [0.74, 0.44], [0.78, 0.402], [0.83, 0.407], [0.85, 0.47], [0.85, 0.62], [0.832, 0.72], [0.8, 0.8], [0.72, 0.858], [0.6, 0.868], [0.53, 0.85], [0.53, 0.9], [0.5, 0.955], [0.465, 0.9], [0.455, 0.84], [0.5, 0.83], [0.6, 0.83], [0.64, 0.795], [0.69, 0.755], [0.75, 0.72], [0.785, 0.66], [0.79, 0.56], [0.775, 0.495], [0.7, 0.515], [0.62, 0.55], [0.52, 0.57], [0.42, 0.585], [0.31, 0.575], [0.275, 0.555], [0.265, 0.6], [0.265, 0.66], [0.3, 0.7], [0.345, 0.735], [0.355, 0.79], [0.3, 0.82]] },
+};
+/** The picture of the digestive organs with the given parts outlined. `tweak` adjusts single parts: { liver: { color: 'orange' } }. */
+const gutFigure = (ids, opts, tweak = {}) => photo(MEDIA['digestive-system'], {
+  creditLabel: 'Illustration',
+  maxWidth: 400,
+  hotspots: ids.map((id) => ({ ...GUT_PARTS[id], ...(tweak[id] || {}) })),
+  ...opts,
+});
+
 // A piece of a starch chain, and the same sugar units after the enzymes have cut the links.
 const CUT = {
   type: 'svg', viewBox: '0 0 340 118', maxWidth: 440,
@@ -83,7 +109,7 @@ export default {
         '',
         'The cutting is done by **enzymes**: molecules that each speed up one chemical job. Vitamins need no cutting. They are small molecules already, and are absorbed as they are.',
       ].join('\n'),
-      figure: CUT,
+      figure: { ...CUT, caption: 'A diagram, not a likeness: each bead stands for one sugar unit.' },
     },
     {
       id: 'small-molecules',
@@ -143,11 +169,12 @@ export default {
         '',
         ...GUT_PATH.map((room, i) => `- **${room}**: ${ROOM_NOTES[i]}`),
       ].join('\n'),
-      figure: {
-        type: 'body-map', view: 'torso', show: ['digestive'],
-        labels: [{ id: 'food-pipe', text: 'Oesophagus' }, 'stomach', 'small-intestine', 'large-intestine', 'liver', 'pancreas'],
-        alt: 'The digestive organs in the trunk, seen from the front, with their names. The oesophagus runs down into the stomach on the person\'s left. The coiled small intestine fills the middle of the abdomen and the large intestine frames it. The liver lies on the person\'s right and the pancreas behind the stomach.',
-      },
+      figure: gutFigure(['oesophagus', 'liver', 'stomach', 'pancreas', 'large-intestine', 'small-intestine'], {
+        mode: 'label',
+        highlight: [],
+        alt: 'A drawing of the digestive organs in the trunk, seen from the front, with their names. The oesophagus comes down into the stomach, a pale bag on the person\'s left. The orange coils of the small intestine fill the middle of the abdomen, and the wider, green large intestine frames them. The liver, large and brown, lies on the person\'s right, and the pancreas shows through the stomach, behind it.',
+        caption: 'A textbook drawing, seen from the front: the person\'s right is on your left.',
+      }),
     },
     {
       id: 'tube-order',
@@ -182,11 +209,14 @@ export default {
         Now and then a mouthful "goes down the wrong way" and sets off a fit of coughing.
         **What normally keeps food out of the windpipe when you swallow?**
       `,
-      figure: {
-        type: 'body-map', view: 'head', show: ['nose', 'mouth', 'tongue', 'throat', 'epiglottis', 'voice-box', 'windpipe', 'food-pipe'],
-        labels: ['windpipe', 'food-pipe', 'throat', 'epiglottis'],
-        alt: 'The head and neck cut open down the middle and seen from the side. The nose and the mouth both lead back into the throat. Below the throat two tubes run down the neck: the windpipe in front and the food pipe behind it. A small flap, the epiglottis, stands just above the opening of the windpipe.',
-      },
+      figure: photo(MEDIA['head-neck'], {
+        alt: 'A line drawing of the head and neck cut down the middle and seen from the side, with printed names. The nose and the mouth both lead back into the throat (pharynx). Below it two passages run down the neck: the larynx, the top of the windpipe, in front, and the oesophagus behind it. A small flap, the epiglottis, stands just above the opening of the larynx.',
+        caption: 'The head and neck, cut down the middle. The **larynx** (voice box) is the top of the windpipe. "Esophagus" is the American spelling of oesophagus.',
+        creditLabel: 'Diagram', maxWidth: 330,
+        mode: 'label',
+        // a ring on the spot where the drawing's own arrow for "Epiglottis" ends
+        hotspots: [{ id: 'epiglottis', x: 0.548, y: 0.582, r: 0.045, label: 'Epiglottis', color: 'orange' }],
+      }),
       options: [
         { text: 'A flap folds over the top of the windpipe, and breathing pauses', correct: true },
         { text: 'Food is too heavy to turn into the windpipe', why: 'Weight has nothing to do with it: swallowing works lying down, and even upside down.' },
@@ -232,12 +262,12 @@ export default {
         '',
         'Lipase comes from the pancreas, and it needs help: **bile** from the liver first breaks the fat into tiny droplets.',
       ].join('\n'),
-      figure: {
-        type: 'body-map', view: 'torso', show: ['digestive'],
-        groups: [{ ids: ['liver', 'pancreas'], color: 'orange', label: 'Send their juices into the small intestine' }],
-        labels: ['liver', 'pancreas', 'stomach', 'small-intestine'],
-        alt: 'The digestive organs in the trunk, seen from the front. The liver, on the person\'s right, and the pancreas, behind the stomach, are highlighted: both send their juices into the first part of the small intestine.',
-      },
+      figure: gutFigure(['liver', 'stomach', 'pancreas', 'small-intestine'], {
+        mode: 'label',
+        highlight: ['liver', 'pancreas'],
+        legend: [{ color: 'orange', label: 'Send their juices into the small intestine' }],
+        alt: 'The same drawing of the digestive organs, seen from the front. The liver, on the person\'s right, and the pancreas, behind the stomach, are picked out in colour: both send their juices into the first part of the small intestine.',
+      }, { liver: { color: 'orange' }, pancreas: { color: 'orange' } }),
     },
     {
       id: 'enzymes',
@@ -327,22 +357,24 @@ export default {
         Blood leaving the small intestine is loaded with sugars and amino acids. It does
         not go straight back to the heart: a special vein carries it to the **liver** first.
 
-        The figure is facing you, and this time it has no names. **Tap the organ that
-        receives the blood from the gut first.**
+        Here are the digestive organs again, seen from the front, and this time without
+        names. (You are facing the person, so their right side is on your left.) **Tap the
+        organ that receives the blood from the gut first.**
       `,
-      widget: {
-        type: 'body-map', view: 'torso', mode: 'pick', show: ['digestive', 'heart', 'lungs'], pickable: ['liver', 'stomach', 'heart', 'lungs', 'small-intestine', 'large-intestine'], answer: 'liver',
-        alt: 'The organs of the chest and abdomen, without names.',
-      },
+      widget: gutFigure(['oesophagus', 'liver', 'stomach', 'pancreas', 'large-intestine', 'small-intestine'], {
+        mode: 'pick',
+        alt: 'A drawing of the organs of digestion inside the trunk, seen from the front, without names: a narrow tube, a large brown wedge, a pale bag, an orange strip, a mass of orange coils and a wide green tube around them.',
+      }),
       check: (s) => {
         if (s.picked === 'liver') return true;
-        if (!s.picked) return 'Tap an organ in the figure.';
-        if (s.picked === 'heart' || s.picked === 'left-lung' || s.picked === 'right-lung') return `That is ${s.nameThe}. All blood gets there in the end, but blood from the gut is piped to another organ first: the large one in the upper right of the abdomen.`;
+        if (!s.picked) return 'Tap an organ in the picture.';
         if (s.picked === 'stomach') return 'That is the stomach, which is upstream of the small intestine. The blood flows on to the large organ on the other side of the abdomen.';
-        return `That is ${s.nameThe}: part of the gut itself. The blood that drains it flows on to the large organ in the upper right of the abdomen.`;
+        if (s.picked === 'pancreas') return 'That is the pancreas, which sends its juices into the small intestine. The blood from the gut flows on to the large organ in the upper right of the abdomen.';
+        if (s.picked === 'oesophagus') return 'That is the oesophagus, which only carries food down to the stomach. The blood from the gut flows on to the large organ in the upper right of the abdomen.';
+        return `That is the ${s.label.toLowerCase()}: part of the gut itself. The blood that drains it flows on to the large organ in the upper right of the abdomen.`;
       },
       solution: { picked: 'liver' },
-      hints: ['It is the largest organ inside the body, in the upper right of the abdomen: on your left in the figure.'],
+      hints: ['It is the largest organ inside the body, in the upper right of the abdomen: on your left in the picture.'],
       explain: `
         The **liver**, the body's chemical works. It stores spare sugar, processes amino
         acids, and breaks down alcohol, medicines and many poisons before they reach the rest

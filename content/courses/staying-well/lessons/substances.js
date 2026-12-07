@@ -3,6 +3,8 @@
 // Driving question: what do these substances do in the body, why are they hard to stop, and what does stopping give back?
 // Factual and non-moralising; no instructions for use. Sources for the facts are noted in ../helpers.js.
 import { r, num } from '../../../kit.js';
+import { photo } from '../../../media.js';
+import { MEDIA } from '../../../media/staying-well/index.js';
 import { PEOPLE, TOBACCO, QUIT_TIMELINE, QUIT_UNAIDED, ALCOHOL, STANDARD_DRINK, ukUnits, ALCOHOL_GUIDANCE, ALCOHOL_CANCERS, clock } from '../helpers.js';
 
 // The four things in tobacco smoke that do most of the damage: taught as a table, then matched.
@@ -11,6 +13,21 @@ const SMOKE = [
   ['Tar', 'Carries chemicals that damage DNA and start cancers'],
   ['Irritant gases and particles', 'Wreck the cleaning hairs and the air sacs of the lungs'],
   ['Nicotine', 'Keeps people smoking: it is what the brain comes to crave'],
+];
+
+/**
+ * Six of the seven sites of `teach-alcohol-long`, outlined on a published diagram of the digestive system
+ * where the diagram draws them. The diagram has no printed labels, so the only names on it are these six.
+ * It draws the voice box (pale blue, in front of the food pipe) as the top of the airway; the breast is
+ * not on it.
+ */
+const CANCER_SITES = [
+  { id: 'mouth', x: 0.36, y: 0.175, label: 'Mouth', color: 'pink', shape: [[0.268, 0.158], [0.308, 0.139], [0.43, 0.137], [0.451, 0.145], [0.441, 0.165], [0.441, 0.191], [0.455, 0.204], [0.43, 0.22], [0.363, 0.225], [0.318, 0.216], [0.31, 0.198], [0.283, 0.191], [0.268, 0.175]] },
+  { id: 'throat', x: 0.51, y: 0.215, label: 'Throat', color: 'red', shape: [[0.495, 0.154], [0.53, 0.154], [0.533, 0.184], [0.523, 0.228], [0.5, 0.239], [0.476, 0.234], [0.475, 0.215], [0.495, 0.196], [0.5, 0.175]] },
+  { id: 'voice-box', x: 0.47, y: 0.285, label: 'Voice box', color: 'teal', shape: [[0.42, 0.243], [0.45, 0.228], [0.476, 0.235], [0.481, 0.258], [0.5, 0.303], [0.495, 0.308], [0.47, 0.312], [0.455, 0.29], [0.43, 0.266], [0.415, 0.251]] },
+  { id: 'food-pipe', x: 0.51, y: 0.42, label: 'Food pipe', color: 'orange', shape: [[0.5, 0.239], [0.525, 0.23], [0.528, 0.311], [0.531, 0.406], [0.546, 0.506], [0.483, 0.506], [0.473, 0.406], [0.47, 0.312], [0.5, 0.303], [0.481, 0.258], [0.476, 0.237]] },
+  { id: 'liver', x: 0.33, y: 0.56, label: 'Liver', color: 'violet', shape: [[0.202, 0.583], [0.197, 0.666], [0.265, 0.656], [0.315, 0.634], [0.365, 0.62], [0.433, 0.605], [0.491, 0.596], [0.55, 0.58], [0.583, 0.562], [0.618, 0.542], [0.723, 0.522], [0.651, 0.512], [0.475, 0.506], [0.315, 0.51], [0.232, 0.533]] },
+  { id: 'bowel', x: 0.8, y: 0.76, label: 'Bowel', color: 'green', shape: [[0.215, 0.849], [0.164, 0.799], [0.16, 0.748], [0.194, 0.698], [0.215, 0.67], [0.282, 0.663], [0.39, 0.691], [0.483, 0.698], [0.583, 0.691], [0.668, 0.67], [0.734, 0.645], [0.802, 0.632], [0.844, 0.648], [0.856, 0.691], [0.852, 0.763], [0.827, 0.835], [0.784, 0.878], [0.701, 0.903], [0.609, 0.912], [0.533, 0.903], [0.53, 0.928], [0.533, 0.953], [0.5, 0.971], [0.47, 0.949], [0.458, 0.899], [0.466, 0.889], [0.533, 0.889], [0.634, 0.889], [0.693, 0.853], [0.751, 0.821], [0.776, 0.763], [0.776, 0.706], [0.759, 0.677], [0.701, 0.698], [0.634, 0.72], [0.55, 0.734], [0.45, 0.736], [0.365, 0.734], [0.307, 0.723], [0.282, 0.706], [0.273, 0.727], [0.273, 0.77], [0.315, 0.799], [0.337, 0.821], [0.365, 0.849], [0.357, 0.871], [0.307, 0.885], [0.248, 0.878]] },
 ];
 
 // Kinds of drug and the main danger of each: taught as a table, then matched.
@@ -60,7 +77,7 @@ export default {
       type: 'info',
       title: 'What is in the smoke',
       text: `
-        Burning tobacco releases thousands of chemicals. They are breathed down the airways to the air sacs, and from there into the blood. Four do most of the damage, each in its own way.
+        Burning tobacco releases thousands of chemicals. They are breathed down the airways, which are lined with tiny cleaning hairs, to the air sacs, and from there into the blood. Four do most of the damage, each in its own way.
 
         | In the smoke | What it does |
         |---|---|
@@ -68,7 +85,17 @@ export default {
 
         Nicotine causes very little of the damage itself. Its part is to make the habit hard to break.
       `,
-      figure: { type: 'body-map', view: 'lungs-detail', labels: ['windpipe', { id: 'bronchioles', text: 'Small airways, lined with cleaning hairs' }, 'air-sacs', { id: 'lung-capillaries', text: 'Blood vessels' }], alt: 'The airways inside the lungs: the windpipe divides into bronchi and then into ever smaller airways, which end in clusters of air sacs wrapped in fine blood vessels. One cluster is drawn enlarged.' },
+      figure: photo(MEDIA['airways'], {
+        alt: 'A painting of the far end of one small airway, enlarged many times. The airway is a tube wrapped in bands of muscle. It branches and ends in clusters of round air sacs, like bunches of grapes, and fine red and blue blood vessels run along it and wrap round every cluster. One branch and one cluster are cut open to show that they are hollow.',
+        caption: 'Where smoke ends up: the tip of a small airway, enlarged many times. The cleaning hairs are too small to show',
+        creditLabel: 'Illustration',
+        mode: 'label',
+        hotspots: [
+          { id: 'airway', x: 0.71, y: 0.545, r: 0.055, label: 'Small airway, cut across' },
+          { id: 'sacs', x: 0.25, y: 0.74, r: 0.13, label: 'Air sacs, cut open' },
+          { id: 'vessels', x: 0.44, y: 0.275, r: 0.1, label: 'Blood vessels round the air sacs' },
+        ],
+      }),
     },
     {
       id: 'smoke-does',
@@ -295,16 +322,13 @@ export default {
 
         The risk rises with the amount, starts at low levels, and is the same for beer, wine and spirits: it is the alcohol that matters.
       `,
-      figure: {
-        type: 'body-map', view: 'torso', show: ['food-pipe', 'liver', 'large-intestine', 'rectum'], zoom: false,
-        groups: [
-          { ids: ['food-pipe'], color: 'red', label: 'Food pipe' },
-          { ids: ['liver'], color: 'orange', label: 'Liver' },
-          { ids: ['large-intestine', 'rectum'], color: 'violet', label: 'Bowel' },
-        ],
-        markers: [{ at: [236, 258], label: 'Breast', color: 'pink', shape: 'ring', size: 'l' }],
-        alt: 'The trunk of a figure with four of the seven sites marked: the food pipe running down behind the breastbone, the liver in the upper right of the abdomen, the large bowel framing the abdomen, and a ring on the chest for the breast. The mouth, the throat and the voice box lie above the picture.',
-      },
+      figure: photo(MEDIA['digestive-system'], {
+        alt: 'A diagram of the digestive system inside the outline of a head seen from the side and a trunk seen from the front: the mouth, the throat behind it, the food pipe running down to the stomach, the liver in the upper right of the abdomen, and the large intestine framing the small intestine and ending in the rectum. Six parts are lit and named: mouth, throat, voice box, food pipe, liver and bowel. The breast is not in the diagram.',
+        caption: 'Six of the seven sites, on a diagram of the digestive system. The breast is not shown',
+        creditLabel: 'Illustration',
+        mode: 'label',
+        hotspots: CANCER_SITES,
+      }),
     },
     {
       id: 'alcohol-long',

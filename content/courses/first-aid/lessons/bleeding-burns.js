@@ -5,14 +5,55 @@
 // British Burn Association, St John Ambulance, Stop the Bleed, Concussion in Sport Group 2022).
 //
 // Every step is tone: 'sober'. No picture or drawing in this lesson shows an injury.
+import { photo } from '../../../media.js';
+import { MEDIA } from '../../../media/first-aid/index.js';
 import { BURN_COOL_MINUTES, NOSE_PINCH_MINUTES, TOURNIQUET_ABOVE_CM, PRESS_MODEL_MINUTES, BLEED_ACTIONS, BLEED_CASES, BURN_LEVELS, BURN_CASES } from '../helpers.js';
 
 const COOL = BURN_COOL_MINUTES.usual;
 
-// The example on the teaching screen `tourniquet`: a wound on the thigh, and the band 6 cm above it
-// (5 units of the drawing are 1 cm: docs/BODY.md). The graded step that follows has its wound on the lower leg.
-const TEACH_WOUND = [244, 580];
-const TEACH_BAND = [247, 548];
+/**
+ * The leg of `tourniquet-where`, on the published drawing of a skeleton seen from the front, cut down to one
+ * leg from the hip to the ankle: five numbered places down the leg. Point 4 is where the story puts the wound,
+ * about halfway down the shin; the other four are bands across the limb, as wide as a manufactured tourniquet
+ * (about 4 cm) and wider than the bones, since a skeleton shows no flesh. The accepted band has its lower edge
+ * 5 cm above the edge of the wound and 7 cm above its middle (5 to 7 cm: ERC 2021 First Aid; Stop the Bleed),
+ * on the shin, clear of the knee. Distances are measured in the drawing itself: its thigh bone is taken as
+ * 45 cm long, an average adult's. Each number sits where its label will not cover the next mark down.
+ */
+const LEG_SPOTS = [
+  { id: 'high', x: 0.28, y: 0.162, label: 'High on the thigh', alt: 'a band across the top of the thigh, a little below the hip', shape: [[0.05, 0.14], [0.45, 0.14], [0.45, 0.184], [0.05, 0.184]] },
+  { id: 'joint', x: 0.145, y: 0.478, label: 'On the knee', alt: 'a band across the knee', shape: [[0.02, 0.473], [0.27, 0.473], [0.27, 0.517], [0.02, 0.517]] },
+  { id: 'above', x: 0.108, y: 0.598, label: `${TOURNIQUET_ABOVE_CM[0]} to ${TOURNIQUET_ABOVE_CM[1]} cm above the wound`, alt: 'a band across the shin, a few centimetres nearer the knee than point 4', shape: [[0.02, 0.594], [0.26, 0.594], [0.26, 0.638], [0.02, 0.638]] },
+  { id: 'wound', x: 0.108, y: 0.715, label: 'The wound', alt: 'halfway down the shin: the wound', shape: [[0.145, 0.723], [0.123, 0.735], [0.093, 0.735], [0.071, 0.723], [0.071, 0.707], [0.093, 0.695], [0.123, 0.695], [0.145, 0.707]] },
+  { id: 'below', x: 0.094, y: 0.886, label: 'Beyond the wound', alt: 'a band across the shin low down, near the ankle', shape: [[0.01, 0.846], [0.19, 0.846], [0.19, 0.89], [0.01, 0.89]] },
+];
+
+/**
+ * The worked example of `tourniquet`, on the same drawing: a wound on the middle of the thigh, and the band
+ * across the thigh with its lower edge 5 cm from the edge of the wound's mark (under 7 cm from its middle). The band
+ * is drawn as wide as a manufactured tourniquet (about 4 cm) and reaches past the bone on both sides, since a
+ * skeleton shows no flesh. Its label hangs from its outer end, clear of the wound.
+ */
+const TEACH_BAND = [
+  { id: 'teach-band', x: 0.445, y: 0.174, label: 'Tourniquet', color: 'blue', shape: [[0.05, 0.152], [0.46, 0.152], [0.46, 0.196], [0.05, 0.196]] },
+  { id: 'teach-wound', x: 0.21, y: 0.27, label: 'Wound', color: 'red', shape: [[0.242, 0.277], [0.223, 0.287], [0.197, 0.287], [0.178, 0.277], [0.178, 0.263], [0.197, 0.253], [0.223, 0.253], [0.242, 0.263]] },
+];
+
+/**
+ * Six bones on the published drawing of a skeleton from shoulders to knees (`teach-breaks`, `breaks-call`), each outlined where the drawing prints it.
+ * St John Ambulance and the NHS: an ambulance for a suspected break of the back or neck, the hip or the thigh;
+ * someone with a broken collarbone, forearm or hand can usually travel sitting up, the arm supported.
+ */
+const BREAK_SPOTS = [
+  { id: 'b-collar', x: 0.55, y: 0.045, label: 'Collarbone', alt: 'a collarbone', shape: [[0.444, 0.051], [0.512, 0.036], [0.601, 0.028], [0.64, 0.031], [0.654, 0.042], [0.628, 0.056], [0.601, 0.053], [0.512, 0.058], [0.468, 0.072], [0.441, 0.066]] },
+  { id: 'b-forearm', x: 0.78, y: 0.472, label: 'Forearm', alt: 'the two bones of a forearm', shape: [[0.695, 0.38], [0.766, 0.362], [0.77, 0.396], [0.803, 0.452], [0.832, 0.511], [0.856, 0.567], [0.848, 0.577], [0.782, 0.581], [0.751, 0.523], [0.728, 0.461], [0.705, 0.405]] },
+  { id: 'b-hand', x: 0.86, y: 0.648, label: 'Hand', alt: 'the bones of a hand', shape: [[0.784, 0.588], [0.858, 0.583], [0.92, 0.582], [0.978, 0.624], [0.972, 0.633], [0.946, 0.624], [0.91, 0.601], [0.885, 0.602], [0.915, 0.72], [0.897, 0.739], [0.864, 0.735], [0.827, 0.712], [0.788, 0.608]] },
+  { id: 'b-back', x: 0.415, y: 0.358, label: 'Back (spine)', alt: 'the lower spine, between the ribs and the hip bones', shape: [[0.383, 0.249], [0.447, 0.249], [0.449, 0.466], [0.381, 0.466]] },
+  { id: 'b-hip', x: 0.25, y: 0.549, label: 'Hip', alt: 'a hip joint, where the thigh bone meets the hip bone', shape: [[0.193, 0.566], [0.203, 0.539], [0.228, 0.535], [0.252, 0.525], [0.257, 0.512], [0.283, 0.511], [0.301, 0.53], [0.303, 0.55], [0.277, 0.553], [0.265, 0.566], [0.262, 0.589], [0.209, 0.589]] },
+  { id: 'b-thigh', x: 0.535, y: 0.751, label: 'Thigh bone', alt: 'the shaft of a thigh bone', shape: [[0.553, 0.606], [0.618, 0.606], [0.592, 0.689], [0.552, 0.793], [0.531, 0.876], [0.445, 0.876], [0.485, 0.793], [0.525, 0.689]] },
+];
+const STAY_PUT = ['b-back', 'b-hip', 'b-thigh'];
+const ARM_BREAKS = ['b-collar', 'b-forearm', 'b-hand'];
 
 /** The nosebleed first aid, sentence by sentence: listed in `teach-object-nose`, completed in `nosebleed`. */
 const NOSE_LEAN = 'so that the blood runs out of the nose and is not swallowed';
@@ -97,43 +138,37 @@ const steps = [
       Where a tourniquet cannot go, such as the groin or the armpit, the wound is packed with
       gauze and pressed on. Both skills are taught in short bleeding-control classes.
     `,
-    figure: {
-      type: 'body-map', view: 'leg', static: true, show: ['femur', 'kneecap', 'tibia', 'fibula'], zoom: false,
-      markers: [
-        { at: TEACH_WOUND, label: 'Wound', shape: 'cross', color: 'red', size: 'l', labelPos: 'right' },
-        { at: TEACH_BAND, label: 'Tourniquet', shape: 'square', color: 'blue', size: 'l', labelPos: 'right' },
-      ],
-      alt: 'The legs of a figure facing you, with the bones shown. A cross marks a wound on the middle of one thigh. A square marks the tourniquet on the same thigh, a few centimetres above the wound, between the wound and the hip.',
-    },
+    figure: photo(MEDIA['skeleton-legs'], {
+      alt: 'A drawing of the bones of one leg, seen from the front, from the hip to the ankle, with the bones of the hand hanging beside the thigh. A small mark on the middle of the thigh bone is labelled "Wound". A band across the thigh, a few centimetres nearer the hip, is labelled "Tourniquet".',
+      caption: 'The band goes round the limb, between the wound and the heart',
+      creditLabel: 'Illustration',
+      mode: 'label',
+      hotspots: TEACH_BAND,
+    }),
   },
   {
     id: 'tourniquet-where',
     type: 'interact',
     title: 'Where the band goes',
     text: `
-      A deep wound on Viktor's lower leg, marked with a cross, is bleeding in spurts, and
-      firm pressure has not controlled it. Help has been called, and a tourniquet is to hand.
+      A deep wound halfway down Viktor's shin is bleeding in spurts, and firm pressure has not
+      controlled it. Help has been called, and a tourniquet is to hand. The drawing shows the
+      bones of one leg from the front, and **the wound is at point 4**.
 
       **Tap the place where the tourniquet goes.**
     `,
-    widget: {
-      type: 'body-map', view: 'leg', mode: 'pickMarker', show: ['femur', 'kneecap', 'tibia', 'fibula'],
-      markerLabels: 'after', answer: 'above',
-      markers: [
-        { at: [236, 772], label: 'Wound', shape: 'cross', color: 'red', size: 'l' },
-        { id: 'high', at: [252, 492], label: 'High on the thigh' },
-        { id: 'joint', at: [238, 636], label: 'On the knee' },
-        { id: 'above', at: [237, 738], label: 'Just above the wound' },
-        { id: 'below', at: [235, 822], label: 'Below the wound' },
-      ],
-      zoom: false,
-      alt: 'The legs of a figure facing you, with the bones shown. A cross marks a wound low on one shin. Four lettered points lie on the same leg: high on the thigh, on the knee, a few centimetres above the wound, and below the wound near the ankle.',
-    },
+    widget: photo(MEDIA['skeleton-legs'], {
+      alt: 'A drawing of the bones of one leg, seen from the front, from the hip to the ankle, with the bones of the hand hanging beside the thigh. Five numbered places lie down the leg: high on the thigh, on the knee, on the upper shin, halfway down the shin, and low on the shin near the ankle.',
+      caption: 'The bones of a leg, from the front: a drawing',
+      creditLabel: 'Illustration',
+      hotspots: LEG_SPOTS,
+    }),
     check: (s) => s.picked === 'above'
       || (s.picked === 'high' ? 'A band there would stop the bleeding too, and some courses teach it for a wound that cannot be found. This wound is in plain sight, so the guidelines place the band closer to it, which spares more of the leg.'
         : s.picked === 'joint' ? 'Not over a joint: the band cannot squeeze the vessels shut there.'
-          : s.picked === 'below' ? 'That is beyond the wound. Blood comes from the heart, so it would reach the wound before it reached the band.'
-            : 'Tap one of the four points on the leg.'),
+          : s.picked === 'wound' ? 'That is the wound itself. The band goes round the limb a little way from it, on the side of the heart.'
+            : s.picked === 'below' ? 'That is beyond the wound. Blood comes from the heart, so it would reach the wound before it reached the band.'
+              : 'Tap one of the numbered places on the leg.'),
     solution: { picked: 'above' },
     explain: `
       **A few centimetres above the wound, on the heart's side of it, and never over a joint.**
@@ -313,15 +348,13 @@ const steps = [
       arm supported. For a suspected break of the **back, hip or thigh**, do not move them: call
       the emergency number.
     `,
-    figure: {
-      type: 'body-map', view: 'body', static: true, show: ['skeleton'], zoom: false,
-      markers: [
-        { at: 'lumbar-spine', label: 'Back', color: 'red', labelPos: 'left' },
-        { at: 'hip-joint:right', label: 'Hip', color: 'red', labelPos: 'left' },
-        { at: 'femur:right', label: 'Thigh', color: 'red', labelPos: 'left' },
-      ],
-      alt: 'A skeleton facing you, with three places marked in red: the lower spine, a hip joint and a thigh bone. A suspected break in any of them means "do not move them: call the emergency number".',
-    },
+    figure: photo(MEDIA['skeleton-front'], {
+      alt: 'A drawing of a skeleton from the shoulders to the knees, seen from the front. Three parts are highlighted and named: the lower spine, a hip joint and a thigh bone. A suspected break in any of them means "do not move them: call the emergency number".',
+      caption: 'Back, hip or thigh: do not move them, call',
+      creditLabel: 'Illustration',
+      mode: 'label',
+      hotspots: BREAK_SPOTS.filter((b) => STAY_PUT.includes(b.id)),
+    }),
   },
   {
     id: 'breaks',
@@ -360,24 +393,17 @@ const steps = [
       **Tap the three places where a suspected break means "do not move them: call the
       emergency number".**
     `,
-    widget: {
-      type: 'body-map', view: 'body', mode: 'pickMarkers', show: ['skeleton'], max: 3, markerLabels: 'after',
-      answer: ['b-back', 'b-hip', 'b-thigh'],
-      markers: [
-        { id: 'b-collar', at: 'collarbone:right', label: 'Collarbone' },
-        { id: 'b-forearm', at: 'radius:right', label: 'Forearm' },
-        { id: 'b-hand', at: 'hand-bones:right', label: 'Hand' },
-        { id: 'b-back', at: 'lumbar-spine', label: 'Back' },
-        { id: 'b-hip', at: 'hip-joint:left', label: 'Hip' },
-        { id: 'b-thigh', at: 'femur:left', label: 'Thigh' },
-      ],
-      zoom: false,
-      alt: 'A skeleton facing you, with six lettered points: on a collarbone, a forearm, a hand, the lower spine, a hip joint and a thigh bone.',
-    },
+    widget: photo(MEDIA['skeleton-front'], {
+      alt: 'A drawing of a skeleton from the shoulders to the knees, seen from the front, with six numbered bones: a collarbone, the bones of a forearm, a hand, the lower spine, a hip joint and a thigh bone.',
+      caption: 'A skeleton from the front: a drawing',
+      creditLabel: 'Illustration',
+      mode: 'pickMany', max: 3,
+      hotspots: BREAK_SPOTS,
+    }),
     check: (s) => {
-      const arm = s.picked.filter((id) => ['b-collar', 'b-forearm', 'b-hand'].includes(id)).length;
-      if (s.picked.join() === 'b-back,b-hip,b-thigh') return true;
-      if (s.count < 3) return `Choose three places: ${3 - s.count} to go.`;
+      const arm = s.picked.filter((id) => ARM_BREAKS.includes(id)).length;
+      if (s.picked.length === 3 && STAY_PUT.every((id) => s.picked.includes(id))) return true;
+      if (s.picked.length < 3) return `Choose three places: ${3 - s.picked.length} to go.`;
       return arm === 1 ? 'Two of those are right. Someone with a broken collarbone, forearm or hand can usually sit up and travel with the arm supported.'
         : 'With a broken collarbone, forearm or hand a person can usually sit up and travel, the arm supported. Which breaks make any movement risky?';
     },

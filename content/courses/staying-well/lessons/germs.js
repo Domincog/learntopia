@@ -12,6 +12,7 @@ const KIND_OPTIONS = [['bacteria', 'A bacterium'], ['virus', 'A virus'], ['fungu
 // A red blood cell (7 µm across), a bacterium (2 µm long) and a virus (0.1 µm) drawn to one scale: 20 px per µm.
 const SIZES = {
   type: 'svg', viewBox: '0 0 400 190', maxWidth: 460,
+  caption: 'A diagram of sizes, drawn to one scale: not a likeness of the cells',
   alt: 'Three things drawn to the same scale. A red blood cell is a disc 7 micrometres across. A rod-shaped bacterium beside it is 2 micrometres long, less than a third of that. A virus is a dot one tenth of a micrometre across, barely visible.',
   content:
     '<circle class="fill-red-soft stroke-red" stroke-width="2.5" cx="96" cy="78" r="70"/>'
@@ -19,7 +20,7 @@ const SIZES = {
     + '<text class="fig-label" x="96" y="176" text-anchor="middle">red blood cell, 7 µm</text>'
     + '<rect class="fill-teal stroke-ink" stroke-width="2.5" x="280" y="26" width="40" height="18" rx="9"/>'
     + '<text class="fig-label" x="300" y="68" text-anchor="middle">bacterium, 2 µm</text>'
-    + '<circle class="fill-violet" cx="300" cy="112" r="1.6"/>'
+    + '<circle class="fill-violet" cx="300" cy="112" r="1"/>'
     + '<circle class="fill-none stroke-violet" stroke-width="1.5" stroke-dasharray="3 3" cx="300" cy="112" r="10"/>'
     + '<text class="fig-label" x="300" y="146" text-anchor="middle">virus, 0.1 µm</text>'
     + '<text class="fig-label-sm text-muted" x="300" y="164" text-anchor="middle">(the dot inside the ring)</text>',
@@ -30,6 +31,19 @@ const illnessesOf = (kind) => ILLNESSES.filter((i) => i.kind === kind)
   .map((i) => (i.name === 'COVID-19' ? i.name : i.name[0].toLowerCase() + i.name.slice(1))).join(', ');
 
 const FOODS = ['a pan of cooked rice', 'a chicken stew', 'a tray of lasagne', 'a bowl of potato salad', 'a pot of lentil soup'];
+
+/**
+ * Five parts of the face in Vermeer's painting (`face-entry`), each outlined where the painting shows it.
+ * The eyes, the nose and the mouth are lined with moist membrane; the ear canal and the cheek with skin.
+ */
+const FACE_SPOTS = [
+  { id: 'eye', x: 0.41, y: 0.5, label: 'Eye', alt: 'an eye', shape: [[0.345, 0.49], [0.375, 0.468], [0.425, 0.47], [0.465, 0.5], [0.455, 0.53], [0.41, 0.535], [0.365, 0.512]] },
+  { id: 'ear', x: 0.695, y: 0.66, label: 'Ear', alt: 'the ear, in shadow just above the earring', shape: [[0.652, 0.622], [0.7, 0.612], [0.74, 0.642], [0.733, 0.702], [0.69, 0.714], [0.657, 0.69], [0.645, 0.655]] },
+  { id: 'nose', x: 0.3, y: 0.605, label: 'Nose', alt: 'the nose', shape: [[0.225, 0.64], [0.26, 0.6], [0.315, 0.585], [0.348, 0.625], [0.355, 0.662], [0.325, 0.685], [0.275, 0.68], [0.232, 0.662]] },
+  { id: 'cheek', x: 0.5, y: 0.64, label: 'Cheek', alt: 'a cheek', shape: [[0.45, 0.6], [0.5, 0.575], [0.555, 0.6], [0.565, 0.66], [0.52, 0.7], [0.46, 0.69], [0.435, 0.645]] },
+  { id: 'mouth', x: 0.3, y: 0.775, label: 'Mouth', alt: 'the mouth', shape: [[0.215, 0.722], [0.26, 0.712], [0.315, 0.724], [0.375, 0.75], [0.365, 0.778], [0.315, 0.792], [0.26, 0.79], [0.225, 0.76]] },
+];
+const FACE_ENTRY = ['eye', 'nose', 'mouth'];
 
 export default {
   id: 'germs',
@@ -314,19 +328,22 @@ export default {
       text: `
         A germ picked up from a door handle is harmless while it sits on your fingertip: unbroken skin keeps it out. Germs get in where the body is lined with something thin and moist instead of tough skin. And people touch their own faces many times an hour, mostly without noticing.
 
-        **Tap the three places on the face where germs carried on a fingertip can get into the body.**
+        Five parts of this painted face are numbered. **Tap the three places on the face where germs carried on a fingertip can get into the body.**
       `,
-      widget: {
-        type: 'body-map', view: 'body', bounds: [128, 22, 272, 168], mode: 'pickMany', max: 3, names: true,
-        show: ['eye', 'ear', 'nose', 'mouth'], pickable: ['eye', 'ear', 'nose', 'mouth'], answer: ['eye', 'mouth', 'nose'],
-        alt: 'The head of a figure seen from the front, with the eyes, ears, nose and mouth drawn in.',
-      },
+      widget: photo(MEDIA['face'], {
+        alt: 'A painting of a girl in a blue and yellow headscarf who looks at the viewer over her shoulder, her face lit from the left. Five parts of her head are outlined and numbered: an eye, the ear (in shadow, just above a pearl earring), the nose, a cheek and the mouth.',
+        caption: 'Johannes Vermeer, *Girl with a Pearl Earring*, about 1665 (detail)',
+        creditLabel: 'Painting',
+        mode: 'pickMany', max: 3,
+        hotspots: FACE_SPOTS,
+      }),
       check: (s) => {
-        if (s.picked.join() === 'eye,mouth,nose') return true;
+        if (s.picked.length === 3 && FACE_ENTRY.every((id) => s.picked.includes(id))) return true;
         if (s.picked.includes('ear')) return 'Not the ear: its canal is lined with skin and ends at the eardrum, so a fingertip rarely delivers an infection that way.';
-        return s.count < 3 ? 'There are three of them.' : false;
+        if (s.picked.includes('cheek')) return 'Not the cheek: it is covered with ordinary skin, and unbroken skin keeps germs out.';
+        return s.picked.length < 3 ? 'There are three of them.' : false;
       },
-      solution: { picked: ['eye', 'mouth', 'nose'] },
+      solution: { picked: FACE_ENTRY },
       hints: ['Skin is a tough barrier. Which openings are lined with something thinner and moist?'],
       explain: `
         The **eyes, nose and mouth** are lined with thin, moist membrane instead of tough skin. A fingertip that rubs an eye or touches a lip carries cold, flu and stomach viruses across the last few centimetres.

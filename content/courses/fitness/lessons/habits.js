@@ -113,7 +113,7 @@ export default {
         - a **reward**, which makes the brain mark the pairing as worth keeping.
 
         Repeat it in the same setting, and the cue begins to start the
-        routine by itself.
+        routine by itself. The diagram shows the loop for one example.
       `,
       figure: HABIT_LOOP,
     },

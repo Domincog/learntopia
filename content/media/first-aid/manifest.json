@@ -160,6 +160,55 @@
       "changes": "cropped and resized",
       "fetched": "2026-11-14"
     },
+    "aed-pads": {
+      "id": "aed-pads",
+      "file": "aed-pads.jpg",
+      "src": "content/media/first-aid/aed-pads.jpg?v=ee59ffb8",
+      "width": 759,
+      "height": 1100,
+      "bytes": 43970,
+      "sha256": "ee59ffb8d635647c27487d45d0e9eed8b6f9fc538c742b4223d26c73f0d16a71",
+      "small": {
+        "file": "aed-pads.480.jpg",
+        "src": "content/media/first-aid/aed-pads.480.jpg?v=b66487a5",
+        "width": 331,
+        "height": 480,
+        "bytes": 13594,
+        "sha256": "b66487a578c6c52a299921c26112f62f3e2cd18cc4d6057be2894e596c6613cc"
+      },
+      "title": "File:Defib electrode placement.png",
+      "requested": "File:Defib electrode placement.png",
+      "name": "Defib electrode placement",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Defib_electrode_placement.png",
+      "author": "Owain Davies",
+      "authorDerived": "Owain Davies",
+      "authorApi": "Owain Davies",
+      "credit": "Original",
+      "date": "2012-02-05",
+      "license": "CC BY 3.0",
+      "licenseCode": "cc-by-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "attributionRequired": true,
+      "publicDomain": false,
+      "original": {
+        "width": 1188,
+        "height": 1723,
+        "mime": "image/png"
+      },
+      "downloaded": {
+        "width": 960,
+        "height": 1392
+      },
+      "options": {
+        "crop": null,
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "resized",
+      "fetched": "2026-12-07",
+      "creditLabel": "Illustration"
+    },
     "asthma-airways": {
       "id": "asthma-airways",
       "file": "asthma-airways.jpg",
@@ -313,6 +362,56 @@
       "authorOverride": "Senior Master Sgt. DeAndre Curtiss, U.S. Air Force",
       "creditLabel": "Photo"
     },
+    "heart-attack-pain": {
+      "id": "heart-attack-pain",
+      "file": "heart-attack-pain.jpg",
+      "src": "content/media/first-aid/heart-attack-pain.jpg?v=036b2f6d",
+      "width": 330,
+      "height": 363,
+      "bytes": 12778,
+      "sha256": "036b2f6d8ac740e811011d1413abd83524b5bddb1df62c3d163aecc9f94e732d",
+      "small": {
+        "file": "heart-attack-pain.480.jpg",
+        "src": "content/media/first-aid/heart-attack-pain.480.jpg?v=c664d34b",
+        "width": 330,
+        "height": 363,
+        "bytes": 10822,
+        "sha256": "c664d34b817477efced96045f02f611f4034eb31b2c625830947280df1dcf813"
+      },
+      "title": "File:AMI pain front.png",
+      "requested": "File:AMI pain front.png",
+      "name": "AMI pain front",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:AMI_pain_front.png",
+      "author": "J. Heuser",
+      "authorDerived": "J. Heuser JHeuser",
+      "authorApi": "J. Heuser JHeuser",
+      "credit": "self made (based upon image:Gray1219.png from Gray's Anatomy) - selbst gemacht unter Verwendung von image:Gray1219.png aus Gray's Anatomy",
+      "date": "2006-05",
+      "license": "CC BY-SA 3.0",
+      "licenseCode": "cc-by-sa-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "attributionRequired": true,
+      "publicDomain": false,
+      "original": {
+        "width": 384,
+        "height": 422,
+        "mime": "image/png"
+      },
+      "downloaded": {
+        "width": 330,
+        "height": 363
+      },
+      "options": {
+        "crop": null,
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "resized",
+      "fetched": "2026-12-07",
+      "authorOverride": "J. Heuser",
+      "creditLabel": "Illustration"
+    },
     "recovery-position": {
       "id": "recovery-position",
       "file": "recovery-position.jpg",
@@ -361,6 +460,222 @@
       },
       "changes": "resized",
       "fetched": "2026-11-14"
+    },
+    "skeleton-back": {
+      "id": "skeleton-back",
+      "file": "skeleton-back.jpg",
+      "src": "content/media/first-aid/skeleton-back.jpg?v=d886b57b",
+      "width": 991,
+      "height": 1100,
+      "bytes": 167828,
+      "sha256": "d886b57bd54bdbd6c810d60b4b13b957bf800a872e3017dc24b6203dee13e288",
+      "small": {
+        "file": "skeleton-back.480.jpg",
+        "src": "content/media/first-aid/skeleton-back.480.jpg?v=56960e5c",
+        "width": 432,
+        "height": 480,
+        "bytes": 41492,
+        "sha256": "56960e5c849c4515ed44df2e0fb9ff17b12bec144dbc8c7957cf2db5cc059861"
+      },
+      "title": "File:Human skeleton back no-text no-color.svg",
+      "requested": "File:Human skeleton back no-text no-color.svg",
+      "name": "Human skeleton back no-text no-color",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Human_skeleton_back_no-text_no-color.svg",
+      "author": "Mariana Ruiz Villarreal (LadyofHats)",
+      "authorDerived": "LadyofHats Mariana Ruiz Villarreal",
+      "authorApi": "LadyofHats Mariana Ruiz Villarreal",
+      "credit": "made it myself",
+      "date": "2007-09-25",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "attributionRequired": false,
+      "publicDomain": true,
+      "original": {
+        "width": 343,
+        "height": 807,
+        "mime": "image/svg+xml"
+      },
+      "downloaded": {
+        "width": 1920,
+        "height": 4511
+      },
+      "options": {
+        "crop": [
+          0.14,
+          0.09,
+          0.86,
+          0.43
+        ],
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "cropped and resized",
+      "fetched": "2026-12-07",
+      "authorOverride": "Mariana Ruiz Villarreal (LadyofHats)",
+      "creditLabel": "Illustration"
+    },
+    "skeleton-chest": {
+      "id": "skeleton-chest",
+      "file": "skeleton-chest.jpg",
+      "src": "content/media/first-aid/skeleton-chest.jpg?v=49f07ae0",
+      "width": 960,
+      "height": 853,
+      "bytes": 119312,
+      "sha256": "49f07ae00e27fe02fc40b1930fb70ab1c864d602ae297e0df8d6ab868b55052d",
+      "small": {
+        "file": "skeleton-chest.480.jpg",
+        "src": "content/media/first-aid/skeleton-chest.480.jpg?v=bdf29864",
+        "width": 480,
+        "height": 427,
+        "bytes": 37622,
+        "sha256": "bdf298642288d070e8f8687b6e133d350f8d49eed2a055ce7feb6b71184abf5d"
+      },
+      "title": "File:Human skeleton front - no labels.svg",
+      "requested": "File:Human skeleton front - no labels.svg",
+      "name": "Human skeleton front - no labels",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Human_skeleton_front_-_no_labels.svg",
+      "author": "Mariana Ruiz Villarreal (LadyofHats); labels removed by Mikael Häggström",
+      "authorDerived": "Mikael Häggström",
+      "authorApi": "Mikael Häggström",
+      "credit": "Image:Human skeleton front.svg by Mariana Ruiz Villarreal",
+      "date": "2008-11-23",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "attributionRequired": false,
+      "publicDomain": true,
+      "original": {
+        "width": 436,
+        "height": 842,
+        "mime": "image/svg+xml"
+      },
+      "downloaded": {
+        "width": 1920,
+        "height": 3711
+      },
+      "options": {
+        "crop": [
+          0.22,
+          0.14,
+          0.72,
+          0.37
+        ],
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "cropped and resized",
+      "fetched": "2026-12-07",
+      "authorOverride": "Mariana Ruiz Villarreal (LadyofHats); labels removed by Mikael Häggström",
+      "creditLabel": "Illustration"
+    },
+    "skeleton-front": {
+      "id": "skeleton-front",
+      "file": "skeleton-front.jpg",
+      "src": "content/media/first-aid/skeleton-front.jpg?v=1ed1d307",
+      "width": 816,
+      "height": 1100,
+      "bytes": 99111,
+      "sha256": "1ed1d307e1de1597a792dea168f2ec4e1dcf520f766c3a5c4ca59563dce04057",
+      "small": {
+        "file": "skeleton-front.480.jpg",
+        "src": "content/media/first-aid/skeleton-front.480.jpg?v=708f8231",
+        "width": 356,
+        "height": 480,
+        "bytes": 21359,
+        "sha256": "708f823160dba81a9ac3ad5c2dfea08db2617bb4a654c4b7d547481ee6d1bb31"
+      },
+      "title": "File:Human skeleton front - no labels.svg",
+      "requested": "File:Human skeleton front - no labels.svg",
+      "name": "Human skeleton front - no labels",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Human_skeleton_front_-_no_labels.svg",
+      "author": "Mariana Ruiz Villarreal (LadyofHats); labels removed by Mikael Häggström",
+      "authorDerived": "Mikael Häggström",
+      "authorApi": "Mikael Häggström",
+      "credit": "Image:Human skeleton front.svg by Mariana Ruiz Villarreal",
+      "date": "2008-11-23",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "attributionRequired": false,
+      "publicDomain": true,
+      "original": {
+        "width": 436,
+        "height": 842,
+        "mime": "image/svg+xml"
+      },
+      "downloaded": {
+        "width": 1920,
+        "height": 3711
+      },
+      "options": {
+        "crop": [
+          0.12,
+          0.151,
+          0.95,
+          0.73
+        ],
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "cropped and resized",
+      "fetched": "2026-12-07",
+      "authorOverride": "Mariana Ruiz Villarreal (LadyofHats); labels removed by Mikael Häggström",
+      "creditLabel": "Illustration"
+    },
+    "skeleton-legs": {
+      "id": "skeleton-legs",
+      "file": "skeleton-legs.jpg",
+      "src": "content/media/first-aid/skeleton-legs.jpg?v=83c0d17d",
+      "width": 585,
+      "height": 1100,
+      "bytes": 36564,
+      "sha256": "83c0d17ddcc8fa46429a6d381e96be82603b47b8f04974cdbb52ba349ce6fee9",
+      "small": {
+        "file": "skeleton-legs.480.jpg",
+        "src": "content/media/first-aid/skeleton-legs.480.jpg?v=a0a172a5",
+        "width": 255,
+        "height": 480,
+        "bytes": 8772,
+        "sha256": "a0a172a59b1fd08f1520a55e0f006420a7223a8522e62db96970f9ac5da47022"
+      },
+      "title": "File:Human skeleton front - no labels.svg",
+      "requested": "File:Human skeleton front - no labels.svg",
+      "name": "Human skeleton front - no labels",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Human_skeleton_front_-_no_labels.svg",
+      "author": "Mariana Ruiz Villarreal (LadyofHats); labels removed by Mikael Häggström",
+      "authorDerived": "Mikael Häggström",
+      "authorOverride": "Mariana Ruiz Villarreal (LadyofHats); labels removed by Mikael Häggström",
+      "authorApi": "Mikael Häggström",
+      "creditLabel": "Illustration",
+      "credit": "Image:Human skeleton front.svg by Mariana Ruiz Villarreal",
+      "date": "2008-11-23",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "attributionRequired": false,
+      "publicDomain": true,
+      "original": {
+        "width": 436,
+        "height": 842,
+        "mime": "image/svg+xml"
+      },
+      "downloaded": {
+        "width": 1920,
+        "height": 3711
+      },
+      "options": {
+        "crop": [
+          0.452,
+          0.45,
+          0.94,
+          0.925
+        ],
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "cropped and resized",
+      "fetched": "2026-12-07"
     }
   }
 }

@@ -15,6 +15,13 @@ const HARD = { stance: 'one', eyes: 'closed', ground: 'firm' };
 const firstSteady = [0, 1, 2, 3, 4, 5, 6, 7, 8].find((wk) => balanceOf({ ...HARD, practice: wk }).steady);
 const one = (v) => String(Math.round(v * 10) / 10);
 
+// What a wrong tap in "where-back" is told it found (the parts outlined on the picture "skeleton-back").
+const WHERE_BACK = {
+  neck: 'Those are the seven neck vertebrae.',
+  chest: 'Those are the twelve chest vertebrae, the ones the ribs join.',
+  sacrum: 'That is the sacrum with the tailbone, below the movable part of the spine.',
+};
+
 const SCAN_BARS = {
   type: 'bars', yMax: 100, yStep: 20, unit: '%', yLabel: '% of people with no back pain',
   categories: SPINE_SCANS.ages.map((a) => `Age ${a}`),
@@ -286,12 +293,22 @@ export default {
         lower back. The lowest five are the largest and carry the most
         weight.
 
-        This figure is seen **from behind**. **Tap the part of the spine
-        that people mean by "the lower back".**
+        The picture is a drawing of a skeleton seen **from behind**. **Tap
+        the part of the spine that people mean by "the lower back".**
       `,
-      widget: { type: 'body-map', view: 'back-torso', mode: 'pick', show: ['spine', 'ribs', 'pelvis'], ghost: ['ribs', 'pelvis'], pickable: ['spine'], answer: 'lumbar-spine', alt: 'The trunk seen from behind, with the spine, the ribs and the pelvis, without names.' },
-      check: (s) => s.picked === 'lumbar-spine' || (s.picked ? `That is ${s.nameThe}. The lower back is the stretch between the ribs and the pelvis.` : 'Tap a part of the spine.'),
-      solution: { picked: 'lumbar-spine' },
+      widget: photo(MEDIA['skeleton-back'], {
+        mode: 'pick',
+        creditLabel: 'Illustration',
+        hotspots: [
+          { id: 'neck', x: 0.5, y: 0.245, label: 'Neck vertebrae', alt: 'the part of the spine between the skull and the shoulders', shape: [[0.45, 0.185], [0.55, 0.185], [0.565, 0.21], [0.555, 0.25], [0.57, 0.285], [0.555, 0.297], [0.445, 0.297], [0.43, 0.285], [0.445, 0.25], [0.435, 0.21]] },
+          { id: 'chest', x: 0.5, y: 0.45, label: 'Chest vertebrae', alt: 'the part of the spine that the ribs join', shape: [[0.44, 0.302], [0.56, 0.302], [0.57, 0.34], [0.565, 0.40], [0.56, 0.48], [0.555, 0.56], [0.545, 0.603], [0.455, 0.603], [0.445, 0.56], [0.44, 0.48], [0.435, 0.40], [0.43, 0.34]] },
+          { id: 'lower-back', x: 0.5, y: 0.69, label: 'Lower-back vertebrae', alt: 'the part of the spine between the lowest ribs and the pelvis', color: 'orange', shape: [[0.455, 0.608], [0.545, 0.608], [0.555, 0.635], [0.57, 0.655], [0.585, 0.69], [0.58, 0.72], [0.565, 0.745], [0.55, 0.772], [0.45, 0.772], [0.42, 0.745], [0.40, 0.715], [0.40, 0.69], [0.42, 0.655], [0.435, 0.63]] },
+          { id: 'sacrum', x: 0.5, y: 0.815, label: 'Sacrum and tailbone', alt: 'the wedge of bone at the foot of the spine, between the two hip bones', shape: [[0.43, 0.78], [0.57, 0.78], [0.585, 0.80], [0.57, 0.83], [0.535, 0.855], [0.51, 0.885], [0.49, 0.885], [0.465, 0.855], [0.43, 0.83], [0.415, 0.80]] },
+        ],
+        alt: 'A drawing of a skeleton seen from behind, from the skull to the hips: the spine runs down the middle, with the shoulder blades and ribs above and the pelvis below. Four parts of the spine can be tapped.',
+      }),
+      check: (s) => s.picked === 'lower-back' || (s.picked ? `${WHERE_BACK[s.picked]} The lower back is the stretch between the ribs and the pelvis.` : 'Tap a part of the spine.'),
+      solution: { picked: 'lower-back' },
       explain: `
         The five **lower-back vertebrae** (the lumbar spine), between the
         lowest ribs and the pelvis. With the discs between them and the
@@ -340,7 +357,6 @@ export default {
       widget: photo(MEDIA['spine-mri'], {
         alt: 'A black-and-white MRI scan of a lower back from the side. A column of five roughly square grey blocks runs down the left half, separated by thinner pads: the upper ones grey with dark rims, the lower ones darker. Behind the column runs a bright white band, and at the far right a bright layer lies under the skin.',
         creditLabel: 'Scan',
-        maxWidth: 420,
         hotspots: [
           { id: 'disc', x: 0.34, y: 0.213, r: 0.055, label: 'Disc', alt: 'a thin pad between two grey blocks' },
           { id: 'vertebra', x: 0.35, y: 0.5, r: 0.065, label: 'Vertebra (bone)', alt: 'one of the square grey blocks' },

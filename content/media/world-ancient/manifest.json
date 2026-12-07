@@ -1022,6 +1022,54 @@
       "fetched": "2026-11-14",
       "authorDerived": "Jmhullot",
       "authorApi": "Jmhullot"
+    },
+    "token-envelope": {
+      "id": "token-envelope",
+      "file": "token-envelope.jpg",
+      "src": "content/media/world-ancient/token-envelope.jpg?v=2fdbe993",
+      "width": 704,
+      "height": 1280,
+      "bytes": 122616,
+      "sha256": "2fdbe9930e2476f06787b0461d35eb148c7bb6962667ff217a56113187b2d5eb",
+      "small": {
+        "file": "token-envelope.480.jpg",
+        "src": "content/media/world-ancient/token-envelope.480.jpg?v=b21e18a4",
+        "width": 264,
+        "height": 480,
+        "bytes": 17399,
+        "sha256": "b21e18a40512dadbff30eb921343d36dc7c31f4b04e79bb2d989fa6a8cb3ad10"
+      },
+      "title": "File:Accountancy clay envelope Louvre Sb1932.jpg",
+      "requested": "File:Accountancy clay envelope Louvre Sb1932.jpg",
+      "name": "Accountancy clay envelope Louvre Sb1932",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Accountancy_clay_envelope_Louvre_Sb1932.jpg",
+      "author": "Marie-Lan Nguyen",
+      "authorDerived": "Marie-Lan Nguyen",
+      "authorApi": "Marie-Lan Nguyen",
+      "attributionApi": "© Marie-Lan Nguyen / Wikimedia Commons",
+      "credit": "Own work",
+      "date": "2009",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "attributionRequired": false,
+      "publicDomain": true,
+      "original": {
+        "width": 1100,
+        "height": 2000,
+        "mime": "image/jpeg"
+      },
+      "downloaded": {
+        "width": 960,
+        "height": 1745
+      },
+      "options": {
+        "crop": null,
+        "aspect": null,
+        "focus": null,
+        "max": 1280
+      },
+      "changes": "resized",
+      "fetched": "2026-12-07"
     }
   }
 }

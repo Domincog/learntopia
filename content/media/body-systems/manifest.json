@@ -57,6 +57,55 @@
       "authorOverride": "BruceBlaus (Blausen.com staff, 2014)",
       "creditLabel": "Illustration"
     },
+    "animal-cell": {
+      "id": "animal-cell",
+      "file": "animal-cell.jpg",
+      "src": "content/media/body-systems/animal-cell.jpg?v=fb63a27c",
+      "width": 1100,
+      "height": 736,
+      "bytes": 102712,
+      "sha256": "fb63a27c5b400870ea8bc463e330ea8e4e18ef0680f703350dd52974b5f0a579",
+      "small": {
+        "file": "animal-cell.480.jpg",
+        "src": "content/media/body-systems/animal-cell.480.jpg?v=a71aa9e9",
+        "width": 480,
+        "height": 321,
+        "bytes": 25403,
+        "sha256": "a71aa9e901912b0bdb2a50fd054a1be273d2d4835d1704461fcb49a49d79849c"
+      },
+      "title": "File:Animal cell structure en.svg",
+      "requested": "File:Animal cell structure en.svg",
+      "name": "Animal cell structure en",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Animal_cell_structure_en.svg",
+      "author": "LadyofHats (Mariana Ruiz)",
+      "authorDerived": "LadyofHats (Mariana Ruiz)",
+      "authorApi": "LadyofHats (Mariana Ruiz)",
+      "authorCheck": "a public-domain work credited to a wiki user: the maker, or only the uploader?",
+      "creditLabel": "Illustration",
+      "credit": "Own work using Adobe Illustrator. Image renamed from File:Animal cell structure.svg",
+      "date": "2006-04",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "attributionRequired": false,
+      "publicDomain": true,
+      "original": {
+        "width": 512,
+        "height": 342,
+        "mime": "image/svg+xml"
+      },
+      "downloaded": {
+        "width": 1280,
+        "height": 856
+      },
+      "options": {
+        "crop": null,
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "resized",
+      "fetched": "2026-12-07"
+    },
     "blood-cells-sem": {
       "id": "blood-cells-sem",
       "file": "blood-cells-sem.jpg",
@@ -104,6 +153,104 @@
       "changes": "resized",
       "fetched": "2026-11-14",
       "authorOverride": "Electron Microscopy Facility, NCI-Frederick"
+    },
+    "blood-clot": {
+      "id": "blood-clot",
+      "file": "blood-clot.jpg",
+      "src": "content/media/body-systems/blood-clot.jpg?v=5dd76775",
+      "width": 500,
+      "height": 339,
+      "bytes": 66975,
+      "sha256": "5dd76775c8cec863adeb4d4329ed2bc7563c3cc98da0025397f14b16232c424a",
+      "small": {
+        "file": "blood-clot.480.jpg",
+        "src": "content/media/body-systems/blood-clot.480.jpg?v=bd45ccd5",
+        "width": 480,
+        "height": 325,
+        "bytes": 44146,
+        "sha256": "bd45ccd58e6f359e3bf4ddee11083a4c902f3386f7b7a3efd4fc42b021d97e3d"
+      },
+      "title": "File:Blood clot in scanning electron microscopy.jpg",
+      "requested": "File:Blood clot in scanning electron microscopy.jpg",
+      "name": "Blood clot in scanning electron microscopy",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Blood_clot_in_scanning_electron_microscopy.jpg",
+      "author": "Janice Carr",
+      "authorDerived": "Janice Carr",
+      "authorApi": "Janice Carr",
+      "creditLabel": "Micrograph",
+      "credit": "http://phil.cdc.gov/phil/details.asp",
+      "date": "2005",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "attributionRequired": false,
+      "publicDomain": true,
+      "original": {
+        "width": 700,
+        "height": 475,
+        "mime": "image/jpeg"
+      },
+      "downloaded": {
+        "width": 500,
+        "height": 339
+      },
+      "options": {
+        "crop": null,
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "resized",
+      "fetched": "2026-12-07"
+    },
+    "brainstem": {
+      "id": "brainstem",
+      "file": "brainstem.jpg",
+      "src": "content/media/body-systems/brainstem.jpg?v=56364991",
+      "width": 1100,
+      "height": 1100,
+      "bytes": 129866,
+      "sha256": "56364991fa3817c155db5a25c65febd374cc0f92678bb894ae88ef41ca7a990c",
+      "small": {
+        "file": "brainstem.480.jpg",
+        "src": "content/media/body-systems/brainstem.480.jpg?v=791c59fd",
+        "width": 480,
+        "height": 480,
+        "bytes": 30913,
+        "sha256": "791c59fdddd036e197b8def7850ac86c28103b4b65e37ac0bf0f751cf289cc69"
+      },
+      "title": "File:Blausen 0114 BrainstemAnatomy.png",
+      "requested": "File:Blausen 0114 BrainstemAnatomy.png",
+      "name": "Blausen 0114 BrainstemAnatomy",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Blausen_0114_BrainstemAnatomy.png",
+      "author": "BruceBlaus (Blausen.com staff, 2014)",
+      "authorDerived": "BruceBlaus. When using this image in external sources it can be cited as; Blausen.com staff (2014). \"Medical gallery of Blausen Medical…",
+      "authorApi": "BruceBlaus. When using this image in external sources it can be cited as: Blausen.com staff (2014). \"Medical gallery of Blausen Medical 2014\". WikiJournal of Medicine 1 (2). DOI:10.15347/wjm/2014.010. ISSN 2002-4436.",
+      "creditLabel": "Illustration",
+      "credit": "Own work",
+      "date": "2013-09-05 16:38:34",
+      "license": "CC BY 3.0",
+      "licenseCode": "cc-by-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "attributionRequired": true,
+      "publicDomain": false,
+      "original": {
+        "width": 1500,
+        "height": 1500,
+        "mime": "image/png"
+      },
+      "downloaded": {
+        "width": 1280,
+        "height": 1280
+      },
+      "options": {
+        "crop": null,
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "resized",
+      "fetched": "2026-12-07",
+      "authorOverride": "BruceBlaus (Blausen.com staff, 2014)"
     },
     "chest-xray": {
       "id": "chest-xray",
@@ -154,6 +301,55 @@
       "changes": "resized",
       "fetched": "2026-11-14"
     },
+    "circulatory-system": {
+      "id": "circulatory-system",
+      "file": "circulatory-system.jpg",
+      "src": "content/media/body-systems/circulatory-system.jpg?v=3d45f37b",
+      "width": 729,
+      "height": 1100,
+      "bytes": 163056,
+      "sha256": "3d45f37b5fd57af44e23f1080d9cb9f14cce8fad2fdbbf1801450cd63bea045e",
+      "small": {
+        "file": "circulatory-system.480.jpg",
+        "src": "content/media/body-systems/circulatory-system.480.jpg?v=12cf580f",
+        "width": 318,
+        "height": 480,
+        "bytes": 34111,
+        "sha256": "12cf580f44403c7f3830087a3b446d4fae90d342746ecb217606be8030a49aa1"
+      },
+      "title": "File:Circulatory System en.svg",
+      "requested": "File:Circulatory System en.svg",
+      "name": "Circulatory System en",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Circulatory_System_en.svg",
+      "author": "LadyofHats, Mariana Ruiz Villarreal",
+      "authorDerived": "LadyofHats, Mariana Ruiz Villarreal",
+      "authorApi": "LadyofHats, Mariana Ruiz Villarreal",
+      "authorCheck": "a public-domain work credited to a wiki user: the maker, or only the uploader?",
+      "creditLabel": "Illustration",
+      "credit": "Did myself based in the information and diagrams found in: \"gray's anatomy\" thirty sixth edition by Williams & Warwick. \"Sobotta Atlas der Anatomie des…",
+      "date": "2009-05",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "attributionRequired": false,
+      "publicDomain": true,
+      "original": {
+        "width": 550,
+        "height": 830,
+        "mime": "image/svg+xml"
+      },
+      "downloaded": {
+        "width": 1280,
+        "height": 1932
+      },
+      "options": {
+        "crop": null,
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "resized",
+      "fetched": "2026-12-07"
+    },
     "dialysis-machine": {
       "id": "dialysis-machine",
       "file": "dialysis-machine.jpg",
@@ -203,6 +399,60 @@
       "changes": "resized",
       "fetched": "2026-11-14"
     },
+    "digestive-system": {
+      "id": "digestive-system",
+      "file": "digestive-system.jpg",
+      "src": "content/media/body-systems/digestive-system.jpg?v=13767df5",
+      "width": 780,
+      "height": 1100,
+      "bytes": 76201,
+      "sha256": "13767df5080e7ea5f01d32fa5de152bb46c03a3d4f80af745c308163c0298d06",
+      "small": {
+        "file": "digestive-system.480.jpg",
+        "src": "content/media/body-systems/digestive-system.480.jpg?v=4365231c",
+        "width": 340,
+        "height": 480,
+        "bytes": 21217,
+        "sha256": "4365231c62cce06b36aa06a0a757d50342f6aff9068fc99cae75b38491c03c49"
+      },
+      "title": "File:Digestive system without labels.svg",
+      "requested": "File:Digestive system without labels.svg",
+      "name": "Digestive system without labels",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Digestive_system_without_labels.svg",
+      "author": "Mariana Ruiz, Jmarchn",
+      "authorDerived": "Mariana Ruiz, Jmarchn",
+      "authorApi": "Mariana Ruiz, Jmarchn",
+      "authorCheck": "a public-domain work credited to a wiki user: the maker, or only the uploader?",
+      "creditLabel": "Illustration",
+      "credit": "Own work",
+      "date": "2008-03-06",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "attributionRequired": false,
+      "publicDomain": true,
+      "original": {
+        "width": 351,
+        "height": 821,
+        "mime": "image/svg+xml"
+      },
+      "downloaded": {
+        "width": 1280,
+        "height": 2994
+      },
+      "options": {
+        "crop": [
+          0.02,
+          0.4,
+          0.99,
+          0.985
+        ],
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "cropped and resized",
+      "fetched": "2026-12-07"
+    },
     "harvey-veins": {
       "id": "harvey-veins",
       "file": "harvey-veins.jpg",
@@ -249,6 +499,207 @@
       },
       "changes": "resized",
       "fetched": "2026-11-14"
+    },
+    "head-neck": {
+      "id": "head-neck",
+      "file": "head-neck.jpg",
+      "src": "content/media/body-systems/head-neck.jpg?v=208e1379",
+      "width": 330,
+      "height": 335,
+      "bytes": 21950,
+      "sha256": "208e13794c32a41b22c831614b5fe9ee995931c93a34744e680b1cdb67930869",
+      "small": {
+        "file": "head-neck.480.jpg",
+        "src": "content/media/body-systems/head-neck.480.jpg?v=79982747",
+        "width": 330,
+        "height": 335,
+        "bytes": 19548,
+        "sha256": "79982747aa6f17ea529fe7a092ec72288ab1c87604f03c05e2f16b9f0ac669da"
+      },
+      "title": "File:Illu01 head neck.jpg",
+      "requested": "File:Illu01 head neck.jpg",
+      "name": "Illu01 head neck",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Illu01_head_neck.jpg",
+      "author": "U.S. National Cancer Institute, SEER Training Modules",
+      "authorDerived": "Arcadian",
+      "authorApi": "Arcadian",
+      "creditLabel": "Illustration",
+      "credit": "https://training.seer.cancer.gov/head-neck/anatomy/overview.html",
+      "date": "2007-02-15",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "attributionRequired": false,
+      "publicDomain": true,
+      "original": {
+        "width": 424,
+        "height": 430,
+        "mime": "image/jpeg"
+      },
+      "downloaded": {
+        "width": 330,
+        "height": 335
+      },
+      "options": {
+        "crop": null,
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "resized",
+      "fetched": "2026-12-07",
+      "authorOverride": "U.S. National Cancer Institute, SEER Training Modules"
+    },
+    "heart-diagram": {
+      "id": "heart-diagram",
+      "file": "heart-diagram.jpg",
+      "src": "content/media/body-systems/heart-diagram.jpg?v=8e198612",
+      "width": 1100,
+      "height": 1082,
+      "bytes": 156946,
+      "sha256": "8e198612037a884c1efb5870c978f9563dcf4ce3a43941293039e8113e5aa4c0",
+      "small": {
+        "file": "heart-diagram.480.jpg",
+        "src": "content/media/body-systems/heart-diagram.480.jpg?v=f4d2c105",
+        "width": 480,
+        "height": 472,
+        "bytes": 42238,
+        "sha256": "f4d2c10505d4afee3142192122f6c1bf0be2bc82c4a79f3428a4a50d3d4f0656"
+      },
+      "title": "File:Diagram of the human heart (cropped).svg",
+      "requested": "File:Diagram of the human heart (cropped).svg",
+      "name": "Diagram of the human heart (cropped)",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Diagram_of_the_human_heart_(cropped).svg",
+      "author": "Wapcaplet",
+      "authorDerived": "Wapcaplet",
+      "authorApi": "Wapcaplet",
+      "creditLabel": "Diagram",
+      "credit": "Own work",
+      "date": "2006-06-02, 07:02",
+      "license": "CC BY-SA 3.0",
+      "licenseCode": "cc-by-sa-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "attributionRequired": true,
+      "publicDomain": false,
+      "original": {
+        "width": 663,
+        "height": 651,
+        "mime": "image/svg+xml"
+      },
+      "downloaded": {
+        "width": 1280,
+        "height": 1259
+      },
+      "options": {
+        "crop": null,
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "resized",
+      "fetched": "2026-12-07"
+    },
+    "internal-organs": {
+      "id": "internal-organs",
+      "file": "internal-organs.jpg",
+      "src": "content/media/body-systems/internal-organs.jpg?v=8890c703",
+      "width": 1100,
+      "height": 979,
+      "bytes": 134607,
+      "sha256": "8890c703e7afed2c1d9ecd9f869ea70c2d983bd2d279ba968e4f7ea6d1874aa7",
+      "small": {
+        "file": "internal-organs.480.jpg",
+        "src": "content/media/body-systems/internal-organs.480.jpg?v=5b6ce316",
+        "width": 480,
+        "height": 427,
+        "bytes": 34355,
+        "sha256": "5b6ce316d2dfb15f84d53470a11f12b27896377c930133b4eb8687ff2629a7f7"
+      },
+      "title": "File:Internal organs.svg",
+      "requested": "File:Internal organs.svg",
+      "name": "Internal organs",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Internal_organs.svg",
+      "author": "Mikael Häggström",
+      "authorDerived": "Mikael Häggström",
+      "authorApi": "Mikael Häggström",
+      "authorCheck": "a public-domain work credited to a wiki user: the maker, or only the uploader?",
+      "creditLabel": "Illustration",
+      "credit": "All used images are in public domain.",
+      "date": "2010-06-23",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "attributionRequired": false,
+      "publicDomain": true,
+      "original": {
+        "width": 1363,
+        "height": 1212,
+        "mime": "image/svg+xml"
+      },
+      "downloaded": {
+        "width": 1280,
+        "height": 1139
+      },
+      "options": {
+        "crop": null,
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "resized",
+      "fetched": "2026-12-07"
+    },
+    "kidneys-back": {
+      "id": "kidneys-back",
+      "file": "kidneys-back.jpg",
+      "src": "content/media/body-systems/kidneys-back.jpg?v=0df7a021",
+      "width": 500,
+      "height": 567,
+      "bytes": 84813,
+      "sha256": "0df7a02104613fd809f92a78b46eea27e30d21bfdd9e7b7b5e3166b84fd7f22d",
+      "small": {
+        "file": "kidneys-back.480.jpg",
+        "src": "content/media/body-systems/kidneys-back.480.jpg?v=2612bb9a",
+        "width": 423,
+        "height": 480,
+        "bytes": 44328,
+        "sha256": "2612bb9a491474ddadde14deec13b7cff501cb53da474ba499e2e29997ad88e6"
+      },
+      "title": "File:Gray1120-kidneys.png",
+      "requested": "File:Gray1120-kidneys.png",
+      "name": "Gray1120-kidneys",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gray1120-kidneys.png",
+      "author": "Gray's Anatomy (1918), plate 1120; kidneys coloured by Roxbury-de",
+      "authorDerived": "Roxbury-de",
+      "authorOverride": "Gray's Anatomy (1918), plate 1120; kidneys coloured by Roxbury-de",
+      "authorApi": "Roxbury-de",
+      "creditLabel": "Illustration",
+      "credit": "Own work by uploader, based on Image:Gray1120.png",
+      "date": "8/15/08",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "attributionRequired": false,
+      "publicDomain": true,
+      "original": {
+        "width": 683,
+        "height": 900,
+        "mime": "image/png"
+      },
+      "downloaded": {
+        "width": 500,
+        "height": 659
+      },
+      "options": {
+        "crop": [
+          0,
+          0,
+          1,
+          0.86
+        ],
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "cropped and resized",
+      "fetched": "2026-12-07"
     },
     "lung-tissue": {
       "id": "lung-tissue",
@@ -602,6 +1053,55 @@
       "fetched": "2026-11-23",
       "authorOverride": "BruceBlaus (Blausen.com staff, 2014)",
       "creditLabel": "Illustration"
+    },
+    "trunk-organs": {
+      "id": "trunk-organs",
+      "file": "trunk-organs.jpg",
+      "src": "content/media/body-systems/trunk-organs.jpg?v=cf3d223a",
+      "width": 688,
+      "height": 1100,
+      "bytes": 110861,
+      "sha256": "cf3d223a6116e8c921a5880695ac5e5440674d7a8a6b2f737dbeb4e70b7bd763",
+      "small": {
+        "file": "trunk-organs.480.jpg",
+        "src": "content/media/body-systems/trunk-organs.480.jpg?v=408a31d4",
+        "width": 300,
+        "height": 480,
+        "bytes": 22745,
+        "sha256": "408a31d4cb381674365aab62a4f8e9abaee7d633fb38abc6c153b53a52300acb"
+      },
+      "title": "File:Surface projections of the organs of the trunk - without labels.svg",
+      "requested": "File:Surface projections of the organs of the trunk - without labels.svg",
+      "name": "Surface projections of the organs of the trunk - without labels",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Surface_projections_of_the_organs_of_the_trunk_-_without_labels.svg",
+      "author": "Mikael Häggström",
+      "authorDerived": "Mikael Häggström",
+      "authorApi": "Mikael Häggström",
+      "authorCheck": "a public-domain work credited to a wiki user: the maker, or only the uploader?",
+      "creditLabel": "Illustration",
+      "credit": "All used images are in public domain.",
+      "date": "2012-12-17",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "attributionRequired": false,
+      "publicDomain": true,
+      "original": {
+        "width": 475,
+        "height": 760,
+        "mime": "image/svg+xml"
+      },
+      "downloaded": {
+        "width": 1280,
+        "height": 2048
+      },
+      "options": {
+        "crop": null,
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "resized",
+      "fetched": "2026-12-07"
     },
     "villi": {
       "id": "villi",

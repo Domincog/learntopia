@@ -70,7 +70,7 @@ async function lessonTool(ctx) {
 
 async function widgetsTool() {
   const { widgetExamples } = await import('../dev/widget-examples.js');
-  const { createWidget } = await import('../widgets/index.js');
+  const { createWidget, isDisabledWidget } = await import('../widgets/index.js');
   // Central examples for the core widgets, plus every widget module's own `examples` export.
   const all = widgetExamples.slice();
   let names = [];
@@ -92,10 +92,11 @@ async function widgetsTool() {
   );
   for (const ex of all) {
     const stateOut = h('pre.code', { style: { fontSize: '0.75rem', whiteSpace: 'pre-wrap' } }, '(interact to see state)');
-    const w = await createWidget(ex.spec, { onChange: (state) => { stateOut.textContent = JSON.stringify(state); } });
+    const w = await createWidget(ex.spec, { allowDisabled: true, onChange: (state) => { stateOut.textContent = JSON.stringify(state); } });
     stateOut.textContent = JSON.stringify(w.getState());
     page.appendChild(h('section.section', { id: `w-${ex.id}`, dataset: { widget: ex.spec.type } },
       h('h2', ex.title),
+      isDisabledWidget(ex.spec.type) ? h('p.small', h('span.chip', 'Switched off in lessons'), ' Kept here to be examined and improved (config.disabledWidgets).') : null,
       ex.note ? h('p.muted', ex.note) : null,
       h('div.panel', { style: { marginTop: 'var(--s3)' } }, h('div.step-figure', w.el)),
       h('details', { style: { marginTop: 'var(--s2)' } },

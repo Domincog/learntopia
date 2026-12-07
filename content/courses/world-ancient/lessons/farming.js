@@ -26,26 +26,6 @@ function arrow(x1, y1, x2, y2, cls = 'stroke-ink') {
   return `<path class="${cls} fill-none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M${x1} ${y1} L${x2} ${y2} M${x2} ${y2} ${head(0.5)} M${x2} ${y2} ${head(-0.5)}"/>`;
 }
 
-// A wild grass (few seeds in hard cases) beside a crop (an ear packed with kernels).
-function ears() {
-  let out = '<path class="stroke-ink fill-none" stroke-width="2.5" stroke-linecap="round" d="M75 152 Q71 90 75 30"/>';
-  [44, 62, 80, 98, 116, 134].forEach((y, i) => {
-    const d = i % 2 ? 1 : -1;
-    out += `<path class="fill-green-soft stroke-ink" stroke-width="2" stroke-linejoin="round" d="M75 ${y + 6} L${75 + d * 17} ${y - 7} L${75 + d * 5} ${y - 10} Z"/>`;
-  });
-  out += '<rect class="fill-yellow-soft stroke-ink" stroke-width="2.5" x="255" y="26" width="52" height="124" rx="26"/>';
-  out += '<line class="stroke-ink" x1="281" y1="150" x2="281" y2="162" stroke-width="2.5" stroke-linecap="round"/>';
-  for (let row = 0; row < 8; row++) for (let col = 0; col < 3; col++) {
-    if ((row === 0 || row === 7) && col !== 1) continue;
-    out += `<circle class="fill-yellow stroke-ink" stroke-width="1.5" cx="${268 + col * 13}" cy="${42 + row * 13.2}" r="5.4"/>`;
-  }
-  out += arrow(128, 92, 222, 92, 'stroke-orange');
-  out += '<text class="fig-label-sm" x="175" y="78" text-anchor="middle">thousands of seasons</text><text class="fig-label-sm" x="175" y="112" text-anchor="middle">of choosing</text>';
-  out += '<text class="fig-label-sm" x="75" y="170" text-anchor="middle">wild grass</text><text class="fig-label-sm text-muted" x="75" y="185" text-anchor="middle">few seeds, hard cases</text>';
-  out += '<text class="fig-label-sm" x="281" y="178" text-anchor="middle">crop: many soft kernels</text>';
-  return out;
-}
-
 // What stored grain makes possible: specialists on one side, rulers on the other.
 function surplus() {
   const box = (x, y, w, h, hue) => `<rect class="fill-${hue}-soft stroke-ink" stroke-width="2.5" x="${x}" y="${y}" width="${w}" height="${h}" rx="10"/>`;
@@ -176,11 +156,6 @@ export default {
         The crop feeds the farmer, and it can no longer sow itself without
         the farmer.
       `,
-      figure: {
-        type: 'svg', viewBox: '0 0 360 190', maxWidth: 460,
-        alt: 'Two drawings joined by an arrow. On the left a wild grass: a thin stalk carrying six small, pointed seed cases. On the right a crop: a thick ear packed with rows of round kernels. The arrow is labelled "thousands of seasons of choosing".',
-        content: ears(),
-      },
     },
     {
       id: 'teosinte',

@@ -23,9 +23,7 @@ import { chanceAtShock } from '../src/widgets/rescue-clock.js';
 import { paceOf } from '../src/widgets/cpr-rhythm.js';
 import { describe as describeFast } from '../src/widgets/fast-check.js';
 import { bleedingWord } from '../src/widgets/press-hold.js';
-import { VIEWS, structureInfo, systemNames, expandIds, anchorPoint, structureAt } from '../src/widgets/body-map.js';
-import FRONT from '../assets/body/front.js';
-import BACK from '../assets/body/back.js';
+import { isShape, inShape, hotspotAt } from '../src/widgets/photo.js';
 
 const SEEDS = 240;
 const COURSE = 'first-aid';
@@ -187,7 +185,7 @@ test('lesson shape: 14 to 20 steps, hands-on steps, review steps, generated step
   for (const [lid, lesson] of Object.entries(lessons)) {
     const n = lesson.steps.length;
     assert.ok(n >= 14 && n <= 20, `${lid}: ${n} steps`);
-    const handsOn = lesson.steps.filter((s) => s.type === 'interact' || (s.figure && !Array.isArray(s.figure) && ['world-map', 'body-map', 'timeline', 'breath-check', 'rescue-clock', 'plot'].includes(s.figure.type))).length;
+    const handsOn = lesson.steps.filter((s) => s.type === 'interact' || (s.figure && !Array.isArray(s.figure) && ['world-map', 'timeline', 'breath-check', 'rescue-clock', 'plot'].includes(s.figure.type))).length;
     assert.ok(handsOn >= 3, `${lid}: ${handsOn} hands-on steps`);
     const review = lesson.steps.filter((s) => s.review).length;
     assert.ok(review >= 2 && review <= 4, `${lid}: ${review} review steps`);
@@ -579,9 +577,28 @@ test('cpr: the fixed steps carry the guideline numbers', () => {
     if (picked === 'fire' || picked === 'hose') assert.match(res, /fire equipment/);
   }
   assert.equal(aed.check(aed.solution), true);
-  // the pads on the drawing: the person's right upper chest and left side, as the guidelines describe
-  const pads = one('cpr', 'aed-order').figures[0];
-  assert.deepEqual(pads.markers.map((m) => m.at), ['right-upper-chest', 'left-side-chest']);
+  // the pads on the published drawing: below the person's right collarbone and on the left side below the armpit, as the guidelines describe;
+  // the figure faces the viewer, so the person's right is on the left of the picture; and the words work without the picture
+  // (the drawing stands on the teaching screen; the ordering step that follows gives the two places in words only)
+  assert.equal((one('cpr', 'aed-order').figures || []).length, 0);
+  for (const stepId of ['teach-aed', 'aed-order']) {
+    assert.match(flat(one('cpr', stepId).text + ' ' + (one('cpr', stepId).explain || '')), /below the right collarbone/);
+    assert.match(flat(one('cpr', stepId).text + ' ' + (one('cpr', stepId).explain || '')), /left side,? below the armpit/);
+  }
+  {
+    const pads = one('cpr', 'teach-aed').figures[0];
+    assert.equal(pads.type, 'photo');
+    assert.equal(pads.mode, 'label');
+    const [right, left] = ['pad-right', 'pad-left'].map((id) => pads.hotspots.find((h) => h.id === id));
+    assert.ok(right && left && pads.hotspots.length === 2, 'two pads');
+    assert.match(right.label, /right collarbone/);
+    assert.match(left.label, /Left side, below the armpit/);
+    assert.ok(right.x < 0.5 && left.x > 0.5, 'left and right are the person\'s own');
+    assert.ok(right.y < left.y - 0.15, 'the right pad is the higher one');
+    assert.match(pads.alt, /Right and Left printed beside the person's own right and left/);
+  }
+  assert.match(flat(one('cpr', 'teach-aed').text), /high on the person's right/);
+  assert.match(flat(one('cpr', 'teach-aed').text), /Nobody touches the person while the machine checks the heart or gives a shock/);
   assert.match(flat(one('cpr', 'try').text), /children and babies/i, 'the lesson says that children differ');
   assert.match(lessons.cpr.recap.join(' '), /class/);
 });
@@ -733,147 +750,255 @@ test('heart-stroke/which: the story decides the emergency; every option starts w
   assert.ok(H.EMERGENCY_CASES.some((c) => c.kind === 'attack' && /no chest pain/.test(c.story)));
 });
 
-/* ============================================================ the body diagram: marker-placing steps */
+test('heart-stroke/attack-what: the five shaded places of the published drawing are outlined, and all of them must be read', () => {
+  const s = one('heart-stroke', 'attack-what');
+  const spec = s.widget;
+  assert.equal(spec.type, 'photo');
+  assert.equal(spec.mode, 'explore');
+  assert.equal(s.graded, false);
+  const part = Object.fromEntries(spec.hotspots.map((h) => [h.id, h]));
+  assert.deepEqual(Object.keys(part).sort(), ['pain-abdomen', 'pain-arm-left', 'pain-arm-right', 'pain-chest', 'pain-jaw']);
+  for (const h of spec.hotspots) assert.ok(h.shape && h.note && h.note.length > 40, `${h.id}: outlined, with a note`);
+  // NHS, AHA, British Heart Foundation: chest pain or pressure is the commonest sign; it can spread to the arms (the left more often), the jaw, neck, back and upper abdomen
+  assert.match(part['pain-chest'].note, /commonest sign/);
+  assert.match(part['pain-arm-left'].note, /left arm is the more usual/);
+  assert.match(part['pain-jaw'].note, /jaw, the neck or the throat/);
+  assert.match(part['pain-abdomen'].note, /indigestion/);
+  // the figure faces the viewer: the person's left arm is on the right of the picture, and the text says so
+  assert.match(part['pain-arm-left'].label, /^Left arm/);
+  assert.match(part['pain-arm-right'].label, /^Right arm/);
+  assert.ok(part['pain-arm-left'].x > 0.5 && part['pain-arm-right'].x < 0.5, 'left and right are the person\'s own');
+  assert.match(flat(s.text), /their left arm is on the right of the picture/);
+  assert.ok(part['pain-jaw'].y < part['pain-chest'].y && part['pain-chest'].y < part['pain-abdomen'].y, 'jaw above chest above abdomen');
+  for (let k = 0; k <= 5; k++) {
+    const seen = spec.hotspots.slice(0, k).map((h) => h.id);
+    const res = s.check({ seen, seenCount: k, selected: seen[k - 1] || null });
+    assert.equal(res === true, k === 5, `${k} places read`);
+    if (k < 5) assert.ok(res.includes(`${5 - k} to go`));
+  }
+  assert.equal(s.check({ seen: s.solution.seen, seenCount: s.solution.seen.length }), true);
+  assert.match(flat(s.text), /five shaded places/);
+  assert.match(spec.caption, /drawing/, 'the caption says what kind of picture it is');
+});
 
-const CM = 0.2;                                   // BODY.md: 5 units of the whole-figure drawings are about 1 cm
-const cmBetween = (a, b) => Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) * CM * 10) / 10;
-/** The state place mode reports for a marker at `at`, worked out from the drawing module itself. */
-function placedAt(art, at, target) {
-  const where = art.region(at[0], at[1]);
-  return { at, placed: true, structure: null, region: where ? where.region : null, side: where ? where.side : null, distance: cmBetween(at, target), nearest: 'target' };
-}
+/* ================================================= places marked on published pictures: where the hands go */
+//
+// The drawn body diagram is switched off (docs/HEALTH.md, "Anatomy is sourced, not drawn"). These steps now
+// mark places on published pictures. What the tests can check without seeing the picture: which marked part
+// passes, that each wrong part gets a message that is true of it, how the parts lie relative to each other
+// (above, below, left, right, how far apart), and that the words of the step still give the guideline. That
+// each outline sits on the structure it names was checked by eye on the picture, with the tracing grid.
 
-test('cpr/hands: the marker passes only on the lower half of the breastbone, within 4 cm of the centre of the chest, and every message is true of where it stands', () => {
+const byId = (spec) => Object.fromEntries(spec.hotspots.map((h) => [h.id, h]));
+const aspectOf = (spec) => spec.width / spec.height;
+const box = (h) => {
+  const pts = h.shape || [[h.x - h.r, h.y], [h.x + h.r, h.y]];
+  const xs = pts.map((p) => p[0]);
+  const ys = pts.map((p) => p[1]);
+  return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+};
+/** The state the photo widget reports in 'point' mode for a marker at (x, y). */
+const pointedAt = (spec, x, y) => {
+  const picked = hotspotAt(spec.hotspots, x, y, aspectOf(spec));
+  return { picked, point: { x, y }, label: picked ? byId(spec)[picked].label : null };
+};
+// Landmarks of the stored drawings, read on the tracing grid, in fractions of the picture. They belong to this
+// file, not to the lessons, and change only if a picture is cropped again.
+const FRONT_MIDLINE = 0.415;   // skeleton-front: the spine and the joint between the two hip bones (the figure stands left of the picture's middle)
+const FRONT_HIP_Y = 0.53;      // skeleton-front: the centre of the hip joint
+const FRONT_KNEE_Y = 0.933;    // skeleton-front: the lower end of the thigh bone
+const LEG_MIDLINE = 0.027;     // skeleton-legs (one leg of the same figure): the joint between the two hip bones, near the left edge
+const LEG_CM_PER_WIDTH = 585 / 1100;   // skeleton-legs: its width as a fraction of its height (585 by 1100)
+const LEG_HIP_Y = 0.016;       // skeleton-legs: the centre of the hip joint
+const LEG_KNEE_Y = 0.515;      // skeleton-legs: the lower end of the thigh bone
+const THIGH_BONE_CM = 45;      // an average adult thigh bone: the only scale a drawing of a skeleton offers
+const LEG_CM_PER_UNIT = THIGH_BONE_CM / (LEG_KNEE_Y - LEG_HIP_Y);   // centimetres per unit of height of skeleton-legs
+/** Distance between two points of a picture, in fractions of its width. */
+const apart = (spec, a, b) => Math.hypot(a.x - b.x, (a.y - b.y) / aspectOf(spec));
+
+test('cpr/hands: on the drawing of the chest only the lower half of the breastbone passes, and every message is true of where the marker stands', () => {
   const s = one('cpr', 'hands');
-  assert.equal(s.widget.mode, 'place');
-  assert.equal(s.widget.target, 'chest-centre');
-  const centre = anchorPoint('body', 'chest-centre');
-  assert.deepEqual(FRONT.region(centre[0], centre[1]), { region: 'chest', side: null }, 'the target is on the chest, in the midline');
-  assert.equal(s.check({ placed: false, at: [200, 440], distance: 35 }), 'Move the marker onto the figure first.');
-  // reviewer's own measurement of the drawing: where the breastbone lies on the midline, and so where its lower half is
-  let boneTop = null;
-  let boneEnd = null;
-  for (let y = 150; y < 420; y++) if (structureAt('torso', [200, y], { show: ['breastbone'] }) === 'breastbone') { if (boneTop == null) boneTop = y; boneEnd = y; }
-  const boneMid = (boneTop + boneEnd) / 2;
-  assert.ok(centre[1] > boneMid && centre[1] < boneEnd, 'the target is on the lower half of the breastbone');
-  assert.ok(boneEnd < anchorPoint('body', 'upper-abdomen')[1], 'the breastbone ends above the upper abdomen');
+  const spec = s.widget;
+  assert.equal(spec.type, 'photo');
+  assert.equal(spec.mode, 'point', 'nothing is marked until the step is answered');
+  const part = byId(spec);
+  assert.deepEqual(Object.keys(part).sort(), ['below', 'lower', 'ribs-left', 'ribs-right', 'upper']);
+  for (const h of spec.hotspots) assert.ok(h.shape, `${h.id} is outlined on the drawing, not a ring`);
+  const [upper, lower, below, ribsR, ribsL] = ['upper', 'lower', 'below', 'ribs-right', 'ribs-left'].map((id) => box(part[id]));
+  // ERC 2025, AHA 2025: the centre of the chest = the lower half of the breastbone. The bone is in the midline…
+  const mid = (lower.x0 + lower.x1) / 2;
+  assert.ok(Math.abs(mid - (upper.x0 + upper.x1) / 2) < 0.03, 'the two halves of the breastbone are one above the other');
+  // …the accepted half lies below the other half and above the soft part under the ribs, without a gap…
+  assert.ok(Math.abs(lower.y0 - upper.y1) < 0.02 && lower.y1 > upper.y1, 'the lower half begins where the upper half ends');
+  assert.ok(below.y0 >= lower.y1 - 0.02 && below.y1 > lower.y1, 'the "too low" part begins where the breastbone ends');
+  // …it is half of the bone, not more: the accepted piece is no longer than the piece above it…
+  const [hLower, hUpper] = [lower.y1 - lower.y0, upper.y1 - upper.y0];
+  assert.ok(hLower <= hUpper * 1.1 && hLower >= hUpper * 0.6, `the accepted half (${hLower.toFixed(3)}) against the upper half (${hUpper.toFixed(3)})`);
+  // …and it is as narrow as the bone: the ribs begin beside it (the person's right is on the left of the picture)
+  assert.ok(ribsR.x1 <= lower.x0 + 0.02 && ribsL.x0 >= lower.x1 - 0.02, 'the ribs lie on either side of the breastbone');
+  assert.match(part['ribs-right'].label + part['ribs-left'].label, /Ribs/);
   let passed = 0;
-  for (let x = 100; x <= 300; x += 2) for (let y = 150; y <= 500; y += 2) {
-    const state = placedAt(FRONT, [x, y], centre);
+  const seen = new Set();
+  for (let x = 0.01; x < 1; x += 0.02) for (let y = 0.01; y < 1; y += 0.02) {
+    const state = pointedAt(spec, x, y);
     const res = s.check(state);
-    // 5 units of the drawing are 1 cm: at most 4 cm from the spot and at most 2 cm from the midline (the bone is about 4 cm wide)
-    assert.equal(res === true, state.distance <= 4 && Math.abs(x - centre[0]) <= 10, `(${x}, ${y}): ${state.distance} cm`);
-    if (res === true) {
-      passed++;
-      assert.equal(state.region, 'chest', `(${x}, ${y}) is on the chest: never the abdomen or the neck`);
-      assert.ok(y >= boneMid && y <= boneEnd, `(${x}, ${y}) is level with the lower half of the breastbone`);
-      assert.ok(structureAt('torso', [x, y], { show: ['breastbone'] }) === 'breastbone' || Math.abs(x - centre[0]) >= 8, `(${x}, ${y}) is on the breastbone, or at its very edge`);
-      continue;
-    }
-    assert.equal(typeof res, 'string');
-    if (/Nearly: that is the right height, but beside the breastbone/.test(res)) assert.ok(state.distance <= 4 && Math.abs(x - centre[0]) > 10);
-    if (/Too low: that is the abdomen/.test(res)) assert.ok(['abdomen', 'pelvis'].includes(state.region));
-    if (/Too high\. Compressions go on the chest/.test(res)) assert.ok(['neck', 'head'].includes(state.region));
-    if (/off the chest/.test(res)) assert.ok(!['chest', 'abdomen', 'pelvis', 'neck', 'head'].includes(state.region));
-    if (/over the ribs, to one side/.test(res)) assert.ok(state.region === 'chest' && Math.abs(x - centre[0]) > Math.abs(y - centre[1]));
-    if (/A little too high/.test(res)) assert.ok(state.region === 'chest' && y < centre[1]);
-    if (/A little too low/.test(res)) assert.ok(state.region === 'chest' && y > centre[1]);
-  }
-  assert.ok(passed > 20, `${passed} grid points pass`);
-  assert.equal(s.check(placedAt(FRONT, centre, centre)), true, 'the solution passes');
-  assert.match(flat(s.text), /On the breastbone, within 4 cm of the spot, counts/);
-  assert.match(flat(s.explain), /lower half of the breastbone/);
-});
-
-test('choking-breathing/blows-where: the marker passes only within 5 cm of the spot between the shoulder blades', () => {
-  const s = one('choking-breathing', 'blows-where');
-  assert.equal(s.widget.view, 'back-torso');
-  assert.equal(s.widget.target, 'between-shoulder-blades');
-  const spot = BACK.anchors['between-shoulder-blades'];
-  assert.equal(BACK.region(spot[0], spot[1]).region, 'upper-back');
-  let passed = 0;
-  for (let x = 100; x <= 300; x += 4) for (let y = 150; y <= 500; y += 4) {
-    const state = placedAt(BACK, [x, y], spot);
-    const res = s.check(state);
-    assert.equal(res === true, state.distance <= 5, `(${x}, ${y}): ${state.distance} cm`);
+    seen.add(state.picked);
+    assert.equal(res === true, state.picked === 'lower', `(${x.toFixed(2)}, ${y.toFixed(2)}) on ${state.picked}`);
     if (res === true) { passed++; continue; }
-    if (/Too low: that is the lower back/.test(res)) assert.ok(['lower-back', 'buttocks'].includes(state.region));
-    if (/never strike the neck or the head/.test(res)) assert.ok(['neck', 'head'].includes(state.region));
-    if (/^Close\./.test(res)) assert.equal(state.region, 'upper-back');
-    if (/off the back/.test(res)) assert.ok(!['upper-back', 'lower-back', 'buttocks', 'neck', 'head'].includes(state.region));
+    assert.equal(typeof res, 'string');
+    if (state.picked === 'upper') assert.match(res, /too high.*upper half of the breastbone/);
+    if (state.picked === 'below') assert.match(res, /Too low.*the tip of the breastbone or below it/);
+    if (state.picked === 'ribs-left' || state.picked === 'ribs-right') assert.match(res, /over the ribs, to one side/);
+    if (state.picked == null) assert.match(res, /off the breastbone/);
+    assert.equal(/too high/i.test(res), state.picked === 'upper');
+    assert.equal(/too low/i.test(res), state.picked === 'below');
   }
-  assert.ok(passed > 30);
-  assert.equal(s.check({ placed: false }), 'Move the marker onto the back first.');
-  assert.equal(s.check(placedAt(BACK, spot, spot)), true);
-  assert.match(flat(s.text), /Within 5 cm counts/);
+  assert.ok(passed >= 3, `${passed} grid points pass`);
+  assert.deepEqual([...seen].map(String).sort(), ['below', 'lower', 'null', 'ribs-left', 'ribs-right', 'upper'], 'every part can be reached');
+  assert.equal(s.check({ picked: null, point: null, label: null }), 'Tap the drawing to place the marker first.');
+  assert.equal(s.check(pointedAt(spec, part.lower.x, part.lower.y)), true, 'the solution passes');
+  assert.equal(s.solution.picked, 'lower');
+  // the words work without the picture
+  assert.match(flat(s.explain), /The centre of the chest: the lower half of the breastbone/);
+  assert.match(flat(s.text), /seen from the front/);
+  assert.match(flat(one('cpr', 'teach-compressions').text), /centre of the chest means the lower half of the breastbone/);
 });
 
-/** A pick-a-marker step: only `answer` passes, every other marker gets its own message, and the points are far enough apart to tap. */
-function checkMarkerStep(lesson, id, answer, messages, minGapCm) {
+test('choking-breathing/blows-where: on the drawing of the back only the gap between the shoulder blades passes', () => {
+  const s = one('choking-breathing', 'blows-where');
+  const spec = s.widget;
+  assert.equal(spec.type, 'photo');
+  assert.equal(spec.mode, 'point');
+  const part = byId(spec);
+  assert.deepEqual(Object.keys(part).sort(), ['between', 'blade-left', 'blade-right', 'low', 'neck']);
+  for (const h of spec.hotspots) assert.ok(h.shape, `${h.id} is outlined on the drawing`);
+  const [between, bladeL, bladeR, neck, low] = ['between', 'blade-left', 'blade-right', 'neck', 'low'].map((id) => box(part[id]));
+  // seen from behind, the person's left is on the left of the picture. The inner edges of the blades slant, so the test
+  // walks across the drawing at three heights: left blade, then the accepted part, then the right blade, with nothing between
+  for (const y of [0.3, 0.4, 0.48]) {
+    const across = [];
+    for (let x = 0.005; x < 1; x += 0.005) {
+      const id = hotspotAt(spec.hotspots, x, y, aspectOf(spec));
+      if (id && across[across.length - 1] !== id) across.push(id);
+    }
+    assert.deepEqual(across, ['blade-left', 'between', 'blade-right'], `across the back at height ${y}`);
+  }
+  assert.ok(bladeL.x0 < between.x0 && bladeR.x1 > between.x1, 'the blades reach further out than the part between them');
+  assert.ok(between.y0 >= Math.min(bladeL.y0, bladeR.y0) - 0.03 && between.y1 <= Math.max(bladeL.y1, bladeR.y1) + 0.03, 'and at their height, not above or below them');
+  assert.ok(neck.y1 <= between.y0 + 0.02, 'the neck is above it');
+  assert.ok(low.y0 >= between.y1, 'the lower back is below it');
+  assert.match(flat(s.text), /from behind/);
+  let passed = 0;
+  const seen = new Set();
+  for (let x = 0.01; x < 1; x += 0.02) for (let y = 0.01; y < 1; y += 0.02) {
+    const state = pointedAt(spec, x, y);
+    const res = s.check(state);
+    seen.add(state.picked);
+    assert.equal(res === true, state.picked === 'between', `(${x.toFixed(2)}, ${y.toFixed(2)}) on ${state.picked}`);
+    if (res === true) { passed++; continue; }
+    if (state.picked === 'low') assert.match(res, /Too low: that is the lower back/);
+    if (state.picked === 'neck') assert.match(res, /never strike the neck or the head/);
+    if (state.picked === 'blade-left' || state.picked === 'blade-right') assert.match(res, /^Close\. That is on a shoulder blade/);
+    if (state.picked == null) assert.match(res, /between the shoulder blades/);
+  }
+  assert.ok(passed >= 5, `${passed} grid points pass`);
+  assert.deepEqual([...seen].map(String).sort(), ['between', 'blade-left', 'blade-right', 'low', 'neck', 'null']);
+  assert.equal(s.check({ picked: null, point: null, label: null }), 'Tap the drawing to place the marker first.');
+  assert.equal(s.check(pointedAt(spec, part.between.x, part.between.y)), true);
+  assert.match(flat(s.explain), /Between the shoulder blades/);
+  assert.match(flat(one('choking-breathing', 'teach-choke-where').text), /heel of the hand between the shoulder blades/, 'the place is taught in words first');
+});
+
+/** A pick-a-point step on a picture: only `answer` passes, every other point gets its own message, labels stay hidden, and the points do not overlap. */
+function checkPickStep(lesson, id, answer, messages) {
   const s = one(lesson, id);
   const spec = s.widget;
-  assert.equal(spec.mode, 'pickMarker');
-  assert.equal(spec.answer, answer, 'the revealed answer is the one the check accepts');
-  assert.equal(spec.markerLabels, 'after', 'labels are hidden until the step is answered');
-  const pickable = spec.markers.filter((m) => m.id);
-  assert.deepEqual(pickable.map((m) => m.id).sort(), Object.keys(messages).concat(answer).sort());
-  for (const m of pickable) {
-    const res = s.check({ picked: m.id });
-    assert.equal(res === true, m.id === answer, `${lesson}/${id}: ${m.id}`);
-    if (m.id !== answer) assert.match(res, messages[m.id], `${m.id} gets its own message`);
+  assert.equal(spec.type, 'photo');
+  assert.equal(spec.mode || 'pick', 'pick');
+  assert.notEqual(spec.hideLabels, false, 'labels are hidden until the step is answered');
+  assert.deepEqual(spec.hotspots.map((h) => h.id).sort(), Object.keys(messages).concat(answer).sort());
+  for (const h of spec.hotspots) {
+    const res = s.check({ picked: h.id, label: h.label });
+    assert.equal(res === true, h.id === answer, `${lesson}/${id}: ${h.id}`);
+    if (h.id !== answer) assert.match(res, messages[h.id], `${h.id} gets its own message`);
   }
-  assert.equal(typeof s.check({ picked: null }), 'string');
+  assert.equal(typeof s.check({ picked: null, label: null }), 'string');
   assert.equal(s.check(s.solution), true);
-  const art = VIEWS[spec.view].art === 'back' ? 'back' : 'body';
-  const points = spec.markers.map((m) => (Array.isArray(m.at) ? m.at : anchorPoint(art, m.at)));
-  for (let i = 0; i < points.length; i++) for (let j = i + 1; j < points.length; j++) assert.ok(cmBetween(points[i], points[j]) >= minGapCm, `${lesson}/${id}: markers ${i + 1} and ${j + 1} are ${cmBetween(points[i], points[j])} cm apart`);
-  return { s, spec, points: Object.fromEntries(spec.markers.map((m, i) => [m.id || `mark${i}`, points[i]])) };
+  assert.equal(s.solution.picked, answer);
+  for (let i = 0; i < spec.hotspots.length; i++) for (let j = i + 1; j < spec.hotspots.length; j++) {
+    const [a, b] = [spec.hotspots[i], spec.hotspots[j]];
+    if (a.shape && b.shape) {
+      const [p, q] = [box(a), box(b)];
+      assert.ok(p.x1 <= q.x0 || q.x1 <= p.x0 || p.y1 <= q.y0 || q.y1 <= p.y0, `${lesson}/${id}: outlines ${a.id} and ${b.id} do not overlap`);
+    } else assert.ok(apart(spec, a, b) >= (a.r + b.r) * 0.95, `${lesson}/${id}: rings ${a.id} and ${b.id} do not overlap`);
+  }
+  return { s, spec, part: byId(spec) };
 }
 
-test('choking-breathing: the marker steps accept only the place the guidelines name', () => {
-  // abdominal thrusts: in the midline, between the navel and the lower end of the breastbone
-  const thrust = checkMarkerStep('choking-breathing', 'thrusts-where', 'upper', { chest: /breastbone/, lower: /Too low/, side: /ribs/ }, 6);
-  const navel = anchorPoint('body', 'navel');
-  const breastbone = anchorPoint('body', 'chest-centre');
-  const up = thrust.points.upper;
-  assert.ok(up[0] === 200 && up[1] < navel[1] && up[1] > breastbone[1] + 40, 'above the navel and well below the breastbone, in the midline');
-  assert.equal(FRONT.region(up[0], up[1]).region, 'abdomen');
+test('choking-breathing: the pick-a-point steps accept only the place the guidelines name', () => {
+  // abdominal thrusts: in the midline, above the navel and well below the breastbone
+  const thrust = checkPickStep('choking-breathing', 'thrusts-where', 'upper', { chest: /breastbone/, lower: /Too low/, side: /ribs/ });
+  const t = thrust.part;
+  assert.ok(Math.abs(t.upper.x - t.chest.x) < 0.03 && Math.abs(t.lower.x - t.chest.x) < 0.03 && Math.abs(t.upper.x - FRONT_MIDLINE) < 0.02, 'breastbone, fist and lower abdomen are all in the midline');
+  assert.ok(t.chest.y < t.upper.y && t.upper.y < t.lower.y, 'the fist goes below the breastbone and above the lower abdomen');
+  assert.ok(box(t.upper).y0 - box(t.chest).y1 > 0.05, 'well below the breastbone point');
+  assert.ok(Math.abs(t.side.x - t.chest.x) > 0.1, 'the rib point is off to one side');
+  assert.match(flat(thrust.s.explain), /In the midline, just above the navel and well below the breastbone/);
   assert.match(flat(thrust.s.explain), /Australia and New Zealand chest thrusts are taught/, 'the difference between bodies is stated');
   // auto-injector: the outer side of the thigh, halfway between hip and knee
-  const inj = checkMarkerStep('choking-breathing', 'injector-site', 'outer', { arm: /upper arm/, belly: /abdomen/, inner: /inner thigh/ }, 6);
-  const hip = anchorPoint('body', 'hip:left');
-  const knee = anchorPoint('body', 'knee:left');
-  const mid = anchorPoint('body', 'thigh:left');
-  const outer = inj.points.outer;
-  assert.deepEqual(FRONT.region(outer[0], outer[1]), { region: 'thigh', side: 'left' });
-  assert.ok(outer[0] > mid[0] + 10, 'on the outer side of the thigh (the person\'s left thigh is on the right of the picture)');
-  assert.ok(Math.abs(outer[1] - (hip[1] + knee[1]) / 2) <= 15, 'about halfway between hip and knee');
-  assert.equal(FRONT.region(inj.points.inner[0], inj.points.inner[1]).region, 'thigh');
-  assert.ok(inj.points.inner[0] < mid[0] - 10, 'the wrong point is on the inner side');
+  const inj = checkPickStep('choking-breathing', 'injector-site', 'outer', { arm: /upper arm/, belly: /abdomen/, inner: /inner thigh/ });
+  const j = inj.part;
+  assert.ok(Math.abs(j.outer.y - j.inner.y) < 0.03, 'the two thigh points are at the same height, so only the side differs');
+  assert.ok(Math.abs(j.outer.x - FRONT_MIDLINE) > Math.abs(j.inner.x - FRONT_MIDLINE), 'the accepted point is the one further from the midline of the body');
+  assert.ok((j.outer.x - FRONT_MIDLINE) * (j.inner.x - FRONT_MIDLINE) < 0 && Math.abs(j.inner.x - FRONT_MIDLINE) > 0.045, 'the inner point is on the other thigh, off the midline: their labels stay apart');
+  assert.ok(Math.abs(j.outer.x - j.inner.x) > 0.23 && j.inner.y <= 0.72 && j.outer.y > 0.72, 'one label hangs below its mark and the other sits above (the widget turns labels over below 0.72), so they cannot collide');
+  assert.ok(Math.abs(j.belly.x - FRONT_MIDLINE) < 0.02, 'the abdomen point is in the midline');
+  const alongThigh = (j.outer.y - FRONT_HIP_Y) / (FRONT_KNEE_Y - FRONT_HIP_Y);
+  assert.ok(alongThigh > 0.45 && alongThigh < 0.55, `halfway between hip and knee (${alongThigh.toFixed(2)})`);
+  assert.ok(j.arm.y < j.belly.y && j.belly.y < j.outer.y, 'arm above abdomen above thigh');
+  assert.match(flat(inj.s.explain), /The outer side of the thigh, halfway between hip and knee/);
+  assert.match(flat(one('choking-breathing', 'teach-ana-aid').text), /outer middle of the thigh.*halfway between hip and knee/, 'the place is taught in words first');
 });
 
 test('bleeding-burns/tourniquet-where: only the point a few centimetres above the wound, clear of the knee, is accepted', () => {
-  const t = checkMarkerStep('bleeding-burns', 'tourniquet-where', 'above', { high: /closer to it/, joint: /Not over a joint/, below: /beyond the wound/ }, 6);
-  const wound = t.spec.markers.find((m) => !m.id);
-  assert.equal(wound.shape, 'cross');
-  const w = wound.at;
-  const above = t.points.above;
-  const gap = cmBetween(above, w);
-  assert.ok(above[1] < w[1], 'nearer the heart than the wound');
-  assert.ok(gap >= FACTS.tourniquetAboveCm[0] && gap <= FACTS.tourniquetAboveCm[1] + 0.5, `${gap} cm above the wound`);
-  assert.equal(FRONT.region(above[0], above[1]).region, 'lower-leg', 'not on the knee');
-  assert.equal(FRONT.region(t.points.joint[0], t.points.joint[1]).region, 'knee');
-  assert.equal(FRONT.region(t.points.high[0], t.points.high[1]).region, 'thigh');
+  const t = checkPickStep('bleeding-burns', 'tourniquet-where', 'above', { high: /closer to it/, joint: /Not over a joint/, wound: /the wound itself/, below: /beyond the wound/ });
+  const p = t.part;
+  // the story names the wound by its number, since labels stay hidden
+  const woundNo = t.spec.hotspots.findIndex((h) => h.id === 'wound') + 1;
+  assert.ok(flat(t.s.text).includes(`the wound is at point ${woundNo}`), 'the text says which point is the wound');
+  // down the leg in order: thigh, knee, band, wound, ankle; all on one leg
+  const order = ['high', 'joint', 'above', 'wound', 'below'];
+  for (let i = 1; i < order.length; i++) assert.ok(p[order[i - 1]].y < p[order[i]].y, `${order[i - 1]} is nearer the heart than ${order[i]}`);
+  for (const id of order) assert.ok(box(p[id]).x0 >= LEG_MIDLINE - 0.02 && box(p[id]).x1 <= 0.5 && inShape(p[id].shape, p[id].x, p[id].y), `${id} is on the leg, its number inside its outline`);
+  // the scale of the drawing: its thigh bone (hip joint to knee) is taken as 45 cm, measured on the grid by this file
+  assert.ok(p.high.y > LEG_HIP_Y && p.high.y < LEG_KNEE_Y - 0.2, 'the "high" point is on the upper thigh');
+  assert.ok(Math.abs(p.joint.y - LEG_KNEE_Y) < 0.05, 'the "joint" point is on the knee');
+  assert.ok(p.wound.y <= 0.72, 'the label of the wound hangs below it, away from the band (the widget puts labels above marks lower than 0.72)');
+  assert.ok(p.wound.y > LEG_KNEE_Y + 0.1, 'the wound is on the lower leg');
+  // the four places a band could go are bands across the limb; the wound is a spot on the shin bone
+  for (const id of ['high', 'joint', 'above', 'below']) {
+    const b = box(p[id]);
+    assert.ok((b.x1 - b.x0) * LEG_CM_PER_WIDTH > 2 * (b.y1 - b.y0) && b.x0 < p.wound.x && b.x1 > p.wound.x, `${id} is a band across the limb`);
+    const across = (b.x1 - b.x0) * LEG_CM_PER_WIDTH * LEG_CM_PER_UNIT;
+    assert.ok(across >= 8 && across <= 20, `${id}: about as long as the limb is wide there (${across.toFixed(0)} cm)`);
+    const wide = (b.y1 - b.y0) * LEG_CM_PER_UNIT;
+    assert.ok(wide >= 3 && wide <= 5, `${id}: as wide as a manufactured tourniquet (${wide.toFixed(1)} cm)`);
+  }
+  // from the nearer edge of the accepted band to the edge of the wound, and to its middle
+  const wound = box(p.wound);
+  const [gapEdge, gapMiddle] = [wound.y0, (wound.y0 + wound.y1) / 2].map((y) => (y - box(p.above).y1) * LEG_CM_PER_UNIT);
+  assert.ok(gapEdge >= FACTS.tourniquetAboveCm[0] - 0.05 && gapMiddle <= FACTS.tourniquetAboveCm[1], `${gapEdge.toFixed(1)} to ${gapMiddle.toFixed(1)} cm above the wound`);
+  assert.ok((wound.y1 - wound.y0) * LEG_CM_PER_UNIT <= 5, 'the mark of the wound is a few centimetres across');
+  assert.ok((box(p.above).y0 - LEG_KNEE_Y) * LEG_CM_PER_UNIT >= 6 && box(p.above).y0 > box(p.joint).y1, 'the band is clear of the knee');
+  assert.ok(box(p.joint).y0 < LEG_KNEE_Y && box(p.joint).y1 > LEG_KNEE_Y, 'the "joint" band lies over the knee joint');
+  assert.ok(box(p.below).y0 > box(p.wound).y1, 'the "below" band is beyond the wound');
   // "high and tight" is taught by some courses for a wound that cannot be found: the feedback must not call it useless or harmful
   const highSays = t.s.check({ picked: 'high' });
   assert.match(highSays, /would stop the bleeding too/);
   assert.match(highSays, /some courses teach it for a wound that cannot be found/);
   assert.ok(!/wrong|never|dangerous|harm/i.test(highSays), 'the far placement is not condemned');
-  const hipY = anchorPoint('body', 'hip:left')[1];
-  const kneeY = anchorPoint('body', 'knee:left')[1];
-  assert.ok(t.points.high[1] < hipY + (kneeY - hipY) / 3, 'the point labelled "High on the thigh" is in the top third of the thigh');
-  assert.ok(t.points.below[1] > w[1], 'the "below" point is further from the heart');
-  for (const p of Object.values(t.points)) assert.equal(FRONT.region(p[0], p[1]).side, 'left', 'all on the same leg');
+  assert.match(p.high.label, /High on the thigh/);
+  assert.match(p.joint.label, /knee/i);
 });
 
 /* ======================================================== lesson 4: When Someone Cannot Breathe */
@@ -1038,24 +1163,42 @@ test('bleeding-burns/burn-level: size, depth, place and age decide whether a bur
   assert.deepEqual([...seen].sort(), [false, true]);
 });
 
-test('bleeding-burns/breaks-call: only the back, the hip and the thigh pass, whichever other points are tried', () => {
+test('bleeding-burns/breaks-call: only the back, the hip and the thigh pass, whichever other bones are tried', () => {
   const s = one('bleeding-burns', 'breaks-call');
   const spec = s.widget;
-  assert.equal(spec.mode, 'pickMarkers');
+  assert.equal(spec.type, 'photo');
+  assert.equal(spec.mode, 'pickMany');
   assert.equal(spec.max, 3);
-  const ids = spec.markers.map((m) => m.id);
+  const ids = spec.hotspots.map((h) => h.id);
   assert.deepEqual(ids.slice().sort(), ['b-back', 'b-collar', 'b-forearm', 'b-hand', 'b-hip', 'b-thigh']);
   // St John Ambulance and NHS: an ambulance for a suspected break of the back or neck, the hip or the thigh; an arm can travel supported
-  const mustCall = { 'b-back': /spine/, 'b-hip': /hip-joint|pelvis/, 'b-thigh': /femur/ };
-  for (const m of spec.markers) assert.equal(!!mustCall[m.id], /spine|hip-joint|pelvis|femur/.test(m.at), `${m.id} is at ${m.at}`);
-  for (const [id, re] of Object.entries(mustCall)) assert.match(spec.markers.find((m) => m.id === id).at, re);
-  assert.deepEqual(spec.answer.slice().sort(), ['b-back', 'b-hip', 'b-thigh']);
+  const mustCall = { 'b-back': /spine|back/i, 'b-hip': /hip/i, 'b-thigh': /thigh/i };
+  const part = byId(spec);
+  for (const h of spec.hotspots) assert.equal(!!mustCall[h.id], /spine|back|hip|thigh/i.test(h.label), `${h.id} is labelled "${h.label}"`);
+  for (const [id, re] of Object.entries(mustCall)) assert.match(part[id].label, re);
+  assert.match(part['b-collar'].label, /collarbone/i);
+  assert.match(part['b-forearm'].label, /forearm/i);
+  assert.match(part['b-hand'].label, /hand/i);
+  // where the six lie on a skeleton that faces the viewer: collarbone at the top, spine in the midline, hip above thigh, hand at the end of the arm
+  assert.ok(Math.abs(part['b-back'].x - FRONT_MIDLINE) < 0.02, 'the spine is in the midline');
+  assert.ok(part['b-collar'].y < part['b-back'].y && part['b-back'].y < part['b-hip'].y && part['b-hip'].y < part['b-thigh'].y, 'collarbone, lower spine, hip joint, thigh bone: from the top down');
+  assert.ok(part['b-collar'].y < part['b-forearm'].y && part['b-forearm'].y < part['b-hand'].y, 'collarbone, forearm, hand: down the arm');
+  assert.ok(Math.abs(part['b-forearm'].x - FRONT_MIDLINE) > Math.abs(part['b-hip'].x - FRONT_MIDLINE), 'the forearm hangs outside the hip');
+  assert.ok(Math.abs(part['b-hip'].y - FRONT_HIP_Y) < 0.04, 'the hip outline is at the hip joint');
+  assert.ok(box(part['b-thigh']).y0 > FRONT_HIP_Y && box(part['b-thigh']).y1 < FRONT_KNEE_Y, 'the thigh outline lies between hip and knee');
+  // the teaching screen names exactly the three that must not travel, on the same picture
+  const taught = one('bleeding-burns', 'teach-breaks').figures[0];
+  assert.equal(taught.type, 'photo');
+  assert.equal(taught.mode, 'label');
+  assert.equal(taught.src, spec.src, 'the same drawing as the question');
+  assert.deepEqual(taught.hotspots.map((h) => h.id).sort(), ['b-back', 'b-hip', 'b-thigh']);
+  assert.match(flat(one('bleeding-burns', 'teach-breaks').text), /back, hip or thigh.*do not move them: call the emergency number/);
   let accepted = 0;
   for (let mask = 0; mask < 64; mask++) {
-    const picked = ids.filter((_, i) => mask & (1 << i)).sort();
+    const picked = ids.filter((_, i) => mask & (1 << i));   // in the order of the hotspots, as the widget reports
     if (picked.length > 3) continue;                       // the widget allows at most three
-    const res = s.check({ picked, count: picked.length });
-    const ok = picked.join() === 'b-back,b-hip,b-thigh';
+    const res = s.check({ picked, labels: picked.map((id) => part[id].label) });
+    const ok = picked.slice().sort().join() === 'b-back,b-hip,b-thigh';
     assert.equal(res === true, ok, picked.join());
     if (ok) { accepted++; continue; }
     if (picked.length < 3) assert.ok(res.includes(`${3 - picked.length} to go`));
@@ -1066,7 +1209,8 @@ test('bleeding-burns/breaks-call: only the back, the hip and the thigh pass, whi
     }
   }
   assert.equal(accepted, 1);
-  assert.equal(s.check({ picked: s.solution.picked.slice().sort(), count: 3 }), true);
+  assert.equal(s.check({ picked: ids.filter((id) => s.solution.picked.includes(id)) }), true);
+  assert.deepEqual(s.solution.picked.slice().sort(), ['b-back', 'b-hip', 'b-thigh']);
 });
 
 /* ========================================================= lesson 6: Fainting, Seizures, Heat and Cold */
@@ -1267,17 +1411,23 @@ test('safety: any step that mentions suicide or self-harm is sober, and its less
   });
 });
 
-test('pictures and diagrams: every photo is in the manifest with a licence and a credit; every body-map id exists', async () => {
+// The course had 7 pictures while its anatomy was drawn in code. With the drawn body diagram switched off, the places
+// are marked on published drawings instead: four crops of two skeleton drawings, the pad positions and the pain of a
+// heart attack. 13 pictures across 6 lessons, at most 6 in one lesson.
+const MAX_PICTURES = 13;
+
+test('pictures: every photo is in the manifest with a licence and a credit; no anatomy is drawn; every marked part is valid', () => {
   const manifestPath = path(`../content/media/${COURSE}/manifest.json`);
   const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : { images: {} };
   const byFile = new Map(Object.values(manifest.images).map((e) => [e.file, e]));
   const used = new Set();
-  const bodySpecs = [];
+  let marked = 0;
   everyStep((lid, step) => {
     const list = typeof step.gen === 'function' ? variants(lid, step.id, 30) : [one(lid, step.id)];
     for (const s of list) for (const spec of specsOf(s)) {
       assert.ok(spec.alt && spec.alt.length >= 30, `${lid}/${step.id}: the figure has an alt text`);
-      if (spec.type === 'body-map') bodySpecs.push([`${lid}/${step.id}`, spec]);
+      // docs/HEALTH.md, "Anatomy is sourced, not drawn": the drawn body diagram is switched off
+      assert.notEqual(spec.type, 'body-map', `${lid}/${step.id}: no drawn body diagram`);
       if (spec.type !== 'photo') continue;
       const file = spec.src.split('/').pop().split('?')[0];
       const entry = byFile.get(file);
@@ -1288,44 +1438,34 @@ test('pictures and diagrams: every photo is in the manifest with a licence and a
       assert.ok(entry.sourceUrl && entry.sourceUrl.startsWith('https://commons.wikimedia.org/'), `${entry.id}: source`);
       assert.ok(!/^(a |an |the )?(photo|image|picture) of/i.test(spec.alt), `${lid}/${step.id}: alt text describes what is seen`);
       used.add(entry.id);
+      if (spec.hotspots) { marked++; checkHotspots(`${lid}/${step.id}`, spec); }
     }
   });
   assert.deepEqual(Object.keys(manifest.images).filter((id) => !used.has(id)), [], 'pictures in the manifest that no lesson uses');
-  assert.ok(used.size >= 2 && used.size <= 12, `${used.size} pictures`);
-  assert.ok(bodySpecs.length >= 6, `${bodySpecs.length} steps use the body diagram`);
-  if (bodySpecs.length) {
-    const body = await import('../src/widgets/body-map.js');
-    assert.ok(body, 'the body-map widget loads');
-    for (const [where, spec] of bodySpecs) checkBodySpec(body, where, spec);
-  }
+  assert.ok(used.size >= 2 && used.size <= MAX_PICTURES, `${used.size} pictures`);
+  assert.ok(marked >= 8, `${marked} steps mark parts on a published picture`);
 });
 
-/** Every id a body-map spec names must be one the widget knows, and every point must lie inside its view. */
-function checkBodySpec(body, where, spec) {
-  assert.ok(VIEWS[spec.view || 'body'], `${where}: view ${spec.view}`);
-  const systems = new Set([...Object.keys(systemNames()), 'organs', 'all']);
-  const known = (id) => systems.has(id) || !!structureInfo(id) || expandIds([id]).length > 1 || (expandIds([id]).length === 1 && !!structureInfo(expandIds([id])[0]));
-  const markerIds = new Set((spec.markers || []).map((m) => m.id).filter(Boolean));
-  for (const key of ['show', 'hide', 'ghost', 'focus']) for (const id of spec[key] || []) assert.ok(known(id), `${where}: ${key} "${id}" exists`);
-  for (const g of spec.groups || []) for (const id of [].concat(g.ids)) assert.ok(known(id), `${where}: group id "${id}" exists`);
-  for (const id of spec.pickable || []) assert.ok(markerIds.has(id) || known(id), `${where}: pickable "${id}" exists`);
-  const box = spec.bounds || VIEWS[spec.view || 'body'].box;
-  const art = VIEWS[spec.view || 'body'].art === 'back' ? 'back' : 'body';
-  const refs = (spec.markers || []).map((m) => m.at);
-  if (spec.target) refs.push(spec.target);
-  for (const at of refs) {
-    let point = at;
-    if (!Array.isArray(at)) {
-      const info = structureInfo(String(at).split(':')[0]);
-      assert.ok(info, `${where}: "${at}" is a structure or an anchor`);
-      point = anchorPoint(art, at);
-      assert.ok(Array.isArray(point), `${where}: "${at}" is drawn in the ${art} figure`);
+/** The parts marked on a picture: named, inside the picture, and (when outlined) a valid outline that contains its own label point. */
+function checkHotspots(where, spec) {
+  assert.ok(['pick', 'pickMany', 'point', 'label', 'explore'].includes(spec.mode || 'pick'), `${where}: mode ${spec.mode}`);
+  const ids = new Set();
+  for (const h of spec.hotspots) {
+    assert.ok(h.id && !ids.has(h.id), `${where}: hotspot ids are unique (${h.id})`);
+    ids.add(h.id);
+    assert.ok(h.label && h.label.length >= 3, `${where}/${h.id}: has a label`);
+    assert.ok(h.x > 0 && h.x < 1 && h.y > 0 && h.y < 1, `${where}/${h.id}: lies inside the picture`);
+    if (h.shape) {
+      assert.ok(isShape(h.shape), `${where}/${h.id}: the outline is a list of points inside the picture`);
+      assert.ok(inShape(h.shape, h.x, h.y), `${where}/${h.id}: the label sits inside its own outline`);
+    } else {
+      const tapped = ['pick', 'pickMany', 'explore'].includes(spec.mode || 'pick');
+      assert.ok(h.r > 0 && h.x + h.r > 0.02 && h.x - h.r < 0.98, `${where}/${h.id}: a ring on the picture`);
+      if (tapped) assert.ok(h.r >= 0.04 && h.x > h.r && h.x < 1 - h.r, `${where}/${h.id}: a ring of a size that can be tapped, inside the picture`);
     }
-    assert.ok(point[0] >= box[0] && point[0] <= box[2] && point[1] >= box[1] && point[1] <= box[3], `${where}: ${JSON.stringify(at)} lies inside the part of the figure that is shown`);
+    // while the labels are hidden, a screen reader hears this description: it must be there, and must not be the label itself
+    if (['pick', 'pickMany'].includes(spec.mode || 'pick') && spec.hideLabels !== false) assert.ok(h.alt && h.alt !== h.label, `${where}/${h.id}: a neutral description for screen readers`);
   }
-  for (const m of spec.markers || []) if (m.id) assert.ok(!structureInfo(m.id), `${where}: marker id "${m.id}" is not also the id of a structure`);
-  if (spec.mode === 'pickMarker') assert.ok(markerIds.has(spec.answer), `${where}: the answer is one of the markers`);
-  if (spec.mode === 'place') assert.ok(spec.target, `${where}: place mode has a target`);
 }
 
 /* ============================================================================ teach before you ask */
@@ -1432,8 +1572,11 @@ test('teach before you ask, lesson 2: the chain, the two emergencies, compressio
   const part = (id) => chest.hotspots.find((h) => h.id === id).label;
   assert.match(part('hands'), /centre of the chest/); assert.match(part('arms'), /straight/); assert.match(part('knees'), /Kneeling beside/);
   assert.match(chest.alt, /manikin/); assert.match(chest.alt, /with the face out of the picture/, 'the person is not recognisable');
-  assert.equal(one('cpr', 'hands').widget.target, 'chest-centre');
-  assert.match(flat(one('cpr', 'hands').text), /this drawing shows what lies beneath the hands/, 'the drawing is tied to the photo before it');
+  assert.equal(one('cpr', 'hands').solution.picked, 'lower');
+  // short labels: a long one is as wide as the chest on a phone and swallows the marks of the ribs beside it
+  assert.deepEqual(['lower', 'upper'].map((id) => one('cpr', 'hands').widget.hotspots.find((h) => h.id === id).label), ['Lower half', 'Upper half']);
+  assert.match(flat(one('cpr', 'hands').explain), /the lower half of the breastbone/, 'the explanation names the bone in full');
+  assert.match(flat(one('cpr', 'hands').text), /This drawing of a skeleton, seen from the front, shows what lies beneath the hands/, 'the drawing is tied to the photo before it');
   // the worked example of the pace sum uses a window the generator never does
   for (const s of variants('cpr', 'rate-check', 60)) {
     const text = flat(s.text);
@@ -1445,7 +1588,7 @@ test('teach before you ask, lesson 2: the chain, the two emergencies, compressio
   const aed = taught('cpr', 'teach-aed', 'aed-order');
   showsInOrder(aed, H.AED_STEPS, 'defibrillator');
   needs(aed, [/Nobody touches the person while the machine checks the heart or gives a shock/, /heart lies between them/], 'defibrillator');
-  assert.deepEqual(figuresOf('cpr', 'teach-aed')[0].markers.map((m) => m.at), ['right-upper-chest', 'left-side-chest']);
+  assert.deepEqual(figuresOf('cpr', 'teach-aed')[0].hotspots.map((h) => h.label), ['Below the right collarbone', 'Left side, below the armpit']);
   const worries = taught('cpr', 'teach-worries', 'worries');
   for (const w of H.WORRIES) assert.ok(worries.includes(w.id === 'gasp' ? w.wrong[0][1] : w.why), `the worry "${w.id}" is answered on the screen from the helper table`);
   needs(worries, [/cracked ribs are a known and accepted price/, /sign of cardiac arrest, not of recovery/, /Call-takers are trained to coach/, /makes the decision/, /Serious harm from compressions on someone who was not in cardiac arrest is rare/], 'worries');
@@ -1475,7 +1618,8 @@ test('teach before you ask, lesson 4: choking signs and steps, where the hands g
   const where = taught('choking-breathing', 'teach-choke-where', 'blows-where', 'thrusts-where');
   needs(where, [/heel of the hand between the shoulder blades/, /leaning well forward/, /in the midline, just above the navel and well below the breastbone/, /pulled sharply inwards and upwards/], 'hand positions');
   // back blows: the spot is named on the screen in the words the next step's target stands for
-  assert.equal(one('choking-breathing', 'blows-where').widget.target, 'between-shoulder-blades');
+  assert.equal(one('choking-breathing', 'blows-where').solution.picked, 'between');
+  assert.equal(one('choking-breathing', 'blows-where').widget.hotspots.find((h) => h.id === 'between').label, 'Between the shoulder blades');
   assert.match(flat(one('choking-breathing', 'blows-where').text), /seen \*\*from behind\*\*/, 'the next step says how its figure is seen');
   // abdominal thrusts: one drawing from a first-aid manual, of the spot and the grip; the spot it shows is the point the step after accepts
   const [thrustPicture, ...others] = figuresOf('choking-breathing', 'teach-choke-where');
@@ -1484,9 +1628,9 @@ test('teach before you ask, lesson 4: choking signs and steps, where the hands g
   assert.match(where, /shows that spot on the left and the grip from behind on the right/);
   assert.ok(!thrustPicture.hotspots && !thrustPicture.mode, 'a picture to read');
   for (const shown of [/in the midline above the navel and below the lower tip of the breastbone/, /stands behind/, /fist/, /inwards and upwards/]) assert.match(thrustPicture.alt, shown);
-  const thrust = one('choking-breathing', 'thrusts-where').widget;
-  const accepted = thrust.markers.find((m) => m.id === thrust.answer);
-  assert.equal(accepted.at, 'upper-abdomen');
+  const thrust = one('choking-breathing', 'thrusts-where');
+  const accepted = thrust.widget.hotspots.find((h) => h.id === thrust.solution.picked);
+  assert.equal(accepted.id, 'upper');
   assert.equal(accepted.label, 'Just above the navel', 'the point the step after accepts is the spot the drawing shows');
   // anaphylaxis: the three threats with their signs, then what to do, with the place on a labelled figure
   const ana = taught('choking-breathing', 'ana-what', 'ana-signs');
@@ -1501,11 +1645,11 @@ test('teach before you ask, lesson 4: choking signs and steps, where the hands g
   assert.equal(thigh.title, 'Intramuscular site of adrenaline');
   assert.match(thigh.alt, /The outer half of the middle third is shaded green and labelled "Outer middle third of thigh"/);
   assert.match(anaAid, /\(the green area in the picture\)/, 'the screen points at the shaded zone');
-  const graded = one('choking-breathing', 'injector-site').widget.markers.find((m) => m.id === 'outer').at;
-  const [hip, knee] = [anchorPoint('body', 'hip:left'), anchorPoint('body', 'knee:left')];
-  const along = (graded[1] - hip[1]) / (knee[1] - hip[1]);
+  const site = byId(one('choking-breathing', 'injector-site').widget);
+  const along = (site.outer.y - FRONT_HIP_Y) / (FRONT_KNEE_Y - FRONT_HIP_Y);
   assert.ok(along > 1 / 3 && along < 2 / 3, `the graded point lies in the middle third between hip and knee (${along.toFixed(2)})`);
-  assert.ok(graded[0] > anchorPoint('body', 'thigh:left')[0] + 10, 'and on the outer half of the thigh');
+  assert.ok(Math.abs(site.outer.x - FRONT_MIDLINE) > Math.abs(site.inner.x - FRONT_MIDLINE), 'and on the outer half of the thigh');
+  assert.match(flat(one('choking-breathing', 'injector-site').text), /The drawing of the thigh muscles showed the place/, 'the step points back at the published diagram');
   const asthma = taught('choking-breathing', 'teach-asthma', 'asthma', 'which');
   needs(asthma, [/reliever inhaler/, /Upright, reliever, calm, and a low threshold for calling/, /Lying flat makes breathing harder/, /spacer/, /Call at once if the person has no inhaler/], 'asthma');
   // the airways: a published before-and-after drawing shows the three changes the screen names
@@ -1520,15 +1664,26 @@ test('teach before you ask, lesson 5: the tourniquet on a figure, the two specia
   // the teaching figure: a wound on the thigh, the band 5 to 7 cm above it; the graded step has its wound on the lower leg
   const fig = figuresOf('bleeding-burns', 'tourniquet')[0];
   assert.ok(indexOfStep('bleeding-burns', 'tourniquet') < indexOfStep('bleeding-burns', 'tourniquet-where'));
-  const wound = fig.markers.find((m) => m.shape === 'cross').at;
-  const band = fig.markers.find((m) => m.label === 'Tourniquet').at;
-  const gap = cmBetween(wound, band);
-  assert.ok(gap >= FACTS.tourniquetAboveCm[0] && gap <= FACTS.tourniquetAboveCm[1], `the band is ${gap} cm from the wound`);
-  assert.ok(band[1] < wound[1], 'nearer the heart than the wound');
-  assert.deepEqual(FRONT.region(band[0], band[1]), { region: 'thigh', side: 'left' }, 'on the thigh, not over a joint');
-  assert.deepEqual(FRONT.region(wound[0], wound[1]), { region: 'thigh', side: 'left' });
-  const gradedWound = one('bleeding-burns', 'tourniquet-where').widget.markers.find((m) => !m.id).at;
-  assert.equal(FRONT.region(gradedWound[0], gradedWound[1]).region, 'lower-leg', 'a different wound from the worked example');
+  assert.equal(fig.type, 'photo');
+  assert.equal(fig.mode, 'label', 'a figure to read: both marks are named');
+  const graded = one('bleeding-burns', 'tourniquet-where').widget;
+  assert.equal(fig.src, graded.src, 'the same drawing of the legs as the graded step');
+  const woundSpot = fig.hotspots.find((h) => h.label === 'Wound');
+  const woundBox = box(woundSpot);
+  const wound = { x: (woundBox.x0 + woundBox.x1) / 2, y: (woundBox.y0 + woundBox.y1) / 2, r: (woundBox.x1 - woundBox.x0) / 2 };   // drawn to scale: an outline, not a ring
+  const band = box(fig.hotspots.find((h) => h.label === 'Tourniquet'));
+  // from the nearer edge of the band to the edge of the wound's mark, and to its middle
+  const ringCm = (woundBox.y1 - woundBox.y0) / 2 * LEG_CM_PER_UNIT;
+  assert.ok(ringCm <= 2.5, 'the mark of the wound is a few centimetres across');
+  const gap = (wound.y - band.y1) * LEG_CM_PER_UNIT;
+  assert.ok(gap - ringCm >= FACTS.tourniquetAboveCm[0] - 0.05 && gap <= FACTS.tourniquetAboveCm[1], `the band is ${(gap - ringCm).toFixed(1)} to ${gap.toFixed(1)} cm from the wound`);
+  assert.ok(band.y1 < wound.y, 'nearer the heart than the wound');
+  assert.ok((band.y0 - LEG_HIP_Y) * LEG_CM_PER_UNIT >= 6 && (LEG_KNEE_Y - wound.y) * LEG_CM_PER_UNIT >= 10, 'both on the thigh, not over a joint');
+  assert.ok(band.x0 < wound.x && band.x1 > wound.x, 'the band crosses the limb that carries the wound');
+  assert.ok(band.x0 >= LEG_MIDLINE, 'and does not reach across to the other leg');
+  const tag = fig.hotspots.find((h) => h.label === 'Tourniquet');
+  assert.ok(tag.x - (wound.x + wound.r) >= 0.18, 'the label of the band hangs clear of the wound');
+  assert.ok(byId(graded).wound.y > LEG_KNEE_Y + 0.1, 'a different wound from the worked example: on the lower leg');
   // the embedded object and the nosebleed, before the fill-in and before the mixed practice
   const special = taught('bleeding-burns', 'teach-object-nose', 'nosebleed', 'bleed-what');
   assert.ok(indexOfStep('bleeding-burns', 'nosebleed') < indexOfStep('bleeding-burns', 'bleed-what'));
@@ -1548,8 +1703,8 @@ test('teach before you ask, lesson 5: the tourniquet on a figure, the two specia
   const breaks = taught('bleeding-burns', 'teach-breaks', 'breaks', 'breaks-call', 'spine');
   needs(breaks, [/Support it, pad it, leave it as it is/, /Moving broken bone ends can damage the vessels and nerves/, /Only an X-ray can tell/, /No food or drink/, /collarbone, forearm or hand can usually sit up and travel/, /\*\*back, hip or thigh\*\*, do not move them: call the emergency number/], 'breaks');
   const bones = figuresOf('bleeding-burns', 'teach-breaks')[0];
-  assert.deepEqual(bones.markers.map((m) => m.at.split(':')[0]), ['lumbar-spine', 'hip-joint', 'femur'], 'the three places are marked on the skeleton');
-  assert.deepEqual(bones.markers.map((m) => m.label), ['Back', 'Hip', 'Thigh']);
+  assert.deepEqual(bones.hotspots.map((h) => h.id), ['b-back', 'b-hip', 'b-thigh'], 'the three places are marked on the skeleton');
+  assert.deepEqual(bones.hotspots.map((h) => h.label), ['Back (spine)', 'Hip', 'Thigh bone']);
   // the spine: said after the step before it, and asked straight afterwards
   assert.equal(indexOfStep('bleeding-burns', 'spine'), indexOfStep('bleeding-burns', 'breaks-call') + 1);
   assert.match(flat(one('bleeding-burns', 'breaks-call').explain), /pain in the neck or back, tingling, numbness or weakness mean: \*\*assume the spine is injured and keep the person still\*\*/);

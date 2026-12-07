@@ -127,7 +127,7 @@ test('course outline: seven lessons in three chapters, ids untouched', () => {
 });
 
 test('lesson shape: 11 to 20 steps, a predicting hook, hands-on steps, review steps, generated steps, a recap and a teaser', () => {
-  const mine = ['hypnogram', 'body-clock', 'sleep-pressure', 'decay-curve', 'paced-breathing', 'thought-loop', 'fear-curve', 'dialogue', 'body-map', 'plot', 'grid', 'bars', 'photo', 'icon-array'];
+  const mine = ['hypnogram', 'body-clock', 'sleep-pressure', 'decay-curve', 'paced-breathing', 'thought-loop', 'fear-curve', 'dialogue', 'plot', 'grid', 'bars', 'photo', 'icon-array'];
   for (const [id, lesson] of Object.entries(lessons)) {
     // the teaching screens added in front of the questions took the lessons from 14 steps to 17 to 19 (the validator warns above 20)
     assert.ok(lesson.steps.length >= 11 && lesson.steps.length <= 20, `${id}: ${lesson.steps.length} steps`);
@@ -450,6 +450,21 @@ test('lesson 2: clock facts, flights and the Seattle figures agree with the sour
   assert.match(correctText(one('body-clock', 'reset-signal')), /Light reaching the eyes/);
   // the master clock is now described on the teaching screen in front of the question
   assert.match(flat(one('body-clock', 'teach-master-clock').text), /about 20,000 nerve cells/);
+  // it is shown on a published diagram, and the step says that it is a diagram and which symbol is the clock
+  const where = one('body-clock', 'teach-master-clock');
+  assert.equal(where.figures[0].type, 'photo');
+  assert.match(where.figures[0].src, /\/media\/sleep-mind\/master-clock\.jpg/);
+  assert.equal(where.figures[0].creditLabel, 'Diagram');
+  assert.deepEqual(where.figures[0].hotspots.map((h) => h.label), ['Master clock', 'Eye']);
+  assert.match(flat(where.text), /The picture is a diagram from a medical review\. Its clock face\s+marks the master clock/);
+  // the review question about melatonin carries no figure: the diagram prints the answer
+  assert.ok(!(one('body-clock', 'light-rule').figures || []).length);
+  // sleep apnoea: a published drawing with the place where the airway closes marked
+  const apnoea = one('better-sleep', 'teach-apnoea').figures[0];
+  assert.equal(apnoea.type, 'photo');
+  assert.match(apnoea.src, /\/media\/sleep-mind\/apnoea-airway\.jpg/);
+  assert.ok(apnoea.hotspots.some((h) => h.id === 'block' && /airway closes here/.test(h.label)));
+  assert.match(apnoea.caption, /simplified drawing, not to scale/);
 });
 
 test('lesson 2: the slow drift of a clock that is not exactly 24 hours long', () => {
@@ -894,35 +909,61 @@ test('lesson 4: the stress-hormone model has the time course the textbooks give'
   assert.match(correctText(one('stress', 'hook')), /Much the same/);
 });
 
-test('lesson 4: the body-diagram steps and the order of the alarm chain', async () => {
-  const body = await import('../src/widgets/body-map.js');
+test('lesson 4: the alarm around the body, the adrenal glands on a published picture, and the order of the alarm chain', () => {
+  // what the alarm does around the body is told in words, part by part, from one table (no drawn body)
   const tour = one('stress', 'alarm-body');
-  const parts = body.expandIds(tour.widget.show);
-  for (const id of parts) assert.ok(tour.widget.notes[id] && tour.widget.notes[id].length > 30, `a note for ${id}`);
-  assert.deepEqual(Object.keys(tour.widget.notes).sort(), parts.slice().sort(), 'a note for every part shown, and no others');
-  for (let n = 0; n <= parts.length; n++) {
-    const res = tour.check({ seenCount: n, seen: parts.slice(0, n) });
-    assert.equal(res === true, n >= 5);
-    if (res !== true) assert.ok(res.includes(`That is ${n}`) && res.includes(`Tap ${5 - n} more`));
+  assert.equal(tour.type, 'info');
+  assert.ok(!tour.figures || tour.figures.length === 0, 'no drawn body');
+  assert.deepEqual(H.ALARM_EFFECTS.map((row) => row.part), ['Brain', 'Eyes', 'Heart', 'Lungs', 'Liver', 'Stomach and gut']);
+  const told = flat(tour.text);
+  for (const row of H.ALARM_EFFECTS) {
+    assert.ok(row.effect.length > 30, `a note for ${row.part}`);
+    assert.ok(told.includes(`**${row.part}**`) && told.includes(row.effect), `the table has a row for ${row.part}`);
   }
-  assert.ok(tour.solution.seen.length >= 5 && tour.solution.seen.every((id) => parts.includes(id)));
+  const effect = (part) => H.ALARM_EFFECTS.find((row) => row.part === part).effect;
+  assert.match(effect('Brain'), /amygdala, spots the threat/);
+  assert.match(effect('Eyes'), /pupils widen/);
+  assert.match(effect('Heart'), /beats faster and harder\. Blood pressure rises/);
+  assert.match(effect('Lungs'), /Breathing speeds up and the airways widen/);
+  assert.match(effect('Liver'), /releases stored sugar \(glucose\) into the blood/);
+  assert.match(effect('Stomach and gut'), /Digestion is put on hold/);
+  assert.match(told, /\*\*fuel and oxygen to the muscles, now\*\*/);
+  assert.match(told, /\*\*fight-or-flight\*\* response/);
 
+  // the glands to find: either of the two caps counts, a kidney or the bladder does not, and a tap elsewhere says so
   const pick = one('stress', 'adrenal-pick');
-  assert.equal(pick.widget.answer, 'adrenals');
-  const candidates = body.expandIds(pick.widget.pickable);
-  assert.ok(candidates.includes('adrenals') && candidates.includes('right-kidney') && candidates.includes('pancreas'));
-  for (const id of candidates) {
-    const res = pick.check({ picked: id, name: body.structureName(id), nameThe: body.structureNameThe(id) });
-    assert.equal(res === true, id === 'adrenals', id);
+  assert.equal(pick.widget.type, 'photo');
+  assert.equal(pick.widget.mode, 'point', 'nothing is marked on the picture until it is answered');
+  assert.match(pick.widget.src, /\/media\/sleep-mind\/urinary-system\.jpg/);
+  const candidates = pick.widget.hotspots.map((h) => h.id);
+  assert.deepEqual(candidates.slice().sort(), ['adrenal-left', 'adrenal-right', 'bladder', 'kidney-left', 'kidney-right']);
+  for (const h of pick.widget.hotspots) {
+    assert.ok(Array.isArray(h.shape) && h.shape.length >= 3, `${h.id} is outlined on the picture`);
+    const res = pick.check({ picked: h.id, point: { x: h.x, y: h.y }, label: h.label });
+    assert.equal(res === true, /^adrenal/.test(h.id), h.id);
+    assert.equal(/^adrenal/.test(h.id), h.label === 'Adrenal gland', `${h.id} is named ${h.label}`);
     if (res !== true) {
       assert.equal(typeof res, 'string');
-      if (/kidney/.test(id)) assert.match(res, /That is a kidney/);
-      else assert.ok(res.includes(body.structureNameThe(id)), `${id}: ${res}`);
+      if (/kidney/.test(h.id)) assert.match(res, /That is a kidney/);
+      else assert.ok(res.includes('the bladder') && /on top of the kidneys/.test(res), `${h.id}: ${res}`);
     }
   }
-  assert.equal(pick.check({ picked: null }), false);
+  // each gland sits above its kidney on the picture, and is the smaller of the two
+  const box = (id) => { const pts = pick.widget.hotspots.find((h) => h.id === id).shape; const xs = pts.map((pt) => pt[0]); const ys = pts.map((pt) => pt[1]); return { top: Math.min(...ys), bottom: Math.max(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) }; };
+  for (const side of ['left', 'right']) {
+    const gland = box(`adrenal-${side}`); const kidney = box(`kidney-${side}`);
+    assert.ok(gland.top < kidney.top && gland.bottom < kidney.bottom, `the ${side} gland is on top of its kidney`);
+    assert.ok(gland.w * gland.h < kidney.w * kidney.h / 3, `the ${side} gland is much smaller than its kidney`);
+  }
+  assert.match(pick.check({ picked: null, point: { x: 0.5, y: 0.5 } }), /not one of the glands.*on top of the kidneys/);
+  assert.equal(pick.check({ picked: null, point: null }), false);
   assert.equal(pick.check(pick.solution), true);
-  assert.match(body.structureInfo('adrenals').note, /kidney/i);
+  assert.ok(!/adrenal/i.test(pick.widget.alt), 'the alt text does not name the answer');
+  // the teaching screen in front of it shows a published illustration on which the gland is named in print
+  const glands = one('stress', 'teach-adrenals').figures[0];
+  assert.equal(glands.type, 'photo');
+  assert.match(glands.src, /\/media\/sleep-mind\/kidney-adrenal\.jpg/);
+  assert.match(glands.alt, /On its top sits a pale, lumpy cap, named in print as the adrenal gland/);
 
   // own table: the fast nerve route and the slow hormone route, in the order things happen
   const chain = one('stress', 'chain');
@@ -1579,10 +1620,8 @@ test('every step that mentions suicide or self-harm is sober, and its lesson car
   });
 });
 
-test('every body-map step uses structures that exist, and every photo has a manifest entry with a licence and a credit', async () => {
-  const body = await import('../src/widgets/body-map.js');
-  const known = new Set([...body.structureIds(), ...body.anchorIds()]);
-  let maps = 0;
+test('no body is drawn in code, parts marked on a picture are well formed, and every photo has a manifest entry with a licence and a credit', () => {
+  let marked = 0;
   const manifestFile = fileURLToPath(new URL(`../content/media/${COURSE}/manifest.json`, import.meta.url));
   const manifest = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, 'utf8')) : { images: {} };
   const bySrc = new Map(Object.values(manifest.images).map((e) => [e.file, e]));
@@ -1590,20 +1629,17 @@ test('every body-map step uses structures that exist, and every photo has a mani
   everyStep((id, step) => {
     const s = resolveStep(step, makeRng(1), step.id);
     for (const spec of specsOf(s)) {
-      if (spec.type === 'body-map') {
-        maps++;
-        assert.ok(body.viewNames ? true : true);
-        const ids = [];
-        for (const key of ['show', 'hide', 'ghost', 'pickable', 'focus']) if (Array.isArray(spec[key])) ids.push(...spec[key]);
-        if (spec.answer) ids.push(...[].concat(spec.answer));
-        if (spec.notes) ids.push(...Object.keys(spec.notes));
-        if (Array.isArray(spec.labels)) for (const l of spec.labels) ids.push(typeof l === 'string' ? l : l.id);
-        for (const g of spec.groups || []) ids.push(...[].concat(g.ids));
-        for (const raw of ids.filter(Boolean)) {
-          const expanded = body.expandIds([raw]);
-          assert.ok(expanded.length >= 1 && expanded.every((x) => known.has(x)), `${id}/${step.id}: body-map id "${raw}"`);
+      assert.notEqual(spec.type, 'body-map', `${id}/${step.id}: bodies and organs are shown on published pictures, not drawn in code`);
+      if (spec.type === 'photo' && spec.hotspots) {
+        const ids = spec.hotspots.map((h) => h.id);
+        assert.equal(new Set(ids).size, ids.length, `${id}/${step.id}: hotspot ids are unique`);
+        for (const h of spec.hotspots) {
+          marked++;
+          assert.ok(h.label && h.label.length >= 3, `${id}/${step.id}: "${h.id}" has a name`);
+          assert.ok(h.x > 0 && h.x < 1 && h.y > 0 && h.y < 1, `${id}/${step.id}: "${h.id}" sits on the picture`);
+          assert.ok(h.shape ? h.shape.length >= 3 && h.shape.every((pt) => pt.length === 2 && pt.every((v) => v >= 0 && v <= 1)) : h.r > 0 && h.r <= 0.1, `${id}/${step.id}: "${h.id}" has an outline or a small ring`);
         }
-        assert.ok(spec.alt && spec.alt.length > 30, `${id}/${step.id}: alt text`);
+        if (s.solution && s.solution.picked) assert.ok(ids.includes(s.solution.picked), `${id}/${step.id}: the answer is one of the parts`);
       }
       if (spec.type === 'photo') {
         const file = spec.src.split('/').pop().split('?')[0];
@@ -1619,7 +1655,7 @@ test('every body-map step uses structures that exist, and every photo has a mani
       }
     }
   });
-  assert.ok(maps >= 2, 'the body diagram is used');
+  assert.ok(marked >= 8, 'parts are marked on published pictures');
   assert.deepEqual(Object.keys(manifest.images).filter((x) => !used.has(x)), [], 'pictures in the manifest that no lesson uses');
   // pic('id', …) quietly leaves a figure out when the picture is missing: make sure none is
   const asked = new Set();
