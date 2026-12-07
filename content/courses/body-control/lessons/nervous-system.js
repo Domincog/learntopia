@@ -314,7 +314,7 @@ export default {
         alt: 'A labelled diagram of a synapse. At the top, the swollen end of an axon holds round packets full of green dots; one packet has opened at the lower edge and is spilling its dots into a narrow gap. Below the gap is the surface of the next cell, studded with small Y-shaped receptors, some with a dot sitting in them.',
         caption: 'A synapse, drawn as a diagram',
         creditLabel: 'Diagram',
-        maxWidth: 470,   // with four items to order below it, a wider picture pushes the last one off a laptop screen
+        maxWidth: 420,   // lets the player shrink the picture on a low laptop screen, where four items to order sit below it
       }),
       items: SYNAPSE_STEPS,
       labels: ['First', 'Last'],
