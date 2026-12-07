@@ -323,6 +323,8 @@ Choosing the picture:
 - When the picture is a simplification (most anatomical drawings are), the caption or the text says what kind of picture it is: "a textbook drawing", "an X-ray, seen from the front", "a section through the middle of the brain".
 - For the body, say whose left and right is meant the first time it matters: in a picture of a person facing the viewer, the person's left is on the viewer's right.
 
+A picture with parts can still be enlarged, to read small print: the round button sits in a corner that no part's mark occupies (`zoom: false` removes it; a `'point'` picture has none, because every tap there is an answer). The enlarged view shows the picture as published, without the outlines.
+
 Keyboard and screen readers: every part is a button with its own name (or its neutral `alt` while the names are hidden), in the order of `hotspots`; in `'explore'` the note is read out when the part is chosen.
 
 ---

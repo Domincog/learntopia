@@ -100,54 +100,6 @@
       "authorOverride": "Andy Li",
       "creditLabel": "Photo"
     },
-    "trunk-organs": {
-      "id": "trunk-organs",
-      "file": "trunk-organs.jpg",
-      "src": "content/media/nutrition/trunk-organs.jpg?v=cf3d223a",
-      "width": 688,
-      "height": 1100,
-      "bytes": 110861,
-      "sha256": "cf3d223a6116e8c921a5880695ac5e5440674d7a8a6b2f737dbeb4e70b7bd763",
-      "small": {
-        "file": "trunk-organs.480.jpg",
-        "src": "content/media/nutrition/trunk-organs.480.jpg?v=408a31d4",
-        "width": 300,
-        "height": 480,
-        "bytes": 22745,
-        "sha256": "408a31d4cb381674365aab62a4f8e9abaee7d633fb38abc6c153b53a52300acb"
-      },
-      "title": "File:Surface projections of the organs of the trunk - without labels.svg",
-      "requested": "File:Surface projections of the organs of the trunk - without labels.svg",
-      "name": "Surface projections of the organs of the trunk - without labels",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Surface_projections_of_the_organs_of_the_trunk_-_without_labels.svg",
-      "author": "Mikael Häggström",
-      "authorDerived": "Mikael Häggström",
-      "authorApi": "Mikael Häggström",
-      "authorCheck": "a public-domain work credited to a wiki user: the maker, or only the uploader?",
-      "credit": "All used images are in public domain.",
-      "date": "2012-12-17",
-      "license": "Public domain",
-      "licenseCode": "pd",
-      "attributionRequired": false,
-      "publicDomain": true,
-      "original": {
-        "width": 475,
-        "height": 760,
-        "mime": "image/svg+xml"
-      },
-      "downloaded": {
-        "width": 1280,
-        "height": 2048
-      },
-      "options": {
-        "crop": null,
-        "aspect": null,
-        "focus": null,
-        "max": 1100
-      },
-      "changes": "resized",
-      "fetched": "2026-12-07"
-    },
     "us-label": {
       "id": "us-label",
       "file": "us-label.jpg",

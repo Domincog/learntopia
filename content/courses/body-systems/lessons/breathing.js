@@ -11,6 +11,13 @@ const SAC_ALT = 'A cross-section of one air sac of the lung. Oxygen molecules fl
 const HEALTHY = { oxygen: 100, thickness: 1, area: 100, exercise: false };
 const differs = (s) => Object.keys(HEALTHY).filter((k) => s[k] !== HEALTHY[k]);
 
+// The diaphragm in the drawing 'airways' (Blausen 0770), traced on the stored picture: the striped sheet of
+// muscle under the lungs. Its lower edge fades out in the drawing, so the outline stops where the stripes do.
+const DIAPHRAGM = {
+  id: 'diaphragm', x: 0.52, y: 0.83, label: 'Diaphragm', color: 'orange',
+  shape: [[0.47, 0.737], [0.515, 0.724], [0.56, 0.734], [0.6, 0.752], [0.64, 0.78], [0.661, 0.81], [0.659, 0.89], [0.6, 0.9], [0.546, 0.9], [0.528, 0.874], [0.511, 0.903], [0.46, 0.905], [0.4, 0.905], [0.389, 0.86], [0.391, 0.8], [0.425, 0.765]],
+};
+
 export default {
   id: 'breathing',
   steps: [
@@ -95,11 +102,13 @@ export default {
         If you like, rest a hand on your belly and breathe in gently: it moves out as
         the diaphragm pushes down.
       `,
-      figure: {
-        type: 'body-map', view: 'torso', bounds: [90, 150, 310, 370], show: ['lungs', 'windpipe', 'bronchi', 'diaphragm', 'ribs', 'breastbone'], ghost: ['ribs', 'breastbone'],
-        labels: [{ id: 'right-lung', text: 'Lungs' }, 'diaphragm', 'ribs'],
-        alt: 'The chest seen from the front. The two lungs fill the rib cage, which is drawn faintly. Under the lungs a band of muscle, the diaphragm, arches across the body like the floor of the chest.',
-      },
+      figure: photo(MEDIA.airways, {
+        alt: 'The upper body seen from the front and drawn see-through. The two lungs fill the chest on either side of the windpipe. Under them a sheet of muscle, the diaphragm, arches across the body like the floor of the chest. It is highlighted.',
+        caption: 'The drawing of the airway again, with the diaphragm highlighted',
+        creditLabel: 'Illustration',
+        mode: 'label',
+        hotspots: [DIAPHRAGM],
+      }),
     },
     {
       id: 'bellows',
@@ -346,12 +355,11 @@ export default {
         about 97% loaded. What they do is wash carbon dioxide out, and with it the signal
         that says "breathe".
       `,
-      figure: {
-        type: 'body-map', view: 'head',
-        groups: [{ ids: ['brainstem'], color: 'orange', label: 'Brainstem: senses carbon dioxide and sets the pace of breathing' }],
-        labels: ['brainstem', 'windpipe'],
-        alt: 'The head and neck cut open down the middle and seen from the side. The brainstem, at the base of the brain where it joins the spinal cord, is highlighted. The windpipe runs down the front of the neck.',
-      },
+      figure: photo(MEDIA.brainstem, {
+        alt: 'A drawing of the head seen from the side, with the brain shown inside the skull. The brainstem, a short stalk at the base of the brain where it joins the spinal cord, is coloured in and named. A larger view of the same brain names its three parts: midbrain, pons and medulla.',
+        caption: 'The brainstem (coloured in) joins the brain to the spinal cord. It senses carbon dioxide and sets the pace of breathing.',
+        creditLabel: 'Illustration', maxWidth: 440,
+      }),
     },
     {
       id: 'blackout',

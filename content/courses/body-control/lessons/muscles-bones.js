@@ -3,13 +3,36 @@
 // Driving question: to hold a 5 kg bag in your hand, how hard does your biceps have to pull, and why is the arm built that way?
 import { photo } from '../../../media.js';
 import { MEDIA } from '../../../media/body-control/index.js';
-import { SKELETON, LEVERS, CONNECTORS, MUSCLE_TYPES, INJURIES, INJURY_STORIES, JOINT_FIGURE, tidyNum } from '../helpers.js';
+import { SKELETON, LEVERS, CONNECTORS, MUSCLE_TYPES, INJURIES, INJURY_STORIES, tidyNum } from '../helpers.js';
 
 const ARM = { type: 'arm-lever', reach: SKELETON.forearmReach };
 const ARM_ALT = 'An upright upper arm and a level forearm holding a weight. The biceps runs from the shoulder to a point on the forearm near the elbow. Arrows show the pull of the muscle and the weight of the load.';
 const N = SKELETON.newtonsPerKg;
 const capital = (t) => t[0].toUpperCase() + t.slice(1);
 const lower = (t) => t[0].toLowerCase() + t.slice(1);
+
+/**
+ * The red marrow, outlined on the published drawing "long-bone": the outline follows the printed edge of
+ * the red-flecked area that the drawing itself labels "Red bone marrow" and "Spongy bone".
+ */
+const BONE_SPOTS = [
+  { id: 'marrow', x: 0.43, y: 0.075, color: 'red', label: 'Red marrow', alt: 'a red-flecked sponge of bone inside the end of the bone',
+    shape: [[0.345, 0.062], [0.4, 0.052], [0.45, 0.052], [0.49, 0.042], [0.515, 0.024], [0.54, 0.03], [0.58, 0.05], [0.612, 0.072], [0.628, 0.096], [0.58, 0.102], [0.545, 0.108], [0.52, 0.122], [0.503, 0.145], [0.492, 0.17], [0.472, 0.188], [0.445, 0.182], [0.42, 0.176], [0.385, 0.177], [0.362, 0.172], [0.347, 0.155], [0.325, 0.125], [0.32, 0.1], [0.333, 0.078]] },
+];
+
+// Parts traced on the picture `knee` (a knee from its outer side, the front of the leg on the right). Each is a part the
+// picture itself names; of the quadriceps only the strip its label points to is outlined.
+const KNEE_BONES = { femur: 'thigh bone', kneecap: 'kneecap', tibia: 'shin bone' };
+const KNEE_SPOTS = [
+  { id: 'quadriceps', x: 0.7, y: 0.12, color: 'blue', label: 'Quadriceps', alt: 'a red muscle on the front of the thigh, above the kneecap',
+    shape: [[0.652, 0], [0.755, 0], [0.752, 0.1], [0.738, 0.2], [0.708, 0.28], [0.672, 0.335], [0.657, 0.33], [0.655, 0.2]] },
+  { id: 'hamstrings', x: 0.34, y: 0.2, color: 'red', label: 'Hamstrings', alt: 'a red muscle on the back of the thigh',
+    shape: [[0.29, 0], [0.36, 0], [0.385, 0.1], [0.405, 0.2], [0.4, 0.3], [0.39, 0.43], [0.335, 0.44], [0.325, 0.3], [0.3, 0.15]] },
+  { id: 'femur', x: 0.47, y: 0.42, r: 0.06, color: 'green', label: 'Thigh bone', alt: 'the rounded lower end of the upper bone' },
+  { id: 'kneecap', x: 0.645, y: 0.47, r: 0.045, color: 'orange', label: 'Kneecap', alt: 'a bulge at the front of the knee, under a band of grey fibres' },
+  { id: 'tibia', x: 0.52, y: 0.82, r: 0.06, color: 'violet', label: 'Shin bone', alt: 'the upper end of the lower bone' },
+];
+const KNEE_ALT = 'A medical illustration of a knee seen from its outer side, with the skin drawn see-through and the front of the leg on the right. The thigh bone above meets the shin bone below. Red muscles run down the back and the front of the thigh. From the muscle at the front, a band of grey fibres runs down over the kneecap to the shin bone. Printed names: hamstrings, quadriceps, femur (thigh bone), patella, ligament (twice), meniscus, tibia.';
 
 export default {
   id: 'muscles-bones',
@@ -192,13 +215,14 @@ export default {
         You swing your lower leg forward to kick a ball: the knee
         **straightens**. Something must be pulling the shin forward.
 
-        These are the legs seen from the front. **Tap what does the
-        pulling.**
+        This is a knee seen from the side, with the front of the leg on
+        the right. (*Patella* is the kneecap, and *tibia* the shin bone.)
+        **Tap what does the pulling.**
       `,
-      widget: { type: 'body-map', view: 'leg', mode: 'pick', show: ['leg-bones', 'quadriceps', 'calves'], pickable: ['quadriceps', 'calves', 'kneecap', 'tibia'], answer: 'quadriceps', zoom: false, alt: 'The legs of a body seen from the front, with the bones of the leg, a large muscle group on the front of each thigh and the edge of a muscle on each side of the lower leg.' },
+      widget: photo(MEDIA.knee, { alt: KNEE_ALT, caption: 'A knee from the side: a medical illustration', creditLabel: 'Illustration', mode: 'pick', hotspots: KNEE_SPOTS }),
       check: (s) => s.picked === 'quadriceps'
-        || (s.picked === 'calves' ? 'The calf muscles lie behind the shin and pull on the heel: they point the foot, they do not straighten the knee.'
-          : s.picked === 'kneecap' || s.picked === 'tibia' ? `That is ${s.nameThe}: a bone. Bones are the levers; only a muscle can pull.` : false),
+        || (s.picked === 'hamstrings' ? 'The hamstrings lie behind the thigh bone and pull the shin backwards: they bend the knee, they do not straighten it.'
+          : KNEE_BONES[s.picked] ? `That is the ${KNEE_BONES[s.picked]}: a bone. Bones are the levers; only a muscle can pull.` : false),
       solution: { picked: 'quadriceps' },
       hints: ['To pull the shin forward, a muscle must lie in front of the knee and cross it.'],
       explain: `
@@ -222,8 +246,16 @@ export default {
         ${CONNECTORS.map(([name, job], i) => `${i + 1}. **${name}**: ${lower(job)}.`).join('\n        ')}
 
         Ligaments also keep a joint from bending the wrong way.
+
+        The drawing shows a joint cut open, with its cartilage and its
+        fluid (called *synovial fluid*). Tendons and ligaments are not
+        drawn in it.
       `,
-      figure: JOINT_FIGURE,
+      figure: photo(MEDIA['synovial-joint'], {
+        alt: 'A textbook drawing of a joint cut open. The rounded end of one bone sits in the hollowed end of another. Each bone end is covered by a thin blue-grey cap, named articular cartilage. Between the caps is a narrow space filled with pale fluid, named the joint cavity containing synovial fluid. A capsule lined by a thin membrane wraps the whole joint.',
+        caption: 'A joint cut open: a textbook drawing',
+        creditLabel: 'Illustration',
+      }),
     },
     {
       id: 'connectors',
@@ -288,17 +320,21 @@ export default {
 
         Bone is a mesh of protein (collagen) hardened with calcium
         phosphate, threaded with blood vessels and full of living cells.
+        (The drawing shows an artery entering a thigh bone.)
         Some of those cells dissolve old bone; others lay down new. Most
         of an adult's skeleton is renewed about every **${SKELETON.renewYears} years**.
 
         Inside the bones, soft **marrow** makes all your blood cells.
+        (That is the work of the *red* marrow. The yellow marrow in the
+        hollow of a long bone is mostly stored fat.)
       `,
-      figure: {
-        type: 'body-map', view: 'body', show: ['skeleton'], zoom: false,
-        markers: [{ at: 'bone-marrow', color: 'red' }],
-        labels: [{ at: [250, 540], text: 'Marrow, inside the bone: makes blood cells', column: 'right' }, 'skull', 'ribs', 'pelvis'],
-        alt: 'The skeleton of a body facing the viewer, with the skull, the ribs and the pelvis named. A point inside the thigh bone is marked as bone marrow.',
-      },
+      figure: photo(MEDIA['long-bone'], {
+        alt: 'A labelled drawing of a thigh bone cut open along its length. The rounded ends are filled with a red-flecked sponge of bone, labelled spongy bone and red bone marrow. The long shaft is a tube of dense bone, labelled compact bone, around a hollow that holds yellow bone marrow. An artery enters the shaft through its side, and smooth cartilage caps both ends.',
+        caption: 'A thigh bone cut open: a textbook drawing',
+        creditLabel: 'Illustration',
+        mode: 'label',
+        hotspots: BONE_SPOTS,
+      }),
     },
     {
       id: 'bone-alive',
@@ -358,9 +394,20 @@ export default {
         |---|---|
         ${Object.entries(INJURIES).map(([word, v]) => `| **${capital(word)}** | ${capital(v.what)} |`).join('\n        ')}
 
-        In the picture, the tendon is 1 and the ligament is 2.
+        The drawing shows a right knee from the front. A **tendon**
+        joins the thigh muscle to the kneecap (*patella*); each
+        **ligament** joins one bone to another.
       `,
-      figure: JOINT_FIGURE,
+      figure: photo(MEDIA['knee-front'], {
+        alt: 'A textbook drawing of a right knee seen from the front, with its parts named in print. The red quadriceps muscle of the thigh narrows into a white tendon that runs down to the kneecap. Below the kneecap a white band, the patellar ligament, runs on to the shin bone. At each side of the knee a narrow band, a collateral ligament, joins the thigh bone to a bone of the lower leg.',
+        caption: 'A right knee from the front: a textbook drawing',
+        creditLabel: 'Illustration',
+        mode: 'label',
+        hotspots: [
+          { id: 'tendon', x: 0.465, y: 0.275, r: 0.035, color: 'blue', label: 'Tendon: muscle to bone', alt: 'a white band between the red muscle and the kneecap' },
+          { id: 'ligament', x: 0.485, y: 0.68, r: 0.035, color: 'green', label: 'Ligament: bone to bone', alt: 'a white band between the kneecap and the shin bone' },
+        ],
+      }),
     },
     {
       id: 'injuries',

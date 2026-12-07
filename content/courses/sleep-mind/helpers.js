@@ -232,17 +232,16 @@ export const STRESS_CURVES = [
   { id: 'cortisol', label: 'cortisol', color: 'blue', halfLife: 25, rise: 12 },
 ];
 
-// What the alarm reaction does around the body: notes for the body diagram (ids from docs/BODY.md).
-export const ALARM_NOTES = {
-  brain: 'The brain: a small region deep inside, the amygdala, spots the threat and raises the alarm. Attention narrows onto the danger.',
-  eye: 'The eyes: the pupils widen and let in more light.',
-  heart: 'The heart beats faster and harder. Blood pressure rises, and more blood reaches the muscles.',
-  'right-lung': 'The lungs: breathing speeds up and the airways widen, to take in more oxygen.',
-  'left-lung': 'The lungs: breathing speeds up and the airways widen, to take in more oxygen.',
-  liver: 'The liver releases stored sugar (glucose) into the blood: quick fuel for muscles and brain.',
-  stomach: 'The stomach: digestion is put on hold, and blood is sent to the muscles instead. This is the "butterflies" feeling.',
-  'small-intestine': 'The gut: digestion is put on hold, and blood is sent to the muscles instead.',
-};
+// What the alarm reaction does around the body, part by part (any physiology textbook, "fight or flight").
+// The teaching screen of lesson 4 prints it as a table.
+export const ALARM_EFFECTS = [
+  { part: 'Brain', effect: 'A small region deep inside, the amygdala, spots the threat and raises the alarm. Attention narrows onto the danger.' },
+  { part: 'Eyes', effect: 'The pupils widen and let in more light.' },
+  { part: 'Heart', effect: 'It beats faster and harder. Blood pressure rises, and more blood reaches the muscles.' },
+  { part: 'Lungs', effect: 'Breathing speeds up and the airways widen, to take in more oxygen.' },
+  { part: 'Liver', effect: 'It releases stored sugar (glucose) into the blood: quick fuel for muscles and brain.' },
+  { part: 'Stomach and gut', effect: 'Digestion is put on hold, and blood is sent to the muscles instead. This is the "butterflies" feeling.' },
+];
 
 // Stressors for the "sprint or marathon?" question. acute: over within minutes or hours. chronic: goes on for weeks, months or years.
 export const STRESSORS = [

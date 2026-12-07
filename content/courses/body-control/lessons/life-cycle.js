@@ -50,16 +50,18 @@ export default {
         is packed into **${LIFE.chromosomes} chromosomes**, kept in the cell's nucleus.
 
         The ${LIFE.chromosomes} come as **${LIFE.pairs} pairs**. One chromosome of each pair came
-        from each parent.
+        from each parent. (The picture shows the chromosomes of one cell
+        that was dividing, which is when they are packed tightest.)
 
         A stretch of DNA that holds the recipe for one protein is a
         **gene**. You have about 20,000 genes.
       `,
-      figure: {
-        type: 'body-map', view: 'cell',
-        labels: [{ id: 'nucleus', text: 'Nucleus: holds the chromosomes' }],
-        alt: 'One cell cut open, showing the structures inside it. The large round nucleus near the middle is named.',
-      },
+      figure: photo(MEDIA.chromosomes, {
+        alt: 'A microscope picture in black and white: several dozen short pale rods, some straight and some bent, lie scattered on a black background. A scale bar marks 5 micrometres, about the length of the longer rods.',
+        caption: 'The chromosomes of one human cell, stained and spread out on a slide: a micrograph',
+        creditLabel: 'Micrograph',
+        maxWidth: 330,
+      }),
     },
     {
       id: 'karyotype',
@@ -128,13 +130,27 @@ export default {
         hollow, muscular organ about the size of a pear. If the egg meets
         a sperm on the way, it is fertilised.
 
-        The figure shows the lower abdomen of a female body, facing you.
-        The two small ovals at the sides are the ovaries, and a thin
-        tube leads from each.
+        The diagram shows these organs from the front, between the hip
+        bones; on the left they are drawn cut open. Three parts are
+        marked.
         **Tap the organ in which the fertilised egg settles and grows.**
       `,
-      widget: { type: 'body-map', view: 'body', bounds: [100, 335, 300, 495], mode: 'pick', show: ['female', 'bladder', 'pelvis'], pickable: ['ovaries', 'uterus', 'bladder'], answer: 'uterus', zoom: false, alt: 'The lower abdomen of a body facing the viewer, with the pelvis. Low in the middle is a pear-shaped organ with a small oval organ on either side of it, joined to it by a thin tube, and below it a rounded organ.' },
-      check: (s) => s.picked === 'uterus' || (s.picked === 'ovaries' ? 'Those are the ovaries, where the eggs come from. The fertilised egg travels on from there.' : s.picked === 'bladder' ? 'That is the bladder, which stores urine. It sits just in front of and below the organ you are looking for.' : false),
+      widget: photo(MEDIA['female-organs'], {
+        alt: 'A schematic line drawing of the female reproductive organs seen from the front, between the hip bones. In the middle is the pear-shaped uterus, which narrows downward into the cervix and opens into the vagina. From each upper corner of the uterus a thin tube leads sideways to a small oval ovary. On the left the organs are drawn cut open. The parts are named in print.',
+        caption: 'The female reproductive organs from the front: a schematic drawing',
+        creditLabel: 'Diagram',
+        mode: 'pick',
+        hotspots: [
+          { id: 'ovaries', x: 0.255, y: 0.537, r: 0.05, color: 'orange', label: 'An ovary', alt: 'a small yellow oval beside the middle organ' },
+          { id: 'uterus', x: 0.483, y: 0.564, color: 'blue', label: 'Uterus', alt: 'a pear-shaped organ in the middle, wide at the top',
+            shape: [[0.38, 0.45], [0.393, 0.415], [0.425, 0.396], [0.5, 0.389], [0.575, 0.397], [0.603, 0.419], [0.615, 0.456], [0.612, 0.51], [0.605, 0.55], [0.593, 0.597], [0.575, 0.642], [0.567, 0.671], [0.43, 0.671], [0.422, 0.642], [0.4, 0.591], [0.383, 0.537], [0.378, 0.483]] },
+          { id: 'tube', x: 0.725, y: 0.439, color: 'green', label: 'A fallopian tube', alt: 'a thin tube that leads from the top of the middle organ out to the side',
+            shape: [[0.617, 0.46], [0.642, 0.452], [0.658, 0.466], [0.67, 0.454], [0.692, 0.459], [0.7, 0.436], [0.725, 0.432], [0.75, 0.413], [0.775, 0.399], [0.8, 0.395], [0.825, 0.4], [0.84, 0.416], [0.843, 0.45], [0.838, 0.483], [0.83, 0.503], [0.82, 0.499], [0.817, 0.463], [0.813, 0.436], [0.8, 0.423], [0.78, 0.419], [0.758, 0.427], [0.733, 0.443], [0.708, 0.459], [0.695, 0.481], [0.68, 0.472], [0.662, 0.486], [0.642, 0.472], [0.62, 0.479]] },
+        ],
+      }),
+      check: (s) => s.picked === 'uterus'
+        || (s.picked === 'ovaries' ? 'That is an ovary, where the eggs come from. The fertilised egg travels on from there.'
+          : s.picked === 'tube' ? 'That is one of the tubes. The egg travels along it, and may be fertilised there, but it does not stay.' : false),
       solution: { picked: 'uterus' },
       explain: `
         The **uterus**. Its lining thickens each month in readiness, and

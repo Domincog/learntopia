@@ -33,20 +33,20 @@ export const CELL_SIZES = [
   { id: 'egg', name: 'egg cell', a: 'A human egg cell, one of the largest cells in the body,', um: 100, measure: 'across', spans: [0.5, 1, 2] },
 ];
 
-// The eleven organ systems as most textbooks count them. `map` is the body-map system id.
+// The eleven organ systems as most textbooks count them.
 // `organs` are unambiguous members (the pancreas, which works for two systems, is deliberately left out).
 export const SYSTEMS = [
-  { id: 'circulatory', name: 'Circulatory system', job: 'carries oxygen, fuel and wastes to and from every cell', organs: ['heart', 'arteries and veins'], map: 'circulatory' },
-  { id: 'respiratory', name: 'Respiratory system', job: 'brings oxygen into the body and gets rid of carbon dioxide', organs: ['lungs', 'windpipe'], map: 'respiratory' },
-  { id: 'digestive', name: 'Digestive system', job: 'breaks food down and absorbs it into the blood', organs: ['stomach', 'small intestine'], map: 'digestive' },
-  { id: 'urinary', name: 'Urinary system', job: 'filters the blood and removes wastes and spare water as urine', organs: ['kidneys', 'bladder'], map: 'urinary' },
-  { id: 'nervous', name: 'Nervous system', job: 'senses, decides and sends fast electrical signals', organs: ['brain', 'spinal cord'], map: 'nervous' },
-  { id: 'endocrine', name: 'Endocrine system', job: 'sends slower chemical messages, called hormones, through the blood', organs: ['thyroid gland', 'adrenal glands'], map: 'endocrine' },
-  { id: 'immune', name: 'Immune and lymphatic system', job: 'finds and destroys germs and damaged cells', organs: ['lymph nodes', 'spleen'], map: 'immune' },
-  { id: 'skeleton', name: 'Skeleton', job: 'supports and protects the body, and makes blood cells in its marrow', organs: ['skull', 'ribs'], map: 'skeleton' },
-  { id: 'muscles', name: 'Muscles', job: 'move the body by pulling on bones', organs: ['biceps', 'hamstrings'], map: 'muscles' },
-  { id: 'skin', name: 'Skin', job: 'forms a waterproof barrier and helps to control temperature', organs: ['sweat glands', 'hair and nails'], map: 'skin' },
-  { id: 'reproductive', name: 'Reproductive system', job: 'makes the cells that can start a new human being', organs: ['uterus', 'prostate'], map: 'reproductive' },
+  { id: 'circulatory', name: 'Circulatory system', job: 'carries oxygen, fuel and wastes to and from every cell', organs: ['heart', 'arteries and veins'] },
+  { id: 'respiratory', name: 'Respiratory system', job: 'brings oxygen into the body and gets rid of carbon dioxide', organs: ['lungs', 'windpipe'] },
+  { id: 'digestive', name: 'Digestive system', job: 'breaks food down and absorbs it into the blood', organs: ['stomach', 'small intestine'] },
+  { id: 'urinary', name: 'Urinary system', job: 'filters the blood and removes wastes and spare water as urine', organs: ['kidneys', 'bladder'] },
+  { id: 'nervous', name: 'Nervous system', job: 'senses, decides and sends fast electrical signals', organs: ['brain', 'spinal cord'] },
+  { id: 'endocrine', name: 'Endocrine system', job: 'sends slower chemical messages, called hormones, through the blood', organs: ['thyroid gland', 'adrenal glands'] },
+  { id: 'immune', name: 'Immune and lymphatic system', job: 'finds and destroys germs and damaged cells', organs: ['lymph nodes', 'spleen'] },
+  { id: 'skeleton', name: 'Skeleton', job: 'supports and protects the body, and makes blood cells in its marrow', organs: ['skull', 'ribs'] },
+  { id: 'muscles', name: 'Muscles', job: 'move the body by pulling on bones', organs: ['biceps', 'hamstrings'] },
+  { id: 'skin', name: 'Skin', job: 'forms a waterproof barrier and helps to control temperature', organs: ['sweat glands', 'hair and nails'] },
+  { id: 'reproductive', name: 'Reproductive system', job: 'makes the cells that can start a new human being', organs: ['uterus', 'prostate'] },
 ];
 export const systemById = (id) => SYSTEMS.find((sy) => sy.id === id);
 
@@ -211,18 +211,42 @@ export const ENZYME_PAIRS = [
 // 24 to 36 m² for the small intestine.
 export const VILLI_SUMS = [[0.4, 60], [0.5, 60], [0.6, 60], [0.4, 80], [0.3, 100], [0.3, 120], [0.25, 120]];
 
-/* ------------------------------------------- organs on the body diagram (lesson 1) */
+/* ------------------------------------------ organs on the trunk picture (lesson 1) */
 
-// Organs a learner is asked to find on the body-map (view 'torso'). The kidneys are left out: from the front
-// they are hidden behind the liver, the stomach and the intestines (lesson 7 finds them from behind). `ids` are
-// the body-map structures that count as the answer; `where` completes the sentence "The … lies/lie …" (sides are the person's own).
+// Parts of the picture 'trunk-organs' (Mikael Häggström, "Surface projections of the organs of the trunk",
+// public domain): a see-through drawing of the trunk from the front, without names. Each outline was traced
+// on the stored picture and stays inside the part it marks. Organs overlap in a see-through drawing, so an
+// outline covers only what can be told apart: the lungs above the liver, the lower half of the right kidney,
+// the coils of both intestines together. The stomach, the pancreas and the spleen cannot be told apart
+// reliably in this picture and are left out. Sides are the person's own: the liver is on the person's
+// right, which is the viewer's left.
+export const TRUNK_PARTS = [
+  { id: 'heart', x: 0.52, y: 0.3, label: 'Heart', alt: 'a rounded shape in the middle of the chest', color: 'red',
+    shape: [[0.43, 0.2], [0.47, 0.175], [0.53, 0.185], [0.585, 0.205], [0.62, 0.24], [0.645, 0.29], [0.65, 0.34], [0.62, 0.365], [0.55, 0.375], [0.48, 0.375], [0.43, 0.36], [0.405, 0.32], [0.405, 0.26]] },
+  { id: 'right-lung', x: 0.31, y: 0.25, label: 'Right lung', alt: 'a large shape under the ribs, on the left of the picture', color: 'blue',
+    shape: [[0.39, 0.09], [0.42, 0.13], [0.41, 0.2], [0.4, 0.3], [0.41, 0.36], [0.33, 0.37], [0.25, 0.38], [0.225, 0.3], [0.25, 0.2], [0.3, 0.13], [0.35, 0.09]] },
+  { id: 'left-lung', x: 0.71, y: 0.25, label: 'Left lung', alt: 'a large shape under the ribs, on the right of the picture', color: 'blue',
+    shape: [[0.61, 0.09], [0.66, 0.1], [0.72, 0.15], [0.77, 0.24], [0.795, 0.34], [0.79, 0.4], [0.72, 0.385], [0.66, 0.37], [0.655, 0.3], [0.63, 0.23], [0.6, 0.19], [0.595, 0.13]] },
+  { id: 'liver', x: 0.33, y: 0.48, label: 'Liver', alt: 'a broad dark shape below the chest, on the left of the picture', color: 'orange',
+    shape: [[0.215, 0.41], [0.3, 0.385], [0.4, 0.385], [0.46, 0.4], [0.5, 0.44], [0.5, 0.495], [0.44, 0.52], [0.4, 0.53], [0.35, 0.56], [0.3, 0.58], [0.22, 0.585], [0.2, 0.5]] },
+  { id: 'right-kidney', x: 0.32, y: 0.635, label: 'Right kidney', alt: 'a dark rounded shape at the waist, on the left of the picture', color: 'violet',
+    shape: [[0.255, 0.6], [0.3, 0.595], [0.36, 0.6], [0.385, 0.62], [0.375, 0.655], [0.34, 0.675], [0.3, 0.67], [0.265, 0.645]] },
+  { id: 'left-kidney', x: 0.74, y: 0.6, label: 'Left kidney', alt: 'a dark rounded shape at the waist, on the right of the picture', color: 'violet',
+    shape: [[0.67, 0.61], [0.7, 0.64], [0.735, 0.652], [0.77, 0.64], [0.795, 0.6], [0.8, 0.55], [0.78, 0.52], [0.74, 0.53], [0.7, 0.56], [0.67, 0.585]] },
+  { id: 'intestines', x: 0.5, y: 0.8, label: 'Intestines', alt: 'pale coils that fill the lower part of the trunk', color: 'green',
+    shape: [[0.21, 0.7], [0.27, 0.68], [0.4, 0.69], [0.5, 0.72], [0.62, 0.68], [0.75, 0.67], [0.84, 0.72], [0.85, 0.8], [0.8, 0.86], [0.68, 0.88], [0.5, 0.87], [0.33, 0.88], [0.23, 0.85], [0.2, 0.78]] },
+  { id: 'bladder', x: 0.515, y: 0.95, label: 'Bladder', alt: 'a rounded shape at the bottom of the picture, in the middle', color: 'yellow',
+    shape: [[0.42, 0.905], [0.5, 0.89], [0.58, 0.9], [0.625, 0.93], [0.635, 0.97], [0.6, 0.995], [0.42, 0.995], [0.395, 0.965], [0.4, 0.925]] },
+];
+
+// Organs a learner is asked to find on that picture. `ids` are the parts of TRUNK_PARTS that count as the
+// answer; `where` completes the sentence "The … lies/lie …" (sides are the person's own).
 export const ORGANS = [
   { name: 'heart', ids: ['heart'], verb: 'lies', where: 'in the middle of the chest, between the lungs, with its tip pointing to the person\'s left' },
   { name: 'lungs', ids: ['right-lung', 'left-lung'], verb: 'lie', where: 'on either side of the heart and fill most of the chest' },
   { name: 'liver', ids: ['liver'], verb: 'lies', where: 'in the upper right of the abdomen, tucked under the ribs' },
-  { name: 'stomach', ids: ['stomach'], verb: 'lies', where: 'in the upper left of the abdomen, just under the diaphragm' },
-  { name: 'small intestine', ids: ['small-intestine'], verb: 'lies', where: 'coiled in the middle of the abdomen' },
-  { name: 'large intestine', ids: ['large-intestine'], verb: 'lies', where: 'round the edge of the abdomen, framing the small intestine' },
+  { name: 'kidneys', ids: ['right-kidney', 'left-kidney'], verb: 'lie', where: 'high at the back of the abdomen, one on each side of the spine' },
+  { name: 'intestines', ids: ['intestines'], verb: 'lie', where: 'coiled in the lower abdomen, below the liver and the stomach' },
   { name: 'bladder', ids: ['bladder'], verb: 'lies', where: 'low in the pelvis, in the midline' },
 ];
 

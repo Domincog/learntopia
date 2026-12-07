@@ -170,7 +170,7 @@ export default {
         creditLabel: 'Diagram',
         mode: 'label', highlight: ['mitochondria', 'mitochondria-2'],
         legend: [{ color: 'orange', label: 'Mitochondria: fuel is burned with oxygen, and ATP is recharged' }],
-        hotspots: CELL_PARTS.filter((part) => ['mitochondria', 'mitochondria-2', 'nucleus', 'cell-membrane'].includes(part.id)),
+        hotspots: CELL_PARTS.filter((part) => part.id.startsWith('mitochondria')),
       }),
     },
     {

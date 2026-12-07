@@ -3,7 +3,7 @@
 // Driving question: the world outside keeps changing. How does the body keep the world inside so steady?
 import { photo } from '../../../media.js';
 import { MEDIA } from '../../../media/body-systems/index.js';
-import { BALANCE, TEMP_RESPONSES, ADH_LOOP, STEADY, PEOPLE, grouped, say } from '../helpers.js';
+import { BALANCE, TEMP_RESPONSES, ADH_LOOP, STEADY, PEOPLE, TRUNK_PARTS, grouped, say } from '../helpers.js';
 
 const LOOP_ALT = 'A graph of core body temperature over one hour after a person steps out into the cold, with the healthy range from 36.5 to 37.5 degrees marked. Sliders set how strongly the body responds and how long the response takes to act.';
 const WATER_ALT = 'Two bars for one day: water coming in (drinks and food, and water made by the cells) and water going out (breath, skin and stool; sweat; urine). Above them, how much the kidneys filter and take back, the level of the hormone ADH and the colour of the urine. Sliders set the water taken in and the sweat lost.';
@@ -48,6 +48,15 @@ const KIDNEY_PLATE = [
   { id: 'spleen', x: 0.275, y: 0.352, r: 0.04, label: 'Spleen' },
   { id: 'liver', x: 0.69, y: 0.365, r: 0.04, label: 'Liver' },
 ];
+
+// "Place the kidney" on the unlabelled drawing of the trunk (TRUNK_PARTS in helpers.js). A marker counts when it
+// is on one of the two outlined kidneys, or within a tenth of the picture's width of the middle of one:
+// the upper half of the right kidney lies behind the liver in this drawing, so a tap there lands on the
+// liver's outline and is still right. The middles were read off the stored picture.
+const KIDNEY_MIDDLES = [[0.32, 0.615], [0.735, 0.59]];
+const TRUNK_ASPECT = MEDIA['trunk-organs'].width / MEDIA['trunk-organs'].height;
+const onKidney = (s) => /-kidney$/.test(s.picked || '')
+  || KIDNEY_MIDDLES.some(([x, y]) => Math.hypot(s.point.x - x, (s.point.y - y) / TRUNK_ASPECT) <= 0.1);
 
 export default {
   id: 'kidneys-balance',
@@ -255,22 +264,24 @@ export default {
       type: 'interact',
       title: 'Higher than you think',
       text: `
-        Here is the trunk **from behind** again, this time without the kidneys.
+        Now the trunk **from the front**, in a see-through drawing without names. (You are
+        facing the person, so their right side is on your left.)
 
-        **Put the marker where one of the kidneys is.** Within 4 cm counts.
+        **Put the marker on one of the kidneys.** A tap on a kidney or right beside it counts.
       `,
-      widget: {
-        type: 'body-map', view: 'back-torso', mode: 'place', show: ['spine', 'ribs', 'pelvis'],
-        pin: { label: 'Kidney', color: 'violet' },
-        targets: [{ id: 'left', at: 'left-kidney', label: 'the left kidney' }, { id: 'right', at: 'right-kidney', label: 'the right kidney' }],
-        alt: 'The trunk seen from behind, with the spine, the ribs and the pelvis. A marker can be moved to any place on it.',
-      },
+      widget: photo(MEDIA['trunk-organs'], {
+        alt: 'A see-through drawing of the trunk seen from the front, without names: the ribs and the spine, and the organs of the chest and the abdomen. A marker can be put anywhere on it.',
+        creditLabel: 'Illustration', maxWidth: 380,
+        mode: 'point',
+        hotspots: TRUNK_PARTS,
+      }),
       check: (s) => {
-        if (!s.placed) return 'Move the marker first.';
-        if (s.distance <= 4) return true;
-        return `That is about ${Math.round(s.distance)} cm from the nearest kidney. The kidneys lie higher than most people expect: on either side of the spine, partly tucked under the lowest ribs.`;
+        if (!s.point) return 'Tap the picture to place the marker first.';
+        if (onKidney(s)) return true;
+        const high = 'The kidneys lie higher than most people expect: on either side of the spine, partly tucked under the lowest ribs.';
+        return s.picked ? `That is the ${s.label.toLowerCase()}. ${high}` : `There is no kidney there. ${high}`;
       },
-      solution: { at: 'left-kidney' },
+      solution: { picked: 'left-kidney' },
       hints: ['They are not down in the pelvis. Look on either side of the spine, at the level of the lowest ribs.'],
       explain: `
         The kidneys sit **high at the back of the abdomen**, one on each side of the spine,

@@ -27,7 +27,8 @@
  *   focus: [0.5, 0.3],                            //   with 'cover': the point of the picture that must stay in view
  *   magnify: 1.5,                                 //   with 'cover': enlarge the picture this many times around `focus` (1 = not at all)
  *   maxWidth: 640,                                // optional: largest display width in px
- *   zoom: true,                                   // false removes the enlarge button
+ *   zoom: true,                                   // false removes the enlarge button (a picture with parts has the button
+ *                                                 //   in a free corner; a 'point' picture has none)
  *
  *   hotspots: [                                   // parts of the picture, in fractions of its width and height
  *     { id: 'tower', x: 0.52, y: 0.31, r: 0.07, label: 'Central tower', alt: 'the tallest tower' },
@@ -164,6 +165,22 @@ export function shapeArea(shape, aspect) {
 }
 
 /** Theme colours a part may be lit in. */
+/**
+ * The corner of the picture that no part's mark sits in, for the enlarge button of a picture with
+ * parts: 'br', 'bl', 'tr' or 'tl' (bottom right when every corner is taken).
+ */
+export function freeCorner(spots) {
+  const near = (sp, right, bottom) => {
+    const pts = [[sp.x, sp.y]];
+    const r = isShape(sp.shape) ? 0 : (sp.r || 0);
+    return pts.some(([x, y]) => (right ? x + r > 0.8 : x - r < 0.2) && (bottom ? y + r > 0.8 : y - r < 0.2));
+  };
+  for (const [name, right, bottom] of [['br', true, true], ['bl', false, true], ['tr', true, false], ['tl', false, false]]) {
+    if (!(spots || []).some((sp) => near(sp, right, bottom))) return name;
+  }
+  return 'br';
+}
+
 export const SPOT_COLORS = ['blue', 'red', 'green', 'orange', 'violet', 'teal', 'pink', 'yellow'];
 
 /** With fit 'cover': the part of a width × height picture that shows in a box of shape `boxAspect`. */
@@ -214,6 +231,9 @@ addStyles('photo', `
     opacity: 0.9; transition: transform 0.09s ease, opacity 0.15s ease;
   }
   .widget-photo .ph-zoom:hover { opacity: 1; transform: scale(1.06); }
+  .widget-photo .ph-zoom.at-bl { right: auto; left: 8px; }
+  .widget-photo .ph-zoom.at-tr { bottom: auto; top: 8px; }
+  .widget-photo .ph-zoom.at-tl { right: auto; left: 8px; bottom: auto; top: 8px; }
   .widget-photo .ph-credit { margin: 0; font-size: var(--fs-xs); line-height: 1.35; color: var(--ink-3); text-align: right; overflow-wrap: anywhere; }
   .widget-photo .ph-credit a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 2px; }
   .widget-photo .ph-credit a:hover { color: var(--ink); }
@@ -439,9 +459,15 @@ export default function create(spec, env) {
 
   /* enlarge */
   let dialog = null;
-  const canZoom = !compact && mode === 'plain' && spec.zoom !== false && typeof HTMLDialogElement === 'function';
-  if (canZoom) {
-    const open = () => {
+  // A plain picture is enlarged by a tap on it or on the round button. A picture with parts keeps
+  // its taps for the parts, so it gets the button only, in a corner that no part sits in; a picture
+  // the learner points at ('point') has no free corner to give away.
+  const zoomable = !compact && spec.zoom !== false && typeof HTMLDialogElement === 'function';
+  const canZoom = zoomable && mode === 'plain';
+  const canZoomParts = zoomable && mode !== 'plain' && mode !== 'point';
+  let openZoom = null;
+  if (canZoom || canZoomParts) {
+    const open = openZoom = () => {
       if (!dialog) {
         const close = h('button.ph-lb-close', { type: 'button', 'aria-label': 'Close the enlarged picture', onclick: () => dialog.close() }, icon('x', 22));
         dialog = h('dialog.ph-lightbox', { 'aria-label': 'Enlarged picture' },
@@ -455,9 +481,11 @@ export default function create(spec, env) {
       }
       if (!dialog.open) dialog.showModal();
     };
-    canvas.classList.add('is-zoomable');
-    img.addEventListener('click', open);
-    canvas.appendChild(h('button.ph-zoom', { type: 'button', 'aria-label': 'Enlarge the picture', title: 'Enlarge', onclick: open }, icon('search', { size: 18, stroke: 2.4 })));
+    if (canZoom) {
+      canvas.classList.add('is-zoomable');
+      img.addEventListener('click', open);
+      canvas.appendChild(h('button.ph-zoom', { type: 'button', 'aria-label': 'Enlarge the picture', title: 'Enlarge', onclick: open }, icon('search', { size: 18, stroke: 2.4 })));
+    }
   }
 
   /* parts of the picture */
@@ -730,6 +758,10 @@ export default function create(spec, env) {
       })), fr.readouts);
     }
     canvas.appendChild(layer);
+    if (canZoomParts) {
+      const corner = freeCorner(spots);
+      canvas.appendChild(h('button', { class: cx('ph-zoom', `at-${corner}`), type: 'button', 'aria-label': 'Enlarge the picture', title: 'Enlarge', onclick: openZoom }, icon('search', { size: 18, stroke: 2.4 })));
+    }
     paint();
     if (typeof ResizeObserver === 'function' && spots.some((sp) => sp.label)) { watcher = new ResizeObserver(arrangeSoon); watcher.observe(canvas); }
   }

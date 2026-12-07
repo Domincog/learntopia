@@ -3,9 +3,16 @@
 // Driving question: why does your hand leave a hot pan before you feel the pain?
 import { photo } from '../../../media.js';
 import { MEDIA } from '../../../media/body-control/index.js';
-import { DISCLAIMER, NERVE, NERVE_PATHS, NERVE_FIBRES, SYNAPSE_STEPS, BRAIN, AUTONOMIC, NEURON_FIGURE, REFLEX_FIGURE, tidyNum } from '../helpers.js';
+import { DISCLAIMER, NERVE, NERVE_PATHS, NERVE_FIBRES, SYNAPSE_STEPS, BRAIN, AUTONOMIC, REFLEX_FIGURE, tidyNum } from '../helpers.js';
 
 const BRAIN_IDS = Object.keys(BRAIN);
+
+/** The published drawing of a neuron, which prints the names of its parts; used by the two steps about those parts. */
+const NEURON_PICTURE = photo(MEDIA.neuron, {
+  alt: 'A labelled drawing of a nerve cell, lying from left to right: branching dendrites around a cell body with a nucleus, then one long axon wrapped in a row of myelin segments with small gaps between them, ending in a spray of fine branches labelled axon terminal.',
+  caption: 'A neuron with a myelinated axon: a simplified drawing',
+  creditLabel: 'Illustration',
+});
 
 /**
  * The six parts of the brain, outlined on the published drawing "brain-lobes" (a brain seen from its
@@ -28,9 +35,29 @@ const BRAIN_SHAPES = {
 };
 /** The same six parts as hotspots: the name from the BRAIN table, and what the part mainly does as its note. */
 const BRAIN_SPOTS = BRAIN_IDS.map((id) => ({ id, label: BRAIN[id][0], note: `Deals mainly with ${BRAIN[id][1]}.`, ...BRAIN_SHAPES[id] }));
+/**
+ * Three parts outlined on the published drawing "brain-section" (a brain cut down the middle), traced on
+ * that picture. The band of fibres is outlined only where both of its edges are printed; the brainstem
+ * outline stops where the stalk narrows, because the drawing prints no border between it and the spinal cord.
+ */
+const SECTION_SPOTS = [
+  { id: 'bridge', x: 0.47, y: 0.205, color: 'orange', label: 'The bridge of fibres between the two halves', alt: 'a thick curved band in the middle of the brain',
+    shape: [[0.262, 0.288], [0.262, 0.262], [0.272, 0.24], [0.29, 0.218], [0.315, 0.203], [0.35, 0.192], [0.4, 0.184], [0.45, 0.176], [0.5, 0.171], [0.54, 0.174], [0.562, 0.184], [0.588, 0.208], [0.62, 0.232], [0.66, 0.254], [0.698, 0.276], [0.722, 0.302], [0.733, 0.328], [0.733, 0.345], [0.722, 0.357], [0.7, 0.361], [0.682, 0.352], [0.662, 0.335], [0.645, 0.31], [0.625, 0.285], [0.6, 0.262], [0.565, 0.243], [0.52, 0.233], [0.47, 0.232], [0.43, 0.24], [0.395, 0.256], [0.372, 0.278], [0.36, 0.3], [0.33, 0.312], [0.295, 0.308]] },
+  { id: 'cerebellum', x: 0.77, y: 0.55, color: 'violet', label: 'Cerebellum', alt: 'a finely folded part under the back of the brain',
+    shape: [[0.642, 0.46], [0.655, 0.44], [0.675, 0.423], [0.705, 0.412], [0.74, 0.42], [0.775, 0.428], [0.805, 0.447], [0.84, 0.468], [0.862, 0.485], [0.882, 0.52], [0.886, 0.548], [0.876, 0.585], [0.852, 0.61], [0.82, 0.63], [0.78, 0.642], [0.74, 0.648], [0.7, 0.647], [0.668, 0.632], [0.652, 0.61], [0.647, 0.575], [0.657, 0.54], [0.668, 0.52], [0.65, 0.5], [0.64, 0.48]] },
+  { id: 'brainstem', x: 0.53, y: 0.52, color: 'teal', label: 'Brainstem', alt: 'a stalk leading down from the middle of the brain',
+    shape: [[0.468, 0.422], [0.482, 0.407], [0.505, 0.403], [0.528, 0.41], [0.545, 0.432], [0.563, 0.46], [0.582, 0.495], [0.596, 0.535], [0.605, 0.575], [0.608, 0.615], [0.605, 0.655], [0.597, 0.695], [0.535, 0.695], [0.537, 0.678], [0.522, 0.665], [0.517, 0.645], [0.525, 0.622], [0.5, 0.615], [0.478, 0.6], [0.46, 0.572], [0.45, 0.54], [0.45, 0.5], [0.458, 0.482], [0.468, 0.47], [0.464, 0.448]] },
+  { id: 'cord', x: 0.535, y: 0.87, r: 0.05, label: 'Spinal cord', alt: 'the long cord that continues downwards' },
+];
 const BRAIN_ALT = 'A drawing of a brain seen from its left side, each part printed in its own colour and named: the frontal lobe at the front, the parietal lobe behind it at the top, the occipital lobe at the back, the temporal lobe low on the side, the finely ridged cerebellum underneath at the back, and the brain stem leading down from the underside.';
 const BRAIN_CAPTION = 'The brain from its left side: a simplified textbook drawing';
 const IMPULSE = { type: 'nerve-impulse', threshold: 4, speeds: { bare: NERVE.slowSpeed, myelin: NERVE.fastSpeed } };
+
+const NERVES_PICTURE = photo(MEDIA['nervous-system'], {
+  alt: 'A diagram of a whole body facing the viewer. The brain and the spinal cord, which runs down the middle of the back from the brain to just below the ribs, are drawn in yellow. Blue nerves branch from them into the face, the trunk, both arms and both legs, down to the fingers and toes. Boxes at the sides name the parts in print: the cerebrum, cerebellum, brainstem and spinal cord, and many single nerves.',
+  caption: 'Brain and spinal cord (yellow) and the nerves that branch from them (blue): a diagram',
+  creditLabel: 'Diagram',
+});
 
 export default {
   id: 'nervous-system',
@@ -99,17 +126,17 @@ export default {
           signal travel far faster
         - the **axon endings** pass the signal on to the next cell
 
-        What we call a *nerve* is a bundle of thousands of axons, like
-        wires in a cable.
+        In the drawing the signal runs from left to right, and the axon
+        endings are labelled *axon terminal*. What we call a *nerve* is a
+        bundle of thousands of axons, like wires in a cable.
       `,
-      figure: NEURON_FIGURE,
+      figure: NEURON_PICTURE,
     },
     {
       id: 'neuron-parts',
       type: 'match',
       title: 'Four parts, four jobs',
       text: '**Match each part of a neuron to its job.**',
-      figure: NEURON_FIGURE,
       pairs: [
         ['Dendrites', 'Collect incoming signals'],
         ['Axon', 'Carries the signal away'],
@@ -132,7 +159,9 @@ export default {
         fibres, which are wrapped in myelin, and as little as
         **${NERVE.slowSpeed} metre per second** on the slowest, which are bare.
 
-        So the time for a journey is **distance ÷ speed**.
+        So the time for a journey is **distance ÷ speed**. The journeys
+        are long: from the big toe up the nerves of the leg to the spinal
+        cord is about ${tidyNum(NERVE_PATHS[1][1])} m in a tall adult.
 
         :::example A worked example
         A signal has **0.6 m** to travel, along a fibre that carries it at
@@ -142,12 +171,7 @@ export default {
         - One second is 1,000 milliseconds, so that is 0.02 × 1,000 = **20 ms**.
         :::
       `,
-      figure: {
-        type: 'body-map', view: 'body', show: ['brain', 'spinal-cord', 'nerves'], zoom: false,
-        flows: [{ path: ['toes:left', 'knee-joint:left', 'hip-joint:left', [200, 400]], color: 'orange', label: `From the big toe to the spinal cord: about ${tidyNum(NERVE_PATHS[1][1])} m in a tall adult` }],
-        labels: ['brain', 'spinal-cord', 'nerves'],
-        alt: 'A whole body facing the viewer, showing the brain, the spinal cord and the main nerves that branch from it into the arms and legs. An arrow follows a nerve from the big toe up the leg to the lower end of the spinal cord.',
-      },
+      figure: NERVES_PICTURE,
     },
     {
       id: 'travel-time',
@@ -280,15 +304,17 @@ export default {
         tiny packets at the end of the axon. The next cell carries
         **receptors** that the transmitter fits.
 
-        In the diagram, a packet is called a *synaptic vesicle*, the gap
+        In the diagram, the end of the axon is at the top and the next
+        cell below it. A packet is called a *synaptic vesicle*, the gap
         the *synaptic cleft*, and the transmitter is drawn as green dots.
 
         **Put the handover in order.**
       `,
       figure: photo(MEDIA.synapse, {
         alt: 'A labelled diagram of a synapse. At the top, the swollen end of an axon holds round packets full of green dots; one packet has opened at the lower edge and is spilling its dots into a narrow gap. Below the gap is the surface of the next cell, studded with small Y-shaped receptors, some with a dot sitting in them.',
-        caption: 'A synapse, drawn as a diagram: the end of an axon (top) and the next cell (bottom)',
+        caption: 'A synapse, drawn as a diagram',
         creditLabel: 'Diagram',
+        maxWidth: 470,   // with four items to order below it, a wider picture pushes the last one off a laptop screen
       }),
       items: SYNAPSE_STEPS,
       labels: ['First', 'Last'],
@@ -312,18 +338,13 @@ export default {
         | [**Relay**]{.green} | **across**: from one neuron to the next, inside the spinal cord and brain |
         | [**Motor**]{.red} | **out**: from the spinal cord and brain to a muscle, which then contracts |
 
+        The long fibres of sensory and motor neurons run side by side in
+        the nerves (blue in the diagram).
+
         Most signals go up to the brain, are weighed there, and an order
         comes back down. A **reflex** is wired to take a short cut.
       `,
-      figure: {
-        type: 'body-map', view: 'body', bounds: [30, 20, 370, 572], show: ['brain', 'spinal-cord', 'nerves'], zoom: false,
-        flows: [
-          { path: ['fingertip:left', 'elbow-joint:left', [250, 197], [203, 180]], color: 'blue', label: 'Sensory neurons: signals in' },
-          { path: [[203, 150], 'brain'], color: 'green', label: 'Relay neurons: inside the spinal cord and brain', dashed: true },
-          { path: [[197, 180], [150, 197], 'elbow-joint:right', 'forearm:right'], color: 'red', label: 'Motor neurons: orders out to muscles' },
-        ],
-        alt: 'The upper half of a body facing the viewer, with the brain, the spinal cord and the main nerves. One arrow runs from a fingertip up the arm into the spinal cord; a dashed line runs up the spinal cord to the brain; another arrow runs from the spinal cord down the other arm to its muscles.',
-      },
+      figure: NERVES_PICTURE,
     },
     {
       id: 'reflex-arc',
@@ -333,7 +354,8 @@ export default {
       text: `
         Touch a hot pan and your hand jerks away before you feel any
         pain. A **reflex** like this is wired to skip the brain. The
-        picture shows the route, numbered 1 to 5.
+        diagram shows the route, numbered 1 to 5. (It is a sketch of the
+        wiring, not a picture of an arm.)
         **Complete the description.**
       `,
       figure: REFLEX_FIGURE,
@@ -420,13 +442,21 @@ export default {
           brain is only about 2% of body weight, yet it uses about
           **${NERVE.brainEnergyShare}%** of the body's energy at rest.
         - **The two halves work together**, through a thick bridge of
-          fibres. Some jobs lean to one side (language is mostly on the
-          left in most people), but nobody runs on one half.
+          fibres. (The picture shows a brain cut down the middle, between
+          its two halves: the cut goes through that bridge.) Some jobs
+          lean to one side (language is mostly on the left in most
+          people), but nobody runs on one half.
         - **Learning rewires it.** Practice strengthens some synapses and
           prunes others. This is **plasticity**: greatest in childhood,
           and it continues throughout life.
       `,
-      figure: photo(MEDIA['brain-lobes'], { alt: BRAIN_ALT, caption: BRAIN_CAPTION, creditLabel: 'Illustration' }),
+      figure: photo(MEDIA['brain-section'], {
+        alt: 'A drawing of a brain cut down the middle from front to back, forehead on the left. The folded outer part arches over a thick curved band of fibres. Below the band lie the inner parts of the brain; the stalk of the brainstem runs down from them into the spinal cord, and the finely folded cerebellum sits behind it, under the back of the brain.',
+        caption: 'A brain cut down the middle, between its two halves: a medical illustration',
+        creditLabel: 'Illustration',
+        mode: 'label',
+        hotspots: SECTION_SPOTS,
+      }),
     },
     {
       id: 'myths',

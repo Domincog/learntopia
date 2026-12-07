@@ -592,7 +592,52 @@ test('picture interactions accept exactly the right spot', () => {
   // top to bottom on a face: eyes, then nose, then mouth
   const at = Object.fromEntries(face.widget.hotspots.map((h) => [h.id, h]));
   assert.ok(at.eye.y < at.nose.y && at.nose.y < at.mouth.y, 'eyes above nose above mouth');
-  for (const h of face.widget.hotspots) assert.ok(h.alt && !/\b(eyes?|ears?|nose|nostrils?|mouth|lips?)\b/i.test(h.alt), `${h.id}: the hidden description does not name the part`);
+  // the question is which parts let germs in, not what the parts are called: the hidden description names each part,
+  // so that the step can be answered without seeing the painting, and it is not simply the label
+  for (const h of face.widget.hotspots) assert.ok(h.alt && h.alt !== h.label && h.alt.toLowerCase().includes(h.label.toLowerCase()), `${h.id}: the hidden description names the part`);
+  for (const h of face.widget.hotspots) assert.ok(isShape(h.shape) && inShape(h.shape, h.x, h.y), `${h.id}: outlined on the painting`);
+  assert.match(face.check({ picked: ['cheek', 'eye', 'nose'], labels: [] }), /Not the cheek: it is covered with ordinary skin/);
+});
+
+test('substances: the airways and the sites of cancer are marked on published pictures, and the words say what the pictures leave out', () => {
+  // smoke: a published painting of the end of a small airway; three parts named, none of them a claim the painting does not show
+  const smoke = fixed('substances', 'teach-smoke');
+  const airways = smoke.figures[0];
+  assert.equal(airways.type, 'photo');
+  assert.equal(airways.mode, 'label');
+  assert.deepEqual(airways.hotspots.map((h) => h.id), ['airway', 'sacs', 'vessels']);
+  for (const h of airways.hotspots) assert.ok(!/hair|cilia|windpipe/i.test(h.label), `${h.id}: the label names only what the painting shows`);
+  for (const word of [/small airway/, /air sacs/, /blood vessels/, /enlarged many times/]) assert.match(airways.alt, word);
+  // the cleaning hairs of the smoke table are too small for the painting, and the text says so
+  assert.match(flat(smoke.text), /lined with tiny cleaning hairs, too small to show in the picture/);
+  assert.match(flat(smoke.text), /down the windpipe and through ever smaller airways to the air sacs, and from there into the blood/);
+
+  // alcohol: six of the seven sites outlined on a published diagram; the seventh is named as missing
+  const long = fixed('substances', 'teach-alcohol-long');
+  const sites = long.figures[0];
+  assert.equal(sites.type, 'photo');
+  assert.equal(sites.mode, 'label');
+  const at = Object.fromEntries(sites.hotspots.map((h) => [h.id, h]));
+  assert.deepEqual(Object.keys(at), ['mouth', 'throat', 'voice-box', 'food-pipe', 'liver', 'bowel']);
+  const named = sites.hotspots.map((h) => h.label.toLowerCase());
+  for (const site of H.ALCOHOL_CANCERS) {
+    const shown = named.some((n) => site.startsWith(n));
+    assert.equal(shown, site !== 'breast', `${site} is ${site === 'breast' ? 'not on' : 'on'} the diagram`);
+  }
+  assert.match(sites.caption, /Six of the seven sites.*The breast is not shown/);
+  assert.match(sites.alt, /The breast is not in the diagram/);
+  for (const h of sites.hotspots) assert.ok(isShape(h.shape) && inShape(h.shape, h.x, h.y), `${h.id}: outlined on the diagram`);
+  // down the body in the order food travels: mouth, throat, food pipe, then the liver beside the stomach, the bowel lowest
+  const top = (h) => Math.min(...h.shape.map((p) => p[1]));
+  const bottom = (h) => Math.max(...h.shape.map((p) => p[1]));
+  assert.ok(top(at.mouth) < top(at['food-pipe']) && top(at.throat) < top(at['food-pipe']), 'mouth and throat above the food pipe');
+  assert.ok(Math.abs(bottom(at.throat) - top(at['food-pipe'])) < 0.02, 'the food pipe begins where the throat ends');
+  assert.ok(top(at['voice-box']) >= bottom(at.throat) - 0.02 && bottom(at['voice-box']) < bottom(at['food-pipe']), 'the voice box lies below the throat, beside the top of the food pipe');
+  assert.ok(Math.min(...at['voice-box'].shape.map((p) => p[0])) < Math.min(...at['food-pipe'].shape.map((p) => p[0])), 'and in front of it (the head faces left)');
+  assert.ok(Math.abs(bottom(at['food-pipe']) - top(at.liver)) < 0.02, 'the food pipe ends at the level of the top of the liver');
+  assert.ok(bottom(at.liver) < bottom(at.bowel) && top(at.bowel) > top(at.liver), 'the bowel lies below the liver');
+  // the diagram faces the viewer: the liver is on the person's right, the left of the picture
+  assert.ok(at.liver.x < at['food-pipe'].x, 'the liver is on the left of the picture');
 });
 
 test('outbreak steps: the settings that satisfy each instruction, and only those', () => {

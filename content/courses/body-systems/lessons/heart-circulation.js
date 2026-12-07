@@ -44,6 +44,15 @@ const HEART_ALT = 'A diagram of the heart seen from the front, so the person\'s 
 const VALVE_NAMES = { tricuspid: 'right inlet valve', mitral: 'left inlet valve', pulmonary: 'right outlet valve', aortic: 'left outlet valve' };
 const listValves = (ids) => ids.map((v) => VALVE_NAMES[v]).join(' and the ');
 
+// Three places where a pulse can be felt, as rings on arteries that the drawing 'circulatory-system' shows
+// and names itself: the radial artery where it reaches the wrist on the thumb side, the brachial artery in
+// the upper arm, and the arch of arteries on the top of the foot. (Never the neck: see the course test.)
+const PULSE_POINTS = [
+  { id: 'pulse-arm', x: 0.365, y: 0.34, r: 0.03, label: 'Inner upper arm', color: 'red' },
+  { id: 'pulse-wrist', x: 0.27, y: 0.495, r: 0.03, label: 'Wrist', color: 'red' },
+  { id: 'pulse-foot', x: 0.47, y: 0.937, r: 0.03, label: 'Top of the foot', color: 'red' },
+];
+
 export default {
   id: 'heart-circulation',
   steps: [
@@ -265,15 +274,11 @@ export default {
         '',
         'Arteries take the full force of each beat, and a pulse is that pressure wave travelling along one. In the veins the pressure is low, so valves keep the blood moving towards the heart.',
       ].join('\n'),
-      figure: {
-        type: 'body-map', view: 'body', show: ['heart', 'arteries', 'veins'], dim: false, zoom: false,
-        groups: [
-          { ids: ['arteries', 'aorta'], color: 'red', label: 'Main arteries: away from the heart' },
-          { ids: ['veins', 'venae-cavae'], color: 'blue', label: 'Main veins: back to the heart' },
-        ],
-        alt: 'The whole body with the heart and the main blood vessels. Arteries, drawn red, run from the heart to the head, the arms and the legs. Veins, drawn blue, run beside them back to the heart. Capillaries are too small to draw.',
-        caption: 'Only the main trunks are drawn. The capillaries between them are far too fine to see.',
-      },
+      figure: photo(MEDIA['circulatory-system'], {
+        alt: 'A drawing of the whole body, seen from the front, with the heart and the main blood vessels. Arteries, drawn red, run from the heart to the head, the arms and the legs. Veins, drawn blue, run beside them back to the heart. Between the heart and the lungs the colours are the other way round. Printed labels give the vessels\' names. Capillaries are too small to draw.',
+        caption: 'The main arteries (red) and veins (blue). The colour follows the oxygen in the blood, so it swaps for the vessels between the heart and the lungs. Only the trunks are drawn: the capillaries are far too fine to see.',
+        creditLabel: 'Illustration', maxWidth: 360,
+      }),
     },
     {
       id: 'vessels',
@@ -413,15 +418,13 @@ export default {
       id: 'pulse',
       type: 'numeric',
       review: true,
-      figure: {
-        type: 'body-map', view: 'body', show: ['heart', 'arteries'], dim: false, zoom: false,
-        markers: [
-          { at: 'pulse-wrist:left', label: 'Wrist', color: 'red', labelPos: 'right' },
-          { at: 'pulse-arm:right', label: 'Inner upper arm', color: 'red', labelPos: 'left' },
-          { at: 'pulse-foot:left', label: 'Top of the foot', color: 'red', labelPos: 'right' },
-        ],
-        alt: 'The body with the heart and the main arteries. Three points are marked where an artery runs close under the skin: the inside of the wrist below the thumb, the inner side of the upper arm and the top of the foot.',
-      },
+      figure: photo(MEDIA['circulatory-system'], {
+        alt: 'A drawing of the whole body with its main arteries in red and its veins in blue. Three points are marked where an artery runs close under the skin: the inside of the wrist below the thumb, the inner side of the upper arm and the top of the foot.',
+        caption: 'Three places where a pulse can be felt',
+        creditLabel: 'Illustration', maxWidth: 340,
+        mode: 'label',
+        hotspots: PULSE_POINTS,
+      }),
       gen: (rng) => {
         const [name, their] = rng.pick(PEOPLE);
         const window = rng.pick([10, 15, 20, 30]);

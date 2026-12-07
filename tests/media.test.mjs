@@ -28,7 +28,7 @@ import { photo, creditLine, creditParts } from '../content/media.js';
 import {
   formatYear, formatAgo, yearsBetween, makeScale, yearTicks, agoTicks, staggerLabels, assignRows, exploreState,
 } from '../src/widgets/timeline.js';
-import { hotspotAt, coverBox, cropWindow, isShape, inShape, shapeArea, SPOT_COLORS } from '../src/widgets/photo.js';
+import { hotspotAt, coverBox, cropWindow, isShape, inShape, shapeArea, freeCorner, SPOT_COLORS } from '../src/widgets/photo.js';
 
 /* ------------------------------------------------------------- fixtures */
 
@@ -913,6 +913,13 @@ test('photo geometry: outlined parts of a picture', () => {
   assert.equal(hotspotAt(spots, 0.65, 0.4, 1), null, 'outside the outline, even if near its number');
   assert.equal(hotspotAt([{ id: 'big', x: 0.5, y: 0.5, r: 0.45 }, spots[0]], 0.4, 0.4, 1), 'region');
   assert.equal(new Set(SPOT_COLORS).size, SPOT_COLORS.length);
+  // the enlarge button of a picture with parts goes to a corner that no part's mark sits in
+  assert.equal(freeCorner([]), 'br');
+  assert.equal(freeCorner([{ id: 'a', x: 0.5, y: 0.5, r: 0.1 }]), 'br');
+  assert.equal(freeCorner([{ id: 'a', x: 0.9, y: 0.9, r: 0.05 }]), 'bl');
+  assert.equal(freeCorner([{ id: 'a', x: 0.75, y: 0.75, r: 0.1 }]), 'bl', 'a ring that reaches into the corner counts');
+  assert.equal(freeCorner([{ id: 'a', x: 0.9, y: 0.9, shape: square }, { id: 'b', x: 0.1, y: 0.9, r: 0.05 }]), 'tr');
+  assert.equal(freeCorner([[0.9, 0.9], [0.1, 0.9], [0.9, 0.1], [0.1, 0.1]].map(([x, y], i) => ({ id: `s${i}`, x, y, r: 0.05 }))), 'br');
 });
 
 test('a widget that is switched off is replaced by a notice, except in the gallery', async () => {

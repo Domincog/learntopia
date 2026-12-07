@@ -17,7 +17,11 @@ import { CHOKING_STEPS, BACK_BLOWS, ABDOMINAL_THRUSTS, CHOKING_ACTIONS, CHOKING_
  * the neck above the shoulders and the back below the lowest ribs.
  */
 const BLOW_SPOTS = [
-  // BLOW_SPOTS_PLACEHOLDER
+  { id: 'between', x: 0.496, y: 0.39, label: 'Between the shoulder blades', shape: [[0.345, 0.262], [0.635, 0.262], [0.636, 0.312], [0.658, 0.377], [0.676, 0.448], [0.688, 0.49], [0.7, 0.505], [0.276, 0.505], [0.292, 0.473], [0.299, 0.435], [0.314, 0.383], [0.34, 0.319]] },
+  { id: 'blade-left', x: 0.22, y: 0.36, label: 'Shoulder blade', shape: [[0.08, 0.215], [0.14, 0.21], [0.3, 0.252], [0.327, 0.262], [0.336, 0.29], [0.33, 0.319], [0.304, 0.383], [0.289, 0.435], [0.282, 0.474], [0.264, 0.506], [0.229, 0.517], [0.205, 0.493], [0.179, 0.435], [0.154, 0.37], [0.125, 0.31], [0.085, 0.27]] },
+  { id: 'blade-right', x: 0.76, y: 0.36, label: 'Shoulder blade', shape: [[0.895, 0.218], [0.85, 0.215], [0.69, 0.255], [0.652, 0.266], [0.644, 0.29], [0.646, 0.313], [0.668, 0.377], [0.686, 0.448], [0.696, 0.486], [0.729, 0.502], [0.765, 0.49], [0.8, 0.43], [0.83, 0.37], [0.855, 0.31], [0.895, 0.27]] },
+  { id: 'neck', x: 0.496, y: 0.1, label: 'Neck', shape: [[0.36, 0], [0.64, 0], [0.64, 0.13], [0.6, 0.2], [0.4, 0.2], [0.36, 0.13]] },
+  { id: 'low', x: 0.496, y: 0.88, label: 'Lower back', shape: [[0.25, 0.76], [0.75, 0.76], [0.8, 1], [0.2, 1]] },
 ];
 const BLOW_SAYS = {
   'blade-left': 'Close. That is on a shoulder blade: come to the middle of the upper back, between the two.',
@@ -29,20 +33,29 @@ const BLOW_SAYS = {
 /**
  * Four places on the published drawing of the skeleton seen from the front (`thrusts-where`). The fist for
  * an abdominal thrust goes in the midline, above the navel and well below the breastbone (ERC 2025;
- * AHA 2025): in the drawing, the gap under the arch of the ribs, below the tip of the breastbone, which
- * is where the first-aid manual drawing of `teach-choke-where` puts its oval.
+ * AHA 2025). A skeleton has no navel: it lies about level with the top of the hip bones, so the accepted
+ * point is in the midline just above that level and well below the tip of the breastbone (about 14 cm below
+ * it, with the thigh bone of the drawing taken as 45 cm), where the first-aid manual drawing of
+ * `teach-choke-where` puts its oval.
  */
 const THRUST_SPOTS = [
-  // THRUST_SPOTS_PLACEHOLDER
+  { id: 'chest', x: 0.418, y: 0.15, r: 0.05, label: 'Breastbone', alt: 'on the breastbone, in the middle of the chest' },
+  { id: 'side', x: 0.27, y: 0.264, r: 0.05, label: 'Ribs', alt: 'on the lower ribs, to one side' },
+  { id: 'upper', x: 0.415, y: 0.363, r: 0.05, label: 'Just above the navel', alt: 'in the midline, below the arch of the ribs and above the top of the hip bones' },
+  { id: 'lower', x: 0.413, y: 0.513, r: 0.05, label: 'Lower abdomen', alt: 'in the midline, low down between the hip bones' },
 ];
 
 /**
  * Four places on the same drawing (`injector-site`). An auto-injector goes into the outer side of the
  * thigh, halfway between hip and knee (ERC 2025; device labels): in the drawing, beside the thigh bone
- * on the side away from the other leg, at the middle of its length.
+ * on the side away from the other leg, at the middle of its length. A skeleton shows no flesh: the outer
+ * point is centred about 5 cm outside the bone and the inner point about 5 cm inside it.
  */
 const INJECTOR_SPOTS = [
-  // INJECTOR_SPOTS_PLACEHOLDER
+  { id: 'arm', x: 0.135, y: 0.223, r: 0.045, label: 'Upper arm', alt: 'on an upper arm, halfway between shoulder and elbow' },
+  { id: 'belly', x: 0.415, y: 0.42, r: 0.045, label: 'Abdomen', alt: 'on the abdomen, in the midline, level with the top of the hip bones' },
+  { id: 'outer', x: 0.225, y: 0.731, r: 0.045, label: 'Outer thigh', alt: 'beside a thigh bone on the side away from the other leg, halfway between hip and knee' },
+  { id: 'inner', x: 0.35, y: 0.731, r: 0.045, label: 'Inner thigh', alt: 'beside the same thigh bone on the side towards the other leg, halfway between hip and knee' },
 ];
 
 const steps = [
@@ -210,7 +223,7 @@ ${CHOKING_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
       **Tap the point where your fist goes for an abdominal thrust.**
     `,
     widget: photo(MEDIA['skeleton-front'], {
-      alt: 'A drawing of a skeleton from the shoulders to the knees, seen from the front, with four numbered points: one on the breastbone, one in the midline in the gap under the arch of the ribs, one low down between the hip bones, and one on the ribs at the side.',
+      alt: 'A drawing of a skeleton from the shoulders to the knees, seen from the front, with four numbered points: one on the breastbone, one on the lower ribs at the side, one in the midline below the arch of the ribs and above the top of the hip bones, and one low down between the hip bones.',
       caption: 'A skeleton from the front: a drawing',
       creditLabel: 'Illustration',
       hotspots: THRUST_SPOTS,
@@ -351,7 +364,7 @@ ${CHOKING_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
       **Tap the place where an auto-injector is used.**
     `,
     widget: photo(MEDIA['skeleton-front'], {
-      alt: 'A drawing of a skeleton from the shoulders to the knees, seen from the front, with four numbered points: one on an upper arm, one on the abdomen between the ribs and the hip bones, one on the inner side of a thigh bone and one on the outer side of the same thigh bone, halfway between hip and knee.',
+      alt: 'A drawing of a skeleton from the shoulders to the knees, seen from the front, with four numbered points: one on an upper arm, one on the abdomen between the ribs and the hip bones, and two beside one thigh bone, halfway between hip and knee: one on the side away from the other leg, one on the side towards it.',
       caption: 'A skeleton from the front: a drawing',
       creditLabel: 'Illustration',
       hotspots: INJECTOR_SPOTS,

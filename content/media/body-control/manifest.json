@@ -98,6 +98,107 @@
       "changes": "resized",
       "fetched": "2026-12-07"
     },
+    "chromosomes": {
+      "id": "chromosomes",
+      "file": "chromosomes.jpg",
+      "src": "content/media/body-control/chromosomes.jpg?v=306a9bf8",
+      "width": 330,
+      "height": 319,
+      "bytes": 10236,
+      "sha256": "306a9bf8e537d90f053fa8c1595226affb68c91b9696a57c4394bb109cf83441",
+      "small": {
+        "file": "chromosomes.480.jpg",
+        "src": "content/media/body-control/chromosomes.480.jpg?v=e3b6e350",
+        "width": 330,
+        "height": 319,
+        "bytes": 9258,
+        "sha256": "e3b6e35094ec92a9c069eef37c93f4472df91e7c14a50f2a5b928cb57317f171"
+      },
+      "title": "File:HumanChromosomesChromomycinA3.jpg",
+      "requested": "File:HumanChromosomesChromomycinA3.jpg",
+      "name": "HumanChromosomesChromomycinA3",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:HumanChromosomesChromomycinA3.jpg",
+      "author": "Steffen Dietzel",
+      "authorDerived": "Steffen Dietzel",
+      "authorApi": "Steffen Dietzel",
+      "credit": "Own work",
+      "date": "2006-11-14",
+      "license": "CC BY-SA 3.0",
+      "licenseCode": "cc-by-sa-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "attributionRequired": true,
+      "publicDomain": false,
+      "original": {
+        "width": 453,
+        "height": 438,
+        "mime": "image/jpeg"
+      },
+      "downloaded": {
+        "width": 330,
+        "height": 319
+      },
+      "options": {
+        "crop": null,
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "resized",
+      "fetched": "2026-12-07"
+    },
+    "digestive": {
+      "id": "digestive",
+      "file": "digestive.jpg",
+      "src": "content/media/body-control/digestive.jpg?v=25f540f8",
+      "width": 1100,
+      "height": 901,
+      "bytes": 121185,
+      "sha256": "25f540f8fcbf795f039c398a12487f5b8d96228b60d563e57f125292d74b3faa",
+      "small": {
+        "file": "digestive.480.jpg",
+        "src": "content/media/body-control/digestive.480.jpg?v=9f40ae8a",
+        "width": 480,
+        "height": 393,
+        "bytes": 34314,
+        "sha256": "9f40ae8a7878e2f63e7765cbd7ba4bd5b8821a70efd5cc647af3ac11ffa99578"
+      },
+      "title": "File:Digestive system diagram en.svg",
+      "requested": "File:Digestive system diagram en.svg",
+      "name": "Digestive system diagram en",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Digestive_system_diagram_en.svg",
+      "author": "Mariana Ruiz, Jmarchn",
+      "authorDerived": "Mariana Ruiz, Jmarchn",
+      "authorApi": "Mariana Ruiz, Jmarchn",
+      "authorCheck": "a public-domain work credited to a wiki user: the maker, or only the uploader?",
+      "credit": "Own work",
+      "date": "2006-12-17",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "attributionRequired": false,
+      "publicDomain": true,
+      "original": {
+        "width": 620,
+        "height": 876,
+        "mime": "image/svg+xml"
+      },
+      "downloaded": {
+        "width": 1280,
+        "height": 1809
+      },
+      "options": {
+        "crop": [
+          0,
+          0.42,
+          1,
+          1
+        ],
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "cropped and resized",
+      "fetched": "2026-12-07"
+    },
     "ear": {
       "id": "ear",
       "file": "ear.jpg",
@@ -204,33 +305,33 @@
     "female-organs": {
       "id": "female-organs",
       "file": "female-organs.jpg",
-      "src": "content/media/body-control/female-organs.jpg?v=9ed2519f",
-      "width": 1100,
-      "height": 648,
-      "bytes": 123805,
-      "sha256": "9ed2519f19b720e5b53b8b56542a2d6a1727719357a3a4cb968b364aeb6dbb4f",
+      "src": "content/media/body-control/female-organs.jpg?v=5c8f6f5e",
+      "width": 768,
+      "height": 562,
+      "bytes": 75245,
+      "sha256": "5c8f6f5eb2e3b8347f6038f6113edd145f42654d9a2e806ed158e56459a2e1e0",
       "small": {
         "file": "female-organs.480.jpg",
-        "src": "content/media/body-control/female-organs.480.jpg?v=7b611da6",
+        "src": "content/media/body-control/female-organs.480.jpg?v=8ed52d07",
         "width": 480,
-        "height": 283,
-        "bytes": 29672,
-        "sha256": "7b611da643fadaa4d10bff67aa7961a39d468a06632d87b09237292af77b28c2"
+        "height": 351,
+        "bytes": 32186,
+        "sha256": "8ed52d0766c9d86f609c680fc1b6c4063d5693c2dd18dd42222388d1d0d5d4a2"
       },
-      "title": "File:Scheme female reproductive system-number-full.svg",
-      "requested": "File:Scheme female reproductive system-number-full.svg",
-      "name": "Scheme female reproductive system-number-full",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Scheme_female_reproductive_system-number-full.svg",
-      "author": "Jmarchn",
-      "authorDerived": "Jmarchn",
-      "authorApi": "Jmarchn",
-      "credit": "Own work",
-      "date": "2019-01-25",
-      "license": "CC BY-SA 3.0",
-      "licenseCode": "cc-by-sa-3.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-      "attributionRequired": true,
-      "publicDomain": false,
+      "title": "File:Scheme female reproductive system-en.svg",
+      "requested": "File:Scheme female reproductive system-en.svg",
+      "name": "Scheme female reproductive system-en",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Scheme_female_reproductive_system-en.svg",
+      "author": "CDC, Mysid",
+      "authorDerived": "CDC, Mysid",
+      "authorApi": "CDC, Mysid",
+      "authorCheck": "a public-domain work credited to a wiki user: the maker, or only the uploader?",
+      "credit": "Vectorized in Inkscape by User:Mysid from a CDC image (https://www.cdc.gov/cancer/nbccedp/cc_basic.htm), public domain…",
+      "date": "2007-05-06",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "attributionRequired": false,
+      "publicDomain": true,
       "original": {
         "width": 567,
         "height": 334,
@@ -241,12 +342,17 @@
         "height": 754
       },
       "options": {
-        "crop": null,
+        "crop": [
+          0.2,
+          0,
+          0.8,
+          0.745
+        ],
         "aspect": null,
         "focus": null,
         "max": 1100
       },
-      "changes": "resized",
+      "changes": "cropped and resized",
       "fetched": "2026-12-07"
     },
     "fundus": {
@@ -396,44 +502,248 @@
       "fetched": "2026-11-14",
       "authorOverride": "National Human Genome Research Institute"
     },
+    "knee": {
+      "id": "knee",
+      "file": "knee.jpg",
+      "src": "content/media/body-control/knee.jpg?v=38de52a2",
+      "width": 960,
+      "height": 720,
+      "bytes": 88310,
+      "sha256": "38de52a256778f2e828bbf7df7d6d9768565861ddd3ec4fce84e2c0a8f96c1b3",
+      "small": {
+        "file": "knee.480.jpg",
+        "src": "content/media/body-control/knee.480.jpg?v=8b45442a",
+        "width": 480,
+        "height": 360,
+        "bytes": 25666,
+        "sha256": "8b45442a142f6b996a2f08883fa88c0d0cbbe4642208c92f9e1d6e406089012f"
+      },
+      "title": "File:Blausen 0597 KneeAnatomy Side.png",
+      "requested": "File:Blausen 0597 KneeAnatomy Side.png",
+      "name": "Blausen 0597 KneeAnatomy Side",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Blausen_0597_KneeAnatomy_Side.png",
+      "author": "BruceBlaus. When using this image in external sources it can be cited as; Blausen.com staff (2014). \"Medical gallery of Blausen Medical…",
+      "authorDerived": "BruceBlaus. When using this image in external sources it can be cited as; Blausen.com staff (2014). \"Medical gallery of Blausen Medical…",
+      "authorApi": "BruceBlaus. When using this image in external sources it can be cited as: Blausen.com staff (2014). \"Medical gallery of Blausen Medical 2014\". WikiJournal of Medicine 1 (2). DOI:10.15347/wjm/2014.010. ISSN 2002-4436.",
+      "authorCheck": "cut off: the author field is a long text",
+      "credit": "Own work",
+      "date": "2013-12-03 11:15:09",
+      "license": "CC BY 3.0",
+      "licenseCode": "cc-by-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "attributionRequired": true,
+      "publicDomain": false,
+      "original": {
+        "width": 1024,
+        "height": 768,
+        "mime": "image/png"
+      },
+      "downloaded": {
+        "width": 960,
+        "height": 720
+      },
+      "options": {
+        "crop": null,
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "resized",
+      "fetched": "2026-12-07"
+    },
+    "knee-front": {
+      "id": "knee-front",
+      "file": "knee-front.jpg",
+      "src": "content/media/body-control/knee-front.jpg?v=1f81e210",
+      "width": 666,
+      "height": 432,
+      "bytes": 50832,
+      "sha256": "1f81e2101682ab81183c21300a4e04e1536a1effcf89140e4135897189545225",
+      "small": {
+        "file": "knee-front.480.jpg",
+        "src": "content/media/body-control/knee-front.480.jpg?v=65b1ec39",
+        "width": 480,
+        "height": 311,
+        "bytes": 26258,
+        "sha256": "65b1ec391914e6dde725c4c0ed4baa9fdd877d5551df5e7d308a4cd6324b0d4b"
+      },
+      "title": "File:917 Knee Joint.jpg",
+      "requested": "File:917 Knee Joint.jpg",
+      "name": "917 Knee Joint",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:917_Knee_Joint.jpg",
+      "author": "OpenStax College",
+      "authorDerived": "OpenStax College",
+      "authorApi": "OpenStax College",
+      "credit": "Anatomy & Physiology, Connexions Web site. http://cnx.org/content/col11496/1.6/, Jun 19, 2013.",
+      "date": "2013-05-19 16:51:48",
+      "license": "CC BY 3.0",
+      "licenseCode": "cc-by-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "attributionRequired": true,
+      "publicDomain": false,
+      "original": {
+        "width": 2250,
+        "height": 1725,
+        "mime": "image/jpeg"
+      },
+      "downloaded": {
+        "width": 1280,
+        "height": 981
+      },
+      "options": {
+        "crop": [
+          0,
+          0.515,
+          0.52,
+          0.955
+        ],
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "cropped and resized",
+      "fetched": "2026-12-07"
+    },
+    "long-bone": {
+      "id": "long-bone",
+      "file": "long-bone.jpg",
+      "src": "content/media/body-control/long-bone.jpg?v=2d199fea",
+      "width": 500,
+      "height": 845,
+      "bytes": 50253,
+      "sha256": "2d199feafd60e728377770574c4d5099b8d44eba9653c10db9f2a687461965bf",
+      "small": {
+        "file": "long-bone.480.jpg",
+        "src": "content/media/body-control/long-bone.480.jpg?v=00293128",
+        "width": 284,
+        "height": 480,
+        "bytes": 17579,
+        "sha256": "00293128bcae7639bb279c50bdf500a79fea7dc29f1370cb62c9dfa0752050d7"
+      },
+      "title": "File:603 Anatomy of a Long Bone.jpg",
+      "requested": "File:603 Anatomy of a Long Bone.jpg",
+      "name": "603 Anatomy of a Long Bone",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:603_Anatomy_of_a_Long_Bone.jpg",
+      "author": "OpenStax Anatomy and Physiology",
+      "authorDerived": "OpenStax Anatomy and Physiology",
+      "authorApi": "OpenStax Anatomy and Physiology",
+      "credit": "https://cnx.org/contents/FPtK1zmh@8.25:fEI3C8Ot@10/Preface",
+      "date": "2016-05-18",
+      "license": "CC BY 4.0",
+      "licenseCode": "cc-by-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "attributionRequired": true,
+      "publicDomain": false,
+      "original": {
+        "width": 684,
+        "height": 1156,
+        "mime": "image/jpeg"
+      },
+      "downloaded": {
+        "width": 500,
+        "height": 845
+      },
+      "options": {
+        "crop": null,
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "resized",
+      "fetched": "2026-12-07"
+    },
     "lymphatic": {
       "id": "lymphatic",
       "file": "lymphatic.jpg",
-      "src": "content/media/body-control/lymphatic.jpg?v=3fda4ce8",
-      "width": 962,
-      "height": 1100,
-      "bytes": 74165,
-      "sha256": "3fda4ce8ba1853e57942a7a3da3bc9415733491a6b81f4b73b7f28269661b475",
+      "src": "content/media/body-control/lymphatic.jpg?v=1721dc41",
+      "width": 460,
+      "height": 691,
+      "bytes": 67780,
+      "sha256": "1721dc41a5516fca1309c744ed8e66a568d263b81732f6d45861bc07eac4ea98",
       "small": {
         "file": "lymphatic.480.jpg",
-        "src": "content/media/body-control/lymphatic.480.jpg?v=a3c848a9",
-        "width": 420,
+        "src": "content/media/body-control/lymphatic.480.jpg?v=f994a7d9",
+        "width": 320,
         "height": 480,
-        "bytes": 19285,
-        "sha256": "a3c848a919ba5a90327e7cdba493a8bffaafbb9cbbe51b92e7824dbc9a13dab7"
+        "bytes": 31897,
+        "sha256": "f994a7d9ddb63b1b2385461296e32bc2900cd32cd50685a9447094c02a21f14d"
       },
-      "title": "File:Diagram of the lymphatic system CRUK 041.svg",
-      "requested": "File:Diagram of the lymphatic system CRUK 041.svg",
-      "name": "Diagram of the lymphatic system CRUK 041",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Diagram_of_the_lymphatic_system_CRUK_041.svg",
-      "author": "Cancer Research UK",
-      "authorDerived": "Cancer Research UK",
-      "authorApi": "Cancer Research UK",
-      "credit": "Original email from CRUK",
-      "date": "30 July 2014 (released by CRUK)",
+      "title": "File:Blausen 0623 LymphaticSystem Female.png",
+      "requested": "File:Blausen 0623 LymphaticSystem Female.png",
+      "name": "Blausen 0623 LymphaticSystem Female",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Blausen_0623_LymphaticSystem_Female.png",
+      "author": "BruceBlaus. When using this image in external sources it can be cited as; Blausen.com staff (2014). \"Medical gallery of Blausen Medical…",
+      "authorDerived": "BruceBlaus. When using this image in external sources it can be cited as; Blausen.com staff (2014). \"Medical gallery of Blausen Medical…",
+      "authorApi": "BruceBlaus. When using this image in external sources it can be cited as: Blausen.com staff (2014). \"Medical gallery of Blausen Medical 2014\". WikiJournal of Medicine 1 (2). DOI:10.15347/wjm/2014.010. ISSN 2002-4436.",
+      "authorCheck": "cut off: the author field is a long text",
+      "credit": "Own work",
+      "date": "2013-09-05 16:38:40",
+      "license": "CC BY 3.0",
+      "licenseCode": "cc-by-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "attributionRequired": true,
+      "publicDomain": false,
+      "original": {
+        "width": 1503,
+        "height": 1387,
+        "mime": "image/png"
+      },
+      "downloaded": {
+        "width": 1280,
+        "height": 1181
+      },
+      "options": {
+        "crop": [
+          0.345,
+          0,
+          0.705,
+          0.585
+        ],
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "cropped and resized",
+      "fetched": "2026-12-07"
+    },
+    "nervous-system": {
+      "id": "nervous-system",
+      "file": "nervous-system.jpg",
+      "src": "content/media/body-control/nervous-system.jpg?v=e64618cc",
+      "width": 990,
+      "height": 1100,
+      "bytes": 168880,
+      "sha256": "e64618ccd5ad5a3f6aadfdc0e468f5dea8ecab1b9b59be0e0da1a1db98199073",
+      "small": {
+        "file": "nervous-system.480.jpg",
+        "src": "content/media/body-control/nervous-system.480.jpg?v=2ea67ff5",
+        "width": 432,
+        "height": 480,
+        "bytes": 45443,
+        "sha256": "2ea67ff5df6078567ddfc3feb1d166f44c4db94136457f7e0d1007c061081c0d"
+      },
+      "title": "File:Nervous system diagram-en.svg",
+      "requested": "File:Nervous system diagram-en.svg",
+      "name": "Nervous system diagram-en",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nervous_system_diagram-en.svg",
+      "author": "Medium69, Jmarchn",
+      "authorDerived": "Medium69, Jmarchn",
+      "authorApi": "Medium69, Jmarchn",
+      "credit": "File:Nervous system diagram.png",
+      "date": "2014-10-26",
       "license": "CC BY-SA 4.0",
       "licenseCode": "cc-by-sa-4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
       "attributionRequired": true,
       "publicDomain": false,
       "original": {
-        "width": 375,
-        "height": 429,
+        "width": 541,
+        "height": 601,
         "mime": "image/svg+xml"
       },
       "downloaded": {
         "width": 1280,
-        "height": 1464
+        "height": 1422
       },
       "options": {
         "crop": null,
@@ -447,110 +757,14 @@
     "neuron": {
       "id": "neuron",
       "file": "neuron.jpg",
-      "src": "content/media/body-control/neuron.jpg?v=15e1205c",
-      "width": 1100,
-      "height": 709,
-      "bytes": 65097,
-      "sha256": "15e1205ceb80ebea4fc09bf77af7d5ef9472e80d0a88f18758c89776b3079e09",
-      "small": {
-        "file": "neuron.480.jpg",
-        "src": "content/media/body-control/neuron.480.jpg?v=55e09a25",
-        "width": 480,
-        "height": 309,
-        "bytes": 17643,
-        "sha256": "55e09a258ad45fe92943bb594c12a1c2fe94cd23cb5d191d541c8cde4ff1932b"
-      },
-      "title": "File:Blausen 0657 MultipolarNeuron.png",
-      "requested": "File:Blausen 0657 MultipolarNeuron.png",
-      "name": "Blausen 0657 MultipolarNeuron",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Blausen_0657_MultipolarNeuron.png",
-      "author": "BruceBlaus",
-      "authorDerived": "BruceBlaus",
-      "authorApi": "BruceBlaus",
-      "credit": "Own work",
-      "date": "2013-09-30 12:11:50",
-      "license": "CC BY 3.0",
-      "licenseCode": "cc-by-3.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
-      "attributionRequired": true,
-      "publicDomain": false,
-      "original": {
-        "width": 2500,
-        "height": 1612,
-        "mime": "image/png"
-      },
-      "downloaded": {
-        "width": 1280,
-        "height": 825
-      },
-      "options": {
-        "crop": null,
-        "aspect": null,
-        "focus": null,
-        "max": 1100
-      },
-      "changes": "resized",
-      "fetched": "2026-12-07"
-    },
-    "neuron-b": {
-      "id": "neuron-b",
-      "file": "neuron-b.jpg",
-      "src": "content/media/body-control/neuron-b.jpg?v=367b81be",
-      "width": 1100,
-      "height": 801,
-      "bytes": 169607,
-      "sha256": "367b81beefb7b55ba6fa7e08d167498d1e6ddb442240f77f4251cf12be8422be",
-      "small": {
-        "file": "neuron-b.480.jpg",
-        "src": "content/media/body-control/neuron-b.480.jpg?v=cbc53e39",
-        "width": 480,
-        "height": 350,
-        "bytes": 43515,
-        "sha256": "cbc53e39afad82c8ae7e93af25372668a2a974ac30ea7983447d503f1116e5fb"
-      },
-      "title": "File:Complete neuron cell diagram en.svg",
-      "requested": "File:Complete neuron cell diagram en.svg",
-      "name": "Complete neuron cell diagram en",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Complete_neuron_cell_diagram_en.svg",
-      "author": "LadyofHats",
-      "authorDerived": "LadyofHats",
-      "authorApi": "LadyofHats",
-      "authorCheck": "a public-domain work credited to a wiki user: the maker, or only the uploader?",
-      "credit": "Own work. Image renamed from Image:Complete neuron cell diagram.svg",
-      "date": "2007-07-12",
-      "license": "Public domain",
-      "licenseCode": "pd",
-      "attributionRequired": false,
-      "publicDomain": true,
-      "original": {
-        "width": 819,
-        "height": 596,
-        "mime": "image/svg+xml"
-      },
-      "downloaded": {
-        "width": 1280,
-        "height": 932
-      },
-      "options": {
-        "crop": null,
-        "aspect": null,
-        "focus": null,
-        "max": 1100
-      },
-      "changes": "resized",
-      "fetched": "2026-12-07"
-    },
-    "neuron-c": {
-      "id": "neuron-c",
-      "file": "neuron-c.jpg",
-      "src": "content/media/body-control/neuron-c.jpg?v=d5bc7323",
+      "src": "content/media/body-control/neuron.jpg?v=d5bc7323",
       "width": 1100,
       "height": 592,
       "bytes": 72229,
       "sha256": "d5bc7323c730ffe4d801971f2b3d1e9f365c06ab4a6f0aca0fb3c3b304b348d8",
       "small": {
-        "file": "neuron-c.480.jpg",
-        "src": "content/media/body-control/neuron-c.480.jpg?v=54911a77",
+        "file": "neuron.480.jpg",
+        "src": "content/media/body-control/neuron.480.jpg?v=54911a77",
         "width": 480,
         "height": 258,
         "bytes": 21619,
@@ -637,6 +851,55 @@
       "fetched": "2026-11-14",
       "creditLabel": "Micrograph"
     },
+    "skin": {
+      "id": "skin",
+      "file": "skin.jpg",
+      "src": "content/media/body-control/skin.jpg?v=37d13f1e",
+      "width": 960,
+      "height": 753,
+      "bytes": 138303,
+      "sha256": "37d13f1e17af8c395ff9d18a58a36bd6b657f4d66135f40cce871928c0af2e47",
+      "small": {
+        "file": "skin.480.jpg",
+        "src": "content/media/body-control/skin.480.jpg?v=e5a86977",
+        "width": 480,
+        "height": 377,
+        "bytes": 37126,
+        "sha256": "e5a8697726bdeaa7eb8cc362d3360ff4cdf4ab81d570d40f9ca0b2e12075df8f"
+      },
+      "title": "File:501 Structure of the skin.jpg",
+      "requested": "File:501 Structure of the skin.jpg",
+      "name": "501 Structure of the skin",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:501_Structure_of_the_skin.jpg",
+      "author": "OpenStax College : J. Gordon Betts, Peter Desaix, Eddie Johnson",
+      "authorDerived": "OpenStax College : J. Gordon Betts, Peter Desaix, Eddie Johnson",
+      "authorApi": "OpenStax College : J. Gordon Betts, Peter Desaix, Eddie Johnson.",
+      "authorCheck": "contains a colon: probably a label or a file name",
+      "credit": "Anatomy & Physiology, Connexions Web site. http://cnx.org/content/col11496/1.6/, Jun 19, 2013.",
+      "date": "2013-04-03 00:54:57",
+      "license": "CC BY 3.0",
+      "licenseCode": "cc-by-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "attributionRequired": true,
+      "publicDomain": false,
+      "original": {
+        "width": 1200,
+        "height": 941,
+        "mime": "image/jpeg"
+      },
+      "downloaded": {
+        "width": 960,
+        "height": 753
+      },
+      "options": {
+        "crop": null,
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "resized",
+      "fetched": "2026-12-07"
+    },
     "synapse": {
       "id": "synapse",
       "file": "synapse.jpg",
@@ -657,10 +920,9 @@
       "requested": "File:SynapseSchematic en.svg",
       "name": "SynapseSchematic en",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:SynapseSchematic_en.svg",
-      "author": "Thomas Splettstoesser (www.scistyle.com)",
+      "author": "Thomas Splettstoesser",
       "authorDerived": "Thomas Splettstoesser (www.scistyle.com)",
       "authorApi": "Thomas Splettstoesser (www.scistyle.com)",
-      "authorCheck": "contains an address",
       "credit": "Own work",
       "date": "2015-07-03",
       "license": "CC BY-SA 4.0",
@@ -676,6 +938,55 @@
       "downloaded": {
         "width": 1280,
         "height": 682
+      },
+      "options": {
+        "crop": null,
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "resized",
+      "fetched": "2026-12-07",
+      "authorOverride": "Thomas Splettstoesser"
+    },
+    "synovial-joint": {
+      "id": "synovial-joint",
+      "file": "synovial-joint.jpg",
+      "src": "content/media/body-control/synovial-joint.jpg?v=fdf1403d",
+      "width": 994,
+      "height": 1100,
+      "bytes": 107688,
+      "sha256": "fdf1403d85911edb36a46e9a73b13a2ab6536dc925598172b78acbc2d5fe4424",
+      "small": {
+        "file": "synovial-joint.480.jpg",
+        "src": "content/media/body-control/synovial-joint.480.jpg?v=15968a1d",
+        "width": 434,
+        "height": 480,
+        "bytes": 26278,
+        "sha256": "15968a1d7cb0f07aed76267dfc65659e912cb771f41dbf3bb33c35338b77f5b5"
+      },
+      "title": "File:907 Synovial Joints.jpg",
+      "requested": "File:907 Synovial Joints.jpg",
+      "name": "907 Synovial Joints",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:907_Synovial_Joints.jpg",
+      "author": "OpenStax College",
+      "authorDerived": "OpenStax College",
+      "authorApi": "OpenStax College",
+      "credit": "Anatomy & Physiology, Connexions Web site. http://cnx.org/content/col11496/1.6/, Jun 19, 2013.",
+      "date": "2013-05-19 16:33:58",
+      "license": "CC BY 3.0",
+      "licenseCode": "cc-by-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "attributionRequired": true,
+      "publicDomain": false,
+      "original": {
+        "width": 1425,
+        "height": 1578,
+        "mime": "image/jpeg"
+      },
+      "downloaded": {
+        "width": 1280,
+        "height": 1417
       },
       "options": {
         "crop": null,

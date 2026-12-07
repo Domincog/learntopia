@@ -1,12 +1,22 @@
 // Sleep, Stress and Mental Health · Lesson 4 · Fight, Flight and the Long Haul
 // Driving question: why does an alarm system that can save your life wear you down when it never switches off?
-import { STRESS, STRESS_CURVES, ALARM_NOTES, STRESSORS, BREATH_PATTERNS, WHITEHALL, pic } from '../helpers.js';
+import { STRESS, STRESS_CURVES, ALARM_EFFECTS, STRESSORS, BREATH_PATTERNS, WHITEHALL, pic } from '../helpers.js';
 
 const HORMONES = {
   type: 'decay-curve', clock: false, xUnit: 'min', yTick: 50, yLabel: 'above resting level',
   curves: STRESS_CURVES, eventName: 'alarm', amount: 100, watch: 1,
 };
 const PEAK_LIMIT = 125;
+
+// Parts outlined on the drawing "urinary-system" (fractions of the picture, traced on a grid). The drawing is
+// seen from the front, so the body's right side is on the left of the picture.
+const ADRENAL_PARTS = [
+  { id: 'adrenal-right', x: 0.385, y: 0.16, label: 'Adrenal gland', color: 'orange', shape: [[0.325, 0.162], [0.36, 0.135], [0.4, 0.118], [0.42, 0.13], [0.425, 0.17], [0.42, 0.205], [0.413, 0.213], [0.395, 0.198], [0.37, 0.18], [0.345, 0.17]] },
+  { id: 'adrenal-left', x: 0.655, y: 0.138, label: 'Adrenal gland', color: 'orange', shape: [[0.618, 0.168], [0.61, 0.145], [0.625, 0.125], [0.655, 0.118], [0.685, 0.125], [0.70, 0.14], [0.668, 0.148], [0.638, 0.158]] },
+  { id: 'kidney-right', x: 0.29, y: 0.31, label: 'Kidney', shape: [[0.32, 0.178], [0.34, 0.176], [0.368, 0.186], [0.393, 0.204], [0.41, 0.22], [0.412, 0.25], [0.39, 0.272], [0.36, 0.278], [0.345, 0.33], [0.365, 0.36], [0.365, 0.39], [0.345, 0.425], [0.29, 0.437], [0.235, 0.42], [0.195, 0.365], [0.188, 0.3], [0.21, 0.235], [0.26, 0.185]] },
+  { id: 'kidney-left', x: 0.74, y: 0.3, label: 'Kidney', shape: [[0.66, 0.152], [0.72, 0.16], [0.78, 0.21], [0.82, 0.29], [0.81, 0.36], [0.76, 0.405], [0.7, 0.4], [0.655, 0.375], [0.645, 0.33], [0.66, 0.31], [0.645, 0.26], [0.61, 0.24], [0.61, 0.2], [0.63, 0.172]] },
+  { id: 'bladder', x: 0.5, y: 0.885, label: 'Bladder', shape: [[0.40, 0.86], [0.44, 0.84], [0.50, 0.835], [0.56, 0.84], [0.595, 0.86], [0.60, 0.885], [0.58, 0.915], [0.54, 0.93], [0.47, 0.93], [0.42, 0.91], [0.395, 0.885]] },
+];
 
 export default {
   id: 'stress',
@@ -33,31 +43,20 @@ export default {
     },
     {
       id: 'alarm-body',
-      type: 'interact',
-      graded: false,
+      type: 'info',
       title: 'The alarm reaction',
       text: `
         Within a second or two of the near miss, Amara's whole body has
-        changed gear. (The figure faces you.)
+        changed gear.
 
-        **Tap at least five parts of the body** to see what the alarm does
-        there.
-      `,
-      widget: {
-        type: 'body-map', view: 'body', bounds: [95, 24, 305, 470], mode: 'explore',
-        show: ['brain', 'eye', 'heart', 'lungs', 'liver', 'stomach', 'small-intestine'],
-        notes: ALARM_NOTES, zoom: false,
-        alt: 'The head and trunk of a body with the brain, eyes, heart, lungs, liver, stomach and gut shown. Each can be tapped to read what the alarm reaction does there.',
-      },
-      check: (s) => s.seenCount >= 5 || `That is ${s.seenCount}. Tap ${5 - s.seenCount} more.`,
-      solution: { seen: ['brain', 'eye', 'heart', 'left-lung', 'liver', 'stomach'] },
-      explain: `
+        | Where | What the alarm does there |
+        |---|---|
+        ${ALARM_EFFECTS.map((row) => `| **${row.part}** | ${row.effect} |`).join('\n        ')}
+
         Everything points one way: **fuel and oxygen to the muscles, now**.
-        Heart and breathing speed up, sugar pours into the blood, and
-        anything that can wait, such as digestion, is paused.
-
-        This is the **fight-or-flight** response. For escaping a real
-        danger in the next few minutes it is superb.
+        Anything that can wait, such as digestion, is paused. This is the
+        **fight-or-flight** response. For escaping a real danger in the
+        next few minutes it is superb.
       `,
     },
     {
@@ -70,19 +69,18 @@ export default {
 
         Both come from the **adrenal glands**: a pair of small glands that
         sit like caps on top of the kidneys. (The name means "beside the
-        kidney".)
+        kidney".) The picture shows one of the pair, on its kidney.
 
         - Their core releases **adrenaline** when nerves from the brain
           tell it to.
         - Their outer layer makes **cortisol** when a hormone messenger
           arrives in the blood.
       `,
-      figure: {
-        type: 'body-map', view: 'torso', show: ['urinary', 'adrenals', 'spine', 'ribs'], ghost: ['ribs', 'spine'], zoom: false,
-        groups: [{ ids: ['adrenals'], color: 'orange' }], dim: false, legend: false,
-        labels: ['adrenals', { id: 'left-kidney', text: 'Kidney' }],
-        alt: 'The trunk of a body facing the viewer, with the two kidneys at the back of the abdomen and the bladder below. On top of each kidney sits a small cap, highlighted and named: the adrenal glands.',
-      },
+      figure: pic('kidney-adrenal', {
+        alt: 'A medical illustration of one kidney inside its layer of fat, with the fat cut away at the front. The kidney is a dark red bean shape. On its top sits a pale, lumpy cap, named in print as the adrenal gland. A tube, the ureter, leaves the kidney at the bottom. A small inset shows a kidney cut open.',
+        caption: 'A medical illustration with printed names: one adrenal gland on top of its kidney. (The inset shows a kidney cut open.)',
+        creditLabel: 'Illustration',
+      }),
     },
     {
       id: 'adrenal-pick',
@@ -92,22 +90,26 @@ export default {
         The two main stress hormones, **adrenaline** and **cortisol**, come
         from a pair of small glands whose name means "beside the kidney".
 
-        **Tap them.** (The figure faces you.)
+        The picture is another drawing, of the organs at the back of the
+        abdomen seen from the front. Its printed numbers belong to the
+        drawing's own key and are not needed here.
+
+        **Tap one of the two glands.**
       `,
-      widget: {
-        type: 'body-map', view: 'torso', mode: 'pick', answer: 'adrenals',
-        show: ['urinary', 'adrenals', 'spleen', 'pancreas', 'spine', 'ribs'], ghost: ['ribs', 'spine'],
-        pickable: ['adrenals', 'kidneys', 'spleen', 'pancreas', 'bladder', 'ureters'], zoom: false,
-        alt: 'The trunk of a body with the kidneys, the bladder and a few other organs and glands of the abdomen, without names.',
-      },
+      widget: pic('urinary-system', {
+        mode: 'point',
+        creditLabel: 'Illustration',
+        hotspots: ADRENAL_PARTS,
+        alt: 'A coloured drawing of the back of the abdomen seen from the front. High up, on either side of two large blood vessels, lie two bean-shaped organs, each with a small cap on top and a thin tube running down to a rounded bag low in the middle. Small printed numbers point at the parts.',
+      }),
       check: (s) => {
-        if (s.picked === 'adrenals') return true;
-        if (s.picked === 'right-kidney' || s.picked === 'left-kidney') return 'That is a kidney. The glands sit just on top of the kidneys.';
-        if (s.picked === 'pancreas') return 'That is the pancreas, which makes insulin. Look higher: on top of the kidneys.';
-        return s.picked ? `That is ${s.nameThe}. Look for two small caps on top of the kidneys.` : false;
+        if (s.picked === 'adrenal-right' || s.picked === 'adrenal-left') return true;
+        if (s.picked === 'kidney-right' || s.picked === 'kidney-left') return 'That is a kidney. The glands sit just on top of the kidneys.';
+        if (s.picked === 'bladder') return 'That is the bladder, which stores urine. Look for two small caps on top of the kidneys.';
+        return s.point ? 'That is not one of the glands. Look for two small caps on top of the kidneys.' : false;
       },
-      solution: { picked: 'adrenals' },
-      hints: ['Find the two kidneys first, at the back of the abdomen.'],
+      solution: { picked: 'adrenal-right' },
+      hints: ['Find the two kidneys first: the two bean-shaped organs high up at the sides.'],
       explain: 'The **adrenal glands** sit like small caps on the kidneys. Their core releases adrenaline when nerves from the brain tell it to. Their outer layer makes cortisol when a hormone messenger arrives in the blood.',
     },
     {

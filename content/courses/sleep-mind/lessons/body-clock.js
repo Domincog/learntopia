@@ -3,15 +3,6 @@
 import { CLOCK, JET, FLIGHTS, SEATTLE, DAY_CURVES, clock, hoursText, daysText, pic } from '../helpers.js';
 
 const DIAL_ALT = 'A round 24-hour dial. The outer ring shows local day and night. An inner ring shows the body clock: a band for the body\'s night and a marker for its low point.';
-// The path of the reset signal: from the eye to the master clock. (The teaching screen names the path only;
-// which signal travels along it is the question that follows.)
-const head = (flowLabel) => ({
-  type: 'body-map', view: 'head', show: ['brain', 'cerebrum', 'cerebellum', 'brainstem', 'eye', 'hypothalamus', 'skull'], static: true, zoom: false,
-  labels: [{ id: 'hypothalamus', text: 'Master clock (in the hypothalamus)' }, { id: 'eye', text: 'Eye' }],
-  flows: [{ path: ['eye', 'hypothalamus'], color: 'orange', label: flowLabel, dashed: true }],
-  alt: 'A head seen from the side, cut open: a dashed arrow runs from the eye back to the hypothalamus, a small region deep in the middle of the brain, where the master clock sits.',
-});
-
 // The daily curves, for a body clock shifted c hours later than the middling one.
 const curves = (extra = {}) => ({
   type: 'plot', height: 330, x: [0, 24], y: [0, 1.22], xStep: 3, tickLabels: 'x', grid: true,
@@ -130,8 +121,21 @@ export default {
         It has a line to the eyes. Special cells in the retina, which are
         not used for seeing pictures, report to it how bright the world
         is.
+
+        The picture is a diagram from a medical review. Its clock face
+        marks the master clock, and the black line from the eye is the
+        line that reports the light.
       `,
-      figure: head('The nerve path from the eye to the master clock'),
+      figure: pic('master-clock', {
+        alt: 'A diagram printed in a medical journal: a grey brain cut through the middle and seen from the side. A clock face deep in the middle of the brain is the master clock, which the diagram calls the SCN. Black lines run to it from an eye, beside a sun and a moon, and from the words "genes" and "daily patterns". Arrows lead from the clock to the pineal gland, which makes melatonin, and out to "go to sleep" and "body temperature".',
+        caption: 'A diagram, not a picture of a real brain. It shows more than this lesson needs: the clock face (SCN) is the master clock.',
+        creditLabel: 'Diagram',
+        mode: 'label',
+        hotspots: [
+          { id: 'clock', x: 0.425, y: 0.525, r: 0.055, label: 'Master clock', alt: 'a clock face deep in the middle of the brain' },
+          { id: 'eye', x: 0.155, y: 0.63, r: 0.055, label: 'Eye', alt: 'an eye, drawn beside a sun and a moon' },
+        ],
+      }),
     },
     {
       id: 'reset-signal',
@@ -213,7 +217,6 @@ export default {
       type: 'fill',
       review: true,
       text: 'Complete the rule for how light sets the body clock. (The **low point** is the moment in the late night when body temperature is lowest.)',
-      figure: head('Light signal from the eye to the master clock'),
       template: 'Bright light in the hours **before** the body\'s low point moves the clock [[earlier|*later]]. Bright light in the hours **after** it moves the clock [[*earlier|later]]. In darkness a gland in the brain releases [[adrenaline|insulin|*melatonin]], the body\'s signal that it is night.',
       explain: `
         Evening light delays the clock; morning light advances it. As

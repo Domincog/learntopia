@@ -16,13 +16,17 @@ import { CPR, ARREST_MODEL, CHAIN, AED_STEPS, ARREST_OR_ATTACK, WORRIES } from '
  * hangs below belongs to the part that is "too low").
  */
 const HAND_SPOTS = [
-  // HAND_SPOTS_PLACEHOLDER
+  { id: 'lower', x: 0.494, y: 0.455, label: 'Lower half of the breastbone', shape: [[0.44, 0.368], [0.55, 0.368], [0.55, 0.547], [0.44, 0.547]] },
+  { id: 'upper', x: 0.494, y: 0.28, label: 'Upper half of the breastbone', shape: [[0.43, 0.195], [0.56, 0.195], [0.56, 0.29], [0.55, 0.3], [0.55, 0.368], [0.44, 0.368], [0.44, 0.3], [0.43, 0.29]] },
+  { id: 'ribs-right', x: 0.3, y: 0.5, label: 'Ribs', shape: [[0.43, 0.2], [0.43, 0.29], [0.44, 0.3], [0.44, 0.547], [0.41, 0.68], [0.335, 0.8], [0.29, 0.88], [0.19, 0.88], [0.17, 0.6], [0.22, 0.4], [0.28, 0.24]] },
+  { id: 'ribs-left', x: 0.69, y: 0.5, label: 'Ribs', shape: [[0.56, 0.2], [0.56, 0.29], [0.55, 0.3], [0.55, 0.547], [0.58, 0.68], [0.655, 0.8], [0.7, 0.88], [0.8, 0.88], [0.82, 0.6], [0.77, 0.4], [0.71, 0.24]] },
+  { id: 'below', x: 0.494, y: 0.8, label: 'Below the breastbone', shape: [[0.44, 0.547], [0.55, 0.547], [0.58, 0.68], [0.655, 0.8], [0.7, 0.88], [0.7, 0.99], [0.29, 0.99], [0.29, 0.88], [0.335, 0.8], [0.41, 0.68]] },
 ];
 const HAND_SAYS = {
   upper: 'A little too high: that is the upper half of the breastbone. Aim for its lower half, in the centre of the chest.',
   'ribs-right': 'That is over the ribs, to one side. Come to the midline, onto the breastbone.',
   'ribs-left': 'That is over the ribs, to one side. Come to the midline, onto the breastbone.',
-  below: 'Too low: that is below the breastbone, where the abdomen begins. Compressions go on the breastbone.',
+  below: 'Too low: that is the tip of the breastbone or below it, where the abdomen begins. Compressions go higher, on the lower half of the bone.',
 };
 
 const [RATE_LO, RATE_HI] = CPR.rate;
@@ -409,8 +413,8 @@ ${CHAIN.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
 ${AED_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
 
       One pad goes **below the right collarbone**, high on the person's right. The other goes
-      on the person's **left side, below the armpit**. The heart then lies between them, as the
-      drawing shows, and each pad carries a picture of its own place. Nobody touches the person
+      on the person's **left side, below the armpit**, so that the heart lies between them, as
+      the drawing shows. Each pad carries a picture of its own place. Nobody touches the person
       while the machine checks the heart or gives a shock.
     `,
     figure: PADS,
@@ -421,15 +425,13 @@ ${AED_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
     review: true,
     title: 'Using a defibrillator',
     text: `
-      Someone runs up with a defibrillator while you are giving compressions. The drawing
-      shows where its two pads go: below the right collarbone, and on the left side below
-      the armpit.
+      Someone runs up with a defibrillator while you are giving compressions. Its two pads
+      go below the right collarbone, and on the left side below the armpit.
 
       **Put the steps in order.**
     `,
     items: AED_STEPS,
     labels: ['First', 'Last'],
-    figure: PADS,
     explain: `
       **Switch on, pads on, stand clear, shock, push again.** The voice of the machine leads.
       The pads go below the right collarbone and on the left side below the armpit, so that the

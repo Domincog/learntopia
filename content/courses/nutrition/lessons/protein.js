@@ -13,9 +13,6 @@ const tallyItems = (ids) => ids.map((id) => {
 });
 const DAY_ITEMS = tallyItems(['lentils', 'tofu', 'chickpeas', 'peanuts', 'bread', 'oats', 'rice', 'chicken', 'eggs', 'milk']);
 const AMARA = { kg: 70, ref: 56 };
-// body-map ids: the organs that deal with the nitrogen of surplus amino acids, and the ones offered to choose from
-const UREA_ORGANS = ['left-kidney', 'liver', 'right-kidney'];
-const UREA_PICKABLE = ['right-lung', 'left-lung', 'heart', 'liver', 'right-kidney', 'left-kidney', 'bladder'];
 /** A serving's name without its portion size: 'a salmon fillet (120 g)' -> 'a salmon fillet'. */
 const plain = (name) => name.replace(/ \(.*\)$/, '');
 
@@ -368,7 +365,9 @@ export default {
 
         Amino acids the body has no immediate use for go to the liver. It
         strips off their nitrogen, which leaves as **urea** in the urine
-        (*Keeping the Balance*, in The Body I). What remains is used for
+        (*Keeping the Balance*, in The Body I): the blood carries the urea
+        to the two kidneys, which filter it out, and the bladder stores
+        the urine they make. What remains of the amino acids is used for
         energy or turned into glucose or fat.
 
         So protein eaten beyond need is simply an expensive fuel. Timing
@@ -406,31 +405,23 @@ export default {
     },
     {
       id: 'nitrogen-route',
-      type: 'interact',
+      type: 'multi',
       title: 'Where the surplus goes',
       text: `
-        The figure is facing you. One organ takes the nitrogen off surplus
-        amino acids and makes **urea**. Two others filter the urea out of
-        the blood.
+        One organ takes the nitrogen off surplus amino acids and makes
+        **urea**. Others filter the urea out of the blood.
 
-        **Tap all three.**
+        **Which organs are they? Choose every one that does one of these
+        two jobs.**
       `,
-      widget: {
-        type: 'body-map', view: 'torso', mode: 'pickMany', max: 3,
-        show: UREA_PICKABLE, focus: ['kidneys'],
-        pickable: UREA_PICKABLE, answer: UREA_ORGANS,
-        alt: 'The chest and abdomen of a figure facing you, with seven organs drawn without names: two in the chest, one large and two smaller ones in the upper abdomen, and one low in the pelvis.',
-      },
-      check: (s) => {
-        const right = s.picked.filter((id) => UREA_ORGANS.includes(id)).length;
-        const wrong = s.picked.filter((id) => !UREA_ORGANS.includes(id));
-        if (wrong.includes('bladder')) return 'One of those is the bladder, which only stores urine. Look for the organ that makes urea and the pair that filter it out.';
-        if (wrong.length) return `${right === 0 ? 'None' : right === 1 ? 'One' : 'Two'} of those ${right === 1 ? 'is' : 'are'} right. The organ that makes urea is the largest in the abdomen; the two filters sit behind it and beside it, one on each side. (The heart and lungs are in the chest.)`;
-        if (s.count < 3) return `${s.count === 0 ? 'Nothing is chosen yet' : s.count === 1 ? 'One right so far' : 'Two right so far'}. There are three: one large organ and a pair.`;
-        return true;
-      },
-      solution: { picked: UREA_ORGANS },
-      hints: ['The largest organ of the abdomen does the chemistry.', 'The filters are a pair, towards the back, one on each side of the spine.'],
+      options: [
+        { text: 'The liver', correct: true },
+        { text: 'The two kidneys', correct: true },
+        { text: 'The bladder', why: 'The bladder only stores urine. The urea is already in the urine when it arrives there.' },
+        { text: 'The heart', why: 'The heart pumps the blood that carries the urea, but it neither makes urea nor removes it.' },
+        { text: 'The two lungs', why: 'The lungs remove carbon dioxide from the blood. Urea does not leave in the breath.' },
+      ],
+      hints: ['The largest organ of the abdomen does the chemistry.', 'The filters are a pair, one on each side of the spine.'],
       explain: `
         The **liver** makes urea; the two **kidneys** filter it into the
         urine, which the bladder then stores.

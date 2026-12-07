@@ -209,11 +209,14 @@ export default {
         Now and then a mouthful "goes down the wrong way" and sets off a fit of coughing.
         **What normally keeps food out of the windpipe when you swallow?**
       `,
-      figure: {
-        type: 'body-map', view: 'head', show: ['nose', 'mouth', 'tongue', 'throat', 'epiglottis', 'voice-box', 'windpipe', 'food-pipe'],
-        labels: ['windpipe', 'food-pipe', 'throat', 'epiglottis'],
-        alt: 'The head and neck cut open down the middle and seen from the side. The nose and the mouth both lead back into the throat. Below the throat two tubes run down the neck: the windpipe in front and the food pipe behind it. A small flap, the epiglottis, stands just above the opening of the windpipe.',
-      },
+      figure: photo(MEDIA['head-neck'], {
+        alt: 'A line drawing of the head and neck cut down the middle and seen from the side, with printed names. The nose and the mouth both lead back into the throat (pharynx). Below it two passages run down the neck: the larynx, the top of the windpipe, in front, and the oesophagus behind it. A small flap, the epiglottis, stands just above the opening of the larynx.',
+        caption: 'The head and neck, cut down the middle. The **larynx** (voice box) is the top of the windpipe. "Esophagus" is the American spelling of oesophagus.',
+        creditLabel: 'Diagram', maxWidth: 330,
+        mode: 'label',
+        // a ring on the spot where the drawing's own arrow for "Epiglottis" ends
+        hotspots: [{ id: 'epiglottis', x: 0.548, y: 0.582, r: 0.045, label: 'Epiglottis', color: 'orange' }],
+      }),
       options: [
         { text: 'A flap folds over the top of the windpipe, and breathing pauses', correct: true },
         { text: 'Food is too heavy to turn into the windpipe', why: 'Weight has nothing to do with it: swallowing works lying down, and even upside down.' },

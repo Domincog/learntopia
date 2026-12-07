@@ -18,6 +18,27 @@ const kg = (v) => String(v).replace(/\.0$/, '');
 
 const SIM = { type: 'training-sim', mode: 'overload', alt: 'A chart of strength over sixteen weeks, in four blocks of four weeks. For each block there is a choice: no training, the same load, or a load that goes up.' };
 
+// Muscle groups outlined on the atlas drawing "muscles-front" (fractions of the picture, traced on a grid).
+// The outlines are on the side of the body that shows the surface muscles (the left of the picture).
+const MUSCLE = {
+  deltoid: { id: 'deltoid', x: 0.305, y: 0.215, label: 'Shoulders', alt: 'the rounded muscle that caps the shoulder', shape: [[0.335, 0.182], [0.36, 0.192], [0.35, 0.215], [0.335, 0.24], [0.305, 0.258], [0.285, 0.26], [0.268, 0.235], [0.275, 0.205], [0.30, 0.185]] },
+  pectorals: { id: 'pectorals', x: 0.42, y: 0.245, label: 'Chest', alt: 'the broad muscle across the chest', shape: [[0.375, 0.192], [0.43, 0.19], [0.475, 0.198], [0.49, 0.225], [0.49, 0.265], [0.47, 0.295], [0.44, 0.307], [0.405, 0.30], [0.375, 0.28], [0.35, 0.255], [0.345, 0.235], [0.355, 0.21]] },
+  biceps: { id: 'biceps', x: 0.287, y: 0.30, label: 'Arms', alt: 'the muscle on the front of the upper arm', shape: [[0.295, 0.268], [0.325, 0.268], [0.305, 0.30], [0.275, 0.33], [0.25, 0.332], [0.262, 0.30]] },
+  abdominals: { id: 'abdominals', x: 0.5, y: 0.385, label: 'Abdomen', alt: 'the muscles down the front of the abdomen', shape: [[0.447, 0.31], [0.5, 0.303], [0.553, 0.31], [0.558, 0.36], [0.555, 0.41], [0.54, 0.45], [0.515, 0.47], [0.485, 0.47], [0.46, 0.45], [0.445, 0.41], [0.442, 0.36]] },
+  quadriceps: { id: 'quadriceps', x: 0.395, y: 0.57, label: 'Front thigh muscles', alt: 'the large muscles on the front of the thigh', color: 'orange', shape: [[0.362, 0.478], [0.385, 0.485], [0.41, 0.52], [0.435, 0.56], [0.455, 0.595], [0.468, 0.62], [0.462, 0.645], [0.44, 0.65], [0.42, 0.635], [0.395, 0.64], [0.378, 0.615], [0.36, 0.57], [0.35, 0.525], [0.352, 0.495]] },
+  adductors: { id: 'adductors', x: 0.455, y: 0.53, label: 'Inner thigh muscles', alt: 'the muscles on the inner side of the thigh', shape: [[0.405, 0.49], [0.44, 0.485], [0.475, 0.50], [0.478, 0.55], [0.47, 0.59], [0.45, 0.565], [0.43, 0.53]] },
+  shin: { id: 'shin', x: 0.38, y: 0.755, label: 'Shin muscles', alt: 'the muscle along the front of the shin', shape: [[0.368, 0.712], [0.395, 0.707], [0.402, 0.74], [0.40, 0.775], [0.393, 0.80], [0.38, 0.80], [0.368, 0.775], [0.36, 0.745]] },
+};
+// What a wrong tap in "chair" is told it found.
+const CHAIR_NAME = {
+  deltoid: 'shoulder muscles',
+  pectorals: 'chest muscles',
+  biceps: 'muscles of the upper arm',
+  abdominals: 'abdominal muscles',
+  adductors: 'inner thigh muscles. They pull the legs together',
+  shin: 'shin muscles. They lift the foot',
+};
+
 const LIFTS = ['leg presses', 'squats holding a weight', 'seated rows', 'overhead presses', 'step-ups holding weights'];
 const lower = (text) => text.charAt(0).toLowerCase() + text.slice(1);
 
@@ -388,18 +409,20 @@ export default {
         - **Counts**: ${STRENGTHENING.filter((a) => a.yes).map((a) => lower(a.text)).join(', ')}.
         - **Does not count**: ${STRENGTHENING.filter((a) => !a.yes).map((a) => lower(a.text)).join(', ')}. None of these loads the muscles enough.
       `,
-      figure: {
-        type: 'body-map', view: 'body', show: ['muscles'], static: true, zoom: false,
-        groups: [{ ids: ['quadriceps'], color: 'orange' }],
-        labels: [
-          { id: 'deltoid', text: 'Shoulders' },
-          { id: 'pectorals', text: 'Chest' },
-          { id: 'biceps', text: 'Arms' },
-          { id: 'abdominals', text: 'Abdomen' },
-          { id: 'quadriceps', text: 'Front thigh muscles: they straighten the knee' },
+      figure: photo(MEDIA['muscles-front'], {
+        mode: 'label',
+        creditLabel: 'Illustration',
+        highlight: ['quadriceps'],
+        hotspots: [
+          { ...MUSCLE.deltoid, x: 0.29, y: 0.2 },
+          { ...MUSCLE.pectorals, x: 0.46, y: 0.235 },
+          { ...MUSCLE.biceps, x: 0.275, y: 0.315 },
+          MUSCLE.abdominals,
+          { ...MUSCLE.quadriceps, x: 0.44, y: 0.625, label: 'Front thigh muscles: they straighten the knee' },
         ],
-        alt: 'A body seen from the front with its large surface muscles drawn in. Named: the shoulders, the chest, the arms, the abdomen and, highlighted, the front thigh muscles, which straighten the knee.',
-      },
+        alt: 'An anatomical drawing of a body seen from the front with the skin removed, so that the muscles show. Named: the shoulders, the chest, the arms, the abdomen and, outlined, the front thigh muscles, which straighten the knee.',
+        caption: 'A drawing from an anatomy atlas. On the left of the picture the muscles just under the skin are shown, on the right a deeper layer. The outline marks the front thigh muscles of one leg.',
+      }),
     },
     {
       id: 'counts',
@@ -424,11 +447,17 @@ export default {
         Standing up from a chair without using the hands is a strength
         exercise, and one that physiotherapists use to test the legs.
 
-        The figure faces you. **Tap the muscle group that straightens the
-        knees to lift the body.**
+        The picture is a drawing from an anatomy atlas. The body faces you
+        and the skin is left out. **Tap the muscle group that straightens
+        the knees to lift the body.**
       `,
-      widget: { type: 'body-map', view: 'body', mode: 'pick', show: ['muscles'], pickable: ['muscles'], answer: 'quadriceps', alt: 'A body seen from the front with its large surface muscles drawn in, without names.' },
-      check: (s) => s.picked === 'quadriceps' || (s.picked ? `That is ${s.nameThe}. The muscles that straighten the knee lie on the front of the thigh.` : 'Tap one of the muscle groups.'),
+      widget: photo(MEDIA['muscles-front'], {
+        mode: 'pick',
+        creditLabel: 'Illustration',
+        hotspots: [MUSCLE.deltoid, MUSCLE.pectorals, MUSCLE.biceps, MUSCLE.abdominals, MUSCLE.quadriceps, MUSCLE.adductors, MUSCLE.shin],
+        alt: 'An anatomical drawing of a body seen from the front with the skin removed, so that the muscles show. Seven muscle groups can be tapped: at the shoulder, on the chest, on the upper arm, on the abdomen, on the front of the thigh, on the inner thigh and on the shin.',
+      }),
+      check: (s) => s.picked === 'quadriceps' || (s.picked ? `Those are the ${CHAIR_NAME[s.picked]}. The muscles that straighten the knee lie on the front of the thigh.` : 'Tap one of the muscle groups.'),
       solution: { picked: 'quadriceps' },
       hints: ['To straighten a joint, a muscle has to cross it. Which large muscle group runs down to the knee?'],
       explain: `

@@ -202,6 +202,56 @@
       "changes": "resized",
       "fetched": "2026-12-07"
     },
+    "brainstem": {
+      "id": "brainstem",
+      "file": "brainstem.jpg",
+      "src": "content/media/body-systems/brainstem.jpg?v=56364991",
+      "width": 1100,
+      "height": 1100,
+      "bytes": 129866,
+      "sha256": "56364991fa3817c155db5a25c65febd374cc0f92678bb894ae88ef41ca7a990c",
+      "small": {
+        "file": "brainstem.480.jpg",
+        "src": "content/media/body-systems/brainstem.480.jpg?v=791c59fd",
+        "width": 480,
+        "height": 480,
+        "bytes": 30913,
+        "sha256": "791c59fdddd036e197b8def7850ac86c28103b4b65e37ac0bf0f751cf289cc69"
+      },
+      "title": "File:Blausen 0114 BrainstemAnatomy.png",
+      "requested": "File:Blausen 0114 BrainstemAnatomy.png",
+      "name": "Blausen 0114 BrainstemAnatomy",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Blausen_0114_BrainstemAnatomy.png",
+      "author": "BruceBlaus (Blausen.com staff, 2014)",
+      "authorDerived": "BruceBlaus. When using this image in external sources it can be cited as; Blausen.com staff (2014). \"Medical gallery of Blausen Medical…",
+      "authorApi": "BruceBlaus. When using this image in external sources it can be cited as: Blausen.com staff (2014). \"Medical gallery of Blausen Medical 2014\". WikiJournal of Medicine 1 (2). DOI:10.15347/wjm/2014.010. ISSN 2002-4436.",
+      "creditLabel": "Illustration",
+      "credit": "Own work",
+      "date": "2013-09-05 16:38:34",
+      "license": "CC BY 3.0",
+      "licenseCode": "cc-by-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "attributionRequired": true,
+      "publicDomain": false,
+      "original": {
+        "width": 1500,
+        "height": 1500,
+        "mime": "image/png"
+      },
+      "downloaded": {
+        "width": 1280,
+        "height": 1280
+      },
+      "options": {
+        "crop": null,
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "resized",
+      "fetched": "2026-12-07",
+      "authorOverride": "BruceBlaus (Blausen.com staff, 2014)"
+    },
     "chest-xray": {
       "id": "chest-xray",
       "file": "chest-xray.jpg",
@@ -250,6 +300,55 @@
       },
       "changes": "resized",
       "fetched": "2026-11-14"
+    },
+    "circulatory-system": {
+      "id": "circulatory-system",
+      "file": "circulatory-system.jpg",
+      "src": "content/media/body-systems/circulatory-system.jpg?v=3d45f37b",
+      "width": 729,
+      "height": 1100,
+      "bytes": 163056,
+      "sha256": "3d45f37b5fd57af44e23f1080d9cb9f14cce8fad2fdbbf1801450cd63bea045e",
+      "small": {
+        "file": "circulatory-system.480.jpg",
+        "src": "content/media/body-systems/circulatory-system.480.jpg?v=12cf580f",
+        "width": 318,
+        "height": 480,
+        "bytes": 34111,
+        "sha256": "12cf580f44403c7f3830087a3b446d4fae90d342746ecb217606be8030a49aa1"
+      },
+      "title": "File:Circulatory System en.svg",
+      "requested": "File:Circulatory System en.svg",
+      "name": "Circulatory System en",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Circulatory_System_en.svg",
+      "author": "LadyofHats, Mariana Ruiz Villarreal",
+      "authorDerived": "LadyofHats, Mariana Ruiz Villarreal",
+      "authorApi": "LadyofHats, Mariana Ruiz Villarreal",
+      "authorCheck": "a public-domain work credited to a wiki user: the maker, or only the uploader?",
+      "creditLabel": "Illustration",
+      "credit": "Did myself based in the information and diagrams found in: \"gray's anatomy\" thirty sixth edition by Williams & Warwick. \"Sobotta Atlas der Anatomie des…",
+      "date": "2009-05",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "attributionRequired": false,
+      "publicDomain": true,
+      "original": {
+        "width": 550,
+        "height": 830,
+        "mime": "image/svg+xml"
+      },
+      "downloaded": {
+        "width": 1280,
+        "height": 1932
+      },
+      "options": {
+        "crop": null,
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "resized",
+      "fetched": "2026-12-07"
     },
     "dialysis-machine": {
       "id": "dialysis-machine",
@@ -400,6 +499,55 @@
       },
       "changes": "resized",
       "fetched": "2026-11-14"
+    },
+    "head-neck": {
+      "id": "head-neck",
+      "file": "head-neck.jpg",
+      "src": "content/media/body-systems/head-neck.jpg?v=208e1379",
+      "width": 330,
+      "height": 335,
+      "bytes": 21950,
+      "sha256": "208e13794c32a41b22c831614b5fe9ee995931c93a34744e680b1cdb67930869",
+      "small": {
+        "file": "head-neck.480.jpg",
+        "src": "content/media/body-systems/head-neck.480.jpg?v=79982747",
+        "width": 330,
+        "height": 335,
+        "bytes": 19548,
+        "sha256": "79982747aa6f17ea529fe7a092ec72288ab1c87604f03c05e2f16b9f0ac669da"
+      },
+      "title": "File:Illu01 head neck.jpg",
+      "requested": "File:Illu01 head neck.jpg",
+      "name": "Illu01 head neck",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Illu01_head_neck.jpg",
+      "author": "U.S. National Cancer Institute, SEER Training Modules",
+      "authorDerived": "Arcadian",
+      "authorApi": "Arcadian",
+      "creditLabel": "Illustration",
+      "credit": "https://training.seer.cancer.gov/head-neck/anatomy/overview.html",
+      "date": "2007-02-15",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "attributionRequired": false,
+      "publicDomain": true,
+      "original": {
+        "width": 424,
+        "height": 430,
+        "mime": "image/jpeg"
+      },
+      "downloaded": {
+        "width": 330,
+        "height": 335
+      },
+      "options": {
+        "crop": null,
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "resized",
+      "fetched": "2026-12-07",
+      "authorOverride": "U.S. National Cancer Institute, SEER Training Modules"
     },
     "heart-diagram": {
       "id": "heart-diagram",

@@ -3,28 +3,40 @@
 // Driving question: how do thirty trillion cells, most of them buried deep inside you, all stay alive?
 import { photo } from '../../../media.js';
 import { MEDIA } from '../../../media/body-systems/index.js';
-import { CELL_SIZES, SYSTEMS, LEVELS, ORGANS, systemById, grouped, say } from '../helpers.js';
+import { CELL_SIZES, SYSTEMS, LEVELS, ORGANS, TRUNK_PARTS, systemById, grouped, say } from '../helpers.js';
 
 // The labelled plate "Human anatomy" (Mikael Häggström, public domain): a see-through figure seen from the
-// front, with printed names and leader lines. The parts below are small rings on the spots where the
-// plate's own leader lines end, never outlines of our own: the organs overlap in the picture. `system` is
-// the id of the part's organ system in SYSTEMS. The stomach, the pancreas, the gallbladder, the pharynx
-// and the arteries are named on the plate too, but their lines end too close to a neighbour to tap apart.
+// front, with printed names and leader lines. Where an organ's edge can be seen it is outlined (the same
+// outlines as on the unlabelled drawing of the trunk, TRUNK_PARTS in helpers.js, moved to this plate's
+// scale and checked on it). Where it cannot, the part is a small ring on the spot where the plate's own
+// leader line ends. `system` is the id of the part's organ system in SYSTEMS, and the colour follows it.
+// The stomach, the pancreas, the gallbladder, the pharynx, the arteries and the bone marrow are named on
+// the plate too, but their lines end too close to a neighbour to be tapped apart on a small screen.
 const PLATE_PARTS = [
-  { id: 'brain', x: 0.483, y: 0.155, label: 'Brain', system: 'nervous', note: 'Part of the nervous system: it senses, decides and sends fast electrical signals.' },
-  { id: 'larynx', x: 0.468, y: 0.352, label: 'Voice box (larynx)', system: 'respiratory', note: 'Part of the respiratory system: the top of the windpipe, which air passes on its way to the lungs.' },
-  { id: 'lungs', x: 0.513, y: 0.468, label: 'Lungs', system: 'respiratory', note: 'Part of the respiratory system: they bring oxygen into the blood and let carbon dioxide out.' },
-  { id: 'heart', x: 0.478, y: 0.562, label: 'Heart', system: 'circulatory', note: 'Part of the circulatory system: the pump that drives the blood round the body.' },
-  { id: 'veins', x: 0.678, y: 0.75, label: 'Veins', system: 'circulatory', note: 'Part of the circulatory system: the vessels that carry blood back to the heart.' },
-  { id: 'muscles', x: 0.355, y: 0.478, label: 'Muscles', system: 'muscles', note: 'A system of their own: the muscles move the body by pulling on bones.' },
-  { id: 'liver', x: 0.44, y: 0.667, label: 'Liver', system: 'digestive', note: 'Part of the digestive system: it makes bile, which helps to digest fat.' },
-  { id: 'intestines', x: 0.42, y: 0.853, label: 'Intestines', system: 'digestive', note: 'Part of the digestive system: here food is broken down and absorbed into the blood.' },
-  { id: 'kidneys', x: 0.4, y: 0.75, label: 'Kidneys', system: 'urinary', note: 'Part of the urinary system: they filter the blood and make urine.' },
-  { id: 'bladder', x: 0.483, y: 0.955, label: 'Bladder', system: 'urinary', note: 'Part of the urinary system: it stores urine until it is passed.' },
-  { id: 'lymph-nodes', x: 0.596, y: 0.52, label: 'Lymph nodes', system: 'immune', note: 'Part of the immune and lymphatic system: small filters where immune cells catch germs.' },
-  { id: 'spleen', x: 0.568, y: 0.646, label: 'Spleen', system: 'immune', note: 'Part of the immune and lymphatic system: it filters the blood and removes worn-out red cells.' },
-  { id: 'bone', x: 0.273, y: 0.745, label: 'Bone', system: 'skeleton', note: 'Part of the skeleton, which supports and protects the body.' },
-  { id: 'bone-marrow', x: 0.653, y: 0.59, label: 'Bone marrow', system: 'skeleton', note: 'Inside the bones of the skeleton: the marrow makes new blood cells.' },
+  { id: 'brain', x: 0.47, y: 0.155, label: 'Brain', system: 'nervous', color: 'yellow', note: 'Part of the nervous system: it senses, decides and sends fast electrical signals.',
+    shape: [[0.415, 0.125], [0.44, 0.108], [0.47, 0.103], [0.5, 0.105], [0.525, 0.118], [0.535, 0.15], [0.53, 0.185], [0.51, 0.2], [0.47, 0.205], [0.435, 0.2], [0.412, 0.18], [0.405, 0.15]] },
+  { id: 'larynx', x: 0.468, y: 0.352, label: 'Voice box (larynx)', system: 'respiratory', color: 'blue', note: 'Part of the respiratory system: the top of the windpipe, which air passes on its way to the lungs.', r: 0.035 },
+  { id: 'right-lung', x: 0.399, y: 0.536, label: 'Right lung', system: 'respiratory', color: 'blue', note: 'Part of the respiratory system: the lungs bring oxygen into the blood and let carbon dioxide out.',
+    shape: [[0.426, 0.438], [0.436, 0.462], [0.433, 0.505], [0.43, 0.566], [0.433, 0.603], [0.406, 0.609], [0.379, 0.615], [0.37, 0.566], [0.379, 0.505], [0.396, 0.462], [0.413, 0.438]] },
+  { id: 'left-lung', x: 0.535, y: 0.536, label: 'Left lung', system: 'respiratory', color: 'blue', note: 'Part of the respiratory system: the lungs bring oxygen into the blood and let carbon dioxide out.',
+    shape: [[0.501, 0.438], [0.518, 0.444], [0.538, 0.475], [0.555, 0.53], [0.564, 0.591], [0.562, 0.627], [0.538, 0.618], [0.518, 0.609], [0.516, 0.566], [0.508, 0.523], [0.498, 0.499], [0.496, 0.462]] },
+  { id: 'heart', x: 0.47, y: 0.566, label: 'Heart', system: 'circulatory', color: 'red', note: 'Part of the circulatory system: the pump that drives the blood round the body.',
+    shape: [[0.44, 0.505], [0.453, 0.49], [0.474, 0.496], [0.492, 0.508], [0.504, 0.53], [0.513, 0.56], [0.515, 0.591], [0.504, 0.606], [0.481, 0.612], [0.457, 0.612], [0.44, 0.603], [0.431, 0.578], [0.431, 0.542]] },
+  { id: 'veins', x: 0.678, y: 0.75, label: 'Veins', system: 'circulatory', color: 'red', note: 'Part of the circulatory system: the vessels that carry blood back to the heart.', r: 0.035 },
+  { id: 'muscles', x: 0.355, y: 0.478, label: 'Muscles', system: 'muscles', color: 'pink', note: 'A system of their own: the muscles move the body by pulling on bones.', r: 0.035 },
+  { id: 'liver', x: 0.406, y: 0.676, label: 'Liver', system: 'digestive', color: 'orange', note: 'Part of the digestive system: it makes bile, which helps to digest fat.',
+    shape: [[0.367, 0.633], [0.396, 0.618], [0.43, 0.618], [0.45, 0.627], [0.464, 0.652], [0.464, 0.685], [0.443, 0.701], [0.43, 0.707], [0.413, 0.725], [0.396, 0.737], [0.368, 0.74], [0.362, 0.688]] },
+  { id: 'intestines', x: 0.464, y: 0.872, label: 'Intestines', system: 'digestive', color: 'orange', note: 'Part of the digestive system: here food is broken down and absorbed into the blood.',
+    shape: [[0.365, 0.81], [0.385, 0.798], [0.43, 0.804], [0.464, 0.823], [0.504, 0.798], [0.549, 0.792], [0.579, 0.823], [0.583, 0.872], [0.566, 0.908], [0.525, 0.92], [0.464, 0.914], [0.406, 0.92], [0.372, 0.902], [0.362, 0.859]] },
+  { id: 'right-kidney', x: 0.402, y: 0.771, label: 'Right kidney', system: 'urinary', color: 'violet', note: 'Part of the urinary system: the kidneys filter the blood and make urine.',
+    shape: [[0.38, 0.749], [0.396, 0.746], [0.416, 0.749], [0.425, 0.762], [0.421, 0.783], [0.409, 0.795], [0.396, 0.792], [0.384, 0.777]] },
+  { id: 'left-kidney', x: 0.545, y: 0.749, label: 'Left kidney', system: 'urinary', color: 'violet', note: 'Part of the urinary system: the kidneys filter the blood and make urine.',
+    shape: [[0.521, 0.756], [0.532, 0.774], [0.543, 0.781], [0.555, 0.774], [0.564, 0.749], [0.566, 0.719], [0.559, 0.701], [0.545, 0.707], [0.532, 0.725], [0.521, 0.74]] },
+  { id: 'bladder', x: 0.469, y: 0.963, label: 'Bladder', system: 'urinary', color: 'violet', note: 'Part of the urinary system: it stores urine until it is passed.',
+    shape: [[0.436, 0.936], [0.464, 0.927], [0.491, 0.933], [0.506, 0.951], [0.509, 0.975], [0.498, 0.991], [0.436, 0.991], [0.428, 0.972], [0.43, 0.948]] },
+  { id: 'lymph-nodes', x: 0.596, y: 0.52, label: 'Lymph nodes', system: 'immune', color: 'green', note: 'Part of the immune and lymphatic system: small filters where immune cells catch germs.', r: 0.035 },
+  { id: 'spleen', x: 0.568, y: 0.646, label: 'Spleen', system: 'immune', color: 'green', note: 'Part of the immune and lymphatic system: it filters the blood and removes worn-out red cells.', r: 0.035 },
+  { id: 'bone', x: 0.273, y: 0.745, label: 'Bone', system: 'skeleton', color: 'teal', note: 'Part of the skeleton, which supports and protects the body.', r: 0.035 },
 ];
 const PLATE_SYSTEM = Object.fromEntries(PLATE_PARTS.map((part) => [part.id, part.system]));
 const PLATE_ALT = 'A see-through drawing of a person from the front, from the head to the hips, with printed names joined by lines to the parts: brain, pharynx, larynx, heart, arteries, muscles, liver, gallbladder, kidneys, skeleton, intestines, lymph nodes, lungs, spleen, bone marrow, stomach, veins, pancreas and urinary bladder. The heart lies in the middle of the chest between the lungs, the liver under them on the person\'s right, the intestines fill the lower abdomen and the bladder lies low in the pelvis.';
@@ -271,18 +283,21 @@ export default {
         const organ = rng.pick(ORGANS);
         return {
           text: `
-            This figure is facing you, so the person's right side is on your left.
+            Here is a drawing like the last one, this time without names. It is facing you,
+            so the person's right side is on your left.
 
             **Tap ${organ.ids.length > 1 ? `one of the ${organ.name}` : `the ${organ.name}`}.**
           `,
-          widget: {
-            type: 'body-map', view: 'torso', mode: 'pick', pickable: ORGANS.flatMap((o) => o.ids), answer: organ.ids[0],
-            alt: 'The organs of the chest and abdomen, without names.',
-          },
+          widget: photo(MEDIA['trunk-organs'], {
+            alt: 'A see-through drawing of the trunk seen from the front, without names: the ribs, and behind them the organs of the chest and the abdomen.',
+            creditLabel: 'Illustration', maxWidth: 380,
+            mode: 'pick',
+            hotspots: TRUNK_PARTS,
+          }),
           check: (s) => {
             if (organ.ids.includes(s.picked)) return true;
-            if (!s.picked) return 'Tap an organ in the figure.';
-            return `That is ${s.nameThe}. The ${organ.name} ${organ.verb} ${organ.where}.`;
+            if (!s.picked) return 'Tap an organ in the picture.';
+            return `That is the ${s.label.toLowerCase()}. The ${organ.name} ${organ.verb} ${organ.where}.`;
           },
           solution: { picked: organ.ids[0] },
           hints: [`The ${organ.name} ${organ.verb} ${organ.where}.`],
@@ -306,7 +321,7 @@ export default {
         alt: PLATE_ALT,
         creditLabel: 'Illustration',
         mode: 'explore',
-        hotspots: PLATE_PARTS.map(({ system, ...part }) => ({ ...part, r: 0.04 })),
+        hotspots: PLATE_PARTS.map(({ system, ...part }) => part),
       }),
       check: (s) => {
         const systems = new Set(s.seen.map((id) => PLATE_SYSTEM[id]).filter(Boolean));
@@ -314,7 +329,7 @@ export default {
         if (s.seenCount < 6) return `You have looked at ${s.seenCount} ${s.seenCount === 1 ? 'part' : 'parts'} so far. Tap ${6 - s.seenCount} more.`;
         return 'Now tap a part of a different system: the brain, a muscle, a bone or a lymph node, for example.';
       },
-      solution: { seen: ['heart', 'lungs', 'liver', 'intestines', 'kidneys', 'brain'] },
+      solution: { seen: ['heart', 'left-lung', 'liver', 'intestines', 'right-kidney', 'brain'] },
       explain: `
         The **respiratory** system loads oxygen, the **digestive** system loads fuel, the
         **circulatory** system delivers both to every cell, and the **urinary** system

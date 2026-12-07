@@ -160,114 +160,17 @@
       "changes": "cropped and resized",
       "fetched": "2026-11-14"
     },
-    "aed-kit": {
-      "id": "aed-kit",
-      "file": "aed-kit.jpg",
-      "src": "content/media/first-aid/aed-kit.jpg?v=0fd74285",
-      "width": 825,
-      "height": 1100,
-      "bytes": 136302,
-      "sha256": "0fd7428542cac9e12a6240432117fc8eaa99f5375411dcc7b9f473e2ebf7b443",
-      "small": {
-        "file": "aed-kit.480.jpg",
-        "src": "content/media/first-aid/aed-kit.480.jpg?v=6215c110",
-        "width": 360,
-        "height": 480,
-        "bytes": 25437,
-        "sha256": "6215c110c437497ed34c48a580c8094fb94e38b87b27d285781c70cb18a69e1b"
-      },
-      "title": "File:Medtronic aed training kit.jpg",
-      "requested": "File:Medtronic aed training kit.jpg",
-      "name": "Medtronic aed training kit",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Medtronic_aed_training_kit.jpg",
-      "author": "おむこさん志望",
-      "authorDerived": "おむこさん志望",
-      "authorApi": "おむこさん志望",
-      "credit": "Taken by おむこさん志望",
-      "date": "2007-12",
-      "license": "CC BY 3.0",
-      "licenseCode": "cc-by-3.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
-      "attributionRequired": true,
-      "publicDomain": false,
-      "original": {
-        "width": 2112,
-        "height": 2816,
-        "mime": "image/jpeg"
-      },
-      "downloaded": {
-        "width": 1280,
-        "height": 1707
-      },
-      "options": {
-        "crop": null,
-        "aspect": null,
-        "focus": null,
-        "max": 1100
-      },
-      "changes": "resized",
-      "fetched": "2026-12-07"
-    },
     "aed-pads": {
       "id": "aed-pads",
       "file": "aed-pads.jpg",
-      "src": "content/media/first-aid/aed-pads.jpg?v=c372f574",
-      "width": 500,
-      "height": 645,
-      "bytes": 74196,
-      "sha256": "c372f57408074b78fba39314a14fa37da810d3c5b196a47e42e9b16c537a64c3",
-      "small": {
-        "file": "aed-pads.480.jpg",
-        "src": "content/media/first-aid/aed-pads.480.jpg?v=c7f76261",
-        "width": 372,
-        "height": 480,
-        "bytes": 34929,
-        "sha256": "c7f762610e57768b3b0213534f76c8847bbb24c60dfe0fe59bb79890f3ef34cf"
-      },
-      "title": "File:Defibrillation Electrode Position.jpg",
-      "requested": "File:Defibrillation Electrode Position.jpg",
-      "name": "Defibrillation Electrode Position",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Defibrillation_Electrode_Position.jpg",
-      "author": "PhilippN",
-      "authorDerived": "PhilippN",
-      "authorApi": "PhilippN",
-      "credit": "created using Image:Blodpumpe.png and Image:Gray1219.png",
-      "date": "2007-11",
-      "license": "CC BY-SA 3.0",
-      "licenseCode": "cc-by-sa-3.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-      "attributionRequired": true,
-      "publicDomain": false,
-      "original": {
-        "width": 612,
-        "height": 790,
-        "mime": "image/jpeg"
-      },
-      "downloaded": {
-        "width": 500,
-        "height": 645
-      },
-      "options": {
-        "crop": null,
-        "aspect": null,
-        "focus": null,
-        "max": 1100
-      },
-      "changes": "resized",
-      "fetched": "2026-12-07",
-      "creditLabel": "Illustration"
-    },
-    "aed-pads-2": {
-      "id": "aed-pads-2",
-      "file": "aed-pads-2.jpg",
-      "src": "content/media/first-aid/aed-pads-2.jpg?v=ee59ffb8",
+      "src": "content/media/first-aid/aed-pads.jpg?v=ee59ffb8",
       "width": 759,
       "height": 1100,
       "bytes": 43970,
       "sha256": "ee59ffb8d635647c27487d45d0e9eed8b6f9fc538c742b4223d26c73f0d16a71",
       "small": {
-        "file": "aed-pads-2.480.jpg",
-        "src": "content/media/first-aid/aed-pads-2.480.jpg?v=b66487a5",
+        "file": "aed-pads.480.jpg",
+        "src": "content/media/first-aid/aed-pads.480.jpg?v=b66487a5",
         "width": 331,
         "height": 480,
         "bytes": 13594,
@@ -303,7 +206,8 @@
         "max": 1100
       },
       "changes": "resized",
-      "fetched": "2026-12-07"
+      "fetched": "2026-12-07",
+      "creditLabel": "Illustration"
     },
     "asthma-airways": {
       "id": "asthma-airways",
@@ -557,30 +461,83 @@
       "changes": "resized",
       "fetched": "2026-11-14"
     },
-    "skeleton-front": {
-      "id": "skeleton-front",
-      "file": "skeleton-front.jpg",
-      "src": "content/media/first-aid/skeleton-front.jpg?v=8cd16fbd",
-      "width": 828,
-      "height": 1600,
-      "bytes": 101103,
-      "sha256": "8cd16fbdb0eea60ecca6bddced57d141b9b6eeeeb68b0e91e1210276b4507188",
+    "skeleton-back": {
+      "id": "skeleton-back",
+      "file": "skeleton-back.jpg",
+      "src": "content/media/first-aid/skeleton-back.jpg?v=d886b57b",
+      "width": 991,
+      "height": 1100,
+      "bytes": 167828,
+      "sha256": "d886b57bd54bdbd6c810d60b4b13b957bf800a872e3017dc24b6203dee13e288",
       "small": {
-        "file": "skeleton-front.480.jpg",
-        "src": "content/media/first-aid/skeleton-front.480.jpg?v=4d655833",
-        "width": 248,
+        "file": "skeleton-back.480.jpg",
+        "src": "content/media/first-aid/skeleton-back.480.jpg?v=56960e5c",
+        "width": 432,
         "height": 480,
-        "bytes": 11595,
-        "sha256": "4d6558333744a5f10b7d23f03fe0f53350e428d24a9c4dacfef7e62ceae50d75"
+        "bytes": 41492,
+        "sha256": "56960e5c849c4515ed44df2e0fb9ff17b12bec144dbc8c7957cf2db5cc059861"
+      },
+      "title": "File:Human skeleton back no-text no-color.svg",
+      "requested": "File:Human skeleton back no-text no-color.svg",
+      "name": "Human skeleton back no-text no-color",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Human_skeleton_back_no-text_no-color.svg",
+      "author": "Mariana Ruiz Villarreal (LadyofHats)",
+      "authorDerived": "LadyofHats Mariana Ruiz Villarreal",
+      "authorApi": "LadyofHats Mariana Ruiz Villarreal",
+      "credit": "made it myself",
+      "date": "2007-09-25",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "attributionRequired": false,
+      "publicDomain": true,
+      "original": {
+        "width": 343,
+        "height": 807,
+        "mime": "image/svg+xml"
+      },
+      "downloaded": {
+        "width": 1920,
+        "height": 4511
+      },
+      "options": {
+        "crop": [
+          0.14,
+          0.09,
+          0.86,
+          0.43
+        ],
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "cropped and resized",
+      "fetched": "2026-12-07",
+      "authorOverride": "Mariana Ruiz Villarreal (LadyofHats)",
+      "creditLabel": "Illustration"
+    },
+    "skeleton-chest": {
+      "id": "skeleton-chest",
+      "file": "skeleton-chest.jpg",
+      "src": "content/media/first-aid/skeleton-chest.jpg?v=49f07ae0",
+      "width": 960,
+      "height": 853,
+      "bytes": 119312,
+      "sha256": "49f07ae00e27fe02fc40b1930fb70ab1c864d602ae297e0df8d6ab868b55052d",
+      "small": {
+        "file": "skeleton-chest.480.jpg",
+        "src": "content/media/first-aid/skeleton-chest.480.jpg?v=bdf29864",
+        "width": 480,
+        "height": 427,
+        "bytes": 37622,
+        "sha256": "bdf298642288d070e8f8687b6e133d350f8d49eed2a055ce7feb6b71184abf5d"
       },
       "title": "File:Human skeleton front - no labels.svg",
       "requested": "File:Human skeleton front - no labels.svg",
       "name": "Human skeleton front - no labels",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Human_skeleton_front_-_no_labels.svg",
-      "author": "Mikael Häggström",
+      "author": "Mariana Ruiz Villarreal (LadyofHats); labels removed by Mikael Häggström",
       "authorDerived": "Mikael Häggström",
       "authorApi": "Mikael Häggström",
-      "authorCheck": "a public-domain work credited to a wiki user: the maker, or only the uploader?",
       "credit": "Image:Human skeleton front.svg by Mariana Ruiz Villarreal",
       "date": "2008-11-23",
       "license": "Public domain",
@@ -597,13 +554,127 @@
         "height": 3711
       },
       "options": {
-        "crop": null,
+        "crop": [
+          0.22,
+          0.14,
+          0.72,
+          0.37
+        ],
         "aspect": null,
         "focus": null,
-        "max": 1600,
-        "budget": 409600
+        "max": 1100
       },
-      "changes": "resized",
+      "changes": "cropped and resized",
+      "fetched": "2026-12-07",
+      "authorOverride": "Mariana Ruiz Villarreal (LadyofHats); labels removed by Mikael Häggström",
+      "creditLabel": "Illustration"
+    },
+    "skeleton-front": {
+      "id": "skeleton-front",
+      "file": "skeleton-front.jpg",
+      "src": "content/media/first-aid/skeleton-front.jpg?v=1ed1d307",
+      "width": 816,
+      "height": 1100,
+      "bytes": 99111,
+      "sha256": "1ed1d307e1de1597a792dea168f2ec4e1dcf520f766c3a5c4ca59563dce04057",
+      "small": {
+        "file": "skeleton-front.480.jpg",
+        "src": "content/media/first-aid/skeleton-front.480.jpg?v=708f8231",
+        "width": 356,
+        "height": 480,
+        "bytes": 21359,
+        "sha256": "708f823160dba81a9ac3ad5c2dfea08db2617bb4a654c4b7d547481ee6d1bb31"
+      },
+      "title": "File:Human skeleton front - no labels.svg",
+      "requested": "File:Human skeleton front - no labels.svg",
+      "name": "Human skeleton front - no labels",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Human_skeleton_front_-_no_labels.svg",
+      "author": "Mariana Ruiz Villarreal (LadyofHats); labels removed by Mikael Häggström",
+      "authorDerived": "Mikael Häggström",
+      "authorApi": "Mikael Häggström",
+      "credit": "Image:Human skeleton front.svg by Mariana Ruiz Villarreal",
+      "date": "2008-11-23",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "attributionRequired": false,
+      "publicDomain": true,
+      "original": {
+        "width": 436,
+        "height": 842,
+        "mime": "image/svg+xml"
+      },
+      "downloaded": {
+        "width": 1920,
+        "height": 3711
+      },
+      "options": {
+        "crop": [
+          0.12,
+          0.151,
+          0.95,
+          0.73
+        ],
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "cropped and resized",
+      "fetched": "2026-12-07",
+      "authorOverride": "Mariana Ruiz Villarreal (LadyofHats); labels removed by Mikael Häggström",
+      "creditLabel": "Illustration"
+    },
+    "skeleton-legs": {
+      "id": "skeleton-legs",
+      "file": "skeleton-legs.jpg",
+      "src": "content/media/first-aid/skeleton-legs.jpg?v=83c0d17d",
+      "width": 585,
+      "height": 1100,
+      "bytes": 36564,
+      "sha256": "83c0d17ddcc8fa46429a6d381e96be82603b47b8f04974cdbb52ba349ce6fee9",
+      "small": {
+        "file": "skeleton-legs.480.jpg",
+        "src": "content/media/first-aid/skeleton-legs.480.jpg?v=a0a172a5",
+        "width": 255,
+        "height": 480,
+        "bytes": 8772,
+        "sha256": "a0a172a59b1fd08f1520a55e0f006420a7223a8522e62db96970f9ac5da47022"
+      },
+      "title": "File:Human skeleton front - no labels.svg",
+      "requested": "File:Human skeleton front - no labels.svg",
+      "name": "Human skeleton front - no labels",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Human_skeleton_front_-_no_labels.svg",
+      "author": "Mariana Ruiz Villarreal (LadyofHats); labels removed by Mikael Häggström",
+      "authorDerived": "Mikael Häggström",
+      "authorOverride": "Mariana Ruiz Villarreal (LadyofHats); labels removed by Mikael Häggström",
+      "authorApi": "Mikael Häggström",
+      "creditLabel": "Illustration",
+      "credit": "Image:Human skeleton front.svg by Mariana Ruiz Villarreal",
+      "date": "2008-11-23",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "attributionRequired": false,
+      "publicDomain": true,
+      "original": {
+        "width": 436,
+        "height": 842,
+        "mime": "image/svg+xml"
+      },
+      "downloaded": {
+        "width": 1920,
+        "height": 3711
+      },
+      "options": {
+        "crop": [
+          0.452,
+          0.45,
+          0.94,
+          0.925
+        ],
+        "aspect": null,
+        "focus": null,
+        "max": 1100
+      },
+      "changes": "cropped and resized",
       "fetched": "2026-12-07"
     }
   }
