@@ -157,7 +157,9 @@ Covers available: `balance shapes dice curve primes logic bars code motion chart
 Nothing in Learntopia is ever locked, but learners should be able to see what comes first and what comes next.
 
 - `level` says how demanding a course is. A **Beginner** course assumes nothing. An **Intermediate** or **Advanced** course is a follow-on: it lists what it builds on in `requires`, and its lessons may use the ideas, words and widgets of those courses without re-teaching them (reconnect in a sentence, then move on).
-- `requires` is advice, not a gate. The course page shows it as "Builds on", with a tick next to the courses the learner has finished, and the home page suggests a course once everything it requires is done.
+- `requires` is advice, not a gate. The course page shows it as "Builds on", with a tick next to the courses the learner has finished and, until they are all done, a sentence saying to take them first if the ideas are new. The home page suggests a course once everything it requires is done.
+- `requires` is also a promise: a lesson may lean on a course only if that course is listed. Where a course sits in a path does not count. Calculus comes fifth in the Mathematics path but lists only Algebra Foundations, so its lessons may use nothing from the three courses between them without explaining it again.
+- When a course in a path builds on a course **outside** that path (Linear Algebra, in the Machine learning path, builds on two Mathematics courses), the path shows "Take first: …" on that course, and the home page offers the missing courses before it. Say so in the path's `blurb` too, and in the closing line (`next`) of the course before it.
 - A **learning path** strings courses together from first steps to advanced. Paths live in `content/index.js`:
 
 ```js
@@ -169,6 +171,22 @@ export const paths = [
 ```
 
 A course belongs to at most one path. The catalog opens on the paths, each course page says where the course sits in its path and links to the next one, and finishing the last lesson of a course offers the next course. When you add a follow-on course, add it to a path (or start a new one) and make sure it does not come before anything it requires. The validator checks all of this.
+
+### The beginner test
+
+Every course is read, before it ships and whenever it changes, as one particular learner: an adult who reads well, can do whole-number arithmetic, is shaky on fractions, percentages and negative numbers, has never used algebra or written a program, and has finished **exactly** the courses in `requires` (and the courses those build on), nothing more. Start at the first step of the first lesson and work to the end, keeping a list of every term, symbol and skill with the step that first taught it. `node tools/outline.mjs <course>` prints each lesson as the learner meets it, including the recap and the closing line; `--pool` lists every variant of a generated question.
+
+A step fails the test, and must be fixed, when:
+
+- it uses a **word or symbol** that nothing on the list has explained. The ones that slip through most often: ≈, ≠, <, >, ±, √, π, a raised power ($x^3$, $2^{10}$, $10^{18}$, a zero or negative power), a fraction bar, a letter standing for a number, Greek letters, unit abbreviations (m/s), and the words *ratio*, *average*, *square*, *constant*, *input*, *term*. Explain each in a clause at first use ("≈ means *is about*"), once per course.
+- it asks for a **calculation of a kind that has not been shown worked**: arithmetic with negative numbers, multiplying or dividing fractions, a percentage of a number, turning a decimal into a percentage, rearranging a formula, taking a square root. Show one with numbers first.
+- **any variant** of a generated question needs something the worked example did not cover (a negative result, a decimal quotient, "minus a negative").
+- a question can only be answered from general knowledge, not from what the lesson taught, or a correct answer in another fair form is marked wrong. State the form and rounding you expect, and accept the others.
+- an example depends on one country's coins, tax rules, sports or school system without saying so.
+
+And a course fails when its first lesson could not be someone's first contact with the subject, or when its last lesson stops without saying what the learner can now do and what comes next. The `next` line of a final lesson names the next course in the path, and anything else that course builds on.
+
+Prefer the smallest repair: a clause, then a sentence, then a worked example, then a new teaching screen. Change `requires` only when a course truly cannot be followed without another.
 
 ### A lesson file
 
