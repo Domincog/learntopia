@@ -21,7 +21,7 @@
  * State: { value, digits, text, name }
  *   digits   one digit per column, left to right (leading zeros included)
  *   text     the number with separators: "3,407"
- *   name     its name in words: "three thousand four hundred and seven"
+ *   name     its name in words: "three thousand, four hundred and seven"
  *
  * setState accepts { value }.
  *

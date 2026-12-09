@@ -20,7 +20,7 @@ Every spec may include `alt` (a description for screen readers; always provide o
 
 ## Contents
 
-- [Built-in widgets](#built-in-widgets): [plot](#plot) · [geo](#geo) · [number-line](#number-line) · [grid](#grid) · [balance](#balance) · [bars](#bars) · [memory-curve](#memory-curve) · [calibration](#calibration) · [memory-span](#memory-span) · [switch-cost](#switch-cost) · [photo](#photo) · [timeline](#timeline) · [world-map](#world-map) · [body-map](#body-map) · [fraction-bar](#fraction-bar) · [fraction-area](#fraction-area) · [hundred-square](#hundred-square) · [ratio-tape](#ratio-tape) · [svg](#svg) · [code](#code)
+- [Built-in widgets](#built-in-widgets): [plot](#plot) · [geo](#geo) · [number-line](#number-line) · [grid](#grid) · [balance](#balance) · [bars](#bars) · [memory-curve](#memory-curve) · [calibration](#calibration) · [memory-span](#memory-span) · [switch-cost](#switch-cost) · [photo](#photo) · [timeline](#timeline) · [world-map](#world-map) · [body-map](#body-map) · [fraction-bar](#fraction-bar) · [fraction-area](#fraction-area) · [hundred-square](#hundred-square) · [ratio-tape](#ratio-tape) · [place-value](#place-value) · [power-blocks](#power-blocks) · [svg](#svg) · [code](#code)
 - [Writing a new widget](#writing-a-new-widget)
 - [The kit](#the-kit)
 - [Rules every widget must follow](#rules-every-widget-must-follow)
@@ -466,6 +466,47 @@ Two quantities kept in step. `kind: 'bar'` (the default) is a tape cut into equa
 ```
 
 **State (bar):** `{ parts: [2, 3], sum, simplest, total, one, amounts }`. **State (line):** `{ value, top, factor, rate }`. `solution: { parts: [3, 1] }` or `{ value: 70 }`.
+
+### place-value
+
+A whole number with every digit in its own labelled column. The + and − on a column add or take away one of that place (the tenth press carries), and two lines follow: what each digit is worth, and the number's name in words.
+
+```js
+{
+  type: 'place-value',
+  value: 3407,            // the number at the start: a whole number, 0 or more
+  columns: 4,             // places shown, 1 to 15 (default: as many as the value needs, at least 4)
+  labels: 'auto',         // 'places': thousands, hundreds, tens, ones over the columns (up to 4 columns)
+                          // 'groups': columns in threes under millions · thousands · ones, each marked 100s, 10s, 1s
+  worth: true,            // the line 3,000 + 400 + 0 + 7
+  name: true,             // the line "three thousand, four hundred and seven"
+  highlight: 'hundreds',  // one place picked out, by name or counted from the right (0 = ones)
+  static: false,          // true: a picture, no buttons
+}
+```
+
+**State:** `{ value, digits, text, name }`; `digits` run left to right with leading zeros, `text` is "3,407". `solution: { value: 4060 }`. Each digit is a spin button: ↑ ↓ change it, a digit key sets it, ← → move between columns. On a phone keep the columns a learner changes to seven or fewer. The module also exports `withCommas`, `numberName`, `digitsOf`, `worths`, `placeIndex`, `PLACES` and `GROUPS` for lessons and tests.
+
+### power-blocks
+
+Powers as pictures you can count: a square of tiles (n²), a block of small cubes (n³), or one tile doubled n times (2ⁿ, each doubling laid as a copy in a second colour). With `total`, a fixed supply of tiles is laid as a square, and the tiles left over or the places left empty show between which two whole numbers its square root lies.
+
+```js
+{
+  type: 'power-blocks',
+  mode: 'square',            // 'square' | 'cube' | 'double'
+  n: 4,                      // side, edge, or number of doublings
+  range: [1, 10],            // ends of the slider (defaults: square 1–10, cube 1–5, double 0–10)
+  modes: ['square', 'cube'], // optional buttons that switch the picture
+  total: 50,                 // square only: how many tiles there are to lay
+  power: true,               // 4 × 4 = 4² = 16 under the picture; false: 4 × 4 = 16
+  label: 'folds',            // name of the slider (defaults: side, edge, doublings)
+  unit: 'layers',            // added to the line: "… = 32 layers"
+  static: false,             // true: a picture, no slider
+}
+```
+
+**State:** `{ mode, n, value, total, used, left, missing, exact }`; `value` is n², n³ or 2ⁿ; with `total`, `used` tiles lie in the square, `left` are over, `missing` places stay empty. `solution: { n: 7 }`. `setState` takes `{ n, mode }`. Exports `powerValue`, `doubleLayout`, `squareFit` and `powerLine`.
 
 ### svg
 
