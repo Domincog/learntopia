@@ -38,7 +38,7 @@ export default {
       lessons: [
         { id: 'unit-cost', title: 'What Does One Cost?', summary: 'Materials, packaging, waste and your own time: the true cost of one unit, and the costs that do not care how many you sell.', minutes: 13 },
         { id: 'price-and-margin', title: 'Price, Margin and Markup', summary: 'Two ways to describe the same gap, three ways to set a price, and what happens when a shop takes its cut.', minutes: 14 },
-        { id: 'break-even', title: 'Breaking Even', summary: 'How many sales cover the bills, and which matters more: a higher price, a lower cost or a busier day.', minutes: 13 },
+        { id: 'break-even', title: 'Breaking Even', summary: 'How many sales cover the bills, which change moves that number most, and what the sum takes for granted.', minutes: 13 },
       ],
     },
     {

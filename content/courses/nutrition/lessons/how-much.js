@@ -13,7 +13,7 @@ const NEEDS_AREA = C.sd * Math.sqrt(2 * Math.PI);
 const covered = (mg) => enoughFor(mg, C.average, C.sd);
 const needsPlot = (start) => ({
   type: 'plot', height: 290, x: [45, 105], y: [0, 1.2], xStep: 15, yStep: 1, tickLabels: 'x',
-  xLabel: 'vitamin C needed (mg a day)', yLabel: 'how many people',
+  xLabel: 'mg a day', yLabel: 'how many people',
   params: { a: { min: 55, max: 100, step: 2.5, value: start, label: 'intake', unit: 'mg', color: 'orange' } },
   fns: [{ expr: NEEDS, color: 'blue' }],
   areas: [{ fn: 0, from: 45, to: 'a', color: 'orange' }],
@@ -97,13 +97,14 @@ export default {
         few need much less, and a few need much more.
       `,
       figure: {
-        type: 'plot', height: 250, x: [45, 105], y: [0, 1.2], xStep: 15, yStep: 1, tickLabels: false,
-        xLabel: 'amount needed each day', yLabel: 'how many people',
+        type: 'plot', height: 260, x: [45, 105], y: [-0.2, 1.25], xStep: 15, yStep: 2, tickLabels: false,
+        yLabel: 'how many people',
         fns: [{ expr: NEEDS, color: 'blue' }],
         labels: [
           { x: 75, y: 1.1, anchor: 'middle', text: 'most people need about this much' },
           { x: 47, y: 0.2, text: 'a few need little' },
           { x: 91, y: 0.2, text: 'a few need a lot' },
+          { x: 75, y: -0.13, anchor: 'middle', text: 'amount needed each day (less to the left, more to the right)' },
         ],
         alt: 'A bell-shaped curve. The horizontal axis is the amount of a nutrient needed each day; the height shows how many people need that amount. The curve is highest in the middle and falls away to almost nothing on both sides.',
       },
@@ -114,7 +115,8 @@ export default {
       title: 'Enough for how many?',
       text: `
         This curve is a model of how much vitamin C healthy men need,
-        built from the figures used in the United States and Canada.
+        built from the figures used in the United States and Canada. Along
+        the bottom is the amount needed, in milligrams a day.
 
         The orange line is a daily **intake**: the amount a person takes
         in. Everyone under the shaded part of the curve needs that amount
@@ -341,9 +343,9 @@ export default {
       tone: 'sober',
       title: 'The third number',
       text: `
-        Far above the recommended intake, the chance of harm rises again:
-        the right-hand side of the U in *Small Amounts, Big Jobs*. Tables
-        mark it with a third number, the **upper level**: the highest daily
+        Far above the recommended intake, the chance of harm rises again
+        (the U-shaped curve of *Small Amounts, Big Jobs*). Tables mark that
+        end with a third number, the **upper level**: the highest daily
         intake, from food and supplements together, judged unlikely to harm
         almost anyone. It is a ceiling, not an amount to aim for.
 
@@ -353,8 +355,8 @@ export default {
 
         (µg: micrograms, millionths of a gram.) The gap is wide for vitamin
         C, which the kidneys pass out, and narrow for vitamin A, which is
-        stored. Committees differ here too: the European upper level for
-        selenium is ${SELENIUM_UPPER_EFSA.ug} µg (${SELENIUM_UPPER_EFSA.year}).
+        stored. Committees differ: Europe's upper level for selenium is
+        ${SELENIUM_UPPER_EFSA.ug} µg (${SELENIUM_UPPER_EFSA.year}).
 
         Ordinary food rarely reaches an upper level (liver, which stores
         vitamin A, is the known exception). Concentrated supplements can.
@@ -519,7 +521,7 @@ export default {
         iodine to salt, folic acid to flour. This is **fortification**.
 
         The curve is a model with invented numbers: the daily intakes of
-        one vitamin across a population, in micrograms. People left of the
+        one vitamin across a population, in micrograms (µg). People left of the
         first dashed line take in less than the **average requirement**.
         People right of the second are above the **upper level**. Adding
         the vitamin to a staple food moves everyone to the right.
@@ -529,14 +531,14 @@ export default {
       `,
       widget: {
         type: 'plot', height: 280, x: [0, 200], y: [0, 1.3], xStep: 40, yStep: 1, tickLabels: 'x',
-        xLabel: 'intake of the vitamin (µg a day)', yLabel: 'how many people',
+        xLabel: 'µg a day',
         params: { s: { min: 0, max: 60, step: 5, value: 0, label: 'added to the staple food', unit: 'µg', color: 'green' } },
         fns: [{ expr: INTAKES, color: 'blue' }],
         areas: [{ fn: 0, from: 0, to: F.average, color: 'orange' }, { fn: 0, from: F.upper, to: 200, color: 'red' }],
         vlines: [{ x: F.average, color: 'gray', dashed: true }, { x: F.upper, color: 'gray', dashed: true }],
         labels: [
-          { x: F.average - 3, y: 1.22, anchor: 'end', text: 'average requirement' },
-          { x: F.upper + 3, y: 1.22, text: 'upper level' },
+          { x: F.average - 3, y: 1.2, anchor: 'end', text: 'average requirement' },
+          { x: F.upper + 3, y: 1.2, text: 'upper level' },
         ],
         readouts: [
           { label: 'below the average requirement', expr: `100*I0(0, ${F.average})/${INTAKES_AREA}`, digits: 0, unit: 'in 100', color: 'orange' },
@@ -558,11 +560,9 @@ export default {
         Adding 20 or 25 µg does it. Too little, and many people are still
         short; too much, and those who eat most of the staple pass the upper
         level. Finding the amount in between is the real decision behind
-        every fortified food.
+        every fortified food. Some that were made:
 
-        | Added | To | Where and when | Prevents |
-        |---|---|---|---|
-        ${FORTIFICATION.map((row) => `| ${row.nutrient} | ${row.food} | ${row.where}, ${row.where === 'United Kingdom' ? `from December ${row.year}` : row.where === 'Finland' ? `${row.year}, by recommendation` : `from ${row.year}`} | ${row.prevents} |`).join('\n        ')}
+        ${FORTIFICATION.map((row) => `- **${row.nutrient}** in ${row.food}: ${row.where}, ${row.where === 'United Kingdom' ? `from December ${row.year}` : row.where === 'Finland' ? `recommended since ${row.year}` : `from ${row.year}`}`).join('\n        ')}
       `,
     },
     {
