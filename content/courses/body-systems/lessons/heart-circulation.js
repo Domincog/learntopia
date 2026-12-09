@@ -99,8 +99,8 @@ export default {
         chambers. It is drawn as if you were **facing the person**, so their right side is on
         your left. Each side has an upper chamber, the **atrium**, that receives blood, and
         a lower one, the **ventricle**, that pumps it out. A **valve** guards the way into
-        each ventricle and another the way out. Numbers are pressures in **mmHg**, the
-        unit used for blood pressure.
+        each ventricle and another the way out. Numbers are pressures in **mmHg**
+        (millimetres of mercury), the unit used for blood pressure.
 
         **Press "Next moment" until you have seen the whole beat.** Watch the four
         valves: when does each pair open and close?

@@ -367,6 +367,7 @@ export default {
         { text: 'Saturated fat turned out to protect the heart', why: 'No. Eating less of it lowered cardiovascular events in the pooled trials.' },
       ],
       columns: 1,
+      hints: ['The last screen gave the figures: about 17% and 21% fewer heart attacks and strokes, and little change in deaths. One in six is about 17%, and one in five is 20%.'],
       explain: `
         17% is about a sixth, and 21% about a fifth: a moderate benefit,
         graded as moderate-quality evidence. It agrees
