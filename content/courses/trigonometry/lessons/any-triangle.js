@@ -637,5 +637,5 @@ export default {
     'Two sides and the angle between them, or three sides: cosines. A side with the angle facing it, plus another angle: sines.',
     'A baseline and two angles locate a point you cannot reach. That is triangulation.',
   ],
-  next: 'That completes Trigonometry: Circles & Waves. One fact about similar triangles took you to the unit circle, to radians and waves, and back to triangles of every shape. You can now find any side or angle of a triangle, measure angles in radians, and read the height, length and position of a wave from its equation. Calculus comes next on the path: it asks how fast such curves rise and fall. Your review queue will keep it fresh.',
+  next: 'That completes Trigonometry: Circles & Waves. One fact about similar triangles took you to the unit circle, to radians and waves, and back to triangles of every shape. You can now find any side or angle of a triangle, measure angles in radians, and read the height, length and position of a wave from its equation. Calculus in Pictures comes next on the path: it asks how fast such curves rise and fall. Your review queue will keep it fresh.',
 };

@@ -483,5 +483,5 @@ export default {
     'To enlarge, multiply. Adding the same amount to every side changes the shape.',
     'Similar triangles let you measure things you cannot reach, like the height of a tree from its shadow.',
   ],
-  next: 'That is the end of Geometry: Shape & Space. You can now work out unknown angles, areas, the third side of a right-angled triangle, the measurements of a circle, and what scaling does to a shape. Trigonometry builds directly on two ideas from this course: similar triangles and Pythagoras. Your review queue will keep them fresh.',
+  next: 'That is the end of Geometry: Shape & Space. You can now work out unknown angles, areas, the third side of a right-angled triangle, the measurements of a circle, and what scaling does to a shape. Next on the path is Algebra II: Functions & Growth, which picks up from Algebra Foundations. Trigonometry, after it, builds directly on two ideas from this course: similar triangles and Pythagoras. Your review queue will keep them fresh.',
 };

@@ -430,5 +430,5 @@ export default {
     '"Doubled" is a **relative** change. Ask for the **absolute** numbers: double what?',
     'An overall figure can hide, or even reverse, what happens inside each group.',
   ],
-  next: 'That is the end of the course. You can now choose the right average, describe spread and shape, read a scatter plot without assuming a cause, judge a sample, and question a chart. Statistical Inference builds on this course and on Probability & Chance. The review queue will bring these ideas back just before you forget them.',
+  next: 'That is the end of the course. You can now choose the right average, describe spread and shape, read a scatter plot without assuming a cause, judge a sample, and question a chart. Next on the path is Probability II: Random Variables. Statistical Inference, after it, builds on this course and on Probability & Chance. The review queue will bring these ideas back just before you forget them.',
 };

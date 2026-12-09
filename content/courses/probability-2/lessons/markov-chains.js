@@ -490,5 +490,5 @@ export default {
     'For two states, set flow out equal to flow in and solve. Chains like the weather forget where they started.',
     '**Absorbing states** cannot be left. A fair game from $k$ coins reaches $N$ coins with probability $k/N$.',
   ],
-  next: 'That completes Probability II. You can now count without listing, measure how much a random quantity wobbles, explain where the bell curve comes from, and follow chance as it unfolds over time.',
+  next: 'That completes Probability II. You can now count without listing, measure how much a random quantity wobbles, explain where the bell curve comes from, and follow chance as it unfolds over time. The last course on the path, Statistical Inference, turns these tools on real data. It builds on Data & Statistics and on Probability & Chance.',
 };

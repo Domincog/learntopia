@@ -471,5 +471,5 @@ export default {
     'Applied again and again, a matrix with two eigen-directions pulls almost every arrow towards the one whose eigenvalue is largest in size.',
     'A state that a matrix leaves unchanged is an eigenvector with eigenvalue 1: the settled numbers of bikes, or the ranking of web pages.',
   ],
-  next: 'That completes the course: arrows, the dot product, matrices as machines, products, determinants and eigenvectors. Every one of them returns, with far more than two numbers, in data science and in neural networks.',
+  next: 'That completes the course: arrows, the dot product, matrices as machines, products, determinants and eigenvectors. Every one of them returns, with far more than two numbers, in data science and in neural networks. The last course on the Machine learning path, Inside Neural Networks, puts them to work. It builds on this course and on How AI Learns.',
 };

@@ -1,7 +1,7 @@
 // Learning paths and prerequisites: what a learner is told to take first.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getCourse, getCourses, getPaths, pathOf, prerequisitesOf, missingPrerequisites, prerequisitesOutsidePath } from '../src/core/content.js';
+import { getCourse, getCourses, getPaths, pathOf, lessonsOf, prerequisitesOf, missingPrerequisites, prerequisitesOutsidePath } from '../src/core/content.js';
 
 const ids = (list) => list.map((c) => c.id);
 
@@ -47,6 +47,27 @@ test('a course never builds on a course that is harder than it is', () => {
   for (const course of getCourses()) {
     for (const req of prerequisitesOf(course)) {
       assert.ok(rank[req.level] <= rank[course.level], `${course.id} (${course.level}) builds on ${req.id} (${req.level})`);
+    }
+  }
+});
+
+test('the last lesson of a course names the next course of its path', async () => {
+  for (const path of getPaths()) {
+    for (let i = 0; i < path.courses.length; i++) {
+      const course = getCourse(path.courses[i]);
+      const lessons = lessonsOf(course);
+      const last = lessons[lessons.length - 1];
+      const lesson = (await import(`../content/courses/${course.id}/lessons/${last.id}.js`)).default;
+      assert.ok(typeof lesson.next === 'string' && lesson.next.length > 40, `${course.id}/${last.id}: a closing line`);
+      const following = path.courses[i + 1] ? getCourse(path.courses[i + 1]) : null;
+      if (!following) continue;
+      // the full title, or the part before its colon ("Physics II" for "Physics II: Orbits & Waves")
+      const short = following.title.split(':')[0];
+      assert.ok(lesson.next.includes(short), `${course.id}/${last.id}: the closing line should name "${short}", the next course in the ${path.title} path`);
+      // and when that course builds on something else the learner has not met in this path, name that too
+      for (const req of prerequisitesOutsidePath(following)) {
+        assert.ok(lesson.next.includes(req.title.split(':')[0]), `${course.id}/${last.id}: "${following.title}" builds on "${req.title}", which this path does not cover: say so`);
+      }
     }
   }
 });
