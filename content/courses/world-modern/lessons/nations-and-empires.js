@@ -445,6 +445,11 @@ export default {
             alt: `A map with ${name} highlighted.`,
           },
           options: rng.shuffle([t.by, ...others]).map((p) => ({ text: cap(p), correct: p === t.by })),
+          // seventeen pairs are a lot to hold after two maps: the hints lay the two maps out in words
+          hints: [
+            'Think back to the two coloured maps. Britain and France held the most. Britain: Nigeria, Kenya, Ghana and India. France: Algeria, Senegal, Madagascar and Vietnam.',
+            'The smaller empires: Germany held Namibia and Cameroon; Portugal, Angola and Mozambique; Belgium, the Congo; Italy, Libya; the Netherlands, Indonesia; the United States, the Philippines; Japan, Korea.',
+          ],
           explain: `**${cap(t.by)}.** ${t.note}`,
         };
       },

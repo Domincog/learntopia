@@ -105,7 +105,8 @@ const steps = [
     text: `
       The heart muscle has its own small arteries. In a **heart attack** one of them is suddenly
       blocked, usually by a clot, and the muscle beyond the blockage starts to die. The heart
-      keeps beating, and the person is usually **awake**.
+      keeps beating, and the person is usually **awake**. (Arteries are the tubes that carry
+      blood out from the heart, and a clot is a plug of thickened blood.)
 
       The discomfort is not always felt where the heart is, and it can come with breathlessness,
       nausea, a cold sweat or light-headedness. The drawing shades the places where it is felt;
@@ -185,6 +186,8 @@ ${HEART_ACTIONS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
       and compressions start.
 
       Do not drive her to hospital yourself: an ambulance crew begins treatment on arrival.
+
+      (Angina is chest pain that comes on when the heart's own arteries have narrowed.)
     `,
   },
   {
@@ -194,7 +197,7 @@ ${HEART_ACTIONS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
     text: `
       Aspirin makes blood platelets less sticky, which slows the growth of the clot in the
       artery. It slows the clot; it does not remove it. The artery still has to be reopened
-      in hospital.
+      in hospital. (Platelets are tiny particles in the blood that stick together to form a clot.)
 
       - It is for an **adult** who is awake. Aspirin is not for children, nor for anyone
         allergic to it or told by a doctor not to take it.

@@ -91,9 +91,9 @@ export default {
         | 2 | ${money(1140)} | ${money(1144.9, 2)} |
         | 3 | ${money(1210)} | ${money(1225.04, 2)} |
 
-        The factor here is 1.07. As a decimal, 7% is 7 ÷ 100 = 0.07, and keeping the whole balance (1) while adding 0.07 of it is multiplying by 1.07: ${money(1000)} × 1.07 = ${money(1070)}, then ${money(1070)} × 1.07 = ${money(1144.9, 2)}. Multiplying by 1.07 three times is written $1.07^3$: the small raised number counts the multiplications.
+        The factor here is 1.07: 7% is 0.07 as a decimal (7 ÷ 100), and keeping the whole balance while adding 0.07 of it is multiplying by 1.07. So ${money(1000)} × 1.07 = ${money(1070)}, then ${money(1070)} × 1.07 = ${money(1144.9, 2)}. Three such multiplications are written $1.07^3$: the small raised number counts them.
 
-        As a formula ($P$ is the starting sum, $r$ the yearly rate as a decimal, $n$ the number of years, $A$ the amount at the end): $$ A = P(1 + r)^n $$
+        As a formula: $A = P(1 + r)^n$, where $P$ is the starting sum, $r$ the yearly rate as a decimal, $n$ the number of years and $A$ the amount at the end.
       `,
     },
     {

@@ -240,7 +240,7 @@ ${CHOKING_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
     explain: `
       **In the midline, just above the navel and well below the breastbone.** A sharp pull inwards
       and upwards drives the diaphragm up against the lungs, and the air squeezed out of them
-      acts like a cough from below.
+      acts like a cough from below. (The diaphragm is the sheet of muscle under the lungs.)
 
       Late in pregnancy, or when you cannot reach round the person, the thrusts are given on the
       breastbone. In Australia and New Zealand chest thrusts are taught for everyone.
@@ -288,7 +288,8 @@ ${CHOKING_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
 
       You recognise anaphylaxis by what it threatens: the **airway** (a swollen tongue, a hoarse
       voice), the **breathing** (wheezing, a struggle to breathe) or the **circulation**
-      (feeling faint, pale and clammy).
+      (feeling faint, pale and clammy). The immune system is the body's defence against germs,
+      and the circulation is the flow of blood round the body.
     `,
     figure: photo(MEDIA['auto-injector'], {
       alt: 'A pen-shaped device about the length of a hand, lying on its side: a yellow cap at one end, a white printed label along the barrel with a small clear window in the middle, and a black tip at the other end.',

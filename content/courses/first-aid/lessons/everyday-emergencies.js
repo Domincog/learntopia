@@ -55,6 +55,10 @@ const steps = [
     type: 'info',
     title: 'Does a seizure need an ambulance?',
     text: `
+      What the man in the office is having is a **seizure**, also called a fit: a sudden burst
+      of electrical activity in the brain. Epilepsy is a condition in which seizures keep
+      coming back.
+
       The head is cushioned and the time is noted. Whether to call depends on the seizure and
       on the person.
 
@@ -157,6 +161,9 @@ ${SUGAR_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
       **Sugar that acts fast, then food that lasts.** If the person cannot swallow safely, or
       becomes unresponsive, **nothing goes in the mouth**: call the emergency number and use
       the recovery position. Call too if sugar does not help.
+
+      (Glucose is the sugar that the blood carries as fuel. In diabetes the body cannot keep
+      its level steady, and insulin is a medicine that lowers it.)
     `,
   },
   {
@@ -188,7 +195,8 @@ ${SUGAR_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
     title: 'A narrow band',
     text: `
       The body holds its core temperature within about a degree of **37 °C**. The first aid for
-      heat and for cold starts with how little room there is on either side.
+      heat and for cold starts with how little room there is on either side. Hypothermia means
+      that the body has cooled dangerously, and heatstroke that it has overheated dangerously.
 
       **Drag the blue marker to the temperature below which a person has hypothermia, and the
       red marker to the temperature from which heatstroke is diagnosed.** Whole degrees; try
