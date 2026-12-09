@@ -806,6 +806,7 @@ test('widget logic: breakEvenFacts', () => {
   // cents do not drift: 10.5 − 7.6 is 2.9, and 0.1 + 0.2 style sums stay exact to the cent
   assert.equal(breakEvenFacts({ price: 10.5, variable: 7.6, fixed: 200 }).contribution, 2.9);
   assert.equal(breakEvenFacts({ price: 6, variable: 2.5, fixed: 300 }).breakEven, 86);
+  assert.equal(breakEvenFacts({ price: 11, variable: 8.8, fixed: 220 }).exact, 100);
   // no contribution, no break-even point
   const none = breakEvenFacts({ price: 8, variable: 8, fixed: 200, target: 100, capacity: 50 });
   assert.deepEqual([none.contribution, none.exact, none.breakEven, none.targetUnits, none.reachable, none.targetReachable], [0, null, null, null, false, false]);

@@ -75,7 +75,7 @@ export default {
         - **Hands.** Wash them with soap for at least ${HANDWASH_SECONDS} seconds before cooking, and again after touching raw meat, poultry, fish or eggs.
         - **Tools.** A board, knife or cloth that has touched raw meat is washed in hot soapy water before it touches anything else. Or keep separate ones.
         - **Drips.** In the fridge, raw meat, poultry and fish go in a sealed container on the bottom shelf, so that nothing can drip onto food that is ready to eat.
-        - **Splashes.** Raw chicken is not rinsed. The study on the first screen was run for the United States Department of Agriculture (${CHICKEN_WASH.studyYear}).
+        - **Splashes.** Raw chicken goes into the pan unrinsed. The study on the first screen was done for the United States Department of Agriculture (${CHICKEN_WASH.studyYear}).
       `,
       figure: fridgeDiagram(),
     },

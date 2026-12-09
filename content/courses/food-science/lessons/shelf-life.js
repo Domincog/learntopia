@@ -137,7 +137,7 @@ export default {
       text: `
         A barrier keeps things out. Makers also change what is sealed in.
 
-        - **The can and the retort pouch.** Food is sealed in and then heated under pressure until it is commercially sterile (lesson 5). Nothing that can grow is left alive and nothing new can get in, so it keeps for years without a fridge. A retort pouch is a flexible, layered version of the can.
+        - **The can and the retort pouch.** Food is sealed in and then heated under pressure (lesson 5) until nothing that can grow is left alive. Nothing new can get in, so it keeps for years without a fridge. A retort pouch is a flexible, layered version of the can.
         - **Vacuum packing.** The air is pulled out. Less oxygen means slower rancidity, and no moulds that need air. It does not stop bacteria that grow without air, so vacuum-packed chilled food still needs the fridge and its date.
         - **Modified atmosphere.** The air is replaced by another gas. A crisp bag is filled with **nitrogen**, a gas that does not react with food. It keeps oxygen away from the fat, and the cushion of gas stops the crisps being crushed.
         - **Sachets.** An **oxygen absorber** holds iron powder that rusts and uses up the oxygen. A **desiccant**, such as silica gel, soaks up water vapour. Neither is food.

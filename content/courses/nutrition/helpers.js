@@ -498,5 +498,5 @@ export function shareBelow(x, mean, sd) {
 export const enoughFor = (x, mean, sd) => Math.round(100 * shareBelow(x, mean, sd));
 
 // A model population for the fortification step (invented numbers, in micrograms a day): everyday intakes are
-// spread around 70 with a standard deviation of 15; the average requirement is 60 and the upper level 160.
-export const FORTIFY_MODEL = { mean: 70, sd: 15, average: 60, upper: 160 };
+// spread around 70 with a standard deviation of 15; the average requirement is 60 and the upper level 130.
+export const FORTIFY_MODEL = { mean: 70, sd: 15, average: 60, upper: 130 };

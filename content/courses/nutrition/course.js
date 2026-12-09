@@ -37,6 +37,7 @@ export default {
       lessons: [
         { id: 'vitamins-minerals', title: 'Small Amounts, Big Jobs', summary: 'From scurvy to iron and vitamin D: the micronutrients, and who really needs a supplement.', minutes: 14 },
         { id: 'water-salt', title: 'Water, Salt and What to Drink', summary: 'How much water you need, what salt does to blood pressure, and what is in your glass.', minutes: 13 },
+        { id: 'how-much', title: 'How Much Is Enough?', summary: 'Where the numbers on a label come from: average needs, recommended intakes, upper limits, and why more is not better.', minutes: 14 },
       ],
     },
     {

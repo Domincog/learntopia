@@ -75,7 +75,8 @@ export function unitsNeeded(fixed, contribution, target = 0) {
  */
 export function breakEvenFacts({ price = 0, variable = 0, fixed = 0, sold = 0, target = null, capacity = null } = {}) {
   const contribution = cents(price - variable);
-  const exact = contribution > 0 ? fixed / contribution : null;
+  const q = contribution > 0 ? fixed / contribution : null;
+  const exact = q != null && Math.abs(q - Math.round(q)) < 1e-9 ? Math.round(q) : q;   // 220 / 2.2 is 100, not 99.99999999999999
   const breakEven = unitsNeeded(fixed, contribution);
   const revenue = cents(price * sold);
   const costs = cents(fixed + variable * sold);
@@ -257,7 +258,10 @@ export default function create(spec, env) {
         // a limit line just left of this dot would run through a name written up and to the left: the name then
         // goes below the dashed line on the right, where the picture is empty
         const capX = capacity != null && capacity < maxUnits ? X(capacity) : null;
-        if (capX != null && v.sold == null && capX > X(tx) - 190 && capX < X(tx) - 6 && X(tx) + 175 < pl.right) tag(X(tx) + 11, Y(rev(tx)) + 20, `with ${targetLabel}: ${count(f.targetUnits)}`, 'violet', 'start');
+        const crossed = capX != null && v.sold == null && capX > X(tx) - 190 && capX < X(tx) - 6;
+        if (crossed && X(tx) + 175 < pl.right) tag(X(tx) + 11, Y(rev(tx)) + 20, `with ${targetLabel}: ${count(f.targetUnits)}`, 'violet', 'start');
+        // no room on the right either: the name ends just left of the limit line, on the dashed line that leads to the dot
+        else if (crossed && capX - 195 > pl.left) tag(capX - 9, Y(rev(tx)) - 9, `with ${targetLabel}: ${count(f.targetUnits)}`, 'violet', 'end');
         else nameDot(X(tx), Y(rev(tx)), `with ${targetLabel}: ${count(f.targetUnits)}`, 'violet', 195);
         gMarks.appendChild(s('circle', { cx: X(tx), cy: Y(rev(tx)), r: 6.5, fill: hue('violet'), stroke: 'var(--ink)', 'stroke-width': 2.5 }));
       }

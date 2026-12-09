@@ -208,7 +208,7 @@ export default {
       solution: { aw: 0.84 },
       hints: [`Watch the list under the scale. You want both lines about bacteria to say "cannot grow" while the line for most moulds and yeasts still says "can grow".`],
       explain: `
-        Anywhere from ${aw2(L.moulds)} to ${aw2(L.staph - 0.01)} works: below the lowest rung for a bacterium, and still above the rung for most moulds. This is why dry sausages and hard cheeses can grow a coat of mould and yet do not rot from the inside.
+        Anywhere from ${aw2(L.moulds)} to ${aw2(L.staph - 0.01)} works: below the lowest rung for a bacterium, and still above the rung for most moulds. This is why a dry sausage can grow a coat of mould on its skin and yet does not rot from the inside.
 
         Makers of real products do not rely on one number alone. They follow tested recipes and combine drying with salt, acid and cold, as the next lesson shows.
       `,
@@ -218,7 +218,7 @@ export default {
       type: 'info',
       title: 'Stopped is not dead',
       text: `
-        Low water activity stops microbes **growing**. It does two things much less well.
+        Low water activity stops microbes **growing**. There are two things it does not do.
 
         **It does not kill.** Many microbes survive drying and simply wait. *Salmonella*, a bacterium that causes food poisoning, has been recovered alive from chocolate after ${DRY_SURVIVAL.chocolateMonths} months. Flour is a raw farm product that has never been heated, and health agencies have traced outbreaks of illness to raw flour: the United States investigated them in ${DRY_SURVIVAL.flourOutbreakYears.slice(0, -1).join(', ')} and ${DRY_SURVIVAL.flourOutbreakYears.at(-1)}. That is why agencies advise against eating raw dough or batter, and why flour is safe once baked. For your own kitchen, your national food agency's guidance is the one to follow.
 
@@ -309,7 +309,7 @@ export default {
         { text: 'Stop its fat turning rancid', bucket: 1, why: 'Rancidity is fat reacting with oxygen. No microbe is involved, so it carries on in a dry food.' },
         { text: 'Keep the food safe after water is added back', bucket: 1, why: 'Once the water activity rises again, any survivors can grow again.' },
       ],
-      explain: 'Low water activity stops growth, and only while it stays low. It does not kill what is already there, it does not stop the chemistry of staling and rancidity, and its protection ends when the food gets wet.',
+      explain: 'Low water activity stops growth, and only while it stays low. It does not kill what is already there, it does not stop fat turning rancid, and its protection ends when the food gets wet.',
     },
     {
       id: 'wet-spoon',
