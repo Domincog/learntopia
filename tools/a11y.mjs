@@ -115,6 +115,9 @@ async function auditPages() {
   for (const route of routes) {
     await page.goto(`${base}#${route}`, { waitUntil: 'networkidle' });
     await page.reload({ waitUntil: 'networkidle' });
+    // A slow page (the widget gallery mounts several hundred examples) can go quiet before it has drawn:
+    // give its heading time to appear. A page that never gets one is still audited, and reported.
+    await page.waitForSelector('h1', { timeout: 30000 }).catch(() => {});
     await page.waitForTimeout(400);
     await audit(page, `page ${route}`);
   }
