@@ -8,7 +8,7 @@
 - **The human body** — published anatomical plates, micrographs, scans and medical illustrations from Wikimedia Commons, with the parts outlined on the picture so that they can be tapped, explored and found ([guide](docs/IMAGES.md#parts-of-a-picture)). Things with a true shape are sourced, not drawn. An interactive anatomy diagram drawn in code is kept in the code base but switched off until its drawings have been reviewed ([status](docs/BODY.md))
 - **Health and money courses written with care** — sourced to current guidance, each checked by a second reviewer, never asking for your own health or financial data; general education, not medical or financial advice ([how they are written](docs/HEALTH.md))
 - **Spaced review** with an open memory model (FSRS) and regenerated problems, so you practise the skill rather than recall an answer
-- **Private by construction** — no accounts, no tracking, no cookies, no server; progress lives in the learner's browser and can be exported
+- **Private by construction** — no accounts, no tracking, no cookies, no server; progress lives in the learner's browser, can be exported, and syncs between devices with a link or a file that the other device merges (no server involved)
 - **Works offline** and installs as an app (PWA)
 - **No build step, no dependencies** — plain HTML, CSS and JavaScript modules; a lesson is one small file
 - **Fits the screen it is on** — one column on a phone, question and interactive side by side on a laptop, larger on a big monitor

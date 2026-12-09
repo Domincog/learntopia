@@ -10,6 +10,7 @@ import { cover } from '../ui/covers.js';
 import { bar, chip, plural, pct } from '../ui/components.js';
 import { courseCard } from '../ui/course-card.js';
 import { levelChip } from '../ui/path-strip.js';
+import { courseHasProgress, openResetDialog } from '../ui/reset-progress.js';
 import notFound from './notfound.js';
 
 const STRENGTH_HUE = { strong: 'green', good: 'teal', fading: 'yellow', weak: 'red' };
@@ -141,6 +142,11 @@ export default {
             return lessonRow(course, lesson, number, state, now, !!next && next.id === lesson.id && !progress.complete);
           })),
         )),
+        // Only there once there is something to reset, and out of the way of the lessons.
+        courseHasProgress(state, course) ? h('p.course-reset',
+          h('button.link-btn', { type: 'button', onclick: () => openResetDialog(course) }, icon('reset', 16), 'Reset progress'),
+          h('span.small.faint', 'Start this course, one part or single lessons again.'),
+        ) : null,
       ),
 
       nextCourse ? h('section.section.course-next',

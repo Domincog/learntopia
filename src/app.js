@@ -47,6 +47,7 @@ route('/puzzles', lazy(() => import('./views/puzzles.js')));
 route('/puzzles/:puzzleId', lazy(() => import('./views/puzzle.js')));
 route('/profile', lazy(() => import('./views/profile.js')));
 route('/settings', lazy(() => import('./views/settings.js')));
+route('/sync', lazy(() => import('./views/sync.js')));
 route('/about', lazy(() => import('./views/about.js')));
 route('/support', lazy(() => import('./views/support.js')));
 route('/dev', lazy(() => import('./views/dev.js')));

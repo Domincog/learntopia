@@ -29,7 +29,7 @@ There is no server-side state at all. Deploying is copying files.
 
 **Hash routing.** `#/course/algebra` works on every static host with zero configuration and survives being opened from a subdirectory. The router gives each history entry a key (kept in `history.state`); `app.js` remembers the scroll position under that key, so Back, Forward and a reload return to where the reader was, while a link always opens a page at its top.
 
-**Local-first data.** Everything a learner does is one JSON document under the `lemma:v1` key in `localStorage` (see `defaultState()` in `core/store.js`). There are no accounts. Export and import (Settings) are the sync story. `migrate()` upgrades older documents; bump `SCHEMA_VERSION` when the shape changes.
+**Local-first data.** Everything a learner does is one JSON document under the `lemma:v1` key in `localStorage` (see `defaultState()` in `core/store.js`). There are no accounts and no server, so two devices sync by handing each other a snapshot (`core/sync.js`, the `#/sync` page): one device makes a link whose fragment carries the compressed snapshot (a fragment is never sent to a server), or saves a file; the other device shows what it holds and merges it on a button press. The merge keeps the further-along side of every lesson, review item and day, so it gives the same result in either order and repeating it changes nothing. Resetting a lesson (the "Reset progress" dialog on a course page) leaves a time stamp in `resets`, which stops an older snapshot from bringing the progress back. Export and import (Settings) remain as a whole-document backup and restore. `migrate()` upgrades older documents; bump `SCHEMA_VERSION` when the shape changes.
 
 **Content as code.** A lesson is an ES module exporting a plain object. Using JavaScript rather than JSON or Markdown lets a step carry a problem *generator* (`gen(rng)`) and a `check(state)` function for interactive steps. `player/normalize.js` turns the forgiving authoring format into the strict shape the player needs and produces clear error messages; the command-line validator reuses exactly that code.
 
@@ -42,10 +42,11 @@ There is no server-side state at all. Deploying is copying files.
 | `dom.js` | `h()`/`s()` element builders, `disposer()` for cleanup, `announce()` for screen readers |
 | `router.js` | Hash router with `:params` and query strings; a key per history entry |
 | `store.js` | Load / save / migrate / export / import the learner document; change subscriptions |
+| `sync.js` | Snapshots for syncing devices: clean untrusted data, pack and compress into a link, read a link or file, merge two documents |
 | `dates.js` | Local-day keys and the app clock (shiftable for testing) |
 | `rng.js` | Seeded random numbers (mulberry32) |
 | `srs.js` | The review scheduler (FSRS model): `schedule()`, `retrievability()`, `gradeFrom()`, `interleave()` |
-| `progress.js` | XP, levels, daily goal, streaks with rest days, finishing lessons, applying reviews, summaries |
+| `progress.js` | XP, levels, daily goal, streaks with rest days, finishing lessons, resetting lessons, applying reviews, summaries |
 | `achievements.js` | Achievement definitions and checks |
 | `content.js` | Catalog access and lazy lesson loading |
 | `mathexpr.js` | Safe expression parser/evaluator (no `eval`): numeric answers, algebraic equivalence, plotting |
@@ -56,7 +57,7 @@ There is no server-side state at all. Deploying is copying files.
 | `confetti.js` | Canvas confetti |
 | `geom.js` | Geometry helpers shared by widgets and lesson checks |
 
-`srs.js`, `progress.js`, `mathexpr.js`, `markdown.js`, `rng.js`, `normalize.js` and the interpreter have no DOM dependencies and are unit-tested with `node:test`.
+`srs.js`, `progress.js`, `sync.js`, `mathexpr.js`, `markdown.js`, `rng.js`, `normalize.js` and the interpreter have no DOM dependencies and are unit-tested with `node:test`.
 
 ## The lesson player (`src/player`)
 

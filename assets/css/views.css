@@ -339,6 +339,23 @@
 }
 .course-progress { display: flex; align-items: center; gap: var(--s3); max-width: 26.25rem; }
 .course-progress .bar { flex: 1; }
+.course-reset { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-top: var(--s6); }
+.course-reset .link-btn { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--ink-2); font-size: var(--fs-sm); }
+.course-reset .link-btn:hover { color: var(--ink); }
+
+/* the dialog that resets a course, a part or single lessons */
+.reset-dialog ul { list-style: none; margin: 0; padding: 0; }
+.reset-dialog .reset-parts { max-height: min(46vh, 26rem); overflow: auto; border: 1px solid var(--hair); border-radius: var(--r-md, 12px); padding: var(--s2) var(--s3); }
+.reset-part + .reset-part { border-top: 1px solid var(--hair); margin-top: var(--s2); padding-top: var(--s2); }
+.reset-dialog .reset-lessons { padding-left: 2rem; }
+.reset-row { display: flex; align-items: flex-start; gap: var(--s3); padding: 0.45rem 0; min-height: 2.5rem; cursor: pointer; }
+.reset-row input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0.15rem 0 0; accent-color: var(--red, #d33); }
+.reset-row > span { display: grid; min-width: 0; }
+.reset-row-all { padding: var(--s2) calc(var(--s3) + 1px); }
+.reset-eyebrow { font-size: var(--fs-xs, 0.75rem); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+.reset-title { font-weight: 650; }
+.reset-status { font-size: var(--fs-sm); color: var(--ink-3); }
+.reset-count { margin-top: var(--s3); }
 @media (max-width: 760px) {
   .course-hero { grid-template-columns: minmax(0, 1fr); }
   .course-hero-art { order: -1; max-width: 240px; padding: var(--s3); }
@@ -530,6 +547,27 @@
   .setting-control > .segmented button { flex: 1 1 auto; justify-content: center; padding-inline: 0.4rem; }
   .goal-picker { justify-content: flex-start; }
   .settings-group { padding: var(--s1) var(--s4); }
+}
+
+/* ----------------------------------------------------------- sync devices */
+.sync-page { display: grid; gap: var(--s5); align-content: start; }
+.sync-page > .back-link { margin-bottom: 0; justify-self: start; }
+.sync-page > .page-head { margin-bottom: 0; }
+.sync-panel { display: grid; gap: var(--s3); align-content: start; }
+.sync-panel > h2 { display: flex; align-items: center; gap: var(--s2); font-size: var(--fs-lg); }
+.sync-panel:focus, .sync-panel:focus-visible { outline: none; }   /* focused by the page to announce it, not a control */
+.sync-incoming { border-color: var(--edge-strong); box-shadow: 4px 4px 0 var(--drop); }
+.sync-done > h2 .icon { color: var(--green-text); }
+.sync-facts { font-size: var(--fs-sm); color: var(--ink-2); font-weight: 700; }
+.sync-actions { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+.sync-problem { display: flex; align-items: flex-start; gap: var(--s2); padding: var(--s3); border-radius: var(--r-md, 12px); background: var(--sunken); font-weight: 700; }
+.sync-problem .icon { flex: none; margin-top: 0.15em; }
+.sync-details > summary { cursor: pointer; font-size: var(--fs-sm); font-weight: 700; color: var(--ink-2); width: fit-content; }
+.sync-details > summary:hover { color: var(--ink); }
+.sync-details[open] > summary { margin-bottom: var(--s2); }
+.sync-link { min-height: 0; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--fs-sm); word-break: break-all; resize: none; }
+@media (max-width: 640px) {
+  .sync-actions > .btn { flex: 1 1 auto; justify-content: center; }
 }
 
 /* ---------------------------------------------------------------- about */

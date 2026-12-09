@@ -12,7 +12,6 @@ import { icon } from '../ui/icon.js';
 import { mascot, brandMark } from '../ui/mascot.js';
 import { cover } from '../ui/covers.js';
 import { play } from '../core/audio.js';
-import { toast } from '../ui/toast.js';
 
 function firstLessonFor(interests) {
   const courses = getCourses();
@@ -144,25 +143,6 @@ function setupWizard(root, { onClose }) {
   draw();
 }
 
-function importProgress() {
-  const input = h('input', { type: 'file', accept: 'application/json,.json', hidden: true });
-  input.addEventListener('change', async () => {
-    const file = input.files && input.files[0];
-    if (!file) return;
-    try {
-      store.importData(JSON.parse(await file.text()));
-      store.update((s) => { s.profile.onboarded = true; });
-      toast({ icon: 'check', hue: 'green', title: 'Progress restored' });
-      navigate('/', { replace: true });
-    } catch (err) {
-      toast({ icon: 'alert', hue: 'red', title: 'Could not import', body: err.message });
-    }
-  });
-  document.body.appendChild(input);
-  input.click();
-  setTimeout(() => input.remove(), 60000);
-}
-
 const FEATURES = [
   { icon: 'hand', hue: 'orange', title: 'Shown, then tried', text: 'Each idea is explained on one short screen, then you use it straight away: drag, build, solve. Ideas you have used are the ones that stay.' },
   { icon: 'review', hue: 'violet', title: 'Remember for good', text: 'Key ideas return just before you would forget them. A memory model schedules each review, so a few minutes go a long way.' },
@@ -194,7 +174,7 @@ export default {
         ),
         h('p.small.faint.welcome-facts',
           h('span', `${courses.length} courses · ${lessonTotal} lessons · no sign-up`),
-          h('span', 'Been here before? ', h('button.link-btn.small', { type: 'button', onclick: importProgress }, 'Restore a backup')),
+          h('span', 'Been here before? ', h('a', { href: href('/sync') }, 'Bring your progress over')),
         ),
       ),
       h('div.welcome-art',

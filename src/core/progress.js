@@ -236,6 +236,61 @@ export function finishLesson(state, now, { courseId, lessonId, accuracy = 1, ste
   return { ...activity, firstTime, scheduled, nextDue, nextDueDays: nextDue === null ? null : Math.max(1, Math.round((nextDue - now) / DAY_MS + 0.49)) };
 }
 
+/**
+ * Does this lesson hold anything a reset would remove: a finished mark, a
+ * half-finished attempt, or review items on the schedule?
+ */
+export function lessonHasProgress(state, courseId, lessonId) {
+  if (state.lessons[lessonKey(courseId, lessonId)]) return true;
+  const prefix = lessonKey(courseId, lessonId) + '/';
+  for (const id in state.cards) if (id.startsWith(prefix)) return true;
+  return false;
+}
+
+/** How many review items a lesson has on the schedule. */
+export function lessonCardCount(state, courseId, lessonId) {
+  const prefix = lessonKey(courseId, lessonId) + '/';
+  let n = 0;
+  for (const id in state.cards) if (id.startsWith(prefix)) n++;
+  return n;
+}
+
+/**
+ * Start some lessons of a course again: their finished marks, half-finished
+ * attempts and review items are removed. XP, the streak, the record of each
+ * day and achievements are history and stay.
+ *
+ * Each reset lesson is stamped with the time, so that syncing with a device
+ * that still holds the old progress does not bring it back (see sync.js).
+ *
+ * @returns what was removed; hand it to `undoReset` to put it back.
+ */
+export function resetLessons(state, now, courseId, lessonIds) {
+  const removed = { lessons: {}, cards: {}, resets: {} };
+  if (!state.resets) state.resets = {};
+  const keys = new Set(lessonIds.map((id) => lessonKey(courseId, id)));
+  for (const key of keys) {
+    if (state.lessons[key]) { removed.lessons[key] = state.lessons[key]; delete state.lessons[key]; }
+    removed.resets[key] = state.resets[key] || null;
+    state.resets[key] = now;
+  }
+  for (const id of Object.keys(state.cards)) {
+    const { courseId: c, lessonId: l } = parseCardKey(id);
+    if (keys.has(lessonKey(c, l))) { removed.cards[id] = state.cards[id]; delete state.cards[id]; }
+  }
+  return removed;
+}
+
+/** Put back what `resetLessons` removed. */
+export function undoReset(state, removed) {
+  Object.assign(state.lessons, removed.lessons);
+  Object.assign(state.cards, removed.cards);
+  for (const key of Object.keys(removed.resets)) {
+    if (removed.resets[key]) state.resets[key] = removed.resets[key];
+    else delete state.resets[key];
+  }
+}
+
 /* ------------------------------------------------------------------ review */
 
 /** Apply one review answer to a card. Cards practised early are only rescheduled if missed. */

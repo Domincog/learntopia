@@ -9,6 +9,7 @@ import { toggle, segmented } from '../ui/components.js';
 import { confirmDialog } from '../ui/modal.js';
 import { toast } from '../ui/toast.js';
 import { play } from '../core/audio.js';
+import { download } from '../ui/download.js';
 import { install } from '../app.js';
 
 function row(label, hint, control) {
@@ -20,16 +21,6 @@ function row(label, hint, control) {
 
 function group(title, ...rows) {
   return h('section.section', h('h2.settings-title', title), h('div.panel.settings-group', rows));
-}
-
-function download(filename, text) {
-  const blob = new Blob([text], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = h('a', { href: url, download: filename });
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
 export default {
@@ -143,7 +134,9 @@ export default {
         h('p.small.muted', { style: { marginBottom: 'var(--s3)' } },
           `${config.name} has no accounts and no servers. Your progress is stored only in this browser`,
           store.persistent ? '.' : ' — and this browser is blocking storage, so it will be lost when you close the tab.',
-          ' Back it up to move it to another device or to keep it safe.'),
+          ' Sync it to carry it to another device, or back it up to keep it safe.'),
+        row('Sync devices', 'Carry your progress to another phone or computer and merge it there. No account needed.',
+          h('a.btn.btn-sm', { href: href('/sync') }, icon('phone', 16), 'Sync')),
         row('Back up', 'Download everything as one file.', h('button.btn.btn-sm', {
           type: 'button',
           onclick: () => { download(`${config.name.toLowerCase()}-progress-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(store.exportData(), null, 2)); toast({ icon: 'download', hue: 'blue', title: 'Backup downloaded' }); },
@@ -154,7 +147,7 @@ export default {
           type: 'button',
           onclick: async () => { const p = install.prompt; if (!p) return; p.prompt(); try { await p.userChoice; } catch { /* dismissed */ } install.prompt = null; ctx.rerender(); },
         }, icon('download', 16), 'Install app')) : null,
-        row('Start over', 'Erase all progress in this browser.', h('button.btn.btn-sm.btn-danger', {
+        row('Start over', 'Erase all progress in this browser. To start one course, one part or one lesson again, use "Reset progress" at the bottom of that course\u2019s page.', h('button.btn.btn-sm.btn-danger', {
           type: 'button',
           onclick: async () => {
             const ok = await confirmDialog({

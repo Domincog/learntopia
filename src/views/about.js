@@ -78,7 +78,7 @@ export default {
       h('section.section',
         h('div.panel.about-block',
           h('h2', 'Your data stays with you'),
-          h('p', `There are no accounts, no ads, no analytics and no cookies. Your progress is saved in this browser and nowhere else. `, h('a', { href: href('/settings') }, 'Settings'), ' lets you download a backup, restore it on another device, or erase everything.'),
+          h('p', `There are no accounts, no ads, no analytics and no cookies. Your progress is saved in this browser and nowhere else. `, h('a', { href: href('/settings') }, 'Settings'), ' lets you sync it to another device with a link, download a backup, or erase everything.'),
           h('p', 'Once a lesson has loaded it keeps working without an internet connection.'),
         ),
       ),

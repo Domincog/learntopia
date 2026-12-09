@@ -174,3 +174,36 @@ test('migrate fills in missing fields without losing data', () => {
   assert.deepEqual(s.cards, {});
   assert.ok(Array.isArray(s.streak.rested));
 });
+
+test('resetting lessons removes their marks and review items, keeps history, and can be undone', () => {
+  const s = defaultState(T0);
+  const results = ['a', 'b'].map((id) => ({ id, review: true, correct: true, attempts: 1, hints: 0, revealed: false }));
+  for (const [n, lesson] of [[0, 'one'], [1, 'two'], [2, 'three']]) {
+    P.addActivity(s, day(n), { xp: 20, lessons: 1 });
+    P.finishLesson(s, day(n), { courseId: 'demo', lessonId: lesson, accuracy: 1, stepResults: results });
+  }
+  P.finishLesson(s, day(2), { courseId: 'other', lessonId: 'one', accuracy: 1, stepResults: results });
+  P.saveResume(s, 'demo', 'four', { pos: 2, at: day(3), results: [] });
+  const before = JSON.parse(JSON.stringify(s));
+
+  assert.ok(P.lessonHasProgress(s, 'demo', 'one'));
+  assert.ok(P.lessonHasProgress(s, 'demo', 'four'), 'a half-finished lesson counts as progress');
+  assert.ok(!P.lessonHasProgress(s, 'demo', 'five'));
+  assert.equal(P.lessonCardCount(s, 'demo', 'one'), 2);
+
+  const removed = P.resetLessons(s, day(5), 'demo', ['one', 'four']);
+  assert.ok(!P.isLessonDone(s, 'demo', 'one'));
+  assert.equal(P.lessonRecord(s, 'demo', 'four'), null);
+  assert.equal(P.lessonCardCount(s, 'demo', 'one'), 0);
+  assert.ok(P.isLessonDone(s, 'demo', 'two'), 'lessons that were not chosen stay');
+  assert.equal(P.lessonCardCount(s, 'demo', 'two'), 2);
+  assert.ok(P.isLessonDone(s, 'other', 'one'), 'a lesson with the same name in another course stays');
+  assert.equal(P.lessonCardCount(s, 'other', 'one'), 2);
+  assert.equal(s.xp, before.xp);
+  assert.deepEqual(s.days, before.days);
+  assert.deepEqual(s.streak, before.streak);
+  assert.equal(s.resets['demo/one'], day(5));
+
+  P.undoReset(s, removed);
+  assert.deepEqual(s, before);
+});

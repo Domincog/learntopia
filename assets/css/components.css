@@ -383,6 +383,18 @@ body.mode-focus #toast-root { bottom: auto; top: calc(6px + env(safe-area-inset-
 }
 .toast-title { font-weight: 800; }
 .toast-body { opacity: 0.85; font-weight: 500; }
+.toast-action {
+  flex: none;
+  min-height: 36px;
+  padding: 0.35rem 0.8rem;
+  border: 2px solid currentColor;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 800;
+}
+.toast-action:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
 
 /* -------------------------------------------------------------- misc */
 .stack > * + * { margin-top: var(--gap, var(--s4)); }

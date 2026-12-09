@@ -109,7 +109,7 @@ async function audit(page, label) {
 
 async function auditPages() {
   const first = courses[0];
-  const routes = ['/', '/courses', first ? `/course/${first.id}` : null, '/review', '/profile', '/settings', '/about', '/support', '/puzzles',
+  const routes = ['/', '/courses', first ? `/course/${first.id}` : null, '/review', '/profile', '/settings', '/sync', '/about', '/support', '/puzzles',
     '/puzzle/lights', '/puzzle/target', '/puzzle/codebreaker', '/puzzle/nonogram', '/dev', '/dev/widgets'].filter(Boolean);
   const page = await newPage();
   for (const route of routes) {

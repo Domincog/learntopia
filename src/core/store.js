@@ -3,7 +3,8 @@
  *
  * Everything a learner does lives in ONE JSON document in localStorage, on
  * their own device. There is no server, no account and no analytics. The
- * document can be exported/imported from Settings.
+ * document can be exported/imported from Settings, and merged with the one
+ * on another device from the sync page (see sync.js).
  *
  *   store.init();
  *   store.state.xp
@@ -54,6 +55,11 @@ export function defaultState(now = clock.now()) {
     puzzles: { daily: {} },
     /** one-off UI flags (tips seen, etc.) */
     flags: {},
+    /**
+     * "course/lesson" -> when its progress was last reset on some device. A sync uses it to tell
+     * "reset here" from "never studied here", so that a reset is not undone by an older snapshot.
+     */
+    resets: {},
     recent: { course: null },
   };
 }
@@ -71,7 +77,7 @@ export function migrate(raw, now = clock.now()) {
   out.puzzles = { ...base.puzzles, ...(raw.puzzles || {}) };
   if (!out.puzzles.daily) out.puzzles.daily = {};
   out.recent = { ...base.recent, ...(raw.recent || {}) };
-  for (const key of ['days', 'lessons', 'cards', 'ach', 'flags']) {
+  for (const key of ['days', 'lessons', 'cards', 'ach', 'flags', 'resets']) {
     if (!out[key] || typeof out[key] !== 'object') out[key] = {};
   }
   if (!Array.isArray(out.streak.rested)) out.streak.rested = [];
@@ -181,6 +187,13 @@ function createStore() {
         throw new Error('That file does not look like a progress backup.');
       }
       state = migrate(data);
+      saveNow();
+      notify();
+    },
+
+    /** Put a whole state document in place of the current one (a merge, or the undo of one). */
+    replace(next) {
+      state = migrate(next);
       saveNow();
       notify();
     },
