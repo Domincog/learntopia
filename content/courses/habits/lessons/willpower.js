@@ -67,7 +67,7 @@ export default {
         In 2018 the test was repeated with ${F.watts.children} children from families of many backgrounds across the United States (${cite('watts2018')}). They were tested at four and a half, with a wait of up to ${F.watts.maxWait} minutes, and their school results were measured at ${F.watts.laterAge}.
 
         - The link between waiting and later results was **about half as strong** as in the original.
-        - Once the family's background, the mother's education and the child's early abilities were taken into account, it shrank by about two thirds more.
+        - Once the family's background, the home and the child's early abilities were taken into account, it shrank by about two thirds more.
 
         So most of what the test "predicted" was the child's circumstances. Some researchers argue that this adjustment removes too much, and the exact size of what is left is still debated. The legend is not.
       `,
@@ -232,7 +232,7 @@ export default {
         'Ask of each option: is the TV in the room at all? If it is, has Diego changed anything about the room?',
         'The last three leave the room as it is. In one Diego changes where he looks, in one what he tells himself, and in one he simply holds out.',
       ],
-      explain: 'At the hall there is no TV: he chose the situation. The remote in a drawer changes the situation at home. Back to the TV is attention. "It will still be there" is rethinking. On the sofa with the series on screen, only resisting is left, and by then the pull is at its strongest.',
+      explain: 'At the hall there is no TV: he chose the situation. The remote in a drawer changes the situation at home. Keeping his eyes on the music is attention. "It will still be there" is rethinking. On the sofa with the series on screen, only resisting is left, and by then the pull is at its strongest.',
     },
     {
       id: 'earliest',

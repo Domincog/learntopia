@@ -47,25 +47,25 @@ export const STUDIES = {
     authors: 'Amy Orben and Andrew Przybylski', cite: 'Orben and Przybylski, 2019', year: 2019,
     source: 'The association between adolescent well-being and digital technology use. Nature Human Behaviour 3, 173-182.',
     sample: 'Three large surveys of teenagers in the United Kingdom and the United States, 355,358 young people in all.',
-    finding: 'More use of digital technology went with slightly lower well-being. Technology use explained at most 0.4 per cent of the differences in well-being between teenagers. In the same data, being bullied had a link about four times as strong.',
+    finding: 'More use of digital technology went with slightly lower well-being. Technology use explained at most 0.4 per cent of the differences in well-being between teenagers. In one of the three surveys, being bullied had a link about four times as strong.',
     status: 'Surveys, so they show what goes together and not what causes what. The analysis has been repeated on other data sets, and researchers still disagree about how to read a link this small.',
     checked: '[P] published abstract and results: total sample, 0.4 per cent, comparison with bullying (4.3 times in one data set)',
   },
   allcott2020: {
     authors: 'Hunt Allcott, Luca Braghieri, Sarah Eichmeyer and Matthew Gentzkow', cite: 'Allcott and colleagues, 2020', year: 2020,
     source: 'The welfare effects of social media. American Economic Review 110(3), 629-676.',
-    sample: '2,743 Facebook users in the United States, recruited in 2018. The 1,661 who were willing to deactivate for 102 dollars were split at random: half were paid to stay off for four weeks, half were not.',
+    sample: '2,743 Facebook users in the United States, recruited in 2018. The 1,661 who were willing to deactivate for 102 dollars were split at random: 580 were paid to stay off for four weeks and 1,081 were not.',
     finding: 'Leaving freed about an hour a day, which went mostly to offline activities, including time with family and friends. People who left knew less about the news, held less polarised political views and reported slightly higher well-being: a small improvement. They also used the platform less afterwards.',
     status: 'A large randomised experiment. Volunteers who would accept the payment, one platform, one country, four weeks, and well-being reported by people who knew which group they were in.',
-    checked: '[P] full text: recruitment and impact sample, payment, 60 minutes a day, effects of 0.09 standard deviations on a well-being index',
+    checked: '[P] full text: recruitment and impact sample, group sizes (580 and 1,081), payment, 60 minutes a day, effects of 0.09 standard deviations on a well-being index',
   },
   allcott2022: {
     authors: 'Hunt Allcott, Matthew Gentzkow and Lena Song', cite: 'Allcott, Gentzkow and Song, 2022', year: 2022,
     source: 'Digital addiction. American Economic Review 112(7), 2424-2463.',
-    sample: 'About 2,000 adults in the United States with Android phones, followed for 12 weeks. Some, chosen at random, were given a tool for setting daily time limits on apps that could not be overridden on the spot.',
+    sample: 'About 2,000 adults in the United States with Android phones, followed for 12 weeks. Some, chosen at random, were given a tool for setting daily time limits on apps. A limit that had been reached could be put off, for most people only after a wait of up to 20 minutes that was set by chance, and for some not at all.',
     finding: 'People given the limit tool used the six apps studied about 22 minutes a day less (16 in every hundred minutes). About 8 in 10 set limits and kept using them.',
     status: 'A large randomised experiment with volunteers in one country, on phones of one kind. Not yet repeated at this scale.',
-    checked: '[P] full text: 1,938 completed, 22 minutes (16 per cent), 78 per cent set binding limits',
+    checked: '[P] full text: 1,938 completed, 22 minutes (16 per cent), 78 per cent set binding limits, the delay before a limit could be put off',
     leftOut: 'Greyscale screens are not in this study. Figures for greyscale from other studies conflicted, so greyscale is not in the lesson.',
   },
   fitz2019: {
@@ -115,9 +115,9 @@ export const STUDIES = {
     authors: 'Thomas Kirchner, Saul Shiffman and Paul Wileyto', cite: 'Kirchner, Shiffman and Wileyto, 2012', year: 2012,
     source: 'Relapse dynamics during smoking cessation: recurrent abstinence violation effects and lapse-relapse progression. Journal of Abnormal Psychology 121(1), 187-197.',
     sample: '203 smokers trying to stop, who recorded 1,001 lapses on hand-held devices close to the moment each one happened.',
-    finding: 'Reactions to the first lapse did not predict relapse. Across later lapses, falling confidence in being able to stay stopped predicted a quicker next lapse. Guilt and self-blame on their own did not.',
+    finding: 'Reactions to the first lapse (self-blame, confidence, guilt) did not predict relapse. Across later lapses, falling confidence in being able to stay stopped predicted a quicker next lapse. Blaming oneself more for a lapse went with a slightly slower next lapse. Guilt had no simple effect: it went with quicker lapsing among people on nicotine patches and slower lapsing among people on placebo patches.',
     status: 'The best data on the question so far, from one research group. It narrows Marlatt and Gordon\'s model to its confidence part.',
-    checked: '[P] published abstract and results summary',
+    checked: '[P] published abstract (PubMed): 203 smokers, 1,001 lapses, hazard ratios for confidence, self-blame and guilt',
   },
   wohl2010: {
     authors: 'Michael Wohl, Timothy Pychyl and Shannon Bennett', cite: 'Wohl, Pychyl and Bennett, 2010', year: 2010,
@@ -246,7 +246,7 @@ export const STUDIES = {
     authors: 'Edwin Locke and Gary Latham', cite: 'Locke and Latham, 2002', year: 2002,
     source: 'Building a practically useful theory of goal setting and task motivation: a 35-year odyssey. American Psychologist 57(9), 705-717.',
     sample: 'A summary of 35 years of studies: more than 100 different tasks and more than 40,000 people in at least eight countries, in laboratories and workplaces.',
-    finding: 'Specific, difficult goals led to better performance than easy goals or "do your best". The effect needs the person to be committed to the goal and to get feedback, and it is weaker or reversed on new, complex tasks.',
+    finding: 'Specific, difficult goals led to better performance than easy goals or "do your best". The effect needs the person to be committed to the goal and to get feedback, and it is weaker or reversed on new, complex tasks. A goal assigned by someone else worked as well as one the person helped to set, as long as a reason was given; a goal assigned curtly, with no reason, worked less well.',
     status: 'One of the most repeated findings in work psychology. Mostly short tasks with a clear measure of output.',
     checked: '[P] full text: numbers of tasks, people and countries; conditions and limits',
   },
@@ -291,7 +291,7 @@ export const STUDIES = {
     checked: '[R] the fact table of this site\'s psychology course; published abstract',
   },
   harkin2016: {
-    authors: 'Benjamin Harkin, Thomas Webb and nine others', cite: 'Harkin and colleagues, 2016', year: 2016,
+    authors: 'Benjamin Harkin, Thomas Webb and six others', cite: 'Harkin and colleagues, 2016', year: 2016,
     source: 'Does monitoring goal progress promote goal attainment? A meta-analysis of the experimental evidence. Psychological Bulletin 142(2), 198-229.',
     sample: 'A pooled analysis of 138 experiments with 19,951 people.',
     finding: 'Prompting people to keep track of their progress helped them reach goals by a small to medium amount. The help was larger when progress was written down or reported to someone.',
@@ -313,7 +313,7 @@ export function cite(id) {
 export const FACTS = {
   autoplay: { people: 76, perGroup: 38, minutesLess: 21, sessionShorter: 18, daysMin: 10, daysMax: 17 },   // schaffner2025
   orben: { people: 355358, surveys: 3, percentMost: 0.4, bullyingTimes: 4 },                               // orben2019
-  facebook: { recruited: 2743, assigned: 1661, payment: 102, weeks: 4, minutesFreed: 60 },                 // allcott2020
+  facebook: { recruited: 2743, assigned: 1661, paid: 580, notPaid: 1081, payment: 102, weeks: 4, minutesFreed: 60 }, // allcott2020
   limits: { peopleAbout: 2000, weeks: 12, minutesLess: 22, inHundred: 16, keptInTen: 8 },                  // allcott2022
   batching: { people: 237, weeks: 2, timesADay: 3 },                                                       // fitz2019
   lally: { people: 96, median: 66, shortest: 18, longest: 254 },                                           // lally2010
@@ -351,7 +351,7 @@ export const DESIGN = {
   euFindingYear: 2026,
 };
 // World Health Organization, ICD-11 (in force since 2022): 6C50 gambling disorder and 6C51 gaming disorder are
-// "disorders due to addictive behaviours". American Psychiatric Association, DSM-5 (2013) and DSM-5-TR (2022):
+// "disorders due to addictive behaviours", with a pattern that is normally evident over at least 12 months. American Psychiatric Association, DSM-5 (2013) and DSM-5-TR (2022):
 // gambling disorder is a diagnosis; internet gaming disorder is listed as a condition for further study.
 // "Social media addiction" is in neither.
 export const DIAGNOSES = { listed: ['gambling disorder', 'gaming disorder'], notListed: ['social media addiction'] };
@@ -513,12 +513,13 @@ export function calendarFigure(done = 11, total = 21) {
 }
 
 export const SLIP_PEOPLE = [
-  { who: 'Amara', does: 'practise the violin' },
+  { who: 'Sofia', does: 'practise the violin' },
   { who: 'Jonas', does: 'take a short walk after lunch' },
   { who: 'Mei', does: 'do ten minutes of Spanish' },
   { who: 'Ravi', does: 'read before bed' },
-  { who: 'Sofia', does: 'tidy her desk at the end of the day' },
-  { who: 'Emeka', does: 'drink a glass of water with breakfast' },
+  // Amara and Mateo are the people of lesson 4, with the routines they set up there
+  { who: 'Amara', does: 'clear her desk before leaving work' },
+  { who: 'Mateo', does: 'drink a glass of water with breakfast' },
 ];
 export const SLIP_PLANS = [21, 28, 30];
 
@@ -545,7 +546,7 @@ export const AFTER_GOOD = [
 export const AFTER_BAD = [
   { text: 'Wait for next Monday and start again from zero', why: 'Waiting for a clean start turns one missed day into several, and "from zero" is not true: the days already done still count.' },
   { text: 'Make up for it by doing double for a week', why: 'Doubling makes the next step bigger just when it needs to be small, and treats the miss as a debt.' },
-  { text: 'Tell themselves firmly that they are lazy, so that it does not happen again', why: 'A harsh, global explanation lowers confidence, and lower confidence is what the studies link to the next lapse.' },
+  { text: 'Tell themselves firmly that they are lazy, so that it does not happen again', why: 'A label like that names nothing to change and is likely to lower confidence, and falling confidence is what the smoking study linked to the next lapse.' },
   { text: 'Take the miss as proof that this habit is not for them', why: 'One missed day is very weak evidence. In the habit study, a single miss made no measurable difference.' },
 ];
 
@@ -581,7 +582,7 @@ export const LADDER_CASES = {
     options: {
       choose: 'Reads in the spare room, where she never takes her phone',
       change: 'Leaves the phone to charge in the hall before she sits down',
-      attention: 'Phone beside her: she turns it face down and looks at the page',
+      attention: 'Phone beside her: she keeps her eyes on the page',
       rethink: 'Tells herself: "The messages will still be there in 20 minutes"',
       resist: 'Holds the phone in one hand and tries not to unlock it',
     },
@@ -591,7 +592,7 @@ export const LADDER_CASES = {
     options: {
       choose: 'Practises at the community hall on his way home',
       change: 'Puts the TV remote in a drawer in another room',
-      attention: 'Sits with his back to the TV and keeps his eyes on the music',
+      attention: 'Leaves the TV where it is and keeps his eyes on the music',
       rethink: 'Tells himself: "The series will still be there in 15 minutes"',
       resist: 'Sits on the sofa, series on screen, and tries not to press play',
     },
@@ -712,8 +713,8 @@ export const MOTIVE_PAIRS = [
 ];
 
 export const BAD_DAY = [
-  { who: 'Ines', plan: 'practise the cello for 20 minutes after dinner', tiny: 'Two minutes of cello after dinner: one scale' },
-  { who: 'Kofi', plan: 'do 15 minutes of Spanish when he gets home', tiny: 'One minute of Spanish when he gets home: five words' },
+  { who: 'Signe', plan: 'practise the cello for 20 minutes after dinner', tiny: 'Two minutes of cello after dinner: one scale' },
+  { who: 'Kofi', plan: 'do ten minutes of Spanish when he gets home', tiny: 'One minute of Spanish when he gets home: five words' },
   { who: 'Marta', plan: 'walk for 30 minutes after lunch', tiny: 'A walk to the corner and back after lunch' },
   { who: 'Yusuf', plan: 'read for 30 minutes before sleep', tiny: 'One page before sleep' },
   { who: 'Olga', plan: 'tidy her desk for ten minutes at the end of the day', tiny: 'Put three things away at the end of the day' },
@@ -728,9 +729,9 @@ export const BAD_DAY_WRONG = [
 // The closing synthesis: what is wrong with Lena's plan, and the repair from each part of the course.
 export const LENA_PLAN = '"This year I will get good at the cello. An hour every single day, no exceptions. The cello lives in its case in the loft. I will start each evening when I feel like it, and get through on willpower."';
 export const LENA_PAIRS = [
-  ['"Get good at the cello"', 'A process goal with a cue: "If I have cleared the table, I play for 15 minutes"'],
+  ['"Get good at the cello"', 'A process goal with a cue, in place of the vague wish: "If I have cleared the table, I play for 15 minutes"'],
   ['"In its case in the loft"', 'Less friction: the cello on a stand in the living room'],
   ['"Every single day, no exceptions"', 'A place for the miss: "most days, and never two misses in a row"'],
   ['"When I feel like it"', 'A start so small that it does not wait for the feeling: two minutes'],
-  ['"Get through on willpower"', 'Act earlier: change the room, so that there is less to resist'],
+  ['"Get through on willpower"', 'Act earlier: set things up beforehand, so that there is less left to resist'],
 ];

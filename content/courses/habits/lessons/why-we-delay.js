@@ -86,7 +86,7 @@ export default {
       `,
       min: 0, max: 100, step: 5, start: 0, answer: 20, tolerance: 5,
       explain: `
-        About **${FACTS.adultsChronic[0]} to ${FACTS.adultsChronic[1]} in every 100** adults, that is ${FACTS.adultsChronic[0]}% to ${FACTS.adultsChronic[1]}% ("per cent" means "in every hundred"). Among students the figures are much higher: ${FACTS.studentsWhoDelay[0]}% to ${FACTS.studentsWhoDelay[1]}% say they procrastinate, and about half say it is a regular problem. These numbers come from surveys collected in a large review of the research (${cite('steel2007')}).
+        About **${FACTS.adultsChronic[0]} to ${FACTS.adultsChronic[1]} in every 100** adults, that is ${FACTS.adultsChronic[0]}% to ${FACTS.adultsChronic[1]}% ("per cent" means "in every hundred"). Among students the figures are much higher: ${FACTS.studentsWhoDelay[0]}% to ${FACTS.studentsWhoDelay[1]}% say they procrastinate, and about half say it is a regular problem. These numbers come from surveys collected in a large **review** of the research: a paper that gathers the results of many earlier studies (${cite('steel2007')}).
 
         Read them with care. They are people's own reports, mostly from older surveys in North America, and the answer shifts with the way the question is put. What they do show is that putting things off is ordinary.
       `,
@@ -195,7 +195,7 @@ export default {
       text: `
         One study is weak evidence, however famous. So researchers ask for a **replication**: the study is run again, ideally by other people, to see whether the result holds.
 
-        This field has a fresh example. A much-quoted study of 2002 reported that people who set their own deadlines did better than people with one final deadline. In 2026 two researchers ran its experiment again and found that the deadlines made almost no difference (${cite('hyndman2026')}). Checks of the original data files also found signs that numbers had been altered, and the journal withdrew the paper.
+        This field has a fresh example. A much-quoted study of 2002 reported that people who set their own deadlines did better than people with one final deadline. In 2026 two researchers ran one of its two experiments again, with new participants, and found that the deadlines made almost no difference (${cite('hyndman2026')}). Checks of the original data files also found signs that numbers had been altered, and the journal withdrew the paper.
 
         So this course does not teach that result. For every study it does teach, it says who took part and how well the finding has held up.
       `,

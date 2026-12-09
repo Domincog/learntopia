@@ -155,9 +155,9 @@ export default {
       text: `
         Lesson 1 described an experiment: change one thing for a group chosen at random, and compare. A survey cannot do that. It can only show what goes together, which is called a **correlation**.
 
-        The largest survey analysis so far used three surveys of ${n(F.orben.people)} teenagers in the United Kingdom and the United States (${cite('orben2019')}). Teenagers who used screens more reported slightly lower well-being. The link was very small: screen use accounted for at most ${F.orben.percentMost} per cent of the differences in well-being between teenagers. Per cent means "in every hundred", so that is less than half of one part in a hundred.
+        One of the largest survey analyses used three surveys of ${n(F.orben.people)} teenagers in the United Kingdom and the United States (${cite('orben2019')}). Teenagers who used screens more reported slightly lower well-being. The link was very small: screen use accounted for at most ${F.orben.percentMost} per cent of the differences in well-being between teenagers. Per cent means "in every hundred", so that is less than half of one part in a hundred.
 
-        In the same surveys, being bullied had a link about ${F.orben.bullyingTimes} times as strong.
+        In one of those surveys, being bullied had a link about ${F.orben.bullyingTimes} times as strong.
       `,
     },
     {
@@ -183,7 +183,7 @@ export default {
       type: 'info',
       title: 'An experiment: paid to leave',
       text: `
-        In 2018 researchers recruited ${n(F.facebook.recruited)} Facebook users in the United States (${cite('allcott2020')}). The ${n(F.facebook.assigned)} who said they would leave for a payment were split at random. Half were paid \\$${F.facebook.payment} to stay off for ${F.facebook.weeks} weeks. Half carried on as usual.
+        In 2018 researchers recruited ${n(F.facebook.recruited)} Facebook users in the United States (${cite('allcott2020')}). The ${n(F.facebook.assigned)} who said they would leave for a payment were split at random into two groups. About a third of them, ${F.facebook.paid} people, were paid \\$${F.facebook.payment} to stay off for ${F.facebook.weeks} weeks. The other ${n(F.facebook.notPaid)} carried on as usual.
 
         Those who left:
 
@@ -224,7 +224,7 @@ export default {
         | Gaming disorder | Yes, since 2022 |
         | "Social media addiction" | No: it is not a formal diagnosis |
 
-        A diagnosis is not about hours. It needs loss of control, the activity taking priority over the rest of life, and carrying on despite serious harm, usually over many months. Heavy use on its own is not a diagnosis.
+        A diagnosis is not about hours. It needs loss of control, the activity taking priority over the rest of life, and carrying on despite serious harm, usually for a year or more. Heavy use on its own is not a diagnosis.
 
         ${DEPENDENCE}
       `,
@@ -257,7 +257,7 @@ export default {
         | Change | Tested with | Found |
         |---|---|---|
         | Notifications in ${F.batching.timesADay} batches a day | ${F.batching.people} phone owners in India, ${F.batching.weeks} weeks (${cite('fitz2019')}) | Felt more in control and less stressed. Switching them all off made people anxious about missing something |
-        | A daily limit you set yourself, hard to override | About ${n(F.limits.peopleAbout)} adults in the United States, ${F.limits.weeks} weeks (${cite('allcott2022')}) | About ${F.limits.minutesLess} minutes a day less on the chosen apps. About ${F.limits.keptInTen} in 10 kept the limits on |
+        | A tool for setting your own daily limits on apps | About ${n(F.limits.peopleAbout)} adults in the United States, ${F.limits.weeks} weeks (${cite('allcott2022')}) | About ${F.limits.minutesLess} minutes a day less on the chosen apps. About ${F.limits.keptInTen} in 10 kept the limits on |
         | Autoplay off | ${F.autoplay.people} viewers (this lesson's first screen) | About ${F.autoplay.minutesLess} minutes a day less |
 
         A limit set in advance is a commitment device, from lesson 2. These are modest effects from short studies with volunteers.

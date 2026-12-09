@@ -222,9 +222,9 @@ export default {
       text: `
         You might think that anyone who knows about present bias is safe from it. There is a second problem: people misjudge their future selves.
 
-        In a series of surveys, ${who('zauberman2005')} asked people how much spare time and spare money they had today and expected to have in a month. People expected **more spare time in a month than today**. They believed it more strongly about time than about money.
+        In a series of seven questionnaire studies, ${who('zauberman2005')} asked people how much spare time and spare money they had today and expected to have in a month. People expected **more spare time in a month than today**. They believed it more strongly about time than about money.
 
-        Next month looks empty because its demands are not yet visible. When it arrives it is as full as this one. So "I will do it when I have more time" rests on a month that never comes. These are survey results from one research group, and they fit a wider finding that plans run late (lesson 8).
+        Next month looks empty because its demands are not yet visible. When it arrives it is as full as this one. So "I will do it when I have more time" rests on a month that never comes. These are questionnaire results from one research group, and they fit a wider finding that plans run late (lesson 8).
       `,
     },
     {
@@ -241,7 +241,7 @@ export default {
         { text: 'Quiet, as the calendar shows', why: 'The calendar is empty because October\'s demands have not been written into it yet, not because there will be none.' },
         { text: 'Far busier than any other month', why: 'Nothing suggests that. The finding is that a future month tends to turn out much like the present one, not worse.' },
       ],
-      hints: ['What did people in the surveys expect about their spare time a month ahead, and why does a far-off month look empty?'],
+      hints: ['What did people in the studies expect about their spare time a month ahead, and why does a far-off month look empty?'],
       explain: `
         An empty calendar is not spare time. A fair test for a far-off request is: **would I say yes if it were next week?**
       `,

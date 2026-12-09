@@ -191,7 +191,7 @@ export default {
       solution: { d: 120 },
       hints: ['Slide to the right and watch the readout fall.', 'Anything from about 94 days upwards puts day 21 below 50%.'],
       explain: `
-        On day 21 the quickest person in the study (${FAST} days) was at about ${at21(FAST)}% of their ceiling. The middle person (${FACTS.habitMedian} days) was at about ${at21(FACTS.habitMedian)}%, and the slowest (${SLOW} days) at about ${at21(SLOW)}%. Day 21 is nowhere special on any of these curves.
+        In this model, an action that levels off after ${FAST} days, like the quickest person's in the study, is at about ${at21(FAST)}% of its ceiling on day 21. One that takes ${FACTS.habitMedian} days, like the middle person's, is at about ${at21(FACTS.habitMedian)}%, and one that takes ${SLOW} days, like the slowest person's, at about ${at21(SLOW)}%. Day 21 is nowhere special on any of these curves.
 
         Two more things show. The early repetitions add the most. And there is no finishing line: the curve flattens, it does not switch.
       `,
@@ -290,7 +290,7 @@ export default {
       id: 'reflect',
       type: 'reflect',
       text: `
-        Tomás moves to a new flat next month. For years he has dropped onto the same sofa after work and scrolled on his phone until dinner. He would like to go for a short walk at that time instead.
+        Emre moves to a new flat next month. For years he has dropped onto the same sofa after work and scrolled on his phone until dinner. He would like to go for a short walk at that time instead.
 
         **Using this lesson, explain why the weeks after the move are a good moment to start, and how he should set the new routine up.**
       `,

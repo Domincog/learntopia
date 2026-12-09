@@ -209,7 +209,7 @@ const SECOND = {
   // Orben & Przybylski 2019, Nat Hum Behav 3:173: n = 355,358 in three data sets; at most 0.4% of variation; bullying 4.3x
   orben: { people: 355358, surveys: 3, percentMost: 0.4, bullyingTimes: 4 },
   // Allcott, Braghieri, Eichmeyer & Gentzkow 2020, AER 110(3): 2,743 recruited, 1,661 randomised, $102, 4 weeks, 60 min/day
-  facebook: { recruited: 2743, assigned: 1661, payment: 102, weeks: 4, minutesFreed: 60 },
+  facebook: { recruited: 2743, assigned: 1661, paid: 580, notPaid: 1081, payment: 102, weeks: 4, minutesFreed: 60 },
   // Allcott, Gentzkow & Song 2022, AER 112(7): about 2,000 adults, 12 weeks, limits -22 min/day (16%), 78% kept limits
   limits: { peopleAbout: 2000, weeks: 12, minutesLess: 22, inHundred: 16, keptInTen: 8 },
   // Fitz et al. 2019, Comput Hum Behav 101:84: 237 participants, 2 weeks, batches three times a day
@@ -336,14 +336,14 @@ test('the sentences the lessons show carry the numbers of the second table', () 
   has('built-to-hook', 'features', /Aza Raskin, who designed infinite scroll in 2006/, /regrets/);
   has('built-to-hook', 'match-features', /In 2026 the European Commission/, /preliminary finding/, /disputes/);
   has('built-to-hook', 'variable-ratio', /pigeons/, /\*\*variable-ratio schedule\*\*/, /slot machine/);
-  has('built-to-hook', 'correlation', /three surveys of 355,358 teenagers/, /at most 0\.4 per cent/, /about 4 times as strong/, /\*\*correlation\*\*/);
-  has('built-to-hook', 'experiment', /recruited 2,743 Facebook users/, /The 1,661 who/, /paid \\\$102 to stay off for 4 weeks/, /about an hour a day/, /\*\*slightly\*\* higher well-being/, /Researchers disagree/);
+  has('built-to-hook', 'correlation', /three surveys of 355,358 teenagers/, /at most 0\.4 per cent/, /In one of those surveys, being bullied had a link about 4 times as strong/, /\*\*correlation\*\*/);
+  has('built-to-hook', 'experiment', /recruited 2,743 Facebook users/, /The 1,661 who/, /About a third of them, 580 people, were paid \\\$102 to stay off for 4 weeks/, /The other 1,081 carried on/, /about an hour a day/, /\*\*slightly\*\* higher well-being/, /Researchers disagree/);
   has('built-to-hook', 'what-helps', /3 batches a day/, /237 phone owners in India, 2 weeks/, /About 2,000 adults/, /12 weeks/, /About 22 minutes a day less/, /About 8 in 10/, /modest effects/);
   has('built-to-hook', 'addiction-word', /Gambling disorder \| Yes/, /Gaming disorder \| Yes, since 2022/, /not a formal diagnosis/, /Heavy use on its own is not a diagnosis/);
   // lesson 6
   has('after-a-slip', 'cost', /96 people/, /no measurable difference/, /\$21 - 11 - 1 = 9\$/);
   has('after-a-slip', 'milkshake', /no milkshake, one milkshake or two/, /\*\*more\*\* ice cream after a milkshake than after none/, /"what-the-hell" effect/, /not in every group/);
-  has('after-a-slip', 'ave', /203 smokers through 1,001 lapses/, /\*\*falling confidence\*\*/, /Guilt on its own did not/, /\*\*abstinence violation effect\*\*/);
+  has('after-a-slip', 'ave', /203 smokers through 1,001 lapses/, /\*\*falling confidence\*\*/, /Guilt on its own did not/, /Nothing about the reaction to the first lapse predicted relapse/, /taking the blame for one lapse even went with a slightly slower next one/, /\*\*abstinence violation effect\*\*/);
   has('after-a-slip', 'kind-or-harsh', /4 right out of 10/, /about 5 minutes of study, against about 4 minutes after praise and about 3 and a half/, /86 students at one university/, /small study/);
   has('after-a-slip', 'kindness', /119 first-year students/, /84 female students/, /small studies/, /survey/);
   // lesson 7
@@ -568,11 +568,12 @@ test('goals-and-plans/middle: the middle of the three past times, found again by
   const answers = new Set();
   const variants = eachVariant('goals-and-plans', 'middle', (s, text, made) => {
     const [a, b, c] = grab(/took \*\*(\d+), (\d+) and (\d+) days\*\*/, text, 'past times').map(number);
-    const [feel] = grab(/will take (\d+) days/, text, 'feeling').map(number);
+    const [feel] = grab(/will take (\d+) days?\./, text, 'feeling').map(number);
     const sorted = [a, b, c].sort((x, y) => x - y);
     assert.equal(new Set(sorted).size, 3, 'three different past times, so the middle one is clear');
     assert.equal(s.answer, sorted[1]);
     assert.ok(feel >= 1 && feel < sorted[0], 'the feeling is shorter than every past time');
+    assert.ok(!/\b1 days\b/.test(text + flat(s.explain)), 'one day is "1 day"');
     assert.match(text, /Give the middle one of the three past times/);
     assert.ok(flat(s.explain).includes(`${sorted[0]}, ${sorted[1]} and ${sorted[2]}`));
     assert.ok(flat(s.explain).includes(`**${sorted[1]} days**`));
@@ -608,7 +609,7 @@ test('goals-and-plans/sort-goals: results, actions and vague wishes are told apa
 // The cue of each plan and the tiny version that keeps it: this file's own pairs.
 const BAD_DAY_TABLE = [
   { plan: /cello for 20 minutes after dinner/, cue: 'after dinner', tiny: /Two minutes of cello/ },
-  { plan: /15 minutes of Spanish when he gets home/, cue: 'when he gets home', tiny: /One minute of Spanish/ },
+  { plan: /ten minutes of Spanish when he gets home/, cue: 'when he gets home', tiny: /One minute of Spanish/ },
   { plan: /walk for 30 minutes after lunch/, cue: 'after lunch', tiny: /to the corner and back/ },
   { plan: /read for 30 minutes before sleep/, cue: 'before sleep', tiny: /One page/ },
   { plan: /tidy her desk for ten minutes at the end of the day/, cue: 'at the end of the day', tiny: /three things away/ },
@@ -843,7 +844,7 @@ test('voice: no dashes as punctuation, no hype, no dopamine talk, nothing by Wan
     }
   }
   // the made-up people practise neutral habits
-  for (const p of H.SLIP_PEOPLE) assert.match(p.does, /violin|walk|Spanish|read|tidy|glass of water/);
+  for (const p of H.SLIP_PEOPLE) assert.match(p.does, /violin|walk|Spanish|read|clear her desk|glass of water/);
   for (const p of H.BAD_DAY) assert.match(p.plan, /cello|Spanish|walk|read|tidy/);
 });
 

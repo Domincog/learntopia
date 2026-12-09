@@ -57,7 +57,7 @@ export default {
       type: 'info',
       title: 'What the missed day cost, and what the thought cost',
       text: `
-        Lesson 3 told the study of ${F.lally.people} people who each built one small daily habit (${cite('lally2010')}). Missing a single day made no measurable difference to how the habit built up.
+        Lesson 3 described the study of ${F.lally.people} people who each built one small daily habit (${cite('lally2010')}). Missing a single day made no measurable difference to how the habit built up.
 
         Suppose Tomás had set himself 21 days to begin with. Count them.
 
@@ -139,9 +139,9 @@ export default {
       text: `
         A **lapse** is one slip. A **relapse** is a return to the old pattern. Alan Marlatt and Judith Gordon described how one can become the other and called it the **abstinence violation effect**: a lapse, then guilt and "I have no willpower", then giving up (${cite('marlatt1985')}).
 
-        The evidence supports part of this. In one study, people who relapsed had blamed their first slip on something lasting in themselves (${cite('curry1987')}). A later study followed ${F.kirchner.smokers} smokers through ${new Intl.NumberFormat('en').format(F.kirchner.lapses)} lapses as they happened. What predicted the next lapse was **falling confidence** ("I cannot do this"). Guilt on its own did not (${cite('kirchner2012')}).
+        The evidence supports part of this. In one study, people who relapsed had blamed their first slip on something lasting in themselves (${cite('curry1987')}). A later study followed ${F.kirchner.smokers} smokers through ${new Intl.NumberFormat('en').format(F.kirchner.lapses)} lapses as they happened. Nothing about the reaction to the first lapse predicted relapse. Over the later lapses, what predicted a quicker next lapse was **falling confidence** ("I cannot do this"). Guilt on its own did not, and taking the blame for one lapse even went with a slightly slower next one (${cite('kirchner2012')}).
 
-        So the explanation matters, and explanations come in two kinds.
+        So what seems to matter is less whether a person feels responsible than what the explanation does to confidence. Explanations come in two kinds.
 
         | After a slip | Example |
         |---|---|
@@ -172,7 +172,7 @@ export default {
         };
       },
       hints: ['Words such as "never", "always" and "the kind of person" point at the whole person. A named cause points at one day.'],
-      explain: 'A specific explanation names something that can be planned for next time. A global one names nothing to change, and takes confidence with it. Confidence is the part that the smoking study linked to the next lapse.',
+      explain: 'A specific explanation names something that can be planned for next time. A global one names nothing to change, and is likely to take confidence with it. Confidence is the part that the smoking study linked to the next lapse.',
     },
     {
       id: 'kind-or-harsh',
@@ -298,7 +298,7 @@ export default {
   recap: [
     'One missed day costs almost nothing: in the habit study it made no measurable difference. Stopping is what costs.',
     'An all-or-nothing rule, once broken, stops applying: "what does it matter now?"',
-    'After a slip, a **global and fixed** explanation ("I am the kind of person who...") drains confidence. A **specific and changeable** one names something to plan for.',
+    'After a slip, a **global and fixed** explanation ("I am the kind of person who...") names nothing to change and can drain confidence. A **specific and changeable** one names something to plan for.',
     'In small studies, **self-compassion** and **self-forgiveness** went with trying more afterwards, not less.',
     'Give the rule room for a bad day, and give the miss its own next step.',
   ],

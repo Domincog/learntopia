@@ -627,7 +627,8 @@ test('each study is told with who took part and how far it can be trusted', () =
   told('why-we-delay', 'mood-frozen', /one laboratory's result with small groups of students/, /not proven/);
   told('why-we-delay', 'teach-future-self', /four small experiments with students/, /not a settled fact/);
   told('now-and-later', 'teach-snacks', /200 employees/, /It is one study/);
-  told('now-and-later', 'teach-next-month', /survey results from one research group/);
+  told('now-and-later', 'teach-next-month', /seven questionnaire studies/);
+  told('now-and-later', 'teach-next-month', /questionnaire results from one research group/);
   told('now-and-later', 'teach-commitment', /one experiment with one bank/, /paid nothing more into it/);
   told('now-and-later', 'teach-bundling', /After a holiday break it had gone/, /the help often fades/);
   told('how-habits-form', 'meeting-room', /Two studies from one laboratory, with students/);

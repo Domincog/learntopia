@@ -89,7 +89,7 @@ export default {
           text: `
             People underestimate how long their own tasks will take. The outside view corrects this: look at how long similar tasks took before.
 
-            ${p.who}'s last three ${p.tasks} took **${shown[0]}, ${shown[1]} and ${shown[2]} days**. ${p.who} feels sure that the next ${p.one} will take ${feel} days.
+            ${p.who}'s last three ${p.tasks} took **${shown[0]}, ${shown[1]} and ${shown[2]} days**. ${p.who} feels sure that the next ${p.one} will take ${feel === 1 ? '1 day' : `${feel} days`}.
 
             Using the outside view, **how many days should ${p.who} plan for?** Give the middle one of the three past times.
           `,
@@ -100,7 +100,7 @@ export default {
             [high, `${high} is the longest of the three. Planning for it would be cautious, but the question asks for the middle one.`],
           ],
           hints: ['Ignore the feeling. Put the three past times in order, smallest first.', `In order: ${low}, ${mid}, ${high}.`],
-          explain: `In order the past times are ${low}, ${mid} and ${high}. The middle one is **${mid} days**. The feeling of ${feel} days is shorter than every one of them, which is the planning fallacy at work.`,
+          explain: `In order the past times are ${low}, ${mid} and ${high}. The middle one is **${mid} days**. The feeling of ${feel === 1 ? '1 day' : `${feel} days`} is shorter than every one of them, which is the planning fallacy at work.`,
         };
       },
     },
@@ -111,7 +111,7 @@ export default {
       text: `
         **Goal setting** is one of the most tested ideas in work psychology. A summary of ${F.goals.years} years of studies, with more than ${n(F.goals.people)} people on more than ${F.goals.tasks} kinds of task, found that a **specific, difficult** goal led to better results than "do your best" (${cite('locke2002')}).
 
-        It worked when the person accepted the goal and could see how they were doing. It worked less well for new, complicated tasks, and for goals imposed by someone else.
+        It worked when the person accepted the goal and could see how they were doing. It worked less well for new, complicated tasks, and for goals handed down with no reason given.
 
         One more distinction decides whether a goal can be acted on today.
 
