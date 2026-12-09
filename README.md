@@ -20,9 +20,9 @@ The mascot is Lem, a ring-tailed lemur who cheers when you get something right a
 
 ## What is inside
 
-38 courses, 256 lessons and about 4,250 interactive steps, all original and freely licensed. Beginner courses assume nothing; intermediate and advanced courses build on them, and **learning paths** show what to take in which order:
+39 courses, 266 lessons and about 4,400 interactive steps, all original and freely licensed. Beginner courses assume nothing; intermediate and advanced courses build on them, and **learning paths** show what to take in which order:
 
-- **Mathematics:** Algebra Foundations → Geometry: Shape & Space → Algebra II: Functions & Growth → Trigonometry: Circles & Waves → Calculus in Pictures → Calculus II: The Toolkit
+- **Mathematics:** Number Sense → Algebra Foundations → Geometry: Shape & Space → Algebra II: Functions & Growth → Trigonometry: Circles & Waves → Calculus in Pictures → Calculus II: The Toolkit
 - **Chance & data:** Probability & Chance → Data & Statistics → Probability II: Random Variables → Statistical Inference
 - **Programming & algorithms:** Thinking in Code → Algorithms → Python II: Building Programs → Algorithms II: Clever Strategies
 - **Machine learning:** How AI Learns → Linear Algebra: Vectors & Matrices → Inside Neural Networks
@@ -34,6 +34,7 @@ The mascot is Lem, a ring-tailed lemur who cheers when you get something right a
 | Course | Level | Lessons | |
 |--------|-------|:-------:|--|
 | How to Learn Anything | Beginner | 8 | The science of making knowledge stick. |
+| Number Sense | Beginner | 10 | Fractions, decimals, percentages and negative numbers, from the ground up. |
 | Algebra Foundations | Beginner | 9 | Find the unknown by keeping things balanced. |
 | Geometry: Shape & Space | Beginner | 6 | See why the rules of shape are true. |
 | Algebra II: Functions & Growth | Intermediate | 7 | Machines that turn numbers into numbers, and the curves they draw. |

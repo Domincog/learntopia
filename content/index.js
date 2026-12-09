@@ -9,6 +9,7 @@
  * stand on their own.
  */
 import learning from './courses/learning/course.js';
+import numberSense from './courses/number-sense/course.js';
 import algebra from './courses/algebra/course.js';
 import geometry from './courses/geometry/course.js';
 import functions from './courses/functions/course.js';
@@ -61,6 +62,7 @@ export const categories = [
 
 export const courses = [
   learning,
+  numberSense,
   algebra,
   geometry,
   functions,
@@ -106,8 +108,8 @@ export const paths = [
     title: 'Mathematics',
     color: 'blue',
     icon: 'sigma',
-    blurb: 'From balancing an equation to the working toolkit of calculus.',
-    courses: ['algebra', 'geometry', 'functions', 'trigonometry', 'calculus', 'calculus-2'],
+    blurb: 'From fractions and percentages to the working toolkit of calculus.',
+    courses: ['number-sense', 'algebra', 'geometry', 'functions', 'trigonometry', 'calculus', 'calculus-2'],
   },
   {
     id: 'chance',

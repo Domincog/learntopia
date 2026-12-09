@@ -5,6 +5,10 @@
  * `plain: true` accepts only a finished number (a decimal, a fraction or a
  * mixed number). Use it when the question IS the arithmetic ("What is 2⁻³?"),
  * so that typing the question back is not an answer.
+ *
+ * `percentSign: false` sends back an answer typed with a % sign. Use it when the
+ * question asks for a decimal ("write 107% as a decimal"): without it "107%" is
+ * read as 1.07 and would count.
  */
 import { h } from '../../core/dom.js';
 import { parseNumber, formatNumber, withoutLeadIn } from '../../core/mathexpr.js';
@@ -45,6 +49,9 @@ export default function numeric(step, env) {
   return {
     el: row,
     check() {
+      if (step.percentSign === false && plainUnit !== '%' && /%$/.test(typed())) {
+        return { invalid: true, title: 'Without the % sign', message: 'This answer is a plain number, not a percentage. Type it without the % sign, as in `0.25` or `1.2`.' };
+      }
       const v = read();
       if (!Number.isFinite(v)) {
         return { invalid: true, message: 'That does not look like a number yet. Try something like `12`, `0.5` or `3/4`.' };

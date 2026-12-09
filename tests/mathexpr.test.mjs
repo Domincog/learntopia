@@ -152,3 +152,16 @@ test('parseNumber accepts a word unit in the singular or the plural', () => {
   assert.ok(Number.isNaN(parseNumber('2 pebbles', { unit: 'stones' })));
   assert.ok(Number.isNaN(parseNumber('stones', { unit: 'stones' })));
 });
+
+test('a number typed in groups of three is one finished number, whatever the separator', async () => {
+  const { isPlainNumber } = await import('../src/player/ui.js');
+  assert.equal(parseNumber('2 400 000'), 2400000, 'no-break spaces');
+  assert.equal(parseNumber('2 400 000'), 2400000, 'narrow no-break spaces');
+  assert.equal(parseNumber('2 400'), 2400, 'a thin space');
+  for (const ok of ['2,400,000', '2 400 000', '2.400.000', '2 400 000', '12 345', '2,400,000.5', '-3,000', '5720012']) {
+    assert.ok(isPlainNumber(ok), `"${ok}" is a finished number`);
+  }
+  for (const no of ['2.4*10^6', '2.4e6', '10^6', '24 00', '1,23,456', '0 400', '2 400 00']) {
+    assert.ok(!isPlainNumber(no), `"${no}" is not a finished number`);
+  }
+});

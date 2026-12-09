@@ -20,7 +20,7 @@ Every spec may include `alt` (a description for screen readers; always provide o
 
 ## Contents
 
-- [Built-in widgets](#built-in-widgets): [plot](#plot) · [geo](#geo) · [number-line](#number-line) · [grid](#grid) · [balance](#balance) · [bars](#bars) · [memory-curve](#memory-curve) · [calibration](#calibration) · [memory-span](#memory-span) · [switch-cost](#switch-cost) · [photo](#photo) · [timeline](#timeline) · [world-map](#world-map) · [body-map](#body-map) · [svg](#svg) · [code](#code)
+- [Built-in widgets](#built-in-widgets): [plot](#plot) · [geo](#geo) · [number-line](#number-line) · [grid](#grid) · [balance](#balance) · [bars](#bars) · [memory-curve](#memory-curve) · [calibration](#calibration) · [memory-span](#memory-span) · [switch-cost](#switch-cost) · [photo](#photo) · [timeline](#timeline) · [world-map](#world-map) · [body-map](#body-map) · [fraction-bar](#fraction-bar) · [fraction-area](#fraction-area) · [hundred-square](#hundred-square) · [ratio-tape](#ratio-tape) · [place-value](#place-value) · [power-blocks](#power-blocks) · [svg](#svg) · [code](#code)
 - [Writing a new widget](#writing-a-new-widget)
 - [The kit](#the-kit)
 - [Rules every widget must follow](#rules-every-widget-must-follow)
@@ -372,6 +372,141 @@ Every picture of the human body: the whole figure from the front and from behind
 ```
 
 The figure faces the viewer, and sides are always the person's own. Its guide has every option, the structure identifiers, the state of each mode and what the drawings simplify: **[BODY.md](BODY.md)**.
+
+### fraction-bar
+
+Bars that each stand for one whole, cut into equal parts: what a fraction says, equivalent fractions, comparing, adding.
+
+```js
+{
+  type: 'fraction-bar',
+  bars: [{
+    id: 'a',                     // default a, b, c…
+    parts: 4, filled: 3,         // 3 of 4 parts shaded; with wholes: 2, filled may run to 8
+    wholes: 1,                   // 1–4 wholes side by side (fractions above 1)
+    fill: true,                  // the learner shades: tap, drag, or arrow keys / Home / End
+    cut: [2, 10],                // a slider "equal parts" over this range
+    recut: 4,                    // a slider "cut every part into" 1…4 pieces; the shading keeps its length
+    split: 1,                    // the starting re-cut
+    segments: [{ n: 3, color: 'blue', label: '3/8' }],  // fixed colour runs with a bracket and label (replaces filled)
+    show: 'fraction',            // 'mixed' | 'simplest' | 'none', or label: '15 km' for fixed text
+    partLabel: '5', name: 'The half', color: 'blue',
+  }],
+  guides: true,                  // a dashed line at the end of each shading
+  verdict: true,                 // a sentence comparing the first two bars
+}
+```
+
+One bar may be written without `bars`. All bars of a figure share one scale.
+
+**State:** `{ a: { parts, split, pieces, filled, wholes, value, top, bottom, tried }, …, same, samePieces }`. `pieces` is parts × split; `top`/`bottom` is the shaded amount in simplest form; `tried` lists the re-cuts used; `same` says the bars show equal amounts, `samePieces` that they are cut into pieces of one size. `setState` takes `{ a: { parts, split, filled, tried } }`.
+
+### fraction-area
+
+One rectangle cut two ways: some columns shaded, some rows kept, and the overlap outlined. Counting the small pieces shows why multiplying fractions multiplies the tops and the bottoms.
+
+```js
+{
+  type: 'fraction-area',
+  across: [4, 5],                // 4 of 5 columns shaded
+  down: [2, 3],                  // 2 of 3 rows kept
+  adjust: true,                  // sliders for the two top numbers; 'cuts' adds the bottom numbers; false: a picture
+  maxParts: 10,
+  labels: 'fraction',            // 'decimal' writes 0.3 and 0.2
+  square: false,                 // true draws the whole as a square (tenths × tenths)
+  line: true,                    // the two lines under the picture that count the pieces
+  colors: ['blue', 'orange'],
+}
+```
+
+**State:** `{ across, down, cells, both, top, bottom, value }`. `both` of the `cells` pieces lie in the overlap; `top`/`bottom` is that in simplest form. `setState` takes `{ across, down }`.
+
+### hundred-square
+
+A 10 × 10 square of small squares that fills like a page is read: one small square is 1%, one row is 10%. The same amount is written underneath as a fraction, a decimal and a percentage.
+
+```js
+{
+  type: 'hundred-square',
+  value: 35,                 // small squares filled at the start: 0 to 100 (to 200 with squares: 2)
+  squares: 1,                // 2 draws a second square, for percentages over 100%
+  step: 1,                   // the learner fills in multiples of this
+  extra: 0,                  // more squares after the filled ones, striped in extraColor (a rise from 20% to 25%)
+  color: 'blue', extraColor: 'orange',
+  show: ['fraction', 'decimal', 'percent'],   // also 'count'; [] or false for none
+  whole: 80, unit: 'kg',     // optional: what the whole square stands for; adds what a row, a square and the fill are worth
+  static: false,
+}
+```
+
+**State:** `{ filled, percent, decimal, num, den, fraction, rows, rest, amount }`. `solution: { filled: 35 }`. Tap a square to fill up to it (tap the last filled one to take it off), drag with a mouse, use the buttons, or focus the square: ← → one step, PageUp / PageDown a row, Home / End.
+
+### ratio-tape
+
+Two quantities kept in step. `kind: 'bar'` (the default) is a tape cut into equal parts, coloured by group; it always has the same length, so 2 : 3 and 4 : 6 visibly take the same shares. `kind: 'line'` is a double number line: whatever the bottom scale reads at the marker, the top scale reads the amount that goes with it.
+
+```js
+{
+  type: 'ratio-tape',
+  parts: [{ n: 2, label: 'cement', color: 'blue' }, { n: 3, label: 'sand', color: 'orange' }],   // two or three groups
+  total: 40, unit: 'kg',          // optional: the amount the tape stands for
+  adjust: false, range: [1, 9],   // a slider per group
+  totalRange: [8, 80, 8],         // a slider for the total: [min, max, step]
+  show: ['ratio', 'parts', 'one', 'fractions'],
+  static: false,
+}
+{
+  type: 'ratio-tape', kind: 'line',
+  bottom: { label: 'people', one: 'person' }, top: { label: 'rice', unit: 'g' },
+  pair: [6, 300],                 // 6 below goes with 300 above: this fixes the rate
+  min: 0, max: 10, step: 1, tick: 2, value: 6,
+  show: ['pair', 'one', 'factor'], factorLabel: 'multiplier',
+  hide: null,                     // 'top': the top reading at the marker shows "?"
+}
+```
+
+**State (bar):** `{ parts: [2, 3], sum, simplest, total, one, amounts }`. **State (line):** `{ value, top, factor, rate }`. `solution: { parts: [3, 1] }` or `{ value: 70 }`.
+
+### place-value
+
+A whole number with every digit in its own labelled column. The + and − on a column add or take away one of that place (the tenth press carries), and two lines follow: what each digit is worth, and the number's name in words.
+
+```js
+{
+  type: 'place-value',
+  value: 3407,            // the number at the start: a whole number, 0 or more
+  columns: 4,             // places shown, 1 to 15 (default: as many as the value needs, at least 4)
+  labels: 'auto',         // 'places': thousands, hundreds, tens, ones over the columns (up to 4 columns)
+                          // 'groups': columns in threes under millions · thousands · ones, each marked 100s, 10s, 1s
+  worth: true,            // the line 3,000 + 400 + 0 + 7
+  name: true,             // the line "three thousand, four hundred and seven"
+  highlight: 'hundreds',  // one place picked out, by name or counted from the right (0 = ones)
+  static: false,          // true: a picture, no buttons
+}
+```
+
+**State:** `{ value, digits, text, name }`; `digits` run left to right with leading zeros, `text` is "3,407". `solution: { value: 4060 }`. Each digit is a spin button: ↑ ↓ change it, a digit key sets it, ← → move between columns. On a phone keep the columns a learner changes to seven or fewer. The module also exports `withCommas`, `numberName`, `digitsOf`, `worths`, `placeIndex`, `PLACES` and `GROUPS` for lessons and tests.
+
+### power-blocks
+
+Powers as pictures you can count: a square of tiles (n²), a block of small cubes (n³), or one tile doubled n times (2ⁿ, each doubling laid as a copy in a second colour). With `total`, a fixed supply of tiles is laid as a square, and the tiles left over or the places left empty show between which two whole numbers its square root lies.
+
+```js
+{
+  type: 'power-blocks',
+  mode: 'square',            // 'square' | 'cube' | 'double'
+  n: 4,                      // side, edge, or number of doublings
+  range: [1, 10],            // ends of the slider (defaults: square 1–10, cube 1–5, double 0–10)
+  modes: ['square', 'cube'], // optional buttons that switch the picture
+  total: 50,                 // square only: how many tiles there are to lay
+  power: true,               // 4 × 4 = 4² = 16 under the picture; false: 4 × 4 = 16
+  label: 'folds',            // name of the slider (defaults: side, edge, doublings)
+  unit: 'layers',            // added to the line: "… = 32 layers"
+  static: false,             // true: a picture, no slider
+}
+```
+
+**State:** `{ mode, n, value, total, used, left, missing, exact }`; `value` is n², n³ or 2ⁿ; with `total`, `used` tiles lie in the square, `left` are over, `missing` places stay empty. `solution: { n: 7 }`. `setState` takes `{ n, mode }`. Exports `powerValue`, `doubleLayout`, `squareFit` and `powerLine`.
 
 ### svg
 

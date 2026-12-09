@@ -417,6 +417,8 @@ export function parseNumber(input, opts = {}) {
   if (typeof input === 'number') return input;
   let str = String(input == null ? '' : input).trim();
   if (!str) return NaN;
+  // a no-break or thin space typed (or pasted) as a thousands separator is an ordinary space
+  str = str.replace(/[\u00a0\u2009\u202f]/g, ' ');
   str = str.replace(/^[=≈]\s*/, '').replace(/^[$€£¥]\s*/, '').replace(/[−–—]/g, '-');
   if (opts.percentAsNumber) str = str.replace(/\s*%$/, '');
   // strip a trailing unit word the author told us about, e.g. "12 cm"

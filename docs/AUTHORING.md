@@ -158,15 +158,15 @@ Nothing in Learntopia is ever locked, but learners should be able to see what co
 
 - `level` says how demanding a course is. A **Beginner** course assumes nothing. An **Intermediate** or **Advanced** course is a follow-on: it lists what it builds on in `requires`, and its lessons may use the ideas, words and widgets of those courses without re-teaching them (reconnect in a sentence, then move on).
 - `requires` is advice, not a gate. The course page shows it as "Builds on", with a tick next to the courses the learner has finished and, until they are all done, a sentence saying to take them first if the ideas are new. The home page suggests a course once everything it requires is done.
-- `requires` is also a promise: a lesson may lean on a course only if that course is listed. Where a course sits in a path does not count. Calculus comes fifth in the Mathematics path but lists only Algebra Foundations, so its lessons may use nothing from the three courses between them without explaining it again.
+- `requires` is also a promise: a lesson may lean on a course only if that course is listed. Where a course sits in a path does not count. Calculus comes sixth in the Mathematics path but lists only Algebra Foundations, so its lessons may use nothing from the three courses between them without explaining it again.
 - When a course in a path builds on a course **outside** that path (Linear Algebra, in the Machine learning path, builds on two Mathematics courses), the path shows "Take first: …" on that course, and the home page offers the missing courses before it. Say so in the path's `blurb` too, and in the closing line (`next`) of the course before it.
 - A **learning path** strings courses together from first steps to advanced. Paths live in `content/index.js`:
 
 ```js
 export const paths = [
   { id: 'math', title: 'Mathematics', color: 'blue', icon: 'sigma',
-    blurb: 'From balancing an equation to the working toolkit of calculus.',
-    courses: ['algebra', 'geometry', 'functions', 'trigonometry', 'calculus', 'calculus-2'] },
+    blurb: 'From fractions and percentages to the working toolkit of calculus.',
+    courses: ['number-sense', 'algebra', 'geometry', 'functions', 'trigonometry', 'calculus', 'calculus-2'] },
 ];
 ```
 
@@ -371,7 +371,9 @@ An entry of `wrong` matches when the learner's value is within the step's `toler
 
 Learners may type decimals, fractions (`3/4`), mixed numbers (`1 1/2`), simple arithmetic (`2^5`) and a comma or point as the decimal mark. Set a `tolerance` whenever the answer is a rounded decimal, and say in the text how to round. With `unit: '%'` the learner types `25`, not `0.25`.
 
-Because simple arithmetic is accepted, "What is $2^{-3}$?" could be answered by typing `2^-3`. When the question *is* the arithmetic, add `plain: true`: only a finished number (a decimal, a fraction or a mixed number) is then accepted, and anything else is sent back without using up an attempt.
+Because simple arithmetic is accepted, "What is $2^{-3}$?" could be answered by typing `2^-3`. When the question *is* the arithmetic, add `plain: true`: only a finished number (a decimal, a fraction or a mixed number) is then accepted, and anything else is sent back without using up an attempt. A finished number may be typed in groups of three (`2,400,000`, `2 400 000`).
+
+A typed `7%` is read as 0.07. When the question asks for a decimal ("write 107% as a decimal"), add `percentSign: false`: an answer typed with a % sign is then sent back, again without using up an attempt.
 
 ### `short` — type a word or phrase
 

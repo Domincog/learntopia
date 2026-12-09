@@ -424,6 +424,17 @@ const COVERS = {
     <path d="M121 46 V26" fill="none" ${SW}/>
     <path d="M121 34 Q121 22 134 20 Q134 32 121 34 Z M121 38 Q121 28 109 26 Q109 37 121 38 Z" fill="${CREAM}" ${SW}/>`,
 
+  // number sense: a fraction bar with three of four parts filled, over a number line through zero
+  numbers: `
+    <rect x="22" y="22" width="116" height="34" rx="6" fill="${CREAM}" ${SW}/>
+    <path d="M25 25 H109 V53 H25 Q22 53 22 50 V28 Q22 25 25 25 Z" fill="${A}"/>
+    <path d="M51 22 V56 M80 22 V56 M109 22 V56" fill="none" ${SW}/>
+    <rect x="22" y="22" width="116" height="34" rx="6" fill="none" ${SW}/>
+    <path d="M16 88 H144" fill="none" ${SW}/>
+    <path d="M22 80 V96 M51 82 V94 M80 78 V98 M109 82 V94 M138 80 V96" fill="none" ${SW}/>
+    <circle cx="109" cy="88" r="7" fill="${A}" ${SW}/>
+    <text x="80" y="114" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="14" fill="${INK}">0</text>`,
+
   // generic puzzle piece fallback
   puzzle: `
     <path d="M44 34 H70 Q66 22 78 22 T86 34 H114 V60 Q126 56 126 68 T114 76 V100 H86 Q90 88 78 88 T70 100 H44 V76 Q32 80 32 68 T44 60 Z" fill="${A}" ${SW}/>

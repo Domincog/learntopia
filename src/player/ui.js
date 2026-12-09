@@ -64,9 +64,12 @@ export function dotThousandsAlternative(text) {
   return /^-?[1-9]\d{0,2}(\.\d{3})+$/.test(t) ? Number(t.replace(/\./g, '')) : NaN;
 }
 
-/** A finished number: 12, -0.5, 3/4, 1 1/2, 1,5 (decimal comma), optionally with a leading = or a trailing %. */
-const PLAIN_NUMBER = /^=?\s*-?\s*(\d+([.,]\d+)?|[.,]\d+|\d+\s*\/\s*\d+|\d+\s+\d+\s*\/\s*\d+)\s*%?$/;
-export const isPlainNumber = (text) => PLAIN_NUMBER.test(String(text == null ? '' : text).trim().replace(/[−–—]/g, '-'));
+/**
+ * A finished number: 12, -0.5, 3/4, 1 1/2, 1,5 (decimal comma), a number written in groups of three
+ * (2,400,000 · 2 400 000 · 2.400.000), optionally with a leading = or a trailing %.
+ */
+const PLAIN_NUMBER = /^=?\s*-?\s*(\d+([.,]\d+)?|[.,]\d+|\d+\s*\/\s*\d+|\d+\s+\d+\s*\/\s*\d+|[1-9]\d{0,2}(,\d{3})+(\.\d+)?|[1-9]\d{0,2}( \d{3})+([.,]\d+)?|[1-9]\d{0,2}(\.\d{3})+)\s*%?$/;
+export const isPlainNumber = (text) => PLAIN_NUMBER.test(String(text == null ? '' : text).trim().replace(/[−–—]/g, '-').replace(/[\u00a0\u2009\u202f]/g, ' '));
 
 /** Shuffle indices, avoiding the identity order when it would give the answer away. */
 export function shuffledOrder(n, rng, avoidIdentity = true) {
