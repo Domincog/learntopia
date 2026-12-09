@@ -150,7 +150,7 @@ export default {
 };
 ```
 
-Covers available: `balance shapes dice curve primes logic bars code motion chart network memory chip flask growth wave integral bell interval matrix blocks tree layers proof orbit globe pyramid compass ship factory landmarks heartbeat neuron apple runner moon shield firstaid mind coins puzzle`.
+Covers available: `balance shapes dice curve primes logic bars code motion chart network memory chip flask growth wave integral bell interval matrix blocks tree layers proof orbit globe pyramid compass ship factory landmarks heartbeat neuron apple runner moon shield firstaid mind coins numbers jar stall loop puzzle`.
 
 ### Levels, prerequisites and learning paths
 

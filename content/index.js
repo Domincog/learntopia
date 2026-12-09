@@ -41,12 +41,15 @@ import worldRegions from './courses/world-regions/course.js';
 import bodySystems from './courses/body-systems/course.js';
 import bodyControl from './courses/body-control/course.js';
 import nutrition from './courses/nutrition/course.js';
+import foodScience from './courses/food-science/course.js';
 import fitness from './courses/fitness/course.js';
 import sleepMind from './courses/sleep-mind/course.js';
 import stayingWell from './courses/staying-well/course.js';
 import firstAid from './courses/first-aid/course.js';
 import psychology from './courses/psychology/course.js';
+import habits from './courses/habits/course.js';
 import money from './courses/money/course.js';
+import business from './courses/business/course.js';
 
 export const categories = [
   { id: 'meta', title: 'Start here', color: 'orange', icon: 'sprout', blurb: 'Learn how to learn. A short course that makes every other course work better.' },
@@ -57,7 +60,7 @@ export const categories = [
   { id: 'data', title: 'Data & AI', color: 'pink', icon: 'scatter', blurb: 'Make sense of data, and of the machines that learn from it.' },
   { id: 'world', title: 'World', color: 'yellow', icon: 'globe', blurb: 'Geography, history and culture, woven together: where things are, how they came to be, and what people made of them.' },
   { id: 'health', title: 'Health', color: 'red', icon: 'activity', blurb: 'How your body works and what is really known about keeping it well.' },
-  { id: 'people', title: 'People & Money', color: 'blue', icon: 'handshake', blurb: 'How people think, decide and get along, and how to handle money with confidence.' },
+  { id: 'people', title: 'People & Money', color: 'blue', icon: 'handshake', blurb: 'How people think, decide and follow through, and how to handle money, at home and in a business of your own.' },
 ];
 
 export const courses = [
@@ -94,12 +97,15 @@ export const courses = [
   bodySystems,
   bodyControl,
   nutrition,
+  foodScience,
   fitness,
   sleepMind,
   stayingWell,
   firstAid,
   psychology,
+  habits,
   money,
+  business,
 ];
 
 export const paths = [
@@ -165,6 +171,22 @@ export const paths = [
     color: 'red',
     icon: 'activity',
     blurb: 'First how the body works, then what is known about food, movement, sleep, the mind and prevention, and what to do in an emergency.',
-    courses: ['body-systems', 'body-control', 'nutrition', 'fitness', 'sleep-mind', 'staying-well', 'first-aid'],
+    courses: ['body-systems', 'body-control', 'nutrition', 'food-science', 'fitness', 'sleep-mind', 'staying-well', 'first-aid'],
+  },
+  {
+    id: 'mind',
+    title: 'Mind & behaviour',
+    color: 'violet',
+    icon: 'brain-circuit',
+    blurb: 'How minds perceive, remember and decide, then what is known about habits, self-control and following through.',
+    courses: ['psychology', 'habits'],
+  },
+  {
+    id: 'money-work',
+    title: 'Money & work',
+    color: 'green',
+    icon: 'trending-up',
+    blurb: 'Your own money first: pay, debt, saving and investing. Then the same ideas from the other side of the counter, in a business of your own.',
+    courses: ['money', 'business'],
   },
 ];
