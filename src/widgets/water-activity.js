@@ -189,7 +189,8 @@ export default function create(spec, env) {
   for (const l of LIMITS) {
     svg.appendChild(s('line', { x1: sx(l.min), x2: sx(l.min), y1: barY, y2: barY + BAR_H, stroke: 'var(--ink)', 'stroke-width': 2 }));
   }
-  svg.appendChild(s('text.wa-zone-label', { x: (sx(0) + sx(0.6)) / 2, y: barY + BAR_H / 2 + 4.5, 'text-anchor': 'middle' }, 'nothing grows'));
+  const zoneLabel = s('text.wa-zone-label', { x: (sx(0) + sx(0.6)) / 2, y: barY + BAR_H / 2 + 4.5, 'text-anchor': 'middle' }, 'nothing grows');
+  svg.appendChild(zoneLabel);
   for (let i = 0; i <= 20; i++) {
     const v = i / 20;
     const major = i % 4 === 0;
@@ -275,6 +276,11 @@ export default function create(spec, env) {
     const text = `${describe(aw)}${names.length ? ` Foods here: ${names.join(', ')}.` : ''}`;
     sum.textContent = text;
     if (hd) { hd.set(x, barY + BAR_H / 2); hd.setLabel(`Water activity ${awText(aw)}. ${text}`); }
+    // the band's own label steps aside when the marker stands in that band: it moves to the wider free part
+    const edge = sx(0.6);
+    const inBand = x < edge;
+    const leftRoom = x - sx(0);
+    zoneLabel.setAttribute('x', !inBand ? (sx(0) + edge) / 2 : leftRoom >= edge - x ? (sx(0) + x) / 2 - 6 : (x + edge) / 2 + 6);
     svg.setAttribute('aria-label', `${baseLabel}. The marker is at ${awText(aw)}. ${text}`);
   }
 
@@ -385,7 +391,9 @@ export default function create(spec, env) {
     }
     renderPair();
   } else if (hasMarker) {
-    svg.append(line, flag);
+    // the marker's line lies under the food names, so that a name it crosses stays readable (names have a halo)
+    if (foodBars.length) svg.insertBefore(line, foodBars[0].bar); else svg.appendChild(line);
+    svg.appendChild(flag);
     if (!isStatic) {
       // a tap or click anywhere on the drawing moves the marker there (a click, so that scrolling the page past it does not)
       svg.addEventListener('click', (ev) => {
@@ -446,7 +454,7 @@ const EXAMPLE_FOODS = [
 ];
 
 export const examples = [
-  { title: 'water-activity — move the marker and read what can grow', spec: { type: 'water-activity', value: 0.98, foods: EXAMPLE_FOODS } },
-  { title: 'water-activity — a picture of the scale with its foods', spec: { type: 'water-activity', foods: EXAMPLE_FOODS, marker: false } },
-  { title: 'water-activity — two ingredients sealed in one pack', spec: { type: 'water-activity', pair: [{ label: 'raisins', aw: 0.62, water: 17, endWater: 12 }, { label: 'cereal flakes', aw: 0.2, water: 5, endWater: 8 }], settle: 0.45 } },
+  { title: 'water-activity — move the marker and read what can grow', spec: { type: 'water-activity', value: 0.98, foods: EXAMPLE_FOODS, alt: 'The water activity scale from 0 to 1 with a movable marker, six foods shown as bars above it, and a list of which groups of microbes can grow at the marker.' } },
+  { title: 'water-activity — a picture of the scale with its foods', spec: { type: 'water-activity', foods: EXAMPLE_FOODS, marker: false, alt: 'The water activity scale from 0 to 1 with six foods shown as bars above it, from crackers at the dry end to fresh meat near 1.' } },
+  { title: 'water-activity — two ingredients sealed in one pack', spec: { type: 'water-activity', pair: [{ label: 'raisins', aw: 0.62, water: 17, endWater: 12 }, { label: 'cereal flakes', aw: 0.2, water: 5, endWater: 8 }], settle: 0.45, alt: 'The water activity scale with two markers, raisins at 0.62 and cereal flakes at 0.20, and a button that seals them in one pack so that both drift to 0.45.' } },
 ];

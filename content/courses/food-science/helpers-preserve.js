@@ -99,6 +99,18 @@ export const ZONE_ANSWERS = [
   { zone: 'none', text: 'Nothing' },
 ];
 
+const ZONE_ORDER = ['bacteria', 'staph', 'moulds', 'specialists', 'none'];
+const GROUP_NAME = { bacteria: 'most bacteria', staph: '*Staphylococcus aureus*', moulds: 'most moulds and yeasts', specialists: 'the specialist moulds and yeasts' };
+/** Feedback for a wrong reading of the ladder: the chosen answer lets too much grow, or too little. */
+function ladderWhy(x, zone, chosen) {
+  if (ZONE_ORDER.indexOf(chosen) < ZONE_ORDER.indexOf(zone)) {
+    // the chosen answer includes a group that needs more water than this food offers
+    return `That would need a water activity of at least ${aw2(AW_LIMITS[chosen])}, the rung for ${GROUP_NAME[chosen]}. ${aw2(x)} is lower than that.`;
+  }
+  // the chosen answer leaves out a group that can still grow
+  return `${aw2(x)} is not below ${aw2(AW_LIMITS[zone])}, the rung for ${GROUP_NAME[zone]}, so they can still grow.`;
+}
+
 /** "What can grow in it?" for one sample food: a choice step that states the ladder itself. */
 export function ladderQuestion(rng) {
   const zone = rng.pick(ZONE_ANSWERS).zone;                     // every zone equally often
@@ -114,7 +126,7 @@ export function ladderQuestion(rng) {
   }[zone];
   return {
     text: `On the ladder of water activity, ${LADDER_LINE}. Below ${aw2(L.specialists)} nothing grows.\n\n**${sample.food[0].toUpperCase()}${sample.food.slice(1)} has a water activity of ${aw2(x)}. What can grow in it?**`,
-    options: ZONE_ANSWERS.map((a) => ({ text: a.text, correct: a.zone === zone })),
+    options: ZONE_ANSWERS.map((a) => ({ text: a.text, correct: a.zone === zone, why: a.zone === zone ? undefined : ladderWhy(x, zone, a.zone) })),
     hints: [`Compare ${aw2(x)} with each rung in turn, starting from the top: ${aw2(L.bacteria)}, ${aw2(L.staph)}, ${aw2(L.moulds)}, ${aw2(L.specialists)}. Read the digits after the point like whole numbers.`],
     explain: `${reason} Remember that "cannot grow" is not "dead": microbes that are stopped can survive in the food.`,
   };

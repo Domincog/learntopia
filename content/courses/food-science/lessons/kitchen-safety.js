@@ -59,7 +59,7 @@ export default {
       pairs: [
         ['Washing hands with soap before cooking', KEY[0]],
         ['Using one board for raw meat and another for salad', KEY[1]],
-        ['Checking the centre of a burger with a thermometer', KEY[2]],
+        ['Making sure a burger is hot right through to the centre', KEY[2]],
         ['Putting leftovers in the fridge promptly', KEY[3]],
         ['Choosing milk that has been pasteurised', KEY[4]],
       ],

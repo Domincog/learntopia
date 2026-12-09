@@ -59,7 +59,7 @@ const TWO_CLOCKS = {
     { name: 'Profit made in the month', color: 'blue', values: [MAR, APR, MAY, JUN].map((m) => m.profit) },
     { name: 'Cash left at the end of the month', color: 'orange', values: [MAR, APR, MAY, JUN].map((m) => m.closing) },
   ],
-  yMin: -50, yMax: 250, yStep: 50, yLabel: 'dollars', height: 250,
+  yMin: -50, yMax: 250, yStep: 50, yLabel: 'dollars', height: 220,
   caption: 'A chart of the two clocks. The bar below the line is April: 22 dollars short.',
   alt: `A bar chart of four months. Profit: ${MAR.profit}, ${APR.profit}, ${MAY.profit} and ${JUN.profit} dollars. Cash left at the end of the month: ${MAR.closing} dollars in March, ${GAP} dollars short in April, then ${MAY.closing} and ${JUN.closing} dollars.`,
 };
@@ -197,8 +197,7 @@ export default {
           ['Cash out', ...[MAR, APR, MAY, JUN].map((m) => money(m.cashOut))],
           ['**Closing balance**', ...[MAR, APR, MAY, JUN].map((m) => `**${balance(m.closing)}**`)],
         ], ['l', 'r', 'r', 'r', 'r']),
-        'From May the shop pays every month and the balance climbs. The gap is a matter of timing: nothing is wrong with the business itself.',
-        'Made in February, the forecast shows April\'s gap two months ahead, while there is still time to act on it.',
+        'From May the shop pays every month and the balance climbs. The gap is a matter of timing: nothing is wrong with the business itself. Made in February, the forecast shows April\'s gap two months ahead, while there is still time to act on it.',
       ),
       figure: TWO_CLOCKS,
     },

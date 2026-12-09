@@ -299,7 +299,8 @@ export default function create(spec, env) {
       text = `${whole(v.fixed)} ÷ ${each(f.contribution)} = ${quotient(f.exact, f.breakEven)}: ${count(f.breakEven)} cover${f.breakEven === 1 ? 's' : ''} the fixed costs.`;
       if (capacity != null) {
         const need = f.targetUnits != null ? f.targetUnits : f.breakEven;
-        text += need <= capacity ? ` Within the limit of ${count(capacity)}.` : ` ${f.targetUnits != null ? `The ${targetLabel} needs ${count(need)}` : 'That is'}: more than the limit of ${count(capacity)}.`;
+        const subject = f.targetUnits != null ? `The ${targetLabel} needs ${count(need)}` : 'That is';
+        text += need <= capacity ? ` ${subject}: within the limit of ${count(capacity)}.` : ` ${subject}: more than the limit of ${count(capacity)}.`;
       }
     }
     line.textContent = text;

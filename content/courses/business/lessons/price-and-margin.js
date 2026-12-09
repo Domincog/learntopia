@@ -38,18 +38,18 @@ const JAR = splitBars([
 // The same two-part bar twice. A bracket under each shows what the gap is being compared with.
 const TWO_WAYS = (() => {
   const x0 = 20; const px = 48; const cost = PRIYA.make; const price = PRIYA.wholesale; const gap = price - cost;
-  const bar = (y) => `<rect class="fill-orange-soft stroke-ink" stroke-width="2.5" x="${x0}" y="${y}" width="${cost * px}" height="38" rx="5"/>`
-    + `<text class="fig-label-sm" x="${x0 + (cost * px) / 2}" y="${y + 24}" text-anchor="middle">cost $${cost}</text>`
-    + `<rect class="fill-green-soft stroke-ink" stroke-width="2.5" x="${x0 + cost * px}" y="${y}" width="${gap * px}" height="38" rx="5"/>`
-    + `<text class="fig-label-sm" x="${x0 + cost * px + (gap * px) / 2}" y="${y + 24}" text-anchor="middle">gap $${gap}</text>`;
+  const bar = (y) => `<rect class="fill-orange-soft stroke-ink" stroke-width="2.5" x="${x0}" y="${y}" width="${cost * px}" height="30" rx="5"/>`
+    + `<text class="fig-label-sm" x="${x0 + (cost * px) / 2}" y="${y + 20}" text-anchor="middle">cost $${cost}</text>`
+    + `<rect class="fill-green-soft stroke-ink" stroke-width="2.5" x="${x0 + cost * px}" y="${y}" width="${gap * px}" height="30" rx="5"/>`
+    + `<text class="fig-label-sm" x="${x0 + cost * px + (gap * px) / 2}" y="${y + 20}" text-anchor="middle">gap $${gap}</text>`;
   const bracket = (y, to, text) => `<path class="stroke-ink fill-none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M${x0} ${y}v8H${to}v-8"/>`
     + `<text class="fig-label-sm" x="${(x0 + to) / 2}" y="${y + 27}" text-anchor="middle">${text}</text>`;
   return {
-    type: 'svg', viewBox: '0 0 520 178', maxWidth: 520,
+    type: 'svg', viewBox: '0 0 520 150', maxWidth: 520,
     caption: 'A diagram: one gap, compared with two different amounts',
     alt: `The same bar twice: a cost of ${cost} dollars and a gap of ${gap} dollars, making a price of ${price} dollars. Under the first bar a bracket spans only the cost: the gap is 25 per cent of it, the markup. Under the second a bracket spans the whole price: the gap is 20 per cent of it, the margin.`,
-    content: bar(6) + bracket(50, x0 + cost * px, `against the cost, $${cost}: markup 25%`)
-      + bar(98) + bracket(142, x0 + price * px, `against the price, $${price}: margin 20%`),
+    content: bar(4) + bracket(40, x0 + cost * px, `against the cost, $${cost}: markup 25%`)
+      + bar(80) + bracket(116, x0 + price * px, `against the price, $${price}: margin 20%`),
   };
 })();
 
@@ -180,16 +180,16 @@ export default {
       type: 'info',
       title: 'One gap, two percentages',
       text: r`
-        People describe the size of the gap in two ways. Both are percentages. **Per cent** means "out of 100": 25% of an amount is 25 out of every 100 of it. To write the result of a division as a percentage, multiply it by 100.
+        People describe the gap in two ways, both as percentages. **Per cent** means "out of 100": 25% of an amount is 25 out of every 100 of it. To write the result of a division as a percentage, multiply it by 100.
 
-        Priya prints T-shirts by hand. A shirt costs her ${money(PRIYA.make)} (the blank shirt and ink), and a local shop pays her ${money(PRIYA.wholesale)} for it. The gap is ${money(PRIYA.wholesale - PRIYA.make)}.
+        A hand-printed shirt costs Priya ${money(PRIYA.make)} (the blank shirt and ink), and a local shop pays her ${money(PRIYA.wholesale)} for it. The gap is ${money(PRIYA.wholesale - PRIYA.make)}.
 
         :::example The same ${money(PRIYA.wholesale - PRIYA.make)}, measured twice
-        - **Markup** compares the gap with the **cost**: ${money(2)} ÷ ${money(8)} = 0.25, and 0.25 × 100 = **25%**. She adds 25% to what the shirt cost her.
-        - **Margin** compares the gap with the **price**: ${money(2)} ÷ ${money(10)} = 0.20, and 0.20 × 100 = **20%**. She keeps 20% of what the shop pays.
+        - **Markup** compares the gap with the **cost**: ${money(2)} ÷ ${money(8)} = 0.25, and 0.25 × 100 = **25%**. She adds 25% to her cost.
+        - **Margin** compares the gap with the **price**: ${money(2)} ÷ ${money(10)} = 0.20, and 0.20 × 100 = **20%**. She keeps 20% of the price.
         :::
 
-        A markup can be more than 100%. If a mug costs ${money(4)} and sells for ${money(10)}, the gap is ${money(6)}: 6 ÷ 4 = 1.5, and 1.5 × 100 = 150%. The margin is always the smaller of the two numbers, because the price is bigger than the cost.
+        A markup can pass 100%. A mug that costs ${money(4)} and sells for ${money(10)} has a gap of ${money(6)}: 6 ÷ 4 = 1.5, and 1.5 × 100 = 150%. The margin is always the smaller number: the price is bigger than the cost.
       `,
       figure: TWO_WAYS,
     },

@@ -105,7 +105,7 @@ export default {
       `,
       widget: {
         type: 'water-activity', value: 0.99, foods: AW_FOODS,
-        alt: 'A scale of water activity from 0, bone dry, to 1, pure water, with a marker that can be moved. Bars above the scale show where eight foods sit, from crackers and milk powder near 0.2 up to fresh meat and fish at 0.99. A list underneath says which groups of microbes can grow at the marker.',
+        alt: 'A scale of water activity from 0, bone dry, to 1, pure water, with a marker that can be moved. Bars above the scale show where eight foods sit, from crackers and milk powder near 0.20 up to fresh meat and fish at 0.99. A list underneath says which groups of microbes can grow at the marker.',
       },
       check: (s) => {
         if (s.visited.length >= ZONE_COUNT) return true;
@@ -285,7 +285,7 @@ export default {
       explain: `
         Both end at a water activity of ${aw2(PACK_DEMO.settle)}. The water contents never meet: the raisins still hold ${RAISINS.endWater}% water and the flakes ${FLAKES.endWater}%. Sugar in the raisins goes on holding a good share of their water.
 
-        The result is familiar: hard raisins and soft flakes. Flakes lose their crunch somewhere around a water activity of 0.4 to 0.5. A maker can coat the raisins, pack the two apart, or choose ingredients whose water activities already match.
+        The result is familiar: hard raisins and soft flakes. Flakes lose their crunch somewhere around a water activity of 0.40 to 0.50. A maker can coat the raisins, pack the two apart, or choose ingredients whose water activities already match.
       `,
     },
     {

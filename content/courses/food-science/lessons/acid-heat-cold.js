@@ -90,6 +90,7 @@ export default {
     {
       id: 'teach-line',
       type: 'info',
+      tone: 'sober',
       title: `The line at ${LINE}`,
       text: `
         One number on the pH scale matters more to food makers than any other: **${LINE}**.
