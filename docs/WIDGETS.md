@@ -20,7 +20,7 @@ Every spec may include `alt` (a description for screen readers; always provide o
 
 ## Contents
 
-- [Built-in widgets](#built-in-widgets): [plot](#plot) · [geo](#geo) · [number-line](#number-line) · [grid](#grid) · [balance](#balance) · [bars](#bars) · [memory-curve](#memory-curve) · [calibration](#calibration) · [memory-span](#memory-span) · [switch-cost](#switch-cost) · [photo](#photo) · [timeline](#timeline) · [world-map](#world-map) · [body-map](#body-map) · [fraction-bar](#fraction-bar) · [fraction-area](#fraction-area) · [hundred-square](#hundred-square) · [ratio-tape](#ratio-tape) · [place-value](#place-value) · [power-blocks](#power-blocks) · [unit-cost](#unit-cost) · [break-even](#break-even) · [sales-funnel](#sales-funnel) · [microbe-growth](#microbe-growth) · [water-activity](#water-activity) · [mix-segregation](#mix-segregation) · [strategy-ladder](#strategy-ladder) · [discount-curve](#discount-curve) · [thought-count](#thought-count) · [choice-point](#choice-point) · [svg](#svg) · [code](#code)
+- [Built-in widgets](#built-in-widgets): [plot](#plot) · [geo](#geo) · [number-line](#number-line) · [grid](#grid) · [balance](#balance) · [bars](#bars) · [memory-curve](#memory-curve) · [calibration](#calibration) · [memory-span](#memory-span) · [switch-cost](#switch-cost) · [photo](#photo) · [timeline](#timeline) · [world-map](#world-map) · [body-map](#body-map) · [fraction-bar](#fraction-bar) · [fraction-area](#fraction-area) · [hundred-square](#hundred-square) · [ratio-tape](#ratio-tape) · [place-value](#place-value) · [power-blocks](#power-blocks) · [unit-cost](#unit-cost) · [break-even](#break-even) · [sales-funnel](#sales-funnel) · [microbe-growth](#microbe-growth) · [water-activity](#water-activity) · [mix-segregation](#mix-segregation) · [strategy-ladder](#strategy-ladder) · [discount-curve](#discount-curve) · [thought-count](#thought-count) · [choice-point](#choice-point) · [two-dials](#two-dials) · [svg](#svg) · [code](#code)
 - [Writing a new widget](#writing-a-new-widget)
 - [The kit](#the-kit)
 - [Rules every widget must follow](#rules-every-widget-must-follow)
@@ -662,6 +662,17 @@ The "choice point" of Bailey, Ciarrochi and Harris (2014), in Learntopia's own f
 ```
 
 **State:** `{ placed, towards, away, count, complete, selected }`. `placed` maps every card to `'away'`, `'towards'` or `null`; `towards` and `away` list card ids in the order they were placed; `complete` is true when no card is left in the tray. `solution: { placed: { … } }`. The module also exports `SIDES`, `normalise(spec)`, `cleanPlaced`, `place`, `summarise` and `describe`.
+
+### two-dials
+
+A picture of willingness in ACT, after the "two scales" of Hayes, Strosahl and Wilson (1999), redrawn as two dials for one made-up person. The left dial is a feeling (anxiety, sadness …) with no handle: it moves by itself through `series` when the learner lets time pass, and a push only dips it for a moment while turning willingness down. The right dial is willingness, set with a slider. A bar of 20 squares shows the feeling, the struggle on top of it (feeling × (10 − willingness) ÷ 10, rounded) and the room left for everything else. Willingness never changes the feeling; it changes only the struggle. A line under the figure says the numbers are made up and measure nothing. With `static: true` it is a picture with no controls.
+
+```js
+{ type: 'two-dials', who: 'Yusuf', feeling: 'anxiety', span: 'evening', series: [7, 8, 6, 9, 7, 5],
+  willingness: 1, tickLabel: 'An hour passes', push: 3, controls: ['push', 'time'], note: true, static: false }
+```
+
+**State:** `{ feeling, willingness, struggle, room, free, ticks, pushes, willingTicks, top, peak }`. `willingTicks` counts hours passed with willingness at 8 or more; `peak` is true when the feeling is at the highest value of its series. Typical check: `(s) => s.pushes >= 1 && s.willingness >= 8 && s.willingTicks >= 2`, with `solution: { pushes: 1, willingness: 10, ticks: 2, willingTicks: 2 }`. The module also exports `TOTAL`, `WILLING`, `DEFAULT_SERIES`, `cleanSeries`, `feelingAt(series, ticks)`, `view(feeling, willingness)`, `afterPush(w, by)` and `describe(view, { who, feeling, span })`.
 
 ### svg
 

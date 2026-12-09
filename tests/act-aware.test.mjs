@@ -87,13 +87,14 @@ function visible(step) {
   return out;
 }
 const stepText = (lesson, id, seed = 1) => visible(fixed(lesson, id, seed)).map(flat).join(' \n ');
-function lessonText(lesson, seeds = [1, 2, 3, 4, 5, 6, 7, 8]) {
+function lessonText(lesson, seeds = [1, 2, 3, 4, 5, 6, 7, 8], { lines = false } = {}) {
   const out = [];
   for (const step of lessons[lesson].steps) {
     for (const seed of (step.gen ? seeds : [1])) out.push(...visible(resolveStep(step, makeRng(seed), step.id)));
   }
   out.push(...rawLessons[lesson].recap, rawLessons[lesson].next);
-  return out.map(flat);
+  // with `lines`, a line break (the end of a list item or paragraph) counts as the end of a sentence
+  return out.map((t) => flat(lines ? String(t).replace(/\s*\n\s*/g, '. ') : t));
 }
 const allText = (lesson) => lessonText(lesson).join(' \n ');
 
@@ -199,7 +200,7 @@ test('review steps: two to four in each lesson, each standing alone and restatin
         const text = flat(s.text);
         assert.doesNotMatch(text, /as we (just )?saw|above|earlier|previous|the diagram|the last screen|this lesson|lesson \d/i, `${id}/${sid}: does not lean on its neighbours`);
         assert.ok(s.graded && s.mode !== 'predict', `${id}/${sid}: is a graded step`);
-        assert.match(text, /^In ACT|^Attention can be/, `${id}/${sid}: opens by restating the idea it tests`);
+        assert.match(text, /^In ACT|^ACT uses|^Attention can be/, `${id}/${sid}: opens by restating the idea it tests`);
       }
     }
   }
@@ -392,7 +393,7 @@ test('the lessons state the studies as they were, with who took part, what was c
   assert.match(unp, /Veterans Affairs advises people with schizophrenia or post-traumatic stress disorder to talk with their health care team before meditating/);
   assert.match(unp, /stopping is a sensible response, not a failure/);
   // lesson 6: the least tested idea, said at the start and in the evidence step
-  assert.match(stepText('observing-self', 'hook'), /^This lesson holds the hardest idea in the course, and the least tested one/);
+  assert.match(flat(fixed('observing-self', 'hook').text), /^This lesson holds the hardest idea in the course, and the least tested one/);
   const ev = stepText('observing-self', 'evidence');
   assert.match(ev, /Less than any of the other five skills, as ACT researchers themselves say \(Zettle and colleagues, 2025\)/);
   assert.match(ev, /66 laboratory studies.*This skill was not among those \(Levin and colleagues, 2012\)/);
@@ -565,7 +566,7 @@ test('the fixed questions have the keys this file expects', () => {
   for (const item of parts.items) assert.equal(item.bucket, /^"/.test(item.text) ? 2 : /pull to/.test(item.text) ? 1 : 0, item.text);
   // Noor's plan: make room, in order to speak, and still pounding means it worked
   const noor = fixed('acceptance', 'noor');
-  assert.deepEqual(noor.blanks.map((b) => b.options[b.answer] ?? b.answers?.[0]), ['make room for', 'in order to speak', 'worked']);
+  assert.deepEqual(noor.blanks.map((b) => b.answer), ['make room for', 'in order to speak', 'worked']);
   // the torch: inward is inside the person, narrow is one thing
   for (const [moment, setting] of fixed('present-moment', 'torch-match').pairs) {
     const inward = /jaw|body/.test(moment);
@@ -578,7 +579,7 @@ test('the fixed questions have the keys this file expects', () => {
   assert.deepEqual(claims.options.filter((o) => o.correct).map((o) => o.text), ['Courses eased anxiety and low mood by a small to moderate amount', 'Some people have unpleasant effects from meditating']);
   // the pictures: what comes and goes, and what holds it
   const fill = fixed('observing-self', 'image-fill');
-  assert.deepEqual(fill.blanks.map((b) => b.options[b.answer] ?? b.answers?.[0]), ['weather', 'the sky', 'a piece', 'the board']);
+  assert.deepEqual(fill.blanks.map((b) => b.answer), ['weather', 'the sky', 'a piece', 'the board']);
   assert.match(oneCorrect(fixed('observing-self', 'trap'), 'trap').text, /^See it as a story he has/);
   assert.match(oneCorrect(fixed('observing-self', 'noor'), 'noor').text, /There is the 'quiet person' story again/);
   const map = fixed('observing-self', 'map');
@@ -588,7 +589,7 @@ test('the fixed questions have the keys this file expects', () => {
 /* ----------------------------------------------------------------------------------- 4. the interact steps */
 
 // The widget's model, worked out again here: the struggle is the feeling scaled by how unwilling the person is.
-const myStruggle = (f, w) => Math.round(f * (1 - w / 10));
+const myStruggle = (f, w) => Math.round((f * (10 - w)) / 10);
 
 test('acceptance/dials: only the three things it asks for finish it, whatever order they come in', () => {
   const step = raw('acceptance', 'dials');
@@ -646,7 +647,7 @@ test('observing-self/ages: the exploration ends when all three ages have been re
 test('no telephone number is typed into a lesson file or into this part\'s helper', () => {
   for (const [name, file] of [...Object.entries(sources), ['helpers-aware', helperSource]]) {
     for (const line of S.CRISIS_LINES) assert.ok(!file.includes(`'${line.number}'`) && !file.includes(` ${line.number} `), `${name}: ${line.number} is not typed in`);
-    const src = file.replace(/viewBox: '[\d .]+'/g, '').replace(/\b\d+\(\d+\), \d+-\d+\b/g, '').replace(/d="[^"]*"/g, '').replace(/(x|y|cx|cy|rx|ry|width|height|r|x1|x2|y1|y2)="[\d.]+"/g, '');
+    const src = file.replace(/viewBox: '[\d .]+'/g, '').replace(/\b\d+(\(\d+\))?, \d+-\d+\b/g, '').replace(/d="[^"]*"/g, '').replace(/(x|y|cx|cy|rx|ry|width|height|r|x1|x2|y1|y2)="[\d.]+"/g, '');
     assert.doesNotMatch(src, /\b\d{3}[ -]\d{3}[ -]?\d{0,4}\b|\b\d{2} \d{2} \d{2}\b|\+\d{6,}/, `${name}: nothing shaped like a telephone number`);
     assert.doesNotMatch(src, /findahelpline/, `${name}: the directory comes from the shared helper`);
   }
@@ -827,9 +828,9 @@ test('made-up people: only this part\'s names and Noor, and Noor keeps to the sh
   assert.deepEqual(S.CAST.aware, NAMES);
   assert.deepEqual([H.YUSUF, H.DANIELA, H.LEILANI, H.PIOTR], NAMES);
   const others = [...S.CAST.idea, ...S.CAST.doing];
-  const REAL = ['Hayes', 'Strosahl', 'Wilson', 'Levitt', 'Eifert', 'Heffner', 'Campbell-Sills', 'Kohl', 'Rief', 'Glombiewski', 'Killingsworth', 'Gilbert', 'Poerio', 'Totterdell', 'Miles', 'Gross', 'Goyal', 'Farias', 'Britton', 'Levin', 'Godbee', 'Kangas', 'Stockton', 'Francis', 'Dawson', 'Golijani-Moghaddam', 'Zettle', 'Kabat-Zinn', 'Russ', 'Harris', 'Alan', 'Marlatt', 'Johns', 'Hopkins', 'University', 'Healthdirect', 'Australia', 'United', 'States', 'Department', 'Veterans', 'Affairs', 'World', 'Health', 'Organization', 'Buddhist', 'Sunday', 'Thursday', 'Monday', 'Tuesday', 'Friday', 'ACT', 'CBT', 'Noor', 'I', 'Science', 'Open', 'Be', 'Do'];
+  const REAL = ['Hayes', 'Strosahl', 'Wilson', 'Levitt', 'Eifert', 'Heffner', 'Campbell-Sills', 'Kohl', 'Rief', 'Glombiewski', 'Killingsworth', 'Gilbert', 'Poerio', 'Totterdell', 'Miles', 'Gross', 'Goyal', 'Farias', 'Britton', 'Levin', 'Godbee', 'Kangas', 'Stockton', 'Francis', 'Dawson', 'Golijani-Moghaddam', 'Golijani', 'Zettle', 'Kabat-Zinn', 'Kabat', 'Russ', 'Harris', 'Alan', 'Marlatt', 'Johns', 'Hopkins', 'University', 'Healthdirect', 'Australia', 'United', 'States', 'Department', 'Veterans', 'Affairs', 'World', 'Health', 'Organization', 'Buddhist', 'Sunday', 'Thursday', 'Monday', 'Tuesday', 'Friday', 'ACT', 'CBT', 'Noor', 'I', 'Science', 'Open', 'Be', 'Do', 'Willingness'];
   for (const id of LESSONS) {
-    let text = lessonText(id).join(' \n ');
+    let text = lessonText(id, undefined, { lines: true }).join(' \n ').replace(/:::\w*/g, '.');
     for (const n of [...S.PROCESSES, ...S.PARTS].map((x) => x.name)) text = text.split(n).join('the skill');
     for (const n of others) assert.ok(!new RegExp(`\\b${n}\\b`).test(text), `${id}: ${n} belongs to another part of the course`);
     assert.match(text, /Noor/, `${id}: returns to Noor`);
