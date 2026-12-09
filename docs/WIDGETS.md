@@ -20,7 +20,7 @@ Every spec may include `alt` (a description for screen readers; always provide o
 
 ## Contents
 
-- [Built-in widgets](#built-in-widgets): [plot](#plot) · [geo](#geo) · [number-line](#number-line) · [grid](#grid) · [balance](#balance) · [bars](#bars) · [memory-curve](#memory-curve) · [calibration](#calibration) · [memory-span](#memory-span) · [switch-cost](#switch-cost) · [photo](#photo) · [timeline](#timeline) · [world-map](#world-map) · [body-map](#body-map) · [fraction-bar](#fraction-bar) · [fraction-area](#fraction-area) · [hundred-square](#hundred-square) · [ratio-tape](#ratio-tape) · [place-value](#place-value) · [power-blocks](#power-blocks) · [unit-cost](#unit-cost) · [break-even](#break-even) · [sales-funnel](#sales-funnel) · [microbe-growth](#microbe-growth) · [water-activity](#water-activity) · [mix-segregation](#mix-segregation) · [strategy-ladder](#strategy-ladder) · [discount-curve](#discount-curve) · [svg](#svg) · [code](#code)
+- [Built-in widgets](#built-in-widgets): [plot](#plot) · [geo](#geo) · [number-line](#number-line) · [grid](#grid) · [balance](#balance) · [bars](#bars) · [memory-curve](#memory-curve) · [calibration](#calibration) · [memory-span](#memory-span) · [switch-cost](#switch-cost) · [photo](#photo) · [timeline](#timeline) · [world-map](#world-map) · [body-map](#body-map) · [fraction-bar](#fraction-bar) · [fraction-area](#fraction-area) · [hundred-square](#hundred-square) · [ratio-tape](#ratio-tape) · [place-value](#place-value) · [power-blocks](#power-blocks) · [unit-cost](#unit-cost) · [break-even](#break-even) · [sales-funnel](#sales-funnel) · [microbe-growth](#microbe-growth) · [water-activity](#water-activity) · [mix-segregation](#mix-segregation) · [strategy-ladder](#strategy-ladder) · [discount-curve](#discount-curve) · [thought-count](#thought-count) · [choice-point](#choice-point) · [two-dials](#two-dials) · [svg](#svg) · [code](#code)
 - [Writing a new widget](#writing-a-new-widget)
 - [The kit](#the-kit)
 - [Rules every widget must follow](#rules-every-widget-must-follow)
@@ -639,6 +639,40 @@ Two rewards on a time line, a smaller one that comes sooner and a larger one tha
 ```
 
 **State:** `{ today, soon, late, prefers, cross, seen, swapped }`. `soon` and `late` are what each reward feels worth from `today` (two decimals); `prefers` is `'late'`, `'soon'` or `'equal'`; `cross` is the day on which the two feel worth the same (or `null`); `seen` lists every value `prefers` has taken; `swapped` is true once both `'late'` and `'soon'` have been seen. Typical check: `(s) => s.prefers === 'equal' && s.swapped` with `solution: { today: 40, seen: ['late', 'equal', 'soon'] }`. The module also exports `worth(amount, delay, k)`, `crossing(soon, late, k)`, `preference(soon, late, k, today)`, `view(...)` and `describe(view, soon, late, unit)`.
+
+### thought-count
+
+A short timer with a tally button, for "for the next half minute, try not to think of a white bear, and tap each time one comes to mind" (the procedure of Wegner and colleagues, 1987, cut down to seconds). When the time is up it shows the learner's own count beside an optional figure from the lesson, and a sentence saying that the count is not a score. `count: false` gives a plain timer with nothing counted (used for the word-repetition exercise). The timer can be skipped before it starts and stopped at any time, and every ending reaches the same finished screen. It is a demonstration, never a test: use it on an `interact` step with `graded: false` and check only `done`.
+
+```js
+{ type: 'thought-count', seconds: 30, count: true, heading, intro, tapLabel, startLabel, skip: true, mine,
+  compare: { value: 'more than once a minute', label: '…in the 1987 study' }, after: 'This is a count, not a score.' }
+```
+
+**State:** `{ phase, done, skipped, stopped, taps, seconds, elapsed, perMinute }`. `solution: { done: true, skipped: true }` passes without making up a count.
+
+### choice-point
+
+The "choice point" of Bailey, Ciarrochi and Harris (2014), in Learntopia's own form: a situation at the bottom, the thoughts and feelings that show up (present on either path), and two paths, **Away** (from the discomfort) on the left and **Towards** (what matters) on the right. The learner sorts one made-up person's moves onto the paths: tap a move, then a path, or focus a move and press the left or right arrow key (Delete returns it to the tray). With `static: true` it is a read-only finished figure. The widget only records where the moves are; whether each is right is the lesson's `check`.
+
+```js
+{ type: 'choice-point', situation, hooks: ['"thought"', 'a feeling'], value: 'what the towards path leads to',
+  cards: [{ id, text }], placed: { id: 'away' | 'towards' }, static: false,
+  labels: { away, towards, awayHint, towardsHint, hooks } }
+```
+
+**State:** `{ placed, towards, away, count, complete, selected }`. `placed` maps every card to `'away'`, `'towards'` or `null`; `towards` and `away` list card ids in the order they were placed; `complete` is true when no card is left in the tray. `solution: { placed: { … } }`. The module also exports `SIDES`, `normalise(spec)`, `cleanPlaced`, `place`, `summarise` and `describe`.
+
+### two-dials
+
+A picture of willingness in ACT, after the "two scales" of Hayes, Strosahl and Wilson (1999), redrawn as two dials for one made-up person. The left dial is a feeling (anxiety, sadness …) with no handle: it moves by itself through `series` when the learner lets time pass, and a push only dips it for a moment while turning willingness down. The right dial is willingness, set with a slider. A bar of 20 squares shows the feeling, the struggle on top of it (feeling × (10 − willingness) ÷ 10, rounded) and the room left for everything else. Willingness never changes the feeling; it changes only the struggle. A line under the figure says the numbers are made up and measure nothing. With `static: true` it is a picture with no controls.
+
+```js
+{ type: 'two-dials', who: 'Yusuf', feeling: 'anxiety', span: 'evening', series: [7, 8, 6, 9, 7, 5],
+  willingness: 1, tickLabel: 'An hour passes', push: 3, controls: ['push', 'time'], note: true, static: false }
+```
+
+**State:** `{ feeling, willingness, struggle, room, free, ticks, pushes, willingTicks, top, peak }`. `willingTicks` counts hours passed with willingness at 8 or more; `peak` is true when the feeling is at the highest value of its series. Typical check: `(s) => s.pushes >= 1 && s.willingness >= 8 && s.willingTicks >= 2`, with `solution: { pushes: 1, willingness: 10, ticks: 2, willingTicks: 2 }`. The module also exports `TOTAL`, `WILLING`, `DEFAULT_SERIES`, `cleanSeries`, `feelingAt(series, ticks)`, `view(feeling, willingness)`, `afterPush(w, by)` and `describe(view, { who, feeling, span })`.
 
 ### svg
 
