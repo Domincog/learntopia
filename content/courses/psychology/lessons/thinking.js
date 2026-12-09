@@ -94,7 +94,7 @@ export default {
       text: `
         *Linda is 31, single, outspoken and very bright. She studied philosophy. As a student she cared deeply about discrimination and social justice, and took part in demonstrations.*
 
-        **Which is more probable?**
+        **Which is more probable?** (A bank teller is a cashier at a bank counter.)
       `,
       columns: 1,
       shuffle: false,
@@ -193,9 +193,9 @@ export default {
       type: 'interact',
       title: 'Losses loom larger',
       text: `
-        Daniel Kahneman and Amos Tversky's **prospect theory** (${LOSS_AVERSION.year}) draws how outcomes feel. The curve bends for gains (the second 100 thrills less than the first), and it is **steeper for losses**.
+        Daniel Kahneman and Amos Tversky's **prospect theory** (${LOSS_AVERSION.year}) draws how outcomes feel. Across is what you lose (left of 0) or gain (right of 0). Up means it feels good, and down, below 0, means it feels bad. The curve bends for gains (the second 100 thrills less than the first), and it is **steeper for losses**.
 
-        **Set the slider so that losing 100 feels twice as bad as gaining 100 feels good.**
+        **Set the "weight of a loss" slider so that losing 100 feels twice as bad as gaining 100 feels good.** The two readouts are rounded to whole numbers.
       `,
       widget: {
         type: 'plot', x: [-100, 100], y: [-180, 100], xStep: 50, yStep: 50, xLabel: 'loss or gain', yLabel: 'how it feels',
@@ -206,7 +206,7 @@ export default {
       },
       target: { k: 2 },
       solution: { k: 2 },
-      hints: ['Watch the two readouts: one should be twice the size of the other.'],
+      hints: ['Watch the two readouts: one should be twice the size of the other, give or take 1 for rounding. The minus sign only says that it feels bad.'],
       explain: `
         With the weight at 2, a loss of 100 feels like −115 while a gain of 100 feels like +58. That is **loss aversion**, and it explains why most people turn down a coin toss that wins 110 or loses 100.
 
@@ -314,7 +314,7 @@ export default {
           unit: '%',
           tolerance: 0.5,
           wrong: [[caught, `${caught}% is how many of the ${have} ${c.rel} ${c.has} also ${c.pos}. The question runs the other way: out of all ${flagged} ${c.rel} ${c.pos}, how many ${c.has}?`]],
-          hints: [`How many of the 1,000 ${c.pos} altogether?`, `${hit} + ${falseAlarms} = ${flagged}. How many of those ${c.has}?`],
+          hints: [`How many of the 1,000 ${c.pos} altogether?`, `${hit} + ${falseAlarms} = ${flagged}. How many of those ${c.has}? Divide that number by ${flagged}, then multiply by 100 to turn it into per cent ("out of every 100").`],
           explain: `Altogether ${hit} + ${falseAlarms} = ${flagged} ${c.pos}, and ${hit} of them ${c.has}: ${hit} ÷ ${flagged} = ${answer}%. Counting cases makes the false alarms impossible to overlook.`,
         };
       },
@@ -381,7 +381,7 @@ export default {
       explain: `
         The **default** decides. Arranging a choice so that the easy path leads somewhere useful is called a **nudge**.
 
-        Two honest notes. First, the chart shows consent on paper; actual transplant numbers differ far less, since families are still asked. Second, nudges were oversold: in published studies they shifted behaviour by ${NUDGE.published} percentage points on average, but across every trial run by two government teams, published or not, by ${NUDGE.allTrials} points (${NUDGE.year}). Lesson 1's file drawer, at work again.
+        Two honest notes. First, the chart shows consent on paper; actual transplant numbers differ far less, since families are still asked. Second, nudges were oversold: in published studies they shifted behaviour by ${NUDGE.published} percentage points on average (as if 40% of people doing something became about 49%), but across every trial run by two government teams, published or not, by ${NUDGE.allTrials} points (${NUDGE.year}). Lesson 1's file drawer, at work again.
       `,
     },
     {

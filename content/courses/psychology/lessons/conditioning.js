@@ -68,7 +68,7 @@ export default {
       text: `
         The dog has learned that **the bell predicts food**, and its body now gets ready at the bell. This is **classical conditioning**: a signal that meant nothing comes to trigger a response, because it has reliably come just before something that matters.
 
-        Pavlov's names for the parts are still used. *Unconditioned* means needing no learning. *Conditioned* means learned.
+        Pavlov's names for the parts are still used. A **stimulus** is anything an animal can sense, such as food or a bell. A **response** is what the animal does in reply. *Unconditioned* means needing no learning. *Conditioned* means learned.
 
         | | Stimulus | Response |
         |---|---|---|

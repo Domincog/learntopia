@@ -302,7 +302,7 @@ export default {
             r`The sum drops by $2b$, an even amount. So the sum stays odd if it starts odd, and even if it starts even.`,
           ],
           explain: r`
-            Replace $a$ and $b$ (say $a \ge b$) by $a - b$: the sum of everything on the board
+            Replace $a$ and $b$ (say $b$ is the smaller, or they are equal) by $a - b$: the sum of everything on the board
             drops by $2b$, an even amount. So the *parity* of the sum is an invariant.
 
             At the start the sum is $1 + 2 + \cdots + ${n} = ${total}$, which is ${word}. At the end the sum *is* the last number. So the last number is ${word}.

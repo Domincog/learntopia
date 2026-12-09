@@ -230,7 +230,7 @@ export default {
       title: 'The quarter decides the sign',
       text: r`
         Those axis points cut the circle into four quarters. Cosine is the $x$-coordinate and sine is the
-        $y$-coordinate, so the quarter fixes both signs: cosine is negative left of the $y$-axis, sine is negative below the $x$-axis. In the table, $> 0$ means positive and $< 0$ means negative.
+        $y$-coordinate, so the quarter fixes both signs: left of the $y$-axis the cosine is negative, below the $x$-axis the sine is negative. In the table, $> 0$ means positive and $< 0$ means negative.
 
         | Angle | Quarter | $\cos\theta$ | $\sin\theta$ |
         |:--|:--|:--:|:--:|

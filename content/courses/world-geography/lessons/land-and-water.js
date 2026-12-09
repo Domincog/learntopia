@@ -50,9 +50,9 @@ export default {
       text: `
         A clue sat on every map for centuries. Look at the east coast of [South America]{.yellow} and the west coast of [Africa]{.orange}: they would fit together like two pieces of a puzzle.
 
-        In 1912 the German scientist Alfred Wegener argued that the continents had once been joined and had drifted apart. That single great landmass is now called **Pangaea**; it began to break apart about ${DEEP_TIME[0].ago / 1e6} million years ago. Most geologists scoffed: what could move a continent?
+        In 1912 the German scientist Alfred Wegener argued that the continents had once been joined and had drifted apart. That single great landmass is now called **Pangaea**; it began to break apart about ${DEEP_TIME[0].ago / 1e6} million years ago. Most geologists (scientists who study rocks) scoffed: what could move a continent?
 
-        The answer lay under the sea. In the 1950s the American geologist **Marie Tharp**, mapping the Atlantic floor from ships' depth soundings, found a rift down the middle of it: the seam where the ocean is splitting and new sea floor is made. By the late 1960s the idea had won.
+        The answer lay under the sea. In the 1950s the American geologist **Marie Tharp**, mapping the Atlantic floor from ships' measurements of its depth, found a rift down the middle of it: the seam where the ocean is splitting and new sea floor is made. By the late 1960s the idea had won.
       `,
       figure: {
         type: 'world-map', view: [-95, -48, 45, 32], zoom: false, legend: false,
@@ -69,9 +69,9 @@ export default {
       text: `
         The Earth's outer shell is broken into about a dozen large **plates**, which creep along at a few centimetres a year, about as fast as your fingernails grow. Most of the action is at their edges.
 
-        - Where plates **pull apart**, the crust splits: the [Mid-Atlantic Ridge]{.blue}, the [Great Rift Valley]{.orange} of East Africa.
+        - Where plates **pull apart**, the shell splits: the [Mid-Atlantic Ridge]{.blue}, the [Great Rift Valley]{.orange} of East Africa.
         - Where an ocean plate **dives under** its neighbour, volcanoes rise and the ground shakes: the [Ring of Fire]{.red} around the Pacific has most of the world's volcanoes and about nine in ten of its earthquakes.
-        - Where two continents **collide**, the crust crumples upwards: [India]{.violet}, pushing north, met Asia about ${DEEP_TIME[2].ago / 1e6} million years ago and raised the Himalaya.
+        - Where two continents **collide**, the rock between them crumples upwards: [India]{.violet}, pushing north, met Asia about ${DEEP_TIME[2].ago / 1e6} million years ago and raised the Himalaya.
       `,
       figure: {
         type: 'world-map', zoom: false,

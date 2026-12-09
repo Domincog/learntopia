@@ -426,6 +426,7 @@ test('every photo comes from the course\'s media manifest, with a licence, a cre
 // Static `order` steps. A list of years means "dated": the items, in the stated order, happened in these years
 // (this file's figures). 'causal' marks a chain of cause and effect, which has no dates to check.
 const STATIC_ORDERS = {
+  'peopling/years': [-2500, -800, 1000, 1280],                  // reading BCE and CE: the four dates of the Pacific story
   'farming/chain': 'causal',
   'writing/tokens-order': 'causal',
   'rome-han/rome-order': [-753, -509, -146, -44, -27],          // founding legend, Republic, Carthage destroyed, Caesar killed, Augustus

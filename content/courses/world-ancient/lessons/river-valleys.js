@@ -99,7 +99,7 @@ export default {
         { text: 'Safety from every enemy', why: 'A river is a highway for attackers too. Mesopotamian cities built walls and fought each other constantly.' },
       ],
       explain: `
-        Water, new soil every year, and transport. With **irrigation** a dry
+        Water, new soil every year, and transport. With **irrigation**, leading river water to the fields, a dry
         valley gives bigger and more dependable harvests than rain-fed fields.
         That is a large **surplus**, enough to feed a city.
 

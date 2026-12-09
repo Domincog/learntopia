@@ -95,7 +95,8 @@ export default {
       graded: false,
       title: 'So close',
       text: r`
-        A fraction $\frac{p}{q}$ squares to 2 exactly when $p^2 = 2q^2$. On this grid, that
+        Write a fraction as $\frac{p}{q}$: top $p$, bottom $q$. It squares to 2 exactly when the
+        top squared is twice the bottom squared: $p^2 = 2q^2$. On this grid, that
         happens when the point $(q, p)$ sits exactly **on the line**.
 
         **Drag the point to grid points near the line.** How small can you make the gap between
@@ -231,10 +232,11 @@ export default {
         **lowest terms**, where top and bottom share no common factor bigger than 1 ($\frac{6}{8} = \frac{3}{4}$).
 
         Second: **if $p^2$ is even, then $p$ is even.** The easy way to see that is its
-        contrapositive: an odd number has an odd square.
+        contrapositive, the same claim turned round as in the logic course: if $p$ is *not*
+        even, then $p^2$ is *not* even. In short, an odd number has an odd square.
       `,
       template: r`
-        Take any odd number, $p = 2m + 1$. Then
+        Take any odd number, $p = 2m + 1$. Multiply out $(2m + 1) \times (2m + 1)$:
 
         $p^2 = 4m^2 + 4m + 1 = 2 \times ($ [[2]] $m^2 + 2m) +$ [[1]]
 
@@ -259,7 +261,7 @@ export default {
 
         :::example No fraction has a square of exactly ½
         1. **Suppose** some fraction does. Write it in lowest terms: $\frac{p}{q}$.
-        2. Then $\frac{p^2}{q^2} = \frac{1}{2}$, so $q^2 = 2p^2$. *Multiply both sides by $2q^2$.*
+        2. Then $\frac{p^2}{q^2} = \frac{1}{2}$, so $q^2 = 2p^2$. *Squaring a fraction squares top and bottom. Then multiply both sides by $2q^2$.*
         3. So $q^2$ is even, and therefore $q$ is even: $q = 2k$. *The second tool.*
         4. Put that in: $4k^2 = 2p^2$, so $p^2 = 2k^2$. *$(2k)^2$ is $4k^2$. Then halve both sides.*
         5. So $p^2$ is even, and therefore $p$ is even as well. *The second tool again.*
@@ -274,7 +276,7 @@ export default {
       title: 'The famous one',
       text: r`
         This proof has been known since ancient Greece: **no fraction has a square of exactly 2.**
-        In other words, $\sqrt{2}$ is not a fraction.
+        In other words, $\sqrt{2}$ is not a fraction. ($\sqrt{2}$ is the **square root** of 2: the positive number whose square is 2, about 1.414.)
 
         **Put the lines in order.**
       `,
@@ -293,7 +295,7 @@ export default {
       ],
       explain: r`
         The supposition forced both $p$ and $q$ to be even, yet a fraction in lowest terms cannot
-        have both even. So no fraction squares to 2: $\sqrt{2}$ is **irrational**.
+        have both even. So no fraction squares to 2: $\sqrt{2}$ is **irrational**, the word for a number that is not a fraction.
 
         Your search on the grid was never going to succeed, and now you know *why*, without
         testing one more fraction.
@@ -383,7 +385,7 @@ export default {
         2, by 3 or by 5 leaves a remainder of 1 each time. **Fill the gaps.**
       `,
       template: r`
-        Suppose there are only finitely many primes, all written on one list. Multiply **all** of them together, add 1, and call the result $N$.
+        Suppose there are only finitely many primes (the opposite of infinitely many: they come to an end), all written on one list. Multiply **all** of them together, add 1, and call the result $N$.
 
         Dividing $N$ by any prime on the list leaves a remainder of [[1]], so [[*none|all|some]] of the primes on the list divides $N$.
 
@@ -392,7 +394,7 @@ export default {
       hints: ['The product of all the primes on the list is a multiple of each of them. $N$ is one more than that product.'],
       explain: r`
         $N$ is one more than a multiple of every prime on the list, so each of them leaves
-        remainder 1. Yet $N$ must have *some* prime factor. So no finite list of primes is
+        remainder 1. Yet $N$ must have *some* prime factor. So no list of primes that comes to an end is
         complete: there is no largest prime.
       `,
     },

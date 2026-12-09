@@ -6,7 +6,7 @@ export default {
   level: 'Intermediate',
   color: 'orange',
   cover: 'proof',
-  requires: ['logic'],
+  requires: ['logic', 'algebra'],
   description: 'Mathematics is the one place where "it has always worked so far" is not good enough. See patterns that hold a dozen times and then break, and learn the handful of argument shapes that settle a question for ever: direct proof, contradiction, induction, the pigeonhole principle and invariants. The last lesson uses them to compare infinities.',
   outcomes: [
     'Tell evidence from proof, and write a short direct proof',

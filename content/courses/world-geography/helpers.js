@@ -634,7 +634,7 @@ export const BORDER_STORIES = [
     wrong: { BW: 'That is Botswana. The finger of land runs along its northern edge, but belongs to its western neighbour.', ZM: 'That is Zambia. The finger points towards it.' },
     explain: 'The Caprivi Strip belongs to Namibia. It is a border drawn in Europe, for European reasons, across the lands of people who were not asked.' },
   { id: 'italy', view: 'southern-europe', answer: 'IT',
-    clue: 'Two of the smallest countries in the world lie entirely inside this one.',
+    clue: 'Two of the smallest countries in the world lie entirely inside this one. You have met one of them: Vatican City, in the middle of Rome. Look for the country shaped like a boot.',
     wrong: { FR: 'That is France. Tiny Monaco is on its coast, but not surrounded by it: Monaco has the sea on one side.', ES: 'That is Spain. Andorra is on its border with France, not inside it.' },
     explain: 'San Marino and Vatican City are both enclaves inside Italy. Vatican City, at less than half a square kilometre, is the smallest country in the world.' },
   { id: 'algeria', view: 'africa', answer: 'DZ',

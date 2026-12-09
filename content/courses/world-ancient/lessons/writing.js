@@ -243,7 +243,7 @@ export default {
       type: 'info',
       title: 'The idea that needed only two dozen signs',
       text: `
-        Some time between 1900 and 1500 BCE, people who spoke a Semitic language
+        Some time between 1900 and 1500 BCE, people who spoke a Semitic language (one of the family to which Hebrew and Arabic belong)
         were working for Egypt, some of them in the turquoise mines of Sinai. They borrowed a
         few Egyptian pictures and gave each **one sound**: the first sound of its
         name in their own language.

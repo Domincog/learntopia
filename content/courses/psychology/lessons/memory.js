@@ -372,7 +372,7 @@ export default {
       type: 'multi',
       tone: 'sober',
       title: 'What to believe about memory',
-      text: '**Which of these statements are well supported?**',
+      text: 'Hold each statement against what this lesson has shown: memory is rebuilt each time it is used, not played back. **Which of these statements are well supported?**',
       columns: 1,
       options: [
         { text: 'Recalling a memory rebuilds it, and the rebuilt version can differ from the original', correct: true },

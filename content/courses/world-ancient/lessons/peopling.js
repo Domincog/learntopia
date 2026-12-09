@@ -52,7 +52,7 @@ export default {
       explain: `
         **New Zealand**, and by a huge margin. People were in Australia at least
         50,000 years ago, but the first canoes reached New Zealand only about
-        1250 to 1300 CE. By then the pyramids of Egypt were nearly 4,000 years old.
+        750 years ago. By then the pyramids of Egypt were nearly 4,000 years old.
 
         This lesson follows the journey: how one species from Africa walked,
         paddled and sailed to every continent but one.
@@ -307,6 +307,47 @@ export default {
 
         People 36,000 years ago had the same minds as people today. What they
         lacked was not skill but everything that had not been invented yet.
+      `,
+    },
+    {
+      id: 'years',
+      type: 'order',
+      title: 'Counting the years: BCE and CE',
+      text: `
+        So far every date has been "years ago". From here on, history uses
+        the calendar, which counts in two directions from its year 1.
+
+        - **CE** ("Common Era") counts **forwards**: 1000 CE is about a thousand
+          years after year 1, and we live in the 2020s CE. Some books write AD.
+        - **BCE** ("Before the Common Era") counts **backwards**: 800 BCE is
+          800 years before year 1. So the bigger a BCE number, the **earlier**
+          the year. Some books write BC.
+
+        To turn a BCE year into "years ago", add about 2,000: the Great
+        Pyramid, about 4,600 years old, dates from about 2560 BCE.
+
+        **Put these four years in order, earliest first.**
+      `,
+      figure: {
+        type: 'timeline', from: -3000, to: 2100, step: 1000, era: 'always', mode: 'static', showYears: true,
+        events: [
+          { id: 'pyramid', year: -2560, label: 'Great Pyramid', short: 'Pyramid', color: 'gray' },
+          { id: 'today', year: NOW, label: 'Today', short: 'Today', color: 'gray' },
+        ],
+        alt: 'A timeline from 3000 BCE on the left to 2100 CE on the right. The BCE numbers shrink towards the middle, where BCE meets CE; the CE numbers then grow towards the right. The Great Pyramid is marked at 2560 BCE and today at the right-hand end.',
+      },
+      items: ['2500 BCE', '800 BCE', '1000 CE', '1280 CE'],
+      labels: ['Earliest', 'Latest'],
+      hints: [
+        'Every BCE year comes before every CE year.',
+        'Among BCE years the bigger number is the earlier one: 2500 BCE is long before 800 BCE. CE years run the usual way.',
+      ],
+      explain: `
+        2500 BCE was about 4,500 years ago, 800 BCE about 2,800 years ago,
+        1000 CE about 1,000 years ago and 1280 CE about 750 years ago.
+
+        A year written with no letters, such as 1972, is CE. These four dates
+        belong to the story that comes next.
       `,
     },
     {

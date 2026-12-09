@@ -111,7 +111,7 @@ export default {
 
         - **509 BCE** (by tradition): the kings are driven out. In the
           **Republic**, citizens elect their leaders, the consuls, who govern
-          with the Senate.
+          with the Senate, a council of leading men.
         - **146 BCE**: Rome destroys Carthage, its great rival in North
           Africa, and rules the western Mediterranean.
         - **44 BCE**: the Republic's own generals fight civil wars. One of
@@ -186,7 +186,8 @@ export default {
       explain: `
         Standard parts, named foremen, quality control: the army was made the way
         Qin made everything, by rule. The same harsh discipline built the roads
-        and walls, and made Qin hated. The dynasty collapsed in 206 BCE, four
+        and walls, and made Qin hated. The Qin **dynasty** (a line of rulers from one family)
+        collapsed in 206 BCE, four
         years after the First Emperor died.
 
         The Great Wall that visitors walk on today is mostly much later: you
@@ -244,7 +245,8 @@ export default {
       type: 'choice',
       title: 'Built to last',
       text: `
-        Roman engineers built this in southern France in the first century CE:
+        Roman engineers built this in southern France in the first century CE
+        (the years 1 to 100):
         three tiers of arches, 49 metres high, with a covered channel running
         along the very top.
 
@@ -275,7 +277,8 @@ export default {
       type: 'interact',
       title: 'Side by side in time',
       text: `
-        The line shows Rome. The **Han dynasty** began just as Hannibal of
+        The line shows Rome. The **Han dynasty**, the family of emperors
+        that followed Qin, began just as Hannibal of
         Carthage was invading Italy, and it fell about 250 years before the
         last emperor in the west.
 
@@ -384,11 +387,12 @@ export default {
       text: `
         Rome and Han were the largest states of their age, not the only great ones.
 
-        - **India.** The Maurya emperors united most of the subcontinent in the
-          third century BCE, ruling from Pataliputra on the Ganges. Under the
+        - **India.** The Maurya emperors united most of the Indian
+          subcontinent (the great wedge of land south of the Himalaya) in the
+          third century BCE, the 200s BCE, ruling from Pataliputra on the Ganges. Under the
           Guptas, from about 320 CE, and after them, Indian mathematicians
-          developed the place-value numerals with zero that the whole world
-          uses now.
+          developed the way of writing numbers that the whole world uses now:
+          ten digits, one of them a zero.
         - **Kush**, on the Nile in what is now Sudan, with its capital at
           Meroë, smelted iron, wrote in its own script and built more
           pyramids than Egypt. About 25 BCE its queen
