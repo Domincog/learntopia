@@ -281,8 +281,8 @@ export default {
       type: 'info',
       title: 'The inverse',
       text: r`
-        A matrix that undoes $A$ is called the **inverse** of $A$, written $A^{-1}$. Doing one
-        after the other changes nothing: $A^{-1}A = I$.
+        A matrix that undoes $A$ is called the **inverse** of $A$, written $A^{-1}$ and read
+        “A inverse”. Doing one after the other changes nothing: $A^{-1}A = I$, the identity matrix.
 
         :::key
         A matrix has an inverse exactly when its determinant is **not zero**.
