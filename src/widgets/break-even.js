@@ -268,7 +268,9 @@ export default function create(spec, env) {
       }
     }
     if (capacity != null && capacity < maxUnits) {
-      gMarks.appendChild(s('line', { x1: X(capacity), x2: X(capacity), y1: pl.top, y2: pl.bottom, stroke: 'var(--ink)', 'stroke-width': 2.5, 'stroke-dasharray': '6 6', 'stroke-linecap': 'round' }));
+      // under the names: on a phone, where the names are set larger, "break-even: 6 lessons" can reach the limit
+      // line, and its halo then interrupts the line instead of the line striking through the word
+      gMarks.insertBefore(s('line', { x1: X(capacity), x2: X(capacity), y1: pl.top, y2: pl.bottom, stroke: 'var(--ink)', 'stroke-width': 2.5, 'stroke-dasharray': '6 6', 'stroke-linecap': 'round' }), gMarks.firstChild);
       const right = X(capacity) < pl.right - 150;
       tag(X(capacity) + (right ? 7 : -7), pl.top + 14 + 19 * topRow, `limit: ${count(capacity)}`, null, right ? 'start' : 'end', 'be-zone');
     }

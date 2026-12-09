@@ -337,6 +337,14 @@ test('the facts as the screens state them', () => {
   assert.match(t('water-activity', 'teach-scale'), /\*\*1\.00\*\* is pure water/);
   const ladder = t('water-activity', 'teach-ladder');
   for (const row of ['**0.91** to 1.00', '**0.86** to 0.90', '**0.80** to 0.85', '**0.60** to 0.79', 'below 0.60 | nothing']) assert.ok(ladder.includes(row), `ladder row ${row}`);
+  // what a rung means, and that the sources differ about Staphylococcus aureus (0.86 in most tables, 0.85 in
+  // several countries' rules, 0.83 recorded by ICMSF 1996): said before the first graded use and again where a margin matters
+  assert.match(ladder, /rounded from reference tables, and the tables differ a little: for \*Staphylococcus aureus\* they give 0\.86, 0\.85 or 0\.83\. Read each rung as "about here"/);
+  assert.match(e('water-activity', 'dry-meat'), /A real maker leaves a margin\..*lowest value at which growth has been found when everything else suits the microbe.*most tables give 0\.86.*down to 0\.83.*line at 0\.85/);
+  assert.deepEqual(one('water-activity', 'dry-meat').solution, { aw: 0.82 }, 'the shown solution is clear of the band where the sources differ');
+  // the join with lesson 2 ("in balance"), and the case the generated question asks about
+  assert.match(t('water-activity', 'teach-move'), /That is the "balance" of lesson 2, made exact/);
+  assert.match(t('water-activity', 'teach-move'), /The food that holds more water can even be the one that takes water in/);
   assert.match(t('water-activity', 'teach-survive'), /recovered alive from chocolate after 19 months/);
   assert.match(t('water-activity', 'teach-survive'), /the United States investigated them in 2016, 2019, 2021 and 2023/);
   assert.match(t('water-activity', 'teach-survive'), /your national food agency's guidance is the one to follow/);
@@ -371,7 +379,11 @@ test('the facts as the screens state them', () => {
   assert.match(cook, /\| United Kingdom \(Food Standards Agency, 2017\) \| 70 °C for 2 minutes, or 75 °C for 30 seconds \|/);
   assert.match(flat(one('kitchen-safety', 'which-key').pairs[2][0]), /hot right through to the centre/);
   assert.match(cook, /about one in four beef burgers turned brown inside before they were hot enough/);
-  assert.match(cook, /Use the chart of your own country's agency/);
+  assert.match(cook, /Follow your own country's agency/);
+  // Where the bodies differ, the screen says so: checks by eye (UK FSA, Cooking your food, 2017: no pink meat,
+  // juices run clear, steaming hot) against "colour cannot be relied on" (USDA FSIS and CDC, 2025).
+  assert.match(cook, /Without a thermometer the advice differs too: the United Kingdom's agency \(2017\) describes checks by eye \(no pink meat, clear juices, steaming hot\), while the United States' agencies \(2025\) say colour cannot be relied on/);
+  assert.ok(!lessons['kitchen-safety'].recap.some((r) => /Colour is not a test/.test(r)), 'the recap does not state one country\'s position as the rule');
   assert.match(t('kitchen-safety', 'teach-chill'), /40 \+ 50 = \*\*90 minutes\*\*/);
   assert.match(t('kitchen-safety', 'teach-leftovers'), /\| United Kingdom \(Food Standards Agency, 2026\) \| chilled within 1 hour, eaten within 1 day, reheated only once \|/);
   assert.match(t('kitchen-safety', 'teach-doubt'), /\*\*when in doubt, throw it out\.\*\*/);
@@ -503,9 +515,10 @@ test('a safe kitchen: generated steps', () => {
     assert.ok(spells.every((m) => m % 5 === 0 && m >= 10 && m <= 65));
     assert.match(text, /the café's own figure: plans and countries differ/);
     // The plan is never laxer than the bodies in the lesson's table (2 hours: United States, WHO), and the food is
-    // never rice, for which the United Kingdom's 1 hour (shown two screens later) would contradict "can still be used".
+    // never rice or pasta, for which the United Kingdom's 1 hour for rice and the lesson's "pasta behaves the same
+    // way" (on the next teaching screen) would contradict "can still be used".
     assert.ok(limit <= FACTS.chill.usHours * 60 && limit <= FACTS.chill.whoHours * 60);
-    assert.ok(!/rice/i.test(text), 'no rice in the time-out question');
+    assert.ok(!/rice|pasta|noodle/i.test(text), 'no rice or pasta in the time-out question');
     assert.ok(s.explain.includes(`${spells.join(' + ')} = **${total} minutes**`));
     overs[total > limit ? 'more' : 'less']++;
   });

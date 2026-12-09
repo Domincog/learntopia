@@ -194,7 +194,8 @@ export const LISTS = [
 // Lesson 3, "cost per good unit": a batch, what it cost and how many units were lost.
 export const BATCHES = [
   { who: 'Dara', made: 'bakes', unit: 'loaf', units: 'loaves', lostHow: (n) => `**${n}** burn or come out flat` },
-  { who: 'Priya', made: 'prints', unit: 'T-shirt', units: 'T-shirts', lostHow: (n) => `**${n}** are smudged and cannot be sold` },
+  // (Not Priya: her T-shirt costs 8 dollars in blank shirt and ink in this lesson and the next, and a good unit here costs 1.50 to 3.)
+  { who: 'Farid', made: 'sews', unit: 'tote bag', units: 'tote bags', lostHow: (n) => `**${n}** have a crooked seam and cannot be sold` },
   { who: 'Ravi', made: 'pours', unit: 'candle', units: 'candles', lostHow: (n) => `**${n}** crack as they cool` },
   { who: 'Sofia', made: 'fires', unit: 'mug', units: 'mugs', lostHow: (n) => `**${n}** crack in the kiln` },
   { who: 'Hanna', made: 'cuts', unit: 'bar of soap', units: 'bars of soap', lostHow: (n) => `**${n}** crumble and cannot be sold` },

@@ -505,7 +505,7 @@ test('how-habits-form/curve: day 21 is below half-way exactly when the action ta
   const d = step.widget.params.d;
   assert.deepEqual([d.min, d.max, d.value], [FACTS.lally.range[0], FACTS.lally.range[1], FACTS.lally.range[0]]);
   assert.equal(step.widget.fns[0].expr.replace(/\s/g, ''), '100*(1-exp(-3*x/d))');
-  assert.equal(step.widget.vlines[0].x, FACTS.maltz.days);
+  assert.equal(step.widget.points[0].x, FACTS.maltz.days);
   const model = (day, days) => 100 * (1 - Math.E ** ((-3 * day) / days));
   near(model(66, 66), 95, 0.05, 'the curve reaches 95% of its ceiling after d days:');
   const passing = [];

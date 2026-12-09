@@ -300,7 +300,7 @@ export function scoopQuestion(rng) {
     unit: 'g extra',
     wrong: slips([[extra, `That is the extra in one cup. The recipe uses ${cups} cups.`], [cups * heavy, 'That is all the flour that went in. How much of it is more than the recipe meant?'], [cups * FLOUR_CUP.spooned, 'That is what the recipe meant. How much more than that went in?']], answer),
     hints: [`How much heavier is each cup? ${heavy} − ${FLOUR_CUP.spooned}.`, `Each cup is ${extra} g too heavy, and there are ${cups} cups.`],
-    explain: `Each cup is ${heavy} − ${FLOUR_CUP.spooned} = ${extra} g too heavy. Over ${cups} cups that is ${extra} × ${cups} = **${answer} g** of extra flour, with the same amount of water: a stiffer, drier dough. On a scale, ${cups * FLOUR_CUP.spooned} g is ${cups * FLOUR_CUP.spooned} g whoever weighs it.`,
+    explain: `Each cup is ${heavy} − ${FLOUR_CUP.spooned} = ${extra} g too heavy. Over ${cups} cups that is ${extra} × ${cups} = **${answer} g** of extra flour, with the same amount of water: a stiffer, drier dough. On a scale, ${(cups * FLOUR_CUP.spooned).toLocaleString('en-GB')} g is ${(cups * FLOUR_CUP.spooned).toLocaleString('en-GB')} g whoever weighs it.`,
   };
 }
 

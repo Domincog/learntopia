@@ -82,7 +82,7 @@ export default {
       text: `
         Researchers give three reasons why people stay with a default. It looks like the **recommended** choice. Changing it means **giving something up**. And staying takes **no effort**, while changing takes some.
 
-        The third reason has its own name. **Friction** is the effort that the first step of an action takes at the moment it has to be done: a form to find, a password to remember, a case to open. A default is the limiting case, where the first step is no step at all.
+        The third reason has its own name. **Friction** is the effort that the first step of an action takes at the moment it has to be done: a form to find, a password to remember, a case to open. A default is the extreme case, where the first step is no step at all.
 
         ${who('madrian2001')} studied one large company in the United States that changed its pension plan. Before, new staff had to sign up to save. Afterwards they were enrolled unless they said no. The share of new staff who were saving rose by about **${FACTS.pensionRisePoints} in every 100**, to more than 8 in 10. But most stayed at the low saving rate the company had picked for them. The finding was repeated at other companies.
       `,
@@ -142,7 +142,7 @@ export default {
       },
       hints: ['For each change, count the steps between Kwabena on the sofa and the first note, or the first minute of the game. Has either count changed?'],
       explain: `
-        A guitar on a stand and an open music book take steps away from practising. A console in a cupboard and a password add steps to gaming. A poster, a promise and more reading change what Kwabena thinks, and leave both first steps as they were.
+        The changes in the first group take steps away from the start of practising. Those in the second add steps to the start of gaming. The last two may change what Kwabena thinks or how the room looks, and they leave both first steps exactly as they were.
       `,
     },
     {

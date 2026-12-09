@@ -533,9 +533,10 @@ export const MOULD_RULES = [
 /** Time out of the fridge adds up: three spells, a total, and a made-up café's own limit to compare it with. */
 export function timeOutQuestion(rng) {
   const who = rng.pick(PEOPLE);
-  // No rice dish here: the United Kingdom asks for cooked rice to be chilled within 1 hour (RICE_RULES), so a
-  // plan that let rice "still be used" after 90 minutes out would contradict the table two screens on.
-  const food = rng.pick(['tray of roast vegetables', 'dish of chicken curry', 'platter of sliced ham', 'bowl of pasta salad', 'tray of cooked sausages']);
+  // No rice or pasta dish here: the United Kingdom asks for cooked rice to be chilled within 1 hour (RICE_RULES)
+  // and the next teaching screen says that cooked pasta behaves the same way, so a plan that let either "still be
+  // used" after 90 minutes out would contradict the lesson.
+  const food = rng.pick(['tray of roast vegetables', 'dish of chicken curry', 'platter of sliced ham', 'bowl of bean salad', 'tray of cooked sausages']);
   const limit = rng.pick([90, 120]);
   let a; let b; let c; let total;
   do {

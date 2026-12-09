@@ -326,7 +326,7 @@ export default {
       tone: 'sober',
       title: 'How much harm, and to whom',
       text: `
-        The World Health Organization estimates that about **${WHO_BURDEN.illMillion} million people**, almost 1 person in ${WHO_BURDEN.oneIn}, fall ill from contaminated food each year, and that about **${WHO_BURDEN.deathsMillion.toFixed(1)} million die** (estimates for ${WHO_BURDEN.dataYear}, published in ${WHO_BURDEN.published}). The count covers harmful chemicals in food, such as lead and arsenic, as well as microbes. Microbes cause most of the illnesses. The chemicals, whose harm builds up over years, account for most of the deaths.
+        The World Health Organization estimates that about **${WHO_BURDEN.illMillion} million people**, almost 1 person in ${WHO_BURDEN.oneIn}, fall ill from contaminated food each year, and that about **${WHO_BURDEN.deathsMillion.toFixed(1)} million die** (estimates for ${WHO_BURDEN.dataYear}, published in ${WHO_BURDEN.published}). The count covers harmful substances that get into food from polluted soil and water, such as lead and arsenic, as well as microbes. Microbes cause most of the illnesses. Lead and arsenic, whose harm builds up over years, account for most of the deaths.
 
         For most healthy adults, food poisoning means a few miserable days. It can be far more serious for four groups: **babies and young children, older people, people who are pregnant, and people whose immune system is weakened** by illness or treatment.
 

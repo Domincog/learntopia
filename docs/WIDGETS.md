@@ -569,7 +569,7 @@ A jar of big and small pieces that un-mixes as it is shaken (segregation, the "B
   controls: ['ratio', 'sticky'], names: { large: 'nuts', small: 'seeds' }, static: false }
 ```
 
-**State:** `{ shakes, ratio, sticky, separation, top, bottom, large, small, changed }`. `separation` runs from 0 (mixed) to 1 (every big piece on top); `top` and `bottom` count the pieces in the top and bottom quarter of the jar; `changed` lists the controls the learner has moved. `solution: { ratio: 1, shakes: 30 }`. Buttons "Shake", "Shake 10 times", "Mix again", a toggle "Light coat of oil" and a size slider, all usable from the keyboard. Changing a control re-mixes the jar.
+**State:** `{ shakes, ratio, sticky, separation, top, bottom, large, small, changed }`. `separation` runs from 0 (mixed) to 1 (every big piece on top); `top` and `bottom` count the pieces in the top and bottom quarter of the jar; `changed` lists the controls the learner has moved. `solution: { ratio: 1, shakes: 30 }`. Buttons "Shake", "Shake 10 times", "Mix again", a toggle "Light coat of oil" and a size slider, all usable from the keyboard. Changing a control re-mixes the jar. A run is random, so grade by the settings (`s.sticky || s.ratio <= 1`, plus `s.shakes`), never by `separation`.
 
 ### break-even
 
@@ -610,6 +610,8 @@ The water activity scale from 0 (bone dry) to 1 (pure water): foods as bars abov
 
 **State (marker):** `{ aw, zone, grows, count, bacteria, staph, moulds, specialists, here, visited }` (`zone`: 'bacteria' | 'staph' | 'moulds' | 'specialists' | 'none'; `visited`: zones reached so far). `setState({ aw })`.
 **State (pair):** `{ sealed, level, aw: [a, b], water: [a, b], from, to }`. Use with `check: (s) => s.level`; `setState({ sealed: true })` jumps to the end.
+
+Sources differ on the *Staphylococcus aureus* limit (0.83 to 0.86), so do not grade a value in that band.
 
 ### svg
 

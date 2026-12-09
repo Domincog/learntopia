@@ -123,7 +123,7 @@ export default {
       type: 'info',
       title: 'The ladder of limits',
       text: `
-        Each kind of microbe has a lowest water activity at which it can still grow. Put in order, the limits (rounded here) make a ladder:
+        Each kind of microbe has a lowest water activity at which it can grow: a ladder of limits.
 
         | Water activity | What can grow |
         |---|---|
@@ -133,7 +133,7 @@ export default {
         | **${aw2(L.specialists)}** to ${aw2(L.moulds - 0.01)} | only a few specialist moulds and yeasts, slowly |
         | below ${aw2(L.specialists)} | nothing |
 
-        Each figure is the lowest water activity at which growth has been found when everything else suits the microbe, rounded as reference tables give it. The tables differ a little. For *Staphylococcus aureus* most give ${aw2(L.staph)}, one standard reference has recorded growth down to 0.83, and the food rules of several countries draw their line at 0.85. So read a rung as "about here", and never as a promise.
+        The figures are rounded from reference tables, and the tables differ a little: for *Staphylococcus aureus* they give ${aw2(L.staph)}, 0.85 or 0.83. Read each rung as "about here".
 
         :::example Worked example: a salami at 0.82
         Start at the top rung. Is 0.82 at least ${aw2(L.bacteria)}? No: most bacteria are stopped. At least ${aw2(L.staph)}? No: *Staphylococcus aureus* is stopped too. At least ${aw2(L.moulds)}? **Yes.** So moulds and yeasts can grow on it, and no bacterium on the ladder can.
@@ -212,7 +212,7 @@ export default {
       explain: `
         On this ladder, anywhere from ${aw2(L.moulds)} to ${aw2(L.staph - 0.01)} works: below the lowest rung for a bacterium, and still above the rung for most moulds. This is why a dry sausage can grow a coat of mould on its skin and yet does not rot from the inside.
 
-        The rungs are rounded, and a real maker leaves a margin below them. Makers of real products do not rely on one number alone, either. They follow tested recipes and combine drying with salt, acid and cold, as the next lesson shows.
+        A real maker leaves a margin. Each rung is the lowest value at which growth has been found when everything else suits the microbe, and the sources differ: most tables give ${aw2(L.staph)} for *Staphylococcus aureus*, one standard reference has recorded growth down to 0.83, and the food rules of several countries draw their line at 0.85. Makers do not rely on one number alone, either. They follow tested recipes and combine drying with salt, acid and cold, as the next lesson shows.
       `,
     },
     {
@@ -252,11 +252,9 @@ export default {
       type: 'info',
       title: 'Water moves towards the thirstier food',
       text: `
-        Lesson 2 said that water moves from wetter foods to drier ones until the two are "in balance". Water activity makes that exact.
+        Seal two foods together in one pack and water starts to travel between them, through the air in the pack. It always leaves the food with the **higher water activity** and enters the one with the lower, and it stops when the two water activities are equal. That is the "balance" of lesson 2, made exact.
 
-        Seal two foods together in one pack and water starts to travel between them, through the air in the pack. It always leaves the food with the **higher water activity** and enters the one with the lower. It stops when the two water activities are equal: that is the balance.
-
-        It does **not** stop when the two hold equal amounts of water. Those are different things. A food that holds more water can even be the one that takes water in, when sugar or salt is holding its water tightly.
+        It does **not** stop when the two hold equal amounts of water. The food that holds more water can even be the one that takes water in, when sugar or salt holds its water tightly.
 
         :::example Worked example: raisins and cereal flakes in one bag
         | | Water content | Water activity |

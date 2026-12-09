@@ -512,6 +512,16 @@ test('handling guidance points to the local authority, and nothing here ranks fo
     assert.ok(!/\b(junk food|bad foods?|good foods?|unhealthy|healthy choice|clean eating|toxic|chemicals in (your|our) food|you should (eat|avoid))\b/i.test(text), `${id}: judging words`);
   }
   assert.ok(/It is not a warning/.test(lessonText('reading-the-pack')));
+  // The traffic-light picture shows the example product's fat as HIGH, in red. The screen says what a light is
+  // (a band for an amount in 100 g) and that it is not a verdict on the food.
+  const front = visible(fixed('reading-the-pack', 'teach-front'));
+  assert.match(front, /A light is a band for the amount in 100 g: green low, amber medium, red high\. It describes the food\. It is not a verdict on it/);
+  assert.match(front, /Fat 20 g: high/, 'the picture the sentence is there for');
+  // the two label words that the course has not met before are said in plain words where the panel first appears
+  const panel = visible(fixed('reading-the-pack', 'teach-panel'));
+  assert.match(panel, /\*\*Energy\*\*, the body's fuel, is printed in kilojoules \(kJ\) and kilocalories \(kcal\)/);
+  assert.match(panel, /\*\*Saturates\*\* are the fats that are solid at room temperature/);
+  assert.match(panel, /not advice, and may be less than a person eats/);
 });
 
 test('house style: no dashes used as punctuation, British spelling of the course words, the last next line', () => {
@@ -647,7 +657,11 @@ test('the checks of the steps that use a widget accept the right states and expl
       for (const sticky of [false, true]) {
         const verdict = keep.check(state({ changed: ['ratio', 'sticky'], ratio, sticky, shakes: 30, separation: sep }));
         if (sticky || ratio === 1) assert.equal(verdict, true, `ratio ${ratio}, oil ${sticky}, separation ${sep}`);
-        else { assert.equal(typeof verdict, 'string'); assert.match(verdict, new RegExp(`Nuts ${ratio} times as wide`)); assert.match(verdict, /size of the seeds, or turn on the oil/); }
+        else {
+          assert.equal(typeof verdict, 'string'); assert.match(verdict, new RegExp(`Nuts ${ratio} times as wide as the seeds still rise`)); assert.match(verdict, /size of the seeds, or turn on the oil/);
+          // near sizes: the message owns up to a jar that can still look mixed after 30 shakes
+          assert.equal(/may look mixed/.test(verdict), ratio <= 1.4, `ratio ${ratio}`);
+        }
         assert.match(keep.check(state({ changed: ['ratio', 'sticky'], ratio, sticky, shakes: 29, separation: sep })), /It shows 29/);
       }
     }

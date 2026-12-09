@@ -206,7 +206,7 @@ export default {
         The panel gives amounts in two ways. "Per" means "for each".
 
         - **Per 100 g**: the same measure for every food, so two foods can be compared fairly.
-        - **Per serving**: the amount in one serving. In some countries rules set the serving size, in others the maker chooses it. It is a unit for the label's sums, not advice, and may be smaller than what a person eats.
+        - **Per serving**: the amount in one serving, a size set by rules or by the maker. It is a unit for the label's sums, not advice, and may be less than a person eats.
 
         :::example From one serving to the pack, and to 100 g
         One ${CLUSTERS.serving} g serving holds **${g1(SUGARS_SERVING)} g** of sugars.
@@ -214,7 +214,7 @@ export default {
         - 100 g is 100 ÷ ${CLUSTERS.serving} = ${g1(100 / CLUSTERS.serving)} servings, so ${g1(SUGARS_SERVING)} × ${g1(100 / CLUSTERS.serving)} = **${g1(CLUSTERS.sugars)} g** per 100 g.
         :::
 
-        Two lines need a word. **Energy** is the fuel the body can get from the food. It is printed in kilojoules (kJ) and in kilocalories (kcal), two units for the same thing. **Saturates**, short for saturated fat, are one kind of fat: the kind that is solid at room temperature, as in butter. "Of which" means "this part of the line above": the saturates are part of the fat, and the sugars are part of the carbohydrate.
+        **Energy**, the body's fuel, is printed in kilojoules (kJ) and kilocalories (kcal), two units for one thing. **Saturates** are the fats that are solid at room temperature.
       `,
       figure: PANEL,
     },
@@ -303,15 +303,13 @@ export default {
       type: 'info',
       title: 'Front-of-pack summaries',
       text: `
-        Some countries add a voluntary summary to the front of the pack. The picture shows the clusters as the UK's traffic lights would.
+        Some countries add a voluntary summary to the front of a pack. The picture shows the UK's traffic lights.
 
         | Scheme, where and since when | What it shows |
         |---|---|
         ${FRONT_OF_PACK.map((f) => `| **${f.name}**: ${f.where}, ${f.since} | ${f.shows} |`).join('\n        ')}
 
-        A traffic light is a band for one amount in 100 g: green for a low amount, amber for a medium one, red for a high one. It describes what is in the food. It is not a verdict on the food, and it does not say how much of it anyone should eat.
-
-        A summary is quick to read, and it has limits. Each scheme has its own formula, so two schemes need not agree about one food. Traffic lights go by the amount in 100 g, which may not be the amount eaten.
+        A light is a band for the amount in 100 g: green low, amber medium, red high. It describes the food. It is not a verdict on it, and 100 g may not be the amount eaten. Each scheme has its own formula, so two schemes need not agree about one food.
       `,
       figure: LIGHTS,
     },

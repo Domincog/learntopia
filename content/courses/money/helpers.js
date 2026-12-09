@@ -433,15 +433,18 @@ export function bufferBalances(start, pays, wage) {
 // account the lesson runs them through. The pays add up to 13,800: an average of 2,300 a month.
 export const UNEVEN_PAY = { name: 'Farid', pays: [1600, 2900, 2000, 1500, 3400, 2400], buffer: 1200, lowerWage: 2100 };
 
-// [S] Which bills come first when money will not cover all of them. Three debt-advice bodies give the same
+// [S] Which bills come first when money will not cover all of them. Two debt-advice services give the same
 // order, by what happens if a bill goes unpaid: housing, energy and water, and other essentials first; credit
-// cards and unsecured loans after, with the lender told early.
+// cards and unsecured loans after, with the lender told early. The third body is a government agency, and it
+// gives the question, not a fixed list.
 //   United Kingdom: StepChange Debt Charity, "What debts to pay first" (priority debts: rent or mortgage,
 //     council tax, court fines, energy; "the consequences of not paying them are more serious").
 //   Australia: National Debt Helpline, "Prioritise your debts" (rent or mortgage first, then rates, the car
-//     needed for work, energy and water; cards and personal loans after, with hardship arrangements).
-//   United States: Consumer Financial Protection Bureau, "Behind on bills?" (weigh the risk of not paying each
-//     bill; keep housing and utilities; call before a payment is missed).
+//     needed for work, energy and water; then credit cards, phone and internet bills, rental leases and payday
+//     loans, with hardship arrangements).
+//   United States: Consumer Financial Protection Bureau, "Behind on bills?" and the "Prioritizing bills" tool of
+//     its Your Money, Your Goals toolkit (weigh the consequences of not paying each bill; call before a payment
+//     is missed). The 2017 blog post that introduced them is now marked as archived.
 export const BILL_ORDER_SOURCES = [
   { country: 'United Kingdom', body: 'StepChange' },
   { country: 'Australia', body: 'the National Debt Helpline' },

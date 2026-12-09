@@ -7,7 +7,7 @@
 export default {
   id: 'food-science',
   title: 'Food Science: Why Food Keeps, Spoils and Changes',
-  tagline: 'Why bread goes stale, honey never spoils and a tin lasts for years: the science of safe, fresh food.',
+  tagline: 'Why bread goes stale, a jar of honey keeps and a tin lasts for years: the science of safe, fresh food.',
   category: 'health',
   level: 'Beginner',
   color: 'orange',

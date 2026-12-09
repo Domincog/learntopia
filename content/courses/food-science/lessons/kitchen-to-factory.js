@@ -165,7 +165,8 @@ export default {
         const held = s.sticky || s.ratio <= 1;
         if (!held && !s.changed.length) return 'Change the mix first: make the nuts smaller, or turn on the coat of oil.';
         if (s.shakes < 30) return `Now test it: shake until the counter reaches 30. It shows ${s.shakes}.`;
-        if (!held) return `Nuts ${s.ratio} times as wide as the seeds still rise. Nearer sizes only slow them down, and every further shake lifts them a little more. Slide the nuts all the way down to the size of the seeds, or turn on the oil, and test again.`;
+        if (!held && s.ratio <= 1.4) return `Nuts ${s.ratio} times as wide as the seeds still rise, only more slowly. After 30 shakes the jar may look mixed, and every further shake lifts the nuts a little more. Slide the nuts all the way down to the size of the seeds, or turn on the oil, and test again.`;
+        if (!held) return `Nuts ${s.ratio} times as wide as the seeds still rise to the top. Slide the nuts all the way down to the size of the seeds, or turn on the oil, and test again.`;
         return true;
       },
       solution: { ratio: 1, shakes: 30 },

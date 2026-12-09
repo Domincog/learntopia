@@ -1028,6 +1028,11 @@ test('uneven-income: simulator, buffer, table and card-month steps', () => {
   const wageWhy = flat(raw('uneven-income', 'wage').explain);
   assert.ok(wageWhy.includes('down to nothing after month 4') && wageWhy.includes(`back at \\$${grouped(buffer)} after month 6`));
   assert.deepEqual([bufferAfter(buffer, pays, best, 4), bufferAfter(buffer, pays, best, 6)], [0, buffer]);
+  // the lean months are the ones paid below the average, and the answer is hindsight: the explanation says both
+  const lean = pays.map((pay, i) => (pay < total / pays.length ? i + 1 : 0)).filter(Boolean);
+  assert.deepEqual(lean, [1, 3, 4]);
+  assert.ok(wageWhy.includes(`enough to carry the lean months ${lean.slice(0, -1).join(', ')} and ${lean[lean.length - 1]}`), wageWhy);
+  assert.match(wageWhy, /found by looking back over all six months; in month 1, nobody can see month 4/);
 
   // the table: a wage a little below the average, month by month
   const table = resolveStep(raw('uneven-income', 'buffer-table'), makeRng(1), 'buffer-table');
@@ -1054,6 +1059,14 @@ test('uneven-income: simulator, buffer, table and card-month steps', () => {
   const billsWhy = flat(bills.explain);
   assert.ok(billsWhy.includes(`come to \\$${grouped(firstSum)}`) && billsWhy.includes(`leaves \\$${grouped(has - firstSum)} towards \\$${grouped(laterSum)}`));
   for (const [country, body] of FACTS.billOrder) assert.ok(billsWhy.includes(`${body} (${country})`), `${body} is named as a source`);
+  // StepChange and the National Debt Helpline are debt-advice services and publish the order; the Consumer Financial
+  // Protection Bureau is a government agency and gives the question (weigh the consequences), not a fixed list
+  assert.match(billsWhy, /the order that two debt-advice services give, StepChange \(United Kingdom\) and the National Debt Helpline \(Australia\)\. A government agency, the Consumer Financial Protection Bureau \(United States\), likewise asks people to weigh what happens if each bill goes unpaid/);
+  // the person is not Mira, whose pay (2,000), rent (1,000) and bus pass (100) are fixed in the budgeting lesson
+  assert.ok(!/\bMira\b/.test(`${flat(bills.text)} ${billsWhy}`) && /^Mele's hours have been cut/.test(flat(bills.text)));
+  assert.ok(!lessons.budgeting.steps.some((x) => /\bMele\b/.test(`${x.text || ''} ${x.explain || ''}`)));
+  // what follows is said of the example person, not to the learner
+  assert.match(billsWhy, /the ones for her to act on: the subscriptions can be cancelled, and the card company and the lender can be told before a payment is missed/);
   for (const [, name, contact] of FACTS.help.debt) assert.ok(billsWhy.includes(name) && billsWhy.includes(contact), `${name} is offered`);
 
   // one month of a credit card
@@ -1067,6 +1080,7 @@ test('uneven-income: simulator, buffer, table and card-month steps', () => {
   assert.deepEqual([afterFood, statement, current, still], [shoes + food, shoes + food, shoes + food + ticket, statement]);
   assert.ok(ev.shoes.year < ev.statement.year && ev.food.year < ev.statement.year && ev.ticket.year > ev.statement.year && ev.due.year > ev.ticket.year);
   assert.deepEqual(dollars(ev.due.note), [statement, ticket]);
+  assert.match(flat(ev.due.note), /On a card with a grace period, if the whole statement balance/, 'the rule is tied to the grace period where it is stated');
   assert.deepEqual(dollars(month.explain), [statement, current, minimum]);
   assert.match(flat(month.explain), /some have no grace period/);
   assert.ok(lessons.borrowing.steps.some((x) => /\*\*grace period\*\*/.test(x.text || '')), 'the grace period was introduced in the borrowing lesson');
@@ -1610,6 +1624,15 @@ test('teach before you ask: every worked example is re-derived here, and no gene
     `${usd(12000)} + ${usd(400)} − ${usd(300)} = **${usd(12000 + 400 - 300)}**`, `${usd(12000)} + ${usd(150)} − ${usd(300)} = **${usd(12000 + 150 - 300)}**, less than was put in`);
   for (const [country, name] of FACTS.termNames) assert.ok(shown('uneven-income', 'teach-term').includes(`${name}`) && shown('uneven-income', 'teach-term').includes(country), `${country}: ${name}`);
   never('uneven-income', 'term-penalty', 'put **\\$12,000**');
+  // a fixed term usually, not always, pays more than an instant-access account; no year is attached to the names
+  has('uneven-income', 'teach-term', 'usually pays more interest than an account that can be emptied at any time');
+  assert.ok(!/Names in \d{4}/.test(shown('uneven-income', 'teach-term')));
+  assert.ok(lessons['uneven-income'].recap.some((line) => /\*\*fixed-term deposit\*\* usually pays more/.test(line)));
+  // the recap agrees with the budgeting lesson (a plan built on a low month) and with the buffer steps of this one
+  assert.match(lessons.budgeting.recap.join(' '), /irregular income calls for a plan built on a low month and a buffer/);
+  assert.ok(lessons['uneven-income'].recap.some((line) => /With no buffer, only a plan built on a low month holds; a \*\*buffer account\*\* can pay a level wage, a little below the average/.test(line)));
+  assert.ok(!/Most people/.test(flat(raw('uneven-income', 'hook').explain)), 'no claim about most people that has no source');
+  has('uneven-income', 'teach-tax', 'depends on the country, on the costs of the work, and on the whole year\'s income');
 
   // 7 · investing
   has('investing', 'name', 'A fund holds 40 companies', `100% ÷ 40 = **${100 / 40}%**`);

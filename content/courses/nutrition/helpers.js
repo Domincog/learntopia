@@ -427,10 +427,12 @@ export const VITAMIN_C_NEED = { average: 75, sd: 7.5, recommended: 90, upper: 20
 // The two numbers, as three bodies name them. United States and Canada: Institute of Medicine / National
 // Academies, Dietary Reference Intakes, from 1997; the allowance meets the needs of 97 to 98 in 100 [S].
 // United Kingdom: Department of Health (COMA), Dietary Reference Values, 1991; the RNI covers 97.5% [S].
-// European Union: EFSA, principles for deriving Dietary Reference Values, 2010; the PRI covers 97.5% [K].
+// European Union: the names Average Requirement and Population Reference Intake come from the Scientific
+// Committee for Food, "Nutrient and energy intakes for the European Community" (1993); EFSA kept them in its
+// principles for deriving Dietary Reference Values (2010) [S]; the PRI covers 97.5% [K].
 export const INTAKE_NAMES = [
   { where: 'United States and Canada', since: 1997, half: 'Estimated Average Requirement (EAR)', nearlyAll: 'Recommended Dietary Allowance (RDA)' },
-  { where: 'European Union', since: 2010, half: 'Average Requirement (AR)', nearlyAll: 'Population Reference Intake (PRI)' },
+  { where: 'European Union', since: 1993, half: 'Average Requirement (AR)', nearlyAll: 'Population Reference Intake (PRI)' },
   { where: 'United Kingdom', since: 1991, half: 'Estimated Average Requirement (EAR)', nearlyAll: 'Reference Nutrient Intake (RNI)' },
 ];
 export const COVERAGE = { low: 97, high: 98 };
@@ -461,7 +463,9 @@ export const LABEL_IRON = { euMg: 14, usMg: 18 };
 // Iron (US National Institutes of Health, Office of Dietary Supplements, iron fact sheet for health
 // professionals) [S]: about 14 to 18 in 100 from mixed diets that include meat, seafood and vitamin C, and about
 // 5 to 12 in 100 from vegetarian diets. Vitamin C, meat, poultry and seafood raise the absorption of non-haem
-// iron; phytate (in grains and beans) and some polyphenols (in tea, coffee and some other plant foods) lower it.
+// iron; phytate (in grains and beans) and certain polyphenols lower it. The fact sheet does not name the drinks:
+// tea and coffee are named by the NHS (United Kingdom), "Iron deficiency anaemia" (nhs.uk, read December 2026) [S].
+// Meat, poultry and seafood hold haem and non-haem iron; plants and fortified foods hold non-haem iron only [S].
 export const IRON_ABSORBED = { mixed: [14, 18], vegetarian: [5, 12] };
 // Calcium, measured in the same volunteers with labelled foods: spinach 5.1 in 100 against milk 27.6 (Heaney,
 // Weaver & Recker, American Journal of Clinical Nutrition 1988) [S]; kale 40.9 against milk 32.1 (Heaney &

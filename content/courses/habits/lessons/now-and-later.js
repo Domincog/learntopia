@@ -105,7 +105,7 @@ export default {
       figure: {
         type: 'plot', height: 250, x: [0, 400], y: [0, 70], xStep: 50, yStep: 10, xLabel: 'days to wait', yLabel: 'feels worth today',
         fns: [{ expr: `60/(1 + ${K}*x)`, color: 'blue' }],
-        points: [{ id: 'P', x: 0, on: 0, drag: 'x', snap: 10, color: 'orange' }],
+        points: [{ id: 'P', x: 100, on: 0, drag: 'x', snap: 10, color: 'orange' }],
         readouts: [
           { label: 'days to wait', expr: 'Px', digits: 0 },
           { label: 'feels worth today, in dollars', expr: 'f0(Px)', digits: 0 },
@@ -187,7 +187,7 @@ export default {
         - Choosing a week ahead, **${FACTS.snackFruitFirst} of the ${FACTS.snackPeople}** asked for fruit.
         - A week later the researchers came back with the snacks and said that anyone could still change. About **7 in every 10** of those who had asked for fruit switched to chocolate or a salty snack. Of the other ${FACTS.snackPeople - FACTS.snackFruitFirst}, about ${FACTS.snackSwitchedToFruit} switched to fruit.
 
-        Hunger at the moment of choosing mattered as well. It is one study, but a second team found the same pattern with films: people picked more "worthy" films for later evenings than for tonight (${cite('read1999')}).
+        Hunger at the moment of choosing mattered as well. It is one study, but a second one found the same pattern with films: people picked more "worthy" films for later evenings than for tonight (${cite('read1999')}).
       `,
     },
     {

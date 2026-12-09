@@ -20,8 +20,8 @@ const TAX_EX = { payment: 2000, rate: 25 };
 const TERM_EX = { deposit: 12000, rate: 5, monthly: 50, penaltyMonths: 6, late: 8, early: 3 };
 const BUFFER_EX = { start: 500, wage: 2000 };
 
-// Mira's month for the sorting step.
-const MIRA = { has: 1100, first: [['Rent', 600], ['Electricity and gas', 120], ['Groceries', 250], ['The bus pass she needs to get to work', 60]], after: [['The minimum payment on a credit card', 90], ['A personal loan payment', 270], ['Streaming and gym subscriptions', 60]] };
+// Mele's month for the sorting step. (Not Mira: her pay, rent and bus pass are fixed in the budgeting lesson.)
+const MELE = { name: 'Mele', has: 1100, first: [['Rent', 600], ['Electricity and gas', 120], ['Groceries', 250], ['The bus pass she needs to get to work', 60]], after: [['The minimum payment on a credit card', 90], ['A personal loan payment', 270], ['Streaming and gym subscriptions', 60]] };
 const sum = (rows) => rows.reduce((t, row) => t + row[1], 0);
 
 // Farid's six months.
@@ -68,7 +68,7 @@ export default {
       explain: r`
         **A quarter longer.** ${money(DARA.savings)} ÷ ${money(DARA.less)} = ${runwayMonths(DARA.savings, DARA.less)} months, seven and a half. That is one and a half months more than 6, and one and a half is a quarter of 6. Spending a fifth less buys more than a fifth more time.
 
-        Most people meet a stretch like Dara's at some point: a job ends, an illness comes, or the work is the kind that comes and goes. This lesson is about the sums that help then, and they are the same sums for everyone.
+        Many people meet a stretch like Dara's at some point: a job ends, an illness comes, or the work is the kind that comes and goes. This lesson is about the sums that help then, and they are the same sums for everyone.
       `,
     },
     {
@@ -102,7 +102,7 @@ export default {
       text: r`
         The line shows Dara's ${money(DARA.savings)} running down, month by month.
 
-        First set her spending to 1,600 dollars, a fifth less, and read how long the savings last. Then **find a way to make them last exactly ${DARA.target} months.** You may change her spending, her income from part-time work, or both.
+        First set her spending to ${money(DARA.less)}, a fifth less, and read how long the savings last. Then **find a way to make them last exactly ${DARA.target} months.** You may change her spending, her income from part-time work, or both.
       `,
       widget: {
         type: 'plot', height: 280, x: [0, 16], y: [0, 13000], xStep: 2, yStep: 2000, pad: { l: 64 },
@@ -190,20 +190,20 @@ export default {
       tone: 'sober',
       title: 'Which bills first?',
       text: r`
-        Mira's hours have been cut. This month she has ${money(MIRA.has)}, and her bills come to ${money(sum(MIRA.first) + sum(MIRA.after))}.
+        ${MELE.name}'s hours have been cut. This month she has ${money(MELE.has)}, and her bills come to ${money(sum(MELE.first) + sum(MELE.after))}.
 
         **Sort the bills with the question: what happens if this is not paid?**
       `,
       buckets: ['Pay first', 'After those: ask, pause or cancel'],
       items: [
-        ...MIRA.first.map(([text, amount]) => ({ text: r`${text}: ${money(amount)}`, bucket: 0 })),
-        { text: r`${MIRA.after[0][0]}: ${money(MIRA.after[0][1])}`, bucket: 1, why: 'A missed card payment brings a fee and a mark on the credit record, but not the loss of a home or of heating. A card company can often agree a lower payment when it is told early.' },
-        { text: r`${MIRA.after[1][0]}: ${money(MIRA.after[1][1])}`, bucket: 1, why: 'An unsecured loan comes after the essentials. The lender can often agree smaller payments or a pause when asked before a payment is missed.' },
-        { text: r`${MIRA.after[2][0]}: ${money(MIRA.after[2][1])}`, bucket: 1, why: 'This is spending that can wait: it can be paused or cancelled, and started again later.' },
+        ...MELE.first.map(([text, amount]) => ({ text: r`${text}: ${money(amount)}`, bucket: 0 })),
+        { text: r`${MELE.after[0][0]}: ${money(MELE.after[0][1])}`, bucket: 1, why: 'A missed card payment brings a fee and a mark on the credit record, but not the loss of a home or of heating. A card company can often agree a lower payment when it is told early.' },
+        { text: r`${MELE.after[1][0]}: ${money(MELE.after[1][1])}`, bucket: 1, why: 'An unsecured loan comes after the essentials. The lender can often agree smaller payments or a pause when asked before a payment is missed.' },
+        { text: r`${MELE.after[2][0]}: ${money(MELE.after[2][1])}`, bucket: 1, why: 'This is spending that can wait: it can be paused or cancelled, and started again later.' },
       ],
       explain: paras(
-        r`The first four come to ${money(sum(MIRA.first))}, which Mira's ${money(MIRA.has)} covers. That leaves ${money(MIRA.has - sum(MIRA.first))} towards ${money(sum(MIRA.after))} of other bills. So those are the ones to act on: cancel what can wait, and speak to the card company and the lender before the payments are missed.`,
-        r`This is the order that debt-advice bodies give: ${BILL_ORDER_SOURCES.map((b) => `${b.body} (${b.country})`).join(', ')}, as published in 2026. When even the first group cannot be covered, free and independent help exists. Some examples:`,
+        r`The first four come to ${money(sum(MELE.first))}, which ${MELE.name}'s ${money(MELE.has)} covers. That leaves ${money(MELE.has - sum(MELE.first))} towards ${money(sum(MELE.after))} of other bills. So those are the ones for her to act on: the subscriptions can be cancelled, and the card company and the lender can be told before a payment is missed.`,
+        r`This is the order that two debt-advice services give, ${BILL_ORDER_SOURCES.slice(0, 2).map((b) => `${b.body} (${b.country})`).join(' and ')}. A government agency, ${BILL_ORDER_SOURCES[2].body} (${BILL_ORDER_SOURCES[2].country}), likewise asks people to weigh what happens if each bill goes unpaid. (All read in 2026.) When even the first group cannot be covered, free and independent help exists. Some examples:`,
         helpTable(HELP.debt),
       ),
     },
@@ -232,7 +232,7 @@ export default {
       text: r`
         ${F.name} starts with ${money(F.buffer)} in his buffer account. Each month his pay goes in (${payList}) and the wage you choose comes out. The line shows what is in the buffer after each month; below the red line, the account is empty and the wage cannot be paid.
 
-        Try the best month's 3,400 dollars first, and watch. Then **find the highest wage at which the buffer never goes below zero.**
+        Try the best month's ${money(PAY_BEST)} first, and watch. Then **find the highest wage at which the buffer never goes below zero.**
       `,
       widget: {
         type: 'plot', height: 280, x: [0, 6.2], y: [-2000, 6000], xStep: 1, yStep: 1000, pad: { l: 64 },
@@ -259,7 +259,7 @@ export default {
       explain: r`
         **${money(PAY_MEAN)}**: exactly the average of the six months. At that wage the buffer is down to nothing after month 4, and back at ${money(F.buffer)} after month 6, because over the half-year what went out equals what came in.
 
-        At the best month's ${money(PAY_BEST)} the buffer was empty in the first month. No buffer can pay out more than the average for long. And this one could pay the average only because it began with ${money(F.buffer)}, enough to carry the lean months 3 and 4.
+        At the best month's ${money(PAY_BEST)} the buffer was empty in the first month. No buffer can pay out more than the average for long. And this one could pay the average only because it began with ${money(F.buffer)}, enough to carry the lean months 1, 3 and 4. It was also found by looking back over all six months; in month 1, nobody can see month 4.
       `,
     },
     {
@@ -345,7 +345,7 @@ export default {
           { id: 'food', year: 21, label: 'Groceries', short: 'Food', color: 'blue', note: r`Groceries for ${money(CARD_MONTH.food)}, on the card. She owes ${money(CARD_MONTH.statement)}.` },
           { id: 'statement', year: 30, label: 'Statement', short: 'Statement', color: 'orange', note: r`The period ends and the statement is drawn up. **Statement balance: ${money(CARD_MONTH.statement)}.** Minimum payment: ${money(CARD_MONTH.minimum)}. Due date: day 55.` },
           { id: 'ticket', year: 38, label: 'Train ticket', short: 'Ticket', color: 'blue', note: r`A train ticket for ${money(CARD_MONTH.ticket)}, on the card. It belongs to the next period. Her **current balance** is now ${money(CARD_MONTH.current)}; the statement balance is still ${money(CARD_MONTH.statement)}.` },
-          { id: 'due', year: 55, label: 'Payment due', short: 'Due', color: 'red', note: r`This is the due date. If the whole statement balance of ${money(CARD_MONTH.statement)} has been paid by this day, no interest is charged on those purchases. The ${money(CARD_MONTH.ticket)} waits for the next statement.` },
+          { id: 'due', year: 55, label: 'Payment due', short: 'Due', color: 'red', note: r`This is the due date. On a card with a grace period, if the whole statement balance of ${money(CARD_MONTH.statement)} has been paid by this day, no interest is charged on those purchases. The ${money(CARD_MONTH.ticket)} waits for the next statement.` },
         ],
         alt: 'A line of days from 1 to 60 with six events of one month on a credit card: the period starts on day 1, shoes are bought on day 9, groceries on day 21, the statement is drawn up on day 30, a train ticket is bought on day 38, and the payment is due on day 55.',
       },
@@ -395,7 +395,7 @@ export default {
         Per cent means "in every hundred". ${money(TAX_EX.payment)} is ${TAX_EX.payment / 100} hundreds, so ${TAX_EX.rate}% of it is ${TAX_EX.payment / 100} × ${TAX_EX.rate} = **${money((TAX_EX.payment * TAX_EX.rate) / 100)}** for tax. That leaves ${money(TAX_EX.payment)} − ${money((TAX_EX.payment * TAX_EX.rate) / 100)} = **${money(TAX_EX.payment - (TAX_EX.payment * TAX_EX.rate) / 100)}** to live on.
         :::
 
-        The share that fits depends on the country and on the whole year's income, because tax is charged in bands. A tax office or an accountant can say what applies.
+        The share that fits depends on the country, on the costs of the work, and on the whole year's income, because tax is charged in bands. A tax office or an accountant can say what applies.
       `,
     },
     {
@@ -434,7 +434,7 @@ export default {
       type: 'info',
       title: 'A higher rate for money that stays put',
       text: r`
-        A **fixed-term deposit** pays more interest in exchange for a promise: the money stays where it is until the term ends. (Names in ${TAX_ADVANCE_YEAR}: a ${TERM_NAMES[0].name}, in the ${TERM_NAMES[0].country}; a ${TERM_NAMES[1].name} in the ${TERM_NAMES[1].country}; a ${TERM_NAMES[2].name} in ${TERM_NAMES[2].country}.)
+        A **fixed-term deposit** usually pays more interest than an account that can be emptied at any time, in exchange for a promise: the money stays where it is until the term ends. (It is called a ${TERM_NAMES[0].name}, in the ${TERM_NAMES[0].country}; a ${TERM_NAMES[1].name} in the ${TERM_NAMES[1].country}; a ${TERM_NAMES[2].name} in ${TERM_NAMES[2].country}.)
 
         Taking the money out early usually costs a **penalty**, commonly a number of months' interest. Some deposits do not allow it at all.
 
@@ -499,8 +499,8 @@ export default {
   recap: [
     '**Runway** = money ÷ what leaves each month. If some income remains, divide by the gap between spending and income. Spending a fifth less makes money last a quarter longer.',
     'When money will not cover everything, bills are ordered by what happens if they go unpaid: home, energy, food and getting to work first. Telling lenders early opens options, and free debt advice exists.',
-    'Uneven pay is planned from its average or below, never from its best month. A **buffer account** turns it into a level wage.',
-    'A balance leaves out pending payments, bills about to leave, and tax that is owed later. A **fixed-term deposit** pays more for money that stays put, and charges a penalty for leaving early.',
+    'Uneven pay is described by its average, never by its best month. With no buffer, only a plan built on a low month holds; a **buffer account** can pay a level wage, a little below the average.',
+    'A balance leaves out pending payments, bills about to leave, and tax that is owed later. A **fixed-term deposit** usually pays more for money that stays put, and charges a penalty for leaving early.',
   ],
   next: 'Next: money that will not be needed for many years can be put to work. What do you own when you own a share?',
 };

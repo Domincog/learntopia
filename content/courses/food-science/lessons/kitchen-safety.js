@@ -119,17 +119,15 @@ export default {
       type: 'info',
       title: 'Cook: the centre counts',
       text: `
-        The middle of a piece of food is the last part to get hot, so that is where to judge it. The trouble is judging. **Colour misleads in both directions**: in one study, ${BROWN_EARLY} beef burgers turned brown inside before they were hot enough, and safely cooked meat can stay pink.
+        The middle of a piece of food is the last part to get hot, so that is where to judge it. **Colour misleads in both directions**: in one study, ${BROWN_EARLY} beef burgers turned brown inside before they were hot enough, and safely cooked meat can stay pink.
 
-        A **food thermometer** pushed into the thickest part measures what the eye can only guess. Each agency publishes the temperatures to look for:
+        A **food thermometer** in the thickest part measures what the eye can only guess:
 
         | Body | Poultry | Minced meat |
         |---|---|---|
         ${rows(COOK_TEMPS, (t) => [t.body, t.poultry, t.mince])}
 
-        The figures differ because of the trade from lesson 5: a lower temperature held for longer does the same job. Use the chart of your own country's agency.
-
-        The agencies also differ about cooking without a thermometer. The United Kingdom's agency (2017) describes checks by eye for a home cook: no pink meat, juices that run clear, steaming hot right through. The United States' agencies (2025) say that colour cannot be relied on and ask for a thermometer.
+        The figures differ because a lower temperature held for longer does the same job (lesson 5). Without a thermometer the advice differs too: the United Kingdom's agency (2017) describes checks by eye (no pink meat, clear juices, steaming hot), while the United States' agencies (2025) say colour cannot be relied on. Follow your own country's agency.
       `,
     },
     {

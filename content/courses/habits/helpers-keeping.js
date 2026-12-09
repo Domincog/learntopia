@@ -139,7 +139,7 @@ export const STUDIES = {
     authors: 'Juliana Breines and Serena Chen', cite: 'Breines and Chen, 2012', year: 2012,
     source: 'Self-compassion increases self-improvement motivation. Personality and Social Psychology Bulletin 38(9), 1133-1143.',
     sample: 'Four experiments with students at one university in the United States. In the third, 86 students were analysed in three groups of 29, 27 and 30.',
-    finding: 'After a hard vocabulary test (average 4 right out of 10), students who heard a kind message about the result studied for the next test for about 5 minutes, against about 4 minutes after a message praising their ability and about 3 and a half minutes after no message.',
+    finding: 'After a hard vocabulary test (average 4 right out of 10), students who read a kind message about the result studied for the next test for about 5 minutes, against about 4 minutes after a message praising their ability and about 3 and a half minutes after no message. The kind message is quoted in the lesson word for word.',
     status: 'Small experiments from one laboratory, measuring minutes of study on one occasion. Not a large replication.',
     checked: '[P] full text of experiment 3: 306.5, 229.9 and 203.2 seconds',
   },
@@ -274,6 +274,14 @@ export const STUDIES = {
     status: 'A widely used theory with many supporting studies, most of them surveys. Reviews find the pattern fairly consistently, for example for exercise.',
     checked: '[P] published abstract; [R] review of 66 exercise studies (Teixeira and colleagues 2012)',
   },
+  teixeira2012: {
+    authors: 'Pedro Teixeira, Eliana Carraça, David Markland, Marlene Silva and Richard Ryan', cite: 'Teixeira and colleagues, 2012', year: 2012,
+    source: 'Exercise, physical activity, and self-determination theory: a systematic review. International Journal of Behavioral Nutrition and Physical Activity 9, 78.',
+    sample: 'A review of 66 studies of exercise and physical activity.',
+    finding: 'People who exercised because they valued or enjoyed it kept it up more than people who did it under pressure. Feeling competent at it also went with keeping it up.',
+    status: 'A systematic review. Most of the studies it covers are surveys, so they show what goes together.',
+    checked: '[P] published abstract: 66 studies, direction of the findings, mostly non-experimental',
+  },
   lepper1973: {
     authors: 'Mark Lepper, David Greene and Richard Nisbett', cite: 'Lepper, Greene and Nisbett, 1973', year: 1973,
     source: 'Undermining children\'s intrinsic interest with extrinsic reward: a test of the "overjustification" hypothesis. Journal of Personality and Social Psychology 28(1), 129-137.',
@@ -325,6 +333,7 @@ export const FACTS = {
   goals: { years: 35, tasks: 100, people: 40000, countries: 8 },                                           // locke2002
   jobs: { students: 83, reached: 40, yearsLater: 2 },                                                      // oettingen2002
   woop: { studies: 21, people: 15907 },                                                                    // wang2021
+  motives: { studies: 66 },                                                                                // teixeira2012
   lepper: { children: 51 },                                                                                // lepper1973
   monitoring: { studies: 138, people: 19951 },                                                             // harkin2016
 };
@@ -361,11 +370,11 @@ export const STOPPING_FIGURE = {
   content:
     '<text class="fig-label" x="8" y="18">With stopping cues</text>' +
     [0, 1, 2].map((i) => {
-      const x = 8 + i * 118;
-      return `<rect class="fill-blue-soft stroke-ink" stroke-width="2.5" x="${x}" y="28" width="78" height="38" rx="8"/>` +
-        `<text class="fig-label-sm" x="${x + 39}" y="52" text-anchor="middle">episode</text>` +
-        `<line class="stroke-orange" stroke-width="3" stroke-linecap="round" x1="${x + 98}" y1="26" x2="${x + 98}" y2="68"/>` +
-        `<text class="fig-label-sm text-orange" x="${x + 98}" y="84" text-anchor="middle">carry on?</text>`;
+      const x = 8 + i * 112;
+      return `<rect class="fill-blue-soft stroke-ink" stroke-width="2.5" x="${x}" y="28" width="72" height="38" rx="8"/>` +
+        `<text class="fig-label-sm" x="${x + 36}" y="52" text-anchor="middle">episode</text>` +
+        `<line class="stroke-orange" stroke-width="3" stroke-linecap="round" x1="${x + 90}" y1="26" x2="${x + 90}" y2="68"/>` +
+        `<text class="fig-label-sm text-orange" x="${x + 90}" y="84" text-anchor="middle">carry on?</text>`;
     }).join('') +
     '<text class="fig-label" x="8" y="112">Cues removed</text>' +
     '<rect class="fill-blue-soft stroke-ink" stroke-width="2.5" x="8" y="122" width="344" height="38" rx="8"/>' +
@@ -393,11 +402,11 @@ export const CUE_ITEMS = [
 
 // What each design feature changes, in the words of lesson 3 (cue, reward) and lesson 4 (friction, default).
 export const FEATURES = [
-  { name: 'Infinite scroll', what: 'The page loads more as you near the bottom', does: 'Removes a stopping cue: there is no bottom to reach' },
-  { name: 'Autoplay', what: 'The next video starts by itself', does: 'Makes carrying on the **default**: what happens if you do nothing' },
-  { name: 'Notification or red badge', what: 'A sound, a banner, a red dot with a number', does: 'A **cue** that arrives from outside, at a time the product chooses' },
-  { name: 'Streak', what: 'A count of days in a row that drops to zero after one missed day', does: 'Makes stopping cost something you have built up' },
-  { name: 'Pull to refresh', what: 'Pull the page down, and sometimes there is something new', does: 'A reward that comes unpredictably (the next two screens)' },
+  { name: 'Infinite scroll', what: 'More loads as you near the bottom', does: 'Removes a stopping cue: there is no bottom to reach' },
+  { name: 'Autoplay', what: 'The next video starts by itself', does: 'Makes carrying on the **default** (lesson 4): what happens if you do nothing' },
+  { name: 'Notification or red badge', what: 'A sound, a banner, a red dot', does: 'A **cue** (lesson 3) sent from outside, when the product chooses' },
+  { name: 'Streak', what: 'A count of days in a row, back to zero after one miss', does: 'Makes stopping cost something you have built up' },
+  { name: 'Pull to refresh', what: 'Pull down, and sometimes there is something new', does: 'A reward that comes unpredictably (the next two screens)' },
 ];
 export const FEATURE_PAIRS = [
   ['A language app shows "47 days in a row" and resets it to 0 after one missed day', 'Stopping now costs something built up'],
@@ -560,7 +569,7 @@ export const RUNGS = [
   { id: 'choose', label: 'Choose the situation', hint: 'Be where the temptation is not' },
   { id: 'change', label: 'Change the situation', hint: 'Move it, cover it, add effort' },
   { id: 'attention', label: 'Direct attention', hint: 'It is there: look elsewhere' },
-  { id: 'rethink', label: 'Rethink', hint: 'Change what you tell yourself about it' },
+  { id: 'rethink', label: 'Rethink', hint: 'Change what you tell yourself' },
   { id: 'resist', label: 'Resist', hint: 'Full pull: hold out' },
 ];
 export const RUNG_ORDER = RUNGS.map((x) => x.id);
@@ -578,13 +587,13 @@ export const LADDER_CASES = {
     },
   },
   diego: {
-    who: 'Diego wants to practise the piano for 15 minutes each evening. The pull: a series on the TV.',
+    who: 'Diego wants to practise the piano each evening. The pull: a TV series.',
     options: {
-      choose: 'Practises at the community hall on his way home, before he reaches the sofa',
-      change: 'At home, puts the TV remote in a drawer in another room',
+      choose: 'Practises at the community hall on his way home',
+      change: 'Puts the TV remote in a drawer in another room',
       attention: 'Sits with his back to the TV and keeps his eyes on the music',
       rethink: 'Tells himself: "The series will still be there in 15 minutes"',
-      resist: 'Sits on the sofa with the series on screen and tries not to press play',
+      resist: 'Sits on the sofa, series on screen, and tries not to press play',
     },
   },
   hana: {
@@ -608,12 +617,12 @@ export const LADDER_CASES = {
     },
   },
   lucia: {
-    who: 'Lucia wants to do her language exercises on the train to work. The pull: the games on her phone.',
+    who: 'Lucia wants to do her language exercises every morning. The pull: the games on her phone.',
     options: {
-      choose: 'Does the exercises at the library before work, where she never plays games',
-      change: 'On the train, zips the phone into the bottom of her bag and takes out only the course book',
-      attention: 'Phone on the fold-down table: she keeps her eyes on the course book',
-      rethink: 'Tells herself: "The game will still be there on the way home"',
+      choose: 'Does them at the library before work, where phones stay in a locker',
+      change: 'At home, puts the phone on a high shelf in another room before she starts',
+      attention: 'Phone on the table beside her: she keeps her eyes on the course book',
+      rethink: 'Tells herself: "The game will still be there at lunchtime"',
       resist: 'Opens the phone to the games screen and tries not to tap one',
     },
   },
@@ -635,16 +644,16 @@ export function ladderFigure(key) {
     alt: `Diagram: five points at which a person can act, from earliest to latest, with one example each. ${c.who} ${RUNGS.map((x, i) => `${i + 1}, ${x.label}: ${c.options[x.id]}.`).join(' ')}`,
   };
 }
-/** Check for the placing step: every card on the rung of the same id. Returns true, or a hint about what is off. */
+/** Check for the placing step: every card on the step of the same id. Returns true, or a hint about what is off. */
 export function ladderCheck(state) {
   const placed = (state && state.placed) || {};
   const left = RUNG_ORDER.filter((id) => !placed[id]);
-  if (left.length) return left.length === 1 ? 'One card is still waiting to be placed.' : `${left.length} cards are still waiting to be placed.`;
+  if (left.length) return left.length === 1 ? 'One option is still waiting to be placed.' : `${left.length} options are still waiting to be placed.`;
   const off = RUNG_ORDER.filter((id) => placed[id] !== id);
   if (!off.length) return true;
-  if (off.includes('choose') || off.includes('change')) return 'Look again at the two earliest rungs. In one option Diego is somewhere the TV is not. In the other he is at home and has changed the room.';
-  if (off.includes('attention') || off.includes('rethink')) return 'Two cards leave the room as it is. In one Diego changes where he looks, in the other what he tells himself.';
-  return 'Not yet: ask of each card how strong the pull already is when Diego acts.';
+  if (off.includes('choose') || off.includes('change')) return 'Look again at the two earliest steps. In one option Diego is somewhere the TV is not. In the other he is at home and has changed the room.';
+  if (off.includes('attention') || off.includes('rethink')) return 'Two of the options leave the room as it is. In one Diego changes where he looks, in the other what he tells himself.';
+  return 'Not yet: ask of each option how strong the pull already is when Diego acts.';
 }
 
 export const CLAIM_PAIRS = [

@@ -39,14 +39,14 @@ addStyles('strategy-ladder', `
   .widget-strategy-ladder .sl-rung { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 6px; align-items: stretch; }
   .widget-strategy-ladder .sl-pull { display: flex; justify-content: center; align-items: stretch; }
   .widget-strategy-ladder .sl-pull i { display: block; border: var(--bw) solid var(--edge); border-radius: 5px; background: var(--orange-soft); }
-  .widget-strategy-ladder .sl-body { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 4px; border: var(--bw) solid var(--edge); border-radius: var(--r); background: var(--surface); min-width: 0; }
+  .widget-strategy-ladder .sl-body { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 2px; border: var(--bw) solid var(--edge); border-radius: var(--r); background: var(--surface); min-width: 0; }
   .widget-strategy-ladder .sl-step { flex: 1 1 150px; min-width: 0; min-height: 40px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 8px; padding: 2px 6px; border: 0; border-radius: var(--r-sm); background: none; color: var(--ink); font: inherit; text-align: left; }
   .widget-strategy-ladder button.sl-step { cursor: pointer; }
   .widget-strategy-ladder button.sl-step:disabled { cursor: default; opacity: 1; color: var(--ink); }
   .widget-strategy-ladder .sl-num { grid-row: span 2; display: grid; place-items: center; width: 26px; height: 26px; border: var(--bw) solid var(--edge); border-radius: 999px; background: var(--surface); font-weight: 800; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
   .widget-strategy-ladder .sl-label { font-weight: 800; font-size: var(--fs-sm); line-height: 1.25; }
   .widget-strategy-ladder .sl-hint { grid-column: 2; font-size: var(--fs-xs); line-height: 1.25; color: var(--ink-3); }
-  .widget-strategy-ladder .sl-slot { flex: 2 1 230px; min-width: 0; min-height: 40px; display: grid; gap: 4px; align-content: center; padding: 3px; border: 2px dashed var(--hair); border-radius: var(--r-sm); }
+  .widget-strategy-ladder .sl-slot { flex: 2 1 230px; min-width: 0; min-height: 40px; display: grid; gap: 4px; align-content: center; padding: 2px; border: 2px dashed var(--hair); border-radius: var(--r-sm); }
   .widget-strategy-ladder .sl-slot.is-filled { border-color: transparent; padding: 0; }
   .widget-strategy-ladder .sl-empty { padding: 0 8px; font-size: var(--fs-xs); color: var(--ink-3); }
   .widget-strategy-ladder .sl-card { display: block; width: 100%; min-height: 40px; padding: 5px 10px; border: var(--bw) solid var(--edge); border-radius: var(--r-sm); background: var(--blue-soft); color: var(--ink); font: inherit; font-size: var(--fs-sm); line-height: 1.3; text-align: left; }
@@ -54,7 +54,7 @@ addStyles('strategy-ladder', `
   .widget-strategy-ladder button.sl-card:disabled { cursor: default; opacity: 1; color: var(--ink); }
   .widget-strategy-ladder .sl-card[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--blue); font-weight: 700; }
   .widget-strategy-ladder.is-armed button.sl-step { outline: 2px dashed var(--blue); outline-offset: -2px; }
-  .widget-strategy-ladder .sl-tray { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 6px; padding: 6px; border-radius: var(--r); background: var(--sunken); }
+  .widget-strategy-ladder .sl-tray { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 5px; padding: 5px 6px 6px; border-radius: var(--r); background: var(--sunken); }
   .widget-strategy-ladder .sl-traynote { grid-column: 1 / -1; margin: 0; font-size: var(--fs-xs); font-weight: 700; color: var(--ink-3); }
   .widget-strategy-ladder .sl-back { grid-column: 1 / -1; min-height: 40px; border: 2px dashed var(--blue); border-radius: var(--r-sm); background: none; color: var(--ink); font: inherit; font-size: var(--fs-sm); font-weight: 700; cursor: pointer; }
   .widget-strategy-ladder.is-compact .sl-hint, .widget-strategy-ladder.is-compact .sl-tray, .widget-strategy-ladder.is-compact .sl-who { display: none; }
@@ -65,7 +65,7 @@ export const DEFAULT_RUNGS = [
   { id: 'choose', label: 'Choose the situation', hint: 'Be where the temptation is not' },
   { id: 'change', label: 'Change the situation', hint: 'Move it, cover it, add effort' },
   { id: 'attention', label: 'Direct attention', hint: 'It is there: look elsewhere' },
-  { id: 'rethink', label: 'Rethink', hint: 'Change what you tell yourself about it' },
+  { id: 'rethink', label: 'Rethink', hint: 'Change what you tell yourself' },
   { id: 'resist', label: 'Resist', hint: 'Full pull: hold out' },
 ];
 

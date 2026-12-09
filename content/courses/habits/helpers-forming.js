@@ -532,18 +532,18 @@ const arrow = (d) => `<path class="fill-none stroke-ink" stroke-width="2.5" stro
 
 /** Lesson 1: the loop of putting off. A diagram, not a measurement. */
 export const MOOD_LOOP = {
-  type: 'svg', viewBox: '0 0 360 250', maxWidth: 420,
+  type: 'svg', viewBox: '0 0 360 262', maxWidth: 420,
   content:
-    box(110, 8, 140, 44, 'fill-surface', ['the task comes to mind']) +
-    box(214, 84, 138, 44, 'fill-orange-soft', ['an unpleasant feeling']) +
-    box(110, 160, 140, 44, 'fill-surface', ['do something else']) +
-    box(8, 84, 138, 44, 'fill-green-soft', ['relief, at once']) +
-    arrow('M252 36 Q292 44 290 80 M290 80 l-9 -7 M290 80 l5 -11') +
-    arrow('M290 132 Q290 172 254 182 M254 182 l9 -9 M254 182 l11 4') +
-    arrow('M106 182 Q70 172 70 132 M70 132 l-6 11 M70 132 l8 9') +
-    arrow('M70 80 Q70 44 106 34 M106 34 l-11 -2 M106 34 l-8 9') +
-    '<text class="fig-label-sm" x="180" y="228" text-anchor="middle">Later: the task is still there, with less time left.</text>' +
-    '<text class="fig-label-sm" x="180" y="244" text-anchor="middle">The relief has taught the delay.</text>',
+    box(110, 6, 140, 50, 'fill-surface', ['the task', 'comes to mind']) +
+    box(214, 88, 138, 50, 'fill-orange-soft', ['an unpleasant', 'feeling']) +
+    box(110, 170, 140, 50, 'fill-surface', ['do something', 'else']) +
+    box(8, 88, 138, 50, 'fill-green-soft', ['relief,', 'at once']) +
+    arrow('M254 32 Q292 40 290 84 M290 84 l-8 -8 M290 84 l6 -10') +
+    arrow('M290 142 Q290 186 254 196 M254 196 l9 -9 M254 196 l11 4') +
+    arrow('M106 196 Q70 186 70 142 M70 142 l-6 11 M70 142 l8 9') +
+    arrow('M70 84 Q70 40 106 32 M106 32 l-11 -2 M106 32 l-8 9') +
+    '<text class="fig-label-sm" x="180" y="240" text-anchor="middle">Later: the task is still there, with less time left.</text>' +
+    '<text class="fig-label-sm" x="180" y="256" text-anchor="middle">The relief has taught the delay.</text>',
   alt: 'A diagram of a loop with four boxes joined by arrows: the task comes to mind, an unpleasant feeling, do something else, relief at once, and back to the task coming to mind. Underneath: later the task is still there, with less time left, and the relief has taught the delay.',
 };
 

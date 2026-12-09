@@ -72,7 +72,12 @@ addStyles('unit-cost', `
   .widget-unit-cost .uc-chip svg { flex: none; width: 14px; height: 14px; }
   .widget-unit-cost .uc-amount { font-family: var(--font-body); font-weight: 800; font-size: 13px; fill: var(--ink); }
   .widget-unit-cost.is-compact .uc-chips, .widget-unit-cost.is-compact .uc-line { display: none; }
-  @container wcanvas (max-width: 470px) { .widget-unit-cost .uc-amount { font-size: 16px; } }
+  /* on a phone the drawing is about 0.6 of its design width: keep the amounts and the names of the two bars readable */
+  @container wcanvas (max-width: 470px) {
+    .widget-unit-cost .uc-amount { font-size: 16px; }
+    .widget-unit-cost text.fig-label-sm { font-size: 19px; }
+    .widget-unit-cost text.fig-label { font-size: 21px; }
+  }
 `);
 
 /* ------------------------------------------------------------ the sums */
@@ -327,7 +332,7 @@ function createPeriod(spec, env) {
   const money = (v) => `${cur}${amount(v)}`;
 
   const H = 150;
-  const ROW_A = 26;
+  const ROW_A = 30;   // room above for the bar's name at its larger phone size
   const ROW_B = 88;
   const BAR_H = 30;
   const top = periodFacts({ variable, fixed, sold: hi });

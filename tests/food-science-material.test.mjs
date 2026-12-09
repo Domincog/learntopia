@@ -591,6 +591,18 @@ test('sorting and matching steps agree with what the lessons teach', () => {
     assert.equal(needs[left], need);
     assert.ok(H.NEEDS.includes(need));
   }
+  // the vacuum-pack example is a food where microbes are the point (coffee is packed that way against staling),
+  // and the explanation does not leave a vacuum pack looking like a complete protection
+  assert.match(Object.keys(needs).find((l) => l.includes('air sucked out')), /hard cheese/);
+  assert.match(one('microbes', 'needs-match').explain, /a few dangerous bacteria grow only without air, a vacuum pack is never the only protection a moist food has/);
+  // lesson 4 teaches "stopped is not dead": lesson 2 must not call dry food safe from microbes
+  for (let seed = 1; seed <= 20; seed++) {
+    const neither = resolveStep(raw('food-changes', 'first-rancid'), makeRng(seed), 'first-rancid').options.find((o) => /^Neither/.test(o.text));
+    assert.match(neither.why, /Microbes cannot grow in a dry food/);
+    assert.ok(!/safe from microbes/.test(neither.why));
+  }
+  // a fridge figure is not stated as a rule in lesson 3 (the agencies' figures come side by side in lesson 5)
+  assert.match(flat(one('microbes', 'colder').explain), /At 5 °C, roughly the cold of a fridge/);
   const stop = pairs('food-changes', 'stop-browning');
   assert.match(stop[Object.keys(stop).find((l) => /lemon/.test(l))], /acid/);
   assert.match(stop[Object.keys(stop).find((l) => /fridge/.test(l))], /cold/);
@@ -671,6 +683,12 @@ test('facts of lesson 3: sizes, doubling, the WHO estimates, who is hit hardest'
   const scale = raw('microbes', 'scale').text;
   assert.match(scale, /about \*\*866 million people\*\*, almost 1 person in 9/);
   assert.match(scale, /about \*\*1\.5 million die\*\* \(estimates for 2021, published in 2026\)/);
+  // What the estimate counts (WHO fact sheet Food safety, 4 June 2026): chemical hazards as well as microbes.
+  // Dietary lead and arsenic alone account for about 1 million cardiovascular and 124,000 cancer deaths of the
+  // 1.52 million, so the screen must not let the death toll read as deaths from germs.
+  assert.match(scale, /The count covers harmful substances that get into food from polluted soil and water, such as lead and arsenic, as well as microbes\. Microbes cause most of the illnesses\. Lead and arsenic, whose harm builds up over years, account for most of the deaths/);
+  assert.ok((1000000 + 124000) / 1520000 > 0.5, 'lead and arsenic account for most of the deaths');
+  assert.ok(!/chemicals in (your|our|the) food/i.test(scale), 'contaminants, not a scare about "chemicals"');
   for (const group of GROUPS) assert.match(scale, group);
   assert.equal(H.AT_RISK.length, 4);
   // the multi-select asks about the same four groups and one healthy adult
@@ -684,6 +702,18 @@ test('facts of lesson 3: sizes, doubling, the WHO estimates, who is hit hardest'
   assert.match(toxins, /Heat kills the bacteria, but some toxins survive it\. \*Staphylococcus aureus\*/);
   assert.match(toxins, /\*Bacillus cereus\*, common on rice, does both/);
   assert.match(raw('microbes', 'two-problems').text, /the food can look, smell and taste normal/);
+});
+
+test('the colour key of the food bars is also given in words, with the grams and the order', () => {
+  // With `energy: false` the food-makeup widget shows no legend, and its narrow parts (fibre, fat, minerals) carry
+  // no name. So the text beside the first bar names every part from the left with its grams, and says that the
+  // order never changes: a reader who cannot tell the colours apart can still read the bar.
+  const four = flat(raw('inside-food', 'four').text).replace(/\[([a-z]+)\]\{\.[a-z]+\}/g, '$1');
+  assert.match(four, /From the left: water 36 g, carbohydrate 47 g, fibre 3 g, protein 9 g, fat 3 g, and a thin grey slice of minerals\. The parts always come in this order\./);
+  const explore = flat(raw('inside-food', 'explore').text).replace(/\[([a-z]+)\]\{\.[a-z]+\}/g, '$1');
+  assert.match(explore, /cut in the same order as before: water, carbohydrate, fibre, protein, fat, then grey for minerals/);
+  // the graded steps on the bars need only the water, which is the first part and is named in the picture or the feedback
+  assert.equal(raw('inside-food', 'explore').graded, false);
 });
 
 test('every figure has a text alternative, and every diagram says that it is a diagram', () => {

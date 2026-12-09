@@ -176,10 +176,11 @@ export default {
         params: { d: { min: FAST, max: SLOW, step: 2, value: FAST, label: 'levels off after', unit: 'days', color: 'orange' } },
         fns: [{ expr: '100*(1 - exp(-3*x/d))', color: 'blue' }],
         hlines: [{ y: 50, dashed: true, color: 'gray' }],
-        vlines: [{ x: FACTS.mythDays, dashed: true, color: 'ink' }],
+        points: [{ id: 'T', x: FACTS.mythDays, on: 0, color: 'ink', label: false }],
+        segments: [{ from: 'T', to: [FACTS.mythDays, 0], dashed: true, color: 'ink' }],
         labels: [{ x: 44, y: 8, text: 'day 21', color: 'ink' }, { x: 222, y: 56, text: 'half-way', color: 'gray' }],
         readouts: [{ label: 'how automatic on day 21', expr: `f0(${FACTS.mythDays})`, digits: 0, unit: '%' }],
-        alt: 'A curve of how automatic an action feels, as a percentage of its ceiling, against days of repeating it. It rises steeply at first and then flattens. A slider sets how many days it takes to level off, from 18 to 254. A dashed vertical line marks day 21 and a readout gives the height of the curve there.',
+        alt: 'A curve of how automatic an action feels, as a percentage of its ceiling, against days of repeating it. It rises steeply at first and then flattens. A slider sets how many days it takes to level off, from 18 to 254. A dashed vertical line and a dot mark day 21 on the curve, and a readout gives the height of the curve there.',
       },
       check: (s) => {
         const v = at21(s.d);
@@ -303,7 +304,7 @@ export default {
   recap: [
     'A **habit** is an action that a situation sets off with little thought, because it has been repeated there and rewarded. Doing something often is not enough.',
     'Its parts are a **cue**, an action and a **reward**. Repetition in the same **context** hands the starting from intention to the cue.',
-    'A habit runs with little attention and even against what the person wants now: cinema regulars ate stale popcorn in the cinema, but not in a meeting room.',
+    'A habit runs with little attention and even against what the person wants now: in the cinema, regulars ate as much stale popcorn as fresh, and in a meeting room they ate less of it.',
     'Forming one took from 18 to 254 days in the best-known study, with a middle value of 66. "21 days" comes from a 1960 self-help book, not from research, and one missed day does no measurable harm.',
     'To drop a habit, remove or change the cue, or put a new action on the same cue. Resisting in front of the cue is the hard way.',
   ],

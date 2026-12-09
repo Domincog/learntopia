@@ -147,8 +147,9 @@ const band = (key, g) => (g <= BANDS[key][0] ? 'low' : g > BANDS[key][1] ? 'high
 const VITAMIN_C_MEN = { average: 75, recommended: 90, upper: 2000, efsaRecommended: 110 };
 // Recommended intake and upper level for adult men, US and Canada (IOM 2000, 2001); EFSA's selenium upper level (2023).
 const UPPER = { 'Vitamin C': [90, 2000, 'mg'], 'Vitamin A': [900, 3000, 'µg'], Selenium: [55, 400, 'µg'] };
-// Names of the two reference numbers: IOM Dietary Reference Intakes (from 1997), EFSA (2010), UK COMA (1991).
-const NAMES = { 'United States and Canada': ['EAR', 'RDA', 1997], 'European Union': ['AR', 'PRI', 2010], 'United Kingdom': ['EAR', 'RNI', 1991] };
+// Names of the two reference numbers: IOM Dietary Reference Intakes (from 1997); Scientific Committee for Food, 1993
+// (AR and PRI, kept by EFSA in 2010); UK COMA (1991).
+const NAMES = { 'United States and Canada': ['EAR', 'RDA', 1997], 'European Union': ['AR', 'PRI', 1993], 'United Kingdom': ['EAR', 'RNI', 1991] };
 // Share of a normal spread below z, by adding up thin slices of the bell curve (not the helper's formula).
 const normalBelow = (z) => { let a = 0; const h = 0.0005; for (let t = -8; t < z; t += h) a += Math.exp(-((t + h / 2) ** 2) / 2) * h; return a / Math.sqrt(2 * Math.PI); };
 
@@ -998,7 +999,7 @@ test('how much: portions of a labelled food as a percentage of the reference val
     near(step.wrong[0][0], one, 1e-9, 'slip: one portion only');
     near(step.wrong[1][0], k * amount, 1e-9, 'slip: the amount, not the percentage');
     assert.ok(step.explain.includes(`${amountText} ÷ ${refText} = ${Math.round(one) / 100}, which is ${Math.round(one)}%`) && step.explain.includes(`${k} × ${Math.round(one)}% = **${step.answer}%**`));
-    assert.match(step.explain, step.answer > 100 ? /the reference value is not a limit/ : step.answer === 100 ? /already more than most people need/ : /rest of the day's food adds to it/);
+    assert.match(step.explain, step.answer > 100 ? /the reference value is not a limit/ : step.answer === 100 ? /the whole reference amount, from this one food/ : /rest of the day's food adds to it/);
     assert.ok(step.hints[1].includes(`${Math.round(one)}%`) && step.hints[1].includes(String(k)));
   });
   assert.ok(seen.size === 4 && n >= 40, `${seen.size} nutrients, ${n} questions`);
@@ -1087,7 +1088,7 @@ test('how much: the interactive steps accept exactly what they ask for', () => {
     assert.ok(readout.expr.startsWith('100*I0(45, a)/') && readout.digits === 0 && readout.unit === 'in 100');
     assert.deepEqual(step.widget.areas, [{ fn: 0, from: 45, to: 'a', color: 'orange' }]);
   }
-  assert.equal(interact('how-much', 'half').widget.params.a.value, 55);
+  assert.equal(interact('how-much', 'half').widget.params.a.value, 65, 'starts away from the answer, and clear of the axis');
   assert.equal(interact('how-much', 'nearly-all').widget.params.a.value, 75, 'the second step starts from the average requirement');
   assert.match(flat(one('how-much', 'nearly-all').explain), /15 mg above the average requirement.*98 people in 100 need less/s);
 
@@ -1097,6 +1098,9 @@ test('how much: the interactive steps accept exactly what they ask for', () => {
   assert.equal(fortify.widget.fns[0].expr, 'exp(-((x - 70 - s)^2)/450)');
   near(2 * 15 * 15, 450);
   assert.match(flat(fortify.text), /model with invented numbers/);
+  assert.match(flat(fortify.text), /no more than 3 people in 100 are below the average requirement, and no more than 1 in 100 is above the upper level/);
+  assert.deepEqual(fortify.widget.labels.map((l) => [l.x < 60 ? 'left of the first line' : l.x > 130 ? 'right of the second line' : 'between', l.text]), [['left of the first line', 'average'], ['left of the first line', 'requirement'], ['right of the second line', 'upper level']]);
+  assert.match(flat(fortify.explain), /Real life is less tidy than the model: people who eat more of the staple move further, and some eat none/);
   const { min, max, step: st } = fortify.widget.params.s;
   const ok = [];
   for (let s = min; s <= max; s += st) {
@@ -1302,6 +1306,9 @@ test('static steps that state a fact are keyed as the fact tables say', () => {
   assert.ok(flat(group.text).includes(`enough for about ${cover80} people in 100`));
   assert.ok(group.options.some((o) => !o.correct && o.why.includes(`about ${100 - cover80} people in 100 need more than 80 mg`)));
   assert.match(flat(group.explain), /Being a little under the recommended intake is not a deficiency/);
+  // the figure and the model are those for men (for women the same report gives 75 mg), so the example person is a man
+  assert.match(flat(group.text), /^Omar reads that the recommended intake of vitamin C for men is 90 mg a day\. The food he usually eats/);
+  assert.ok(!/\b[Ss]he\b|\bher\b/.test(`${flat(group.text)} ${group.options.map((o) => `${o.text} ${o.why || ''}`).join(' ')}`));
   const week = raw('how-much', 'teach-days').figure.data.map((d) => d.value);
   assert.equal(week.length, 7);
   assert.equal(week.reduce((t, v) => t + v, 0), 630);
@@ -1706,6 +1713,12 @@ test('teach before you ask: each teaching screen holds what the questions after 
   for (const [where, [half, nearlyAll, since]] of Object.entries(NAMES)) assert.ok(new RegExp(`\\| ${where} \\(since ${since}\\) \\| [A-Za-z ]+ \\(${half}\\) \\| [A-Za-z ]+ \\(${nearlyAll}\\) \\|`).test(names), where);
   assert.match(names, /\*\*average requirement\*\* and the \*\*recommended intake\*\*/);
   assert.match(names, /United States and Canada \(2000\) recommends 90 mg a day, and the European one \(2013\) recommends 110 mg/);
+  // lesson 5 said that about 10 mg a day prevents scurvy; this screen says why the average requirement is far more
+  assert.match(taught('vitamins-minerals', 'name-it'), /About 10 \*\*milligrams\*\* \(mg, thousandths of a gram\) of vitamin C a day is enough to prevent scurvy/);
+  assert.match(names, /first decides what "enough" means\. For vitamin C, both of these aim well above the 10 mg or so a day that prevents scurvy/);
+  assert.ok(!/Every country/.test(names));
+  // lesson 5 said that water-soluble vitamins are mostly not stored: the reserve of vitamin C is small, and still lasts weeks
+  assert.match(taught('how-much', 'teach-days'), /Even vitamin C, of which little is stored, lasts for weeks; the liver's store of vitamin A lasts for months, and its store of vitamin B12 for years/);
   assert.match(taught('how-much', 'teach-days'), /average out at over days and weeks\*\*\. It is not a line to be crossed every single day/);
   assert.ok(!/\btargets?\b/i.test(lessons['how-much'].steps.map((st) => `${st.text} ${st.explain || ''}`).join(' ')), 'a recommended intake is not called a target');
   const labelScreen = taught('how-much', 'teach-label');
@@ -1714,14 +1727,25 @@ test('teach before you ask: each teaching screen holds what the questions after 
   assert.match(labelScreen, /4\.5 ÷ 18 = 0\.25, which is \*\*25%\*\*\. Two servings supply 2 × 25% = \*\*50%\*\*/);
   const upperScreen = taught('how-much', 'teach-upper');
   for (const [name, [rec, up, unit]] of Object.entries(UPPER)) assert.ok(upperScreen.includes(`| ${name} | ${H.grouped(rec)} ${unit} | ${H.grouped(up)} ${unit} |`), name);
-  assert.match(upperScreen, /\*\*upper level\*\*: the highest daily intake, from food and supplements together, judged unlikely to harm almost anyone\. It is a ceiling, not an amount to aim for/);
+  assert.match(upperScreen, /\*\*upper level\*\*: the highest daily intake, usually counting food and supplements together, judged unlikely to harm almost anyone\. It is a ceiling, not an amount to aim for/);
   assert.match(upperScreen, /Europe's upper level for selenium is 255 µg \(2023\)/);
   assert.match(upperScreen, /In 2008 in the United States.*about 200 times the selenium on its label: 201 people fell ill/s);
   assert.match(upperScreen, /µg: micrograms, millionths of a gram/);
+  // it is the dose that reaches an upper level, not supplements as such; the case told is a factory error
+  assert.match(upperScreen, /is the best-known exception\)\. High-dose supplements can\. In 2008 in the United States, a liquid supplement was made by mistake/);
+  assert.ok(lessons['how-much'].recap.some((line) => /Ordinary food rarely reaches it; high-dose supplements can/.test(line)));
+  assert.ok(!/supplements are dangerous|avoid supplements|safe for you|fine for you/i.test(lessons['how-much'].steps.map((st) => `${st.text || ''} ${st.explain || ''}`).join(' ')));
   const absorbedScreen = taught('how-much', 'teach-absorbed');
   assert.match(absorbedScreen, /about 30 mg of every 100 mg of calcium in milk, about 41 mg from kale, and about 5 mg from spinach/);
   assert.match(absorbedScreen, /\*\*haem iron\*\*.*\*\*non-haem iron\*\* of plants.*about 14 to 18 mg of every 100 mg is absorbed; from a vegetarian diet, about 5 to 12 mg/s);
   assert.match(absorbedScreen, /300 mg is 3 hundreds, so 3 × 20 = \*\*60 mg\*\*/);
+  // meat and fish hold both kinds of iron (NIH), so haem iron is not "the iron in meat and fish"
+  assert.match(absorbedScreen, /Meat and fish contain \*\*haem iron\*\*, which is absorbed more readily/);
+  assert.match(flat(one('how-much', 'helps').explain), /US National Institutes of Health; NHS, United Kingdom/);
+  // the label line: per portion or per 100 g, and one number built from recommended intakes (the EU's 14 mg of iron
+  // is below its own recommended intake for women, so it is not called "enough for nearly everyone")
+  assert.match(labelScreen, /the amount in a portion or in 100 g, as a \*\*percentage\*\*/);
+  assert.match(taught('how-much', 'notice'), /One reference number for all adults, built from recommended intakes\./);
   assert.deepEqual(raw('how-much', 'teach-absorbed').figure.data.map((d) => [d.label, d.value]), [['Spinach', 5], ['Milk', 30], ['Kale', 41]]);
   // the sorting step names its four terms before asking
   assert.match(flat(one('how-much', 'helps').text), /\*\*Vitamin C\*\* raises it, and so does some meat or fish.*\*\*Phytate\*\*, a substance in the outer layers of grains and in beans, lowers it, and so do substances in tea and coffee/s);

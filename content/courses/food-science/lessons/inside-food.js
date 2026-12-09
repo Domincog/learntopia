@@ -42,7 +42,7 @@ export default {
 
         The rest is small: minerals such as salt, vitamins, and the substances that give colour and flavour.
 
-        The bar is 100 g of white bread, cut into its materials. From the left: [water]{.blue}, [carbohydrate]{.orange}, [fibre]{.green}, [protein]{.violet}, [fat]{.yellow}, and a thin grey slice of minerals.
+        The bar is 100 g of white bread, cut into its materials. From the left: [water]{.blue} ${FOODS.bread.water} g, [carbohydrate]{.orange} ${FOODS.bread.carb} g, [fibre]{.green} ${FOODS.bread.fibre} g, [protein]{.violet} ${FOODS.bread.protein} g, [fat]{.yellow} ${FOODS.bread.fat} g, and a thin grey slice of minerals. The parts always come in this order.
       `,
       figure: {
         type: 'food-makeup', foods: [food('bread')], static: true, energy: false,

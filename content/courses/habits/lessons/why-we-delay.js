@@ -195,7 +195,7 @@ export default {
       text: `
         One study is weak evidence, however famous. So researchers ask for a **replication**: the study is run again, ideally by other people, to see whether the result holds.
 
-        This field has a fresh example. A much-quoted study of 2002 reported that people who set their own deadlines did better than people with one final deadline. In 2026 two researchers ran its experiment again and found that the deadlines made almost no difference (${cite('hyndman2026')}). Checks of the original data files then found signs that numbers had been altered, and the journal withdrew the paper.
+        This field has a fresh example. A much-quoted study of 2002 reported that people who set their own deadlines did better than people with one final deadline. In 2026 two researchers ran its experiment again and found that the deadlines made almost no difference (${cite('hyndman2026')}). Checks of the original data files also found signs that numbers had been altered, and the journal withdrew the paper.
 
         So this course does not teach that result. For every study it does teach, it says who took part and how well the finding has held up.
       `,

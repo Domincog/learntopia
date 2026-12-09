@@ -57,8 +57,8 @@ export default {
       mode: 'predict',
       title: 'A number with a history',
       text: `
-        Health bodies publish a **recommended intake** for every vitamin
-        and mineral: an amount to take in each day. In the United States
+        Health bodies publish a **recommended intake** for vitamins and
+        minerals: an amount to take in each day. In the United States
         and Canada, the figure for vitamin C for men is
         ${C.recommended} mg (milligrams, thousandths of a gram) a day.
 
@@ -97,16 +97,16 @@ export default {
         few need much less, and a few need much more.
       `,
       figure: {
-        type: 'plot', height: 260, x: [45, 105], y: [-0.2, 1.25], xStep: 15, yStep: 2, tickLabels: false,
+        type: 'plot', height: 260, x: [45, 105], y: [-0.2, 1.45], xStep: 15, yStep: 2, tickLabels: false,
         yLabel: 'how many people',
         fns: [{ expr: NEEDS, color: 'blue' }],
         labels: [
-          { x: 75, y: 1.1, anchor: 'middle', text: 'most people need about this much' },
-          { x: 47, y: 0.2, text: 'a few need little' },
-          { x: 91, y: 0.2, text: 'a few need a lot' },
-          { x: 75, y: -0.13, anchor: 'middle', text: 'amount needed each day (less to the left, more to the right)' },
+          { x: 75, y: 1.1, anchor: 'middle', text: 'most need about this much' },
+          { x: 47, y: 0.45, text: 'a few need little' },
+          { x: 104, y: 0.45, anchor: 'end', text: 'a few need a lot' },
+          { x: 75, y: -0.13, anchor: 'middle', text: 'amount needed each day' },
         ],
-        alt: 'A bell-shaped curve. The horizontal axis is the amount of a nutrient needed each day; the height shows how many people need that amount. The curve is highest in the middle and falls away to almost nothing on both sides.',
+        alt: 'A bell-shaped curve. The horizontal axis is the amount of a nutrient needed each day, less to the left and more to the right; the height shows how many people need that amount. The curve is highest in the middle and falls away to almost nothing on both sides.',
       },
     },
     {
@@ -124,7 +124,7 @@ export default {
 
         **Slide the intake until it is enough for exactly 50 people in 100.**
       `,
-      widget: needsPlot(55),
+      widget: needsPlot(65),
       check: (s) => {
         const n = covered(s.a);
         if (n === 50) return true;
@@ -178,7 +178,8 @@ export default {
       type: 'info',
       title: 'Two numbers, several names',
       text: `
-        Every country's tables hold these two numbers. The names differ.
+        The tables of most countries hold these two numbers. The names
+        differ.
 
         | | Enough for half | Enough for ${COVERAGE.low} or ${COVERAGE.high} in 100 |
         |---|---|---|
@@ -187,10 +188,13 @@ export default {
         This course calls them the **average requirement** and the
         **recommended intake**.
 
-        The numbers differ a little too, because each committee weighs the
-        studies for itself. For vitamin C for men, the report for the United
-        States and Canada (2000) recommends ${C.recommended} mg a day, and
-        the European one (2013) recommends ${C.efsaRecommended} mg.
+        The numbers differ a little too. Each committee weighs the studies
+        for itself, and first decides what "enough" means. For vitamin C,
+        both of these aim well above the 10 mg or so a day that prevents
+        scurvy (*Small Amounts, Big Jobs*): at keeping the body's cells well
+        supplied. For men, the report for the United States and Canada
+        (2000) recommends ${C.recommended} mg a day, and the European one
+        (2013) recommends ${C.efsaRecommended} mg.
       `,
     },
     {
@@ -198,16 +202,16 @@ export default {
       type: 'choice',
       title: 'A little under',
       text: `
-        Mina reads that the recommended intake of vitamin C is
-        ${C.recommended} mg a day. The food she usually eats gives her about
-        80 mg. "So I am not getting enough," she says.
+        Omar reads that the recommended intake of vitamin C for men is
+        ${C.recommended} mg a day. The food he usually eats gives him about
+        80 mg. "So I am not getting enough," he says.
 
         In the model you just used, 80 mg is enough for about
         ${covered(80)} people in 100. **Which reply is fair?**
       `,
       options: [
         { text: 'Probably enough: 80 mg covers most people, though nobody can be certain about one person', correct: true },
-        { text: 'She is right: everyone needs at least the recommended intake', why: `The recommended intake is set above what nearly everyone needs. Only 2 or 3 people in 100 need ${C.recommended} mg or more.` },
+        { text: 'He is right: everyone needs at least the recommended intake', why: `The recommended intake is set above what nearly everyone needs. Only 2 or 3 people in 100 need ${C.recommended} mg or more.` },
         { text: 'Certainly enough: 80 mg is above the average requirement', why: `Above the average requirement means enough for more than half, not for everyone. In the model, about ${100 - covered(80)} people in 100 need more than 80 mg.` },
         { text: 'Nothing at all can be said about one person', why: `Something can be said: the chances. An intake that covers about ${covered(80)} people in 100 is much more likely than not to be enough for any one of them.` },
       ],
@@ -229,9 +233,10 @@ export default {
       type: 'info',
       title: 'Over days, not every day',
       text: `
-        The body does not start from empty each morning. It keeps a store
-        of most nutrients: weeks' worth of vitamin C, months' worth of
-        vitamin A, years' worth of vitamin B12.
+        The body does not start from empty each morning. It holds a
+        reserve of most nutrients. Even vitamin C, of which little is
+        stored, lasts for weeks; the liver's store of vitamin A lasts for
+        months, and its store of vitamin B12 for years.
 
         So a recommended intake is an amount to **average out at over days
         and weeks**. It is not a line to be crossed every single day.
@@ -279,9 +284,9 @@ export default {
       type: 'info',
       title: 'The percentage on the pack',
       text: `
-        A food label turns all this into one line: the amount in a portion,
-        as a **percentage** (so many in every hundred) of one reference
-        amount. European packs call it the **reference value**; packs in the
+        A food label turns all this into one line: the amount in a portion
+        or in 100 g, as a **percentage** (so many in every hundred) of one
+        reference amount. European packs call it the **reference value**; packs in the
         United States call it the **Daily Value**.
 
         One number has to serve every adult who picks up the pack, so it is
@@ -333,7 +338,7 @@ export default {
             `First one ${product.one}: divide ${amount} by ${ref.amount}, then read the result as a percentage.`,
             `One ${product.one} is ${share}%. Now multiply by ${n}.`,
           ],
-          explain: `${amount} ÷ ${ref.amount} = ${share / 100}, which is ${share}% for one ${product.one}. ${n} × ${share}% = **${answer}%**. ${answer > 100 ? 'Going past 100% with a food is not a problem: the reference value is not a limit.' : answer === 100 ? 'That is the whole reference amount, which is already more than most people need.' : 'The rest of the day\'s food adds to it.'}`,
+          explain: `${amount} ÷ ${ref.amount} = ${share / 100}, which is ${share}% for one ${product.one}. ${n} × ${share}% = **${answer}%**. ${answer > 100 ? 'Going past 100% with a food is not a problem: the reference value is not a limit.' : answer === 100 ? 'That is the whole reference amount, from this one food.' : 'The rest of the day\'s food adds to it.'}`,
         };
       },
     },
@@ -346,8 +351,9 @@ export default {
         Far above the recommended intake, the chance of harm rises again
         (the U-shaped curve of *Small Amounts, Big Jobs*). Tables mark that
         end with a third number, the **upper level**: the highest daily
-        intake, from food and supplements together, judged unlikely to harm
-        almost anyone. It is a ceiling, not an amount to aim for.
+        intake, usually counting food and supplements together, judged
+        unlikely to harm almost anyone. It is a ceiling, not an amount to
+        aim for.
 
         | Adult men, US and Canada (2000 and 2001) | Recommended | Upper level |
         |---|---|---|
@@ -359,7 +365,7 @@ export default {
         ${SELENIUM_UPPER_EFSA.ug} µg (${SELENIUM_UPPER_EFSA.year}).
 
         Ordinary food rarely reaches an upper level (liver, which stores
-        vitamin A, is the known exception). Concentrated supplements can.
+        vitamin A, is the best-known exception). High-dose supplements can.
         In ${SELENIUM_OUTBREAK.year} in the United States, a liquid
         supplement was made by mistake with about
         ${SELENIUM_OUTBREAK.timesLabel} times the selenium on its label:
@@ -410,7 +416,7 @@ export default {
             - upper level: **${upper} mg** a day
 
             Over a month, ${name} takes in an average of **${intake} mg** a
-            day. **Which statement follows?**
+            day. **Which statement fits best?**
           `,
           options: STATEMENTS.map((text, i) => (i === zone ? { text, correct: true } : { text, why: why[i] })),
           shuffle: false,
@@ -435,8 +441,8 @@ export default {
         the leaf holds on to the calcium (Heaney and colleagues, 1988 and
         1990).
 
-        **Iron.** The iron in meat and fish is called **haem iron**, and it
-        is absorbed more readily than the **non-haem iron** of plants. From
+        **Iron.** Meat and fish contain **haem iron**, which is absorbed
+        more readily than the **non-haem iron** of plants. From
         a mixed diet with meat, about ${IRON_ABSORBED.mixed[0]} to
         ${IRON_ABSORBED.mixed[1]} mg of every 100 mg is absorbed; from a
         vegetarian diet, about ${IRON_ABSORBED.vegetarian[0]} to
@@ -506,7 +512,7 @@ export default {
       explain: `
         Vitamin C and a little meat or fish help the iron of plant foods
         across; phytate, tea and coffee hold some of it back (US National
-        Institutes of Health).
+        Institutes of Health; NHS, United Kingdom).
 
         For someone with plenty of iron and a varied diet, these effects
         even out. They matter most where iron is short.
@@ -526,19 +532,21 @@ export default {
         People right of the second are above the **upper level**. Adding
         the vitamin to a staple food moves everyone to the right.
 
-        **Add enough that 3 people in 100 or fewer are below the average
-        requirement, with 1 in 100 or fewer above the upper level.**
+        **Add enough that no more than 3 people in 100 are below the
+        average requirement, and no more than 1 in 100 is above the upper
+        level.**
       `,
       widget: {
-        type: 'plot', height: 280, x: [0, 200], y: [0, 1.3], xStep: 40, yStep: 1, tickLabels: 'x',
+        type: 'plot', height: 280, x: [0, 200], y: [0, 1.45], xStep: 40, yStep: 1, tickLabels: 'x',
         xLabel: 'µg a day',
         params: { s: { min: 0, max: 60, step: 5, value: 0, label: 'added to the staple food', unit: 'µg', color: 'green' } },
         fns: [{ expr: INTAKES, color: 'blue' }],
         areas: [{ fn: 0, from: 0, to: F.average, color: 'orange' }, { fn: 0, from: F.upper, to: 200, color: 'red' }],
         vlines: [{ x: F.average, color: 'gray', dashed: true }, { x: F.upper, color: 'gray', dashed: true }],
         labels: [
-          { x: F.average - 3, y: 1.2, anchor: 'end', text: 'average requirement' },
-          { x: F.upper + 3, y: 1.2, text: 'upper level' },
+          { x: F.average - 3, y: 1.35, anchor: 'end', text: 'average' },
+          { x: F.average - 3, y: 1.2, anchor: 'end', text: 'requirement' },
+          { x: F.upper + 3, y: 1.35, text: 'upper level' },
         ],
         readouts: [
           { label: 'below the average requirement', expr: `100*I0(0, ${F.average})/${INTAKES_AREA}`, digits: 0, unit: 'in 100', color: 'orange' },
@@ -558,9 +566,11 @@ export default {
       hints: ['Watch the two numbers under the curve. Both have to be small at the same time.'],
       explain: `
         Adding 20 or 25 µg does it. Too little, and many people are still
-        short; too much, and those who eat most of the staple pass the upper
-        level. Finding the amount in between is the real decision behind
-        every fortified food. Some that were made:
+        short; too much, and those with the highest intakes pass the upper
+        level. (Real life is less tidy than the model: people who eat more
+        of the staple move further, and some eat none.) Finding the amount
+        in between is the real decision behind every fortified food. Some
+        that were made:
 
         ${FORTIFICATION.map((row) => `- **${row.nutrient}** in ${row.food}: ${row.where}, ${row.where === 'United Kingdom' ? `from December ${row.year}` : row.where === 'Finland' ? `recommended since ${row.year}` : `from ${row.year}`}`).join('\n        ')}
       `,
@@ -606,7 +616,7 @@ export default {
 
         Something to notice: the next time a pack shows a percentage for a
         vitamin or mineral, you might remember what stands behind it. One
-        reference number, chosen to be enough for nearly everyone.
+        reference number for all adults, built from recommended intakes.
       `,
       cta: 'Done',
     },
@@ -614,7 +624,7 @@ export default {
   recap: [
     'People differ in what they need. The **average requirement** is enough for half of a group; the **recommended intake** is set higher, to be enough for 97 or 98 people in 100.',
     'So the recommended intake is more than most people need, and it is an amount to average out at over days and weeks. A little under it, or one low day, is not a deficiency.',
-    'The **upper level** is a ceiling, not an amount to aim for. Ordinary food rarely reaches it; concentrated supplements can.',
+    'The **upper level** is a ceiling, not an amount to aim for. Ordinary food rarely reaches it; high-dose supplements can.',
     'A label percentage compares a portion with one reference number for all adults. How much is absorbed depends on the food and the meal, and fortification moves a whole population a little.',
   ],
   next: 'Next: putting it together. What the healthiest ways of eating have in common, and how to read a label and a headline.',

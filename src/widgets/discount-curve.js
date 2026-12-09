@@ -175,6 +175,8 @@ export default function create(spec, env) {
     const x = pl.sx(today);
     nowLine.setAttribute('x1', x);
     nowLine.setAttribute('x2', x);
+    // on the day the sooner reward arrives, the line stops at its post and leaves the amount above it readable
+    nowLine.setAttribute('y1', today >= soon.day ? pl.sy(soon.amount) : pl.top - 6);
     nowText.setAttribute('x', clamp(x, 24, pl.right - 20));
     parts.forEach((p, i) => {
       p.past.setAttribute('d', today > 0 ? curvePath(p.r, 0, today) : '');
@@ -188,6 +190,9 @@ export default function create(spec, env) {
       dots[i].tag.setAttribute('text-anchor', left ? 'end' : 'start');
       dots[i].tag.setAttribute('y', pl.sy(val) + (i === 0 ? (v.soon >= v.late ? -8 : 18) : (v.late > v.soon ? -8 : 18)));
       dots[i].tag.textContent = `${unit}${Math.round(val)}`;
+      // on the day a reward arrives its value is the amount already written on its post
+      dots[i].tag.style.display = today >= p.r.day ? 'none' : '';
+      dots[i].dot.style.display = today >= p.r.day ? 'none' : '';
     });
     roDay.set(`day ${today}`);
     roSoon.set(`${unit}${Math.round(v.soon)}`);
