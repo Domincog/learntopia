@@ -229,7 +229,7 @@ export default {
 
         A trial in England put ${F.cobra.adults} adults with depression, by chance, into behavioural activation from junior mental health workers or cognitive behavioural therapy (CBT) from psychological therapists (${cite('richards2016')}). After ${F.cobra.months} months the two groups' average depression scores were the same, as judged by assessors who did not know who had which therapy. There was no untreated group, so the trial shows "as good as CBT", not how much either helped.
 
-        **Exposure**, approaching what is feared in planned steps, is among the best-supported methods for anxiety problems. ACT frames it as practising willingness for the sake of a value. Planned exposure for a phobia, obsessive-compulsive disorder or trauma is work to do with a trained therapist.
+        **Exposure**, approaching what is feared in planned steps, is among the best-supported methods for anxiety problems: for a strong fear of one thing, such as heights or spiders, a review of ${F.wolitzky.trials} trials found it did better than no treatment, a dummy treatment or other talking therapies (${cite('wolitzky2008')}). ACT frames it as practising willingness for the sake of a value. Planned exposure for a phobia, obsessive-compulsive disorder or trauma is work to do with a trained therapist.
       `,
     },
     {

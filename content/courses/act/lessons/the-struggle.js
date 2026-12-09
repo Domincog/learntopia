@@ -77,7 +77,7 @@ export default {
 
         The 2020 review also found that **while** people hold a thought off, it comes less often, unless they are mentally busy with something else: then it comes more often.
 
-        And in a 2023 study, ${FACTS.mamat.adults} adults practised for ${FACTS.mamat.days} days pushing away thoughts of events they feared. The thoughts did not rebound, and the adults reported less anxiety afterwards.
+        And in a 2023 study, ${FACTS.mamat.adults} adults practised for ${FACTS.mamat.days} days pushing away thoughts of events they feared. The thoughts did not rebound, and the adults reported less anxiety afterwards. That is one study, which other teams have yet to repeat.
 
         **The fair reading:** "a thought you push away always comes back stronger" is not established. Pushing a thought away is not useless, and it is not a switch either: the bear still turned up, most of all in a busy mind.
       `,
@@ -279,7 +279,7 @@ export default {
       type: 'info',
       title: 'Two pictures of the struggle',
       text: `
-        ACT teaches a good deal through images. Two well-known ones come from the 1999 book by Hayes, Strosahl and Wilson. Here they are in this course's own words.
+        ACT teaches a good deal through images. Here are two that ACT therapists use widely, in this course's own words. The tug of war comes from the 1999 book by Hayes, Strosahl and Wilson; the quicksand image is credited to the same tradition.
 
         **Tug of war with a monster.** You are in a tug of war with a monster, and between you is a pit. You pull as hard as you can, and it pulls back. There seem to be two endings: win, or be dragged in. There is a third: **drop the rope**. The monster is still there. Your hands are free.
 

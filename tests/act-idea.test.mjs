@@ -243,6 +243,8 @@ const KEY = {
   bach: { people: 80, perGroup: 40, followed: 35, sessions: 4, months: 4, backAct: 7, backUsual: 14, symptomsAct: 21, symptomsUsual: 11 },
   // Brown, Shrestha and Gray (2021), Braz J Psychiatry 43(3):324-336, abstract
   brown: { trials: 6, people: 274 },
+  // Jansen, Gleeson, Bendall, Rice and Alvarez-Jimenez (2020), Schizophr Res 215:25-37, abstract
+  jansen: { studies: 16, people: 1268 },
   // Wegner, Schneider, Carter and White (1987), JPSP 53(1):5-13, Table 1 and text
   wegner: { students: 34, perGroup: 17, minutes: 5, suppressionMean: 6.78, afterSuppression: [8.00, 7.71, 6.35], fromStart: [6.96, 4.86, 4.56] },
   // Wang, Hagger and Chatzisarantis (2020), Perspect Psychol Sci 15(3):778-793
@@ -253,7 +255,7 @@ const KEY = {
   masuda: { students: 8, perExperiment: 4, seconds: 30, scaleTop: 100 },
   // Levin, Hildebrandt, Lillis and Hayes (2012), Behav Ther 43(4):741-756, abstract
   levin: { studies: 66 },
-  years: { hayes1999: 1999, hayes2006: 2006, bach2002: 2002, bach2012: 2012, gaudiano2006: 2006, brown2021: 2021, atjak2015: 2015, wegner1987: 1987, abramowitz2001: 2001, wang2020: 2020, mamat2023: 2023, niczyporuk2025: 2025, hayes1996: 1996, titchener1915: 1915, masuda2004: 2004, levin2012: 2012 },
+  years: { hayes1999: 1999, hayes2006: 2006, bach2002: 2002, bach2012: 2012, gaudiano2006: 2006, brown2021: 2021, jansen2020: 2020, atjak2015: 2015, wegner1987: 1987, abramowitz2001: 2001, wang2020: 2020, mamat2023: 2023, niczyporuk2025: 2025, hayes1996: 1996, titchener1915: 1915, masuda2004: 2004, levin2012: 2012 },
 };
 const sum = (list) => list.reduce((a, b) => a + b, 0);
 
@@ -264,6 +266,7 @@ test('the helper\'s facts agree with this file\'s second table', () => {
   assert.equal(F.bach.per100Usual, (KEY.bach.backUsual / KEY.bach.followed) * 100);
   assert.equal(F.bach.perGroup * 2, F.bach.people);
   assert.deepEqual(F.brown, KEY.brown);
+  assert.deepEqual(F.jansen, KEY.jansen);
   assert.equal(F.wegner.students, KEY.wegner.students);
   assert.equal(F.wegner.perGroup * 2, KEY.wegner.students);
   assert.equal(F.wegner.minutes, KEY.wegner.minutes);
@@ -333,7 +336,9 @@ test('lesson 1 states the Bach and Hayes trial as it was, with its limits and wh
   assert.match(result, /One small trial, run by ACT's developer and a trainee, with symptoms measured only by what patients said/);
   assert.match(result, /after a year/);
   assert.match(result, /second small trial in 2006 leaned the same way, but its difference could have been chance/);
-  assert.match(result, /2021 review that pooled 6 trials found no clear effect/);
+  assert.match(result, /2021 review that pooled 6 trials of ACT alone found no clear effect on symptoms, and rated the trials as weak/);
+  // the wider review is told too, with the dispute over its figures (Jansen and colleagues, 2020; Gray, Shrestha and Brown, 2020)
+  assert.match(result, /Reviews disagree: a 2020 review of 16 trials of acceptance- and mindfulness-based therapies reported benefits, though some of its figures were questioned/);
   const fig = fixed('what-act-is', 'bach-result').figures[0];
   assert.equal((fig.content.match(/class="fill-orange stroke-ink" stroke-width="2" cx="[\d.]+" cy="(38|61\.5|85|108\.5|132)"/g) || []).length, 7 + 14, 'the figure fills 7 and 14 dots');
   assert.equal((fig.content.match(/<circle/g) || []).length, 35 * 2 + 1, '35 dots for each group and one in the key');
@@ -881,7 +886,7 @@ test('every study a lesson names is in the study table, and every year in a less
   }
   // each lesson's named studies, by the words the learner sees
   const NAMED = {
-    'what-act-is': [[/Bach and Hayes, 2002/, 'bach2002'], [/second small trial in 2006/, 'gaudiano2006'], [/after a year/, 'bach2012'], [/2021 review that pooled 6 trials/, 'brown2021'], [/1999 book with Kirk Strosahl and Kelly Wilson/, 'hayes1999']],
+    'what-act-is': [[/Bach and Hayes, 2002/, 'bach2002'], [/second small trial in 2006/, 'gaudiano2006'], [/after a year/, 'bach2012'], [/2021 review that pooled 6 trials of ACT alone/, 'brown2021'], [/2020 review of 16 trials of acceptance- and mindfulness-based therapies/, 'jansen2020'], [/1999 book with Kirk Strosahl and Kelly Wilson/, 'hayes1999']],
     'the-struggle': [[/published in 1987 by the psychologist Daniel Wegner/, 'wegner1987'], [/\| 2001 \|/, 'abramowitz2001'], [/2020, 31 studies/, 'wang2020'], [/2023 study, 120 adults/, 'mamat2023'], [/Hayes and colleagues, 1996/, 'hayes1996'], [/1999 book by Hayes, Strosahl and Wilson/, 'hayes1999']],
     defusion: [[/Edward Titchener/, 'titchener1915'], [/Masuda and colleagues, 2004/, 'masuda2004'], [/2012 review by ACT researchers pooled 66/, 'levin2012'], [/Hayes, Strosahl and Wilson's 1999 book/, 'hayes1999']],
   };

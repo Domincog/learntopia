@@ -37,7 +37,7 @@ export const STUDIES = {
     journal: 'Acceptance and Commitment Therapy: An Experiential Approach to Behavior Change. New York: Guilford Press (a book; second edition 2012).',
     sample: 'Not a study: the first full account of the therapy, written for therapists.',
     comparison: 'None. It sets out the approach and its exercises.',
-    result: 'The source of most of ACT\'s well-known exercises and images, including the "milk" word-repetition exercise, "I\'m having the thought that", thanking the mind, the tug of war with a monster and the quicksand image.',
+    result: 'The source of most of ACT\'s well-known exercises and images, including the "milk" word-repetition exercise, "I\'m having the thought that", thanking the mind and the tug of war with a monster. The quicksand image is credited to it by ACT organisations and handouts, but a reviewer could not confirm it in the text, so the lesson credits it only to "the same tradition".',
     since: 'ACT had been developed by Hayes from the early 1980s. The second edition (dated 2012, published at the end of 2011, subtitled The Process and Practice of Mindful Change) reorganised the book round psychological flexibility and its six processes.',
     checked: '[R] publisher\'s and library records for the title, authors and year; Masuda and colleagues (2004, full text) say their word-repetition rationale and training were drawn from this book; Bach and Hayes (2002, full text) list the book as the source of their sessions; the tug of war with a monster and struggling in quicksand are attributed to it by the Association for Contextual Behavioral Science (contextualscience.org) and by clinical handouts that cite it. Re-checked December 2026.',
     leftOut: 'Page numbers and the wording of any exercise: the lessons describe each in their own words. The word "hexaflex" for the six-sided diagram was not traced to a first use, so the lesson says only that ACT books call it that.',
@@ -89,6 +89,15 @@ export const STUDIES = {
     result: 'The pooled effect on overall psychotic symptoms was small and not statistically significant. The trials were judged to be at high risk of bias, and the authors concluded that the evidence was inadequate to say that ACT is a safe and effective treatment for psychotic symptoms.',
     since: 'Brown and colleagues put the larger effect reported by an earlier meta-analysis down to errors in data extraction. A broader 2020 meta-analysis of acceptance- and mindfulness-based therapies for psychosis (Jansen and colleagues, Schizophrenia Research 215, 25-37: 16 studies, 1,268 people) found benefits for overall symptoms and hospitalisation and no significant effect on positive symptoms (hallucinations and delusions). Reviews disagree, and the trials are few.',
     checked: '[P] published abstract (PubMed 32756808): six trials, 274 participants, the pooled effect (g = -0.21, 95% CI -0.60 to 0.18, not significant), the high risk of bias and the conclusion; [P] abstract of Jansen and colleagues (2020, PubMed 31780349). Re-checked December 2026.',
+  },
+  jansen2020: {
+    authors: 'Jens Einar Jansen, John Gleeson, Sarah Bendall, Simon Rice and Mario Alvarez-Jimenez', cite: 'Jansen and colleagues, 2020', year: 2020,
+    journal: 'Acceptance- and mindfulness-based interventions for persons with psychosis: a systematic review and meta-analysis. Schizophrenia Research 215, 25-37.',
+    sample: '16 randomised trials with 1,268 people with a schizophrenia spectrum disorder, published up to October 2018.',
+    comparison: 'Acceptance- and mindfulness-based therapies (ACT among them) against the comparison group of each trial.',
+    result: 'Moderate to large effects on overall symptoms and on hospitalisation, at the end of treatment and at follow-up; small effects on negative symptoms; no significant effect on positive symptoms (hallucinations and delusions), anxiety or quality of life. The authors rated most trials (75%) at low risk of bias.',
+    since: 'Brown, Shrestha and Gray, who were completing their own review of ACT for psychosis, published a letter questioning figures in this and other meta-analyses ("Potential errors in reported meta-analyses", Schizophrenia Research 222, 522, 2020). Their 2021 review of ACT alone found no clear effect on symptoms. Reviews disagree, and the trials are few.',
+    checked: '[P] published abstract (PubMed 31780349) and the PubMed record of the letter (PubMed 32444203), read December 2026 by the course reviewer',
   },
   atjak2015: {
     authors: 'Jacqueline A-Tjak, Michelle Davis, Nexhmedin Morina, Mark Powers, Jasper Smits and Paul Emmelkamp', cite: 'A-Tjak and colleagues, 2015', year: 2015,
@@ -202,6 +211,7 @@ export const FACTS = {
   act: { begun: 'the early 1980s', bookYear: 1999 },                                   // hayes1999
   bach: { people: 80, perGroup: 40, followed: 35, sessions: 4, months: 4, backAct: 7, backUsual: 14, per100Act: 20, per100Usual: 40, symptomsAct: 21, symptomsUsual: 11 },   // bach2002
   brown: { trials: 6, people: 274 },                                                    // brown2021
+  jansen: { studies: 16, people: 1268 },                                                // jansen2020
   wegner: { students: 34, perGroup: 17, minutes: 5, whileSuppressing: 7, afterSuppressing: 22, fromTheStart: 16 },   // wegner1987 (6.78, 22.06, 16.38)
   wang: { studies: 31 },                                                                // wang2020
   mamat: { adults: 120, days: 3 },                                                      // mamat2023

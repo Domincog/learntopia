@@ -327,7 +327,7 @@ export default {
 
         More of the ACT group **said** they had symptoms, and they rated those symptoms as less believable. That fits ACT's aim: not fewer symptoms, but a life less run by them.
 
-        **How far to trust it.** One small trial, run by ACT's developer and a trainee, with symptoms measured only by what patients said. A follow-up of the same people still found fewer returns to hospital after a year. A second small trial in 2006 leaned the same way, but its difference could have been chance. A 2021 review that pooled ${FACTS.brown.trials} trials found no clear effect of ACT on the symptoms of psychosis, and rated the trials as weak.
+        **How far to trust it.** One small trial, run by ACT's developer and a trainee, with symptoms measured only by what patients said. A follow-up still found fewer returns to hospital after a year. A second small trial in 2006 leaned the same way, but its difference could have been chance. Reviews disagree: a 2020 review of ${FACTS.jansen.studies} trials of acceptance- and mindfulness-based therapies reported benefits, though some of its figures were questioned. A 2021 review that pooled ${FACTS.brown.trials} trials of ACT alone found no clear effect on symptoms, and rated the trials as weak.
       `,
       figure: bachFigure(),
     },
@@ -345,7 +345,7 @@ export default {
         { text: 'One small early trial was striking, and across many trials ACT helps about as much as established therapies, not more', correct: true },
         { text: 'The 2002 trial proves that ACT works better than other therapies', why: 'It compared ACT with usual care, not with another therapy, and it had only 80 people. Across many trials ACT does about as well as established therapies, not better.' },
         { text: 'ACT failed in the 2002 trial, because more of its group reported symptoms', why: 'Fewer symptoms was never the aim. Half as many people in the ACT group went back into hospital.' },
-        { text: 'ACT is now a proven treatment for psychosis', why: 'A 2021 review of six trials found no clear effect on the symptoms of psychosis and rated the trials as weak. Treatment for psychosis is a matter for a doctor or a mental health professional.' },
+        { text: 'ACT is now a proven treatment for psychosis', why: 'The reviews disagree, and the trials are few: one review of six trials of ACT alone found no clear effect on the symptoms of psychosis and rated the trials as weak. Treatment for psychosis is a matter for a doctor or a mental health professional.' },
       ],
       explain: 'A single small trial, however striking, is a beginning. The fair summary is the modest one: ACT does better than no treatment or usual care for a range of problems, and about as well as established therapies such as CBT.',
     },

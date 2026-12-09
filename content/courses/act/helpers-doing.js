@@ -94,6 +94,16 @@ export const STUDIES = {
     since: 'Data at 12 months came from 175 of 221 (79%) in the behavioural activation group and 189 of 219 (86%) in the CBT group. Behavioural activation was also cheaper to deliver. Later trials were not checked for this course.',
     checked: '[P] published abstract (PubMed 27461440; open access)',
   },
+  wolitzky2008: {
+    kind: 'meta-analysis',
+    authors: 'Kate Wolitzky-Taylor, Jonathan Horowitz, Mark Powers and Michael Telch', cite: 'Wolitzky-Taylor and colleagues, 2008', year: 2008,
+    journal: 'Psychological approaches in the treatment of specific phobias: a meta-analysis. Clinical Psychology Review 28(6), 1021–1037.',
+    sample: '33 randomised trials of psychological treatments for a specific phobia (a strong fear of one thing or situation).',
+    comparison: 'Exposure-based treatment against no treatment, placebo conditions and other active psychological treatments.',
+    result: 'Exposure-based treatment had large effects against no treatment, and also did better than placebo conditions and other psychological approaches. Exposure in person to the feared thing did better at the end of treatment than other forms (imagined, virtual reality), though not at follow-up.',
+    since: 'For anxiety problems more widely, a review of 41 placebo-controlled trials of CBT found moderate effects, with treatments built mainly on exposure doing at least as well as the rest (Carpenter and colleagues, 2018, Depression and Anxiety 35(6), 502–514). Specific phobias are one kind of anxiety problem; the lesson names them as the example.',
+    checked: '[P] published abstracts (PubMed 18410984 and 29451967), read December 2026 by the course reviewer, to give a checked source for the sentence on exposure (the finishers\' open point)',
+  },
   gollwitzer2006: {
     kind: 'meta-analysis',
     authors: 'Peter Gollwitzer and Paschal Sheeran', cite: 'Gollwitzer and Sheeran, 2006', year: 2006,
@@ -315,6 +325,7 @@ export const FACTS = {
   levin: { studies: 66 },
   vlq: { areas: 10 },
   cobra: { adults: 440, activation: 221, cbt: 219, months: 12, score: 8.4 },
+  wolitzky: { trials: 33 },
   ifThen: { studies: 94, people: 8000 },
   atjak: { trials: 39, patients: 1821 },
   gloster: { metaAnalyses: 20, studies: 133, people: 12477 },
@@ -586,12 +597,12 @@ export const TRIAL_LABELS = { waiting: 'A waiting list', usual: 'Usual care', at
 
 // Features that make a trial of a therapy more, or less, convincing.
 export const MORE_CONVINCING = [
-  'People were put into the groups by chance',
-  'The comparison group got another established therapy',
-  'The people rating the results did not know who was in which group',
-  'Several hundred people took part',
-  'People were followed up for two years',
-  'It was run by a team with no stake in the therapy',
+  { text: 'People were put into the groups by chance', why: 'Chance makes the groups alike at the start, so a difference at the end can be put down to the therapy.' },
+  { text: 'The comparison group got another established therapy', why: 'This is the hardest test: the other group is getting real help, so hope and attention are on both sides.' },
+  { text: 'The people rating the results did not know who was in which group', why: 'Raters who do not know the groups cannot let their hopes colour the scores.' },
+  { text: 'Several hundred people took part', why: 'With many people, a difference is far less likely to be produced, or hidden, by chance.' },
+  { text: 'People were followed up for two years', why: 'A long follow-up shows whether the benefit lasts, not only how people felt the week the therapy ended.' },
+  { text: 'It was run by a team with no stake in the therapy', why: 'An independent team guards against allegiance: therapies tend to do better in the hands of those who believe in them.' },
 ];
 export const LESS_CONVINCING = [
   { text: 'The only comparison was a waiting list', why: 'A waiting list is the easiest test to pass. It shows that the therapy beats nothing, and no more.' },

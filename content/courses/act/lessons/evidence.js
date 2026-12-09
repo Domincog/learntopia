@@ -208,7 +208,7 @@ export default {
           `,
           buckets: CONVINCING_BUCKETS,
           items: rng.shuffle([
-            ...more.map((text) => ({ text, bucket: 0, why: 'This guards against a result produced by chance, by hope, or by the wishes of the people running the trial.' })),
+            ...more.map((m) => ({ text: m.text, bucket: 0, why: m.why })),
             ...less.map((l) => ({ text: l.text, bucket: 1, why: l.why })),
           ]),
           hints: ['Ask of each: does it make the test harder to pass, or easier?'],

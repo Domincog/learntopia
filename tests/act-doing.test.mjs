@@ -113,6 +113,7 @@ const FACTS = {
   levin: { studies: 66 },                                     // Levin et al. 2012, Behav Ther 43:741, abstract
   vlq: { areas: 10 },                                         // Wilson et al. 2010, Psychol Rec 60:249
   cobra: { adults: 440, activation: 221, cbt: 219, months: 12, score: 8.4 },   // Richards et al. 2016, Lancet 388:871, abstract
+  wolitzky: { trials: 33 },   // Wolitzky-Taylor et al. 2008, Clin Psychol Rev 28:1021, abstract
   ifThen: { studies: 94, people: 8000 },                      // Gollwitzer & Sheeran 2006, as in the Habits course
   atjak: { trials: 39, patients: 1821 },                      // A-Tjak et al. 2015, Psychother Psychosom 84:30, abstract
   gloster: { metaAnalyses: 20, studies: 133, people: 12477 }, // Gloster et al. 2020, J Contextual Behav Sci 18:181
@@ -142,7 +143,7 @@ const STUDY_YEARS = {
   richards2016: 2016, gollwitzer2006: 2006, atjak2015: 2015, gloster2020: 2020, nice2021: 2021, div12: 2026,
   acbs2026: 2026, ost2008: 2008, ost2014: 2014, atkins2017: 2017, ost2017: 2017, munder2013: 2013, bond2011: 2011,
   wolgast2014: 2014, tyndall2019: 2019, french2017: 2017, thompson2021: 2021, tol2020: 2020, purgato2021: 2021,
-  acarturk2022: 2022, who2020: 2020,
+  acarturk2022: 2022, who2020: 2020, wolitzky2008: 2008,
 };
 // The fair summary of the trial evidence (rule 8 of the course brief), word for word.
 const FAIR_SUMMARY = 'ACT does better than no treatment, a waiting list or usual care for a range of problems, and about as well as established therapies such as CBT, not better.';
@@ -158,6 +159,7 @@ test('the helper\'s numbers equal this file\'s second table', () => {
   assert.equal(F.vlq.areas, FACTS.vlq.areas);
   for (const k of Object.keys(FACTS.cobra)) assert.equal(F.cobra[k], FACTS.cobra[k], `cobra.${k}`);
   assert.equal(FACTS.cobra.activation + FACTS.cobra.cbt, FACTS.cobra.adults, 'the two arms add up');
+  assert.equal(F.wolitzky.trials, FACTS.wolitzky.trials);
   assert.deepEqual([F.ifThen.studies, F.ifThen.people], [FACTS.ifThen.studies, FACTS.ifThen.people]);
   assert.deepEqual([F.atjak.trials, F.atjak.patients], [FACTS.atjak.trials, FACTS.atjak.patients]);
   assert.deepEqual([F.gloster.metaAnalyses, F.gloster.studies, F.gloster.people], [FACTS.gloster.metaAnalyses, FACTS.gloster.studies, FACTS.gloster.people]);
@@ -340,7 +342,7 @@ test('every source a lesson names has a full row in the study table', () => {
   }
   const expected = {
     values: ['hayes2006', 'wilson2010', 'bailey2014', 'chase2013', 'branstetter2009', 'levin2012'],
-    'committed-action': ['gollwitzer2006', 'richards2016'],
+    'committed-action': ['gollwitzer2006', 'richards2016', 'wolitzky2008'],
     evidence: ['atjak2015', 'gloster2020', 'nice2021', 'munder2013', 'ost2008', 'ost2014', 'atkins2017', 'ost2017', 'bond2011', 'wolgast2014', 'tyndall2019', 'french2017', 'thompson2021', 'tol2020', 'purgato2021', 'acarturk2022'],
   };
   for (const lesson of LESSONS) {
@@ -375,6 +377,7 @@ test('each study is told with its people, its comparison and its limits', () => 
   const c = lessonText('committed-action');
   assert.ok(/junior mental health workers/.test(c) && /psychological therapists/.test(c) && /There was no untreated group/.test(c));
   assert.ok(/work to do with a trained therapist/.test(c), 'planned exposure is therapist work');
+  assert.ok(c.includes(`a review of ${FACTS.wolitzky.trials} trials found it did better than no treatment, a dummy treatment or other talking therapies (Wolitzky-Taylor and colleagues, 2008)`), 'the claim about exposure names a checked source');
   const e = lessonText('evidence');
   assert.ok(e.includes(FAIR_SUMMARY), 'the fair summary, word for word');
   assert.ok(e.includes('"Consider acceptance and commitment therapy (ACT) or cognitive behavioural therapy (CBT) for pain for people aged 16 years and over"'), 'the guideline\'s own words');

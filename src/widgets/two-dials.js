@@ -258,7 +258,7 @@ export default function create(spec, env) {
     top = Math.max(top, willingness);
     const view0 = now();
     changed(view0.free
-      ? `Willingness at 10. The ${feelingName} is still at ${view0.feeling}: nothing was done to it. The struggle is gone, and the room is as large as it can be.`
+      ? `Willingness at ${view0.willingness}. The ${feelingName} is still at ${view0.feeling}: nothing was done to it. The struggle is gone, and the room is as large as it can be.`
       : null, 'tick');
   }
 

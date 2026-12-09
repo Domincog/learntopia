@@ -249,6 +249,7 @@ export default {
       mode: 'predict',
       tone: 'sober',
       title: 'Is it pleasant for everyone?',
+      shuffle: false,
       text: `
         One study asked with unusual care (${cite('britton2021')}). ${F.britton.people} adults with depression, most of it mild to moderate, had finished a mindfulness course of ${F.britton.weeks} weeks. An interviewer who had not taught them then asked about ${F.britton.items} possible effects of meditating, one at a time.
 
