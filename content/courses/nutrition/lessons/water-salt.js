@@ -519,5 +519,5 @@ export default {
     '**Sodium** holds water in the blood and raises blood pressure. The WHO limit is under **5 g of salt** (2 g of sodium) a day; most of it comes ready-added in bought food.',
     'Potassium from fruit, vegetables and pulses works the other way. Among drinks, the strongest evidence of harm concerns sugary ones.',
   ],
-  next: 'Next: putting it together. What the healthiest ways of eating have in common, and how to read a label and a headline.',
+  next: 'Next: how much is enough? Where the recommended amounts on a label come from, and why they are more than most people need.',
 };

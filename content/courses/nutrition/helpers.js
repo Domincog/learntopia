@@ -411,3 +411,96 @@ export const grouped = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d)
 export const dp1 = (v) => String(Math.round(v * 10) / 10);
 /** Named example people for calculations (never the learner). */
 export const PEOPLE = ['Amara', 'Ben', 'Chen', 'Dalia', 'Emeka', 'Farah', 'Goran', 'Hana', 'Ines', 'Jamal', 'Keiko', 'Luis', 'Mina', 'Noor', 'Omar', 'Priya'];
+
+/* ------------------------------------------------------ how much is enough */
+// Added with the lesson "How Much Is Enough?". [S] = checked by search against the source named (December 2026);
+// [K] = standard knowledge of the reports named, not re-checked line by line.
+
+// Vitamin C for adult men, mg a day, United States and Canada (Institute of Medicine, Dietary Reference Intakes
+// for Vitamin C, Vitamin E, Selenium, and Carotenoids, 2000): Estimated Average Requirement 75 [K], Recommended
+// Dietary Allowance 90 [S], Tolerable Upper Intake Level 2,000 [S]. The report takes the spread of needs to be
+// 10% of the average (so one standard deviation is 7.5 mg) and sets the allowance two standard deviations above
+// the average: 75 x 1.2 = 90 [S]. EFSA (2013) reads the evidence differently: average requirement 90 mg and
+// Population Reference Intake 110 mg for men [S].
+export const VITAMIN_C_NEED = { average: 75, sd: 7.5, recommended: 90, upper: 2000, efsaRecommended: 110 };
+
+// The two numbers, as three bodies name them. United States and Canada: Institute of Medicine / National
+// Academies, Dietary Reference Intakes, from 1997; the allowance meets the needs of 97 to 98 in 100 [S].
+// United Kingdom: Department of Health (COMA), Dietary Reference Values, 1991; the RNI covers 97.5% [S].
+// European Union: the names Average Requirement and Population Reference Intake come from the Scientific
+// Committee for Food, "Nutrient and energy intakes for the European Community" (1993); EFSA kept them in its
+// principles for deriving Dietary Reference Values (2010) [S]; the PRI covers 97.5% [K].
+export const INTAKE_NAMES = [
+  { where: 'United States and Canada', since: 1997, half: 'Estimated Average Requirement (EAR)', nearlyAll: 'Recommended Dietary Allowance (RDA)' },
+  { where: 'European Union', since: 1993, half: 'Average Requirement (AR)', nearlyAll: 'Population Reference Intake (PRI)' },
+  { where: 'United Kingdom', since: 1991, half: 'Estimated Average Requirement (EAR)', nearlyAll: 'Reference Nutrient Intake (RNI)' },
+];
+export const COVERAGE = { low: 97, high: 98 };
+
+// Recommended intakes and tolerable upper intake levels for adult men, United States and Canada (Institute of
+// Medicine 2000 and 2001) [S]: vitamin C 90 and 2,000 mg; vitamin A 900 and 3,000 µg; selenium 55 and 400 µg.
+// EFSA set the upper level for selenium at 255 µg in 2023 (EFSA Journal 21(1):7704) [S].
+export const UPPER_LEVELS = [
+  { name: 'Vitamin C', unit: 'mg', recommended: 90, upper: 2000 },
+  { name: 'Vitamin A', unit: 'µg', recommended: 900, upper: 3000 },
+  { name: 'Selenium', unit: 'µg', recommended: 55, upper: 400 },
+];
+export const SELENIUM_UPPER_EFSA = { ug: 255, year: 2023 };
+// MacFarquhar and others, Archives of Internal Medicine 2010;170(3):256-261 [S]: in 2008 in the United States a
+// liquid supplement was made with about 200 times the selenium stated on its label; 201 people in 10 states
+// were made ill (hair loss, discoloured and brittle nails, tiredness, among other symptoms).
+export const SELENIUM_OUTBREAK = { year: 2008, cases: 201, states: 10, timesLabel: 200, published: 2010 };
+// Liver and vitamin A: the NHS (United Kingdom) advises against eating liver and liver products in pregnancy,
+// because of their vitamin A (nhs.uk, "Foods to avoid in pregnancy" and "Vitamin A", read December 2026) [S].
+
+// One reference value on the label for every adult. European Union: Regulation 1169/2011, Annex XIII, one list
+// for adults (iron 14 mg). United States: the Daily Values of the 2016 Nutrition Facts rule (Federal Register,
+// 27 May 2016) generally take the highest Recommended Dietary Allowance among the groups aged 4 and over, the
+// "population-coverage" approach [S]; for iron that is 18 mg, the allowance for women aged 19 to 50 [S].
+export const LABEL_IRON = { euMg: 14, usMg: 18 };
+
+// Share of the nutrient in a food that is absorbed.
+// Iron (US National Institutes of Health, Office of Dietary Supplements, iron fact sheet for health
+// professionals) [S]: about 14 to 18 in 100 from mixed diets that include meat, seafood and vitamin C, and about
+// 5 to 12 in 100 from vegetarian diets. Vitamin C, meat, poultry and seafood raise the absorption of non-haem
+// iron; phytate (in grains and beans) and certain polyphenols lower it. The fact sheet does not name the drinks:
+// tea and coffee are named by the NHS (United Kingdom), "Iron deficiency anaemia" (nhs.uk, read December 2026) [S].
+// Meat, poultry and seafood hold haem and non-haem iron; plants and fortified foods hold non-haem iron only [S].
+export const IRON_ABSORBED = { mixed: [14, 18], vegetarian: [5, 12] };
+// Calcium, measured in the same volunteers with labelled foods: spinach 5.1 in 100 against milk 27.6 (Heaney,
+// Weaver & Recker, American Journal of Clinical Nutrition 1988) [S]; kale 40.9 against milk 32.1 (Heaney &
+// Weaver, American Journal of Clinical Nutrition 1990) [S]. Rounded here.
+export const CALCIUM_ABSORBED = [
+  { food: 'Spinach', per100: 5 },
+  { food: 'Milk', per100: 30 },
+  { food: 'Kale', per100: 41 },
+];
+
+// Nutrients added to staple foods by law or by national policy. Iodised salt and folic acid in flour are in
+// VITAMIN_HISTORY above. United Kingdom: folic acid required in non-wholemeal wheat flour from 13 December 2026
+// (The Bread and Flour (Amendment) (England) Regulations 2024 and gov.uk guidance) [S]. Vitamin D: required in
+// milk in Canada (Food and Drug Regulations; reviews of fortification policy, 2018-2023) [S]; in Finland the
+// authorities recommended in 2003 that it be added to milk and fat spreads [S].
+export const FORTIFICATION = [
+  { nutrient: 'Iodine', food: 'table salt', where: 'Switzerland', year: 1922, prevents: 'goitre' },
+  { nutrient: 'Folic acid', food: 'flour', where: 'United States and Canada', year: 1998, prevents: 'neural tube defects such as spina bifida' },
+  { nutrient: 'Folic acid', food: 'flour', where: 'United Kingdom', year: 2026, prevents: 'neural tube defects such as spina bifida' },
+  { nutrient: 'Vitamin D', food: 'milk and fat spreads', where: 'Finland', year: 2003, prevents: 'rickets and weak bones' },
+];
+
+/**
+ * Share of a bell-shaped ("normal") spread that lies below x, between 0 and 1.
+ * Abramowitz & Stegun, Handbook of Mathematical Functions, formula 26.2.17 (error under 0.0000001).
+ */
+export function shareBelow(x, mean, sd) {
+  const z = (x - mean) / sd;
+  const t = 1 / (1 + 0.2316419 * Math.abs(z));
+  const tail = 0.3989422804 * Math.exp((-z * z) / 2) * t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+  return z >= 0 ? 1 - tail : tail;
+}
+/** For how many people in 100 an intake of x is enough, when needs are spread around `mean` with standard deviation `sd`. */
+export const enoughFor = (x, mean, sd) => Math.round(100 * shareBelow(x, mean, sd));
+
+// A model population for the fortification step (invented numbers, in micrograms a day): everyday intakes are
+// spread around 70 with a standard deviation of 15; the average requirement is 60 and the upper level 130.
+export const FORTIFY_MODEL = { mean: 70, sd: 15, average: 60, upper: 130 };

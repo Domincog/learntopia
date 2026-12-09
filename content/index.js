@@ -41,6 +41,7 @@ import worldRegions from './courses/world-regions/course.js';
 import bodySystems from './courses/body-systems/course.js';
 import bodyControl from './courses/body-control/course.js';
 import nutrition from './courses/nutrition/course.js';
+import foodScience from './courses/food-science/course.js';
 import fitness from './courses/fitness/course.js';
 import sleepMind from './courses/sleep-mind/course.js';
 import stayingWell from './courses/staying-well/course.js';
@@ -95,6 +96,7 @@ export const courses = [
   bodySystems,
   bodyControl,
   nutrition,
+  foodScience,
   fitness,
   sleepMind,
   stayingWell,
@@ -167,7 +169,7 @@ export const paths = [
     color: 'red',
     icon: 'activity',
     blurb: 'First how the body works, then what is known about food, movement, sleep, the mind and prevention, and what to do in an emergency.',
-    courses: ['body-systems', 'body-control', 'nutrition', 'fitness', 'sleep-mind', 'staying-well', 'first-aid'],
+    courses: ['body-systems', 'body-control', 'nutrition', 'food-science', 'fitness', 'sleep-mind', 'staying-well', 'first-aid'],
   },
   {
     id: 'money-work',

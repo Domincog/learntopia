@@ -20,7 +20,7 @@ The mascot is Lem, a ring-tailed lemur who cheers when you get something right a
 
 ## What is inside
 
-40 courses, 276 lessons and about 4,600 interactive steps, all original and freely licensed. Beginner courses assume nothing; intermediate and advanced courses build on them, and **learning paths** show what to take in which order:
+41 courses, 288 lessons and about 4,800 interactive steps, all original and freely licensed. Beginner courses assume nothing; intermediate and advanced courses build on them, and **learning paths** show what to take in which order:
 
 - **Mathematics:** Number Sense → Algebra Foundations → Geometry: Shape & Space → Algebra II: Functions & Growth → Trigonometry: Circles & Waves → Calculus in Pictures → Calculus II: The Toolkit
 - **Chance & data:** Probability & Chance → Data & Statistics → Probability II: Random Variables → Statistical Inference
@@ -29,7 +29,7 @@ The mascot is Lem, a ring-tailed lemur who cheers when you get something right a
 - **Logic & proof:** Logic & Deduction → The Secret Life of Numbers → Proofs: How to Be Certain
 - **Physics:** Physics: Motion & Forces → Physics II: Orbits & Waves
 - **World Knowledge:** The World at a Glance → First Worlds: To 500 CE → Crossroads: 500 to 1500 → One World: 1450 to 1800 → The Modern World: 1750 to Today → Around the World: Places and Cultures
-- **Health & the Body:** The Body I: Fuel, Air and Blood → The Body II: Control, Defence and Movement → Food and Nutrition → Movement and Fitness → Sleep, Stress and Mental Health → Staying Well: Prevention and Everyday Medicine → First Aid: When Minutes Matter
+- **Health & the Body:** The Body I: Fuel, Air and Blood → The Body II: Control, Defence and Movement → Food and Nutrition → Food Science: Why Food Keeps, Spoils and Changes → Movement and Fitness → Sleep, Stress and Mental Health → Staying Well: Prevention and Everyday Medicine → First Aid: When Minutes Matter
 - **Money & work:** Money: Financial Literacy for Real Life → Starting a Small Business: Customers, Costs and Cash
 
 | Course | Level | Lessons | |
@@ -66,13 +66,14 @@ The mascot is Lem, a ring-tailed lemur who cheers when you get something right a
 | Around the World: Places and Cultures | Beginner | 8 | Eight regions, their countries, landmarks, languages and ways of life. |
 | The Body I: Fuel, Air and Blood | Beginner | 7 | How thirty trillion cells are fed, supplied and kept in balance. |
 | The Body II: Control, Defence and Movement | Beginner | 7 | Nerves, hormones, immunity, muscle and bone, and the cycle of life. |
-| Food and Nutrition | Beginner | 7 | What food is made of, what your body does with it, and how to eat well without the hype. |
+| Food and Nutrition | Beginner | 8 | What food is made of, what your body does with it, and how to eat well without the hype. |
+| Food Science: Why Food Keeps, Spoils and Changes | Beginner | 10 | Why bread goes stale, a jar of honey keeps and a tin lasts for years: the science of safe, fresh food. |
 | Movement and Fitness | Beginner | 6 | What exercise does to a body, and how to build a habit that lasts. |
 | Sleep, Stress and Mental Health | Beginner | 7 | Rest, pressure and the workings of your own mind. |
 | Staying Well: Prevention and Everyday Medicine | Intermediate | 8 | Germs, vaccines, medicines, check-ups and the numbers worth knowing. |
 | First Aid: When Minutes Matter | Beginner | 6 | What to do before the ambulance arrives. |
 | Psychology: How Minds Work | Beginner | 8 | What a century of experiments has found out about seeing, remembering, deciding and getting along. |
-| Money: Financial Literacy for Real Life | Beginner | 9 | How pay, prices, debt, saving and investing really work, so that money decisions stop being guesswork. |
+| Money: Financial Literacy for Real Life | Beginner | 10 | How pay, prices, debt, saving and investing really work, so that money decisions stop being guesswork. |
 | Starting a Small Business: Customers, Costs and Cash | Beginner | 10 | Who it is for, what one sale really earns, and how to test an idea before you bet on it. |
 
 Plus a daily puzzle and a small puzzle arcade (Lights Out, Target Number, Code Breaker, Nonogram), a Python interpreter that runs in the browser, and more than 190 interactive figures that lessons can reuse.

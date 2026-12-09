@@ -20,7 +20,7 @@ Every spec may include `alt` (a description for screen readers; always provide o
 
 ## Contents
 
-- [Built-in widgets](#built-in-widgets): [plot](#plot) · [geo](#geo) · [number-line](#number-line) · [grid](#grid) · [balance](#balance) · [bars](#bars) · [memory-curve](#memory-curve) · [calibration](#calibration) · [memory-span](#memory-span) · [switch-cost](#switch-cost) · [photo](#photo) · [timeline](#timeline) · [world-map](#world-map) · [body-map](#body-map) · [fraction-bar](#fraction-bar) · [fraction-area](#fraction-area) · [hundred-square](#hundred-square) · [ratio-tape](#ratio-tape) · [place-value](#place-value) · [power-blocks](#power-blocks) · [unit-cost](#unit-cost) · [break-even](#break-even) · [sales-funnel](#sales-funnel) · [svg](#svg) · [code](#code)
+- [Built-in widgets](#built-in-widgets): [plot](#plot) · [geo](#geo) · [number-line](#number-line) · [grid](#grid) · [balance](#balance) · [bars](#bars) · [memory-curve](#memory-curve) · [calibration](#calibration) · [memory-span](#memory-span) · [switch-cost](#switch-cost) · [photo](#photo) · [timeline](#timeline) · [world-map](#world-map) · [body-map](#body-map) · [fraction-bar](#fraction-bar) · [fraction-area](#fraction-area) · [hundred-square](#hundred-square) · [ratio-tape](#ratio-tape) · [place-value](#place-value) · [power-blocks](#power-blocks) · [unit-cost](#unit-cost) · [break-even](#break-even) · [sales-funnel](#sales-funnel) · [microbe-growth](#microbe-growth) · [water-activity](#water-activity) · [mix-segregation](#mix-segregation) · [svg](#svg) · [code](#code)
 - [Writing a new widget](#writing-a-new-widget)
 - [The kit](#the-kit)
 - [Rules every widget must follow](#rules-every-widget-must-follow)
@@ -572,6 +572,46 @@ The people at each stage of selling, as bars that get shorter. Each later stage 
 ```
 
 **State:** `{ reach, rates: { buy: 2 }, people: [600, 12], counts: { reach: 600, buy: 12 }, customers, conversion, spend, costPerCustomer, purchases, worth, gain, pays }`. `setState` accepts `{ reach, rates, spend, purchases }`. People are whole numbers (each stage is rounded); `costPerCustomer` is null when nobody buys. Pure helpers `funnelCounts` and `funnelFacts` are exported for tests.
+
+### microbe-growth
+
+A model of bacteria multiplying in food: one bacterium (or `start` of them) that doubles every `doubling` minutes, drawn on a chart whose scale never changes, so the curve visibly runs away. The learner moves the time on with a slider or a "20 min later" button. With `tempRange: [min, max, step]` a temperature slider appears: doubling slows as the food gets colder (square-root rule, no growth at or below `coldest` °C, fastest at `best` °C) and never quite stops above that. With the "Food runs out" switch (`limitSwitch`, on by default; `limit: true` starts with it on) growth levels off at `capacity` bacteria. It is a teaching model, and the widget says so under the chart.
+
+```js
+{ type: 'microbe-growth', hours: 24, step: 60 }                                              // doubling, then the ceiling
+{ type: 'microbe-growth', hours: 8, minutes: 480, tempRange: [5, 35, 5], limitSwitch: false } // the same 8 hours, colder
+```
+
+**State:** `{ minutes, temp, limit, doublingMinutes, count, endCount, full, beyond, reached: { free, limited }, temps }`. `reached` holds the furthest time seen with the switch off and on, and `temps` the temperatures tried. Typical checks: `(s) => s.reached.free >= 1440 && s.reached.limited >= 1440` on a `graded: false` step with `solution: { minutes: 1440, limit: true, reached: { free: 1440, limited: 1440 } }`, or `(s) => s.temp <= 5` with `solution: { temp: 5, minutes: 480 }`. The module also exports `doublingMinutes(temp, opts)`, `countAt(minutes, opts)`, `countText(n)` and `doublingText(minutes)` for feedback text.
+
+### water-activity
+
+The water activity scale from 0 (bone dry) to 1 (pure water): foods as bars above it, a marker the learner drags, taps or moves with the arrow keys, and a list of which groups of microbes can grow at the marker (most bacteria 0.91, *Staphylococcus aureus* 0.86, most moulds and yeasts 0.80, a few specialists 0.60, nothing below 0.60). A diagram, not a picture of anything.
+
+```js
+{ type: 'water-activity', value: 0.98, step: 0.01,
+  foods: [{ id: 'jam', label: 'jam', aw: [0.75, 0.80] }, { id: 'bread', label: 'bread', aw: 0.95 }],
+  moves: [{ label: 'grapes to raisins: dried', from: 0.98, to: 0.62 }],   // before-and-after arrows
+  ladder: true, marker: true, static: false }
+// or two ingredients sealed in one pack (example numbers supplied by the author):
+{ type: 'water-activity', pair: [{ label: 'raisins', aw: 0.62, water: 17, endWater: 12 }, { label: 'cereal flakes', aw: 0.20, water: 5, endWater: 8 }], settle: 0.45 }
+```
+
+**State (marker):** `{ aw, zone, grows, count, bacteria, staph, moulds, specialists, here, visited }` (`zone`: 'bacteria' | 'staph' | 'moulds' | 'specialists' | 'none'; `visited`: zones reached so far). `setState({ aw })`.
+**State (pair):** `{ sealed, level, aw: [a, b], water: [a, b], from, to }`. Use with `check: (s) => s.level`; `setState({ sealed: true })` jumps to the end.
+
+Sources differ on the *Staphylococcus aureus* limit (0.83 to 0.86), so do not grade a value in that band.
+
+### mix-segregation
+
+A jar of big and small pieces that un-mixes as it is shaken (segregation, the "Brazil nut effect"). It is a teaching model with one rule: on each shake a small piece may slip into the gap under a big one, more often the bigger the difference in size; a light coat of oil (`sticky`) makes pieces cling. Pieces of equal size stay mixed. The model leaves out density, shape and how hard the jar is shaken, and says so in its source.
+
+```js
+{ type: 'mix-segregation', large: 6, small: 36, ratio: 2.4, sticky: false, start: 'mixed',
+  controls: ['ratio', 'sticky'], names: { large: 'nuts', small: 'seeds' }, static: false }
+```
+
+**State:** `{ shakes, ratio, sticky, separation, top, bottom, large, small, changed }`. `separation` runs from 0 (mixed) to 1 (every big piece on top); `top` and `bottom` count the pieces in the top and bottom quarter of the jar; `changed` lists the controls the learner has moved. `solution: { ratio: 1, shakes: 30 }`. Buttons "Shake", "Shake 10 times", "Mix again", a toggle "Light coat of oil" and a size slider, all usable from the keyboard. Changing a control re-mixes the jar. A run is random, so grade by the settings (`s.sticky || s.ratio <= 1`, plus `s.shakes`), never by `separation`.
 
 ### svg
 
