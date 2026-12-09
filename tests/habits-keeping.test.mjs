@@ -196,7 +196,8 @@ test('the course ends by saying what the learner can now do, and that none of it
   assert.ok(next.length > 40);
   assert.match(next, /You can now/);
   assert.match(next, /trying harder/);
-  assert.ok(!/^Next/.test(next), 'the last lesson of the path points to no next lesson');
+  assert.ok(!/^Next/.test(next), 'the last lesson of the course closes it, and does not open like a pointer to a next lesson');
+  assert.match(next, /Acceptance and Commitment Therapy/, 'and it names the course that follows on the path');
   for (const id of LESSONS.slice(0, 3)) assert.match(rawLessons[id].next, /^Next/);
 });
 

@@ -299,5 +299,5 @@ export default {
     'Motivation lasts when the action is your choice, you can see progress and you share it. **Monitoring** helps, more when written down.',
     'Give every plan a bad-day version and a next step after a miss.',
   ],
-  next: 'That is the course. You can now look at a plan that failed and say where it broke: a feeling at the start, the pull of now, a missing cue, too much friction, a rule with no room for a slip. Then you can change the plan. None of it was ever about trying harder.',
+  next: 'That is the course. You can now look at a plan that failed and say where it broke: a feeling at the start, the pull of now, a missing cue, too much friction, a rule with no room for a slip. Then you can change the plan. None of it was ever about trying harder. The path goes on with Acceptance and Commitment Therapy: what to do with the difficult thoughts and feelings that turn up on the way.',
 };

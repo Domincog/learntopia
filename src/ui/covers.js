@@ -479,6 +479,22 @@ const COVERS = {
     ${arc(-80)}${arc(40)}${arc(160)}`;
   })(),
 
+  // acceptance and commitment therapy: six linked points around a centre (the six skills and what they add up to)
+  hexaflex: (() => {
+    const cx = 80, cy = 60, r = 42;
+    const pts = [-90, -30, 30, 90, 150, 210].map((a) => [cx + r * Math.cos(a * Math.PI / 180), cy + r * Math.sin(a * Math.PI / 180)]);
+    const at = ([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+    const ring = `M${pts.map(at).join(' L')} Z`;
+    const spokes = pts.map((p) => `M${cx} ${cy} L${at(p)}`).join(' ');
+    const cross = pts.map((p, i) => `M${at(p)} L${at(pts[(i + 2) % 6])}`).join(' ');
+    return `
+    <path d="${ring}" fill="${SOFT}" ${SW}/>
+    <path d="${cross}" fill="none" stroke="${INK}" stroke-width="2" opacity="0.45"/>
+    <path d="${spokes}" fill="none" stroke="${INK}" stroke-width="2.5"/>
+    ${pts.map(([x, y], i) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8.5" fill="${i % 2 ? CREAM : A}" ${SW}/>`).join('')}
+    <circle cx="${cx}" cy="${cy}" r="13" fill="${A}" ${SW}/>`;
+  })(),
+
   // generic puzzle piece fallback
   puzzle: `
     <path d="M44 34 H70 Q66 22 78 22 T86 34 H114 V60 Q126 56 126 68 T114 76 V100 H86 Q90 88 78 88 T70 100 H44 V76 Q32 80 32 68 T44 60 Z" fill="${A}" ${SW}/>

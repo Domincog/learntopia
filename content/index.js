@@ -48,6 +48,7 @@ import stayingWell from './courses/staying-well/course.js';
 import firstAid from './courses/first-aid/course.js';
 import psychology from './courses/psychology/course.js';
 import habits from './courses/habits/course.js';
+import act from './courses/act/course.js';
 import money from './courses/money/course.js';
 import business from './courses/business/course.js';
 
@@ -104,6 +105,7 @@ export const courses = [
   firstAid,
   psychology,
   habits,
+  act,
   money,
   business,
 ];
@@ -178,8 +180,8 @@ export const paths = [
     title: 'Mind & behaviour',
     color: 'violet',
     icon: 'brain-circuit',
-    blurb: 'How minds perceive, remember and decide, then what is known about habits, self-control and following through.',
-    courses: ['psychology', 'habits'],
+    blurb: 'How minds perceive, remember and decide, what is known about habits and following through, and a therapy for living with difficult thoughts and feelings.',
+    courses: ['psychology', 'habits', 'act'],
   },
   {
     id: 'money-work',
