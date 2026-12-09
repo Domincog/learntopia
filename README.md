@@ -105,7 +105,14 @@ Every push then deploys automatically, and nothing has to be downloaded or uploa
 npx wrangler pages deploy . --project-name learntopia
 ```
 
-Dragging the folder or a zip into the dashboard (*Upload assets*) does **not** work for this project: that route accepts at most 1,000 files, and the site has more (every lesson is its own file, plus about 350 picture files). Git and Wrangler allow 20,000.
+**Option C — drag and drop.** Each [release](https://github.com/Domincog/learntopia/releases) has a file named `learntopia-<version>-cloudflare-pages.zip`. In the dashboard go to *Workers & Pages → Create → Pages → Upload assets* and drop that zip in as it is. A project made this way cannot be switched to Git later, and a project connected to Git does not take uploads.
+
+The repository folder itself, or the "Source code" zip, does **not** work by drag and drop: that route accepts at most 1,000 files, and the site has more (every lesson is its own file, plus about 440 picture files). Git and Wrangler allow 20,000. The Pages zip is the same site with each course's lessons packed into one file, which brings it under the limit. To build it yourself:
+
+```bash
+npm install --no-save esbuild
+node tools/pages-bundle.mjs        # dist/pages/ and dist/learntopia-<version>-cloudflare-pages.zip
+```
 
 The included [`_headers`](_headers) file sets a strict Content-Security-Policy and sensible caching on Cloudflare Pages. Routing uses the URL hash (`#/courses`), so no redirect rules are needed and the site also works unchanged on GitHub Pages, Netlify or any other static host.
 
@@ -136,7 +143,7 @@ content/
   courses/<id>/       course.js + lessons/<lesson>.js
   media/<id>/         a course's pictures, with licence and credit records (added only by tools/fetch-image.mjs)
 docs/                 guides (authoring, widgets, maps, images, architecture, learning science)
-tools/                dev server, content validator, browser smoke test, accessibility audit, image fetcher, generators
+tools/                dev server, content validator, browser smoke test, accessibility audit, image fetcher, generators, the Cloudflare Pages bundle
 tests/                unit tests (node:test), including independent re-solving of generated problems
 ```
 

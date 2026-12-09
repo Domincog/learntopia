@@ -50,7 +50,7 @@ export const config = {
    */
   disabledWidgets: ['body-map'],
   /** Semantic version of the app shell. */
-  version: '1.1.0',
+  version: '1.2.0',
   /**
    * localStorage key for all learner data. Bump only with a migration. (It
    * keeps the project's working name so that progress saved before the site
