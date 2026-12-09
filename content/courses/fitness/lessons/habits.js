@@ -270,8 +270,10 @@ export default {
         - **A slogan**: "Movement is medicine." No cue and no action.
 
         In many experiments, people who made if-then plans acted on their
-        intentions more often than people who only set a goal. The effect
-        is modest, and it is real.
+        intentions more often than people who only set a goal. Reviews of
+        these experiments put the size of the effect anywhere from small
+        to fairly large, depending on the goal. It is real, and it is no
+        guarantee.
       `,
     },
     {
@@ -296,7 +298,7 @@ export default {
           ]),
           shuffle: false,
           columns: 1,
-          explain: 'An if-then plan has the form **"When X happens, I will do Y"**: a cue you cannot miss, and an action small and specific enough to start without thinking. In many experiments, people who made such plans acted on their intentions more often than people who only set a goal. The effect is modest, and it is real.',
+          explain: 'An if-then plan has the form **"When X happens, I will do Y"**: a cue you cannot miss, and an action small and specific enough to start without thinking. In many experiments, people who made such plans acted on their intentions more often than people who only set a goal. Reviews put the size of the effect anywhere from small to fairly large, depending on the goal: it is real, and it is no guarantee.',
         };
       },
     },

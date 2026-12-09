@@ -47,6 +47,7 @@ import sleepMind from './courses/sleep-mind/course.js';
 import stayingWell from './courses/staying-well/course.js';
 import firstAid from './courses/first-aid/course.js';
 import psychology from './courses/psychology/course.js';
+import habits from './courses/habits/course.js';
 import money from './courses/money/course.js';
 import business from './courses/business/course.js';
 
@@ -59,7 +60,7 @@ export const categories = [
   { id: 'data', title: 'Data & AI', color: 'pink', icon: 'scatter', blurb: 'Make sense of data, and of the machines that learn from it.' },
   { id: 'world', title: 'World', color: 'yellow', icon: 'globe', blurb: 'Geography, history and culture, woven together: where things are, how they came to be, and what people made of them.' },
   { id: 'health', title: 'Health', color: 'red', icon: 'activity', blurb: 'How your body works and what is really known about keeping it well.' },
-  { id: 'people', title: 'People & Money', color: 'blue', icon: 'handshake', blurb: 'How people think, decide and get along, and how to handle money, at home and in a business of your own.' },
+  { id: 'people', title: 'People & Money', color: 'blue', icon: 'handshake', blurb: 'How people think, decide and follow through, and how to handle money, at home and in a business of your own.' },
 ];
 
 export const courses = [
@@ -102,6 +103,7 @@ export const courses = [
   stayingWell,
   firstAid,
   psychology,
+  habits,
   money,
   business,
 ];
@@ -170,6 +172,14 @@ export const paths = [
     icon: 'activity',
     blurb: 'First how the body works, then what is known about food, movement, sleep, the mind and prevention, and what to do in an emergency.',
     courses: ['body-systems', 'body-control', 'nutrition', 'food-science', 'fitness', 'sleep-mind', 'staying-well', 'first-aid'],
+  },
+  {
+    id: 'mind',
+    title: 'Mind & behaviour',
+    color: 'violet',
+    icon: 'brain-circuit',
+    blurb: 'How minds perceive, remember and decide, then what is known about habits, self-control and following through.',
+    courses: ['psychology', 'habits'],
   },
   {
     id: 'money-work',

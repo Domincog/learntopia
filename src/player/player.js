@@ -369,7 +369,11 @@ export function createPlayer(opts) {
     const badges = [];
     if (item.context && mode === 'review') badges.push(chip(`${item.context.courseTitle} · ${item.context.lessonTitle}`, { icon: 'courses' }));
     if (item.pass > 1) badges.push(chip('Second look', { hue: 'violet', icon: 'repeat' }));
-    if (step.mode === 'predict') badges.push(chip('Make a prediction', { hue: 'violet', icon: 'telescope' }));
+    if (step.mode === 'predict') {
+      // A choice with no right option is an opinion poll, not a prediction that will be checked.
+      const poll = Array.isArray(step.options) && !step.options.some((o) => o.correct);
+      badges.push(chip(poll ? 'Your view' : 'Make a prediction', { hue: 'violet', icon: 'telescope' }));
+    }
     if (step.teach && mode !== 'review') badges.push(chip('Learn', { hue: 'blue', icon: 'lightbulb' }));
     if (step.stretch) badges.push(chip('Challenge', { hue: 'yellow', icon: 'star' }));
 

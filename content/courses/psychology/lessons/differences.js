@@ -421,5 +421,5 @@ export default {
     'An IQ score is a position on a bell curve (average 100, standard deviation 15); it predicts some things moderately and has a history of misuse.',
     'Heritability within a group says nothing about differences between groups, or about what can change.',
   ],
-  next: 'That completes the course. You have taken part in a dozen classic experiments and seen which famous findings stood up. Keep asking the question that runs through all of it: how do we know?',
+  next: 'That completes the course. You have taken part in a dozen classic experiments and seen which famous findings stood up. Keep asking the question that runs through all of it: how do we know? The next course, Habits and Motivation, asks it about everyday life: why we put things off, how a habit forms, and what the famous willpower studies showed when they were run again.',
 };
