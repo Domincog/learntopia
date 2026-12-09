@@ -24,7 +24,7 @@ export default {
     {
       title: 'Before history',
       lessons: [
-        { id: 'peopling', title: 'Out of Africa', summary: 'How one species walked, paddled and sailed to every continent but one.', minutes: 12 },
+        { id: 'peopling', title: 'Out of Africa', summary: 'How one species walked, paddled and sailed to every continent but one.', minutes: 13 },
         { id: 'farming', title: 'The Seeds of Everything', summary: 'In several places, independently, people began to grow their food. Nothing was the same again.', minutes: 11 },
       ],
     },
