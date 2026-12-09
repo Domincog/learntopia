@@ -89,6 +89,7 @@ export default {
       graded: false,
       title: 'Watch it run',
       text: [
+        'This program is written in **Python**, a widely used programming language: a strict way of writing instructions that a computer can carry out. Carrying them out is called **running** the program.',
         'Here is the same program in a **tracer**. Each press of **Step** runs one line.',
         'Step all the way to the end. The tracer lists what every name stands for, and what `print` has shown so far. Keep an eye on `y` when line 3 runs.',
       ].join('\n\n'),
@@ -107,7 +108,7 @@ export default {
       text: [
         'Python reads an `=` line from the **right**:',
         '1. Work out the value on the right-hand side.\n2. Tie the name on the left to that value.',
-        'From then on the name stands for that value, until another `=` line ties it to a new one. The old value is simply dropped.',
+        'From then on the name stands for that value, until another `=` line ties it to a new one. The old value is simply dropped. A name like this is called a **variable**, because what it stands for can vary.',
         ':::key\n`=` is an instruction: *make this name stand for this value*. It is not a claim that two things are equal.\n:::',
       ].join('\n\n'),
       figure: { ...tagFigure, caption: 'After the program above: x names 10, y names 6.' },
@@ -221,7 +222,7 @@ export default {
       text: [
         ':::example\n- **Lines 1 and 2** give two names their values.\n- **Line 3** looks both names up and multiplies: 6 × 15 is 90.\n- **Line 4** prints two values. A comma inside `print` shows them on one line, with a space between.\n:::',
         'Change the 6 to 8 and press **Run**. Line 3 still does its job, because it uses the names and not the numbers.',
-        ':::warn\nA line can only use a name that an **earlier** line has given a value. Otherwise Python stops with a `NameError`.\n:::',
+        ':::warn\nA line can only use a name that an **earlier** line has given a value. Otherwise Python stops and shows an error message that starts with `NameError`: it does not know the name.\n:::',
       ].join('\n\n'),
       figure: { type: 'py-run', autorun: true, code: payExample, alt: 'A four-line program in an editor, with its output: 6 90.' },
     },
@@ -366,7 +367,7 @@ export default {
       text: 'Which of these statements about Python are **true**?',
       options: [
         { text: '`x = x + 1` works out `x + 1` first, then makes `x` stand for the result', correct: true },
-        { text: 'After `y = x + 1`, changing `x` later changes `y` as well', why: '`y` was given a value, not a formula. It keeps that value until a line assigns to `y` again.' },
+        { text: 'After `y = x + 1`, changing `x` later changes `y` as well', why: '`y` was given a value, not a formula. It keeps that value until another `=` line gives `y` a new one.' },
         { text: '`"12"` and `12` are different kinds of value', correct: true },
         { text: 'A name can be given a new value later in the program', correct: true },
         { text: '`=` asks whether two values are equal', why: '`=` gives a name to a value. Asking whether two values are equal is written `==`, which comes in the next lesson.' },

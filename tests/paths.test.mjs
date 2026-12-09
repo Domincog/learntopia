@@ -1,0 +1,52 @@
+// Learning paths and prerequisites: what a learner is told to take first.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { getCourse, getCourses, getPaths, pathOf, prerequisitesOf, missingPrerequisites, prerequisitesOutsidePath } from '../src/core/content.js';
+
+const ids = (list) => list.map((c) => c.id);
+
+test('missingPrerequisites lists what a course builds on that is not yet complete', () => {
+  const course = getCourses().find((c) => prerequisitesOf(c).length >= 2);
+  assert.ok(course, 'the catalog has a course that builds on two others');
+  const [a, b] = prerequisitesOf(course);
+  assert.deepEqual(ids(missingPrerequisites(course, () => false)), ids(prerequisitesOf(course)));
+  assert.deepEqual(missingPrerequisites(course, () => true), []);
+  assert.deepEqual(ids(missingPrerequisites(course, (c) => c.id === a.id)).includes(a.id), false);
+  assert.ok(ids(missingPrerequisites(course, (c) => c.id === a.id)).includes(b.id));
+  const open = getCourses().find((c) => !prerequisitesOf(c).length);
+  assert.deepEqual(missingPrerequisites(open, () => false), [], 'a course that builds on nothing is always ready');
+});
+
+test('prerequisitesOutsidePath names exactly the prerequisites a path would not have covered', () => {
+  for (const path of getPaths()) {
+    path.courses.forEach((id, i) => {
+      const course = getCourse(id);
+      const earlier = new Set(path.courses.slice(0, i));
+      const outside = ids(prerequisitesOutsidePath(course));
+      for (const req of ids(prerequisitesOf(course))) {
+        assert.equal(outside.includes(req), !earlier.has(req), `${path.id}: ${id} builds on ${req}`);
+      }
+      assert.equal(outside.length, ids(prerequisitesOf(course)).filter((r) => !earlier.has(r)).length);
+    });
+  }
+  const alone = getCourses().find((c) => !pathOf(c.id));
+  assert.deepEqual(prerequisitesOutsidePath(alone), [], 'a course in no path has no path to step outside');
+  assert.deepEqual(prerequisitesOutsidePath(null), []);
+});
+
+test('the first course of every path can be started with nothing behind it', () => {
+  for (const path of getPaths()) {
+    const first = getCourse(path.courses[0]);
+    assert.deepEqual(ids(prerequisitesOf(first)), [], `${path.id} opens with ${first.id}`);
+    assert.equal(first.level, 'Beginner', `${path.id} opens with a Beginner course`);
+  }
+});
+
+test('a course never builds on a course that is harder than it is', () => {
+  const rank = { Beginner: 0, Intermediate: 1, Advanced: 2 };
+  for (const course of getCourses()) {
+    for (const req of prerequisitesOf(course)) {
+      assert.ok(rank[req.level] <= rank[course.level], `${course.id} (${course.level}) builds on ${req.id} (${req.level})`);
+    }
+  }
+});

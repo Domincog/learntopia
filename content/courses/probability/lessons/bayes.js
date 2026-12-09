@@ -109,6 +109,9 @@ export default {
         3. Test each group: 90% of the 10 ill is 9 positives, and 9% of the 990 healthy is about 89.
         4. Compare: of the $9 + 89 = 98$ positives, 9 are ill.
 
+        To take a percentage of a number, multiply by it and divide by 100:
+        9% of 990 is $990 \times 9 \div 100 = 89.1$, so about 89 people.
+
         :::key
         $P(\text{ill} \mid \text{positive}) = \dfrac{\text{ill and positive}}{\text{all positive}} = \dfrac{9}{98}$
         :::

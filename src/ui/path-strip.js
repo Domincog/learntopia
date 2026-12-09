@@ -3,7 +3,7 @@ import { h, cx } from '../core/dom.js';
 import { href } from '../core/router.js';
 import { store } from '../core/store.js';
 import { clock, formatMinutes } from '../core/dates.js';
-import { getCourse, countLessons, courseMinutes } from '../core/content.js';
+import { getCourse, countLessons, courseMinutes, prerequisitesOutsidePath } from '../core/content.js';
 import { courseProgress } from '../core/progress.js';
 import { cover } from './covers.js';
 import { chip, plural } from './components.js';
@@ -17,6 +17,7 @@ export const levelChip = (level) => chip(level || 'Beginner', { hue: LEVEL_HUE[l
 function pathCourse(course, number, state, now, hereLabel) {
   const progress = courseProgress(state, course, now);
   const isNext = !!hereLabel;
+  const first = prerequisitesOutsidePath(course).filter((c) => !courseProgress(state, c, now).complete);
   const status = progress.complete
     ? h('span.path-status', icon('circle-check', 15), 'Completed')
     : progress.started
@@ -29,6 +30,8 @@ function pathCourse(course, number, state, now, hereLabel) {
         h('span.path-eyebrow', `Course ${number}`, isNext ? h('span.path-here', hereLabel) : null),
         h('span.path-title', course.title),
         h('span.path-meta', levelChip(course.level), status),
+        // A course that builds on something outside this path says so, until the learner has done it.
+        first.length && !progress.complete ? h('span.path-first', 'Take first: ', first.map((c) => c.title).join(', ')) : null,
       ),
     ),
   );

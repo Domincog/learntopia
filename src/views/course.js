@@ -42,6 +42,9 @@ function lessonRow(course, lesson, number, state, now, isNext) {
   );
 }
 
+/** "A", "A and B", "A, B and C". */
+const listOf = (names) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0] || '');
+
 export default {
   title: (ctx) => { const c = getCourse(ctx.params.courseId); return c ? c.title : 'Course'; },
   live: true,
@@ -70,6 +73,12 @@ export default {
         return h('a', { class: cx('chip', finished ? 'chip-green' : 'chip-outline'), href: href(`/course/${c.id}`), title: finished ? 'You have completed this course' : 'Open this course' },
           finished ? icon('circle-check', 14) : null, c.title);
       }),
+    ) : null;
+    // Nothing is locked, so say plainly when a learner would be starting ahead of what this course assumes.
+    const missing = builds.filter((c) => !courseProgress(state, c, now).complete);
+    const buildsNote = missing.length && !progress.complete ? h('p.course-builds-note',
+      `This course uses what ${listOf(missing.map((c) => c.title))} ${missing.length > 1 ? 'teach' : 'teaches'}. `,
+      `If those ideas are new to you, take ${missing.length > 1 ? 'them' : 'it'} first. Nothing is locked, so you can also start here.`,
     ) : null;
 
     const cta = progress.complete
@@ -101,6 +110,7 @@ export default {
           more,
           pathLine,
           buildsLine,
+          buildsNote,
           h('div.row.row-wrap.small.muted', { style: { '--gap': 'var(--s4)' } },
             h('span.row', { style: { '--gap': '0.35rem' } }, icon('list', 16), plural(countLessons(course), 'lesson')),
             h('span.row', { style: { '--gap': '0.35rem' } }, icon('clock', 16), `about ${formatMinutes(courseMinutes(course))}`),

@@ -91,6 +91,7 @@ export default {
       title: 'Define once, call as often as you like',
       text: [
         '```python\ndef double(n):\n    return n * 2\n```',
+        'A command you define yourself is called a **function**.',
         '- `def` gives the function a name and lists what it needs: its **parameters** (here `n`).\n- The indented **body** runs each time the function is **called**.\n- `return` hands a value back to the line that made the call.',
         'A call such as `double(4)` behaves like a value. Python runs the body with `n = 4`, and then the whole call is replaced by what comes back: `8`.',
       ].join('\n\n'),
@@ -182,7 +183,7 @@ export default {
       type: 'info',
       title: 'print shows, return hands back',
       text: [
-        '- `print(...)` **shows** a value on the screen, for a person to read. The function then carries on.\n- `return ...` **hands a value back** to the line that made the call, and ends the function at once.\n- A function that ends without a `return` hands back `None`, Python\'s word for "no value".',
+        '- `print(...)` **shows** a value on the screen, for a person to read. The function then carries on.\n- `return ...` **hands a value back** to the line that made the call (the **caller**), and ends the function at once.\n- A function that ends without a `return` hands back `None`, Python\'s word for "no value".',
         ':::example\n`show_double(4)` prints `8`, but it hands nothing back. So line 4 gives `x` the value `None`, and line 5 prints `None`.\n:::',
       ].join('\n\n'),
       figure: { type: 'py-run', autorun: true, code: showExample, alt: 'A five-line program in an editor: a function that prints instead of returning. Its output: 8, then None.' },

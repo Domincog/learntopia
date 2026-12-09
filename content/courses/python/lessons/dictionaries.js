@@ -198,7 +198,7 @@ export default {
             answer,
             wrong: [[vb + add, 'That is the value after line 2. Line 3 adds to it once more.'], [vb, 'Lines 2 and 3 each store a new value under the key.']],
             hints: [`After line 2, the value under \`"${b}"\` is ${vb + add}. Line 3 starts from there.`],
-            explain: `The value under \`"${b}"\` starts at ${vb}, becomes ${vb + add} on line 2 and **${answer}** on line 3. Each assignment replaces what was stored before.`,
+            explain: `The value under \`"${b}"\` starts at ${vb}, becomes ${vb + add} on line 2 and **${answer}** on line 3. Each \`=\` line replaces what was stored before.`,
           };
         }
         const code = py`

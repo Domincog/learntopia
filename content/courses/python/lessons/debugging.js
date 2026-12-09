@@ -99,7 +99,7 @@ export default {
       shuffle: false,
       explain: [
         'It prints `Total: 10` — and Python does not complain at all. Line 4 *replaces* the total instead of adding to it.',
-        'Some bugs stop the program with a message. Others quietly give a wrong answer. Either way, guessing is slow. This lesson gives you a **method**.',
+        'A mistake in a program is called a **bug**, and finding and fixing bugs is **debugging**. Some bugs stop the program with a message. Others quietly give a wrong answer. Either way, guessing is slow. This lesson gives you a **method**.',
       ].join('\n\n'),
     },
     {
@@ -118,7 +118,7 @@ export default {
       type: 'fill',
       title: 'Your turn: read a message',
       text: [
-        'Here is another real crash. Find the three parts of the message: the kind of error, the line, and the description.',
+        'Here is another program that stops with an error. Find the three parts of the message: the kind of error, the line, and the description.',
         'The note under the message says what this kind of error usually means. Read it all, then fill in the gaps.',
       ].join('\n\n'),
       figure: {
@@ -131,6 +131,10 @@ export default {
         alt: 'A three-line program in an editor, with the error message it produces when run.',
       },
       template: 'The program stopped on line [[2]]. The kind of error is a [[NameError|*TypeError|IndexError]]. One fix: write [[str]]`(age)` instead of `age`.',
+      hints: [
+        'The line number and the kind of error are both in the first line of the message.',
+        'The note under the message names a tool that turns a number into text. Its name is three letters long.',
+      ],
       explain: 'The message names the line (2) and the kind of error (TypeError), and says what Python could not do: join text and a number with `+`. `str(age)` turns the number into text first.',
     },
     {

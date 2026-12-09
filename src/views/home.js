@@ -3,7 +3,7 @@ import { h, cx } from '../core/dom.js';
 import { href } from '../core/router.js';
 import { store } from '../core/store.js';
 import { clock, greeting, formatDay, today, relativeDays, diffDays, dayKey } from '../core/dates.js';
-import { getCourses, getCourse, lessonsOf, nextCourseAfter, prerequisitesOf } from '../core/content.js';
+import { getCourses, getCourse, lessonsOf, nextCourseAfter, prerequisitesOf, missingPrerequisites } from '../core/content.js';
 import { courseProgress, streakStatus, weekStrip, todayRecord, dueCount, reviewForecast, levelInfo } from '../core/progress.js';
 import { icon } from '../ui/icon.js';
 import { mascot } from '../ui/mascot.js';
@@ -42,7 +42,14 @@ function suggestCourses(state, now) {
 
   const out = [];
   const take = (c) => { if (c && isFresh.has(c.id) && !out.includes(c)) out.push(c); };
-  for (const c of courses) if (progressOf.get(c.id).complete) take(nextCourseAfter(c.id));
+  // The next course of a path may build on a course outside the path: offer what is missing first.
+  for (const c of courses) {
+    if (!progressOf.get(c.id).complete) continue;
+    const following = nextCourseAfter(c.id);
+    if (!following) continue;
+    missingPrerequisites(following, (req) => progressOf.get(req.id).complete).forEach(take);
+    take(following);
+  }
 
   const open = fresh.filter(ready);
   const interests = state.profile.interests || [];

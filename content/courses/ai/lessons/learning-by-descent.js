@@ -58,7 +58,7 @@ export default {
         across is the knob, up is the error.
 
         :::note
-        From here on, “error” means: square each miss, then take the average. Squaring makes big misses count extra.
+        From here on, “error” means: square each miss (multiply it by itself), then take the average. A miss of 2 counts as 4, a miss of 5 counts as 25: squaring makes big misses count extra.
         :::
       `,
       widget: deliveryLab({
@@ -108,7 +108,7 @@ export default {
 
         $$ \begin{aligned} & \text{new weight} = \text{old weight} \\ & \quad - \green{\text{learning rate}} \times \violet{\text{slope}} \end{aligned} $$
 
-        - The [slope]{.violet} says which way is uphill, and how steep. The minus sign turns the step downhill.
+        - The [slope]{.violet} is a number for the ground under the ball. It is positive where the ground rises to the right and negative where it falls to the right. The steeper the ground, the further the number is from 0. So it says which way is uphill, and the minus sign turns the step downhill.
         - The [learning rate]{.green} is a number *you* choose. It scales every step.
 
         Steep ground gives a big step. On flat ground the slope is close to 0, so the steps fade away.

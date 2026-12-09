@@ -202,7 +202,7 @@ export default {
 
         $$ 20,\; 30,\; \violet{40},\; \violet{50},\; 60,\; 200 $$
 
-        Here the median is 45.
+        Here the median is 45. To find the halfway number, add the two and divide by 2: $(40 + 50) \div 2 = 45$.
 
         :::example
         A list rarely arrives in order. Take 9, 2, 12, 3, 7. **Sort first:** 2, 3, 7, 9, 12.

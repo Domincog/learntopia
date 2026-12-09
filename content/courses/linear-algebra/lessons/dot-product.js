@@ -93,7 +93,7 @@ export default {
       text: r`
         The arrow ${Uw} is fixed. Drag the tip of ${Vw} around and watch the dot product change.
 
-        **Find a ${Vw}, not the zero vector, for which $\;${U} \cdot ${V} = 0$.**
+        **Find a ${Vw}, not the zero vector $\begin{pmatrix} 0 \\ 0 \end{pmatrix}$, for which $\;${U} \cdot ${V} = 0$.**
       `,
       widget: {
         type: 'vector-plane', x: [-6, 6], y: [-6, 6],
@@ -258,8 +258,8 @@ export default {
       type: 'info',
       title: 'The same thing with an angle in it',
       text: r`
-        How long is the shadow? That depends on the length of $\mathbf{v}$ and on the angle $\theta$
-        between the arrows:
+        How long is the shadow? That depends on the length of $\mathbf{v}$, written $|\mathbf{v}|$ as in
+        the last lesson, and on the angle between the arrows. Call the angle $\theta$ (the Greek letter theta):
 
         $$ \text{shadow} = |\mathbf{v}| \cos\theta $$
 

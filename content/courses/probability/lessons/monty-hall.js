@@ -439,5 +439,5 @@ export default {
     'Two possibilities are not automatically 50–50. They have to be equally likely.',
     'The answer depends on what the host knows and must do. Change his rules, and the probabilities change.',
   ],
-  next: 'That was the last lesson of this course. Your review cards will bring the key ideas back just before you would forget them.',
+  next: 'That was the last lesson of this course. You can now find a probability by counting, combine chances with and, or and not, update them when evidence arrives, and judge a bet by its expected value. Probability II: Random Variables continues from here. Your review cards will bring the key ideas back just before you would forget them.',
 };

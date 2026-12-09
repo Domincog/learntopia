@@ -256,9 +256,9 @@ export default {
         Four parcels took 1, 7, 7 and 9 days to arrive. Their mean is $24 \div 4 = 6$ days.
 
         1. Distances from the mean: 5, 1, 1, 3.
-        2. **Square** them: 25, 1, 1, 9.
+        2. **Square** them, which means multiply each by itself ($5 \times 5 = 25$): 25, 1, 1, 9.
         3. **Average** the squares: $36 \div 4 = 9$.
-        4. Take the **square root**: $\sqrt{9} = 3$. The SD is 3 days.
+        4. Take the **square root**: the number that gives 9 when multiplied by itself. It is written $\sqrt{9}$, and $\sqrt{9} = 3$ because $3 \times 3 = 9$. The SD is 3 days.
         :::
 
         Squaring makes every distance positive and lets far-away values count extra. The square root brings the answer back to days.

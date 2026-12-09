@@ -14,6 +14,7 @@ export default {
       title: 'Ripe or not?',
       text: `
         A farm measures two things about every mango: how **sweet** it is and how **soft** it is.
+        Each mark is one mango: the further right, the sweeter. The higher up, the softer.
         The circles turned out to be ripe. The squares were not.
 
         A new mango arrives: the pink diamond. **Ripe or unripe?**
@@ -105,11 +106,13 @@ export default {
       text: `
         An **artificial neuron** does two small things.
 
-        1. **Weighted sum.** Multiply each input by its weight, add them up, then add one more number, the **bias**.
+        1. **Weighted sum.** Multiply each input by its weight, add them up, then add one more number, the **bias**. (It is the head start $b$ of lesson 1.)
         2. **Threshold.** If the total is above 0, answer “yes”. Otherwise answer “no”.
 
         :::example Weights 4 and −3, bias 5, inputs 2 and 3
         score = 4 × 2 − 3 × 3 + 5 = 8 − 9 + 5 = **4**. That is above 0, so the neuron says “yes”.
+
+        The weight −3 turns its input 3 into −9: it takes 9 away. With a bias of 0 the score would be 8 − 9 = −1, one below zero, and the answer “no”.
         :::
 
         A weight of 0 wipes its input out of the sum. That is how your plum neuron ignored softness.
@@ -199,7 +202,7 @@ export default {
         | negative | pushes towards “no” | sourness |
         | 0 | ignored | softness of plums |
 
-        The **sign** says which way the input pushes. The **size** says how hard.
+        The **sign** (plus or minus) says which way the input pushes. The **size** says how hard.
         Read a weight as “what one more of this input does to the score”.
 
         :::example Water the plant?

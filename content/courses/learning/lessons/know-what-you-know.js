@@ -158,7 +158,8 @@ export default {
         :::example
         You marked 40 answers "fairly sure", and 24 of them were right.
 
-        $24 \div 40 = 0.6$, which is **60%**.
+        $24 \div 40 = 0.6$. Multiply by 100 to turn that into a percentage: **60%**, which
+        means 60 right in every 100.
 
         "Fairly sure" should mean right about 75 times in 100. You scored 60, so your
         confidence ran ahead of your results: **overconfident**.
@@ -194,7 +195,7 @@ export default {
           unit: '%',
           wrong: [[100 - pct, 'That is the percentage you got *wrong*.']],
           hints: [`Divide the number right by the total, then multiply by 100.`],
-          explain: r`$${right} \div ${total} = ${right / total}$, which is ${pct}%. "Almost certain" should mean right about 95 times in 100, so this learner was **overconfident** — and now knows to double-check the things they feel sure about.`,
+          explain: r`$${right} \div ${total} = ${right / total}$, and $${right / total} \times 100 = ${pct}$, so ${pct}%. "Almost certain" should mean right about 95 times in 100, so this learner was **overconfident** — and now knows to double-check the things they feel sure about.`,
         };
       },
     },

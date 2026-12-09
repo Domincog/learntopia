@@ -235,7 +235,7 @@ export default {
             [start + n, 'Doubling is much faster than adding one day per review.'],
           ],
           hints: [`After 1 review: ${start * 2}. After 2: ${start * 4}. Keep doubling.`],
-          explain: `Doubling ${n} times multiplies by $2^{${n}} = ${Math.pow(2, n)}$: $${start} \\times ${Math.pow(2, n)} = ${answer}$ days. A handful of reviews can carry a memory for weeks or months.`,
+          explain: `Double once for each of the ${n} reviews: ${Array.from({ length: n + 1 }, (_, i) => start * Math.pow(2, i)).join(' → ')} days. A handful of reviews can carry a memory for weeks or months.`,
         };
       },
     },

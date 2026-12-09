@@ -366,6 +366,8 @@ export default {
 
         - Top row: $8 - 3 = 5$
         - Bottom row: $-2 - 6 = -8$
+
+        Watch the signs. Taking away a negative number adds: $8 - (-3) = 8 + 3 = 11$.
         :::
 
         In the picture: two blue steps forwards, then three orange steps **backwards**.
@@ -488,7 +490,7 @@ export default {
 
         1. Top row: $a + b = 9$.
         2. Bottom row: $a - b = 5$.
-        3. Add the two equations, and $b$ drops out: $2a = 14$, so $a = 7$.
+        3. Add the two equations: left sides together, right sides together. $(a + b) + (a - b) = 9 + 5$. The $+b$ and $-b$ cancel: $2a = 14$, so $a = 7$.
         4. Back to the top row: $7 + b = 9$, so $b = 2.$
         :::
 
