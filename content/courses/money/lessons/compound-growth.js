@@ -82,9 +82,7 @@ export default {
       type: 'info',
       title: 'Simple and compound',
       text: r`
-        Interest paid only on the original sum is **simple interest**: the same amount every year, a straight line.
-
-        Interest that is added to the sum, and then earns interest itself, is **compound interest**. Each year the balance is *multiplied* by the same factor:
+        Interest paid only on the original sum is **simple interest**: the same amount every year, a straight line. Interest that is added to the sum, and then earns interest itself, is **compound interest**. Each year the balance is *multiplied* by the same factor:
 
         | Year | Simple | Compound |
         |---|--:|--:|
@@ -93,9 +91,9 @@ export default {
         | 2 | ${money(1140)} | ${money(1144.9, 2)} |
         | 3 | ${money(1210)} | ${money(1225.04, 2)} |
 
-        The factor here is 1.07. As a decimal, 7% is 7 ÷ 100 = 0.07, and keeping the whole balance (1) while adding 7% of it (0.07) is the same as multiplying by 1.07: ${money(1000)} × 1.07 = ${money(1070)}, then ${money(1070)} × 1.07 = ${money(1144.9, 2)}.
+        The factor here is 1.07. As a decimal, 7% is 7 ÷ 100 = 0.07, and keeping the whole balance (1) while adding 0.07 of it is multiplying by 1.07: ${money(1000)} × 1.07 = ${money(1070)}, then ${money(1070)} × 1.07 = ${money(1144.9, 2)}. Multiplying by 1.07 three times is written $1.07^3$: the small raised number counts the multiplications.
 
-        Multiplying by 1.07 three times is written $1.07^3$: the small raised number counts the multiplications. As a formula, with $P$ for the starting sum, $r$ for the yearly rate as a decimal, $n$ for the number of years and $A$ for the amount at the end: $$ A = P(1 + r)^n $$
+        As a formula ($P$ is the starting sum, $r$ the yearly rate as a decimal, $n$ the number of years, $A$ the amount at the end): $$ A = P(1 + r)^n $$
       `,
     },
     {

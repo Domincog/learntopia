@@ -90,7 +90,7 @@ export default {
             **How many should you take** to be certain of winning?
           `,
           answer,
-          unit: answer === 1 ? 'stone' : 'stones',
+          unit: 'stones', // always plural: a label that changed with the answer would give away a 1
           feedback: (v) => {
             if (!Number.isInteger(v) || v < 1 || v > 3) return 'You may only take 1, 2 or 3 stones.';
             const left = n - v;
@@ -191,7 +191,7 @@ export default {
             The pile has **${n} stones** and you go first. **How many should you take** to be sure of winning?
           `,
           answer,
-          unit: answer === 1 ? 'stone' : 'stones',
+          unit: 'stones', // always plural: a label that changed with the answer would give away a 1
           feedback: moveFeedback(n, 3),
           hints: [`The losing piles are the multiples of 4. Which is the nearest one below ${n}?`, `Leave exactly ${n - answer}.`],
           explain: `
@@ -265,7 +265,7 @@ export default {
             The pile has **${n} stones** and you go first. **How many should you take** to be sure of winning?
           `,
           answer,
-          unit: answer === 1 ? 'stone' : 'stones',
+          unit: 'stones', // always plural: a label that changed with the answer would give away a 1
           feedback: moveFeedback(n, k),
           hints: [
             'With moves of 1 to 3, the losing piles were the multiples of 4, because the second player could always make a round total 4. What can a round always total now?',

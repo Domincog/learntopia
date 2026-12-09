@@ -189,13 +189,9 @@ export default {
       type: 'info',
       title: 'The herd-immunity threshold',
       text: r`
-        In the last town one case would have infected 5 people, and the outbreaks stopped growing once 4 of those 5 were already immune. Only 1 in 5 could still catch it.
+        In the last town one case would have infected 5 people, and outbreaks stopped growing once 4 of those 5 were immune: only 1 in 5 could still catch it.
 
-        The same holds for any $R_0$: at most 1 person in every $R_0$ may be left without immunity. As a share that is $1 \div R_0$, also written $\frac{1}{R_0}$. Everyone else must be immune:
-
-        $$ \text{immune share needed} = 1 - \frac{1}{R_0} $$
-
-        For $R_0 = 5$: $1 \div 5 = 0.2$, and $1 - 0.2 = 0.8$. A share of 0.8 is 80 in every 100, or 80%.
+        For any $R_0$, at most 1 person in every $R_0$ may be left without immunity. That share is $1 \div R_0$, also written $\frac{1}{R_0}$. Everyone else must be immune, so the **immune share needed** is $1 - \frac{1}{R_0}$.
 
         | $R_0$ | 3 | 5 | 6 | 12 | 15 |
         |---|:-:|:-:|:-:|:-:|:-:|

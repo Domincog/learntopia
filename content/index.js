@@ -138,7 +138,7 @@ export const paths = [
     title: 'Logic & proof',
     color: 'orange',
     icon: 'puzzle',
-    blurb: 'From detective puzzles to arguments that settle a question for ever.',
+    blurb: 'From detective puzzles to arguments that settle a question for ever. The last course also builds on Algebra Foundations from the Mathematics path.',
     courses: ['logic', 'number-theory', 'proofs'],
   },
   {

@@ -319,5 +319,5 @@ export default {
     'Finding $d$ needs the two primes inside $N$. That is why factoring is the attack, and why it must stay hard.',
     'Run backwards, the same lock makes digital signatures.',
   ],
-  next: 'That is the end of this course. The reviews will keep its ideas fresh, a few minutes at a time. Twice here you met an argument that settles a question for good: why the digit-sum test works, and why the primes never end. The next course on this path, Proofs: How to Be Certain, is about arguments of that kind.',
+  next: 'That is the end of this course. The reviews will keep its ideas fresh, a few minutes at a time. Twice here you met an argument that settles a question for good: why the digit-sum test works, and why the primes never end. The next course on this path, Proofs: How to Be Certain, is about arguments of that kind. It writes them with letters standing for numbers, so take Algebra Foundations first if that is new to you.',
 };

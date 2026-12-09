@@ -140,3 +140,15 @@ test('withoutLeadIn drops a typed "y =" when the step already shows it', async (
   assert.equal(withoutLeadIn('= 3', '$=$'), '= 3', 'a bare equals sign is not a lead-in');
   assert.equal(withoutLeadIn(null, '$y =$'), '');
 });
+
+test('parseNumber accepts a word unit in the singular or the plural', () => {
+  assert.equal(parseNumber('2 stones', { unit: 'stones' }), 2);
+  assert.equal(parseNumber('1 stone', { unit: 'stones' }), 1);
+  assert.equal(parseNumber('3 stones', { unit: 'stone' }), 3);
+  assert.equal(parseNumber('12 cm', { unit: 'cm' }), 12);
+  assert.equal(parseNumber('12cm', { unit: 'cm' }), 12);
+  assert.equal(parseNumber('5 m/s', { unit: 'm/s' }), 5);
+  assert.equal(parseNumber('7', { unit: 'stones' }), 7);
+  assert.ok(Number.isNaN(parseNumber('2 pebbles', { unit: 'stones' })));
+  assert.ok(Number.isNaN(parseNumber('stones', { unit: 'stones' })));
+});
