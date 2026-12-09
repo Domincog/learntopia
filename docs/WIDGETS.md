@@ -20,7 +20,7 @@ Every spec may include `alt` (a description for screen readers; always provide o
 
 ## Contents
 
-- [Built-in widgets](#built-in-widgets): [plot](#plot) · [geo](#geo) · [number-line](#number-line) · [grid](#grid) · [balance](#balance) · [bars](#bars) · [memory-curve](#memory-curve) · [calibration](#calibration) · [memory-span](#memory-span) · [switch-cost](#switch-cost) · [photo](#photo) · [timeline](#timeline) · [world-map](#world-map) · [body-map](#body-map) · [fraction-bar](#fraction-bar) · [fraction-area](#fraction-area) · [hundred-square](#hundred-square) · [ratio-tape](#ratio-tape) · [place-value](#place-value) · [power-blocks](#power-blocks) · [svg](#svg) · [code](#code)
+- [Built-in widgets](#built-in-widgets): [plot](#plot) · [geo](#geo) · [number-line](#number-line) · [grid](#grid) · [balance](#balance) · [bars](#bars) · [memory-curve](#memory-curve) · [calibration](#calibration) · [memory-span](#memory-span) · [switch-cost](#switch-cost) · [photo](#photo) · [timeline](#timeline) · [world-map](#world-map) · [body-map](#body-map) · [fraction-bar](#fraction-bar) · [fraction-area](#fraction-area) · [hundred-square](#hundred-square) · [ratio-tape](#ratio-tape) · [place-value](#place-value) · [power-blocks](#power-blocks) · [unit-cost](#unit-cost) · [microbe-growth](#microbe-growth) · [sales-funnel](#sales-funnel) · [mix-segregation](#mix-segregation) · [break-even](#break-even) · [water-activity](#water-activity) · [svg](#svg) · [code](#code)
 - [Writing a new widget](#writing-a-new-widget)
 - [The kit](#the-kit)
 - [Rules every widget must follow](#rules-every-widget-must-follow)
@@ -507,6 +507,109 @@ Powers as pictures you can count: a square of tiles (n²), a block of small cube
 ```
 
 **State:** `{ mode, n, value, total, used, left, missing, exact }`; `value` is n², n³ or 2ⁿ; with `total`, `used` tiles lie in the square, `left` are over, `missing` places stay empty. `solution: { n: 7 }`. `setState` takes `{ n, mode }`. Exports `powerValue`, `doubleLayout`, `squareFit` and `powerLine`.
+
+### unit-cost
+
+What one unit really costs. `mode: 'batch'` (the default) draws a batch as tiles, one per unit: good ones, lost ones and ones that were planned but never made. Under them a bar is built from the cost lines, with a hatched piece for what the lost units add to each good one. `mode: 'period'` puts the costs of a month on two bars: those that rise with every unit sold and those that stay the same.
+
+```js
+{
+  type: 'unit-cost', unit: 'jar', units: 'jars', currency: '$',
+  batch: [{ label: 'Ingredients', cost: 60 }],                             // paid once for the whole batch
+  each: [{ label: 'Jar and lid', cost: 0.8 }, { label: 'Label', cost: 0.2 }],   // paid for every unit made
+  planned: 60, made: 48, madeRange: [44, 60],     // madeRange gives a slider for the units made
+  lost: 0, lostMax: 6,                             // lostMax gives a slider for the units lost
+  labels: { made: 'jars filled', lost: 'jars lost' },
+  scaleMax: 3,                                     // right-hand end of the bar
+  static: false,
+}
+{
+  type: 'unit-cost', mode: 'period', unit: 'jar', units: 'jars', period: 'month',
+  variable: [{ label: 'One jar, made and sold', cost: 2.5 }],
+  fixed: [{ label: 'Market pitch', cost: 240 }, { label: 'Stall insurance', cost: 40 }],
+  sold: 60, soldRange: [0, 200, 10],               // [min, max, step]
+}
+```
+
+**State (batch):** `{ made, lost, good, batchCost, perMade, perGood, exact, touched }`. **State (period):** `{ sold, perUnit, variable, fixed, total, visited }`. `solution: { made: 48, lost: 3 }` or `{ sold: 0 }`. At most 64 tiles. Amounts are held in whole cents. The sums are exported for tests: `batchFacts`, `periodFacts`.
+
+### microbe-growth
+
+A model of bacteria multiplying in food: one bacterium (or `start` of them) that doubles every `doubling` minutes, drawn on a chart whose scale never changes, so the curve visibly runs away. The learner moves the time on with a slider or a "20 min later" button. With `tempRange: [min, max, step]` a temperature slider appears: doubling slows as the food gets colder (square-root rule, no growth at or below `coldest` °C, fastest at `best` °C) and never quite stops above that. With the "Food runs out" switch (`limitSwitch`, on by default; `limit: true` starts with it on) growth levels off at `capacity` bacteria. It is a teaching model, and the widget says so under the chart.
+
+```js
+{ type: 'microbe-growth', hours: 24, step: 60 }                                              // doubling, then the ceiling
+{ type: 'microbe-growth', hours: 8, minutes: 480, tempRange: [5, 35, 5], limitSwitch: false } // the same 8 hours, colder
+```
+
+**State:** `{ minutes, temp, limit, doublingMinutes, count, endCount, full, beyond, reached: { free, limited }, temps }`. `reached` holds the furthest time seen with the switch off and on, and `temps` the temperatures tried. Typical checks: `(s) => s.reached.free >= 1440 && s.reached.limited >= 1440` on a `graded: false` step with `solution: { minutes: 1440, limit: true, reached: { free: 1440, limited: 1440 } }`, or `(s) => s.temp <= 5` with `solution: { temp: 5, minutes: 480 }`. The module also exports `doublingMinutes(temp, opts)`, `countAt(minutes, opts)`, `countText(n)` and `doublingText(minutes)` for feedback text.
+
+### sales-funnel
+
+The people at each stage of selling, as bars that get shorter. Each later stage keeps a percentage of the stage before it. Optional sliders move the rates, the number reached, the money spent and how often a customer buys; readouts show the conversion rate, the cost to win a customer and what a customer is worth.
+
+```js
+{ type: 'sales-funnel',
+  reach: 600, reachLabel: 'Visit the web shop', noun: 'visitors',   // reachRange: [min, max, step] adds a slider
+  stages: [{ id: 'buy', label: 'Place an order', rate: 2, range: [1, 6, 1] }],   // range adds a slider; sliderLabel optional
+  customers: 'buy',                    // the stage whose people are customers (default: the last)
+  spend: 120, spendLabel: 'Spent on adverts', spendRange: [60, 240, 20],   // optional
+  value: { perPurchase: 8, purchases: 1, range: [1, 5, 1], label: 'Times a customer buys' },   // optional
+  currency: '$', static: false }
+```
+
+**State:** `{ reach, rates: { buy: 2 }, people: [600, 12], counts: { reach: 600, buy: 12 }, customers, conversion, spend, costPerCustomer, purchases, worth, gain, pays }`. `setState` accepts `{ reach, rates, spend, purchases }`. People are whole numbers (each stage is rounded); `costPerCustomer` is null when nobody buys. Pure helpers `funnelCounts` and `funnelFacts` are exported for tests.
+
+### mix-segregation
+
+A jar of big and small pieces that un-mixes as it is shaken (segregation, the "Brazil nut effect"). It is a teaching model with one rule: on each shake a small piece may slip into the gap under a big one, more often the bigger the difference in size; a light coat of oil (`sticky`) makes pieces cling. Pieces of equal size stay mixed. The model leaves out density, shape and how hard the jar is shaken, and says so in its source.
+
+```js
+{ type: 'mix-segregation', large: 6, small: 36, ratio: 2.4, sticky: false, start: 'mixed',
+  controls: ['ratio', 'sticky'], names: { large: 'nuts', small: 'seeds' }, static: false }
+```
+
+**State:** `{ shakes, ratio, sticky, separation, top, bottom, large, small, changed }`. `separation` runs from 0 (mixed) to 1 (every big piece on top); `top` and `bottom` count the pieces in the top and bottom quarter of the jar; `changed` lists the controls the learner has moved. `solution: { ratio: 1, shakes: 30 }`. Buttons "Shake", "Shake 10 times", "Mix again", a toggle "Light coat of oil" and a size slider, all usable from the keyboard. Changing a control re-mixes the jar.
+
+### break-even
+
+The break-even chart of a small business: units sold along the bottom, one line for money in (price × units) and one for total costs (fixed costs + variable cost × units). The crossing is marked as the break-even point; the gap to its left is hatched as a loss and to its right tinted as a profit. Optional sliders move the price, the variable cost, the fixed costs and the number sold.
+
+```js
+{
+  type: 'break-even',
+  unit: 'cup', units: 'cups', period: 'month',
+  price: 3, variable: 1, fixed: 600,
+  maxUnits: 500,                    // right-hand end of the scale; maxMoney optionally fixes the top
+  priceRange: [2, 4, 0.1],          // optional sliders, each [min, max, step]
+  variableRange: [0.5, 2, 0.1],
+  fixedRange: [300, 900, 50],
+  sold: 250, soldRange: [0, 500, 10],   // optional marker with its profit or loss, and its slider
+  target: 2000, targetLabel: 'pay',     // optional profit wanted for the period: a dashed "costs + target" line
+  capacity: 60,                         // optional limit on units in a period
+  labels: { price: 'price of a cup', variable: 'cost of each cup', fixed: 'fixed costs a month', sold: 'cups sold' },
+  static: false,                        // true: a picture without sliders
+  alt: '…',
+}
+```
+
+**State:** `{ price, variable, fixed, sold, contribution, breakEven, exact, revenue, costs, profit, targetUnits, reachable, targetReachable, changed }`. `breakEven` and `targetUnits` are rounded up to whole units and are null when a sale contributes nothing; `changed` lists which of price, variable and fixed differ from the starting values. The module also exports `unitsNeeded`, `breakEvenFacts` and `quotient` for tests.
+
+### water-activity
+
+The water activity scale from 0 (bone dry) to 1 (pure water): foods as bars above it, a marker the learner drags, taps or moves with the arrow keys, and a list of which groups of microbes can grow at the marker (most bacteria 0.91, *Staphylococcus aureus* 0.86, most moulds and yeasts 0.80, a few specialists 0.60, nothing below 0.60). A diagram, not a picture of anything.
+
+```js
+{ type: 'water-activity', value: 0.98, step: 0.01,
+  foods: [{ id: 'jam', label: 'jam', aw: [0.75, 0.80] }, { id: 'bread', label: 'bread', aw: 0.95 }],
+  moves: [{ label: 'grapes to raisins: dried', from: 0.98, to: 0.62 }],   // before-and-after arrows
+  ladder: true, marker: true, static: false }
+// or two ingredients sealed in one pack (example numbers supplied by the author):
+{ type: 'water-activity', pair: [{ label: 'raisins', aw: 0.62, water: 17, endWater: 12 }, { label: 'cereal flakes', aw: 0.20, water: 5, endWater: 8 }], settle: 0.45 }
+```
+
+**State (marker):** `{ aw, zone, grows, count, bacteria, staph, moulds, specialists, here, visited }` (`zone`: 'bacteria' | 'staph' | 'moulds' | 'specialists' | 'none'; `visited`: zones reached so far). `setState({ aw })`.
+**State (pair):** `{ sealed, level, aw: [a, b], water: [a, b], from, to }`. Use with `check: (s) => s.level`; `setState({ sealed: true })` jumps to the end.
 
 ### svg
 

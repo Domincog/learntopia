@@ -302,16 +302,16 @@ export const listAnd = (items) => (items.length < 2 ? items.join('') : `${items.
 // Cases for the sort "procrastination or not". Procrastination needs all three parts of Steel's definition:
 // the delay is voluntary, the thing was intended, and the person expects to be worse off for the delay.
 export const CASES = [
-  { text: 'Ana means to send in her tax form tonight and knows a late fee starts on Friday. She watches three episodes of a series instead.', is: true },
-  { text: 'Farah planned to start her essay today and knows a rushed essay will get a worse mark. She spends the afternoon rearranging her bookshelf.', is: true },
-  { text: 'Luis has meant to answer an awkward email all week and expects the delay to make the reply harder. He clears out his spam folder instead.', is: true },
-  { text: 'Mina wants to book her driving test and knows the waiting list grows every week. She tells herself she will do it at the weekend, again.', is: true },
-  { text: 'Jun intends to ring the garage about a noise in his car and expects the repair to cost more the longer he waits. Each morning he says "tomorrow".', is: true },
-  { text: 'Olu comes home worn out from a night shift and decides to sleep now and do the laundry tomorrow. Nothing is lost by it.', is: false, why: 'Rest that costs nothing is a sensible choice, not procrastination.' },
-  { text: 'Sven has two deadlines. He decides to finish the urgent report first and to start the other one next week, when it is still in good time.', is: false, why: 'Putting the more urgent thing first is prioritising. He does not expect to be worse off.' },
-  { text: 'Priya thinks it over and decides not to join the committee after all.', is: false, why: 'She no longer intends to do it. Deciding against something is not putting it off.' },
-  { text: 'Carmen cannot send her form yet: the office has not given her the reference number she needs.', is: false, why: 'The delay is not her choice, so it is not voluntary.' },
-  { text: 'Tariq decides to wait a week before buying a phone, because the shop has announced a lower price from Monday.', is: false, why: 'He expects to be better off for waiting, not worse.' },
+  { text: 'Ana means to send her tax form tonight, knows a late fee starts on Friday, and watches a series instead.', is: true },
+  { text: 'Farah planned to start her essay today, knows a rushed one will get a worse mark, and rearranges her bookshelf.', is: true },
+  { text: 'Luis has meant to answer an awkward email all week, expects the delay to make it harder, and tidies his spam folder.', is: true },
+  { text: 'Mina wants to book her driving test, knows the waiting list grows every week, and says "at the weekend" again.', is: true },
+  { text: 'Jun intends to ring the garage about a noise in his car, expects waiting to make the repair dearer, and says "tomorrow".', is: true },
+  { text: 'Olu, worn out after a night shift, decides to sleep now and do the laundry tomorrow. Nothing is lost by it.', is: false, why: 'Rest that costs nothing is a sensible choice. Olu does not expect to be worse off.' },
+  { text: 'Sven has two deadlines and decides to finish the urgent report first. The other is still in good time next week.', is: false, why: 'Doing the more urgent thing first is prioritising. Sven does not expect to be worse off.' },
+  { text: 'Priya thinks it over and decides not to join the committee after all.', is: false, why: 'Priya no longer intends to do it. Deciding against something is not putting it off.' },
+  { text: 'Carmen cannot send her form yet: the office has not given her the reference number.', is: false, why: 'The delay is not Carmen\'s choice, so it is not voluntary.' },
+  { text: 'Tariq decides to wait a week before buying a phone, because the price drops on Monday.', is: false, why: 'Tariq expects to be better off for waiting, not worse.' },
 ];
 export const CASE_BUCKETS = ['Procrastination', 'Not procrastination'];
 
