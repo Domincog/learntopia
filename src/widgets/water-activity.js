@@ -209,7 +209,7 @@ export default function create(spec, env) {
     if (x1 - x0 < 10) { const mid = (x0 + x1) / 2; x0 = mid - 5; x1 = mid + 5; }
     const bar = s('rect', { x: x0, y: y - 6, width: x1 - x0, height: 12, rx: 6, fill: hue('teal', 'soft'), stroke: 'var(--ink)', 'stroke-width': 2 });
     const leftSide = x0 > 250;
-    const label = s('text.fig-label-sm', { x: leftSide ? x0 - 8 : x1 + 8, y: y + 4, 'text-anchor': leftSide ? 'end' : 'start' }, food.label);
+    const label = s('text.fig-label', { x: leftSide ? x0 - 8 : x1 + 8, y: y + 4, 'text-anchor': leftSide ? 'end' : 'start' }, food.label);
     svg.append(bar, label);
     foodBars.push({ food, bar, label });
   });
@@ -222,7 +222,7 @@ export default function create(spec, env) {
       const yArrow = yText + ROW - 8;
       const x0 = sx(m.from);
       const x1 = sx(m.to);
-      svg.appendChild(s('text.fig-label-sm', { x: W - 8, y: yText, 'text-anchor': 'end' }, m.label));
+      svg.appendChild(s('text.fig-label', { x: W - 8, y: yText, 'text-anchor': 'end' }, m.label));
       svg.appendChild(s('line', { x1: x0, x2: x1 + (x1 < x0 ? 12 : -12), y1: yArrow, y2: yArrow, stroke: 'var(--ink)', 'stroke-width': 2.5, 'stroke-linecap': 'round', 'marker-end': head }));
       svg.appendChild(s('circle', { cx: x0, cy: yArrow, r: 6, fill: 'var(--surface)', stroke: 'var(--ink)', 'stroke-width': 2.5 }));
       svg.appendChild(s('circle', { cx: x1, cy: yArrow, r: 6, fill: hue('teal'), stroke: 'var(--ink)', 'stroke-width': 2.5 }));
@@ -361,7 +361,7 @@ export default function create(spec, env) {
         ? s('circle', { r: 8, fill: hue(color), stroke: 'var(--ink)', 'stroke-width': 2.5 })
         : s('rect', { x: -7.5, y: -7.5, width: 15, height: 15, rx: 3, fill: hue(color), stroke: 'var(--ink)', 'stroke-width': 2.5 });
       const dot = s('g', {}, shape);
-      const label = s('text.fig-label-sm', { y: y + 4 }, p.label);
+      const label = s('text.fig-label', { y: y + 4 }, p.label);
       svg.append(drop, dot, label);
       const awEl = h('b');
       const waterEl = h('b');

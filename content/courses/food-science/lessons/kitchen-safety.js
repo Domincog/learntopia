@@ -32,7 +32,7 @@ export default {
         { text: 'They recommend it for whole birds only' },
       ],
       explain: `
-        **They advise against it.** Water does not remove the bacteria from the meat, but it carries them off in splashes and drips. In a study for the United States Department of Agriculture (${CHICKEN_WASH.studyYear}), people cooked a meal in a test kitchen. Among those who rinsed their chicken, about ${CHICKEN_WASH.sinkPercent} in every 100 left bacteria from it in the sink.
+        **They advise against it.** Water does not remove the bacteria from the meat, but it carries them off in splashes and drips. In one study, people cooked a meal in a test kitchen. Among those who rinsed their chicken, about ${CHICKEN_WASH.sinkPercent} in every 100 left bacteria from it in the sink.
 
         Cooking kills what is on the chicken. Nothing kills what has landed on the tap, the sink and the salad bowl beside it. Kitchen safety is mostly this: knowing where the microbes are, and where they go next.
       `,
@@ -70,11 +70,12 @@ export default {
       type: 'info',
       title: 'Clean, and separate',
       text: `
-        Raw meat, poultry, fish, eggs and unwashed vegetables bring microbes into a kitchen. Cooking kills the ones on the food itself. The danger is the ones that move, before cooking, onto food that will be eaten as it is. That move is called **cross-contamination**. It has three routes.
+        Raw meat, poultry, fish, eggs and unwashed vegetables bring microbes into a kitchen. Cooking kills the ones on the food itself. The danger is the ones that move, before cooking, onto food that will be eaten as it is. That move is called **cross-contamination**. It has four routes.
 
         - **Hands.** Wash them with soap for at least ${HANDWASH_SECONDS} seconds before cooking, and again after touching raw meat, poultry, fish or eggs.
         - **Tools.** A board, knife or cloth that has touched raw meat is washed in hot soapy water before it touches anything else. Or keep separate ones.
         - **Drips.** In the fridge, raw meat, poultry and fish go in a sealed container on the bottom shelf, so that nothing can drip onto food that is ready to eat.
+        - **Splashes.** Raw chicken is not rinsed. The study on the first screen was run for the United States Department of Agriculture (${CHICKEN_WASH.studyYear}).
       `,
       figure: fridgeDiagram(),
     },
@@ -148,9 +149,7 @@ export default {
         |---|---|
         ${rows(CHILL_TIMES, (t) => [t.body, t.rule])}
 
-        Whatever the limit, the time counts **in total**.
-
-        :::example Worked example: two spells out of the fridge
+        :::example Worked example: time out of the fridge adds up
         A dish stands out for 40 minutes at lunch, goes back in the fridge, and stands out for 50 minutes at supper. Its time in the warm is 40 + 50 = **90 minutes**. The fridge in between only paused the growth.
         :::
       `,
@@ -272,7 +271,7 @@ export default {
   ],
   recap: [
     'The WHO **five keys**: keep clean; separate raw and cooked; cook thoroughly; keep food at safe temperatures; use safe water and raw materials.',
-    '**Cross-contamination** carries microbes from raw food to ready food on hands, tools and drips. Do not wash raw chicken; do wash hands, boards and knives; keep raw meat sealed at the bottom of the fridge.',
+    '**Cross-contamination** carries microbes from raw food to ready food on hands, tools, drips and splashes. Do not wash raw chicken; do wash hands, boards and knives; keep raw meat sealed at the bottom of the fridge.',
     'Colour is not a test of cooking. A thermometer in the thickest part is.',
     'Time in the warm adds up. Cool leftovers quickly in shallow containers, reheat until steaming hot and only once, and thaw in the fridge.',
     'When in doubt, throw it out. Blood in the stools, high fever, fluids not staying down, or illness in a baby, an older person, a pregnant person or someone with weakened immunity call for medical help.',

@@ -15,12 +15,12 @@ const LARGE = 50;
 
 // "Which one first?" as a diagram: how unsure, against how bad if wrong. 340 units wide.
 const firstGrid = (() => {
-  const x0 = 62; const y0 = 12; const w = 132; const hgt = 62;
+  const x0 = 66; const y0 = 30; const w = 132; const hgt = 62;
   const cell = (cx, cy, cls, a, b, bold) => `<rect class="${cls} stroke-ink" stroke-width="2.5" stroke-linejoin="round" x="${x0 + cx * w}" y="${y0 + cy * hgt}" width="${w}" height="${hgt}"/>`
     + `<text class="${bold ? 'fig-label' : 'fig-label-sm'}" x="${x0 + cx * w + w / 2}" y="${y0 + cy * hgt + (b ? 28 : 36)}" text-anchor="middle">${a}</text>`
     + (b ? `<text class="fig-label-sm" x="${x0 + cx * w + w / 2}" y="${y0 + cy * hgt + 46}" text-anchor="middle">${b}</text>` : '');
   return {
-    type: 'svg', viewBox: '0 0 340 176', maxWidth: 440,
+    type: 'svg', viewBox: '0 0 340 196', maxWidth: 440,
     alt: 'A diagram: a grid of four boxes. Across: how unsure am I, from fairly sure to very unsure. Up: how bad if wrong, from survivable to fatal. The box for very unsure and fatal is marked "Test first".',
     content: [
       cell(0, 0, 'fill-surface', 'Fatal, but', 'already checked'),
@@ -31,7 +31,8 @@ const firstGrid = (() => {
       `<text class="fig-label-sm" x="${x0 - 8}" y="${y0 + hgt + 36}" text-anchor="end">survivable</text>`,
       `<text class="fig-label-sm" x="${x0 + w / 2}" y="${y0 + 2 * hgt + 16}" text-anchor="middle">fairly sure</text>`,
       `<text class="fig-label-sm" x="${x0 + w + w / 2}" y="${y0 + 2 * hgt + 16}" text-anchor="middle">very unsure</text>`,
-      `<text class="fig-label" x="${x0 + w}" y="${y0 + 2 * hgt + 36}" text-anchor="middle">How unsure am I?  (How bad if wrong? ↑)</text>`,
+      `<text class="fig-label" x="4" y="18">↑ How bad if I am wrong?</text>`,
+      `<text class="fig-label" x="${x0 + 2 * w}" y="${y0 + 2 * hgt + 36}" text-anchor="end">How unsure am I? →</text>`,
     ].join(''),
   };
 })();

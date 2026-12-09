@@ -159,7 +159,7 @@ export default {
         const wrong = [
           [cents(price - a), `That takes off only the first cost. Every variable cost of the unit comes off the price: ${money(a)} and ${money(b)}.`],
           [variable, 'That is the variable cost of one unit. The contribution is what is left of the price after it.'],
-        ].filter((w) => Math.abs(w[0] - answer) > 0.02);
+        ].filter((w, i, all) => Math.abs(w[0] - answer) > 0.02 && all.findIndex((x) => Math.abs(x[0] - w[0]) < 0.02) === i);
         return {
           text: r`
             ${c.who} ${c.one} for **${money(price)}**. Its variable costs are ${c.a[0]}, **${money(a)}**, and ${c.b[0]}, **${money(b)}**.
@@ -321,7 +321,7 @@ export default {
       text: r`
         So far the price was given. Where does a price come from? There are three places to start.
 
-        - **From cost** (*cost-plus*): take what a unit costs and add a markup. It is simple, and it ignores the customer: nobody pays more because your costs are high.
+        - **From cost** (*cost-plus*): take what a unit costs and add a markup. It is simple, and it ignores the customer: nobody pays more because the seller's costs are high.
         - **From competitors and alternatives**: look at what customers pay now for the nearest thing. Lesson 2 called this the customer's **alternative**. A supermarket bottle of chilli sauce is ${money(AMARA.supermarket)}, and the other sauce stall at Amara's market charges ${money(AMARA.rival)}.
         - **From value to the customer**: ask what the thing is worth to the person buying it. A repair that saves a courier a lost day of work is worth far more than the parts.
 

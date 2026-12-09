@@ -381,14 +381,14 @@ export function temperatureBands() {
     + [0, 6, 60, 100].map((t) => `<line class="stroke-ink" stroke-width="1.5" x1="${X0}" x2="${X0 + BW}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}"/>`).join('')
     + mark(121, '121 °C') + mark(100, '100 °C') + mark(37, '37 °C') + mark(0, '0 °C') + mark(-18, '−18 °C')
     + note(114, 'under pressure', 'spores destroyed')
-    + note(80, 'hot', 'growing microbes die')
+    + note(80, 'hot', 'growing microbes are killed')
     + note(33, 'warm', 'fast growth')
     + note(6, 'fridge', 'slow growth')
     + note(-12, 'freezer', 'no growth, not killed');
   return {
     type: 'svg', viewBox: `0 0 360 ${Math.round(top * 2 + 150 * k)}`, maxWidth: 440,
     caption: 'A diagram. Agencies put the edges of the warm band a few degrees apart: see the table two screens on.',
-    alt: 'A tall bar like a thermometer, divided into five bands from cold at the bottom to hot at the top. Below 0 degrees Celsius, with the freezer marked at minus 18: no growth, but microbes are not killed. Just above 0, the fridge: slow growth. A wide warm band, with body temperature marked at 37: fast growth. A hot band up to boiling at 100: growing microbes die. Above boiling, with 121 marked: under pressure, spores are destroyed.',
+    alt: 'A tall bar like a thermometer, divided into five bands from cold at the bottom to hot at the top. Below 0 degrees Celsius, with the freezer marked at minus 18: no growth, but microbes are not killed. Just above 0, the fridge: slow growth. A wide warm band, with body temperature marked at 37: fast growth. A hot band up to boiling at 100: growing microbes are killed. Above boiling, with 121 marked: under pressure, spores are destroyed.',
     content,
   };
 }
@@ -500,7 +500,7 @@ export const RICE_RULES = [
 // unseen toxins.
 export const MOULD_TRIM_CM = 2.5;
 export const MOULD_RULES = [
-  { body: 'United States (USDA, 2013)', rule: `soft or moist food is thrown away; on hard cheese and firm vegetables, at least ${MOULD_TRIM_CM} cm (1 inch) is cut away around and below the mould` },
+  { body: 'United States (USDA, 2013)', rule: `soft or moist food is thrown away; on hard cheese and firm vegetables, at least ${MOULD_TRIM_CM} cm is cut away around and below the mould` },
   { body: 'United Kingdom (Food Standards Agency, 2026)', rule: 'mouldy food should not be eaten; cutting the mould off may not remove toxins that cannot be seen' },
 ];
 // When food poisoning needs medical help. US CDC, Symptoms of food poisoning (24 November 2025): bloody

@@ -137,7 +137,8 @@ export default {
           { name: 'Interest on the loan', color: 'orange', values: [GOOD.loan, BAD.loan] },
           { name: 'The investor\'s quarter', color: 'violet', values: [GOOD.share, BAD.share] },
         ],
-        yMax: 2000, yStep: 500, yLabel: 'cost to Amara that year ($)', height: 230,
+        yMax: 2000, yStep: 2000, yLabel: 'dollars', height: 230,
+        caption: 'What each offer costs Amara in that year.',
         alt: `A bar chart of what each offer costs Amara in one year. In a good year with a profit of ${thousands(A.goodYear)} dollars: interest on the loan ${GOOD.loan}, the investor's quarter ${thousands(GOOD.share)}. In a bad year with a profit of ${A.badYear} dollars: interest ${BAD.loan}, the investor's quarter ${BAD.share}.`,
       },
     },
@@ -192,7 +193,7 @@ export default {
       `,
       widget: {
         type: 'plot',
-        x: [0, 8000], y: [0, 2200], xStep: 2000, yStep: 500,
+        x: [0, 8000], y: [0, 2200], xStep: 2000, yStep: 500, pad: { l: 64, r: 34 },
         xLabel: 'profit in the year ($)', yLabel: 'cost to Amara ($)',
         params: { profit: { min: 0, max: 8000, step: 200, value: 8000, label: 'Profit in the year', color: 'ink' } },
         fns: [

@@ -400,8 +400,10 @@ export default {
         const c = rng.pick(OPPORTUNITY_CASES);
         const hours = rng.pick(OPPORTUNITY_HOURS);
         const wage = rng.pick(OPPORTUNITY_WAGES);
-        const gap = rng.pick(OPPORTUNITY_GAPS);
         const answer = hours * wage;
+        const picked = rng.pick(OPPORTUNITY_GAPS);
+        // keep the two slips apart: the gap must not equal what the business left
+        const gap = answer + picked === Math.abs(picked) ? picked / 2 : picked;
         const profit = answer + gap;
         return {
           text: r`

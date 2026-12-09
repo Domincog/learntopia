@@ -65,7 +65,7 @@ const wholeUp = (v) => Math.ceil(v - 1e-9);
 /** Units needed for the contribution of each sale to cover `fixed` plus a `target` profit; null when a sale contributes nothing. */
 export function unitsNeeded(fixed, contribution, target = 0) {
   if (!(contribution > 0)) return null;
-  return wholeUp((fixed + target) / contribution);
+  return wholeUp((fixed + target) / contribution) + 0;
 }
 
 /**
