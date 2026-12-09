@@ -729,9 +729,9 @@ export const BAD_DAY_WRONG = [
 // The closing synthesis: what is wrong with Lena's plan, and the repair from each part of the course.
 export const LENA_PLAN = '"This year I will get good at the cello. An hour every single day, no exceptions. The cello lives in its case in the loft. I will start each evening when I feel like it, and get through on willpower."';
 export const LENA_PAIRS = [
-  ['"Get good at the cello"', 'A process goal with a cue, in place of the vague wish: "If I have cleared the table, I play for 15 minutes"'],
+  ['"Get good at the cello"', 'A process goal with a cue: "If I have cleared the table, I play for 15 minutes"'],
   ['"In its case in the loft"', 'Less friction: the cello on a stand in the living room'],
   ['"Every single day, no exceptions"', 'A place for the miss: "most days, and never two misses in a row"'],
   ['"When I feel like it"', 'A start so small that it does not wait for the feeling: two minutes'],
-  ['"Get through on willpower"', 'Act earlier: set things up beforehand, so that there is less left to resist'],
+  ['"Get through on willpower"', 'Act earlier: arrange things so that there is less to resist'],
 ];

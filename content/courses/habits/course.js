@@ -45,7 +45,7 @@ export default {
       lessons: [
         { id: 'after-a-slip', title: 'After a Slip', summary: 'One missed day becomes "what does it matter now?". Where that thought comes from, and what works better than self-blame.', minutes: 13 },
         { id: 'willpower', title: 'What Willpower Is and Is Not', summary: 'Marshmallows, the "muscle" that tires, and what happened when those studies were run again.', minutes: 13 },
-        { id: 'goals-and-plans', title: 'Plans That Survive a Bad Day', summary: 'Why plans run late, why daydreaming of success backfires, and how to build a plan with a small version for hard days.', minutes: 14 },
+        { id: 'goals-and-plans', title: 'Plans That Survive a Bad Day', summary: 'Why plans run late, what daydreams of success leave out, and how to build a plan with a small version for hard days.', minutes: 14 },
       ],
     },
   ],

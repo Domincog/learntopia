@@ -222,9 +222,9 @@ export default {
       text: `
         You might think that anyone who knows about present bias is safe from it. There is a second problem: people misjudge their future selves.
 
-        In a series of seven questionnaire studies, ${who('zauberman2005')} asked people how much spare time and spare money they had today and expected to have in a month. People expected **more spare time in a month than today**. They believed it more strongly about time than about money.
+        In a series of seven experiments, ${who('zauberman2005')} asked people how much spare time and spare money they had today and expected to have in a month. People expected **more spare time in a month than today**. They believed it more strongly about time than about money.
 
-        Next month looks empty because its demands are not yet visible. When it arrives it is as full as this one. So "I will do it when I have more time" rests on a month that never comes. These are questionnaire results from one research group, and they fit a wider finding that plans run late (lesson 8).
+        Next month looks empty because its demands are not yet visible. When it arrives it is as full as this one. So "I will do it when I have more time" rests on a month that never comes. These are people's own ratings, collected by one research group, and they fit a wider finding that plans run late (lesson 8).
       `,
     },
     {

@@ -137,11 +137,11 @@ export default {
       tone: 'sober',
       title: 'The same pattern in smoking and drinking',
       text: `
-        A **lapse** is one slip. A **relapse** is a return to the old pattern. Alan Marlatt and Judith Gordon described how one can become the other and called it the **abstinence violation effect**: a lapse, then guilt and "I have no willpower", then giving up (${cite('marlatt1985')}).
+        A **lapse** is one slip. A **relapse** is a return to the old pattern. Alan Marlatt and Judith Gordon called the step from one to the other the **abstinence violation effect**: a lapse, then guilt and "I have no willpower", then giving up (${cite('marlatt1985')}).
 
-        The evidence supports part of this. In one study, people who relapsed had blamed their first slip on something lasting in themselves (${cite('curry1987')}). A later study followed ${F.kirchner.smokers} smokers through ${new Intl.NumberFormat('en').format(F.kirchner.lapses)} lapses as they happened. Nothing about the reaction to the first lapse predicted relapse. Over the later lapses, what predicted a quicker next lapse was **falling confidence** ("I cannot do this"). Guilt on its own did not, and taking the blame for one lapse even went with a slightly slower next one (${cite('kirchner2012')}).
+        The evidence supports part of this. In one study, people who relapsed had blamed their first slip on something lasting in themselves (${cite('curry1987')}). A later study followed ${F.kirchner.smokers} smokers through ${new Intl.NumberFormat('en').format(F.kirchner.lapses)} lapses as they happened. Reactions to the first lapse did not predict relapse. After it, what predicted a quicker next lapse was **falling confidence** ("I cannot do this"). Guilt on its own did not, and taking the blame for one lapse even went with a slightly slower next one (${cite('kirchner2012')}).
 
-        So what seems to matter is less whether a person feels responsible than what the explanation does to confidence. Explanations come in two kinds.
+        So what an explanation does to confidence seems to matter. There are two kinds.
 
         | After a slip | Example |
         |---|---|

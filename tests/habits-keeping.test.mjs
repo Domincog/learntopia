@@ -343,7 +343,7 @@ test('the sentences the lessons show carry the numbers of the second table', () 
   // lesson 6
   has('after-a-slip', 'cost', /96 people/, /no measurable difference/, /\$21 - 11 - 1 = 9\$/);
   has('after-a-slip', 'milkshake', /no milkshake, one milkshake or two/, /\*\*more\*\* ice cream after a milkshake than after none/, /"what-the-hell" effect/, /not in every group/);
-  has('after-a-slip', 'ave', /203 smokers through 1,001 lapses/, /\*\*falling confidence\*\*/, /Guilt on its own did not/, /Nothing about the reaction to the first lapse predicted relapse/, /taking the blame for one lapse even went with a slightly slower next one/, /\*\*abstinence violation effect\*\*/);
+  has('after-a-slip', 'ave', /203 smokers through 1,001 lapses/, /\*\*falling confidence\*\*/, /Guilt on its own did not/, /Reactions to the first lapse did not predict relapse/, /taking the blame for one lapse even went with a slightly slower next one/, /\*\*abstinence violation effect\*\*/);
   has('after-a-slip', 'kind-or-harsh', /4 right out of 10/, /about 5 minutes of study, against about 4 minutes after praise and about 3 and a half/, /86 students at one university/, /small study/);
   has('after-a-slip', 'kindness', /119 first-year students/, /84 female students/, /small studies/, /survey/);
   // lesson 7
@@ -930,6 +930,44 @@ test('strategy-ladder: the examples are valid specs, and the lesson\'s check rea
   assert.equal(typeof s.check({ ...summarise(placed, model), selected: null }), 'string');
   for (const c of model.cards) while (placed[c.id] !== c.id) placed = shift(placed, c.id, 1, model);   // arrow each card down to its step
   assert.equal(s.check({ ...summarise(placed, model), selected: null }), true);
+});
+
+/* ------------------------------------------------------ joins between the two halves */
+
+test('made-up people keep their stories across the two halves of the course', async () => {
+  const early = {};
+  for (const id of ['why-we-delay', 'now-and-later', 'how-habits-form', 'make-it-easy']) {
+    early[id] = JSON.stringify((await import(`../content/courses/habits/lessons/${id}.js`)).default, (k, v) => (typeof v === 'function' ? undefined : v));
+  }
+  // lesson 4 gives Amara a desk to clear and Mateo a glass of water with breakfast; lesson 6 keeps both
+  assert.match(early['make-it-easy'], /Amara means to clear her desk/);
+  assert.match(early['make-it-easy'], /Mateo wants to drink a glass of water with his breakfast/);
+  const slip = Object.fromEntries(H.SLIP_PEOPLE.map((p) => [p.who, p.does]));
+  assert.match(slip.Amara, /clear her desk/);
+  assert.match(slip.Mateo, /glass of water with breakfast/);
+  // Tomás is the guitar learner of lesson 6 and nobody else
+  for (const id of Object.keys(early)) assert.ok(!/Tomás/.test(early[id]), `${id}: Tomás belongs to lesson 6`);
+  // inside lesson 8: Ines reads, Kofi does ten minutes of Spanish, Lena plays the cello, wherever they appear
+  const pool = Object.fromEntries(H.BAD_DAY.map((p) => [p.who, p.plan]));
+  assert.ok(!('Ines' in pool) || /read/.test(pool.Ines), 'Ines reads (lesson 8, woop and bad-day)');
+  assert.ok(!('Lena' in pool) || /cello/.test(pool.Lena));
+  assert.match(pool.Kofi, /ten minutes of Spanish/);
+  assert.ok(H.WOOP_STEPS.some((x) => /ten minutes of Spanish/.test(x)));
+  assert.match(flat(fixed('goals-and-plans', 'woop').text), /Ines, who wants to read more/);
+  assert.match(flat(fixed('goals-and-plans', 'bad-day').text), /Ines's plan/);
+});
+
+test('later lessons point back to the lesson that taught the idea', () => {
+  const says = (lesson, id, re) => assert.match(flat(visible(fixed(lesson, id)).join(' ')), re, `${lesson}/${id}`);
+  says('built-to-hook', 'stopping-cue', /last lesson was about friction/);              // lesson 4
+  says('built-to-hook', 'correlation', /Lesson 1 described an experiment/);
+  says('built-to-hook', 'what-helps', /commitment device, from lesson 2/);
+  says('after-a-slip', 'cost', /Lesson 3 described the study of 96 people/);
+  says('after-a-slip', 'rules', /if-then plan, the tool from lesson 4/);
+  says('willpower', 'sample', /replication: running the study again, as lesson 1 described/);
+  says('willpower', 'registered', /Lesson 4 described publication bias/);
+  says('goals-and-plans', 'goals', /if-then plan, from lesson 4/);
+  says('goals-and-plans', 'bad-day', /Lesson 6 showed/);
 });
 
 /* ------------------------------------------------------------------ completeness */

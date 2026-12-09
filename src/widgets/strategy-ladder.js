@@ -58,6 +58,8 @@ addStyles('strategy-ladder', `
   .widget-strategy-ladder .sl-traynote { grid-column: 1 / -1; margin: 0; font-size: var(--fs-xs); font-weight: 700; color: var(--ink-3); }
   .widget-strategy-ladder .sl-back { grid-column: 1 / -1; min-height: 40px; border: 2px dashed var(--blue); border-radius: var(--r-sm); background: none; color: var(--ink); font: inherit; font-size: var(--fs-sm); font-weight: 700; cursor: pointer; }
   .widget-strategy-ladder.is-compact .sl-hint, .widget-strategy-ladder.is-compact .sl-tray, .widget-strategy-ladder.is-compact .sl-who { display: none; }
+  /* On a phone an empty step is one row, so that the five steps and the options below them fit on one screen. */
+  @media (max-width: 560px) { .widget-strategy-ladder:not(.is-static) .sl-slot:not(.is-filled) { display: none; } }
 `);
 
 /** The five points at which a person can act, earliest first (Duckworth, Gendler and Gross, 2016). */
@@ -293,7 +295,7 @@ export const examples = [
         { id: 'rethink', text: 'Tells himself: "The series will still be there in 15 minutes"' },
         { id: 'choose', text: 'Practises at the community hall on his way home' },
         { id: 'resist', text: 'Sits on the sofa with the series on screen and tries not to press play' },
-        { id: 'attention', text: 'Sits with his back to the TV and keeps his eyes on the music' },
+        { id: 'attention', text: 'Leaves the TV where it is and keeps his eyes on the music' },
         { id: 'change', text: 'Puts the TV remote in a drawer in another room' },
       ],
       alt: 'Five steps at which a person can act on a temptation, earliest first, and five options to place on them.',
@@ -307,7 +309,7 @@ export const examples = [
       cards: [
         { id: 'a', text: 'Reads in the spare room, where she never takes her phone' },
         { id: 'b', text: 'Leaves the phone to charge in the hall' },
-        { id: 'c', text: 'Turns the phone face down and looks at the page' },
+        { id: 'c', text: 'Phone beside her: she keeps her eyes on the page' },
         { id: 'd', text: 'Tells herself: "The messages will still be there in 20 minutes"' },
         { id: 'e', text: 'Holds the phone and tries not to unlock it' },
       ],

@@ -257,7 +257,7 @@ export default {
         | Change | Tested with | Found |
         |---|---|---|
         | Notifications in ${F.batching.timesADay} batches a day | ${F.batching.people} phone owners in India, ${F.batching.weeks} weeks (${cite('fitz2019')}) | Felt more in control and less stressed. Switching them all off made people anxious about missing something |
-        | A tool for setting your own daily limits on apps | About ${n(F.limits.peopleAbout)} adults in the United States, ${F.limits.weeks} weeks (${cite('allcott2022')}) | About ${F.limits.minutesLess} minutes a day less on the chosen apps. About ${F.limits.keptInTen} in 10 kept the limits on |
+        | A tool for setting your own daily limits on apps | About ${n(F.limits.peopleAbout)} adults in the United States, ${F.limits.weeks} weeks (${cite('allcott2022')}) | About ${F.limits.minutesLess} minutes a day less on the six apps studied. About ${F.limits.keptInTen} in 10 kept the limits on |
         | Autoplay off | ${F.autoplay.people} viewers (this lesson's first screen) | About ${F.autoplay.minutesLess} minutes a day less |
 
         A limit set in advance is a commitment device, from lesson 2. These are modest effects from short studies with volunteers.

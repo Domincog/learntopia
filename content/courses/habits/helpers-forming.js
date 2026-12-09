@@ -106,7 +106,7 @@ export const STUDIES = {
     source: 'Resource slack and propensity to discount delayed investments of time versus money. Journal of Experimental Psychology: General 134(1), 23–37.',
     sample: 'Seven experiments in which people rated how much spare time and spare money they have now and expect to have later.',
     finding: 'People expected to have more spare time in a month than they have today, and believed this more strongly about time than about money.',
-    status: 'Questionnaire experiments from one group; the "more time later" belief fits the planning fallacy, which has been found many times (lesson 8).',
+    status: 'Experiments with people\'s own ratings, from one group; the "more time later" belief fits the planning fallacy, which has been found many times (lesson 8).',
     checked: '[P] published abstract ("seven experiments"); [R] the American Psychological Association\'s press release (February 2005)',
     leftOut: 'The number of respondents (about 900 in one secondary account; not confirmed).',
   },
