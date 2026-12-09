@@ -11,7 +11,7 @@ export default {
       mode: 'predict',
       title: 'An impossibly big number',
       text: r`
-        The number $7^{100}$ has 85 digits. Nobody is going to write it out.
+        The number $7^{100}$ means a hundred 7s multiplied together. It has 85 digits. Nobody is going to write it out.
 
         **What is its last digit?**
       `,
@@ -33,6 +33,7 @@ export default {
       title: 'What a power is',
       text: r`
         $7^3$ is a **power** of 7: three 7s multiplied together. The small raised number, the **exponent**, counts them.
+        The number being multiplied, 7, is the **base**.
 
         | Power | Meaning | Value |
         |:------|:--------|------:|
@@ -84,7 +85,7 @@ export default {
         | $7^4$ | $3 \times 7 = 21$ | 1 |
 
         :::key
-        To find $a^n \bmod m$, never work out $a^n$. Multiply by $a$, reduce, and repeat.
+        To find a power on a clock, never work out the power itself. Multiply by the base, reduce, and repeat.
         :::
 
         :::example The same on a 5-clock
@@ -170,12 +171,16 @@ export default {
         Nothing was special about 7 except that it is **prime**. The same thing happens on every
         prime clock, with the power one less than the size of the clock.
 
+        To say it for all prime clocks at once, let two letters stand for numbers: $p$ for the
+        size of the clock and $a$ for the base.
+
         :::key
         If $p$ is prime and $a$ is not a multiple of $p$, then
         $$ a^{\,p-1} \bmod p = 1 $$
         :::
 
-        On the 11-clock every tenth power is 1. On the 101-clock every hundredth power is 1.
+        On the 7-clock, $p$ is 7 and the power $p - 1$ is 6. On the 11-clock every tenth power is 1.
+        On the 101-clock every hundredth power is 1.
 
         Pierre de Fermat stated this in a letter in 1640, without giving a proof. It is called
         his *little* theorem to tell it apart from his famous "last" one, and it is the engine
@@ -188,7 +193,7 @@ export default {
       title: 'Worked example: skip the full laps',
       text: r`
         The theorem turns a huge power into a small one. On a prime clock with $p$ places the powers are back on 1
-        every $p - 1$ steps, so whole laps of $p - 1$ steps can be thrown away.
+        every $p - 1$ steps (every 6 steps on the 7-clock), so whole laps of $p - 1$ steps can be thrown away.
 
         :::example Find $5^{20} \bmod 7$
         - 7 is prime and 5 is not a multiple of 7, so $5^6 \bmod 7 = 1$.
@@ -289,7 +294,7 @@ export default {
       id: 'count-squarings',
       type: 'numeric',
       text: r`
-        Squaring doubles the exponent each time: $a^2,\ a^4,\ a^8,\ a^{16} \ldots$
+        Take any base and call it $a$. Squaring doubles the exponent each time: $a^2,\ a^4,\ a^8,\ a^{16} \ldots$
 
         **How many squarings does it take to get from $a$ to $a^{1024}$?**
       `,
@@ -314,9 +319,9 @@ export default {
       review: true,
       text: 'Which of these are **true**?',
       options: [
-        { text: r`To find $a^n \bmod m$ you can reduce mod $m$ after every multiplication`, correct: true },
+        { text: r`To find a power on a clock, such as $7^{100} \bmod 10$, you can reduce after every multiplication`, correct: true },
         { text: r`On a clock with a prime number $p$ of places, $a^{p-1}$ lands on 1 (unless $a$ is a multiple of $p$)`, correct: true },
-        { text: r`If $n$ is odd and $2^{n-1} \bmod n$ is not 1, then $n$ is certainly not prime`, correct: true },
+        { text: r`If a clock has an odd number of places, $n$, and $2^{n-1} \bmod n$ is not 1 (as with 91), then $n$ is certainly not prime`, correct: true },
         { text: r`To know the last digit of $7^{100}$ you have to work out all of its digits`, why: 'Only the last digit matters at each step, and the last digits repeat every four powers.' },
         { text: r`Working out $a^{1024}$ takes about a thousand multiplications, whatever you do`, why: 'Repeated squaring gets there in ten.' },
       ],

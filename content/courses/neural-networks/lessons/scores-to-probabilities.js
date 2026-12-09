@@ -71,7 +71,7 @@ export default {
 
         :::key
         A power of 2 is never negative and never 0, and a higher power always gives a larger number.
-        Any number to the power 0 is 1.
+        Whatever the base, the power 0 gives 1.
         :::
       `,
     },

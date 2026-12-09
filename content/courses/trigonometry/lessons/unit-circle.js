@@ -230,7 +230,7 @@ export default {
       title: 'The quarter decides the sign',
       text: r`
         Those axis points cut the circle into four quarters. Cosine is the $x$-coordinate and sine is the
-        $y$-coordinate, so the quarter the point is in fixes both signs: left of the $y$-axis the cosine is negative, below the $x$-axis the sine is negative. In the table, $> 0$ means positive (greater than zero) and $< 0$ means negative (less than zero).
+        $y$-coordinate, so the quarter fixes both signs: cosine is negative left of the $y$-axis, sine is negative below the $x$-axis. In the table, $> 0$ means positive and $< 0$ means negative.
 
         | Angle | Quarter | $\cos\theta$ | $\sin\theta$ |
         |:--|:--|:--:|:--:|
@@ -449,7 +449,7 @@ export default {
             r`$\sin^2\theta + \cos^2\theta = 1$, so $\cos^2\theta = 1 - \left(${frac(a, c)}\right)^2 = ${frac(c * c - a * a, c * c)}$.`,
             r`So $\cos\theta$ is $${frac(b, c)}$ or $-${frac(b, c)}$. Which side of the $y$-axis is the point on?`,
           ],
-          explain: r`$\cos^2\theta = 1 - \left(${frac(a, c)}\right)^2 = 1 - ${frac(a * a, c * c)} = ${frac(b * b, c * c)}$, so $\cos\theta = \pm${frac(b, c)}$. ${second ? 'Between 90° and 180° the point is to the left of the $y$-axis, so the cosine is negative' : 'Between 0° and 90° the point is to the right of the $y$-axis, so the cosine is positive'}: $\cos\theta = ${frac(sign * b, c)}$.`,
+          explain: r`$\cos^2\theta = 1 - \left(${frac(a, c)}\right)^2 = 1 - ${frac(a * a, c * c)} = ${frac(b * b, c * c)}$, so $\cos\theta$ is $${frac(b, c)}$ or $-${frac(b, c)}$. ${second ? 'Between 90° and 180° the point is to the left of the $y$-axis, so the cosine is negative' : 'Between 0° and 90° the point is to the right of the $y$-axis, so the cosine is positive'}: $\cos\theta = ${frac(sign * b, c)}$.`,
         };
       },
     },

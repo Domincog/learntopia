@@ -291,7 +291,7 @@ export default {
       type: 'interact',
       title: 'The last continent',
       text: `
-        Two cards wait above the line. One is the first map with the name **America**: the map you have just looked at, printed fifteen years after Columbus's voyage. The other is the day a ship's crew first laid eyes on **Antarctica**, the only continent where nobody lived. That took more than three centuries longer.
+        Two cards wait above the line. One is the first map with the name **America**: the map you have just looked at, printed fifteen years after Columbus's voyage. The other is the day a ship's crew first laid eyes on **Antarctica**, the only continent where nobody lived. That took more than three centuries longer (a century is 100 years).
 
         **Drag each card to its place.** Anywhere within 100 years counts.
       `,

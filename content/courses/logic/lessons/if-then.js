@@ -191,7 +191,8 @@ export default {
       type: 'info',
       title: 'An if-then is a promise',
       text: `
-        A sentence of the form **“if P, then Q”** is called a **conditional**. Read it as a promise:
+        A sentence of the form **“if P, then Q”** is called a **conditional**. The letters P and Q
+        are placeholders: each stands for any sentence that can be true or false. Read it as a promise:
         *if you are drinking beer, then you are at least 18.*
 
         There is exactly **one** way to break it: the “if” part is true and the “then” part is false.
@@ -307,6 +308,7 @@ export default {
       title: 'Three relatives of an if-then',
       text: `
         Sentences A, B and C were built from the rule **“if P, then Q”**. Each kind has a name.
+        To **negate** a part is to put “not” in front of it.
 
         - **Converse** (A): swap the parts. *If Q, then P.* A different claim.
         - **Inverse** (B): negate both parts. *If not P, then not Q.* A different claim.

@@ -177,10 +177,10 @@ export default {
       title: 'Forty in a row',
       text: r`
         A **prime** is a whole number greater than 1 that is not a product of two smaller
-        whole numbers: 7 is prime, $9 = 3 \times 3$ is not.
+        whole numbers (a product is what multiplying gives): 7 is prime, $9 = 3 \times 3$ is not.
 
-        In 1772 Leonhard Euler pointed out a remarkable formula: $\;n^2 + n + 41$.
-        Put in $n = 0, 1, 2, 3 \ldots$ and out come 41, 43, 47, 53 … all prime.
+        In 1772 Leonhard Euler pointed out a remarkable formula: $\;n^2 + n + 41$, where $n^2$
+        means $n \times n$. Put in $n = 0, 1, 2, 3 \ldots$ and out come 41, 43, 47, 53 … all prime.
 
         Does it give a prime for **every** whole number $n$?
 
@@ -236,7 +236,7 @@ export default {
         How long can a false claim survive? Count the prime factors of a number with repeats:
         $12 = 2 \times 2 \times 3$ has three. Here is a claim that George Pólya studied in 1919:
 
-        > For every $N > 1$, at least half of the numbers from 1 to $N$ have an **odd** number of prime factors.
+        > For every whole number $N$ greater than 1, at least half of the numbers from 1 to $N$ have an **odd** number of prime factors.
 
         It holds for $N = 2$, for $N = 3$, and on and on. It first fails at $N = 906{,}150{,}257$.
 
@@ -335,8 +335,8 @@ export default {
 
         :::example The sum of two multiples of 3 is a multiple of 3
         1. Let $a$ and $b$ be any two multiples of 3. *Letters, so no pair is left out.*
-        2. Then $a = 3m$ and $b = 3k$ for some whole numbers $m$ and $k$. *What the words mean. Two letters, because $a$ and $b$ need not be equal.*
-        3. Add them: $a + b = 3m + 3k = 3(m + k)$. *Take out the common factor 3.*
+        2. Then $a = 3m$ and $b = 3k$ for some whole numbers $m$ and $k$. *What the words mean: $3m$ is short for $3 \times m$. Two letters, because $a$ and $b$ need not be equal.*
+        3. Add them: $a + b = 3m + 3k = 3(m + k)$. *$m$ threes and $k$ threes make $m + k$ threes. This is called taking out the common factor 3.*
         4. $m + k$ is a whole number, so $a + b$ is 3 times a whole number: a multiple of 3. *The meaning again.*
         :::
 
@@ -399,7 +399,7 @@ export default {
       buckets: ['Evidence only', 'Proof', 'Disproof'],
       items: [
         { text: r`The formula gave a prime for $n = 0, 1, 2, \ldots, 39$.`, bucket: 0, why: 'Forty cases that fit are evidence. (And here the very next case failed.)' },
-        { text: r`A computer checked every even number from 4 to $4 \times 10^{18}$: each is a sum of two primes.`, bucket: 0, why: 'A mountain of evidence, but still finitely many cases. This claim, Goldbach\'s conjecture, has been unproved since 1742.' },
+        { text: r`A computer checked every even number from 4 up to 4 million million million: each is a sum of two primes.`, bucket: 0, why: 'A mountain of evidence, but the even numbers never end, and the check did. This claim, Goldbach\'s conjecture, has been unproved since 1742.' },
         { text: r`$a = 2m$ and $b = 2k$, so $a + b = 2(m + k)$, whatever $m$ and $k$ are.`, bucket: 1, why: 'This argument covers every pair of even numbers at once: a proof.' },
         { text: r`For $n = 40$ the formula gives $41 \times 41$.`, bucket: 2, why: 'One counterexample settles it: "always prime" is false.' },
         { text: 'Fifty triangles were measured, and the angles added up to 180° every time.', bucket: 0, why: 'Fifty measured triangles say nothing certain about the next one.' },
@@ -435,7 +435,7 @@ export default {
             For $n = 1, 2, 3, 4$ it gives ${row.join(', ')}.
 
             Do not test it number by number. Think about how it is built:
-            **what is the smallest $n \ge 1$ for which all three terms, $n^2$, $n$ and $${p}$, are multiples of ${p}$?**
+            **what is the smallest whole number $n$, from 1 upwards, for which all three terms, $n^2$, $n$ and $${p}$, are multiples of ${p}$?**
           `,
           answer: p,
           prefix: '$n =$',

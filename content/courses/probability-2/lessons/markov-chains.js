@@ -206,11 +206,11 @@ export default {
         Each week 20% of a library's books on the shelf are borrowed, and 60% of its books on loan come back.
 
         1. Balance the flows: 20% of the shelf books must equal 60% of the books on loan.
-        2. Swap the two numbers: **60 parts** on the shelf for every **20 parts** on loan. Check: 20% of 60 is 12, and 60% of 20 is 12.
-        3. The shelf holds 60 of every 80 parts, and $60 \div 80 = 0.75$: **75%** in the long run.
+        2. Swap the numbers: **60 parts** on the shelf for every **20** on loan. Check: 20% of 60 is 12, and so is 60% of 20.
+        3. The shelf holds 60 parts of 80: $60 \div 80 = 0.75$, or **75%** of the books.
         :::
 
-        The picture checks it for 1000 books: 150 leave, 150 come back.
+        The picture checks it: 150 leave, 150 come back.
       `,
       figure: {
         ...LIBRARY, start: [750, 250],

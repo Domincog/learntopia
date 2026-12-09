@@ -146,7 +146,7 @@ export const OCEANS = [
   { id: 'indian', name: 'Indian Ocean', area: 71, share: 20, spots: [[76, -20], [88, -32]],
     fact: 'The Indian Ocean lies between Africa, Asia and Australia. Most of it is south of the Equator.' },
   { id: 'southern', name: 'Southern Ocean', area: 22, share: 6, spots: [[-125, -65], [100, -62]],
-    fact: 'The Southern Ocean is the ring of cold water around Antarctica, south of 60° S. It is the newest name on the list.' },
+    fact: 'The Southern Ocean is the ring of cold water around Antarctica. It is the newest name on the list.' },
   { id: 'arctic', name: 'Arctic Ocean', area: 16, share: 4, spots: [[-150, 79], [170, 80]],
     fact: 'The Arctic Ocean, around the North Pole, is the smallest and shallowest ocean. Much of it is covered by floating sea ice.' },
 ];
