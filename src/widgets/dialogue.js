@@ -105,7 +105,12 @@ export default function create(spec, env) {
       end.textContent = '';
     } else {
       ask.textContent = '';
-      end.textContent = st.done ? (st.allGood ? `${people.a} felt heard at every turn.` : `${st.good} of ${turns.length} replies kept the conversation open.`) : '';
+      // A lesson can supply its own closing lines (`endAll`, and `endSome` with {n} and {of}).
+      const endAll = spec.endAll || `${people.a} felt heard at every turn.`;
+      const endSome = spec.endSome
+        ? String(spec.endSome).replace('{n}', st.good).replace('{of}', turns.length)
+        : `${st.good} of ${turns.length} replies kept the conversation open.`;
+      end.textContent = st.done ? (st.allGood ? endAll : endSome) : '';
     }
     resetBtn.disabled = readOnly || !picks.length;
     log.scrollTop = log.scrollHeight;

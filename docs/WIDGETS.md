@@ -20,7 +20,7 @@ Every spec may include `alt` (a description for screen readers; always provide o
 
 ## Contents
 
-- [Built-in widgets](#built-in-widgets): [plot](#plot) · [geo](#geo) · [number-line](#number-line) · [grid](#grid) · [balance](#balance) · [bars](#bars) · [memory-curve](#memory-curve) · [calibration](#calibration) · [memory-span](#memory-span) · [switch-cost](#switch-cost) · [photo](#photo) · [timeline](#timeline) · [world-map](#world-map) · [body-map](#body-map) · [fraction-bar](#fraction-bar) · [fraction-area](#fraction-area) · [hundred-square](#hundred-square) · [ratio-tape](#ratio-tape) · [place-value](#place-value) · [power-blocks](#power-blocks) · [svg](#svg) · [code](#code)
+- [Built-in widgets](#built-in-widgets): [plot](#plot) · [geo](#geo) · [number-line](#number-line) · [grid](#grid) · [balance](#balance) · [bars](#bars) · [memory-curve](#memory-curve) · [calibration](#calibration) · [memory-span](#memory-span) · [switch-cost](#switch-cost) · [photo](#photo) · [timeline](#timeline) · [world-map](#world-map) · [body-map](#body-map) · [fraction-bar](#fraction-bar) · [fraction-area](#fraction-area) · [hundred-square](#hundred-square) · [ratio-tape](#ratio-tape) · [place-value](#place-value) · [power-blocks](#power-blocks) · [unit-cost](#unit-cost) · [break-even](#break-even) · [sales-funnel](#sales-funnel) · [svg](#svg) · [code](#code)
 - [Writing a new widget](#writing-a-new-widget)
 - [The kit](#the-kit)
 - [Rules every widget must follow](#rules-every-widget-must-follow)
@@ -507,6 +507,71 @@ Powers as pictures you can count: a square of tiles (n²), a block of small cube
 ```
 
 **State:** `{ mode, n, value, total, used, left, missing, exact }`; `value` is n², n³ or 2ⁿ; with `total`, `used` tiles lie in the square, `left` are over, `missing` places stay empty. `solution: { n: 7 }`. `setState` takes `{ n, mode }`. Exports `powerValue`, `doubleLayout`, `squareFit` and `powerLine`.
+
+### unit-cost
+
+What one unit really costs. `mode: 'batch'` (the default) draws a batch as tiles, one per unit: good ones, lost ones and ones that were planned but never made. Under them a bar is built from the cost lines, with a hatched piece for what the lost units add to each good one. `mode: 'period'` puts the costs of a month on two bars: those that rise with every unit sold and those that stay the same.
+
+```js
+{
+  type: 'unit-cost', unit: 'jar', units: 'jars', currency: '$',
+  batch: [{ label: 'Ingredients', cost: 60 }],                             // paid once for the whole batch
+  each: [{ label: 'Jar and lid', cost: 0.8 }, { label: 'Label', cost: 0.2 }],   // paid for every unit made
+  planned: 60, made: 48, madeRange: [44, 60],     // madeRange gives a slider for the units made
+  lost: 0, lostMax: 6,                             // lostMax gives a slider for the units lost
+  labels: { made: 'jars filled', lost: 'jars lost' },
+  scaleMax: 3,                                     // right-hand end of the bar
+  static: false,
+}
+{
+  type: 'unit-cost', mode: 'period', unit: 'jar', units: 'jars', period: 'month',
+  variable: [{ label: 'One jar, made and sold', cost: 2.5 }],
+  fixed: [{ label: 'Market pitch', cost: 240 }, { label: 'Stall insurance', cost: 40 }],
+  sold: 60, soldRange: [0, 200, 10],               // [min, max, step]
+}
+```
+
+**State (batch):** `{ made, lost, good, batchCost, perMade, perGood, exact, touched }`. **State (period):** `{ sold, perUnit, variable, fixed, total, visited }`. `solution: { made: 48, lost: 3 }` or `{ sold: 0 }`. At most 64 tiles. Amounts are held in whole cents. The sums are exported for tests: `batchFacts`, `periodFacts`.
+
+### break-even
+
+The break-even chart of a small business: units sold along the bottom, one line for money in (price × units) and one for total costs (fixed costs + variable cost × units). The crossing is marked as the break-even point; the gap to its left is hatched as a loss and to its right tinted as a profit. Optional sliders move the price, the variable cost, the fixed costs and the number sold.
+
+```js
+{
+  type: 'break-even',
+  unit: 'cup', units: 'cups', period: 'month',
+  price: 3, variable: 1, fixed: 600,
+  maxUnits: 500,                    // right-hand end of the scale; maxMoney optionally fixes the top
+  priceRange: [2, 4, 0.1],          // optional sliders, each [min, max, step]
+  variableRange: [0.5, 2, 0.1],
+  fixedRange: [300, 900, 50],
+  sold: 250, soldRange: [0, 500, 10],   // optional marker with its profit or loss, and its slider
+  target: 2000, targetLabel: 'pay',     // optional profit wanted for the period: a dashed "costs + target" line
+  capacity: 60,                         // optional limit on units in a period
+  labels: { price: 'price of a cup', variable: 'cost of each cup', fixed: 'fixed costs a month', sold: 'cups sold' },
+  static: false,                        // true: a picture without sliders
+  alt: '…',
+}
+```
+
+**State:** `{ price, variable, fixed, sold, contribution, breakEven, exact, revenue, costs, profit, targetUnits, reachable, targetReachable, changed }`. `breakEven` and `targetUnits` are rounded up to whole units and are null when a sale contributes nothing; `changed` lists which of price, variable and fixed differ from the starting values. The module also exports `unitsNeeded`, `breakEvenFacts` and `quotient` for tests.
+
+### sales-funnel
+
+The people at each stage of selling, as bars that get shorter. Each later stage keeps a percentage of the stage before it. Optional sliders move the rates, the number reached, the money spent and how often a customer buys; readouts show the conversion rate, the cost to win a customer and what a customer is worth.
+
+```js
+{ type: 'sales-funnel',
+  reach: 600, reachLabel: 'Visit the web shop', noun: 'visitors',   // reachRange: [min, max, step] adds a slider
+  stages: [{ id: 'buy', label: 'Place an order', rate: 2, range: [1, 6, 1] }],   // range adds a slider; sliderLabel optional
+  customers: 'buy',                    // the stage whose people are customers (default: the last)
+  spend: 120, spendLabel: 'Spent on adverts', spendRange: [60, 240, 20],   // optional
+  value: { perPurchase: 8, purchases: 1, range: [1, 5, 1], label: 'Times a customer buys' },   // optional
+  currency: '$', static: false }
+```
+
+**State:** `{ reach, rates: { buy: 2 }, people: [600, 12], counts: { reach: 600, buy: 12 }, customers, conversion, spend, costPerCustomer, purchases, worth, gain, pays }`. `setState` accepts `{ reach, rates, spend, purchases }`. People are whole numbers (each stage is rounded); `costPerCustomer` is null when nobody buys. Pure helpers `funnelCounts` and `funnelFacts` are exported for tests.
 
 ### svg
 

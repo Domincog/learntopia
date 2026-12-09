@@ -20,7 +20,7 @@ The mascot is Lem, a ring-tailed lemur who cheers when you get something right a
 
 ## What is inside
 
-39 courses, 266 lessons and about 4,400 interactive steps, all original and freely licensed. Beginner courses assume nothing; intermediate and advanced courses build on them, and **learning paths** show what to take in which order:
+40 courses, 276 lessons and about 4,600 interactive steps, all original and freely licensed. Beginner courses assume nothing; intermediate and advanced courses build on them, and **learning paths** show what to take in which order:
 
 - **Mathematics:** Number Sense → Algebra Foundations → Geometry: Shape & Space → Algebra II: Functions & Growth → Trigonometry: Circles & Waves → Calculus in Pictures → Calculus II: The Toolkit
 - **Chance & data:** Probability & Chance → Data & Statistics → Probability II: Random Variables → Statistical Inference
@@ -30,6 +30,7 @@ The mascot is Lem, a ring-tailed lemur who cheers when you get something right a
 - **Physics:** Physics: Motion & Forces → Physics II: Orbits & Waves
 - **World Knowledge:** The World at a Glance → First Worlds: To 500 CE → Crossroads: 500 to 1500 → One World: 1450 to 1800 → The Modern World: 1750 to Today → Around the World: Places and Cultures
 - **Health & the Body:** The Body I: Fuel, Air and Blood → The Body II: Control, Defence and Movement → Food and Nutrition → Movement and Fitness → Sleep, Stress and Mental Health → Staying Well: Prevention and Everyday Medicine → First Aid: When Minutes Matter
+- **Money & work:** Money: Financial Literacy for Real Life → Starting a Small Business: Customers, Costs and Cash
 
 | Course | Level | Lessons | |
 |--------|-------|:-------:|--|
@@ -72,6 +73,7 @@ The mascot is Lem, a ring-tailed lemur who cheers when you get something right a
 | First Aid: When Minutes Matter | Beginner | 6 | What to do before the ambulance arrives. |
 | Psychology: How Minds Work | Beginner | 8 | What a century of experiments has found out about seeing, remembering, deciding and getting along. |
 | Money: Financial Literacy for Real Life | Beginner | 9 | How pay, prices, debt, saving and investing really work, so that money decisions stop being guesswork. |
+| Starting a Small Business: Customers, Costs and Cash | Beginner | 10 | Who it is for, what one sale really earns, and how to test an idea before you bet on it. |
 
 Plus a daily puzzle and a small puzzle arcade (Lights Out, Target Number, Code Breaker, Nonogram), a Python interpreter that runs in the browser, and more than 190 interactive figures that lessons can reuse.
 

@@ -435,6 +435,50 @@ const COVERS = {
     <circle cx="109" cy="88" r="7" fill="${A}" ${SW}/>
     <text x="80" y="114" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="14" fill="${INK}">0</text>`,
 
+  // food science: a preserving jar with a clip lid, and a thermometer beside it
+  jar: `
+    <rect x="44" y="20" width="56" height="14" rx="5" fill="${INK}" ${SW}/>
+    <path d="M40 46 Q40 36 50 36 H94 Q104 36 104 46 V96 Q104 106 94 106 H50 Q40 106 40 96 Z" fill="${CREAM}" ${SW}/>
+    <path d="M43 62 Q57 54 72 62 T101 62 V96 Q101 103 94 103 H50 Q43 103 43 96 Z" fill="${A}"/>
+    <path d="M40 46 Q40 36 50 36 H94 Q104 36 104 46 V96 Q104 106 94 106 H50 Q40 106 40 96 Z" fill="none" ${SW}/>
+    <circle cx="58" cy="80" r="7" fill="${SOFT}" ${SW} stroke-width="2.5"/>
+    <circle cx="80" cy="88" r="7" fill="${SOFT}" ${SW} stroke-width="2.5"/>
+    <circle cx="86" cy="72" r="5" fill="${SOFT}" ${SW} stroke-width="2.5"/>
+    <path d="M126 24 V84" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/>
+    <path d="M126 24 V84" fill="none" stroke="${CREAM}" stroke-width="5" stroke-linecap="round"/>
+    <path d="M126 52 V84" fill="none" stroke="${A}" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="126" cy="92" r="11" fill="${A}" ${SW}/>`,
+
+  // business: a market stall with a striped awning and a price tag
+  stall: `
+    <path d="M30 58 V104 M130 58 V104" fill="none" ${SW}/>
+    <rect x="30" y="74" width="100" height="30" rx="3" fill="${CREAM}" ${SW}/>
+    <path d="M22 30 H138 L146 54 H14 Z" fill="${A}" ${SW}/>
+    <path d="M51 30 L46 54 M80 30 V54 M109 30 L114 54" fill="none" ${SW} stroke-width="2.5"/>
+    <path d="M14 54 Q25 66 36 54 Q47 66 58 54 Q69 66 80 54 Q91 66 102 54 Q113 66 124 54 Q135 66 146 54" fill="${SOFT}" ${SW}/>
+    <circle cx="52" cy="70" r="7" fill="${A}" ${SW} stroke-width="2.5"/>
+    <circle cx="68" cy="70" r="7" fill="${SOFT}" ${SW} stroke-width="2.5"/>
+    <path d="M92 82 H116 L124 89 L116 96 H92 Z" fill="${A}" ${SW} stroke-width="2.5"/>
+    <circle cx="114" cy="89" r="2.5" fill="${INK}"/>`,
+
+  // habits: a loop of three arrows around a tick
+  loop: (() => {
+    const arc = (deg) => {
+      const r = 40, cx = 80, cy = 60;
+      const p = (a) => `${(cx + r * Math.cos(a * Math.PI / 180)).toFixed(1)} ${(cy + r * Math.sin(a * Math.PI / 180)).toFixed(1)}`;
+      const tip = (a) => {
+        const rad = a * Math.PI / 180, x = cx + r * Math.cos(rad), y = cy + r * Math.sin(rad);
+        const tx = -Math.sin(rad), ty = Math.cos(rad), nx = Math.cos(rad), ny = Math.sin(rad);
+        return `M${(x + 9 * nx - 2 * tx).toFixed(1)} ${(y + 9 * ny - 2 * ty).toFixed(1)} L${(x + 11 * tx).toFixed(1)} ${(y + 11 * ty).toFixed(1)} L${(x - 9 * nx - 2 * tx).toFixed(1)} ${(y - 9 * ny - 2 * ty).toFixed(1)} Z`;
+      };
+      return `<path d="M${p(deg)} A40 40 0 0 1 ${p(deg + 86)}" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="${tip(deg + 92)}" fill="${INK}" ${SW} stroke-width="2"/>`;
+    };
+    return `
+    <circle cx="80" cy="60" r="24" fill="${A}" ${SW}/>
+    <path d="M68 60 L77 69 L93 51" fill="none" stroke="${INK}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    ${arc(-80)}${arc(40)}${arc(160)}`;
+  })(),
+
   // generic puzzle piece fallback
   puzzle: `
     <path d="M44 34 H70 Q66 22 78 22 T86 34 H114 V60 Q126 56 126 68 T114 76 V100 H86 Q90 88 78 88 T70 100 H44 V76 Q32 80 32 68 T44 60 Z" fill="${A}" ${SW}/>
