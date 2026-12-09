@@ -328,7 +328,7 @@ export default {
       title: 'As long as it takes',
       text: [
         'A `for` loop knows its passes in advance. A loop that must run **until something happens** is a job for `while`: it repeats as long as its condition is true.',
-        'Two operators help with whole numbers. `//` divides and drops the remainder: `5 // 2` is 2. `%` gives the **remainder** itself: `5 % 2` is 1, and `20 % 2` is 0. So `n % 2 == 0` asks: is `n` even?',
+        'Two more arithmetic symbols (**operators**) help with whole numbers. 5 divided by 2 is 2, with 1 left over: the **remainder**. `//` divides and drops the remainder: `5 // 2` is 2. `%` gives the remainder itself: `5 % 2` is 1, and `20 % 2` is 0. So `n % 2 == 0` asks: is `n` even?',
         ':::example\n`halvings(20)` halves `n` until it is 1: 20, 10, 5, 2, 1. That takes four passes, and `count` counts them.\n:::',
       ].join('\n\n'),
       figure: example(halving, 'A function in an editor with a while loop that halves a number until it reaches 1 and counts the passes. Its output: 4, then 0 1.'),

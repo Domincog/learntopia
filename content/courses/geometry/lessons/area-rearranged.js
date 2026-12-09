@@ -85,7 +85,8 @@ export default {
       type: 'interact',
       title: 'A rectangle in disguise',
       text: `
-        This parallelogram is 6 squares along the bottom and 4 squares tall, but its slanted
+        The leaning shape is called a **parallelogram**: four sides, with each side parallel to the
+        one facing it. This one is 6 squares along the bottom and 4 squares tall, but its slanted
         sides cut through the squares, so they are hard to count.
 
         **Drag the [orange]{.orange} triangle** by its dot (or use the slider) from the left end to the right end.

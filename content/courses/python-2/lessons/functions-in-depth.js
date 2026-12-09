@@ -292,7 +292,7 @@ export default {
       type: 'info',
       title: 'What a function cannot do',
       text: [
-        'The opening program showed that a function can **read** a variable of the main program. It cannot quietly **change** one. As soon as a function assigns to a name, Python makes that name **local** in the whole function: a new variable, with the outer one out of reach.',
+        'The opening program showed that a function can **read** a variable of the main program. It cannot quietly **change** one. Giving a name a value with `=` is called **assigning** to it. As soon as a function assigns to a name, Python makes that name **local** in the whole function: a new variable, with the outer one out of reach.',
         ':::example\n`reset` makes a local `score` and throws it away, so line 10 still prints 10. `add_bonus` does it the clean way: the old value goes **in** as a parameter, the new one comes **out** through `return`, and line 11 keeps it.\n:::',
       ].join('\n\n'),
       figure: example(bonus, 'A twelve-line program in an editor. One function assigns to score and changes nothing outside; another takes the score as a parameter and returns it with 5 added. Its output: 10, then 15.'),
@@ -313,7 +313,7 @@ export default {
       columns: 1,
       explain: [
         `Assigning to a name inside a function makes that name **local**. So line ${reachError.line} asks for the local \`total\` before it exists, and Python stops with an \`${reachError.type}\`.`,
-        'Python has a keyword, `global`, that forces a function to reach outwards. Avoid it. The clean way is to pass the old total **in** and `return` the new one.',
+        'Python has a special word, `global`, that forces a function to reach outwards. Avoid it. The clean way is to pass the old total **in** and `return` the new one.',
       ].join('\n\n'),
     },
     {
@@ -370,7 +370,7 @@ export default {
       id: 'parsons',
       type: 'order',
       code: 'python',
-      text: 'Arrange the lines: a function that returns both the total and the mean of a list, followed by a main program that prints `15 5.0`.',
+      text: 'Arrange the lines: a function that returns both the total and the mean (the average) of a list, followed by a main program that prints `15 5.0`.',
       items: [
         'def stats(nums):',
         '    total = sum(nums)',

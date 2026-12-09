@@ -207,7 +207,7 @@ export default {
         const m = rng.pick([-3, -2, -1, 1, 2, 3]);
         const b = rng.intExcept(-3, 3, [0, m, -m]);
         return {
-          text: 'Write the equation of this line.',
+          text: 'Write the equation of this line. The "y =" is already written: type only what comes after it.',
           figure: {
             type: 'plot', ...CENTRED,
             fns: [{ expr: lineExpr(m, b), color: 'blue' }],
@@ -374,6 +374,48 @@ export default {
       explain: r`Start at the intercept, $(0, 4).$ The slope $-2$ says "1 across, 2 down", which leads to $(1, 2),$ then $(2, 0),$ then $(3, -2).$ Two points are enough to fix a straight line.`,
     },
     {
+      id: 'minus-a-negative',
+      type: 'info',
+      title: 'Taking away a negative number',
+      text: r`
+        Points can lie below the $x$-axis, so a rise sometimes starts from a negative number. From $y = -3$ up to $y = 5$ is 8 steps: 3 to reach zero, then 5 more.
+
+        The rise is still "second minus first", so $\;\mathord{5 - (-3) = 8}.$ The brackets only keep the two minus signs apart.
+
+        :::key
+        Subtracting a negative number is the same as adding: $\;\mathord{5 - (-3) = 5 + 3}.$
+        :::
+
+        It works below zero as well. From $y = -3$ down to $y = -5$ the rise is $\;\mathord{-5 - (-3)} = \mathord{-5 + 3} = -2{:}$ two steps down.
+      `,
+      figure: {
+        type: 'number-line', min: -6, max: 6, step: 1, major: 1,
+        marks: [{ value: -3, color: 'orange' }, { value: 5, color: 'green' }, { value: -5, color: 'violet' }],
+        hops: [{ from: -3, to: 5, label: '5 − (−3) = 8', color: 'green' }, { from: -3, to: -5, label: '−2', color: 'violet' }],
+        alt: 'A number line from -6 to 6. A long arrow from -3 to 5 is labelled 5 minus negative 3 equals 8. A short arrow from -3 to -5 is labelled minus 2.',
+      },
+    },
+    {
+      id: 'minus-a-negative-check',
+      type: 'fill',
+      plain: true,
+      text: r`A line passes through $(1, -4)$ and $(3, 2).$ **Find its rise, its run and its slope.** Subtract second minus first.`,
+      template: r`
+        Rise: $\;2 - (-4) =$ [[6]]
+
+        Run: $\;3 - 1 =$ [[2]]
+
+        Slope: rise ÷ run $=$ [[3]]
+      `,
+      hints: [
+        r`Subtracting $-4$ is the same as adding 4.`,
+        r`From $y = -4$ up to $y = 2$ is 4 steps to reach zero, then 2 more.`,
+      ],
+      explain: r`
+        Rise: $2 - (-4) = 2 + 4 = 6.$ Run: $3 - 1 = 2.$ Slope: $6 \div 2 = 3.$ The line climbs from 4 below the $x$-axis to 2 above it.
+      `,
+    },
+    {
       id: 'example-through',
       type: 'info',
       title: 'When neither point is the intercept',
@@ -417,7 +459,7 @@ export default {
             r`Then walk back from $${point(x1, y1)}$ to $x = 0.$ Each step to the left ${m > 0 ? 'lowers' : 'raises'} $y$ by ${Math.abs(m)}.`,
             r`Or put a point into $\;y = ${m}x + b\;$ and solve for $b{:}$ $\;${y1} = ${m} \times ${x1} + b.$`,
           ],
-          explain: r`Slope: $\frac{${y2} - ${y1 < 0 ? `(${y1})` : y1}}{${x2} - ${x1}} = ${m}.$ Then use one point to find $b{:}$ $\;${y1} = ${m} \times ${x1} + b,$ so $b = ${b}.$ Equation: $\;y = ${linear(m, b)}.$`,
+          explain: r`Slope: $\frac{${y2} - ${y1 < 0 ? `(${y1})` : y1}}{${x2} - ${x1}} = \frac{${y2 - y1}}{${x2 - x1}} = ${m}.$ Then walk back from $${point(x1, y1)}$ to the $y$-axis: ${x1} ${x1 === 1 ? 'step' : 'steps'} to the left, and each one ${m > 0 ? 'lowers' : 'raises'} $y$ by ${Math.abs(m)}. So $b = ${y1} ${m > 0 ? '-' : '+'} ${Math.abs(m) * x1} = ${b}.$ Equation: $\;y = ${linear(m, b)}.$`,
         };
       },
     },

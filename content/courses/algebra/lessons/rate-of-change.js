@@ -203,6 +203,50 @@ export default {
       },
     },
     {
+      id: 'below-zero',
+      type: 'info',
+      title: 'Numbers below zero',
+      text: r`
+        A line can also go **down**. Then its rise is a number below zero: a **negative** number, written with a minus sign in front. $-3$ is 3 below zero, like $-3$ °C on a thermometer.
+
+        On a number line, adding moves you to the right and subtracting moves you to the left, straight through zero:
+
+        - $3 - 5 = -2{:}$ three steps left reach 0, and two more reach $-2.$
+        - $-6 + 2 = -4{:}$ from $-6,$ two steps to the right.
+
+        Multiply or divide a negative number by a positive one and the answer is negative: $3 \times (-2) = -6$ is three lots of "2 below zero", and $-6 \div 3 = -2.$
+      `,
+      figure: {
+        type: 'number-line', min: -6, max: 6, step: 1, major: 1,
+        marks: [{ value: 3, color: 'orange' }, { value: -2, color: 'orange' }, { value: -6, color: 'green' }, { value: -4, color: 'green' }],
+        hops: [{ from: 3, to: -2, label: '− 5', color: 'orange' }, { from: -6, to: -4, label: '+ 2', color: 'green' }],
+        alt: 'A number line from -6 to 6 with zero in the middle. An arrow labelled minus 5 goes from 3 left, through zero, to -2. A second arrow labelled plus 2 goes from -6 right to -4.',
+      },
+    },
+    {
+      id: 'below-zero-check',
+      type: 'fill',
+      plain: true,
+      title: 'Through zero',
+      text: 'Find each start on the number line and count your way along it. **Complete the four lines.**',
+      figure: {
+        type: 'number-line', min: -12, max: 6, step: 1, major: 1,
+        alt: 'A number line from -12 to 6, with every whole number marked.',
+      },
+      template: r`
+        $3 - 7 =$ [[-4]] $\qquad -5 + 2 =$ [[-3]]
+
+        $4 \times (-3) =$ [[-12]] $\qquad -10 \div 5 =$ [[-2]]
+      `,
+      hints: [
+        r`$3 - 7{:}$ start at 3 and go 7 steps to the left. Three of them reach 0. Where do the other four end?`,
+        r`$4 \times (-3)$ is four lots of "3 below zero". $-10 \div 5$ shares "10 below zero" into 5 equal parts.`,
+      ],
+      explain: r`
+        $3 - 7 = -4$ and $-5 + 2 = -3{:}$ left for minus, right for plus. $4 \times (-3) = -12$ and $-10 \div 5 = -2{:}$ a negative number multiplied or divided by a positive one stays below zero.
+      `,
+    },
+    {
       id: 'downhill',
       type: 'interact',
       title: 'Going down',

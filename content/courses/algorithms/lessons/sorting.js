@@ -185,7 +185,7 @@ export default {
           explain: r`
             ${passSum(n)} = **${answer}**.
 
-            The shortcut for a row of $n$ numbers is $n(n-1)/2$. Here: $${n} \times ${n - 1} \div 2 = ${answer}$.
+            The shortcut again: multiply the number of items by one less, then halve. Here: $${n} \times ${n - 1} \div 2 = ${answer}$.
           `,
         };
       },
@@ -355,7 +355,7 @@ export default {
         ['One pass of bubble sort', 'Carries the biggest loose item to the end'],
         ['A row twice as long', 'About four times the comparisons'],
       ],
-      explain: 'Two simple recipes, one shared weakness: the work grows with the *square* of the length of the row.',
+      explain: 'Two simple recipes, one shared weakness: make the row twice as long and the work is about four times as much.',
     },
     {
       id: 'reflect',
@@ -365,14 +365,14 @@ export default {
         Twice as many items need about twice as many passes. And each pass walks along a row that is twice as long.
         Twice as many passes, each twice as long: about four times the work.
 
-        Another way to see it: sooner or later nearly every item is compared with nearly every other item, and the number of *pairs* grows with the square of the number of items.
+        Another way to see it: sooner or later nearly every item is compared with nearly every other item, and the number of *pairs* grows like the number of items multiplied by itself.
       `,
     },
   ],
   recap: [
     'A computer sorts with two moves only: **compare two** and **swap two**.',
     '**Bubble sort** swaps neighbours that are out of order; each pass locks the biggest loose item at the end.',
-    'For $n$ items it makes $(n-1) + (n-2) + \\dots + 1$ comparisons: 10 for 5 items, 45 for 10.',
+    'Each pass needs one comparison fewer than the pass before. For 5 items that is 4 + 3 + 2 + 1. In all: 10 for 5 items, 45 for 10.',
     'Double the row and the work is about **four times** as much.',
   ],
   next: 'Next: a way of sorting that is not four times slower when the row doubles, only a little more than twice.',

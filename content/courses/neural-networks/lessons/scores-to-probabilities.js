@@ -36,7 +36,8 @@ export default {
         |:-:|:-:|:-:|
         | 2 | 1 | −1 |
 
-        We would rather have probabilities: positive numbers that add up to 1.
+        We would rather have **probabilities**: chances written as numbers between 0 and 1, so that
+        0.25 is a chance of 25%. Together they must add up to 1.
         **Which recipe would give sensible ones?**
       `,
       columns: 1,
@@ -50,7 +51,28 @@ export default {
         All-or-nothing throws away the fact that dog was not far behind.
 
         Powers fix both problems. A power of 2 is always positive, even for a negative score
-        ($2^{-1} = 0.5$), and a higher score always gives a larger number.
+        ($2^{-1} = 0.5$), and a higher score always gives a larger number. The next screen shows why.
+      `,
+    },
+    {
+      id: 'teach-powers',
+      type: 'info',
+      title: 'Powers, up and down',
+      text: r`
+        In $2^3$ the small raised number is the **power**. It counts how many 2s are multiplied:
+        $2^3 = 2 \times 2 \times 2 = 8$. The number being multiplied, here 2, is the **base**.
+
+        One step up in the power doubles the result. So one step down halves it, and the halving
+        carries on past 1:
+
+        | power | 3 | 2 | 1 | 0 | −1 | −2 |
+        |---|:-:|:-:|:-:|:-:|:-:|:-:|
+        | $2^{\text{power}}$ | 8 | 4 | 2 | 1 | 0.5 | 0.25 |
+
+        :::key
+        A power of 2 is never negative and never 0, and a higher power always gives a larger number.
+        Any number to the power 0 is 1.
+        :::
       `,
     },
     {
@@ -58,7 +80,7 @@ export default {
       type: 'info',
       title: 'From scores to shares',
       text: r`
-        Here is that recipe at work. A **probability** must be positive, and the probabilities of
+        Here is the recipe at work. A **probability** is never negative, and the probabilities of
         all the possible answers must add up to 1. From any list of scores, three steps get there.
 
         :::example Scores: rain 2, sun 2, snow 1
@@ -144,7 +166,7 @@ export default {
 
         $$ \text{probability} = \frac{e^{\text{score}}}{\text{total}} $$
 
-        where the total adds up $e^{\text{score}}$ over all the classes.
+        where the total adds up $e^{\text{score}}$ over all the possible answers. They are called the **classes**.
 
         :::example Two classes, with scores 1 and 0
         $e^1 \approx 2.72$ and $e^0 = 1$, so the total is 3.72. The probabilities are
@@ -238,7 +260,7 @@ export default {
         return {
           title: 'Raise them all',
           text: `
-            A classifier's scores for three classes are **${scores.map((v) => show(v)).join(', ')}**.
+            A classifier (a network that sorts things into classes) gives three classes the scores **${scores.map((v) => show(v)).join(', ')}**.
 
             Then a change inside the network ${up ? 'adds' : 'takes'} ${k} ${up ? 'to' : 'from'} **every** score: they become ${after.map((v) => show(v)).join(', ')}.
 
@@ -252,8 +274,8 @@ export default {
           ],
           hints: ['Softmax only cares about the gaps between the scores. Have any gaps changed?'],
           explain: r`
-            ${up ? 'Adding' : 'Taking away'} ${k} ${up ? 'multiplies' : 'divides'} every power by the same number, $e^{${k}}$. It appears in each
-            numerator and in the total, so it cancels.
+            ${up ? 'Adding' : 'Taking away'} ${k} ${up ? 'multiplies' : 'divides'} every power by the same number, $e^{${k}}$. Each power and the total
+            change by the same factor, so every share stays as it was.
 
             Softmax listens to the **differences** between scores. A score of ${show(after[0])} means nothing by itself.
           `,

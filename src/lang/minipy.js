@@ -3423,7 +3423,7 @@ function describeError(err, source) {
       else if (!suggestion) hint += ` If you meant the text ${name}, put it in quotes: "${name}".`;
     }
   } else if (type === 'TypeError') {
-    if (/can only concatenate str|unsupported operand type\(s\) for \+=?: '(?:int|float)' and 'str'/.test(message)) hint = 'The + sign cannot join text and a number. Turn the number into text with str(...), or build the text with an f-string.';
+    if (/can only concatenate str|unsupported operand type\(s\) for \+=?: '(?:int|float)' and 'str'/.test(message)) hint = 'The + sign cannot join text and a number. Turn the number into text first with str(...), as in "Age: " + str(age).';
     else if (/NoneType/.test(message)) hint = 'None usually means a function finished without a return. If you meant to use its result, the function has to return a value, not just print it.';
     else if (/object is not callable/.test(message)) hint = 'Round brackets after a name mean "call this function", but this name holds an ordinary value. Has a variable taken the name of a function, such as sum, list or len?';
     else if (/required positional argument|positional arguments? but/.test(message)) hint = 'A call must pass one value for each parameter in the def line — no more, no fewer.';

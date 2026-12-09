@@ -407,7 +407,7 @@ export default {
         ['Two lines, each with its own scale', 'Do they share an axis?'],
         ['One average over very different groups', 'What about each group?'],
       ],
-      explain: 'None of these tricks needs a single false number. Each one works by choosing what you see: part of an axis, part of the timeline, a ratio without its base, or a total without its parts.',
+      explain: 'None of these tricks needs a single false number. Each one works by choosing what you see: part of an axis, part of the timeline, a "doubled" without the number that was doubled, or a total without its parts.',
     },
     {
       id: 'reflect',
@@ -430,5 +430,5 @@ export default {
     '"Doubled" is a **relative** change. Ask for the **absolute** numbers: double what?',
     'An overall figure can hide, or even reverse, what happens inside each group.',
   ],
-  next: 'That is the end of the course. The review queue will bring these ideas back just before you forget them.',
+  next: 'That is the end of the course. You can now choose the right average, describe spread and shape, read a scatter plot without assuming a cause, judge a sample, and question a chart. Statistical Inference builds on this course and on Probability & Chance. The review queue will bring these ideas back just before you forget them.',
 };

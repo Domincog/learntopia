@@ -356,5 +356,5 @@ export default {
     'Not every bug has a message. Then the clue is the gap between the output you expected and the output you got.',
     'Debug with a method: reproduce, make a testable guess, test it with a `print` or the tracer, and change one thing at a time.',
   ],
-  next: 'You can now read, trace, write and repair small programs. From here it is practice: every program you write will give you something new to debug.',
+  next: 'That is the end of the course. You can now read, trace, write and repair small programs, and every program you write will give you something new to debug. Next in the path is Algorithms: no code at all, just the recipes behind programs and how to tell a fast one from a slow one.',
 };

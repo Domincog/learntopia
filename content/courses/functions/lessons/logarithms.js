@@ -92,7 +92,7 @@ export default {
       explain: r`
         About 2.58. No whole number works, since $2^2 = 4$ and $2^3 = 8$, but the curve has no gaps, so somewhere in between there is a power that gives exactly 6.
 
-        That power is the **logarithm of 6 to base 2**: $\;\log_2 6 \approx 2.58$. A logarithm does not have to be a whole number.
+        That power is the **logarithm of 6 to base 2**: $\;\log_2 6 \approx 2.58$, where the sign $\approx$ means "is about". A logarithm does not have to be a whole number.
 
         (That $2^x$ makes sense for every $x$, not only for whole numbers and simple fractions, is something we are taking on trust here.)
       `,

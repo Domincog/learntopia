@@ -259,7 +259,7 @@ export default {
       type: 'interact',
       title: 'The easy case, and a flip',
       text: r`
-        A matrix with zeros away from the main diagonal is easy to read:
+        A matrix with zeros away from the main diagonal (top left to bottom right) is easy to read:
 
         $$ D = ${mat(D)} $$
 

@@ -1221,7 +1221,7 @@ test('lesson 5: the numbers quoted about waiting, collecting and birthdays', () 
   const hookC = one('waiting-times', 'collector-hook');
   assert.equal(hookC.type, 'info');
   assert.match(flat(hookC.text), /Wait: 1 box\./);
-  assert.ok(flat(hookC.text).includes(`1 \\div \\frac{5}{6} = ${waits[1]}$ boxes`) && flat(hookC.text).includes(`1 \\div \\frac{4}{6} = ${waits[2]}$ boxes`));
+  assert.ok(flat(hookC.text).includes(`1 \\div \\frac{5}{6} = \\frac{6}{5} = ${waits[1]}$ boxes`) && flat(hookC.text).includes(`1 \\div \\frac{4}{6} = \\frac{6}{4} = ${waits[2]}$ boxes`));
   assert.ok(!/14\.7|\b15\b/.test(hookC.text), 'the teaching screen does not give the total away');
   assert.match(one('waiting-times', 'collector-sim').explain, /close to 14\.7/);
   assert.equal(Math.round(expectedCollectorWait(50)), 225);
@@ -1833,7 +1833,7 @@ const TAUGHT = [
   ['binomial', 'teach-board', 'steer', [/\*\*route\*\*/, /\*\*bin\*\*/, /RLRR/], 'added'],
   ['binomial', 'teach-routes', 'bin-chance', [/\\binom\{4\}\{2\}/, /1, 4, 6, 4 and 1/, /\\binom\{n\}\{k\}/], 'added'],
   ['binomial', 'example-flips', 'fair', [/2\^\{10\} = 1024/, /\\binom\{10\}\{5\} = 252/], 'added'],
-  ['binomial', 'formula', 'one-six', [/\*\*trials\*\*/, /\*\*success\*\*/, /\*\*binomial distribution\*\*/, /p\^k \(1-p\)\^\{n-k\}/, /3 \\times \\frac\{16\}\{125\} = \\frac\{48\}\{125\}/]],
+  ['binomial', 'formula', 'one-six', [/\*\*trials\*\*/, /\*\*success\*\*/, /\*\*binomial distribution\*\*/, /p\^k \\, \(1-p\)\^\{n-k\}/, /Side by side means multiplied/, /3 \\times \\frac\{16\}\{125\} = \\frac\{48\}\{125\}/]],
   ['binomial', 'teach-centre', 'centres', [/n \\times p/, /\*\*expected count\*\*/, /50 \\times 0\.7 = 35/], 'added'],
   ['binomial', 'example-at-least', 'at-least', [/1, 7, 21, 35, 35, 21, 7, 1/, /Add the two cases/, /Subtract those from 1/], 'added'],
   ['random-variables', 'teach-random-variable', 'distribution', [/\*\*random variable\*\*/, /\*\*distribution\*\*/, /\*\*expected value\*\*/, /E\(X\)/], 'added'],
@@ -1844,12 +1844,12 @@ const TAUGHT = [
   ['normal-curve', 'teach-root-n', 'sd-total', [/\\sqrt\{n\} \\times \\text\{SD of one\}/, /\\sqrt\{36\} \\times 4 = 24/, /256 \\times \\frac\{1\}\{4\} = 64/], 'added'],
   ['normal-curve', 'teach-average', 'four-times', [/\\frac\{\\text\{SD of one\}\}\{\\sqrt\{n\}\}/, /\*\*four times\*\*/], 'added'],
   ['normal-curve', 'teach-z', 'z-score', [/\*\*z-score\*\*/, /\\frac\{\\text\{value\} - \\text\{mean\}\}\{\\text\{SD\}\}/, /\\frac\{32\.5 - 40\}\{5\} = -1\.5/], 'added'],
-  ['waiting-times', 'geometric', 'wait', [/\*\*geometric distribution\*\*/, /\(1-p\)\^k/, /\\dfrac\{1\}\{p\}/, /1 \\div \\frac\{1\}\{7\} = 7/, /\\frac\{6\}\{7\} \\times \\frac\{6\}\{7\} = \\frac\{36\}\{49\}/]],
-  ['waiting-times', 'collector-hook', 'collector-sum', [/one for each new toy/, /1 \\div \\frac\{5\}\{6\} = 1\.2/, /1 \\div \\frac\{4\}\{6\} = 1\.5/]],
+  ['waiting-times', 'geometric', 'wait', [/\*\*geometric distribution\*\*/, /\(1-p\)\^k/, /\\dfrac\{1\}\{p\}/, /1 \\div \\frac\{1\}\{7\} = \\frac\{7\}\{1\} = 7/, /\\frac\{6\}\{7\} \\times \\frac\{6\}\{7\} = \\frac\{36\}\{49\}/]],
+  ['waiting-times', 'collector-hook', 'collector-sum', [/one for each new toy/, /1 \\div \\frac\{5\}\{6\} = \\frac\{6\}\{5\} = 1\.2/, /1 \\div \\frac\{4\}\{6\} = \\frac\{6\}\{4\} = 1\.5/]],
   ['waiting-times', 'example-match', 'same-pick', [/all are different/, /Subtract it from 1/, /\\dfrac\{24\}\{64\} = \\dfrac\{3\}\{8\}/], 'added'],
   ['markov-chains', 'teach-crowd', 'crowd', [/1000 towns/, /0\.1 \\times 1000 = 100/, /900 sunny, 100 rainy/], 'added'],
   ['markov-chains', 'name', 'balance', [/\*\*Markov chain\*\*/, /\*\*states\*\*/, /\*\*steady state\*\*/]],
-  ['markov-chains', 'teach-balance', 'balance-weather', [/\*\*flows balance\*\*/, /0\.2 \\times S = 0\.6 \\times L/, /\*\*75%\*\*/], 'added'],
+  ['markov-chains', 'teach-balance', 'balance-weather', [/\*\*flows balance\*\*/, /20% of the shelf books must equal 60% of the books on loan/, /60 \\div 80 = 0\.75/, /\*\*75%\*\*/], 'added'],
   ['markov-chains', 'example-two-steps', 'two-steps', [/0\.8 \\times 1000 = 800/, /0\.8 \\times 800 \+ 0\.6 \\times 200 = 760/], 'added'],
   ['markov-chains', 'teach-absorbing', 'ruin-chance', [/\*\*absorbing\*\*/, /average fortune/, /7 \\times P = 2/], 'added'],
 ];

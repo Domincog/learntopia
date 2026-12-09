@@ -1571,8 +1571,8 @@ test('teach before you ask: the worked examples are right, and no generated ques
   assert.equal(5 + 4 * relu(4 - 1) - 2 * relu(4 - 6), 17);
   said('activation-functions', 'teach-hinges', '5 + 4\\,\\text{ReLU}(x - 1)', '- 2\\,\\text{ReLU}(x - 6)', '\\text{ReLU}(3) = 3', '\\text{ReLU}(-2) = 0', '5 + 4 \\times 3 - 2 \\times 0 = 17');
   never('activation-functions', 'hinge-sum', /ReLU\}\(x - 6\)|y = \{\} & 5 /, 'a kink at 6, a bias of 5');
-  near(Math.exp(-2), 0.135, 0.0005); near(1 / (1 + Math.exp(-2)), 0.88, 0.005); near(1 / 1.135, 0.88, 0.005);
-  said('activation-functions', 'sigmoid', 'e^{-2} \\approx 0.135', '1 \\div 1.135 \\approx 0.88');
+  near(Math.exp(-2), 0.135, 0.0005); near(1 / (Math.E * Math.E), 0.135, 0.0005); near(1 / (1 + Math.exp(-2)), 0.88, 0.005); near(1 / 1.135, 0.88, 0.005);
+  said('activation-functions', 'sigmoid', '$e^{-2}$ is $1 \\div (e \\times e) \\approx 0.135$', '1 \\div 1.135 \\approx 0.88');
   assert.equal(figureOf('activation-functions', 'sigmoid').points[0].x, 2, 'the point in the picture starts at the score of the worked line');
   const vee = figureOf('activation-functions', 'teach-hinges');     // the V of make-v, solved, as a picture
   assert.deepEqual([vee.static, vee.bias, vee.hinges.map((h) => [h.at, h.weight])], [true, 3, [[0, -1], [3, 2]]]);

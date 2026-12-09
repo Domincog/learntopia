@@ -214,7 +214,7 @@ export default {
         |:-:|:-:|:-:|
         ${Array.from({ length: SORT.levels }, (_, i) => `| ${i + 1} | ${ROW.length / 2 ** (i + 1) === 1 ? '1 pile' : `${ROW.length / 2 ** (i + 1)} piles`} of ${2 ** (i + 1)} | ${ROW.length} |`).join('\n        ')}
 
-        The piles double in size on every level: ${Array.from({ length: SORT.levels + 1 }, (_, i) => 2 ** i).join(' → ')}. It takes ${SORT.levels} doublings to reach ${ROW.length}, so ${ROW.length} cards need ${SORT.levels} levels.
+        The piles double in size on every level: ${Array.from({ length: SORT.levels + 1 }, (_, i) => 2 ** i).join(' → ')}. It takes ${SORT.levels} doublings to reach ${ROW.length}, so ${ROW.length} cards need ${SORT.levels} levels. The short way to write ${SORT.levels} doublings is $2^{${SORT.levels}}$: ${SORT.levels} twos multiplied together, $${Array(SORT.levels).fill(2).join(String.raw` \times `)} = ${ROW.length}$.
 
         Bubble sort needs ${pairCount(ROW.length)} comparisons for ${ROW.length} cards. Not a big gap yet. Watch what happens when the row grows.
       `,

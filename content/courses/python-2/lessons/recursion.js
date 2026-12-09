@@ -150,9 +150,9 @@ export default {
       title: 'Two parts, always',
       text: [
         'Every recursive function has two parts.',
-        '- A **base case**: an input so small that the answer is known at once. No further call is made.\n- A **recursive case**: do one small piece of the job, and hand the rest to the same function as a **smaller** input.',
+        '- A **base case**: an input (the value passed in) so small that the answer is known at once. No further call is made.\n- A **recursive case**: do one small piece of the job, and hand the rest to the same function as a **smaller** input.',
         '```python\ndef countdown(n):\n    if n == 0:             # base case\n        print("Lift off!")\n        return\n    print(n)               # one small piece\n    countdown(n - 1)       # the rest: a smaller problem\n```',
-        'Every call moves one step closer to the base case. That is what guarantees an end.',
+        'A `return` with nothing after it just ends the call: there is no value to hand back. Every call moves one step closer to the base case. That is what guarantees an end.',
       ].join('\n\n'),
     },
     {

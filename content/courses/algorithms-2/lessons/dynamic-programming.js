@@ -35,7 +35,7 @@ export default {
       text: `
         The Fibonacci numbers begin 1, 1, and after that each one is the sum of the two before it: 1, 1, 2, 3, 5, 8, 13 …
 
-        As a recipe that uses itself, like merge sort did: **fib(n) = fib(n − 1) + fib(n − 2)**, with fib(1) = fib(2) = 1.
+        Write fib(n) for the number in place n of that list, so fib(6) = 8. As a recipe that uses itself, like merge sort did: **fib(n) = fib(n − 1) + fib(n − 2)**, with fib(1) = fib(2) = 1.
 
         A computer follows this recipe to the letter to work out fib(30) = ${group(fib(30))}. **How many times does it start the recipe in all?**
       `,
@@ -117,7 +117,7 @@ export default {
       text: `
         Your turn, and this table goes on to fib(10).
 
-        **Fill the table from left to right.** Each cell is the sum of the two cells before it, and both are already there: nothing is ever worked out twice.
+        **Fill the table from left to right:** tap a cell, then type its number with the keys under the table. Each cell is the sum of the two cells before it, and both are already there: nothing is ever worked out twice.
       `,
       widget: { type: 'dp-grid', kind: 'fib', n: 10 },
       check: (s) => {
@@ -129,7 +129,7 @@ export default {
         return `${plural(s.total - s.filled, 'cell is', 'cells are')} still empty.`;
       },
       solution: { solved: true },
-      hints: ['Tap a cell, then type its number with the keys under the table. The two cells it needs are lit up.'],
+      hints: ['The two cells a cell needs are lit up. The first empty cell is fib(3): 1 + 1.'],
       explain: `
         Eight additions, and fib(10) = ${fib(10)} is in the table. The forgetful recipe makes ${fibCalls(10)} calls for the same number.
 

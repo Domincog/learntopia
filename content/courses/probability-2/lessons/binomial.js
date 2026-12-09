@@ -163,7 +163,7 @@ export default {
         :::example
         **A fair coin is flipped 10 times. How likely are exactly 5 heads?**
 
-        1. All routes: $2^{10} = 1024$, each equally likely.
+        1. All routes: $2^{10} = 1024$ (ten 2s multiplied together), each equally likely.
         2. Routes with 5 heads: choose which 5 of the 10 flips are heads. $\binom{10}{5} = 252$.
         3. Probability: $\dfrac{252}{1024} \approx 24.6\%$.
         :::
@@ -222,14 +222,15 @@ export default {
         A player scores each free throw with probability $\frac{4}{5}$. How likely are exactly 2 scores in 3 throws?
 
         1. Orders: $\binom{3}{2} = 3$. The one miss comes first, second or third.
-        2. One order: $\frac{4}{5} \times \frac{4}{5} \times \frac{1}{5} = \frac{16}{125}$. Multiply, because the throws are independent.
+        2. One order: $\frac{4}{5} \times \frac{4}{5} \times \frac{1}{5} = \frac{16}{125}$, because the throws are independent.
         3. Together: $3 \times \frac{16}{125} = \frac{48}{125} = 0.384$.
         :::
 
         :::key
         In $n$ independent **trials**, each a **success** with the same probability $p$:
-        $$ P(k \text{ successes}) = \binom{n}{k}\, p^k (1-p)^{n-k} $$
-        This is the **binomial distribution**. Heads, sixes, right-bounces: the same formula.
+        $$ P(k \text{ successes}) = \binom{n}{k} \, p^k \, (1-p)^{n-k} $$
+        Side by side means multiplied: the number of orders, times $p$ once for each of the $k$ successes,
+        times $1 - p$ once for each of the $n - k$ failures. This is the **binomial distribution**.
         :::
       `,
     },

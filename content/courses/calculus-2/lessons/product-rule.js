@@ -375,7 +375,7 @@ export default {
       type: 'info',
       title: 'Dividing needs nothing new',
       text: r`
-        A quotient is a product in disguise: $\;\dfrac{f}{g} = f \cdot g^{-1}$.
+        A quotient, one function divided by another, is a product in disguise: $\;\dfrac{f}{g} = f \cdot g^{-1}$.
 
         The chain rule handles $g^{-1}$. The power rule works for negative powers too (on trust
         again), so $u^{-1}$ has derivative $-u^{-2}$, and $g^{-1}$ has derivative $-g^{-2} \cdot g'$.
@@ -388,7 +388,7 @@ export default {
         :::key
         $$ \left(\frac{f}{g}\right)' = \frac{f' \cdot g - f \cdot g'}{g^2} $$
 
-        wherever $g \neq 0$.
+        wherever $g$ is not zero.
         :::
 
         Mind the minus sign, and that it is $f'g$ that comes first.

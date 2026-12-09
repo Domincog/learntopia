@@ -211,7 +211,7 @@ export default {
 
         $$ y = a \cdot f(x) $$
 
-        Every height is multiplied by $a$, so the graph **stretches** away from the $x$-axis: [$y = 2\,|x|$]{.blue} is twice as tall as $y = |x|$ everywhere. When $a$ is between $-1$ and $1$, the graph is squashed towards the axis instead.
+        The raised dot is another way to write "times". Every height is multiplied by $a$, so the graph **stretches** away from the $x$-axis: [$y = 2\,|x|$]{.blue} is twice as tall as $y = |x|$ everywhere. When $a$ is between $-1$ and $1$, the graph is squashed towards the axis instead.
 
         A negative $a$ also **flips** the graph over the $x$-axis, because every output changes sign: [$y = -|x|$]{.orange} is the V upside down. It is the same thing $a$ did in $y = ax^2$.
       `,

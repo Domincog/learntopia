@@ -49,7 +49,7 @@ export default {
         { text: 'No: it is only ever a rough guess' },
       ],
       explain: `
-        It depends on the coins. With the usual 1, 5, 10 and 25 the quick way is always best. With other sets of coins it can go wrong.
+        It depends on the coins. With coins of 1, 5, 10 and 25 the quick way is always best. With other sets of coins it can go wrong.
 
         This lesson is about that kind of rule: fast, tempting, sometimes exactly right and sometimes a trap.
       `,
@@ -366,7 +366,7 @@ export default {
           explain: `
             Earliest finish first books ${listAnd(greedy.map((m) => `${m.id} (until ${clock(m.end)})`))}: **${best} ${what}**.
 
-            No schedule can hold more, because that rule is proved to be optimal.
+            No schedule can hold more: it has been proved that this rule always books as many as possible.
           `,
         };
       },

@@ -130,7 +130,7 @@ export default {
       check: (s) => s.sizesTried >= 3 || 'Move the "ramp length" slider to a few more lengths, and keep an eye on the ratio each time.',
       solution: { size: 12, sizes: [3, 6, 12] },
       explain: `
-        It says **0.57** every time. Stretching the ramp changes both lengths, but not their ratio.
+        It says **0.57** every time. Stretching the ramp changes both lengths, but not their **ratio**: the number you get when you divide one by the other.
       `,
     },
     {
@@ -226,7 +226,7 @@ export default {
         Here the opposite side lies flat along the top and the adjacent side stands upright.
         "Opposite" never means "vertical": it means *across from the angle*.
 
-        If you worked from the **other** acute angle instead, opposite and adjacent would swap.
+        If you worked from the **other** acute angle instead, opposite and adjacent would swap. (An **acute** angle is one smaller than 90°.)
         The hypotenuse would stay where it is.
       `,
     },

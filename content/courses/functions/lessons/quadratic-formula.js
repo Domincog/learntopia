@@ -158,11 +158,11 @@ export default {
       template: r`
         Add [[9]] to both sides: $\;(x + 3)^2 =$ [[5]]
 
-        So $x + 3 = \sqrt{5}$ or $x + 3 = -\sqrt{5}$, which gives $\;x =$ [[-3]] $\pm\, \sqrt{5}$.
+        So $x + 3 = \sqrt{5}$ or $x + 3 = -\sqrt{5}$. The sign $\pm$, "plus or minus", writes both in one line: $\;x =$ [[-3]] $\pm\, \sqrt{5}$.
       `,
       hints: [r`The left side becomes $(x + 3)^2$ when 9 is added. On the right, $-4 + 9$.`],
       explain: r`
-        $x = -3 + \sqrt5 \approx -0.76$ and $x = -3 - \sqrt5 \approx -5.24$: the two crossings on the opening graph. The sign $\pm$, "plus or minus", writes both solutions in one line.
+        $x = -3 + \sqrt5 \approx -0.76$ and $x = -3 - \sqrt5 \approx -5.24$: the two crossings on the opening graph.
 
         You have met this shape before. $y = (x + 3)^2 - 5$ is the vertex form: the vertex is at $(-3, -5)$, and the two roots lie $\sqrt5$ to either side of it.
       `,
@@ -256,7 +256,7 @@ export default {
       type: 'info',
       title: 'Worked example: the formula at work',
       text: r`
-        The same four moves solve every quadratic: read off, discriminant, formula, tidy.
+        The same four moves solve every quadratic: read off $a$, $b$ and $c$, work out $b^2 - 4ac$, put it in the formula, tidy.
 
         :::example
         Solve $6x^2 + x - 2 = 0$.
@@ -512,5 +512,5 @@ export default {
     'The discriminant $b^2 - 4ac$ counts the solutions: positive, two; zero, one; negative, none.',
     'Factoring is quicker when it works. The formula works always.',
   ],
-  next: 'That completes Algebra II: Functions & Growth. You can read a function as a rule, a table or a graph, move its graph around, tell adding from multiplying, undo a power with a logarithm, and solve any quadratic. Calculus picks up from here: it asks how fast a function is changing.',
+  next: 'That completes Algebra II: Functions & Growth. You can read a function as a rule, a table or a graph, move its graph around, tell adding from multiplying, undo a power with a logarithm, and solve any quadratic. Trigonometry: Circles & Waves comes next on the path, and Calculus follows it: it asks how fast a function is changing.',
 };

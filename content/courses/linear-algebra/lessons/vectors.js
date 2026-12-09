@@ -366,8 +366,6 @@ export default {
 
         - Top row: $8 - 3 = 5$
         - Bottom row: $-2 - 6 = -8$
-
-        Watch the signs. Taking away a negative number adds: $8 - (-3) = 8 + 3 = 11$.
         :::
 
         In the picture: two blue steps forwards, then three orange steps **backwards**.
@@ -391,8 +389,10 @@ export default {
         const top = a * u.x + b * v.x;
         const bottom = a * u.y + b * v.y;
         const sign = b < 0 ? '-' : '+';
+        // a subtraction that meets a negative entry: say what taking away a negative does
+        const signNote = b < 0 && (v.x < 0 || v.y < 0) ? 'Mind the signs: taking away a negative number adds, as in $8 - (-3) = 8 + 3 = 11$.' : '';
         return {
-          text: r`**Work out this combination.** $$ ${a}\,${vec(u.x, u.y)} ${sign} ${Math.abs(b)}\,${vec(v.x, v.y)} $$`,
+          text: r`**Work out this combination.** $$ ${a}\,${vec(u.x, u.y)} ${sign} ${Math.abs(b)}\,${vec(v.x, v.y)} $$ ${signNote}`,
           template: vecBlanks(top, bottom),
           hints: [
             'Scale each vector first. Then combine the results row by row.',

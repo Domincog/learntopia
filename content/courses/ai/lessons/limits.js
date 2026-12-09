@@ -370,5 +370,5 @@ export default {
     '**Overfitting** is memorising the training data instead of the pattern. Only data the model has not seen can reveal it.',
     'Use these tools freely for drafts and ideas. Check the facts that matter, open the sources, and mind what you share.',
   ],
-  next: 'That is the whole arc: weights, error, descent, layers, next-token prediction, and their limits. You can now open the box.',
+  next: 'That is the whole arc: weights, error, descent, layers, next-token prediction, and their limits. You can now open the box. The Machine learning path goes on with Linear Algebra, the mathematics underneath. It builds on Algebra Foundations and Geometry, so take those two first if they are new to you.',
 };

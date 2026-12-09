@@ -166,18 +166,17 @@ export default {
       type: 'info',
       title: 'Factorials',
       text: r`
-        Putting $n$ different things in order always works like that: $n$ choices for the first place,
-        $n - 1$ for the second, and so on down to 1.
+        Putting things in order always works like that. Write $n$ for the number of things: 3 tiles,
+        8 runners, 52 cards. There are $n$ choices for the first place, $n - 1$ (one fewer) for the
+        second, and so on down to 1.
 
         :::key
-        The number of orders of $n$ different things is "$n$ **factorial**":
+        The number of orders of $n$ different things is "$n$ **factorial**". The dots mean "and so on":
         $$ n! = n \times (n-1) \times \cdots \times 2 \times 1 $$
         :::
 
         :::example
-        **Eight runners**, no ties: 8 choices for first place, then 7 for second, and so on.
-
-        - $8! = 8 \times 7 \times 6 \times \cdots \times 1 = 40,320$ finishing orders
+        **Eight runners**, no ties: $8! = 8 \times 7 \times 6 \times \cdots \times 1 = 40,320$ finishing orders.
         :::
 
         Factorials grow faster than almost anything you will meet. The last one here is the deck of cards.
@@ -229,7 +228,7 @@ export default {
       template: 'There are [[8]] choices for gold. Then [[7]] runners are left for silver, and then [[6]] for bronze. That makes [[336]] different podiums.',
       hints: ['After gold is awarded, seven runners are still in the running for silver.', 'Multiply the three numbers of choices.'],
       explain: r`
-        $8 \times 7 \times 6 = 336$. The choices shrink exactly as before. The product simply stops once the three medals are gone.
+        $8 \times 7 \times 6 = 336$. The choices shrink exactly as before. The multiplying simply stops once the three medals are gone.
       `,
     },
     {
@@ -237,7 +236,8 @@ export default {
       type: 'info',
       title: 'k places, n candidates',
       text: r`
-        The podium count is the start of $8!$, cut off after three factors, because only three places are filled.
+        The podium count is the start of $8!$, cut off after three **factors** (the numbers being multiplied), because
+        only three places are filled. In general, write $n$ for the number of candidates and $k$ for the number of places.
 
         :::key
         The number of ways to arrange $k$ things chosen from $n$ is $n \times (n-1) \times \cdots$ with $k$ factors.

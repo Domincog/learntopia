@@ -68,7 +68,7 @@ export default {
       title: 'One wait, step by step',
       text: r`
         Every roll misses the six with probability $\frac{5}{6}$, whatever happened before. So a chain of
-        misses is a product.
+        misses is a multiplication.
 
         **Complete the two results.**
       `,
@@ -107,7 +107,7 @@ export default {
         A ring holds 7 keys that look alike. You try one at random each time, without keeping track,
         so every try fits with probability $\frac{1}{7}$.
 
-        - Expected wait: $1 \div \frac{1}{7} = 7$ tries, counting the one that fits.
+        - Expected wait: $1 \div \frac{1}{7} = \frac{7}{1} = 7$ tries, counting the one that fits. (To divide 1 by a fraction, turn the fraction upside down.)
         - Still locked out after 2 tries: $\frac{6}{7} \times \frac{6}{7} = \frac{36}{49}$, about 73%.
         :::
       `,
@@ -204,8 +204,8 @@ export default {
         :::example
         - **1st toy:** any box will do. Wait: 1 box.
         - **2nd toy:** 5 of the 6 toys would be new, so a box succeeds with probability $\frac{5}{6}$.
-          Expected wait: $1 \div \frac{5}{6} = 1.2$ boxes.
-        - **3rd toy:** only 4 of the 6 would be new. Expected wait: $1 \div \frac{4}{6} = 1.5$ boxes.
+          Expected wait: $1 \div \frac{5}{6} = \frac{6}{5} = 1.2$ boxes.
+        - **3rd toy:** only 4 of the 6 would be new. Expected wait: $1 \div \frac{4}{6} = \frac{6}{4} = 1.5$ boxes.
         :::
 
         Each new toy is harder to find than the one before, and the last one keeps you waiting.
@@ -324,7 +324,7 @@ export default {
 
         $$ \frac{365}{365} \times \frac{364}{365} \times \frac{363}{365} \times \cdots $$
 
-        The chart shows 1 minus that product. **Find the smallest group in which a shared birthday is more likely than not.**
+        The chart shows 1 minus the result of that multiplication. **Find the smallest group in which a shared birthday is more likely than not.**
       `,
       widget: {
         type: 'plot', x: [0, 60], y: [0, 1], xStep: 10, yStep: 0.25, height: 320, xLabel: 'people', yLabel: 'chance of a shared birthday',

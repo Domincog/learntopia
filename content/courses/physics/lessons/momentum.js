@@ -230,7 +230,7 @@ export default {
         A carries $2 \times 3 = +6$ kg·m/s. B carries $3 \times (-2) = -6$ kg·m/s.
         The total is **zero**, before and after, so the pair ends up at rest.
 
-        Momentum has a direction, and opposite momenta cancel.
+        Momentum has a direction, and equal amounts in opposite directions cancel.
       `,
     },
     {
@@ -398,5 +398,5 @@ export default {
     'Sticky collisions lose kinetic energy to heat; perfectly bouncy ones keep it. Momentum is conserved in both.',
     'Force × time = change in momentum, so a longer stop means a smaller force.',
   ],
-  next: 'That completes the course: motion, forces, energy and momentum. The ideas will keep coming back in your reviews.',
+  next: 'That completes the course: motion, forces, energy and momentum. You can now read a motion graph, find a net force and what it does, and follow energy and momentum through a fall or a crash. Physics II: Orbits & Waves takes the same ideas to things that go round and things that swing.',
 };

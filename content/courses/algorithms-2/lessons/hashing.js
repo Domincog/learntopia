@@ -91,6 +91,8 @@ export default {
       type: 'info',
       title: 'Hash functions and hash tables',
       text: `
+        The thing you file and later look up (here a word) is called a **key**. A place in the table (here a hook) is called a **slot**.
+
         A rule that turns a key into a slot number is called a **hash function**. A table that files its entries by such a rule is a **hash table**.
 
         Storing and finding work the same way:

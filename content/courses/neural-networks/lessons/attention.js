@@ -78,10 +78,11 @@ export default {
         :::example Two tokens with made-up vectors: it = (1, 0), trophy = (3, 1)
         1. **Score.** "it" scores every token, itself included, by a dot product with its own vector: it · it $= 1$ and it · trophy $= 1 \times 3 + 0 \times 1 = 3$.
         2. **Weigh.** Softmax turns the scores into weights that add up to 1. With powers of 2: $\;2^1 = 2$ and $2^3 = 8$, total 10. Weights: 0.2 and 0.8.
-        3. **Mix.** The new vector is the weighted average: $\;0.2 \times (1, 0) + 0.8 \times (3, 1) = (2.6,\ 0.8)$.
+        3. **Mix.** The new vector is the weighted average, each vector times its weight, added up: $\;0.2 \times (1, 0) + 0.8 \times (3, 1) = (2.6,\ 0.8)$.
         :::
 
         "it" went in as $(1, 0)$ and comes out as $(2.6, 0.8)$, the dashed arrow: mostly "trophy".
+        These weights are shares, worked out afresh for every text. They are not the trained weights of the network.
       `,
       figure: attentionFigure([EX_IT, EX_TROPHY], {
         base: 2, focus: 0, static: true, window: { x: [-0.5, 3.5], y: [-1, 2] },

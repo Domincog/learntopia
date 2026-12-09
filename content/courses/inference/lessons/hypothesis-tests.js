@@ -248,7 +248,7 @@ export default {
       },
       solution: { stage: 3 },
       explain: `
-        Of the 100 real effects, 80 come out significant. So do 45 of the 900 experiments in which nothing was going on. That makes 125 significant results, and **45 of them, 36%, are false alarms**, although every one has p < 0.05.
+        Of the 100 real effects, 80 come out significant. So do 45 of the 900 experiments in which nothing was going on. That makes 125 significant results, and **45 of them, 36%, are false alarms**, although every one has p < 0.05 (the sign < means "less than").
 
         If only 1 idea in 100 were real, most significant results would be false alarms.
       `,

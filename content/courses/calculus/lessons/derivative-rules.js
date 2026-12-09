@@ -98,7 +98,8 @@ export default {
 
         $$ = 2x + h $$
 
-        Shrink the gap $h$ toward zero and what is left is $2x$.
+        (Multiplied out, $(x+h)^2$ is $x^2 + 2xh + h^2$, and the $x^2$
+        cancels.) Shrink the gap $h$ toward zero and what is left is $2x$.
       `,
     },
     {
@@ -106,7 +107,7 @@ export default {
       type: 'interact',
       graded: false,
       title: 'A steeper curve',
-      text: r`Now try $y = x^3$. **Measure its slope at the same six places.**`,
+      text: r`Now try $y = x^3$, which means $x \times x \times x$. **Measure its slope at the same six places.**`,
       widget: {
         type: 'slope-tracer', fn: 'x^3', x: [-3, 3], y: [-30, 30], yStep: 10, dy: [-4, 30], dyStep: 10,
         snap: 1, start: 0, targets: [-2, -1, 0, 1, 2, 3], table: true,
@@ -177,7 +178,7 @@ export default {
 
         - $x^5$ becomes $5x^4$
         - $x^2$ becomes $2x^1$, which is $2x$
-        - $x$ is $x^1$, so it becomes $1x^0 = 1$: the line $y = x$ climbs 1 for every 1 across
+        - $x$ is $x^1$, so it becomes $1x^0 = 1$ (a power of 0 counts as 1): the line $y = x$ has slope 1
 
         You found this rule by spotting a pattern, and a pattern is not a
         proof. But the shrinking-gap argument that explained $2x$ can be
@@ -262,7 +263,7 @@ export default {
 
         | Rule | Example |
         |:--|:--|
-        | A constant added on **disappears** | $x^2 + 5 \;\to\; 2x$ |
+        | A **constant** (a plain number) added on **disappears** | $x^2 + 5 \;\to\; 2x$ |
         | A number in front **stays in front** | $5x^3 \;\to\; 15x^2$ |
         | **Slopes add**: take one term at a time | $x^3 + x \;\to\; 3x^2 + 1$ |
 

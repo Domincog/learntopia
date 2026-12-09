@@ -113,7 +113,7 @@ export default {
       type: 'info',
       title: 'Put the triangle in a circle',
       text: r`
-        Draw a circle of **radius 1** around the origin and put a point on it. The angle $\theta$ says how far
+        Draw a circle of **radius 1** around the **origin**, the point $(0, 0)$ where the two axes cross, and put a point on it. The angle $\theta$ says how far
         the point has turned, **counter-clockwise** from the positive $x$-axis.
 
         Drop a line from the point straight down to the $x$-axis, and a right-angled triangle appears, with $\theta$ at the centre:
@@ -230,7 +230,7 @@ export default {
       title: 'The quarter decides the sign',
       text: r`
         Those axis points cut the circle into four quarters. Cosine is the $x$-coordinate and sine is the
-        $y$-coordinate, so the quarter the point is in fixes both signs: left of the $y$-axis the cosine is negative, below the $x$-axis the sine is negative.
+        $y$-coordinate, so the quarter the point is in fixes both signs: left of the $y$-axis the cosine is negative, below the $x$-axis the sine is negative. In the table, $> 0$ means positive (greater than zero) and $< 0$ means negative (less than zero).
 
         | Angle | Quarter | $\cos\theta$ | $\sin\theta$ |
         |:--|:--|:--:|:--:|
@@ -396,7 +396,7 @@ export default {
       answer: 1,
       hints: ['Add the two readouts at one position, then move the point and add again.'],
       explain: r`
-        Always **1**, in every quarter. That is no accident: the two legs and the radius form a right-angled triangle.
+        Always **1**, in every quarter. That is no accident: the blue side, the orange side and the radius form a right-angled triangle.
       `,
     },
     {
@@ -404,7 +404,7 @@ export default {
       type: 'info',
       title: 'One coordinate gives the other',
       text: r`
-        The legs are $x$ and $y$ and the hypotenuse is 1, so by Pythagoras $x^2 + y^2 = 1^2$. In the language of this lesson:
+        The two shorter sides are $x$ and $y$ and the hypotenuse is 1, so by Pythagoras $x^2 + y^2 = 1^2$. In the language of this lesson:
 
         :::key
         $$ \sin^2\theta + \cos^2\theta = 1 $$

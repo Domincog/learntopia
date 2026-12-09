@@ -258,8 +258,8 @@ export default {
       type: 'info',
       title: 'The same thing with an angle in it',
       text: r`
-        How long is the shadow? That depends on the length of $\mathbf{v}$, written $|\mathbf{v}|$ as in
-        the last lesson, and on the angle between the arrows. Call the angle $\theta$ (the Greek letter theta):
+        How long is the shadow? That depends on the length $|\mathbf{v}|$ and on the angle $\theta$
+        (the Greek letter theta) between the arrows:
 
         $$ \text{shadow} = |\mathbf{v}| \cos\theta $$
 

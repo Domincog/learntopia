@@ -231,6 +231,8 @@ export default {
 
         $$ \frac{\sqrt{n} \times \text{SD of one}}{n} = \frac{\text{SD of one}}{\sqrt{n}} $$
 
+        The second form is the same number, because $n = \sqrt{n} \times \sqrt{n}$. With 25 pieces: $5 \div 25$ is the same as $1 \div 5$.
+
         :::example
         A lab weighs the same sample again and again. A single weighing has an SD of 10 mg.
 
@@ -266,7 +268,7 @@ export default {
             'The SD of an average shrinks like 1 divided by the square root of the number of pieces.',
             `To divide the SD by ${f}, the square root of the number must grow ${f} times. So the number itself must grow ${f} × ${f} times.`,
           ],
-          explain: r`The SD of an average is proportional to $\dfrac{1}{\sqrt{n}}$. To make it ${f} times smaller, $\sqrt{n}$ must be ${f} times larger, so $n$ must be $${f}^2 = ${f * f}$ times larger: $${n0} \times ${f * f} = ${commas(answer)}$ ${scene.unit}.`,
+          explain: r`The SD of an average is the SD of one piece divided by $\sqrt{n}$, where $n$ is the number of pieces. To make it ${f} times smaller, $\sqrt{n}$ must be ${f} times larger, so $n$ must be $${f}^2 = ${f * f}$ times larger: $${n0} \times ${f * f} = ${commas(answer)}$ ${scene.unit}.`,
         };
       },
     },
@@ -275,7 +277,8 @@ export default {
       type: 'interact',
       title: 'Reading a normal curve',
       text: `
-        On a normal curve, distance from the mean is counted in standard deviations. The shaded band
+        A normal curve is read by area: the share of the area under the curve that lies over a stretch of values is the
+        chance of landing in that stretch. Distance from the mean is counted in standard deviations, and the shaded band
         reaches the same number of SDs either side of the mean.
 
         **Widen the band until it covers about 95% of the area under the curve.**

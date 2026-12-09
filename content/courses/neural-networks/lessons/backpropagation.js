@@ -198,7 +198,8 @@ export default {
       type: 'info',
       title: 'A forward pass, worked out',
       text: r`
-        Now a whole network, small enough to do by hand: two inputs, two hidden **ReLU** units
+        Now a whole network, small enough to do by hand: two inputs ($x_1$ and $x_2$, where the
+        small number only says which input it is), two hidden **ReLU** units
         ([A]{.violet} and [B]{.teal}) and one output. The number on each connection is its weight.
         Working out every value, from the inputs to the loss, is a **forward pass**.
 

@@ -381,7 +381,7 @@ export default {
 
         $$ -12 \times 12 + 98 = -46 $$
 
-        Twelve hours at 12 points lost per hour is 144 points lost. Starting from 98, that lands 46 below zero: minus 46 points of charge. No phone can do that, but the recipe does not notice. It answers *any* input in the same matter-of-fact way, whether or not it has seen anything like it.
+        Twelve hours at 12 points lost per hour is 144 points lost, and the phone only had 98. That lands 46 below zero. Minus 46 points of charge. No phone can do that, but the recipe does not notice. It answers *any* input in the same matter-of-fact way, whether or not it has seen anything like it.
 
         :::key
         Near its examples, a prediction is backed by evidence. Far from them the line simply carries on, and nobody has checked that the pattern does.

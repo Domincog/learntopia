@@ -106,13 +106,12 @@ export default {
       text: `
         An **artificial neuron** does two small things.
 
-        1. **Weighted sum.** Multiply each input by its weight, add them up, then add one more number, the **bias**. (It is the head start $b$ of lesson 1.)
+        1. **Weighted sum.** Multiply each input by its weight, add them up, then add one more number, the **bias** (the head start $b$ of lesson 1).
         2. **Threshold.** If the total is above 0, answer “yes”. Otherwise answer “no”.
 
         :::example Weights 4 and −3, bias 5, inputs 2 and 3
         score = 4 × 2 − 3 × 3 + 5 = 8 − 9 + 5 = **4**. That is above 0, so the neuron says “yes”.
-
-        The weight −3 turns its input 3 into −9: it takes 9 away. With a bias of 0 the score would be 8 − 9 = −1, one below zero, and the answer “no”.
+        Without the bias it would be 8 − 9 = −1: one below 0, so “no”.
         :::
 
         A weight of 0 wipes its input out of the sum. That is how your plum neuron ignored softness.

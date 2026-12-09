@@ -355,7 +355,7 @@ export default {
       explain: `
         The machine walks along the list once, always holding on to the best number seen so far.
 
-        It works for 5 numbers or 5 million, and the work is easy to count: a list of $n$ numbers means looking at $n$ numbers.
+        It works for 5 numbers or 5 million, and the work is easy to count: a list of $n$ numbers means looking at $n$ numbers. (The letter $n$ stands for "however many there are".)
       `,
     },
     {

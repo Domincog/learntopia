@@ -99,7 +99,7 @@ export default {
       graded: false,
       title: 'A ray on a straight line',
       text: `
-        A ray stands on a straight line and splits it into two angles.
+        A **ray** is a line that starts at a point and runs off in one direction. This one stands on a straight line and splits it into two angles.
 
         **Drag P** to swing the ray until the [orange]{.orange} angle on the right is exactly 60°.
         Keep an eye on the [green]{.green} one on the left as you go.
@@ -553,7 +553,7 @@ export default {
         } while (last === 180 - a);
         return {
           text: rng.pick([
-            'Three rules, mixed up. Match each description with the size of the angle.',
+            'Four rules, mixed up. Match each description with the size of the angle.',
             'Which rule fits which angle? Match each description with its size.',
             'Use everything from this lesson: match each description with the size of the angle.',
           ]),

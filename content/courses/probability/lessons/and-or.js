@@ -193,9 +193,7 @@ export default {
         :::example
         Heads on a coin **and** red on a spinner with 8 equal sections, one
         of them red: $\frac{1}{2} \times \frac{1}{8} = \frac{1}{16}$.
-        (To multiply fractions, multiply the top numbers and multiply the
-        bottom numbers.)
-
+        To multiply fractions, multiply top by top and bottom by bottom.
         With more events, keep multiplying. Three rolls of a die, all sixes:
         $\frac{1}{6} \times \frac{1}{6} \times \frac{1}{6} = \frac{1}{216}$.
         :::

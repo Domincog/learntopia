@@ -223,6 +223,8 @@ export default {
         | $\mathord{x^2 - 8x - 20}$ | $\mathord{(x + 2)(x - 10)}$ |
         | $\mathord{x^2 + 8x - 20}$ | $\mathord{(x - 2)(x + 10)}$ |
 
+        Check the second row: $-2$ and $-10$ multiply to $+20$, because two negatives make a positive, and they add up to $-12$.
+
         - A **positive** last term: the two numbers have the same sign, the sign of the middle term.
         - A **negative** last term: different signs. Ignore the signs for a moment: the larger number is the one that takes the sign of the middle term.
       `,
@@ -461,5 +463,5 @@ export default {
     'If a product is zero, one of its factors is zero. So $(x - p)(x - q) = 0$ means $x = p$ or $x = q$.',
     'Get zero on one side before you factor.',
   ],
-  next: 'That completes Algebra Foundations: from one box on a scale to the roots of a parabola. The idea underneath never changed: keep both sides equal.',
+  next: 'That completes Algebra Foundations: from one box on a scale to the roots of a parabola. The idea underneath never changed: keep both sides equal. You can now solve equations, read and write the equation of a straight line, and find where a parabola crosses the axis. Geometry: Shape & Space starts fresh from angles, and Algebra II: Functions & Growth carries on from here.',
 };

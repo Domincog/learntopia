@@ -121,6 +121,8 @@ export default {
       mode: 'predict',
       title: 'Which one is easy?',
       text: r`
+        In *Calculus in Pictures* an integral sign carried two numbers, its **limits**, and
+        stood for the area between them.
         An integral sign without limits asks for an **antiderivative**: a function whose
         derivative is the thing under the sign.
 
@@ -139,8 +141,9 @@ export default {
         The second one, even though it looks more complicated.
 
         The extra factor $2x$ is the derivative of the inside, $x^2 + 1$. That is exactly the
-        mark the chain rule leaves behind when it differentiates something, so this integrand
-        is a derivative waiting to be recognised. By the end of the lesson you will do it in your head.
+        mark the chain rule leaves behind when it differentiates something. So this
+        **integrand** (the function under the integral sign) is a derivative waiting to be
+        recognised. By the end of the lesson you will do it in your head.
       `,
     },
     {
@@ -155,6 +158,7 @@ export default {
         $$ \int f(x)\,dx = F(x) + C $$
 
         means that $F$ is an antiderivative of $f$: $\;F'(x) = f(x)$.
+        The function under the sign, $f$, is called the **integrand**.
         :::
 
         :::example
@@ -340,7 +344,7 @@ export default {
         5. Use the condition: $F(0) = \mathord{125 + C}$ must be 125, so $\mathord{C = 0}$.
         :::
 
-        The inside can be a sine as well. In $6\sin^5 x\,\cos x$ take $u = \sin x$, so $du = \cos x\,dx$:
+        The inside can be a sine as well. In $6\sin^5 x\,\cos x$, where $\sin^5 x$ is short for $(\sin x)^5$, take $u = \sin x$, so $du = \cos x\,dx$:
         the integral is $\displaystyle\int 6u^5\,du = u^6 + C$, which is $\sin^6 x + C$.
         And when the outside is $e^u$, remember that $e^u$ is its own antiderivative.
       `,
@@ -437,7 +441,7 @@ export default {
       type: 'fill',
       title: 'Limits change too',
       text: r`
-        A definite integral gives an area, and substitution turns it into a *different* region
+        An integral with limits is called a **definite integral**. It gives an area, and substitution turns it into a *different* region
         with the *same* area. Here $u = x^2 + 1$.
 
         The [blue]{.blue} region is under $2x\,(x^2 + 1)^3$, with $x$ from 0 to $b$. The

@@ -377,11 +377,11 @@ export default {
         [10, 'Ten halvings are enough for about a thousand names. A million is a thousand thousands.'],
       ],
       hints: [
-        r`About ten halvings shrink 1,000 names to 1, because $2^{10} = 1024$.`,
+        'About ten halvings shrink 1,000 names to 1: halve 1,024 ten times and exactly 1 is left.',
         'A million is 1,000 × 1,000. Ten halvings take 1,000,000 down to about 1,000. How many more from there down to 1?',
       ],
       explain: r`
-        Halve 1,000,000 again and again: after 19 halvings a single name is left. That makes 20 piles and one look for each, so **20 looks** are always enough. (Twenty doublings give $2^{20} = 1{,}048{,}576$, just over a million.)
+        Halve 1,000,000 again and again: after 19 halvings a single name is left. That makes 20 piles and one look for each, so **20 looks** are always enough. (Going the other way: double 1 twenty times and you pass a million. In symbols, $2^{20} = 1{,}048{,}576$, where $2^{20}$ means twenty 2s multiplied together.)
 
         Twenty looks instead of up to a million: that is the power of throwing away half each time.
       `,

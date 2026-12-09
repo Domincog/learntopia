@@ -335,16 +335,16 @@ export default {
 
         $$ m \, g \, h = \tfrac{1}{2} \, m \, v^2 $$
 
-        The mass $m$ multiplies both sides, so it cancels. Double what is
-        left and $\mathord{v^2 = 2 \, g \, h}$: the speed depends only on the
-        drop.
+        Both sides are multiplied by the same mass $m$. Leave it out of both
+        and they are still equal: the mass cancels. Double what is left and
+        $\mathord{v^2 = 2 \, g \, h}$: the speed depends only on the drop.
 
         :::example
         A sledge starts from rest and slides down an icy slope that drops
         2.45 m.
 
         1. $v^2 = 2 \times 10 \times 2.45 = 49$
-        2. Which number squared gives 49? $v = 7$ m/s.
+        2. Which number squared gives 49? $7 \times 7 = 49$, so $v = 7$ m/s.
         :::
       `,
     },

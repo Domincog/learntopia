@@ -376,7 +376,9 @@ export default {
         push you **towards the centre** of the bend. That inward push is the
         centripetal force.
 
-        The "force that throws you outwards" is your own inertia.
+        The "force that throws you outwards" is your own **inertia**: the
+        tendency of every object to keep moving in a straight line (Newton's
+        first law).
       `,
     },
     {
@@ -393,8 +395,10 @@ export default {
         3600 N of sideways friction.
 
         1. Demand = supply: $\frac{900 \times v^2}{36} = 3600$.
-        2. Get $v^2$ alone: $v^2 = \frac{3600 \times 36}{900} = 144$.
-        3. Which number squared gives 144? $v = 12$ m/s.
+        2. Get $v^2$ alone. Multiply both sides by 36, then divide both by
+           900: $v^2 = \frac{3600 \times 36}{900} = 144$.
+        3. Which number squared gives 144? $12 \times 12 = 144$, so
+           $v = 12$ m/s. (12 is the **square root** of 144.)
         :::
       `,
       figure: { type: 'whirl-ball', body: 'car', speed: 12, radius: 36, mass: 900, static: true, arrows: 'force', alt: 'A car on a circular road, seen from above. An arrow for the friction on its tyres points from the car to the centre of the bend.' },
@@ -455,7 +459,7 @@ export default {
     'Moving in a circle at steady speed is still accelerating: the direction of the velocity keeps changing.',
     'That takes a net force towards the centre, the **centripetal** force. Remove it and the object leaves along the tangent.',
     r`Its size: $a = \frac{v^2}{r}$ and $F = \frac{m\,v^2}{r}$. Double the speed: four times the force. Double the radius: half.`,
-    'Nothing pushes outwards. The pull you feel in a turning car is your own inertia.',
+    'Nothing pushes outwards. The pull you feel in a turning car is your own inertia: your body tends to carry straight on.',
   ],
   next: 'Next: the biggest circle you know. What holds the Moon on its path, and why do astronauts float?',
 };
