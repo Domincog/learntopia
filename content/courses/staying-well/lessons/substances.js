@@ -386,6 +386,8 @@ export default {
         | Kind | Main danger |
         |---|---|
         ${DRUGS.map(([kind, danger]) => `| ${kind.replace(/^(\w+(?: together with sedatives)?)/, '**$1**')} | ${danger} |`).join('\n        ')}
+
+        Sedatives are calming or sleeping medicines. Psychosis means losing touch with reality: hearing or believing things that others do not.
       `,
     },
     {

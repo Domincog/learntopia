@@ -150,7 +150,7 @@ export default {
       type: 'info',
       title: 'Holding the market, or trying to beat it',
       text: r`
-        An **index fund** simply holds every share in a market index and charges very little. An **actively managed fund** pays professionals to pick the shares they expect to do best, and charges more for it.
+        A market **index**, as in the last lesson, is the combined price of a set of shares: the 500 largest companies of a country, say. An **index fund** simply holds every share in a market index and charges very little. An **actively managed fund** pays professionals to pick the shares they expect to do best, and charges more for it.
 
         Scorecards kept year after year count how many active funds end up **behind** the index they are trying to beat. Among ${SPIVA.market}: ${SPIVA.oneYearPct}% in ${SPIVA.year}, ${SPIVA.fiveYearPct}% over five years, and about nine in ten over twenty (S&P's SPIVA scorecards for ${SPIVA.year}).
 
@@ -262,7 +262,7 @@ export default {
       type: 'info',
       title: 'An employer\'s match',
       text: r`
-        Many employers pay into a pension for their staff. Often they **match** what the employee pays in: for every dollar from the employee, the employer adds a dollar, up to a limit set as a percentage of salary.
+        A **pension** is money set aside during working life to live on in retirement. Many employers pay into a pension for their staff. Often they **match** what the employee pays in: for every dollar from the employee, the employer adds a dollar, up to a limit set as a percentage of salary.
 
         :::example A salary of ${money(MATCH_EX.salary)}; the employer matches up to ${MATCH_EX.cap}% of salary
         - The employee pays in ${MATCH_EX.low}%, which is ${money(part(MATCH_EX.low))}. The employer adds the same. Together **${money(2 * part(MATCH_EX.low))}**.

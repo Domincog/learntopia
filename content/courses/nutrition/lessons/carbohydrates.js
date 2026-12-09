@@ -117,8 +117,9 @@ export default {
       check: (s) => s.seenCount >= 4 || `You have drawn ${s.seenCount} so far. Try some more: potato, lentils, an apple.`,
       solution: { seen: ['glucose', 'white', 'sugar', 'lentils'] },
       explain: `
-        Before eating, blood glucose sits at about 4 to 5.5 mmol/L
-        (70 to 100 mg/dL). Then:
+        The graph counts the glucose in each litre of blood, in mmol/L
+        (millimoles per litre). Before eating it sits at about 4 to 5.5 mmol/L
+        (70 to 100 mg/dL, the unit some countries use). Then:
 
         - **Potato and bread** come close to pure glucose: a high, early peak.
         - **Table sugar** peaks a little lower than bread.
@@ -284,16 +285,21 @@ export default {
         nourish the gut lining.
 
         - **Soluble** fibre (oats, beans, apples) forms a gel that slows
-          digestion and lowers cholesterol.
+          digestion and lowers cholesterol, a fatty substance in the blood
+          (more in the next lesson).
         - **Insoluble** fibre (bran, vegetable skins) adds bulk and keeps
           things moving.
 
         A 2019 review for the WHO pooled 185 long-term studies and 58
         trials. The people who ate the most fibre had about **15 to 30%
         lower** rates of heart disease, stroke, type 2 diabetes and bowel
-        cancer than those who ate the least. Most of this evidence is
-        observational, but the trials agree, and the authors graded the
-        certainty as moderate.
+        cancer than those who ate the least. (In type 2 diabetes, blood
+        glucose stays too high.)
+
+        An observational study records what people choose to eat and
+        follows their health. In a trial, people are assigned what to eat.
+        Most of this evidence is observational, but the trials agree, and
+        the authors graded the certainty as moderate.
       `,
       figure: {
         type: 'bars', yMax: 10, yStep: 2, unit: 'g', yLabel: 'fibre in one serving (g)',
@@ -376,7 +382,8 @@ export default {
 
         The WHO recommends keeping free sugars **below
         ${FREE_SUGARS.strongPct}% of energy**, and suggests that below
-        ${FREE_SUGARS.conditionalPct}% would be better still.
+        ${FREE_SUGARS.conditionalPct}% would be better still. For an adult
+        using 2,000 kcal a day, ${FREE_SUGARS.strongPct}% is about 50 g of sugar.
       `,
     },
     {

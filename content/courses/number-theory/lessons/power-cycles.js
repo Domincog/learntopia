@@ -85,7 +85,7 @@ export default {
         | $7^4$ | $3 \times 7 = 21$ | 1 |
 
         :::key
-        To find a power on a clock, never work out the power itself. Multiply by the base, reduce, and repeat.
+        Never work out the power itself. Multiply by the base, reduce, and repeat.
         :::
 
         :::example The same on a 5-clock

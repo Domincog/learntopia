@@ -178,7 +178,7 @@ export default {
       type: 'info',
       title: 'One rate for each slice',
       text: paras(
-        r`What you just saw is how the tax works. Verdia's income tax, like that of most countries, is **progressive** (the rate rises with income) and charged in **bands**: each slice of income has its own rate.`,
+        r`What you just saw is how the tax works. Verdia's income tax, like that of most countries, is **progressive** (the rate rises with income) and charged in **bands**: each slice of income has its own rate. A rate of 20% (20 per cent) means 20 out of every 100: \$20 of tax on each \$100 in that slice.`,
         bandTable(),
         [':::key', 'Crossing a band line changes the rate on the dollars **above** the line, and on nothing else. Moving "into a higher band" does not re-tax what was already earned.', ':::'].join('\n'),
       ),
@@ -188,12 +188,12 @@ export default {
       type: 'info',
       title: 'Worked example: a tax bill, slice by slice',
       text: r`
-        Ravi earns ${money(RAVI.yearly)} a year in Verdia. Cut the income at the band lines and tax each slice at its own rate.
+        Ravi earns ${money(RAVI.yearly)} a year in Verdia. Cut the income at the band lines and tax each slice at its own rate. To take 20% of an amount, divide it by 100 and multiply by 20.
 
         :::example
         1. The first ${money(10000)}: at 0%, no tax.
-        2. From ${money(10000)} to ${money(40000)} is a slice of ${money(30000)}: at 20%, ${money(30000 * 0.2)}.
-        3. The top slice, above ${money(40000)}, is ${money(RAVI.yearly - 40000)}: at 30%, ${money((RAVI.yearly - 40000) * 0.3)}.
+        2. From ${money(10000)} to ${money(40000)} is a slice of ${money(30000)}: at 20%, ${money(30000 * 0.2)} (30,000 ÷ 100 × 20).
+        3. The top slice, above ${money(40000)}, is ${money(RAVI.yearly - 40000)}: at 30%, ${money((RAVI.yearly - 40000) * 0.3)} (${thousands(RAVI.yearly - 40000)} ÷ 100 × 30).
         4. Total: ${money(30000 * 0.2)} + ${money((RAVI.yearly - 40000) * 0.3)} = **${money(RAVI.tax)}** for the year.
         :::
 
@@ -246,7 +246,7 @@ export default {
 
         :::example Ravi: ${money(RAVI.yearly)} a year, ${money(RAVI.tax)} of tax
         1. ${money(RAVI.yearly)} ends inside the 30% band, so the marginal rate is **30%**.
-        2. ${thousands(RAVI.tax)} ÷ ${thousands(RAVI.yearly)} = ${RAVI.tax / RAVI.yearly}, so the average rate is **${(RAVI.tax / RAVI.yearly) * 100}%**.
+        2. ${thousands(RAVI.tax)} ÷ ${thousands(RAVI.yearly)} = ${RAVI.tax / RAVI.yearly}. Multiply by 100 to read it as a percentage: the average rate is **${(RAVI.tax / RAVI.yearly) * 100}%**.
         :::
 
         The average is the lower of the two, because the early slices were taxed more lightly.

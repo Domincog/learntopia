@@ -385,7 +385,7 @@ export default {
         2, by 3 or by 5 leaves a remainder of 1 each time. **Fill the gaps.**
       `,
       template: r`
-        Suppose there are only finitely many primes (the opposite of infinitely many: they come to an end), all written on one list. Multiply **all** of them together, add 1, and call the result $N$.
+        Suppose there are only finitely many primes (they come to an end), all on one list. Multiply **all** of them together, add 1, and call the result $N$.
 
         Dividing $N$ by any prime on the list leaves a remainder of [[1]], so [[*none|all|some]] of the primes on the list divides $N$.
 

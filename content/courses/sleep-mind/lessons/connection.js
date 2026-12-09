@@ -121,7 +121,8 @@ export default {
             Picture ${many} older adults ${r.other}, of whom **${base}** die
             during a study. **Among ${many} similar adults ${r.group}, about
             how many deaths would this predict?** (For example, 20% more
-            than 50 would be 50 + 10 = 60.)
+            than 50 would be 50 + 10 = 60.) The 10 is 20% of 50: 1% of 50
+            is 50 ÷ 100 = 0.5, and 20 × 0.5 = 10.
           `,
           answer: base + extra,
           unit: 'deaths',
@@ -129,7 +130,7 @@ export default {
             [extra, `That is the number of extra deaths: ${r.pct}% of ${base}. Add it to the ${base}.`],
             [base + r.pct, `"${r.pct}% more" means ${r.pct}% of ${base} more, not ${r.pct} more.`],
           ],
-          hints: [`First find ${r.pct}% of ${base}.`, `${r.pct}% of ${base} is ${extra}. Add that to ${base}.`],
+          hints: [`First find ${r.pct}% of ${base}. 1% of ${base} is ${base} ÷ 100 = ${base / 100}, so ${r.pct}% is ${r.pct} × ${base / 100}.`, `${r.pct}% of ${base} is ${extra}. Add that to ${base}.`],
           explain: `${r.pct}% of ${base} is ${extra}, so about ${base} + ${extra} = **${base + extra}** in ${many}, against ${base} in ${many}. Turning "${r.pct}% more likely" into numbers of people shows the real size of a risk. *Staying Well* returns to this skill.`,
         };
       },

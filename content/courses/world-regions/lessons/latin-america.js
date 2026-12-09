@@ -328,7 +328,8 @@ export default {
       type: 'interact',
       title: 'Farming a mountainside',
       text: `
-        The Incas built **Machu Picchu** about 1450, on a ridge 2,400 metres
+        The Incas, whose empire ran the length of the Andes, built
+        **Machu Picchu** about 1450, on a ridge 2,400 metres
         up in the Andes of Peru. There is hardly a flat patch of ground for
         kilometres around.
 

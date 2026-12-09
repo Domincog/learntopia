@@ -210,7 +210,7 @@ export default {
         return {
           text: 'A short, accurate line about each of some other conditions. **Match each name with its description.**',
           pairs: four.map((c) => [c.name, c.gist]),
-          explain: 'One line cannot hold a condition, and no two people with the same diagnosis are alike. What these have in common: none is a character flaw, none is rare, and all can be treated or managed, the sooner the better.',
+          explain: 'One line cannot hold a condition, and no two people with the same diagnosis are alike. What these have in common: none is a character flaw, none is rare, and all can be treated or managed, the sooner the better. (Two abbreviations you will meet: ADHD stands for attention deficit hyperactivity disorder, and obsessive-compulsive disorder is often shortened to OCD.)',
         };
       },
     },

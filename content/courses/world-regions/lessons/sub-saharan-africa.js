@@ -392,8 +392,8 @@ export default {
         taken down: the plasterers climb them. They also give the building
         its look.
 
-        Djenné was a trading town of the Mali empire, which you met in
-        *Crossroads*. A mosque has stood on this spot since the thirteenth
+        Djenné was a trading town of the Mali empire, a rich West African kingdom of the
+        1200s and 1300s (see *Crossroads*). A mosque has stood on this spot since the thirteenth
         century; the present one dates from 1907. Islam crossed the Sahara
         with the caravans, and here it was built in the local material and
         style.

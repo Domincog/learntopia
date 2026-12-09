@@ -37,7 +37,9 @@ export default {
       mode: 'predict',
       title: 'Forty years, untouched',
       text: r`
-        Someone puts ${money(HOOK.start)} into an account that pays ${HOOK.rate}% interest a year, and then forgets about it for ${HOOK.years} years. The interest is added to the account each year and left there.
+        **Interest** is what a bank pays you for keeping your money with it (and what you pay a lender for the use of theirs).
+
+        Someone puts ${money(HOOK.start)} into an account that pays ${HOOK.rate}% interest a year: each year the bank adds ${HOOK.rate}% of whatever is in the account. Then they forget about it for ${HOOK.years} years, and the interest stays in the account.
 
         (${HOOK.rate}% is an example rate, chosen to make the sums easy to follow. Real rates change, and none is guaranteed.)
 
@@ -91,7 +93,9 @@ export default {
         | 2 | ${money(1140)} | ${money(1144.9, 2)} |
         | 3 | ${money(1210)} | ${money(1225.04, 2)} |
 
-        After $n$ years at a yearly rate $r$, a starting sum $P$ has grown to $$ A = P(1 + r)^n $$ At 7%, $r = 0.07$: multiply by 1.07, once for every year.
+        The factor here is 1.07. As a decimal, 7% is 7 ÷ 100 = 0.07, and keeping the whole balance (1) while adding 7% of it (0.07) is the same as multiplying by 1.07: ${money(1000)} × 1.07 = ${money(1070)}, then ${money(1070)} × 1.07 = ${money(1144.9, 2)}.
+
+        Multiplying by 1.07 three times is written $1.07^3$: the small raised number counts the multiplications. As a formula, with $P$ for the starting sum, $r$ for the yearly rate as a decimal, $n$ for the number of years and $A$ for the amount at the end: $$ A = P(1 + r)^n $$
       `,
     },
     {
@@ -104,7 +108,7 @@ export default {
         :::example
         1. As a decimal, ${EX.rate}% is ${EX.rate / 100}. Each year multiplies the balance by ${num(1 + EX.rate / 100)}.
         2. Year by year: ${money(EX.principal)} → ${money(EX.path[0])} → ${money(EX.path[1], 2)} → ${money(EX.path[2], 2)}.
-        3. Or in one go, with the formula: $\mathord{${EX.principal} \times ${num(1 + EX.rate / 100)}^{${EX.years}} \approx ${num(EX.path[2], 2)}}$.
+        3. Or in one go, with the formula: $\mathord{${EX.principal} \times ${num(1 + EX.rate / 100)}^{${EX.years}} \approx ${num(EX.path[2], 2)}}$. (The sign ≈ means "is about".)
         4. To the nearest dollar: **${money(Math.round(EX.path[2]))}**.
         :::
 
@@ -236,7 +240,7 @@ export default {
         :::example ${EFF_EX.nominal}% a year, added every six months
         1. Each half-year adds ${EFF_EX.nominal}% ÷ 2 = ${EFF_EX.nominal / 2}%: the balance is multiplied by ${num(1 + EFF_EX.nominal / 200)}.
         2. That happens twice in a year: $\mathord{${num(1 + EFF_EX.nominal / 200)}^2 = ${num(1 + effectiveRate(EFF_EX.nominal, 2) / 100, 4)}}$.
-        3. The balance grows by **${effectiveRate(EFF_EX.nominal, 2).toFixed(2)}%**, a little more than the advertised ${EFF_EX.nominal}%.
+        3. Multiplying by ${num(1 + effectiveRate(EFF_EX.nominal, 2) / 100, 4)} keeps the whole balance and adds ${num(effectiveRate(EFF_EX.nominal, 2) / 100, 4)} of it: the balance grows by **${effectiveRate(EFF_EX.nominal, 2).toFixed(2)}%**, a little more than the advertised ${EFF_EX.nominal}%.
         :::
 
         Added every three months (${EFF_EX.nominal / 4}%, four times), it would be $\mathord{${num(1 + EFF_EX.nominal / 400)}^4 \approx ${num(1 + effectiveRate(EFF_EX.nominal, 4) / 100, 4)}}$: a growth of ${effectiveRate(EFF_EX.nominal, 4).toFixed(2)}%.
@@ -265,7 +269,7 @@ export default {
           tolerance: 0.006,
           unit: '%',
           wrong: [[nominal, r`${nominal}% is the advertised (nominal) rate. With interest added ${periods} times a year, the balance is multiplied by ${factor} each time.`]],
-          hints: [r`Each ${each} the balance is multiplied by ${factor}. How many times in a year?`, r`$${factor}^{${periods}}$, then read off the growth.`],
+          hints: [r`Each ${each} the balance is multiplied by ${factor}. How many times in a year?`, r`$${factor}^{${periods}}$ means ${factor} multiplied by itself ${periods} times. (A calculator's power key, often marked $x^y$, does it in one step.) Then read off the growth: a result of 1.0404 would be a growth of 4.04%.`],
           explain: r`
             $${factor}^{${periods}} = ${num(1 + ear / 100, 4)}$, a growth of **${answer.toFixed(2)}%**.
 

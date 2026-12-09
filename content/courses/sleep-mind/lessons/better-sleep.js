@@ -205,7 +205,8 @@ export default {
       attempts: 6,
       title: 'The last cup',
       text: `
-        Caffeine works by blocking the brain's receptors for adenosine: it
+        Adenosine is the chemical that builds up in the brain as sleep
+        pressure. Caffeine blocks the places where adenosine acts: it
         **hides** sleep pressure without removing it.
 
         Here is Jo's 100 mg coffee, with a half-life of 5 hours. **Drag the
@@ -294,8 +295,8 @@ export default {
       type: 'info',
       title: 'Sleep advice, sorted by evidence',
       text: `
-        Advice about sleep is everywhere. Trials sort it into three
-        piles.
+        Advice about sleep is everywhere. Trials, which are fair tests
+        that compare groups of people, sort it into three piles.
 
         - **Helps.** The plain habits: regular hours, morning light, a
           bedroom that is cool, dark and quiet, and a bed kept for
@@ -305,6 +306,7 @@ export default {
           the night is broken and short of REM sleep.
         - **Little or mixed evidence.** Glasses that filter out blue
           light: a 2023 Cochrane review found no clear benefit for sleep.
+          (A Cochrane review pools all the good trials on a question.)
           And sleep trackers: they guess at sleep stages from movement
           and pulse, and worrying about the score can itself keep people
           awake.
@@ -389,7 +391,7 @@ export default {
         One is loud snoring with pauses in breathing, together with
         sleepiness by day. These are the signs of **sleep apnoea**, in
         which the throat collapses and the airway keeps closing during
-        sleep. Breathing stops for a moment and sleep is broken, dozens
+        sleep. (The airway is the passage that carries air to the lungs.) Breathing stops for a moment and sleep is broken, dozens
         of times an hour. It is common, it strains the heart, and it is
         very treatable, by keeping the airway open during sleep. The
         picture shows the moment the airway closes.

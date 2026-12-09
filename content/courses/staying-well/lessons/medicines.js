@@ -148,7 +148,7 @@ export default {
         { text: 'The antibiotic gets weaker each time it is manufactured', why: 'The medicine is the same. What has changed is the population of bacteria it meets.' },
       ],
       explain: `
-        Resistance belongs to the **bacteria**. Resistant ones arise rarely, by chance mutations or by picking up genes from other bacteria. Antibiotics do not create them: they clear away the competition.
+        Resistance belongs to the **bacteria**. Resistant ones arise rarely, by chance mutations (copying mistakes in their genes) or by picking up genes from other bacteria. Antibiotics do not create them: they clear away the competition.
 
         So every course, needed or not, shifts the balance a little, in the person who takes it and in the bacteria they pass on. Infections that resist antibiotics directly caused about ${AMR.deaths2021} million deaths worldwide in 2021.
       `,

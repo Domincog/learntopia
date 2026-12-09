@@ -289,7 +289,7 @@ export default {
       title: 'The lower back',
       text: `
         The spine is a column of 24 movable bones (vertebrae) standing on
-        the sacrum: seven in the neck, twelve in the chest and five in the
+        the sacrum, a wedge of bone between the hip bones: seven in the neck, twelve in the chest and five in the
         lower back. The lowest five are the largest and carry the most
         weight.
 

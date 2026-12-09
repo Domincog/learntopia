@@ -185,8 +185,9 @@ export default {
         take in. Above about ${GLUCOSE.kidneyThreshold} mmol/L the kidneys lose glucose into the
         urine, and water follows it.
 
-        This is untreated **type 1 diabetes**: the immune system has
-        destroyed the insulin-making cells of the pancreas. Nothing the
+        This is untreated **type 1 diabetes**: the immune system, the body's
+        defence against germs, has by mistake destroyed the insulin-making
+        cells of the pancreas. Nothing the
         person ate or did causes it.
 
         :::warn

@@ -376,7 +376,7 @@ export default {
       title: 'Forty-five centuries',
       text: `
         The cities of the Indus valley, among the first cities anywhere,
-        were at their height about 2500 BCE. The Buddha taught about 2,000
+        were at their height about 2500 BCE, some 4,500 years ago. The Buddha taught about 2,000
         years after that. The rest you have met in this lesson.
 
         **Put these in order, earliest first.**

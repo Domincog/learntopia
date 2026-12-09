@@ -416,8 +416,9 @@ export default {
 
         - **Genes.** Twin and family studies suggest that 40 to 70% of the
           differences in body weight between people are inherited.
-        - **Hormones.** Leptin (from fat tissue) and ghrelin (from the
-          stomach) signal fullness and hunger to the brain.
+        - **Hormones**, the chemical messages carried in the blood. Leptin
+          (from fat tissue) and ghrelin (from the stomach) signal fullness
+          and hunger to the brain.
         - **Sleep.** Short sleep raises appetite.
         - **Surroundings.** Income, and the food on sale nearby: its price,
           portion sizes and advertising.

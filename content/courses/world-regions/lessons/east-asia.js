@@ -68,7 +68,8 @@ export default {
 
         - the **Tibetan Plateau**, the "roof of the world", averaging more
           than 4,000 metres above the sea;
-        - the **Taklamakan Desert**, sand ringed by Silk Road oases;
+        - the **Taklamakan Desert**, sand ringed by the oases of the Silk
+          Roads, the old caravan routes between China and the west;
         - the **Gobi Desert**, cold and dry, shared with Mongolia.
 
         **East** of it:
@@ -132,7 +133,7 @@ export default {
         - **Korea** is a mountainous peninsula between China and Japan,
           divided since 1945 into North Korea and South Korea.
         - **Mongolia** is high, dry grassland: the steppe of the horse
-          nomads you met in *Crossroads*.
+          nomads (see *Crossroads*).
 
         **Taiwan** has been governed separately from the Chinese mainland
         since 1949. The People's Republic of China claims it; Taiwan has its
@@ -169,7 +170,7 @@ export default {
       type: 'info',
       title: 'One script, then four',
       text: `
-        **Chinese characters** stand for words, not sounds (you met them in
+        **Chinese characters** stand for words, not sounds (see
         *First Worlds*). So people who cannot understand each other's speech
         can read the same page. For centuries educated Koreans, Japanese and
         Vietnamese all wrote in Chinese characters.

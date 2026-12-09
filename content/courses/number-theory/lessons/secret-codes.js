@@ -103,7 +103,7 @@ export default {
       text: r`
         Number the letters, starting from 0. Then a Caesar cipher is nothing but **addition on a clock with 26 places**:
 
-        $$ \text{secret letter} = (\text{letter} + \text{key}) \bmod 26 $$
+        $$ \text{new letter} = (\text{letter} + \text{key}) \bmod 26 $$
 
         Take key 3. H is 7, and $7 + 3 = 10$, which is K. Near the end of the alphabet the clock wraps round:
         Y is 24, and $(24 + 3) \bmod 26 = 1$, which is B.

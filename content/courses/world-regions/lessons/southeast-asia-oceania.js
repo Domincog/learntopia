@@ -180,7 +180,7 @@ export default {
         Ships sailing between the Indian Ocean and the ports of China, Japan
         and Korea must get past a wall of islands. The shortest way through
         is a strait between the Malay Peninsula and the island of Sumatra.
-        Sailors have used it for 2,000 years (you met it in *Crossroads*).
+        Sailors have used it for 2,000 years (see *Crossroads*).
 
         **Tap the marker on the Strait of Malacca.**
       `,
@@ -308,7 +308,7 @@ export default {
         ${LANDMARKS['angkor-wat'].fact}
 
         The **Sydney Opera House** stands on the harbour of Australia's
-        best-known city. ${LANDMARKS['sydney-opera-house'].fact}
+        best-known city. ${LANDMARKS['sydney-opera-house'].fact} It opened in 1973.
       `,
       figure: [
         landmarkFigure('angkor-wat', { aspect: '4:3', fit: 'cover' }),

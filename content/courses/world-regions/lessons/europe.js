@@ -228,7 +228,7 @@ export default {
         each descended from one older language:
 
         - [**Romance**]{.orange}, in the south-west: the daughters of the
-          Latin of the Roman Empire (you met it in *First Worlds*).
+          Latin, the language of the Roman Empire (see *First Worlds*).
         - [**Germanic**]{.blue}, in the north-west.
         - [**Slavic**]{.green}, in the east.
 
@@ -278,7 +278,7 @@ export default {
         Five rows share a family likeness: they all descend from one ancient
         language, **Indo-European**. Hungarian does not. It is a **Uralic**
         language, brought by the Magyars, horsemen who rode in from the east
-        around 900 CE. Its distant cousins are Finnish and Estonian.
+        around the year 900. Its distant cousins are Finnish and Estonian.
 
         Basque, spoken where Spain meets France, is stranger still: it is
         related to no other known language.
@@ -316,10 +316,12 @@ export default {
       text: `
         Europe's skylines record a second old division, inside Christianity.
         Onion domes like these are the mark of Russian **Orthodox** churches.
-        Orthodoxy shaped the east and south-east, the **Catholic** church the
-        south and centre, and after 1517 most of the north became
-        **Protestant** (you met the Reformation in *One World*). Islam has
-        been part of Europe for centuries too, above all in the Balkans.
+        Orthodoxy shaped the east and south-east, from Russia down to the
+        tip of the Balkan Peninsula. The **Catholic** church shaped the south
+        and the centre, from Spain to the Baltic coast east of Germany. After
+        1517 most of the north became **Protestant**: the western church split in two in the Reformation
+        (see *One World*). Islam has been part of Europe for centuries too,
+        above all in the western Balkans, near the Adriatic Sea.
 
         **Match each tradition to a country it shaped.**
       `,
@@ -361,8 +363,8 @@ export default {
       ],
       explain: `
         The **Parthenon** was built for the goddess Athena. Then it became a
-        Christian church, for about 900 years, and under the Ottoman Turks a
-        mosque. In 1687 the Ottomans were storing gunpowder in it when a
+        Christian church, for about 900 years, and under the Ottoman Turks,
+        whose empire ruled Greece from the 1450s to the 1820s, a mosque. In 1687 the Ottomans were storing gunpowder in it when a
         shell from a besieging Venetian army set it off.
 
         Greek temple, church, mosque, ruin: four layers of Europe's history
@@ -377,6 +379,8 @@ export default {
         'Europe keeps its past standing in its city centres. Five buildings to know, each from a different age:',
         '',
         ...dateLines(BUILDINGS),
+        '',
+        '**BCE** ("before the common era") counts years backwards from year 1, so 432 BCE is the oldest date here. **CE** counts forwards from year 1, like the years we use today.',
         '',
         'The Parthenon is ancient Greece, which came before the Roman Empire and its Colosseum. The great cathedrals belong to the Middle Ages. You have seen the onion domes of St Basil\'s. The **Eiffel Tower**, in the picture, is iron: it had to wait for the Industrial Revolution.',
       ].join('\n'),
