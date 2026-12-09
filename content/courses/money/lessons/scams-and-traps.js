@@ -424,5 +424,5 @@ export default {
     'Our own minds set traps too: present bias, loss aversion, sunk costs, anchoring, overconfidence, the crowd. Gambling has a negative expected value by design.',
     'Before any big money decision: do I understand it, what is the total cost, what is the worst case, who earns what, can it wait a day?',
   ],
-  next: 'That is the course: pay and tax, budgets, compound growth, inflation, debt, protection, investing, costs and traps. None of it tells you what to do with your money. All of it is there so that, whatever you decide, you can see what you are deciding.',
+  next: 'That is the course: pay and tax, budgets, compound growth, inflation, debt, protection, investing, costs and traps. None of it tells you what to do with your money. All of it is there so that, whatever you decide, you can see what you are deciding. The next course, Starting a Small Business, looks at money from the other side of the counter: what one sale costs, what it earns, and why a profitable business can still run out of cash.',
 };

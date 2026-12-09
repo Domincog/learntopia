@@ -583,5 +583,5 @@ export default {
     'On a label, ingredients run from most to least, and **per 100 g** is the fair way to compare products.',
     'Judge a headline by its **absolute numbers** and by whether it rests on a trial or on observation. Fast results, banned foods and things to buy are signs of a fad.',
   ],
-  next: 'That completes Food and Nutrition. Food is one half of the energy equation; the next course, Movement and Fitness, is about the other: what regular activity does for almost every organ, and how much is enough.',
+  next: 'That completes Food and Nutrition: what food does in the body. The next course, Food Science, follows the food itself: why it browns, stales and spoils, what keeps it safe to eat, and what a label and a date mark really promise.',
 };
