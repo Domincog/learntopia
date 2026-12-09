@@ -1759,7 +1759,7 @@ test('review of the teaching screens: where the bodies differ, the screen says s
   assert.ok(flat(one('choking-breathing', 'thrusts-where').explain).includes('Late in pregnancy, or when you cannot reach round the person, the thrusts are given on the breastbone. In Australia and New Zealand chest thrusts are taught for everyone.'), 'the same two sentences as the explanation they were copied from');
   // second adrenaline dose: "about 5 minutes" (ERC/RCUK 2025) is shown with the later variants (AHA/ARC 5 to 10; MHRA 5 to 15)
   const ana = flat(one('choking-breathing', 'teach-ana-aid').text);
-  assert.match(ana, /after about \*\*5 minutes\*\*, a second auto-injector can be used\. Bodies differ on whether a second dose comes after 5 minutes or somewhat later \(5 to 15 minutes on some labels\)/);
+  assert.match(ana, /after about \*\*5 minutes\*\*, a second auto-injector can be used\. Guidelines differ on whether a second dose comes after 5 minutes or somewhat later \(5 to 15 minutes on some labels\)/);
   assert.match(flat(one('choking-breathing', 'ana-fill').explain), /whether a second dose comes after 5 minutes or somewhat later \(5 to 15 minutes on some labels\)/);
   // the auto-injector figure names no leg, and neither does the text
   const thighFigure = one('choking-breathing', 'teach-ana-aid').figures[0];

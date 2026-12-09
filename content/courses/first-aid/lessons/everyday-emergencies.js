@@ -352,7 +352,8 @@ ${SUGAR_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
       - Do not wait for symptoms: some poisons do their damage silently for hours before
         any symptom shows.
       - Do not make the person vomit: vomit can be breathed into the lungs, and anything
-        corrosive burns a second time on the way up.
+        corrosive (a chemical that burns what it touches, such as drain cleaner) burns a
+        second time on the way up.
       - Nothing by mouth unless the poison centre says so.
     `,
   },

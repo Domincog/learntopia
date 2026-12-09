@@ -135,6 +135,10 @@ ${CHOKING_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
       European guidelines say "up to ${BACK_BLOWS}" of each, American ones "${BACK_BLOWS} and ${ABDOMINAL_THRUSTS}": check after every blow whether the
       blockage has cleared. Babies under one need a different method (back blows and chest
       thrusts, never abdominal thrusts), taught in classes.
+
+      **If you are alone with them**, do not go to look for a phone first: shout for help and
+      start the back blows. Make the call as soon as you can without stopping, with a phone on
+      loudspeaker if you have one.
     `,
   },
   {
@@ -343,7 +347,7 @@ ${CHOKING_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
       - Help the person to **lie down with the legs raised**; someone who is struggling to
         breathe may need to sit up.
       - If they are no better after about **${SECOND_DOSE_MINUTES} minutes**, a second auto-injector can be used.
-        Bodies differ on whether a second dose comes after 5 minutes or somewhat later (5 to 15
+        Guidelines differ on whether a second dose comes after 5 minutes or somewhat later (5 to 15
         minutes on some labels).
 
       Brands differ in colour and in details. Every device prints its steps on the label.
@@ -411,7 +415,7 @@ ${CHOKING_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
       person collapse.
 
       They need hospital even if they recover, because the reaction can return. Antihistamine
-      tablets do not treat anaphylaxis and must never delay the adrenaline. Bodies differ on
+      tablets do not treat anaphylaxis and must never delay the adrenaline. Guidelines differ on
       small points, such as whether a second dose comes after 5 minutes or somewhat later
       (5 to 15 minutes on some labels).
     `,
