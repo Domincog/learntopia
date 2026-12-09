@@ -17,7 +17,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { normalizeLesson, resolveStep } from '../src/player/normalize.js';
 import { makeRng } from '../src/core/rng.js';
-import { parseNumber } from '../src/core/mathexpr.js';
+import { parseNumber, compile } from '../src/core/mathexpr.js';
 import course from '../content/courses/money/course.js';
 import * as H from '../content/courses/money/helpers.js';
 import { taxFor } from '../src/widgets/tax-bands.js';
@@ -31,7 +31,7 @@ import { specificRisk } from '../src/widgets/diversify-sim.js';
 import { ponziRun } from '../src/widgets/ponzi-sim.js';
 
 const SEEDS = 200;
-const LESSONS = ['pay-and-tax', 'budgeting', 'compound-growth', 'inflation', 'borrowing', 'safety-net', 'investing', 'long-game', 'scams-and-traps'];
+const LESSONS = ['pay-and-tax', 'budgeting', 'compound-growth', 'inflation', 'borrowing', 'safety-net', 'uneven-income', 'investing', 'long-game', 'scams-and-traps'];
 /** Every generated step of the course. Each one is re-derived by a test below; the last test keeps this list complete. */
 const GENERATED = {
   'pay-and-tax': ['gross-net', 'tax-calc', 'marginal-average', 'raise', 'convert'],
@@ -40,6 +40,7 @@ const GENERATED = {
   inflation: ['basket', 'halving', 'real-return', 'zim-note', 'shrink'],
   borrowing: ['month-interest', 'total-cost', 'payday'],
   'safety-net': ['fund-size', 'deposit', 'expected', 'warranty', 'excess'],
+  'uneven-income': ['runway', 'balance', 'card-pay', 'set-aside', 'term-penalty'],
   investing: ['fund-share', 'crash'],
   'long-game': ['fee-calc', 'regular', 'match-calc', 'rebalance', 'four-percent'],
   'scams-and-traps': ['ponzi-photo', 'which-scam', 'mind-traps', 'lottery-ev'],
@@ -146,6 +147,13 @@ const FACTS = {
   madoff: [2008, 65, 17.5, 150],                 // US DoJ / FBI 2009
   barberOdean: [66465, 11.4, 17.9, 16.4],        // Barber & Odean, Journal of Finance 2000
   lottery: 50,                                   // Powerball prize share (NPR 2023)
+  farid: { pays: [1600, 2900, 2000, 1500, 3400, 2400], buffer: 1200, lowerWage: 2100 },   // invented
+  // which bills come first: StepChange "priority debts", National Debt Helpline "Prioritise your debts", CFPB "Behind on bills?" (read 2026)
+  billOrder: [['United Kingdom', 'StepChange'], ['Australia', 'the National Debt Helpline'], ['United States', 'the Consumer Financial Protection Bureau']],
+  // tax paid during the year by the self-employed: IRS; gov.uk; ATO; CRA (read 2026)
+  taxAdvance: [['United States', 'Estimated tax', 'four payments a year'], ['United Kingdom', 'Payments on account', 'two a year, by 31 January and 31 July'], ['Australia', 'PAYG instalments', 'usually every quarter'], ['Canada', 'Instalments', 'usually every quarter']],
+  taxAdvanceYear: 2026,
+  termNames: [['United States', 'certificate of deposit, or CD'], ['United Kingdom', 'fixed-rate bond'], ['Australia', 'term deposit']],
   help: {
     debt: [['United Kingdom', 'StepChange Debt Charity', '0800 138 1111'], ['United Kingdom', 'National Debtline', '0808 808 4000'], ['Australia', 'National Debt Helpline', '1800 007 007'], ['United States', 'National Foundation for Credit Counseling', 'nfcc.org']],
     fraud: [['United States', 'Federal Trade Commission', 'ReportFraud.ftc.gov'], ['United Kingdom', 'Report Fraud', 'reportfraud.police.uk or 0300 123 2040'], ['Australia', 'Scamwatch', 'scamwatch.gov.au'], ['Canada', 'Canadian Anti-Fraud Centre', '1-888-495-8501']],
@@ -234,6 +242,12 @@ test('the helper tables agree with an independent table of the key facts', () =>
   const O = H.BARBER_ODEAN;
   assert.deepEqual([O.households, O.activePct, O.marketPct, O.averagePct], FACTS.barberOdean);
   assert.equal(H.LOTTERY.prizeSharePct, FACTS.lottery);
+  // the added lesson on income that stops or wobbles
+  assert.deepEqual({ pays: H.UNEVEN_PAY.pays, buffer: H.UNEVEN_PAY.buffer, lowerWage: H.UNEVEN_PAY.lowerWage }, FACTS.farid);
+  assert.deepEqual(H.BILL_ORDER_SOURCES.map((b) => [b.country, b.body]), FACTS.billOrder);
+  assert.deepEqual(H.TAX_ADVANCE.map((t) => [t.country, t.system, t.when]), FACTS.taxAdvance);
+  assert.equal(H.TAX_ADVANCE_YEAR, FACTS.taxAdvanceYear);
+  assert.deepEqual(H.TERM_NAMES.map((t) => [t.country, t.name]), FACTS.termNames);
   // help and reporting services: the same rows, each with a country and a mark of verification
   assert.deepEqual(Object.keys(H.HELP).sort(), Object.keys(FACTS.help).sort());
   for (const [key, rows] of Object.entries(FACTS.help)) {
@@ -308,6 +322,27 @@ test('the arithmetic helpers agree with a second derivation', () => {
 });
 
 /* -------------------------------------------------- 2. generated questions */
+
+/** Months until savings are gone, found by taking the gap out half a month at a time. */
+function drainMonths(savings, spending, income = 0) {
+  let left = savings; let halves = 0;
+  while (left > 1e-9 && halves < 10000) { left -= (spending - income) / 2; halves++; }
+  return halves / 2;
+}
+/** What is in a buffer after month k: the start, plus all the pay so far, minus k wages. */
+const bufferAfter = (start, pays, wage, k) => start + pays.slice(0, k).reduce((t, v) => t + v, 0) - k * wage;
+
+test('uneven-income: the runway and the buffer agree with a second derivation', () => {
+  for (const [savings, spending, income] of [[12000, 2000, 0], [12000, 1600, 0], [9000, 1500, 0], [9000, 1500, 600], [6000, 1400, 600], [14400, 1800, 600]]) {
+    near(H.runwayMonths(savings, spending, income), drainMonths(savings, spending, income), 1e-9, `runway of ${savings} at ${spending} less ${income}`);
+  }
+  assert.equal(H.runwayMonths(12000, 1600), 7.5);
+  const { pays, buffer } = FACTS.farid;
+  for (let wage = 1500; wage <= 3400; wage += 50) {
+    assert.deepEqual(H.bufferBalances(buffer, pays, wage), pays.map((_, i) => bufferAfter(buffer, pays, wage, i + 1)), `buffer at a wage of ${wage}`);
+  }
+  assert.deepEqual(H.bufferBalances(500, pays.slice(0, 2), 2000), [100, 1000]);
+});
 
 test('pay-and-tax: generated steps', () => {
   eachVariant('pay-and-tax', 'gross-net', (s, text) => {
@@ -548,6 +583,69 @@ test('safety-net: generated steps', () => {
     if (s.answer === 0) { nothing++; assert.ok(/\*\*Nothing\*\*/.test(s.explain)); } else quotes(s, s.answer);
   });
   assert.ok(nothing > 5, 'sometimes the loss is below the excess');
+});
+
+test('uneven-income: generated steps', () => {
+  eachVariant('uneven-income', 'runway', (s, text, made) => {
+    const [savings] = grab(/There is \*\*\\\$([\d,]+)\*\* in savings/, text).map(number);
+    const [spending] = grab(/Spending is \*\*\\\$([\d,]+) a month\*\*/, text).map(number);
+    const [income] = grab(/still brings in \*\*\\\$([\d,]+) a month\*\*/, text).map(number);
+    assert.ok(income > 0 && income < spending);
+    assert.equal(s.answer, drainMonths(savings, spending, income));
+    assert.ok(Number.isInteger(s.answer) && s.answer >= 4 && s.answer <= 12, 'a whole number of months');
+    assert.equal(s.unit, 'months');
+    assert.ok(made.wrong.some((w) => w[0] === spending - income), 'the gap itself is a named slip');
+    for (const [w] of made.wrong) assert.ok(w === spending - income || Math.abs(w - savings / spending) < 1e-9, 'the other slip divides by all of the spending');
+    assert.ok(flat(s.explain).includes(`\\$${grouped(spending)} − \\$${grouped(income)} = \\$${grouped(spending - income)} a month`));
+    assert.ok(/job has ended|between contracts|hours at work have been cut/.test(text));
+  });
+  eachVariant('uneven-income', 'balance', (s, text, made) => {
+    const [balance] = grab(/balance of \*\*\\\$([\d,]+)\*\*/, text).map(number);
+    const [a, b] = grab(/still pending: \*\*\\\$([\d,]+)\*\* and \*\*\\\$([\d,]+)\*\*/, text).map(number);
+    const [bill] = grab(/of \*\*\\\$([\d,]+)\*\* will leave the account automatically tomorrow/, text).map(number);
+    assert.equal(s.answer, balance - a - b - bill);
+    assert.ok(s.answer > 0, 'something is left');
+    assert.deepEqual(made.wrong.map((w) => w[0]), [balance, balance - a - b]);
+    quotes(s, s.answer); quotes(s, balance - a - b);
+  });
+  eachVariant('uneven-income', 'card-pay', (s, text, made) => {
+    const [statement] = grab(/statement balance of \\\$([\d,]+)\*\*/, text).map(number);
+    const [minimum] = grab(/minimum payment of \\\$([\d,]+)\*\*/, text).map(number);
+    const [since] = grab(/has bought \\\$([\d,]+) more on the card/, text).map(number);
+    const [current] = grab(/current balance of \\\$([\d,]+)/, text).map(number);
+    assert.equal(current, statement + since);
+    assert.equal(s.answer, statement, 'the statement balance, not the current balance and not the minimum');
+    assert.deepEqual(made.wrong.map((w) => w[0]), [current, minimum]);
+    assert.ok(minimum < statement && /grace period/.test(text));
+    quotes(s, statement - minimum);
+  });
+  eachVariant('uneven-income', 'set-aside', (s, text, made) => {
+    const [payment] = grab(/A client pays \*\*\\\$([\d,]+)\*\*/, text).map(number);
+    const [rate] = grab(/sets aside \*\*(\d+)%\*\*/, text).map(Number);
+    let tax = 0; for (let hundred = 0; hundred < payment; hundred += 100) tax += rate;      // so many out of every hundred
+    assert.equal(s.answer, payment - tax);
+    assert.deepEqual(made.wrong.map((w) => w[0]), [tax, payment]);
+    assert.ok(/invented rate/.test(text), 'the rate is marked as invented');
+    quotes(s, tax); quotes(s, payment - tax);
+    for (const [country, system, when] of FACTS.taxAdvance) assert.ok(s.explain.includes(`| ${country} | ${system} | ${when} |`), `the table lists ${country}`);
+    assert.ok(s.explain.includes(`(${FACTS.taxAdvanceYear})`), 'the table is dated');
+  });
+  let below = 0; let above = 0;
+  eachVariant('uneven-income', 'term-penalty', (s, text, made) => {
+    const [deposit] = grab(/put \*\*\\\$([\d,]+)\*\* into a fixed-term deposit/, text).map(number);
+    const [monthly] = grab(/earns \*\*\\\$([\d,]+) of interest a month\*\*/, text).map(number);
+    const [penaltyMonths] = grab(/\*\*(\d+) months' interest\*\*/, text).map(Number);
+    const [held] = grab(/After \*\*(\d+) months?\*\*/, text).map(Number);
+    let back = deposit; for (let m = 0; m < held; m++) back += monthly;
+    for (let m = 0; m < penaltyMonths; m++) back -= monthly;
+    assert.equal(s.answer, back);
+    assert.notEqual(back, deposit, 'never exactly what was put in');
+    assert.deepEqual(made.wrong.map((w) => w[0]), [deposit + held * monthly, deposit - penaltyMonths * monthly]);
+    const ex = flat(s.explain);
+    if (back < deposit) { below++; assert.ok(ex.includes(`\\$${grouped(deposit - back)} less than was put in`)); } else { above++; assert.ok(ex.includes(`\\$${grouped(back - deposit)} more than was put in`)); }
+    quotes(s, back);
+  });
+  assert.ok(below > 20 && above > 20, `leaving early sometimes returns less than was put in (${below}) and sometimes more (${above})`);
 });
 
 test('investing: generated steps', () => {
@@ -880,6 +978,112 @@ test('investing and scams: simulator steps', () => {
   assert.equal(raw('scams-and-traps', 'hook').tolerance >= Math.abs(raw('scams-and-traps', 'hook').answer - FACTS.fraud[1]), true);
 });
 
+test('uneven-income: simulator, buffer, table and card-month steps', () => {
+  // the opening question: a fifth less spending, a quarter more time
+  near(drainMonths(12000, 2000 - 2000 / 5), 6 * (1 + 1 / 4), 1e-9);
+  assert.equal(correctText(raw('uneven-income', 'hook')), 'A quarter longer');
+  assert.ok(raw('uneven-income', 'hook').options.some((o) => flat(o.text) === 'A fifth longer'), 'the tempting answer is on offer');
+  // the runway simulator: every setting whose gap makes 12,000 last ten months, and no other
+  const sim = raw('uneven-income', 'runway-sim').widget;
+  const grid = steps(sim.params.s.min, sim.params.s.max, sim.params.s.step).flatMap((sp) => steps(sim.params.p.min, sim.params.p.max, sim.params.p.step).map((pt) => ({ s: sp, p: pt })));
+  assert.equal(grid.length, 13 * 11);
+  assert.equal(exactly('uneven-income', 'runway-sim', grid, (st) => drainMonths(12000, st.s, st.p) === 10), 11);
+  assert.ok(!accepts('uneven-income', 'runway-sim', { s: sim.params.s.value, p: sim.params.p.value }), 'the opening setting is not the answer');
+  assert.ok(accepts('uneven-income', 'runway-sim', raw('uneven-income', 'runway-sim').solution));
+  assert.ok(grid.some((st) => st.s === 1600 && st.p === 0), 'the opening question can be read off the simulator');
+  assert.match(String(raw('uneven-income', 'runway-sim').check({ s: 2000, p: 0 })), /Make the gap smaller/);
+  assert.match(String(raw('uneven-income', 'runway-sim').check({ s: 1200, p: 600 })), /Make the gap a little larger/);
+  assert.equal(compile(sim.fns[0].expr)({ s: 1600, p: 0, x: 3 }), 12000 - 3 * 1600);
+  assert.equal(compile(sim.fns[0].expr)({ s: 2000, p: 800, x: 4 }), 12000 - 4 * 1200, 'income narrows the gap on the chart');
+  for (const name of Object.keys(sim.params)) assert.ok(!['e', 'i', 'pi'].includes(name), 'no slider is named like a mathematical constant');
+  assert.equal(compile(sim.fns[0].expr)({ s: 2000, p: 0, x: 9 }), 0, 'savings never go below zero on the chart');
+
+  // the buffer: the highest wage on the slider at which no month ends below zero
+  const { pays, buffer, lowerWage } = FACTS.farid;
+  const total = pays.reduce((t, v) => t + v, 0);
+  assert.deepEqual([total, total / pays.length, Math.max(...pays), Math.min(...pays)], [13800, 2300, 3400, 1500]);
+  const wage = raw('uneven-income', 'wage').widget;
+  const wages = steps(wage.params.w.min, wage.params.w.max, wage.params.w.step);
+  assert.deepEqual([wage.params.w.min, wage.params.w.max], [Math.min(...pays), Math.max(...pays)]);
+  const holds = (w) => pays.every((_, i) => bufferAfter(buffer, pays, w, i + 1) >= 0);
+  const best = Math.max(...wages.filter(holds));
+  assert.equal(best, total / pays.length, 'the average, because the buffer is just large enough to carry the lean months');
+  assert.equal(exactly('uneven-income', 'wage', wages.map((w) => ({ w })), (st) => st.w === best), 1);
+  assert.ok(!accepts('uneven-income', 'wage', { w: wage.params.w.value }));
+  assert.deepEqual(raw('uneven-income', 'wage').solution, { w: best });
+  assert.match(String(raw('uneven-income', 'wage').check({ w: 3400 })), /empty in month 1/);
+  assert.match(String(raw('uneven-income', 'wage').check({ w: 2350 })), /empty in month 4/);
+  assert.match(String(raw('uneven-income', 'wage').check({ w: 2000 })), /A higher wage is still possible/);
+  // the line that is drawn is the same bookkeeping, and so are the readouts
+  assert.equal(wage.segments.length, pays.length);
+  for (const w of [1500, 2100, 2300, 3400]) {
+    wage.segments.forEach((seg, k) => {
+      assert.deepEqual([seg.from[0], seg.to[0]], [k, k + 1]);
+      assert.equal(compile(seg.from[1])({ w }), bufferAfter(buffer, pays, w, k));
+      assert.equal(compile(seg.to[1])({ w }), bufferAfter(buffer, pays, w, k + 1));
+    });
+    assert.equal(wage.readouts[0].value({ w }), Math.min(...pays.map((_, i) => bufferAfter(buffer, pays, w, i + 1))));
+    assert.equal(wage.readouts[1].value({ w }), bufferAfter(buffer, pays, w, pays.length));
+  }
+  const wageWhy = flat(raw('uneven-income', 'wage').explain);
+  assert.ok(wageWhy.includes('down to nothing after month 4') && wageWhy.includes(`back at \\$${grouped(buffer)} after month 6`));
+  assert.deepEqual([bufferAfter(buffer, pays, best, 4), bufferAfter(buffer, pays, best, 6)], [0, buffer]);
+
+  // the table: a wage a little below the average, month by month
+  const table = resolveStep(raw('uneven-income', 'buffer-table'), makeRng(1), 'buffer-table');
+  const rows = pays.map((_, i) => bufferAfter(buffer, pays, lowerWage, i + 1));
+  assert.deepEqual(rows, [700, 1500, 1400, 800, 2100, 2400]);
+  assert.deepEqual(table.blanks.map((b) => b.numbers[0]), rows.slice(2));
+  pays.forEach((pay, i) => assert.ok(table.template.includes(`| ${i + 1} | \\$${grouped(pay)} | \\$${grouped(lowerWage)} | ${i < 2 ? `\\$${grouped(rows[i])}` : `\\$[[${rows[i]}]]`} |`), `row ${i + 1} of the table`));
+  const tableWhy = flat(table.explain);
+  assert.ok(tableWhy.includes(`never falls below \\$${grouped(Math.min(...rows))}`) && tableWhy.includes(`holds \\$${grouped(rows[5])}: twice what it began with`) && tableWhy.includes(`the lowest month, \\$${grouped(Math.min(...pays))}`));
+  assert.equal(rows[5], 2 * buffer);
+
+  // which bills first: the essentials fit, the whole list does not
+  const bills = raw('uneven-income', 'priority');
+  const amount = (item) => dollars(item.text)[0];
+  const first = bills.items.filter((i) => i.bucket === 0); const later = bills.items.filter((i) => i.bucket === 1);
+  assert.deepEqual(bills.buckets.length, 2);
+  assert.ok(first.every((i) => /Rent|Electricity and gas|Groceries|bus pass/.test(i.text)) && first.length === 4);
+  assert.ok(later.every((i) => /credit card|personal loan|subscriptions/.test(i.text) && i.why) && later.length === 3);
+  const [has, owes] = dollars(bills.text);
+  const firstSum = first.reduce((t, i) => t + amount(i), 0); const laterSum = later.reduce((t, i) => t + amount(i), 0);
+  assert.equal(owes, firstSum + laterSum);
+  assert.ok(firstSum <= has && has < owes, 'the money covers the essentials and not everything');
+  assert.ok(Math.max(...later.map(amount)) > Math.min(...first.map(amount)), 'the size of a bill does not decide its place');
+  const billsWhy = flat(bills.explain);
+  assert.ok(billsWhy.includes(`come to \\$${grouped(firstSum)}`) && billsWhy.includes(`leaves \\$${grouped(has - firstSum)} towards \\$${grouped(laterSum)}`));
+  for (const [country, body] of FACTS.billOrder) assert.ok(billsWhy.includes(`${body} (${country})`), `${body} is named as a source`);
+  for (const [, name, contact] of FACTS.help.debt) assert.ok(billsWhy.includes(name) && billsWhy.includes(contact), `${name} is offered`);
+
+  // one month of a credit card
+  const month = raw('uneven-income', 'card-month');
+  assert.equal(month.graded, false);
+  exactly('uneven-income', 'card-month', steps(0, 6, 1).map((n) => ({ seenCount: n })), (st) => st.seenCount >= 4);
+  const ev = Object.fromEntries(month.widget.events.map((e) => [e.id, e]));
+  assert.deepEqual(month.widget.events.map((e) => e.year), month.widget.events.map((e) => e.year).slice().sort((a, b) => a - b));
+  assert.ok(month.widget.events.every((e) => e.year >= month.widget.from && e.year <= month.widget.to) && month.widget.events.length === 6);
+  const [shoes] = dollars(ev.shoes.note); const [food, afterFood] = dollars(ev.food.note); const [statement, minimum] = dollars(ev.statement.note); const [ticket, current, still] = dollars(ev.ticket.note);
+  assert.deepEqual([afterFood, statement, current, still], [shoes + food, shoes + food, shoes + food + ticket, statement]);
+  assert.ok(ev.shoes.year < ev.statement.year && ev.food.year < ev.statement.year && ev.ticket.year > ev.statement.year && ev.due.year > ev.ticket.year);
+  assert.deepEqual(dollars(ev.due.note), [statement, ticket]);
+  assert.deepEqual(dollars(month.explain), [statement, current, minimum]);
+  assert.match(flat(month.explain), /some have no grace period/);
+  assert.ok(lessons.borrowing.steps.some((x) => /\*\*grace period\*\*/.test(x.text || '')), 'the grace period was introduced in the borrowing lesson');
+
+  // the closing check
+  const check = raw('uneven-income', 'check');
+  assert.deepEqual(check.options.filter((o) => o.correct).map((o) => flat(o.text)), ['Pay that goes up and down is better described by its average than by its best month', 'Taking money out of a fixed-term deposit early can leave less than was put in']);
+  assert.ok(check.options.filter((o) => !o.correct).length === 3 && check.options.filter((o) => !o.correct).every((o) => o.why && o.why.length > 40));
+  assert.equal(lessons['uneven-income'].steps[lessons['uneven-income'].steps.length - 1].id, 'check', 'the lesson ends with the mixed check');
+
+  // its place in the course
+  const chapter = course.chapters.find((c) => c.lessons.some((l) => l.id === 'uneven-income'));
+  assert.deepEqual(chapter.lessons.map((l) => l.id), ['safety-net', 'uneven-income', 'investing', 'long-game']);
+  assert.match(lessons['safety-net'].next, /income stops or wobbles/);
+  assert.match(lessons['uneven-income'].next, /own a share/);
+});
+
 /* ---------------------------------------------- 4. order, choices and care */
 
 test('order steps follow the test\'s own sequence', () => {
@@ -941,7 +1145,7 @@ test('care: the standard note, no request for the learner\'s finances, sober ste
   for (const id of LESSONS) for (const s of lessons[id].steps) if (s.type === 'reflect') assert.ok(s.personal === true, `${id}/${s.id}: a reflection about the learner's own money is marked personal`);
 
   // sober tone where harm is discussed, with the help pointers in the same lesson
-  const sober = { borrowing: ['trouble'], 'scams-and-traps': ['hook', 'ponzi-explore', 'teach-ponzi', 'ponzi-photo', 'ponzi-target', 'teach-signs', 'signs', 'teach-kinds', 'which-scam', 'teach-defence', 'what-to-do', 'safe-account', 'lottery', 'teach-ev', 'lottery-ev'] };
+  const sober = { borrowing: ['trouble'], 'uneven-income': ['hook', 'teach-runway', 'runway-sim', 'runway', 'teach-order', 'priority'], 'scams-and-traps': ['hook', 'ponzi-explore', 'teach-ponzi', 'ponzi-photo', 'ponzi-target', 'teach-signs', 'signs', 'teach-kinds', 'which-scam', 'teach-defence', 'what-to-do', 'safe-account', 'lottery', 'teach-ev', 'lottery-ev'] };
   for (const [id, ids] of Object.entries(sober)) for (const sid of ids) assert.equal(raw(id, sid).tone, 'sober', `${id}/${sid} is sober`);
   for (const id of LESSONS) {
     for (const step of lessons[id].steps) {
@@ -951,6 +1155,7 @@ test('care: the standard note, no request for the learner\'s finances, sober ste
   }
   const textOf = (id) => allText(id).map((x) => x.t).join('\n');
   for (const [, name, contact] of FACTS.help.debt) assert.ok(textOf('borrowing').includes(name) && textOf('borrowing').includes(contact), `${name} is named in the borrowing lesson`);
+  for (const [, name, contact] of FACTS.help.debt) assert.ok(textOf('uneven-income').includes(name) && textOf('uneven-income').includes(contact), `${name} is named where the lesson deals with bills that cannot all be paid`);
   for (const key of ['fraud', 'gambling', 'guidance']) for (const [, name, contact] of FACTS.help[key]) assert.ok(textOf('scams-and-traps').includes(name) && textOf('scams-and-traps').includes(contact), `${name} is named in the last lesson`);
   // every telephone number in the course belongs to a service in the verified table (or is the UK's 159)
   const known = Object.values(FACTS.help).flat().map((r) => r[2]).join(' ');
@@ -1165,6 +1370,12 @@ const TEACHING = [
   ['safety-net', 'teach-expected', 'expected', [/insurance/, /expected loss/, /chance of the loss times its size/, /law of large numbers/]],
   ['safety-net', 'name', 'premium-find', [/premium/, /cover/, /excess/, /deductible/]],
   ['safety-net', 'teach-kinds', 'kinds', [/Health insurance/, /Home insurance/, /Liability insurance/, /Income protection/, /Life insurance/]],
+  ['uneven-income', 'teach-runway', 'runway-sim', [/runway/, /money ÷ what leaves each month/, /gap/, /A runway is arithmetic/]],
+  ['uneven-income', 'teach-order', 'priority', [/what happens if this is not paid\?/, /the home, energy and water, food, and getting to work/, /serious legal consequences/, /credit record/, /not the test/, /early/]],
+  ['uneven-income', 'teach-uneven', 'wage', [/average/, /best month/, /buffer account/, /"wage"/]],
+  ['uneven-income', 'teach-balance', 'balance', [/Pending payments/, /available balance/, /Payments that are due/, /free to spend/]],
+  ['uneven-income', 'teach-tax', 'set-aside', [/self-employed/, /in every hundred/, /separate account/, /an invented rate/]],
+  ['uneven-income', 'teach-term', 'term-penalty', [/fixed-term deposit/, /penalty/, /months' interest/, /less than was put in/, /not a recommendation/]],
   ['investing', 'teach-what', 'what', [/Saving/, /Investing/, /A savings account/, /A bond/, /A share/, /A fund/, /bill/]],
   ['investing', 'teach-risk', 'risk-return', [/Risk and return travel together/, /swing/, /stay down for years/]],
   ['investing', 'name', 'fund-share', [/diversification/, /Market risk/, /Company-specific risk/, /100% ÷ 40/]],
@@ -1190,6 +1401,7 @@ const ADDED = {
   inflation: ['teach-halving', 'teach-real', 'teach-winners', 'teach-deflation'],
   borrowing: ['example-month', 'teach-amort', 'example-total', 'teach-kinds', 'teach-record'],
   'safety-net': ['teach-cushion', 'teach-places', 'teach-expected', 'teach-kinds'],
+  'uneven-income': ['teach-runway', 'teach-order', 'teach-uneven', 'teach-balance', 'teach-tax', 'teach-term'],
   investing: ['teach-what', 'teach-risk', 'teach-speculating', 'example-crash'],
   'long-game': ['example-fee', 'teach-index', 'example-regular', 'teach-match'],
   'scams-and-traps': ['teach-ponzi', 'teach-signs', 'teach-kinds', 'teach-defence', 'teach-traps', 'teach-ev'],
@@ -1377,6 +1589,27 @@ test('teach before you ask: every worked example is re-derived here, and no gene
   never('safety-net', 'warranty', '**2%**');
   has('safety-net', 'name', `${usd(1500)} − ${usd(400)} = **${usd(1100)}**`, `A loss of ${usd(250)}: that is below the excess, so the insurer pays **nothing**`);
   never('safety-net', 'excess', `excess of \\$400**`);
+
+  // 6b · when income stops or wobbles
+  has('uneven-income', 'teach-runway', `${usd(9000)} ÷ ${usd(1500)} = **${drainMonths(9000, 1500)} months**`, `${usd(1500)} − ${usd(600)} = ${usd(900)} a month`, `${usd(9000)} ÷ ${usd(900)} = **${drainMonths(9000, 1500, 600)} months**`);
+  assert.deepEqual([drainMonths(9000, 1500), drainMonths(9000, 1500, 600)], [6, 10]);
+  never('uneven-income', 'runway', /\\\$9,000\*\* in savings\. Spending is \*\*\\\$1,500 a month/);
+  const farid = FACTS.farid.pays;
+  has('uneven-income', 'teach-uneven', farid.map((v) => usd(v)).join(', '), `Not ${usd(Math.max(...farid))}: that was the best month`, `${usd(13800)} ÷ 6 = **${usd(13800 / 6)}**`, `in month 4 he was paid ${usd(farid[3])}`,
+    `${usd(500)} + ${usd(farid[0])} − ${usd(2000)} = ${usd(bufferAfter(500, farid, 2000, 1))}`, `${usd(100)} + ${usd(farid[1])} − ${usd(2000)} = ${usd(bufferAfter(500, farid, 2000, 2))}`);
+  assert.deepEqual([bufferAfter(500, farid, 2000, 1), bufferAfter(500, farid, 2000, 2), Math.min(...farid), farid[3]], [100, 1000, 1500, 1500]);
+  has('uneven-income', 'teach-balance', `${usd(900)} − ${usd(60)} − ${usd(40)} = ${usd(900 - 60 - 40)}`, `${usd(800)} − ${usd(650)} = **${usd(900 - 60 - 40 - 650)}** is free to spend`);
+  never('uneven-income', 'balance', 'balance of **\\$900**');
+  let taxPart = 0; for (let hundred = 0; hundred < 2000; hundred += 100) taxPart += 25;
+  has('uneven-income', 'teach-tax', `${usd(2000)} is 20 hundreds`, `20 × 25 = **${usd(taxPart)}**`, `${usd(2000)} − ${usd(taxPart)} = **${usd(2000 - taxPart)}**`);
+  assert.equal(taxPart, 500);
+  never('uneven-income', 'set-aside', 'A client pays **\\$2,000**');
+  const yearly = (12000 / 100) * 5; const monthly = yearly / 12;
+  assert.deepEqual([yearly, monthly, 6 * monthly, 8 * monthly, 3 * monthly], [600, 50, 300, 400, 150]);
+  has('uneven-income', 'teach-term', `${usd(12000)} is 120 hundreds, so the interest is 120 × 5 = ${usd(yearly)} a year, which is ${usd(monthly)} a month`, `6 × ${usd(monthly)} = ${usd(300)}`, `8 × ${usd(monthly)} = ${usd(400)}`,
+    `${usd(12000)} + ${usd(400)} − ${usd(300)} = **${usd(12000 + 400 - 300)}**`, `${usd(12000)} + ${usd(150)} − ${usd(300)} = **${usd(12000 + 150 - 300)}**, less than was put in`);
+  for (const [country, name] of FACTS.termNames) assert.ok(shown('uneven-income', 'teach-term').includes(`${name}`) && shown('uneven-income', 'teach-term').includes(country), `${country}: ${name}`);
+  never('uneven-income', 'term-penalty', 'put **\\$12,000**');
 
   // 7 · investing
   has('investing', 'name', 'A fund holds 40 companies', `100% ÷ 40 = **${100 / 40}%**`);

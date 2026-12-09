@@ -226,7 +226,7 @@ export default {
               ['Opening balance', money(opening), '', ''],
               ['Cash in', ...ins.map((v) => money(v))],
               ['Cash out', ...outs.map((v) => money(v))],
-              ['**Closing balance**', ...closings.map((v) => `\\$[[${v}]]`)],
+              ['**Closing balance**', ...closings.map((v) => `\\$\u2060[[${v}]]`)],   // a word joiner: in a narrow column the sign stays beside its box
             ], ['l', 'r', 'r', 'r']),
             `The month that ends with the least cash: [[${c.months.map((m, i) => (i === low ? `*${m}` : m)).join('|')}]].`,
           ].join('\n\n'),

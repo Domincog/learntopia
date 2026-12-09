@@ -24,7 +24,7 @@ export default {
       `,
       min: 0.5, max: 3, step: 0.05, answer: SAY_PAY.medianRatio, tolerance: 0.2, start: 1, prefix: r`\$`,
       explain: r`
-        About **\$${SAY_PAY.medianRatio.toFixed(2)}**. That was the middle result of ${SAY_PAY.studies} such studies gathered by ${SAY_PAY.authors} in ${SAY_PAY.year}, and in some of them the gap was far wider.
+        About **\$${SAY_PAY.medianRatio.toFixed(2)}**. That was the middle result across ${SAY_PAY.studies} such studies gathered by ${SAY_PAY.authors} in ${SAY_PAY.year}, and in some of them the gap was far wider.
 
         Nobody was lying. Naming a number costs nothing, people like to be agreeable, and it is hard to know what you will do when the moment comes. This lesson is about finding out what customers want all the same.
       `,

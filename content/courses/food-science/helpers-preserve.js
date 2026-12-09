@@ -29,7 +29,11 @@ export const WATER_CONTENT = { bread: 36, jam: 30, honey: 17 };
 // Beuchat, Cereal Foods World 26:345 (1981), as tabulated by Fontana (2000) and in Kansas State University
 // fact sheet MF3674 "Water Activity of Foods" (Getty and Gaikwad, September 2024): most bacteria about 0.91,
 // most moulds 0.80, xerophilic moulds and osmophilic yeasts 0.60 to 0.65, no microbial growth below 0.60.
-// Staphylococcus aureus 0.86 (aerobic): US FDA, Water Activity (aw) in Foods (1984) and MF3674; ICMSF gives 0.83.
+// Staphylococcus aureus 0.86 (aerobic): US FDA, Water Activity (aw) in Foods (1984) and MF3674. ICMSF,
+// Microorganisms in Foods 5 (1996), records growth down to 0.83 under otherwise ideal conditions, and US rules
+// (21 CFR 113 and 117) and the FDA Food Code draw their line at 0.85. The lesson keeps the most-tabulated 0.86 as
+// the rung, says on the teaching screen what the figure means and that sources differ, and no sample food in a
+// graded step has a value from 0.83 to 0.86, so that no answer depends on which source is used.
 // IFT/FDA, Evaluation and Definition of Potentially Hazardous Foods (2001), chapter 3: "only S. aureus can
 // grow and produce toxin below aw 0.90". Limits shift a little with the food, the temperature and the solute.
 export const AW_LIMITS = { bacteria: 0.91, staph: 0.86, moulds: 0.80, specialists: 0.60 };
@@ -65,9 +69,10 @@ export const AW_MOVES = [
 ];
 
 // Foods with one typical value each, for the reading questions. No value sits on a rung of the ladder.
-// FDA (1984): liverwurst 0.96, cheese spread 0.95, fudge sauce 0.83, salami 0.82, peanut butter 0.70.
-// IFT/FDA (2001): baked cake 0.90 to 0.94, sweetened condensed milk 0.83, fruit cake 0.73 to 0.83, sugar 0.19,
-// dried whole egg 0.40. Beuchat (1981): marshmallows 0.65 to 0.75, pasta 0.50, corn flakes 0.20.
+// FDA (1984): liverwurst 0.96, cheese spread 0.95, salami 0.82, peanut butter 0.70.
+// IFT/FDA (2001): baked cake 0.90 to 0.94, fruit cake 0.73 to 0.83, sugar 0.19, dried whole egg 0.40.
+// Beuchat (1981): most fruit juice concentrates 0.80 to 0.87, marshmallows 0.65 to 0.75, pasta 0.50, corn flakes 0.20.
+// Nothing from 0.83 to 0.86, where the sources disagree about Staphylococcus aureus (see the ladder above).
 export const AW_SAMPLES = [
   { food: 'a pack of fresh chicken', aw: 0.99, zone: 'bacteria' },
   { food: 'a bowl of cooked rice', aw: 0.98, zone: 'bacteria' },
@@ -76,9 +81,8 @@ export const AW_SAMPLES = [
   { food: 'a moist sponge cake', aw: 0.93, zone: 'bacteria' },
   { food: 'a dry-cured sausage', aw: 0.88, zone: 'staph' },
   { food: 'a cured ham', aw: 0.89, zone: 'staph' },
-  { food: 'an opened tin of sweetened condensed milk', aw: 0.83, zone: 'moulds' },
-  { food: 'a fudge sauce', aw: 0.83, zone: 'moulds' },
   { food: 'a salami', aw: 0.82, zone: 'moulds' },
+  { food: 'an opened carton of fruit juice concentrate', aw: 0.81, zone: 'moulds' },
   { food: 'a jar of marmalade', aw: 0.77, zone: 'specialists' },
   { food: 'a fruit cake', aw: 0.75, zone: 'specialists' },
   { food: 'a bag of marshmallows', aw: 0.70, zone: 'specialists' },
@@ -452,13 +456,18 @@ export const BROWN_EARLY = 'about one in four';
 // 145 °F (63 °C) plus 3 minutes' rest. Health Canada (2020): poultry pieces and ground poultry 74 °C, whole
 // poultry 82 °C, ground meat 71 °C. UK FSA (2017): 70 °C for 2 minutes or an equivalent (75 °C for 30 seconds).
 // WHO Five Keys (2006): 70 °C.
+// Without a thermometer the bodies differ: UK FSA, "Cooking your food" (2017), tells home cooks to check that
+// there is no pink meat, that juices run clear and that food is steaming hot; USDA FSIS and CDC (2025) say that
+// colour and texture are not reliable and that a food thermometer is the only way to know. The lesson says so
+// on the teaching screen, and the graded question asks only what a thermometer reading means against a chart.
 export const COOK_TEMPS = [
   { body: 'United States (USDA and CDC, 2025)', poultry: '74 °C (165 °F)', mince: '71 °C (160 °F)' },
   { body: 'United Kingdom (Food Standards Agency, 2017)', poultry: '70 °C for 2 minutes, or 75 °C for 30 seconds', mince: 'the same as poultry' },
   { body: 'WHO, Five Keys to Safer Food (2006)', poultry: '70 °C', mince: '70 °C' },
 ];
 // The chart used in the thermometer question: an example chart on a kitchen wall (it has the USDA and Health
-// Canada figures; the question states the figure, so nothing depends on knowing a country's rule).
+// Canada figures; the question states the figure, so nothing depends on knowing a country's rule, and the
+// readings are chosen so that no answer would change under another body's figure).
 export const EXAMPLE_CHART = [
   { food: 'a chicken thigh', group: 'poultry', target: 74, looksDone: 'the meat is white, with no pink left', looksRaw: 'the meat is still a little pink near the bone' },
   { food: 'a turkey burger', group: 'poultry', target: 74, looksDone: 'it is brown all the way through', looksRaw: 'it is still a little pink in the middle' },
@@ -471,8 +480,9 @@ export function thermometerQuestion(rng) {
   const item = rng.pick(EXAMPLE_CHART);
   const who = rng.pick(PEOPLE);
   const hot = rng.bool();
-  const gap = rng.int(3, 8);
-  const reading = item.target + (hot ? gap : -gap);
+  // The reading is clear of every figure in COOK_TEMPS: 77 °C or more is above all of them, 67 °C or less is
+  // below all of them. So "done" or "not done" comes out the same by any of those bodies, not just by this chart.
+  const reading = hot ? rng.int(77, 82) : rng.int(60, 67);
   const look = hot ? item.looksRaw : item.looksDone;          // hot enough but pink, or brown but not hot enough
   const numbers = `Compare the two numbers: the thermometer reads ${reading} °C and the chart asks for ${item.target} °C.`;
   const options = [
@@ -523,7 +533,9 @@ export const MOULD_RULES = [
 /** Time out of the fridge adds up: three spells, a total, and a made-up café's own limit to compare it with. */
 export function timeOutQuestion(rng) {
   const who = rng.pick(PEOPLE);
-  const food = rng.pick(['tray of cooked rice salad', 'dish of chicken curry', 'platter of sliced ham', 'bowl of pasta salad', 'tray of cooked sausages']);
+  // No rice dish here: the United Kingdom asks for cooked rice to be chilled within 1 hour (RICE_RULES), so a
+  // plan that let rice "still be used" after 90 minutes out would contradict the table two screens on.
+  const food = rng.pick(['tray of roast vegetables', 'dish of chicken curry', 'platter of sliced ham', 'bowl of pasta salad', 'tray of cooked sausages']);
   const limit = rng.pick([90, 120]);
   let a; let b; let c; let total;
   do {

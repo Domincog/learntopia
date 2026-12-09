@@ -256,6 +256,9 @@ test('the helper tables agree with an independent table of the key facts', () =>
   for (const sample of H.AW_SAMPLES) {
     assert.equal(sample.zone, zoneHere(sample.aw), `${sample.food} at ${sample.aw}`);
     assert.ok(!FACTS.ladder.some(([, min]) => Math.abs(min - sample.aw) < 0.005), `${sample.food} does not sit on a rung`);
+    // The sources disagree about Staphylococcus aureus between 0.83 (ICMSF 1996, growth recorded) and 0.86 (most
+    // tables), with 0.85 in US rules. No graded sample may sit in that band: its answer would depend on the source.
+    assert.ok(Math.round(sample.aw * 100) < 83 || Math.round(sample.aw * 100) > 86, `${sample.food} at ${sample.aw} lies outside the contested band 0.83 to 0.86`);
   }
   for (const z of ['bacteria', 'staph', 'moulds', 'specialists', 'none']) assert.ok(H.AW_SAMPLES.filter((s) => s.zone === z).length >= 2, `at least two sample foods in zone ${z}`);
   assert.equal(H.DRY_SURVIVAL.chocolateMonths, FACTS.dry.chocolateMonths);
@@ -389,6 +392,7 @@ test('water activity: generated steps', () => {
     assert.match(correctText(s), answers[rungsReached], `at ${aw}, ${rungsReached} rungs are reached`);
     assert.equal(s.options.length, 5);
     assert.ok(![b, st, m, sp].includes(aw), 'the value is never on a rung');
+    assert.ok(aw < 0.83 - 1e-9 || aw > 0.86 + 1e-9, `${aw} is outside 0.83 to 0.86, where the sources differ about Staphylococcus aureus`);
     assert.ok(s.explain.includes(aw.toFixed(2)), 'the explanation names the value');
     zonesSeen.add(rungsReached);
   });
@@ -466,6 +470,11 @@ test('a safe kitchen: generated steps', () => {
     assert.equal(Number(target), group === 'poultry' ? FACTS.cook.usPoultryC : FACTS.cook.usMinceC);
     assert.ok(Math.abs(reading - Number(target)) >= 3, 'the reading is clearly above or below the chart');
     const done = reading >= Number(target);
+    // The verdict must not depend on whose table hangs on the wall: every figure the lesson quotes (United States
+    // 74 and 71 °C, United Kingdom 70 °C held for 2 minutes or 75 °C for 30 seconds, WHO 70 °C) gives the same one.
+    const everyBody = [FACTS.cook.usPoultryC, FACTS.cook.usMinceC, FACTS.cook.fsa[0], FACTS.cook.fsaAlt[0], FACTS.cook.who];
+    if (done) assert.ok(reading > Math.max(...everyBody), `${reading} °C is above every body's figure`);
+    else assert.ok(reading < Math.min(...everyBody) - 2, `${reading} °C is clearly below every body's figure`);
     assert.match(correctText(s), done ? /^Yes: the centre has reached/ : /^No: the centre is below/);
     // the colour always points the other way
     const pink = /still a little pink/.test(text);
@@ -493,6 +502,10 @@ test('a safe kitchen: generated steps', () => {
     assert.equal(new Set(spells).size, 3, 'three different spells');
     assert.ok(spells.every((m) => m % 5 === 0 && m >= 10 && m <= 65));
     assert.match(text, /the café's own figure: plans and countries differ/);
+    // The plan is never laxer than the bodies in the lesson's table (2 hours: United States, WHO), and the food is
+    // never rice, for which the United Kingdom's 1 hour (shown two screens later) would contradict "can still be used".
+    assert.ok(limit <= FACTS.chill.usHours * 60 && limit <= FACTS.chill.whoHours * 60);
+    assert.ok(!/rice/i.test(text), 'no rice in the time-out question');
     assert.ok(s.explain.includes(`${spells.join(' + ')} = **${total} minutes**`));
     overs[total > limit ? 'more' : 'less']++;
   });

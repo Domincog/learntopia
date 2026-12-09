@@ -249,9 +249,9 @@ test('the cast: these lessons use the numbers that lessons 3, 7 and 8 use', asyn
     assert.equal(H.PRIYA.shelf, growing.PRIYA_ADVERT.price, 'the price of a shirt in her web shop');
     assert.equal(H.PRIYA.webCost, growing.PRIYA_ADVERT.variableCost);
     assert.equal(H.PRIYA.webContribution, growing.PRIYA_ADVERT.contribution);
-    const paid = growing.CASH_BOOK_EXAMPLE.rows.find((row) => /Shop pays April invoice/.test(row.what));
-    assert.equal(H.AMARA.shopJars * H.AMARA.shopPrice, paid.in, 'the shop\'s April invoice, paid in May');
-    near(H.AMARA.makeCost, growing.AMARA_APRIL.unitCost, 1e-9, 'what goes into a jar');
+    const paid = growing.CASH_BOOK_EXAMPLE.rows.find((row) => /Shop pays August invoice/.test(row.what));
+    assert.equal(H.AMARA.shopJars * H.AMARA.shopPrice, paid.in, 'the shop\'s invoice for a month\'s 40 jars, paid the month after');
+    near(H.AMARA.makeCost, growing.AMARA_DECEMBER.unitCost, 1e-9, 'what goes into a jar');
   }
   assert.equal(H.AMARA.fixed.reduce((t, row) => t + row[1], 0), 300);
   assert.equal(H.CART.fixed.reduce((t, row) => t + row[1], 0), H.CART.fixedMonth);
@@ -826,8 +826,10 @@ test('widget logic: breakEvenFacts', () => {
 test('widget logic: quotient writes a division the way the chart\'s sentence shows it', () => {
   assert.equal(quotient(300, 300), '300');
   assert.equal(quotient(1300, 1300), '1,300');
-  assert.equal(quotient(200 / 3, 67), '66.66, rounded up to 67');
-  assert.equal(quotient(300 / 3.5, 86), '85.71, rounded up to 86');
+  assert.equal(quotient(200 / 3, 67), '66.66…, rounded up to 67');       // cut off, and marked as cut: 66.66 alone would be a wrong sum
+  assert.equal(quotient(300 / 3.5, 86), '85.71…, rounded up to 86');
+  assert.equal(quotient(150 / 35, 5), '4.28…, rounded up to 5');
+  assert.equal(quotient(4.25, 5), '4.25, rounded up to 5');
   assert.equal(quotient(12.5, 13), '12.5, rounded up to 13');
   assert.equal(quotient(12.004, 13), 'just over 12, rounded up to 13');
   assert.ok(!/rounded up to 13/.test(quotient(13, 13)));

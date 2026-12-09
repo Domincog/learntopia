@@ -317,7 +317,7 @@ export default {
         type: 'bars', data: HOURLY_BUYERS.map((v, i) => ({ label: String(i + 1), value: v, color: v === BEST_HOUR ? 'orange' : 'blue' })),
         yMax: 4, yStep: 1, yLabel: 'buyers out of 10', height: 240,
         alt: `A bar chart of buyers out of ten people in each of ten hours: ${HOURLY_BUYERS.join(', ')}. The third hour, with 3 buyers, stands out.`,
-        caption: 'Hour of the day (1 to 10). Each bar: how many of that hour\'s 10 tasters bought.',
+        caption: 'Hour of the day (1 to 10). Each bar: how many of the 10 people offered a taste in that hour bought.',
       },
     },
     {

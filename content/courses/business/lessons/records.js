@@ -7,17 +7,18 @@
 import { r } from '../../../kit.js';
 import {
   money, moneyBlank, paras, table, sumOf, profitAndLoss, cashBook,
-  VERDIA, AMARA_APRIL, CASH_BOOK_EXAMPLE, CASH_BOOKS, EXPENSE_BUCKETS, EXPENSES_TO_SORT, PNL_CASES, TAXED_SALES,
+  VERDIA, AMARA_DECEMBER, CASH_BOOK_EXAMPLE, CASH_BOOKS, EXPENSE_BUCKETS, EXPENSES_TO_SORT, PNL_CASES, TAXED_SALES,
   SALES_TAX_NAMES, REGISTRATION_THRESHOLDS, RECORD_KEEPING,
 } from '../helpers-growing.js';
 
-const A = AMARA_APRIL;
+const A = AMARA_DECEMBER;
 const A_PNL = profitAndLoss(A.jars * A.price, sumOf(A.sold), sumOf(A.running));
 const CB = CASH_BOOK_EXAMPLE;
 const CB_DONE = cashBook(CB.opening, CB.rows);
 
-// The worked example of the tax on sales: a coffee at 4.00 before tax, 200 sold on the Saturday of the hook.
-const COFFEE = { price: 4, cups: 200 };
+// The worked example of the tax on sales: a coffee at 3.00 before tax (the cart's price in lessons 5 and 6),
+// 200 sold on the Saturday of the hook.
+const COFFEE = { price: 3, cups: 200 };
 const COFFEE_TAX = (COFFEE.price * VERDIA.salesTaxPct) / 100;
 const TAKINGS = COFFEE.cups * (COFFEE.price + COFFEE_TAX);
 // The worked example of setting profit aside.
@@ -36,7 +37,7 @@ const pnlBar = (() => {
   const brace = (xa, xb, yy, up) => `<path class="fill-none stroke-ink" stroke-width="2" stroke-linecap="round" d="M${xa} ${yy + (up ? 8 : -8)} V${yy} H${xb} V${yy + (up ? 8 : -8)}"/>`;
   return {
     type: 'svg', viewBox: '0 0 360 150', maxWidth: 480,
-    alt: `A diagram: one bar for April's revenue of 1,200 dollars, cut into three parts. Cost of what was sold 480 dollars, other running costs 420 dollars, net profit 300 dollars. A bracket under the last two parts marks the gross profit of 720 dollars.`,
+    alt: `A diagram: one bar for ${A.month}'s revenue of 1,200 dollars, cut into three parts. Cost of what was sold ${A_PNL.costOfSold} dollars, other running costs ${A_PNL.running} dollars, net profit ${A_PNL.net} dollars. A bracket under the last two parts marks the gross profit of ${A_PNL.gross} dollars.`,
     content: [
       brace(x0, x0 + full, 30, true),
       `<text class="fig-label" x="${x0 + full / 2}" y="22" text-anchor="middle">Revenue $${A_PNL.revenue.toLocaleString('en-US')}</text>`,
@@ -121,7 +122,7 @@ export default {
       type: 'info',
       title: 'The cash book',
       text: paras(
-        r`The simplest record is a **cash book**: one line each time money moves, in five columns. This is ${CB.owner}'s first week of May.`,
+        r`The simplest record is a **cash book**: one line each time money moves, in five columns. This is ${CB.owner}'s ${CB.week}.`,
         ['| Date | What | In | Out | Balance |', '|---|---|--:|--:|--:|',
           `| | Opening balance | | | ${money(CB.opening)} |`,
           ...CB.rows.map((row, i) => cashRow(row, money(CB_DONE.balances[i]))),
@@ -193,12 +194,12 @@ export default {
       type: 'info',
       title: 'Three lines: the profit and loss statement',
       text: paras(
-        r`Sorted records add up to a **profit and loss statement** (also called an *income statement*): revenue at the top, profit at the bottom, for one period. This is Amara's April: ${A.jars} jars sold at ${money(A.price)}.`,
+        r`Sorted records add up to a **profit and loss statement** (also called an *income statement*): revenue at the top, profit at the bottom, for one period. This is Amara's ${A.month}, her busiest month: ${A.jars} jars, all sold at the market at ${money(A.price)}.`,
         table(['', ''], [
           ['Revenue (money from customers)', money(A_PNL.revenue)],
           ['− Cost of what was sold', money(A_PNL.costOfSold)],
           ['= **Gross profit**', `**${money(A_PNL.gross)}**`],
-          ['− Other running costs', money(A_PNL.running)],
+          ['− Other running costs (pitch, insurance, phone)', money(A_PNL.running)],
           ['= **Net profit** (before tax)', `**${money(A_PNL.net)}**`],
         ], ['l', 'r']),
         r`**Gross profit** is what sales leave after paying for the goods themselves. **Net profit** is what is left after the running costs too. Only jars that were *sold* count in the second line: the cost of stock still on the shelf (lesson 6) waits until it sells.`,
@@ -246,7 +247,7 @@ export default {
       text: r`
         Lesson 4 measured one sale: **margin** is the gap between price and cost, divided by the price, written as a percentage (per cent means "out of 100"). The same sum works for a whole month, with revenue in place of the price.
 
-        :::example Amara's April
+        :::example Amara's ${A.month}
         - **Gross margin** = gross profit ÷ revenue = ${money(A_PNL.gross)} ÷ ${money(A_PNL.revenue)} = ${(A_PNL.gross / A_PNL.revenue).toFixed(2)}, which is **${A_PNL.grossMargin}%**.
         - **Net margin** = net profit ÷ revenue = ${money(A_PNL.net)} ÷ ${money(A_PNL.revenue)} = ${(A_PNL.net / A_PNL.revenue).toFixed(2)}, which is **${A_PNL.netMargin}%**.
         :::
@@ -350,7 +351,7 @@ export default {
       text: r`
         A second amount in the account is not the owner's to spend. A tax on profit (income tax for a person, a profits tax for a company) falls due on what the business earned, often months after the money arrived. So part of each period's profit is **set aside** as it is earned, in a pot that is left alone.
 
-        :::example In ${VERDIA.name}, a small business expects to owe about ${VERDIA.incomeTaxSetAsidePct}% of its profit
+        :::example In ${VERDIA.name}, Kofi and Lena set aside ${VERDIA.incomeTaxSetAsidePct}% of their profit for tax
         Kofi and Lena's profit for the last three months is ${money(QUARTER_PROFIT)}. Set aside: ${money(QUARTER_PROFIT)} × ${VERDIA.incomeTaxSetAsidePct} ÷ 100 = **${money((QUARTER_PROFIT * VERDIA.incomeTaxSetAsidePct) / 100)}**.
         :::
 
@@ -371,7 +372,7 @@ export default {
         const account = salesTax + aside + rng.pick([900, 1200, 1500, 1800]);
         return {
           text: r`
-            In ${VERDIA.name}, an invented country, a small business passes on the tax on sales it has collected, and expects to owe about **${VERDIA.incomeTaxSetAsidePct}%** of its profit in tax.
+            In ${VERDIA.name}, an invented country, a small business passes on the tax on sales it has collected. ${owner} also ${plural ? 'set' : 'sets'} aside **${VERDIA.incomeTaxSetAsidePct}%** of the profit for the tax on profit.
 
             At the end of three months ${owner}'s business account holds **${money(account)}**. It includes **${money(salesTax)}** of sales tax collected from customers. The profit for the three months was **${money(profit)}**. **How much of the account is really ${plural ? 'theirs' : 'the business\'s'} to use?**
           `,

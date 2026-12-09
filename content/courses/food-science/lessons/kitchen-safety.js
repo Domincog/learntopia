@@ -128,6 +128,8 @@ export default {
         ${rows(COOK_TEMPS, (t) => [t.body, t.poultry, t.mince])}
 
         The figures differ because of the trade from lesson 5: a lower temperature held for longer does the same job. Use the chart of your own country's agency.
+
+        The agencies also differ about cooking without a thermometer. The United Kingdom's agency (2017) describes checks by eye for a home cook: no pink meat, juices that run clear, steaming hot right through. The United States' agencies (2025) say that colour cannot be relied on and ask for a thermometer.
       `,
     },
     {
@@ -272,7 +274,7 @@ export default {
   recap: [
     'The WHO **five keys**: keep clean; separate raw and cooked; cook thoroughly; keep food at safe temperatures; use safe water and raw materials.',
     '**Cross-contamination** carries microbes from raw food to ready food on hands, tools, drips and splashes. Do not wash raw chicken; do wash hands, boards and knives; keep raw meat sealed at the bottom of the fridge.',
-    'Colour is not a test of cooking. A thermometer in the thickest part is.',
+    'Colour can mislead about cooking, in both directions. A thermometer in the thickest part measures what the eye can only guess.',
     'Time in the warm adds up. Cool leftovers quickly in shallow containers, reheat until steaming hot and only once, and thaw in the fridge.',
     'When in doubt, throw it out. Blood in the stools, high fever, fluids not staying down, or illness in a baby, an older person, a pregnant person or someone with weakened immunity call for medical help.',
   ],

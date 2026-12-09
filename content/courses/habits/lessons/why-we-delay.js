@@ -2,7 +2,7 @@
 //
 // Driving question: if it is not laziness and not bad planning, what is procrastination?
 // Every study named here has a row in ../helpers-forming.js (STUDIES) with its source and replication status.
-import { NOTE, cite, FACTS, CASES, CASE_BUCKETS, TASK_SETS, EVIDENCE_TERMS, MOOD_LOOP } from '../helpers-forming.js';
+import { NOTE, cite, who, FACTS, CASES, CASE_BUCKETS, TASK_SETS, EVIDENCE_TERMS, MOOD_LOOP } from '../helpers-forming.js';
 
 const DEFINITION = 'voluntarily delaying something you intend to do, although you expect to be worse off for the delay';
 
@@ -64,9 +64,7 @@ export default {
         const no = rng.sample(CASES.filter((c) => !c.is), 3);
         return {
           text: `
-            **Procrastination**, as researchers define it, is ${DEFINITION}. Resting, doing a more urgent thing first, changing your mind and waiting for something outside your control are not procrastination.
-
-            **Sort these people.**
+            **Procrastination** is ${DEFINITION}. Rest, a more urgent thing done first, a change of mind and a wait you cannot help are something else. **Sort these people.**
           `,
           items: rng.shuffle([...yes, ...no]).map((c) => ({ text: c.text, bucket: c.is ? 0 : 1, why: c.is ? 'This person chose the delay, still means to do the thing, and expects the delay to cost them: all three parts.' : c.why })),
         };
@@ -166,7 +164,7 @@ export default {
         - **Random assignment.** Chance, such as a coin toss, decides who goes into which group, so that the groups are alike in everything else.
         - **Control group.** One group is measured in the same way but does not get the change, for comparison.
 
-        ${cite('tice2001')} did this with university students who were about to sit a test. They had time to practise for it, with puzzles and games within reach. Some had first been put into a low mood. And some, picked by chance, had been led to believe that their mood was fixed for the time being: nothing they did would change it.
+        ${who('tice2001')} did this with university students who were about to sit a test. They had time to practise for it, with puzzles and games within reach. Some had first been put into a low mood. And some, picked by chance, had been led to believe that their mood was fixed for the time being: nothing they did would change it.
       `,
     },
     {
@@ -221,7 +219,7 @@ export default {
       text: `
         The relief is felt now. The cost is paid later, by "future me".
 
-        There is some evidence that people think of their future selves a little as they think of **other people**. In four small experiments with students, ${cite('pronin2008')} found that the choices people made for their future selves were like the choices they made for someone else, and unlike the choices they made for themselves right now. One choice was how much of a nasty-tasting drink to swallow for a study: people signed their later selves up for more than they would swallow today.
+        There is some evidence that people think of their future selves a little as they think of **other people**. In four small experiments with students, ${who('pronin2008')} found that the choices people made for their future selves were like the choices they made for someone else, and unlike the choices they made for themselves right now. One choice was how much of a nasty-tasting drink to swallow for a study: people signed their later selves up for more than they would swallow today.
 
         This is an idea with some support, not a settled fact. It would explain why handing Thursday's Dana a hard evening feels so easy on Monday.
       `,

@@ -92,7 +92,7 @@ export const CAST = {
 // did not seal), leaving 45 good jars. Jar, lid and label cost $1.00 for every jar filled.
 // The whole batch costs $108, so a good jar carries $2.40, and the card fee on the sale makes it $2.50.
 // (Price $6, materials $2.40 a jar, pitch $240 a month, insurance $40 and phone $20 are the same figures
-// as in the later lessons of the course: see helpers-growing.js, AMARA_APRIL.)
+// as in the later lessons of the course: see helpers-growing.js, AMARA_DECEMBER.)
 export const AMARA = {
   price: 6,                                  // what a customer pays for a jar
   ingredients: { kg: 15, cost: 60 },
@@ -178,8 +178,8 @@ export const BULK = [
 // the other lines are given for one unit, in cents. Priya's shirt comes to the $12 used later in the course.
 export const LISTS = [
   { who: 'Priya', she: 'she', makes: 'prints T-shirts', unit: 'T-shirt', mainLabel: 'One blank shirt',
-    bulk: (n, c) => `a blank shirt, from a pack of **${n}** for **${c}**`, packs: [[10, 80]],
-    others: [['printing ink', [100]], ['a postal bag and postage', [300]]] },
+    bulk: (n, c) => `a blank shirt, from a pack of **${n}** for **${c}**`, packs: [[10, 70]],
+    others: [['printing ink', [100]], ['a postal bag and postage', [400]]] },   // shirt and ink 8, bag and postage 4: lesson 4's split
   { who: 'Ravi', she: 'he', makes: 'makes candles', unit: 'candle', mainLabel: 'Wax for one candle',
     bulk: (n, c) => `wax, from a block that makes **${n} candles** for **${c}**`, packs: [[20, 30], [40, 80], [50, 100]],
     others: [['a wick', [10, 20]], ['a glass and lid', [60, 80, 90]]] },

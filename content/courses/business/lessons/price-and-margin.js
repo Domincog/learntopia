@@ -431,7 +431,7 @@ export default {
         Many makers do not sell every unit themselves. Whoever stands in between takes a share.
 
         - A shop buys from the maker at the **wholesale price** and sells to the public at the **retail price**, the price on the shelf. The gap pays the shop's rent and staff.
-        - A **distributor** buys from many makers and supplies many shops, and takes a share of its own.
+        - A **distributor** buys from many makers, supplies many shops and takes its own share.
         - A marketplace website or a card company takes a **percentage fee** from each sale.
 
         The size of the share varies a great deal from trade to trade. Some examples, not rules:
@@ -443,7 +443,7 @@ export default {
         | Distributors of groceries | ${money(Math.round(share(WHOLESALE.rows, 'Groceries')))} |
         | Distributors of clothing and cloth | ${money(Math.round(share(WHOLESALE.rows, 'Clothing and cloth')))} |
 
-        *What was left after paying for the goods themselves. Source: ${RETAIL.source} and Annual Wholesale Trade Survey, ${RETAIL.year}.*
+        *What was left after paying for the goods themselves, to the nearest dollar. Source: ${RETAIL.source} and Annual Wholesale Trade Survey, ${RETAIL.year}.*
       `,
     },
     {

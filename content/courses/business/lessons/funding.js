@@ -289,7 +289,7 @@ export default {
         r`
 - A **co-operative** is owned and run by its members: its workers, its customers or its suppliers. Usually each member has one vote, however much money they put in.
 - A **non-profit** or **charity** has no owners who take a profit. Any surplus must go to its purpose. It may still sell things and pay wages.
-- A **social enterprise** trades like a business for a social purpose. Some countries have company forms for it that cap or lock the profits:`,
+- A **social enterprise** trades like a business for a social purpose. Some countries have company forms for it:`,
         table(['Country', `A company form built for a purpose (${LEGAL_FORMS_YEAR})`], LEGAL_FORMS.map((f) => [f.country, f.social])),
         r`The rules behind these names differ a great deal from country to country.`,
       ),

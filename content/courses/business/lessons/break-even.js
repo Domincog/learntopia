@@ -65,9 +65,9 @@ export default {
       id: 'hook',
       type: 'choice',
       mode: 'predict',
-      title: 'A busy month',
+      title: 'The first month',
       text: r`
-        Kofi and Lena run a coffee cart. Last month they sold **${CART.hookCups} cups** at ${money(CART.price)} each. A cup costs them ${money(CART.variable)} in coffee, milk, the cup itself and the card fee. The pitch for the cart, the card reader and the insurance come to ${money(CART.fixedMonth)} a month.
+        Kofi and Lena run a coffee cart. Last month, their first, they sold **${CART.hookCups} cups** at ${money(CART.price)} each. A cup costs them ${money(CART.variable)} in coffee, milk, the cup itself and the card fee. The pitch for the cart, the card reader and the insurance come to ${money(CART.fixedMonth)} a month.
 
         **Your guess: how did the month end?**
       `,

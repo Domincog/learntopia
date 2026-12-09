@@ -133,6 +133,8 @@ export default {
         | **${aw2(L.specialists)}** to ${aw2(L.moulds - 0.01)} | only a few specialist moulds and yeasts, slowly |
         | below ${aw2(L.specialists)} | nothing |
 
+        Each figure is the lowest water activity at which growth has been found when everything else suits the microbe, rounded as reference tables give it. The tables differ a little. For *Staphylococcus aureus* most give ${aw2(L.staph)}, one standard reference has recorded growth down to 0.83, and the food rules of several countries draw their line at 0.85. So read a rung as "about here", and never as a promise.
+
         :::example Worked example: a salami at 0.82
         Start at the top rung. Is 0.82 at least ${aw2(L.bacteria)}? No: most bacteria are stopped. At least ${aw2(L.staph)}? No: *Staphylococcus aureus* is stopped too. At least ${aw2(L.moulds)}? **Yes.** So moulds and yeasts can grow on it, and no bacterium on the ladder can.
         :::
@@ -205,12 +207,12 @@ export default {
         if (s.zone === 'staph') return `At ${aw2(s.aw)}, most bacteria are stopped, but *Staphylococcus aureus* is not: it grows down to ${aw2(L.staph)}. Go a little lower.`;
         return `At ${aw2(s.aw)}, the bacteria are stopped, but so are most moulds and yeasts. That is drier than the maker needs. Come back up a little.`;
       },
-      solution: { aw: 0.84 },
+      solution: { aw: 0.82 },
       hints: [`Watch the list under the scale. You want both lines about bacteria to say "cannot grow" while the line for most moulds and yeasts still says "can grow".`],
       explain: `
-        Anywhere from ${aw2(L.moulds)} to ${aw2(L.staph - 0.01)} works: below the lowest rung for a bacterium, and still above the rung for most moulds. This is why a dry sausage can grow a coat of mould on its skin and yet does not rot from the inside.
+        On this ladder, anywhere from ${aw2(L.moulds)} to ${aw2(L.staph - 0.01)} works: below the lowest rung for a bacterium, and still above the rung for most moulds. This is why a dry sausage can grow a coat of mould on its skin and yet does not rot from the inside.
 
-        Makers of real products do not rely on one number alone. They follow tested recipes and combine drying with salt, acid and cold, as the next lesson shows.
+        The rungs are rounded, and a real maker leaves a margin below them. Makers of real products do not rely on one number alone, either. They follow tested recipes and combine drying with salt, acid and cold, as the next lesson shows.
       `,
     },
     {
@@ -250,9 +252,11 @@ export default {
       type: 'info',
       title: 'Water moves towards the thirstier food',
       text: `
-        Seal two foods together in one pack and water starts to travel between them, through the air in the pack. It always leaves the food with the **higher water activity** and enters the one with the lower. It stops when the two water activities are equal.
+        Lesson 2 said that water moves from wetter foods to drier ones until the two are "in balance". Water activity makes that exact.
 
-        It does **not** stop when the two hold equal amounts of water. Those are different things.
+        Seal two foods together in one pack and water starts to travel between them, through the air in the pack. It always leaves the food with the **higher water activity** and enters the one with the lower. It stops when the two water activities are equal: that is the balance.
+
+        It does **not** stop when the two hold equal amounts of water. Those are different things. A food that holds more water can even be the one that takes water in, when sugar or salt is holding its water tightly.
 
         :::example Worked example: raisins and cereal flakes in one bag
         | | Water content | Water activity |

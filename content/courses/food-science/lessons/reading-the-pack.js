@@ -214,7 +214,7 @@ export default {
         - 100 g is 100 ÷ ${CLUSTERS.serving} = ${g1(100 / CLUSTERS.serving)} servings, so ${g1(SUGARS_SERVING)} × ${g1(100 / CLUSTERS.serving)} = **${g1(CLUSTERS.sugars)} g** per 100 g.
         :::
 
-        Energy is printed in kilojoules (kJ) and in kilocalories (kcal), two units for the same thing.
+        Two lines need a word. **Energy** is the fuel the body can get from the food. It is printed in kilojoules (kJ) and in kilocalories (kcal), two units for the same thing. **Saturates**, short for saturated fat, are one kind of fat: the kind that is solid at room temperature, as in butter. "Of which" means "this part of the line above": the saturates are part of the fat, and the sugars are part of the carbohydrate.
       `,
       figure: PANEL,
     },
@@ -308,6 +308,8 @@ export default {
         | Scheme, where and since when | What it shows |
         |---|---|
         ${FRONT_OF_PACK.map((f) => `| **${f.name}**: ${f.where}, ${f.since} | ${f.shows} |`).join('\n        ')}
+
+        A traffic light is a band for one amount in 100 g: green for a low amount, amber for a medium one, red for a high one. It describes what is in the food. It is not a verdict on the food, and it does not say how much of it anyone should eat.
 
         A summary is quick to read, and it has limits. Each scheme has its own formula, so two schemes need not agree about one food. Traffic lights go by the amount in 100 g, which may not be the amount eaten.
       `,

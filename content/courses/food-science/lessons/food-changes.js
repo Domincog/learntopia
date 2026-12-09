@@ -238,7 +238,7 @@ export default {
           { text: cap(pair.b), why: 'Rancidity is fat reacting with oxygen, so the food with more unsaturated fat is the one at risk. This one has far less.' },
         ];
         if (flip) options.reverse();
-        options.push({ text: 'Neither: both are dry, and dry food does not change', why: 'Dry food is safe from microbes, which need water. Oxidation needs only fat and oxygen, so a dry food can still go rancid.' });
+        options.push({ text: 'Neither: both are dry, and dry food does not change', why: 'Microbes cannot grow in a dry food, because they need water. Oxidation needs only fat and oxygen, so a dry food can still go rancid.' });
         return {
           text: `
             Rancidity is fat reacting with the oxygen of the air. Unsaturated fat, the kind in plant oils and nuts, goes fastest.

@@ -6,8 +6,8 @@
  *
  * {
  *   type: 'discount-curve',
- *   soon: { amount: 50, day: 90 },    // the smaller reward, which comes first
- *   late: { amount: 60, day: 120 },   // the larger reward, which comes later
+ *   soon: { amount: 500, day: 90 },   // the smaller reward, which comes first
+ *   late: { amount: 600, day: 120 },  // the larger reward, which comes later
  *   k: 0.01,          // how steeply a delay shrinks a reward, per day (see the model below)
  *   today: 0,         // where "today" starts
  *   step: 5,          // "today" moves in steps of this many days
@@ -18,7 +18,9 @@
  *
  * State: { today, soon, late, prefers, cross, seen, swapped }
  *   today    the day "today" stands on
- *   soon     what the sooner reward feels worth from there (two decimals); `late` likewise
+ *   soon     what the sooner reward feels worth from there (two decimals); `late` likewise.
+ *            The picture shows both rounded to whole units, so choose amounts large enough for
+ *            neighbouring days to differ by a whole unit (hundreds, not tens).
  *   prefers  'late' | 'soon' | 'equal': which of the two feels worth more from there
  *   cross    the day on which the two feel worth the same, or null if there is no such day
  *            between day 0 and the day of the sooner reward
@@ -38,7 +40,7 @@
  * Keyboard: focus "today" and press ← → (Shift: five steps). A tap or click on the
  * chart moves "today" there.
  */
-import { frame, plane, drawAxes, handle, readout, hue, s, h, clamp, tidy, svgPoint, addStyles } from './kit.js';
+import { frame, plane, drawAxes, handle, readout, niceStep, hue, s, h, clamp, tidy, svgPoint, addStyles } from './kit.js';
 import { play } from '../core/audio.js';
 
 addStyles('discount-curve', `
@@ -93,8 +95,8 @@ export function describe(v, soon, late, unit = '$') {
 }
 
 export default function create(spec, env) {
-  const soon = { amount: 50, day: 90, ...(spec.soon || {}) };
-  const late = { amount: 60, day: 120, ...(spec.late || {}) };
+  const soon = { amount: 500, day: 90, ...(spec.soon || {}) };
+  const late = { amount: 600, day: 120, ...(spec.late || {}) };
   const k = spec.k > 0 ? spec.k : 0.01;
   const step = spec.step > 0 ? spec.step : 5;
   const unit = spec.unit != null ? spec.unit : '$';
@@ -110,10 +112,13 @@ export default function create(spec, env) {
   const fr = frame({ width, height, compact: env.compact, label: spec.alt || 'Two rewards on a time line and what each feels worth today' });
   const { svg } = fr;
   const top = Math.ceil((late.amount * 1.22) / 10) * 10;
-  const pl = plane({ x: [0, max], y: [0, top], width, height, pad: { l: 50, r: 16, t: 26, b: 40 } });
-  svg.appendChild(drawAxes(pl, { xStep: max <= 60 ? 10 : max <= 150 ? 30 : 60, yStep: top <= 40 ? 5 : top <= 100 ? 20 : 50, yFormat: (v) => `${unit}${v}`, grid: true }));
-  svg.appendChild(s('text.axis-label', { x: pl.right, y: height - 6, 'text-anchor': 'end' }, 'days'));
-  svg.appendChild(s('text.axis-label', { x: pl.left + 6, y: 14, 'text-anchor': 'start' }, 'what it feels worth today'));
+  const pl = plane({ x: [0, max], y: [0, top], width, height, pad: { l: 50, r: 16, t: 46, b: 48 } });
+  const xStep = max <= 60 ? 10 : max <= 150 ? 30 : 60;
+  // The "today" handle rides on the time axis, so the day numbers are written below it and the 0 of the money axis is left out.
+  svg.appendChild(drawAxes(pl, { xStep, yStep: niceStep(top, 4), yFormat: (v) => (v === 0 ? '' : `${unit}${v}`), xTicks: false, grid: true }));
+  for (let d = 0; d <= max; d += xStep) svg.appendChild(s('text.tick-label', { x: pl.sx(d), y: pl.bottom + 27, 'text-anchor': 'middle' }, String(d)));
+  svg.appendChild(s('text.axis-label', { x: pl.right, y: height - 5, 'text-anchor': 'end' }, 'day'));
+  svg.appendChild(s('text.axis-label', { x: 8, y: 15, 'text-anchor': 'start' }, 'what each reward feels worth today'));
 
   const rewards = [
     { r: soon, color: 'orange', name: 'smaller, sooner' },
@@ -139,7 +144,7 @@ export default function create(spec, env) {
     return { r, color, past, ahead };
   });
 
-  const nowLine = s('line', { y1: pl.top - 4, y2: pl.bottom, stroke: 'var(--ink)', 'stroke-width': 2.5, 'stroke-dasharray': '3 6', 'stroke-linecap': 'round' });
+  const nowLine = s('line', { y1: pl.top - 6, y2: pl.bottom, stroke: 'var(--ink)', 'stroke-width': 2.5, 'stroke-dasharray': '3 6', 'stroke-linecap': 'round' });
   const nowText = s('text.fig-label', { y: pl.top - 10, 'text-anchor': 'middle' }, 'today');
   svg.append(nowLine, nowText);
   const dots = parts.map(({ color }) => {
@@ -150,8 +155,10 @@ export default function create(spec, env) {
   });
 
   const roDay = readout('today is', { digits: 0 });
-  const roSoon = readout(`${unit}${soon.amount} feels like`, { digits: 0, color: 'orange' });
-  const roLate = readout(`${unit}${late.amount} feels like`, { digits: 0, color: 'blue' });
+  // readout labels are read as inline markdown, where a bare $ would open a formula
+  const plain = (text) => text.replace(/\$/g, '\\$');
+  const roSoon = readout(plain(`${unit}${soon.amount} feels like`), { digits: 0, color: 'orange' });
+  const roLate = readout(plain(`${unit}${late.amount} feels like`), { digits: 0, color: 'blue' });
   const verdict = h('p.w-hint.dc-verdict', { 'aria-live': 'polite' });
   if (!env.compact) {
     fr.readouts.append(roDay.el, roSoon.el, roLate.el);
@@ -168,7 +175,7 @@ export default function create(spec, env) {
     const x = pl.sx(today);
     nowLine.setAttribute('x1', x);
     nowLine.setAttribute('x2', x);
-    nowText.setAttribute('x', clamp(x, pl.left + 20, pl.right - 20));
+    nowText.setAttribute('x', clamp(x, 24, pl.right - 20));
     parts.forEach((p, i) => {
       p.past.setAttribute('d', today > 0 ? curvePath(p.r, 0, today) : '');
       p.ahead.setAttribute('d', curvePath(p.r, today, p.r.day));
@@ -240,6 +247,6 @@ export default function create(spec, env) {
 
 // Shown in the gallery at #/dev/widgets and mounted by the smoke test.
 export const examples = [
-  { title: 'discount-curve: $50 on day 90 or $60 on day 120', spec: { type: 'discount-curve', soon: { amount: 50, day: 90 }, late: { amount: 60, day: 120 }, k: 0.01, today: 0, step: 5, alt: 'Two rewards on a time line: $50 on day 90 and $60 on day 120, each with a curve of what it feels worth on earlier days' } },
-  { title: 'discount-curve: a picture, seen from close up', spec: { type: 'discount-curve', soon: { amount: 20, day: 40 }, late: { amount: 30, day: 60 }, k: 0.05, today: 30, step: 2, static: true, alt: 'Two rewards, seen from ten days before the first: the smaller, sooner one feels worth more' } },
+  { title: 'discount-curve: $500 on day 90 or $600 on day 120', spec: { type: 'discount-curve', soon: { amount: 500, day: 90 }, late: { amount: 600, day: 120 }, k: 0.01, today: 0, step: 5, alt: 'Two rewards on a time line: $500 on day 90 and $600 on day 120, each with a curve of what it feels worth on earlier days' } },
+  { title: 'discount-curve: a picture, seen from close up', spec: { type: 'discount-curve', soon: { amount: 200, day: 40 }, late: { amount: 300, day: 60 }, k: 0.05, today: 30, step: 2, static: true, alt: 'Two rewards, seen from ten days before the first: the smaller, sooner one feels worth more' } },
 ];

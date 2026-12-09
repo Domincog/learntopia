@@ -365,5 +365,5 @@ export default {
     '**Insurance** pools risk: one household\'s year is unpredictable, a thousand households\' year is not. Expected loss = chance × size.',
     'On average insurance costs more than it pays out, by design. It is worth it for losses that would be ruinous, and rarely for losses a cushion could absorb.',
   ],
-  next: 'Next: money that will not be needed for many years can be put to work. What do you own when you own a share?',
+  next: 'Next: when income stops or wobbles. How long savings last, what a balance really shows, and why some of what comes in is not there to spend.',
 };

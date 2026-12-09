@@ -246,9 +246,11 @@ const FACTS = {
     India: ['sole proprietorship', /private limited company/, /Section 8 company/],
   },
   // invented worked examples, typed again
-  amaraApril: { revenue: 1200, costOfSold: 480, gross: 720, running: 420, net: 300, grossMargin: 60, netMargin: 25 },
+  // Amara's December (not a month of lesson 6's spring forecast): 200 jars, and the 300 of fixed costs of lesson 3
+  amaraDecember: { month: 'December', revenue: 1200, costOfSold: 480, gross: 720, running: 300, net: 420, grossMargin: 60, netMargin: 35 },
   cashBook: { opening: 150, balances: [60, 300, 240, 400], totalIn: 400, totalOut: 150 },
-  coffee: { price: 4, tax: 0.4, cups: 200, takings: 880, taxTotal: 80, revenue: 800 },
+  // the cart's coffee costs the 3 dollars of lessons 5 and 6, before tax
+  coffee: { price: 3, taxCents: 30, cups: 200, takings: 660, taxTotal: 60, revenue: 600 },
   quarter: { profit: 1500, aside: 300 },
   funnel: { people: [500, 100, 50, 25], conversion: 5, ofTasters: 50, repeat: 40 },
   priya: { spend: 120, visitors: 600, customers: 12, cost: 10, contribution: 8, firstSales: 96, three: 24 },
@@ -305,11 +307,11 @@ test('the arithmetic helpers and the worked examples agree with a second derivat
   assert.equal(H.money(4, 2), '\\$4.00');
   assert.equal(H.thousands(1234567), '1,234,567');
 
-  // Amara's April: built up line by line instead of by the helper's subtraction
-  const A = H.AMARA_APRIL;
+  // Amara's December: built up line by line instead of by the helper's subtraction
+  const A = H.AMARA_DECEMBER;
   let sold = 0; for (const [, v] of A.sold) sold += v;
   let running = 0; for (const [, v] of A.running) running += v;
-  const F = FACTS.amaraApril;
+  const F = FACTS.amaraDecember;
   assert.equal(A.jars * A.price, F.revenue);
   assert.equal(sold, F.costOfSold);
   assert.equal(Math.round(A.jars * A.unitCost), F.costOfSold, 'the cost of the jars sold is 200 times the unit cost of lesson 3');
@@ -319,8 +321,13 @@ test('the arithmetic helpers and the worked examples agree with a second derivat
   assert.equal(F.costOfSold + F.running + F.net, F.revenue, 'the three parts of the bar make up the revenue');
   const pnl = textOfStep('records', 'teach-pnl');
   for (const v of [F.revenue, F.costOfSold, F.gross, F.running, F.net]) assert.ok(dollars(pnl).includes(v), `teach-pnl shows ${v}`);
+  // the month is named, it is not one of lesson 6's forecast months, and the running costs are tied to lesson 3
+  assert.equal(A.month, F.month);
+  assert.ok(pnl.includes(`Amara's ${F.month}`) && /pitch, insurance, phone/.test(pnl), 'teach-pnl names the month and says what the running costs are');
   const margins = textOfStep('records', 'teach-margins');
-  assert.ok(margins.includes('**60%**') && margins.includes('**25%**') && margins.includes('0.60') && margins.includes('0.25'));
+  assert.ok(margins.includes(`Amara's ${F.month}`));
+  for (const { step, t } of allText('records')) assert.ok(!/\b(March|April|May|June)\b/.test(t), `records/${step.id} does not re-use a month of lesson 6's forecast: ${t}`);
+  assert.ok(margins.includes('**60%**') && margins.includes('**35%**') && margins.includes('0.60') && margins.includes('0.35'));
 
   // the worked cash book: a running sum kept here
   const CB = H.CASH_BOOK_EXAMPLE;
@@ -331,16 +338,17 @@ test('the arithmetic helpers and the worked examples agree with a second derivat
   assert.deepEqual([done.balances, done.totalIn, done.totalOut, done.closing], [bals, tin, tout, CB.opening + tin - tout]);
   const cbText = textOfStep('records', 'teach-cashbook');
   for (const v of [...bals, tin, tout]) assert.ok(dollars(cbText).includes(v), `teach-cashbook shows ${v}`);
+  assert.ok(/first week of September/.test(cbText) && CB.rows.every((row) => / Sep$/.test(row.date)), 'the worked cash book is a week of September');
 
   // the coffee cart's Saturday and the quarter's profit, in cents
   const C = FACTS.coffee;
-  assert.equal(C.price * 100 * FACTS.verdia.salesTax / 100, C.tax * 100);
-  assert.equal(C.cups * (C.price * 100 + C.tax * 100), C.takings * 100);
+  assert.equal(C.price * 100 * FACTS.verdia.salesTax / 100, C.taxCents);
+  assert.equal(C.cups * (C.price * 100 + C.taxCents), C.takings * 100);
   assert.equal(C.takings - C.revenue, C.taxTotal);
   const hook = textOfStep('records', 'hook');
   assert.ok(dollars(hook).includes(C.takings));
   const st = textOfStep('records', 'teach-sales-tax');
-  for (const v of [4, 0.4, 4.4, C.takings, C.taxTotal, C.revenue]) assert.ok(dollars(st).some((x) => Math.abs(x - v) < 1e-9), `teach-sales-tax shows ${v}`);
+  for (const v of [C.price, C.taxCents / 100, C.price + C.taxCents / 100, C.takings, C.taxTotal, C.revenue]) assert.ok(dollars(st).some((x) => Math.abs(x - v) < 1e-9), `teach-sales-tax shows ${v}`);
   const aside = textOfStep('records', 'teach-set-aside');
   assert.ok(dollars(aside).includes(FACTS.quarter.profit) && dollars(aside).includes(FACTS.quarter.aside));
   assert.equal(FACTS.quarter.profit / 100 * FACTS.verdia.setAside, FACTS.quarter.aside);
@@ -512,7 +520,7 @@ test('records: generated steps', () => {
   }, 20);
 
   eachVariant('records', 'not-yours', (s, text) => {
-    const [rate] = grab(/about \*\*(\d+)%\*\* of its profit/, text).map(number);
+    const [rate] = grab(/sets? aside \*\*(\d+)%\*\* of the profit for the tax on profit/, text).map(number);
     const [account] = grab(/account holds \*\*\\\$([\d,]+)\*\*/, text).map(number);
     const [salesTax] = grab(/includes \*\*\\\$([\d,]+)\*\* of sales tax/, text).map(number);
     const [profit] = grab(/profit for the three months was \*\*\\\$([\d,]+)\*\*/, text).map(number);
@@ -893,6 +901,31 @@ test('sales-funnel: the gallery examples and the lesson specs are well formed', 
 });
 
 /* -------------------------------------------------------------- completeness */
+
+test('joins with lessons 3 to 6: the same people keep the same numbers', async () => {
+  const numbers = await import('../content/courses/business/helpers-numbers.js');
+  const offer = await import('../content/courses/business/helpers-offer.js');
+  // the coffee cart: the price of a cup, and the fixed costs in the generated statement
+  assert.equal(FACTS.coffee.price, numbers.CART.price, 'a coffee costs what it costs in lessons 5 and 6');
+  const cart = H.PNL_CASES.find((c) => c.owner === 'Kofi and Lena');
+  for (const pick of [0, 1]) assert.equal(cart.running.reduce((t, [, amounts]) => t + amounts[Math.min(pick, amounts.length - 1)], 0), numbers.CART.fixedMonth);
+  // Amara: December is a month of its own (twice the market jars of the spring), with the fixed costs of lesson 3
+  const D = H.AMARA_DECEMBER;
+  assert.ok(!numbers.SPRING.months.includes(D.month), 'the profit and loss month is not a month of the cash forecast');
+  assert.deepEqual(D.running, offer.AMARA.fixed.map((f) => [f.label, f.cost]), 'her running costs are the fixed costs of lesson 3');
+  assert.equal(D.running.reduce((t, [, v]) => t + v, 0), numbers.AMARA.fixedMonth);
+  const extra = H.FIRST_TESTS.find((c) => c.who === 'Amara').others[0];
+  assert.equal(number(/(\d+) more jars/.exec(extra.a)[1]), D.jars - numbers.SPRING.marketJars);
+  assert.equal(number(/made (\d+) extra last December/.exec(extra.note)[1]), D.jars - numbers.SPRING.marketJars, 'what December showed she can make');
+  // the worked cash book: one Saturday of market jars, a quarter of the month's pitch, and the shop's 40 jars
+  const rows = H.CASH_BOOK_EXAMPLE.rows;
+  assert.equal(rows.find((row) => /Pitch fee/.test(row.what)).out * 4, offer.AMARA.fixed[0].cost);
+  assert.equal(rows.find((row) => /Market sales/.test(row.what)).in % numbers.AMARA.price, 0);
+  assert.equal(rows.find((row) => /Shop pays/.test(row.what)).in, numbers.AMARA.shopJars * numbers.AMARA.shopPrice);
+  // Tomás's box of brake cables costs what one box of lesson 3 costs
+  const [n, cost] = /box of (\d+) brake cables costs him \\\$(\d+)/.exec(H.VAN_PLAN[1].text).slice(1).map(number);
+  assert.ok(offer.BULK.find((b) => b.who === 'Tomás').packs.some(([pn, pc]) => pn === n && pc === cost));
+});
 
 test('every generated step of the four lessons is re-derived above', () => {
   for (const id of LESSONS) {

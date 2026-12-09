@@ -416,5 +416,61 @@ export const MIND_TRAPS = [
   { name: 'Following the crowd', means: 'taking what many others are doing as proof that it is wise', example: 'Buying something because everyone online seems to be buying it' },
 ];
 
+/* ------------------------------- added lesson · when income stops or wobbles */
+// Marks as above; these facts were checked in December 2026.
+
+/** How many months `savings` last when `spending` leaves each month and `income` still comes in. */
+export const runwayMonths = (savings, spending, income = 0) => savings / (spending - income);
+/** What is in a buffer account after each month: last month's balance, plus the pay, minus a level wage. */
+export function bufferBalances(start, pays, wage) {
+  const out = [];
+  let balance = start;
+  for (const pay of pays) { balance = balance + pay - wage; out.push(balance); }
+  return out;
+}
+
+// INVENTED. Six months of take-home pay for someone whose hours change from week to week, and the buffer
+// account the lesson runs them through. The pays add up to 13,800: an average of 2,300 a month.
+export const UNEVEN_PAY = { name: 'Farid', pays: [1600, 2900, 2000, 1500, 3400, 2400], buffer: 1200, lowerWage: 2100 };
+
+// [S] Which bills come first when money will not cover all of them. Three debt-advice bodies give the same
+// order, by what happens if a bill goes unpaid: housing, energy and water, and other essentials first; credit
+// cards and unsecured loans after, with the lender told early.
+//   United Kingdom: StepChange Debt Charity, "What debts to pay first" (priority debts: rent or mortgage,
+//     council tax, court fines, energy; "the consequences of not paying them are more serious").
+//   Australia: National Debt Helpline, "Prioritise your debts" (rent or mortgage first, then rates, the car
+//     needed for work, energy and water; cards and personal loans after, with hardship arrangements).
+//   United States: Consumer Financial Protection Bureau, "Behind on bills?" (weigh the risk of not paying each
+//     bill; keep housing and utilities; call before a payment is missed).
+export const BILL_ORDER_SOURCES = [
+  { country: 'United Kingdom', body: 'StepChange' },
+  { country: 'Australia', body: 'the National Debt Helpline' },
+  { country: 'United States', body: 'the Consumer Financial Protection Bureau' },
+];
+
+// [S] How four tax offices collect income tax from self-employed people during the year (ungraded table).
+//   United States: estimated tax, four payments a year (IRS, "Estimated taxes").
+//   United Kingdom: payments on account, two a year, by 31 January and 31 July, each half of the previous
+//     year's bill (gov.uk, "Understand your Self Assessment tax bill").
+//   Australia: PAYG instalments, usually every quarter (ATO, "PAYG instalments").
+//   Canada: instalments, usually every quarter (Canada Revenue Agency).
+export const TAX_ADVANCE = [
+  { country: 'United States', system: 'Estimated tax', when: 'four payments a year' },
+  { country: 'United Kingdom', system: 'Payments on account', when: 'two a year, by 31 January and 31 July' },
+  { country: 'Australia', system: 'PAYG instalments', when: 'usually every quarter' },
+  { country: 'Canada', system: 'Instalments', when: 'usually every quarter' },
+];
+export const TAX_ADVANCE_YEAR = 2026;
+
+// Fixed-term deposits. [K] the names: certificate of deposit (United States), fixed-rate bond (United Kingdom),
+// term deposit (Australia). [S] Early-withdrawal penalties at US banks are commonly a number of days' or months'
+// interest (90 days or 3 months at several large banks in 2026), and a penalty larger than the interest earned
+// so far is taken out of the sum deposited. The deposit, rate and penalty of the lesson are INVENTED.
+export const TERM_NAMES = [
+  { country: 'United States', name: 'certificate of deposit, or CD' },
+  { country: 'United Kingdom', name: 'fixed-rate bond' },
+  { country: 'Australia', name: 'term deposit' },
+];
+
 /** Join paragraphs (and tables built elsewhere) into one piece of lesson text. */
 export const paras = (...parts) => parts.filter(Boolean).join('\n\n');

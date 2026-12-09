@@ -47,6 +47,9 @@
  * the temperature and whether salt or sugar is doing the work):
  *   most bacteria 0.91 · Staphylococcus aureus 0.86 · most moulds and yeasts 0.80 ·
  *   a few specialist (dry-loving) moulds and (sugar-loving) yeasts 0.60 · nothing grows below 0.60.
+ * Each figure is the lowest value at which growth has been found with everything else in the microbe's favour,
+ * as most reference tables round it. For Staphylococcus aureus the tables give 0.86; ICMSF (1996) records growth
+ * down to 0.83, and US rules use 0.85. A lesson should not grade a value between 0.83 and 0.86.
  * Sources: Beuchat, Cereal Foods World 26 (1981), as tabulated in Fontana (2000) and Kansas State University
  * MF3674 (2024); US FDA, Water Activity (aw) in Foods (1984); IFT/FDA, Evaluation and Definition of
  * Potentially Hazardous Foods (2001), chapter 3.

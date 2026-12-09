@@ -113,7 +113,7 @@ export const STUDIES = {
     authors: 'Nava Ashraf, Dean Karlan and Wesley Yin', cite: 'Ashraf, Karlan and Yin, 2006', year: 2006,
     source: 'Tying Odysseus to the mast: evidence from a commitment savings product in the Philippines. Quarterly Journal of Economics 121(2), 635–672.',
     sample: '1,777 clients of a rural bank in the Philippines, put by chance into three groups. 710 were offered the account.',
-    finding: '202 of the 710 (28%) opened the commitment account, which paid the same interest as an ordinary account and could not be emptied until a date or a sum the client had chosen. After twelve months the average savings balance of the group offered the account was about 80% higher than the comparison group\'s.',
+    finding: '202 of the 710 (28%) opened the commitment account, which paid the same interest as an ordinary account and could not be emptied until a date or a sum the client had chosen. After twelve months the average savings balance of the group offered the account had grown by about 80 percentage points more than the comparison group\'s, measured against the starting balance. About half of those who opened an account paid nothing in after the opening deposit.',
     status: 'One randomised field experiment with one bank.',
     checked: '[R] J-PAL evaluation summary; the paper\'s abstract as quoted by Innovations for Poverty Action',
   },
@@ -137,7 +137,7 @@ export const STUDIES = {
     authors: 'David Neal, Wendy Wood, Mengju Wu and David Kurlander', cite: 'Neal, Wood, Wu and Kurlander, 2011', year: 2011,
     source: 'The pull of the past: when do habits persist despite conflict with motives? Personality and Social Psychology Bulletin 37(11), 1428–1437.',
     sample: 'Study 1: 98 people at a campus cinema and 60 in a meeting room. Study 2: 89 people at the cinema.',
-    finding: 'Popcorn was fresh (popped an hour before) or stale (seven days old). People with a strong habit of eating popcorn at the cinema ate about as much of the stale as of the fresh there, although they said they disliked it. In a meeting room, watching music videos, they ate much less of the stale. People without the habit ate less of the stale everywhere. In study 2, eating with the hand they do not normally use also broke the pattern.',
+    finding: 'Popcorn was fresh (popped an hour before) or stale (seven days old). People with a strong habit of eating popcorn at the cinema ate about as much of the stale as of the fresh there, although they said they disliked it. In a meeting room, watching music videos, they too ate less of the stale (for the strong-habit group this difference was only marginally significant). People without the habit ate less of the stale everywhere. In study 2, eating with the hand they do not normally use also broke the pattern.',
     status: 'Two studies from one laboratory, with students. Not a large independent replication.',
     checked: '[P] full text (the author\'s university page)',
   },
@@ -152,7 +152,7 @@ export const STUDIES = {
   lally2010: {
     authors: 'Phillippa Lally, Cornelia van Jaarsveld, Henry Potts and Jane Wardle', cite: 'Lally and colleagues, 2010', year: 2010,
     source: 'How are habits formed: modelling habit formation in the real world. European Journal of Social Psychology 40(6), 998–1009.',
-    sample: '96 volunteers in London; 82 gave enough data; a curve could be fitted for 62 and fitted well for 39.',
+    sample: '96 volunteers in a study run in London; 82 gave enough data; a curve could be fitted for 62 and fitted well for 39.',
     finding: 'Each chose one small eating, drinking or activity behaviour to do daily after the same cue, for 12 weeks, and rated each day how automatic it felt. Automaticity rose quickly at first and then levelled off. For the 39, the modelled time to reach 95% of the plateau had a median of 66 days and ranged from 18 to 254. Missing one opportunity did not measurably affect the process.',
     status: 'One small study with self-rated automaticity; the longest times are estimates beyond the 84 days observed. Later work agrees on the main points: a review of 20 studies (Singh and colleagues, 2024) and a study of gym visits and hospital hand-washing (Buyalskaya and colleagues, 2023).',
     checked: '[P] published abstract (Crossref); [R] British Psychological Society Research Digest',
@@ -249,8 +249,12 @@ export const STUDIES = {
   },
 };
 
-/** "Steel, 2007": the form in which a lesson names a study. */
+/** "Steel, 2007": the form in which a lesson names a study in brackets. */
 export const cite = (id) => STUDIES[id].cite;
+/** "Steel (2007)": the form for the subject of a sentence. */
+export const who = (id) => STUDIES[id].cite.replace(/, (\d{4})$/, ' ($1)');
+/** 1777 -> "1,777" */
+export const grouped = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
 /* ------------------------------------------------------------------------ key numbers */
 
@@ -342,7 +346,7 @@ export const EVIDENCE_TERMS = [
 // feels worth A / (1 + K × D). K is made up to show the shape clearly; real people differ widely.
 export const K = 0.01;
 export const feltWorth = (amount, days) => amount / (1 + K * days);
-export const CURVE = { soon: { amount: 50, day: 90 }, late: { amount: 60, day: 120 }, step: 5 };
+export const CURVE = { soon: { amount: 500, day: 90 }, late: { amount: 600, day: 120 }, step: 5 };
 
 // One person who shows a preference reversal, and people who do not.
 export const REVERSALS = [
@@ -408,11 +412,11 @@ export const NOT_DEVICES = [
 
 // The five common kinds of cue, each with one example.
 export const CUE_KINDS = [
-  ['A place', 'Walking into the kitchen'],
-  ['A time', 'The clock reaching one in the afternoon'],
-  ['The action just before', 'Having just brushed your teeth'],
-  ['A feeling', 'Feeling bored in a queue'],
-  ['Other people', 'Meeting the colleague you always have coffee with'],
+  ['A place', 'The corner of the kitchen where the kettle stands'],
+  ['A time', 'One o\'clock in the afternoon'],
+  ['The action just before', 'Having just finished brushing your teeth'],
+  ['A feeling', 'A wave of boredom'],
+  ['Other people', 'The colleague you always have coffee with appears'],
 ];
 
 // Small habits of made-up people, taken apart into cue, action and reward.

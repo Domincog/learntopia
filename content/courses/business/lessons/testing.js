@@ -166,7 +166,7 @@ export default {
       type: 'info',
       title: 'The ladder of evidence',
       text: r`
-        Test results are not equally strong. Lesson 2 showed that what people say and what they do differ. The more a response costs the person who gives it, the more it tells you. From weakest to strongest:
+        Test results are not equally strong. Lesson 2 showed that what people say and what they do differ, and ranked the signs on a ladder of four rungs. The rule is the same here: the more a response costs the person who gives it, the more it tells you. For the results of a test the ladder has five rungs, from weakest to strongest:
 
         ${LADDER_RUNGS.map((rung, i) => `${i + 1}. **${rung.what}.** It costs them ${rung.costs}.`).join('\n        ')}
 

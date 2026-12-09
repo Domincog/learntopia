@@ -230,7 +230,7 @@ export default {
       solution: { temp: MODEL.coolTemps[0], minutes: 480 },
       hints: ['Drag the temperature slider and watch the count. Which way makes it smaller?'],
       explain: `
-        At ${MODEL.best} °C the model bacterium doubles every ${doublingText(doublingMinutes(MODEL.best, MODEL))} and reaches about ${countText(modelCount(MODEL.best, 8))} in 8 hours. At 20 °C, a mild room, it reaches about ${countText(modelCount(20, 8))}. At 5 °C, about as cold as a fridge, it has barely begun.
+        At ${MODEL.best} °C the model bacterium doubles every ${doublingText(doublingMinutes(MODEL.best, MODEL))} and reaches about ${countText(modelCount(MODEL.best, 8))} in 8 hours. At 20 °C, a mild room, it reaches about ${countText(modelCount(20, 8))}. At 5 °C, roughly the cold of a fridge, it has barely begun.
 
         **Cold slows growth. It does not stop it, and it does not kill.** At 5 °C this model bacterium still doubles, though each doubling takes ${doublingText(doublingMinutes(5, MODEL))}, and some real ones cope with cold better. This is one made-up bacterium. The temperatures that food-safety bodies actually set come in lesson 5.
       `,
@@ -315,10 +315,10 @@ export default {
         ['Drying fruit in the sun', 'Moisture'],
         ['Keeping milk in a fridge', 'Warmth'],
         ['Pickling onions in vinegar', 'The right acidity'],
-        ['Sealing coffee in a pack with the air sucked out', 'Air'],
+        ['Sealing a block of hard cheese in a pack with the air sucked out', 'Air'],
         ['Serving a hot meal as soon as it is cooked', 'Time'],
       ],
-      explain: 'Drying removes the water, chilling removes the warmth, vinegar makes the food too acid, a vacuum pack removes the air, and eating promptly leaves no time. None of these kills every microbe. Each takes one need away, so growth stops or slows.',
+      explain: 'Drying removes the water, chilling removes the warmth, vinegar makes the food too acid, a vacuum pack removes the air that moulds need, and eating promptly leaves no time. None of these kills every microbe. Each takes one need away, so growth stops or slows. And since a few dangerous bacteria grow only without air, a vacuum pack is never the only protection a moist food has.',
     },
     {
       id: 'scale',
@@ -326,7 +326,7 @@ export default {
       tone: 'sober',
       title: 'How much harm, and to whom',
       text: `
-        The World Health Organization estimates that about **${WHO_BURDEN.illMillion} million people**, almost 1 person in ${WHO_BURDEN.oneIn}, fall ill from contaminated food each year, and that about **${WHO_BURDEN.deathsMillion.toFixed(1)} million die** (estimates for ${WHO_BURDEN.dataYear}, published in ${WHO_BURDEN.published}).
+        The World Health Organization estimates that about **${WHO_BURDEN.illMillion} million people**, almost 1 person in ${WHO_BURDEN.oneIn}, fall ill from contaminated food each year, and that about **${WHO_BURDEN.deathsMillion.toFixed(1)} million die** (estimates for ${WHO_BURDEN.dataYear}, published in ${WHO_BURDEN.published}). The count covers harmful chemicals in food, such as lead and arsenic, as well as microbes. Microbes cause most of the illnesses. The chemicals, whose harm builds up over years, account for most of the deaths.
 
         For most healthy adults, food poisoning means a few miserable days. It can be far more serious for four groups: **babies and young children, older people, people who are pregnant, and people whose immune system is weakened** by illness or treatment.
 

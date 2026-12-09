@@ -404,7 +404,18 @@ test('the same cast and the same numbers as the other parts of the course', asyn
   }
   if (numbers && numbers.TOMAS) assert.equal(numbers.TOMAS.hourly, H.TOMAS.hourly);
   if (numbers && numbers.MEI) { assert.equal(numbers.MEI.price, 25); assert.equal(numbers.MEI.hoursPerLesson, 2); }
-  if (growing && growing.AMARA_APRIL) { near(growing.AMARA_APRIL.price, A.price); near(growing.AMARA_APRIL.unitCost, A.perGood); }
+  if (growing && growing.AMARA_DECEMBER) { near(growing.AMARA_DECEMBER.price, A.price); near(growing.AMARA_DECEMBER.unitCost, A.perGood); }
+  // Priya's shirt: lesson 3 lists a blank shirt, ink, and a bag with postage; lesson 4 splits the same 12 dollars
+  // into "shirt and ink" and "postage and a postal bag". The two splits must be one split.
+  if (numbers && numbers.PRIYA) {
+    const L = H.LISTS.find((l) => l.who === 'Priya');
+    assert.equal(L.packs.length, 1); assert.ok(L.others.every(([, cents]) => cents.length === 1));
+    const shirt = (L.packs[0][1] * 100) / L.packs[0][0];
+    const ink = L.others.find(([label]) => /ink/.test(label))[1][0];
+    const post = L.others.find(([label]) => /postage/.test(label))[1][0];
+    assert.equal(shirt + ink, numbers.PRIYA.make * 100, 'blank shirt and ink');
+    assert.equal(post, numbers.PRIYA.post * 100, 'postage and a postal bag');
+  }
   assert.deepEqual(Object.keys(H.CAST), ['amara', 'tomas', 'mei', 'cart', 'priya']);
   assert.deepEqual(Object.values(H.CAST).map((c) => c.name), ['Amara', 'Tomás', 'Mei', 'Kofi and Lena', 'Priya']);
 });

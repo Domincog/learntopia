@@ -89,11 +89,12 @@ export function breakEvenFacts({ price = 0, variable = 0, fixed = 0, sold = 0, t
 }
 
 const commas = (v) => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-/** How a division that does not come out whole is written: "66.66, rounded up to 67" (cut off, never rounded, so it cannot read "13.00, rounded up to 13"). */
+/** How a division that does not come out whole is written: "66.66…, rounded up to 67" (cut off, never rounded, so it cannot read "13.00, rounded up to 13"; the dots say that digits were cut, as the lesson's own sums do, and "12.5" has none). */
 export function quotient(exact, up) {
   if (Math.abs(exact - Math.round(exact)) < 1e-9) return commas(Math.round(exact));
   const cut = Math.floor(exact * 100 + 1e-9) / 100;
-  return `${Number.isInteger(cut) ? `just over ${commas(cut)}` : commas(cut)}, rounded up to ${commas(up)}`;
+  const more = Math.abs(exact * 100 - Math.round(exact * 100)) > 1e-7;   // digits after the second decimal place were cut
+  return `${Number.isInteger(cut) ? `just over ${commas(cut)}` : `${commas(cut)}${more ? '…' : ''}`}, rounded up to ${commas(up)}`;
 }
 
 export default function create(spec, env) {

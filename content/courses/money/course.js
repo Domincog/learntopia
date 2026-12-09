@@ -42,6 +42,7 @@ export default {
       title: 'Protecting and growing',
       lessons: [
         { id: 'safety-net', title: 'A Cushion and a Shield', summary: 'An emergency fund for the small shocks, insurance for the ruinous ones, and how to tell them apart.', minutes: 13 },
+        { id: 'uneven-income', title: 'When Income Stops or Wobbles', summary: 'Living on savings or irregular pay: how long money lasts, what a balance really shows, and why some of what comes in is not there to spend.', minutes: 14 },
         { id: 'investing', title: 'Owning a Slice', summary: 'Shares, bonds and funds: what you are buying, why prices jump about, and how spreading out tames the risk.', minutes: 14 },
         { id: 'long-game', title: 'Fees, Time and Nerves', summary: 'Small costs compound too. Why patience and low fees beat cleverness, and how retirement saving works.', minutes: 14 },
       ],

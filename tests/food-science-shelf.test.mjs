@@ -634,12 +634,39 @@ test('the checks of the steps that use a widget accept the right states and expl
   const keep = stepOf('kitchen-to-factory', 'keep-mixed');
   assert.match(keep.check(state({ shakes: 30, separation: 0.05 })), /Change the mix first/);
   assert.match(keep.check(state({ changed: ['ratio'], ratio: 1, shakes: 10 })), /30/);
-  assert.match(keep.check(state({ changed: ['ratio'], ratio: 2, shakes: 30, separation: 0.8 })), /still worked their way to the top/);
+  assert.match(keep.check(state({ changed: ['ratio'], ratio: 2, shakes: 30, separation: 0.8 })), /still rise/);
   assert.equal(keep.check(state({ changed: ['ratio'], ratio: 1, shakes: 30, separation: 0.05 })), true);
   assert.equal(keep.check(state({ changed: ['sticky'], sticky: true, shakes: 40, separation: 0.2 })), true);
   assert.deepEqual(keep.widget.controls, ['ratio', 'sticky']);
-  // the stated solution really keeps the jar mixed, whatever the shaking
   assert.deepEqual(keep.solution, { ratio: 1, shakes: 30 });
+  // The verdict depends on the settings and the number of shakes alone, never on how one random run fell:
+  // the same settings must get the same answer whatever the jar happens to look like.
+  for (const sep of [-0.3, 0, 0.1, 0.29, 0.3, 0.5, 1]) {
+    for (let r10 = 10; r10 <= 28; r10 += 2) {
+      const ratio = r10 / 10;
+      for (const sticky of [false, true]) {
+        const verdict = keep.check(state({ changed: ['ratio', 'sticky'], ratio, sticky, shakes: 30, separation: sep }));
+        if (sticky || ratio === 1) assert.equal(verdict, true, `ratio ${ratio}, oil ${sticky}, separation ${sep}`);
+        else { assert.equal(typeof verdict, 'string'); assert.match(verdict, new RegExp(`Nuts ${ratio} times as wide`)); assert.match(verdict, /size of the seeds, or turn on the oil/); }
+        assert.match(keep.check(state({ changed: ['ratio', 'sticky'], ratio, sticky, shakes: 29, separation: sep })), /It shows 29/);
+      }
+    }
+  }
+  // oil switched on and off again leaves the first jar: not a fix
+  assert.equal(typeof keep.check(state({ changed: ['sticky'], ratio: 2.4, sticky: false, shakes: 30, separation: 0.1 })), 'string');
+  // The model behind that verdict, over many runs. Equal sizes and oiled pieces stay mixed for 30 shakes at
+  // every setting; nuts a little bigger (1.2 times) look mixed after 30 shakes in some runs and not in others,
+  // and are sorted after 100 shakes in every run, which is why 1.2 is not accepted.
+  let mixedAt30 = 0; let runs = 0;
+  for (let seed = 1; seed <= 200; seed++) {
+    runs++;
+    if (separation(shaken(1.2, false, 30, seed)) < 0.3) mixedAt30++;
+    assert.ok(separation(shaken(1.2, false, 100, seed)) >= 0.3, `seed ${seed}: 1.2 times is sorted after 100 shakes`);
+    assert.ok(Math.abs(separation(shaken(1, false, 60, seed))) < 0.3, `seed ${seed}: equal sizes after 60 shakes`);
+    for (const ratio of [1.2, 2, 2.8]) assert.ok(separation(shaken(ratio, true, 30, seed)) < 0.3, `seed ${seed}: oiled at ${ratio}`);
+  }
+  assert.ok(mixedAt30 > 0.2 * runs && mixedAt30 < 0.95 * runs, `1.2 times without oil looks mixed after 30 shakes in ${mixedAt30} of ${runs} runs: a matter of luck`);
+  assert.match(keep.explain, /slows the sorting a great deal and does not end it/);
 
   const read = stepOf('allergens', 'read-label');
   assert.equal(read.check({ picked: 'ingredients', pack: 0 }), true);

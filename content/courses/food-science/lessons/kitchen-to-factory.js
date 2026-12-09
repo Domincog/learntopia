@@ -159,16 +159,21 @@ export default {
         **Change the mix so that it stays mixed, then test it with at least 30 shakes.** After 30 shakes the first and last handfuls should still look alike.
       `,
       widget: { ...JAR, controls: ['ratio', 'sticky'] },
+      // Judged by the settings, never by how one run of the shaken jar happened to fall: the jar is random, and
+      // with nuts only a little bigger than the seeds it can still look mixed after 30 shakes and sort later.
       check: (s) => {
-        if (!s.changed.length) return 'Change the mix first: make the nuts smaller, or turn on the coat of oil.';
+        const held = s.sticky || s.ratio <= 1;
+        if (!held && !s.changed.length) return 'Change the mix first: make the nuts smaller, or turn on the coat of oil.';
         if (s.shakes < 30) return `Now test it: shake until the counter reaches 30. It shows ${s.shakes}.`;
-        if (s.separation >= 0.3) return 'The nuts have still worked their way to the top. Make them closer in size to the seeds, or turn on the oil, and test again.';
+        if (!held) return `Nuts ${s.ratio} times as wide as the seeds still rise. Nearer sizes only slow them down, and every further shake lifts them a little more. Slide the nuts all the way down to the size of the seeds, or turn on the oil, and test again.`;
         return true;
       },
       solution: { ratio: 1, shakes: 30 },
       hints: ['Segregation needs pieces of different sizes that are free to move past each other. Take one of those away.', 'Either slide the nuts down to the size of the seeds, or turn on the oil. Then press "Shake 10 times" three times.'],
       explain: `
-        Two changes work. With the nuts **the same size as the seeds**, no piece fits into a gap that another cannot, and the jar stays mixed however long it is shaken. With **a light coat of oil**, pieces cling to their neighbours and cannot slip past each other.
+        Two changes work. With the nuts **the same size as the seeds**, no piece fits into a gap that another cannot, and the jar stays mixed however long it is shaken. With **a light coat of oil**, pieces cling to their neighbours and slip past each other far less often, so 30 shakes leave the jar almost as it was.
+
+        Nuts that are only a little bigger than the seeds do not pass the test: they rise more slowly, and they still rise. The oil slows the sorting a great deal and does not end it, which is why makers use more than one of the four fixes.
 
         These are the granola maker's own fixes: nuts chopped to the size of the clusters, and seeds stuck on with a little oil or syrup.
       `,

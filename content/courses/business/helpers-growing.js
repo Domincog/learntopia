@@ -53,12 +53,16 @@ export const VERDIA = { name: 'Verdia', salesTaxPct: 10, incomeTaxSetAsidePct: 2
 
 /* ================================================================== 7 · records */
 
-// INVENTED. Amara's April, the worked example of the profit and loss statement.
+// INVENTED. Amara's December, the worked example of the profit and loss statement: her busiest month, and
+// on purpose not a month of lesson 6's forecast (March to June: 100 market jars a month, and from April 40
+// more for a shop). In December all 200 jars are sold at the market, before the shop took any.
 // 200 jars at 6 dollars; what went into those 200 jars (ingredients, jars, lids, labels) cost 2.40 a jar.
-export const AMARA_APRIL = {
-  jars: 200, price: 6, unitCost: 2.4,
+// Running costs: the 300 dollars of every month (lesson 3: pitch, insurance, phone), and nothing else, so that
+// the statement needs no line the learner has not met. (The card fee is left out, as lesson 6 says on screen.)
+export const AMARA_DECEMBER = {
+  month: 'December', jars: 200, price: 6, unitCost: 2.4,
   sold: [['Chillies, vinegar, spices', 280], ['Jars, lids and labels', 200]],
-  running: [['Market pitch fees', 240], ['Stall insurance', 40], ['Phone plan', 20], ['Travel to market', 60], ['Leaflets', 60]],
+  running: [['Market pitch', 240], ['Stall insurance', 40], ['Phone plan', 20]],
 };
 export const sumOf = (rows) => rows.reduce((t, row) => t + row[1], 0);
 /** The three lines of a profit and loss statement. */
@@ -68,14 +72,15 @@ export function profitAndLoss(revenue, costOfSold, running) {
   return { revenue, costOfSold, gross, running, net, grossMargin: (gross / revenue) * 100, netMargin: (net / revenue) * 100 };
 }
 
-// INVENTED. The worked cash book: Amara's first week of May.
+// INVENTED. The worked cash book: Amara's first week of September. (Not a month of lesson 6's forecast, which
+// runs from March to June and has its own balances. The shop still pays a month after it gets its 40 jars.)
 export const CASH_BOOK_EXAMPLE = {
-  owner: 'Amara', opening: 150,
+  owner: 'Amara', opening: 150, week: 'first week of September',
   rows: [
-    { date: '2 May', what: 'Chillies, vinegar, jars', out: 90 },
-    { date: '3 May', what: 'Market sales', in: 240 },
-    { date: '3 May', what: 'Pitch fee', out: 60 },
-    { date: '6 May', what: 'Shop pays April invoice', in: 160 },
+    { date: '2 Sep', what: 'Chillies, vinegar, jars', out: 90 },
+    { date: '3 Sep', what: 'Market sales', in: 240 },
+    { date: '3 Sep', what: 'Pitch fee', out: 60 },
+    { date: '6 Sep', what: 'Shop pays August invoice', in: 160 },
   ],
 };
 /** Running balances and totals of a cash book. */
@@ -118,7 +123,7 @@ export const PNL_CASES = [
     running: [['Stall fees', [150, 180]], ['Insurance', [30, 40]], ['Phone and website', [20, 30]]] },
   { owner: 'Kofi and Lena', trade: 'run a coffee cart', revenue: [3000, 3200, 3600],
     sold: [['Coffee beans and milk', [700, 800]], ['Cups and lids', [150, 200]]],
-    running: [['Pitch fee', [600, 700]], ['Card reader rental', [30, 40]], ['Insurance', [70, 80]]] },
+    running: [['Pitch fee', [500]], ['Card reader rental', [30]], ['Insurance', [70]]] },   // the cart's fixed costs of lesson 5
   { owner: 'Priya', trade: 'sells hand-printed T-shirts', revenue: [1500, 1800, 2000],
     sold: [['Blank T-shirts', [450, 500, 600]], ['Printing ink', [60, 80]]],
     running: [['Studio rent', [200, 250]], ['Insurance', [40, 50]], ['Phone plan', [20, 30]]] },
@@ -236,7 +241,7 @@ export const MISLEADING_ADS_LAW = { statement: 'consumer law in most countries f
 // INVENTED. Tomás's plan for a mobile repair service at offices: what is known and what is assumed.
 export const VAN_PLAN = [
   { text: r`The van costs \$6,000. He has the seller's written quote.`, bucket: 0 },
-  { text: r`A box of 50 brake cables costs him \$40. It is on last month's invoices.`, bucket: 0 },
+  { text: r`A box of 50 brake cables costs him \$35. It is on last month's invoices.`, bucket: 0 },
   { text: r`The lock-up rent is \$300 a month. It is in his contract.`, bucket: 0 },
   { text: r`Office workers will pay \$40 for a service at work.`, bucket: 1 },
   { text: 'Offices will let him set up in their car parks.', bucket: 1 },
@@ -271,7 +276,7 @@ export const FIRST_TESTS = [
   { who: 'Amara', plan: 'wants to sell her sauce by post to people in other towns',
     first: { a: r`People who have never tasted it will order a \$6 jar plus \$4 postage`, note: 'Never tried. Without it there is nothing to post.' },
     others: [
-      { a: 'She can make 100 more jars a month', note: 'She made 150 extra last December.', why: 'Last December already showed she can.' },
+      { a: 'She can make 100 more jars a month', note: 'She made 100 extra last December.', why: 'Last December already showed she can.' },
       { a: r`A padded box costs \$1`, note: 'She has the supplier\'s price list.', why: 'A price list makes this nearly certain.' },
       { a: 'A red box would look better than a brown one', note: 'Unknown, and it would change little.', why: 'It is uncertain, but the plan survives either way.' },
     ] },
@@ -402,7 +407,7 @@ export const CROWDFUNDING_FOURTH = { kind: 'Loan-based (peer-to-peer lending)', 
 //     (Companies Act 2013, section 8).
 export const LEGAL_FORMS = [
   { country: 'United Kingdom', one: 'sole trader', company: 'private limited company (Ltd)', social: 'community interest company (CIC): assets locked in, payouts to owners capped' },
-  { country: 'United States', one: 'sole proprietorship', company: 'LLC or corporation', social: 'benefit corporation: must also serve a stated public benefit' },
+  { country: 'United States', one: 'sole proprietorship', company: 'LLC or corporation', social: 'benefit corporation (most states): must also serve a stated public benefit' },
   { country: 'Germany', one: 'Einzelunternehmen', company: 'GmbH', social: 'gGmbH: profits may not be paid out to owners' },
   { country: 'India', one: 'sole proprietorship', company: 'private limited company', social: 'Section 8 company: no payouts to members' },
 ];
