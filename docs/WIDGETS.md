@@ -20,7 +20,7 @@ Every spec may include `alt` (a description for screen readers; always provide o
 
 ## Contents
 
-- [Built-in widgets](#built-in-widgets): [plot](#plot) · [geo](#geo) · [number-line](#number-line) · [grid](#grid) · [balance](#balance) · [bars](#bars) · [memory-curve](#memory-curve) · [calibration](#calibration) · [memory-span](#memory-span) · [switch-cost](#switch-cost) · [photo](#photo) · [timeline](#timeline) · [world-map](#world-map) · [body-map](#body-map) · [fraction-bar](#fraction-bar) · [fraction-area](#fraction-area) · [hundred-square](#hundred-square) · [ratio-tape](#ratio-tape) · [place-value](#place-value) · [power-blocks](#power-blocks) · [unit-cost](#unit-cost) · [break-even](#break-even) · [sales-funnel](#sales-funnel) · [microbe-growth](#microbe-growth) · [water-activity](#water-activity) · [mix-segregation](#mix-segregation) · [strategy-ladder](#strategy-ladder) · [discount-curve](#discount-curve) · [thought-count](#thought-count) · [svg](#svg) · [code](#code)
+- [Built-in widgets](#built-in-widgets): [plot](#plot) · [geo](#geo) · [number-line](#number-line) · [grid](#grid) · [balance](#balance) · [bars](#bars) · [memory-curve](#memory-curve) · [calibration](#calibration) · [memory-span](#memory-span) · [switch-cost](#switch-cost) · [photo](#photo) · [timeline](#timeline) · [world-map](#world-map) · [body-map](#body-map) · [fraction-bar](#fraction-bar) · [fraction-area](#fraction-area) · [hundred-square](#hundred-square) · [ratio-tape](#ratio-tape) · [place-value](#place-value) · [power-blocks](#power-blocks) · [unit-cost](#unit-cost) · [break-even](#break-even) · [sales-funnel](#sales-funnel) · [microbe-growth](#microbe-growth) · [water-activity](#water-activity) · [mix-segregation](#mix-segregation) · [strategy-ladder](#strategy-ladder) · [discount-curve](#discount-curve) · [thought-count](#thought-count) · [choice-point](#choice-point) · [svg](#svg) · [code](#code)
 - [Writing a new widget](#writing-a-new-widget)
 - [The kit](#the-kit)
 - [Rules every widget must follow](#rules-every-widget-must-follow)
@@ -650,6 +650,18 @@ A short timer with a tally button, for "for the next half minute, try not to thi
 ```
 
 **State:** `{ phase, done, skipped, stopped, taps, seconds, elapsed, perMinute }`. `solution: { done: true, skipped: true }` passes without making up a count.
+
+### choice-point
+
+The "choice point" of Bailey, Ciarrochi and Harris (2014), in Learntopia's own form: a situation at the bottom, the thoughts and feelings that show up (present on either path), and two paths, **Away** (from the discomfort) on the left and **Towards** (what matters) on the right. The learner sorts one made-up person's moves onto the paths: tap a move, then a path, or focus a move and press the left or right arrow key (Delete returns it to the tray). With `static: true` it is a read-only finished figure. The widget only records where the moves are; whether each is right is the lesson's `check`.
+
+```js
+{ type: 'choice-point', situation, hooks: ['"thought"', 'a feeling'], value: 'what the towards path leads to',
+  cards: [{ id, text }], placed: { id: 'away' | 'towards' }, static: false,
+  labels: { away, towards, awayHint, towardsHint, hooks } }
+```
+
+**State:** `{ placed, towards, away, count, complete, selected }`. `placed` maps every card to `'away'`, `'towards'` or `null`; `towards` and `away` list card ids in the order they were placed; `complete` is true when no card is left in the tray. `solution: { placed: { … } }`. The module also exports `SIDES`, `normalise(spec)`, `cleanPlaced`, `place`, `summarise` and `describe`.
 
 ### svg
 

@@ -239,7 +239,7 @@ export default {
         - **Self-Help Plus**, the World Health Organization's group course built on ACT, with ${F.tol.women} South Sudanese refugee women in Uganda: less distress ${F.tol.months} months later, a small difference (${cite('tol2020')}).
         - **The same course, to prevent mental disorders in refugees.** Western Europe: fewer new disorders just after the course, but no difference at six months (${cite('purgato2021')}). Türkiye: at six months, about ${F.acarturk.with} in 100 with a disorder against ${F.acarturk.without} in 100 (${cite('acarturk2022')}).
 
-        The course's picture book, [${WHO_GUIDE.title}](${WHO_GUIDE.url}), is free from the WHO in many languages. A course like this one can explain the ideas. It has not been tested as a treatment, and it is not one.
+        The picture book of Self-Help Plus, [${WHO_GUIDE.title}](${WHO_GUIDE.url}), is free from the WHO in many languages. A course like this one can explain the ideas. It has not been tested as a treatment, and it is not one.
       `,
     },
     {
