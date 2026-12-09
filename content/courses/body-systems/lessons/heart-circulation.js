@@ -196,7 +196,8 @@ export default {
         The right side collects used blood and sends it to the lungs next door, at about
         ${HEART.rightPeak} mmHg. The left side collects it from the lungs and drives it round the
         whole body, at about ${HEART.leftPeak} mmHg. **Tap the six stops in the picture, in the
-        order of the lap.** The white arrows in the drawing show which way the blood moves.
+        order of the lap.** The lungs and the body are outside the picture: for those two
+        stops, tap the artery that leads there. The white arrows show which way the blood moves.
 
         The colours are only a convention. Real blood is always red: bright red when it
         is loaded with oxygen, darker red when it has given some up.

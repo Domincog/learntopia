@@ -37,7 +37,7 @@ export const CELL_SIZES = [
 // `organs` are unambiguous members (the pancreas, which works for two systems, is deliberately left out).
 export const SYSTEMS = [
   { id: 'circulatory', name: 'Circulatory system', job: 'carries oxygen, fuel and wastes to and from every cell', organs: ['heart', 'arteries and veins'] },
-  { id: 'respiratory', name: 'Respiratory system', job: 'brings oxygen into the body and gets rid of carbon dioxide', organs: ['lungs', 'windpipe'] },
+  { id: 'respiratory', name: 'Respiratory system', job: 'brings oxygen into the body and gets rid of the waste gas carbon dioxide', organs: ['lungs', 'windpipe'] },
   { id: 'digestive', name: 'Digestive system', job: 'breaks food down and absorbs it into the blood', organs: ['stomach', 'small intestine'] },
   { id: 'urinary', name: 'Urinary system', job: 'filters the blood and removes wastes and spare water as urine', organs: ['kidneys', 'bladder'] },
   { id: 'nervous', name: 'Nervous system', job: 'senses, decides and sends fast electrical signals', organs: ['brain', 'spinal cord'] },

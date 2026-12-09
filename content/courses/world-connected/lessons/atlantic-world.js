@@ -269,7 +269,8 @@ export default {
         { text: 'It was kept secret, which made people curious', why: 'It was printed by the thousand and hung in homes, taverns and meeting rooms.' },
       ],
       explain: `
-        Abolitionists in Plymouth and London printed it by the thousand for
+        Abolitionists, the campaigners who wanted the trade abolished (ended by
+        law), printed it in Plymouth and London by the thousand for
         walls, pamphlets and Parliament. A plain, measured drawing let people
         work out the horror for themselves, and it became one of the most
         influential images any campaign has produced.

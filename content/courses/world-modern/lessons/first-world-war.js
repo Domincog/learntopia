@@ -74,7 +74,8 @@ export default {
           any two could pull in the rest.
         - **An arms race.** Conscript armies of millions, with railway timetables to move them.
         - **Rival empires**, as in the last lesson.
-        - **Nationalism.** In the Balkans, Serbia wanted to unite the South Slavs, millions of
+        - **Nationalism**, the idea that each people should have its own state. In the Balkans,
+          the south-east corner of Europe, Serbia wanted to unite the South Slavs, millions of
           whom lived under Austria-Hungary.
 
         The map uses today's borders, so it is only rough. Poland did not exist: three empires
@@ -97,7 +98,8 @@ export default {
       title: 'Where it began',
       text: `
         **Sarajevo** lies in the mountains of Bosnia, in the western Balkans, about 100 km inland
-        from the Adriatic Sea. Austria-Hungary had annexed Bosnia in 1908, to Serbia's fury.
+        from the Adriatic Sea. Austria-Hungary had annexed Bosnia (made it part of its own
+        territory) in 1908, to Serbia's fury.
 
         **Place the pin on Sarajevo.** Anywhere within 250 km counts.
       `,
@@ -124,7 +126,7 @@ export default {
         one after another.
 
         - **28 July.** Austria-Hungary, backed by Germany, declared war on Serbia.
-        - **30 July.** Russia mobilised its army to back Serbia.
+        - **30 July.** Russia mobilised its army (called up its soldiers for war) to back Serbia.
         - **1 August.** Germany declared war on Russia.
         - **4 August.** Germany's only war plan was to knock out Russia's ally, France, first,
           by marching through neutral Belgium. It invaded, and that brought in Britain.
@@ -280,9 +282,11 @@ export default {
       text: `
         Two events in 1917 decided the war.
 
-        **Russia left.** In March, after bread riots in the capital, St Petersburg, Tsar
-        Nicholas II gave up his throne. In November the **Bolsheviks**, a communist party led by
-        Lenin, seized power promising "peace, land and bread", and took Russia out of the war.
+        **Russia left.** In March, after bread riots in the capital, St Petersburg, the emperor,
+        Tsar Nicholas II, gave up his throne. In November the **Bolsheviks**, led by Lenin, seized
+        power promising "peace, land and bread", and took Russia out of the war. They were
+        **communists**: they wanted factories, land and banks taken from their private owners
+        and run by the state.
 
         **The United States arrived.** German submarines were sinking ships bound for Britain,
         and in April the United States joined the Allies. Two million fresh American soldiers
@@ -320,8 +324,8 @@ export default {
       type: 'info',
       title: 'The eleventh hour',
       text: `
-        The guns stopped at 11 a.m. on **11 November 1918**. Many countries still keep that
-        day, with silence and with red poppies, the flower of the battlefields of Flanders.
+        The guns stopped at 11 a.m. on **11 November 1918**, under an **armistice**: an
+        agreement to stop fighting. Many countries still keep that day, with silence and with red poppies, the flower of the battlefields of Flanders.
 
         | | Deaths (estimates) |
         |---|---|
@@ -349,11 +353,11 @@ export default {
         By 1923 the four emperors of 1914 had all lost their thrones.
 
         - **Germany.** The emperor fled, and a republic had to sign the **Treaty of Versailles**
-          (1919). Germany accepted responsibility for the war, owed reparations, was limited to
-          an army of 100,000 men, and gave up its colonies and about an eighth of its territory.
+          (1919). Germany accepted responsibility for the war, owed reparations (payments for
+          the damage), was limited to an army of 100,000 men, and gave up its colonies and about an eighth of its territory.
         - **Austria-Hungary** split into Austria, Hungary, Czechoslovakia and more.
         - **Russia**, after revolution and civil war, became the Soviet Union. Finland and the
-          three Baltic states broke away, and Poland was reborn.
+          three Baltic states (Estonia, Latvia and Lithuania) broke away, and Poland was reborn.
         - **The Ottoman Empire.** Turkey became a republic in 1923. Britain took control of
           Iraq, and France of Syria.
       `,

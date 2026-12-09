@@ -60,7 +60,8 @@ export default {
       min: 0, max: 80, step: 1, start: 3, answer: 37, tolerance: 7, unit: '%',
       explain: `
         **37%**: from a fringe group to Germany's largest party in four years. In
-        January 1933 Hitler was made chancellor. Within months Germany was a dictatorship.
+        January 1933 Hitler was made chancellor, the head of the government. Within months
+        Germany was a dictatorship: one man ruled, and no one could vote him out.
 
         This lesson asks **how the world slid into a second, far deadlier war only twenty years
         after the first**, and what the survivors built to prevent a third.
@@ -71,14 +72,16 @@ export default {
       type: 'info',
       title: 'Depression and dictators',
       text: `
-        After the **Wall Street crash** of 1929, banks failed, world trade shrank by about two-thirds
+        In 1929 share prices collapsed on Wall Street, the stock market of New York. After this
+        **Wall Street crash**, banks failed, world trade shrank by about two-thirds
         and factories closed everywhere. In Germany the number of unemployed rose from
         1.4 million (1928) to nearly 6 million (1932).
 
         Desperate people turned to leaders who promised order, jobs and national glory, and who
-        blamed minorities and foreigners. **Fascists** already ruled Italy under Mussolini. In
-        Germany the **Nazis** added a murderous racism, aimed above all at Jews. In Japan,
-        army officers pushed the government towards conquest.
+        blamed minorities and foreigners. **Fascists** already ruled Italy under Mussolini:
+        one leader, one party, no opposition allowed, and the nation and its army above
+        everything. In Germany the **Nazis** added a murderous racism, aimed above all at Jews.
+        In Japan, army officers pushed the government towards conquest.
       `,
       figure: {
         type: 'bars',
@@ -97,8 +100,8 @@ export default {
       type: 'info',
       title: 'The road to war',
       text: `
-        The dictators tested the world step by step. The League of Nations protested at each
-        invasion, and stopped none of them.
+        The dictators tested the world step by step. The League of Nations, founded in 1919 to
+        settle quarrels between states, protested at each invasion, and stopped none of them.
 
         - **Asia.** Japan seized Manchuria in 1931, and in 1937 began a full-scale war in China.
         - **Africa.** Italy invaded Ethiopia in 1935.
@@ -145,7 +148,8 @@ export default {
       title: 'The war\'s reach',
       text: `
         By 1942 [Germany and its allies]{.red} held Europe from the Atlantic to the gates of
-        Moscow, and [Japan]{.orange} held East and Southeast Asia and half the Pacific.
+        Moscow, and [Japan]{.orange} held East and Southeast Asia and half the Pacific. Germany,
+        Italy and Japan were known together as the **Axis**.
 
         Against them stood the **Allies**: Britain and its empire, the Soviet Union (invaded in
         June 1941), the United States (attacked in December 1941), China, and many more. Two and
@@ -272,7 +276,7 @@ export default {
         The Nazis taught that Germans were a "master race" and that Jews were its chief enemy.
         From 1933 German Jews were stripped of jobs, rights and citizenship.
 
-        With the war came mass murder. In occupied Poland Jews were sealed into ghettos. After
+        With the war came mass murder. In occupied Poland Jews were sealed into ghettos, walled-off districts. After
         the invasion of the Soviet Union, killing squads shot men, women and children beside
         pits. From late 1941 the regime built death camps such as Auschwitz-Birkenau and
         Treblinka, where people brought by train from all over Europe were murdered with gas.

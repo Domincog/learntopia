@@ -382,7 +382,7 @@ export default {
         alt: 'A map of Egypt with the Nile. Alexandria is marked on the Mediterranean coast and Syene far to the south on the Nile; a dashed line about 800 km long joins them.',
       },
       template: '360° ÷ 7.2° = [[50]], so the distance all the way round the Earth is that many times 800 km: about [[40000]] km.',
-      hints: ['7.2 goes into 360 exactly fifty times.', 'Fifty lots of 800 km.'],
+      hints: ['Build it up by multiplying: ten lots of 7.2 make 72. How many 72s make 360?', '7.2 goes into 360 exactly fifty times. Then take fifty lots of 800 km.'],
       explain: `
         Fifty times 800 km is **40,000 km**: the true figure is about 40,008 km
         through the poles. We do not know the exact length of the unit

@@ -202,7 +202,7 @@ export default {
         **Why did these diseases kill so many more people in the Americas?**
       `,
       options: [
-        { text: 'They were new there: nobody had met them before, so nobody had any immunity', correct: true },
+        { text: 'They were new there: nobody had met them before, so nobody\'s body had built up a defence (immunity) against them', correct: true },
         { text: 'Medicine in the Americas was more backward', why: 'Mexica and Inca healers were skilled, and European doctors of 1520 could do nothing against smallpox either.' },
         { text: 'American cities were dirtier', why: 'Tenochtitlan, with its aqueducts and daily street cleaning, amazed the Spaniards by its cleanliness.' },
         { text: 'Europeans released them on purpose everywhere', why: 'The great epidemics of the 1500s spread with no plan behind them. But conquest made them far deadlier: war, enslavement, forced labour and hunger left the sick with no one to nurse them.' },
@@ -309,7 +309,8 @@ export default {
         { text: 'The Mexica took Cortés for a god and did not fight', why: 'That story comes from accounts written decades later, and many historians now doubt it. The Mexica fought hard: in 1520 they drove the Spaniards out of the city with heavy losses.' },
       ],
       explain: `
-        Most of the army that took Tenochtitlan in 1521 was indigenous: for
+        Most of the army that took Tenochtitlan in 1521 was indigenous, made
+        up of peoples native to the land: for
         the Tlaxcalans this was their war against an old enemy. Allies, an
         epidemic and weapons together did what a few hundred men could not.
 

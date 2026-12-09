@@ -179,7 +179,7 @@ export default {
         **Eight runners**, no ties: $8! = 8 \times 7 \times 6 \times \cdots \times 1 = 40,320$ finishing orders.
         :::
 
-        Factorials grow faster than almost anything you will meet. The last one here is the deck of cards.
+        Factorials grow faster than almost anything you will meet. Here $10^{18}$ is short for a 1 followed by 18 zeros, and the last column is the deck of cards.
 
         | $n$ | 3 | 8 | 10 | 20 | 52 |
         |---|---|---|---|---|---|

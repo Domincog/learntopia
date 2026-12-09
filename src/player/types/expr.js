@@ -7,7 +7,7 @@
  * them is sent back with a note (or with the string given), at no cost.
  */
 import { h } from '../../core/dom.js';
-import { parse, equivalent } from '../../core/mathexpr.js';
+import { parse, equivalent, withoutLeadIn } from '../../core/mathexpr.js';
 import { exprToTex } from '../../core/mathtex.js';
 import { renderMath } from '../../core/markdown.js';
 import { mdSpan } from '../ui.js';
@@ -31,8 +31,11 @@ export default function expr(step, env) {
     h('div.answer-box', input),
   );
 
+  // "y = 2x + 1" typed into a box that already shows "y =" is read as "2x + 1".
+  const typed = () => withoutLeadIn(input.value.trim(), step.prefix);
+
   function updatePreview() {
-    const raw = input.value.trim();
+    const raw = typed();
     if (!raw) { preview.textContent = ''; preview.classList.remove('is-bad'); return; }
     const tex = exprToTex(raw, { vars });
     if (tex == null) {
@@ -53,7 +56,7 @@ export default function expr(step, env) {
   return {
     el: h('div', row, preview, h('p.step-instruction', 'Use ', h('code', '^'), ' for powers and ', h('code', '/'), ' for fractions, e.g. ', h('code', '3x^2/4'))),
     check() {
-      const raw = input.value.trim();
+      const raw = typed();
       try {
         parse(raw, { vars });
       } catch (err) {

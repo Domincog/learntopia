@@ -168,7 +168,7 @@ export default {
       text: `
         The caravans did not run one way. China sold, and China bought.
 
-        - **Out of China, going west:** silk cloth, porcelain, the craft of making paper and, later, gunpowder.
+        - **Out of China, going west:** silk cloth, porcelain (fine, hard, white pottery), the craft of making paper and, later, gunpowder.
         - **Into China, going east:** war horses from Central Asia, glassware from Persia and the Mediterranean, Persian silver coins and metalwork, and a religion: Buddhism, from India.
 
         China's farmland bred few good horses, so its armies bought them from the steppe and paid in silk. Glass-blowing was a western skill.

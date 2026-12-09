@@ -100,7 +100,7 @@ export default {
         each fits its work. Here are four.
 
         - **Red blood cell**: a bendy disc that folds to pass through the narrowest
-          vessels. It has given up its **nucleus**, the control centre of a cell, to
+          blood vessels. It has given up its **nucleus**, the control centre of a cell, to
           make room for its oxygen carrier. (The darker middle in the picture is a
           dimple in the disc, not a nucleus.)
         - **Nerve cell**: one thin fibre, up to a metre long, that can carry a signal
@@ -283,8 +283,8 @@ export default {
         const organ = rng.pick(ORGANS);
         return {
           text: `
-            Here is a drawing like the last one, this time without names. It is facing you,
-            so the person's right side is on your left.
+            Here is a see-through drawing of the trunk, like the labelled one, but without
+            names. It is facing you, so the person's right side is on your left.
 
             **Tap ${organ.ids.length > 1 ? `one of the ${organ.name}` : `the ${organ.name}`}.**
           `,
@@ -435,7 +435,7 @@ export default {
       `,
       figure: { type: 'cell-turnover', stop: 0, alt: 'Seven bars, one for each kind of cell, showing what share of the cells are still the original ones. A slider moves time forward from now to fifty years.' },
       options: [
-        { text: 'The neurons of the brain\'s cortex', correct: true },
+        { text: 'The nerve cells (neurons) of the cortex, the brain\'s outer layer', correct: true },
         { text: 'Heart muscle', correct: true },
         { text: 'The core of the lens of the eye', correct: true },
         { text: 'Red blood cells', why: 'A red blood cell lasts about 120 days. After seven years they have been replaced about twenty times over.' },

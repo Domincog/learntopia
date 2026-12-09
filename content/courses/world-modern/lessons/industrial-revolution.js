@@ -15,7 +15,7 @@ const TOWNS = [
   { id: 'manchester', clue: 'the cotton-mill town nicknamed "Cottonopolis"', where: 'a town a short way inland from the west-coast port, beside a coalfield', more: 'Damp air, coal underfoot and a port 50 km away made Manchester the centre of the world\'s cotton industry.' },
   { id: 'liverpool', clue: 'the Atlantic port where the bales of raw cotton came ashore', where: 'a port on the west coast, facing the Atlantic', more: 'Liverpool faced the Americas. Cotton came in and finished cloth went out through its docks.' },
   { id: 'newcastle', clue: 'the coal port on the River Tyne, in the north-east', where: 'the north-east coast of England', more: 'Ships had carried Newcastle coal down the coast to London\'s fireplaces since the Middle Ages.' },
-  { id: 'birmingham', clue: 'the metal-working town in the Midlands where Boulton and Watt built their engines', where: 'the middle of England, far from any coast', more: 'At the Soho works near Birmingham, Matthew Boulton\'s money and James Watt\'s design turned steam into a business from 1775.' },
+  { id: 'birmingham', clue: 'the metal-working town in the middle of England where Boulton and Watt built their engines', where: 'the middle of England, far from any coast', more: 'At the Soho works near Birmingham, Matthew Boulton\'s money and James Watt\'s design turned steam into a business from 1775.' },
   { id: 'glasgow', clue: 'the Scottish city where James Watt was repairing a model engine when he had his idea', where: 'Scotland, on the western side', more: 'Watt made instruments for the University of Glasgow. Mending its model Newcomen engine in the 1760s set him thinking.' },
   { id: 'london', clue: 'the capital, already Europe\'s largest city, with about a million people in 1800', where: 'the south-east, on the River Thames', more: 'London was the great market: a million customers, banks to lend money and a port trading with the world.' },
 ];
@@ -71,10 +71,11 @@ export default {
         All of it had to grow or flow afresh each year, so a country's energy was capped by its land.
 
         Coal is different. It is ancient forest, pressed underground for some 300 million years:
-        a savings account of sunlight. Britain began to spend it.
+        a savings account of sunlight. Britain began to spend it. The change that followed, from
+        hand tools and muscle to machines driven by coal, is called the **Industrial Revolution**.
 
         :::key
-        Fossil fuel lifted the limit that land had set on every earlier society.
+        Coal, a fossil fuel, lifted the limit that land had set on every earlier society.
         :::
       `,
       figure: {
@@ -342,8 +343,8 @@ export default {
         there from 1799, and his son John founded a great ironworks on the coalfield near Liège.
 
         Then came **Germany**, **France** and the **United States**, and after 1868 **Japan**,
-        whose first railway opened in 1872. Wherever there was coal, capital and a government
-        that wanted factories, the pattern repeated.
+        whose first railway opened in 1872. Wherever there was coal, money to invest and a
+        government that wanted factories, the pattern repeated.
       `,
       figure: {
         type: 'world-map', zoom: false,
@@ -358,10 +359,10 @@ export default {
     {
       id: 'belgium',
       type: 'interact',
-      title: 'First on the Continent',
+      title: 'First on the mainland',
       text: `
-        The first country on the Continent to build factories and railways was small, close to
-        Britain, and sat on thick seams of coal. **Tap it.**
+        The first country on the mainland of Europe to build factories and railways was small,
+        close to Britain, and sat on thick seams of coal. **Tap it.**
       `,
       widget: {
         type: 'world-map', view: ['FR', 'DE', 'BE', 'NL', 'CH'], mode: 'pick', answer: 'BE',

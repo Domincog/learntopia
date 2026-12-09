@@ -182,6 +182,9 @@ export default {
       type: 'info',
       title: 'A cell stripped for cargo',
       text: `
+        A **molecule** is the smallest particle of a substance: a group of atoms joined
+        together. **Proteins** are large molecules that cells build to do most of their work.
+
         **Haemoglobin** is a protein built round atoms of **iron**. Each molecule can hold
         four molecules of oxygen, and every red cell is packed with about ${BLOOD.haemPerCell} million of them.
 
@@ -344,7 +347,7 @@ export default {
         Red cells carry **markers**. Group A has marker A, group B has B, group AB has both and
         group O has neither. The **+** or **−** says whether they also carry a marker called
         **D** (the Rh factor). Your plasma holds **antibodies** against the A or B marker you
-        do *not* have.
+        do *not* have. An antibody is a defence protein that sticks to one particular marker.
 
         This patient is group B+. **Try donors until you have found one that clashes and
         two that are safe.**

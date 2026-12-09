@@ -61,10 +61,11 @@ export default {
         Two things met. **Ideas**: the Enlightenment claim, from *One World*, that governments exist
         to protect people's rights. And **grievances**: taxes, debts and distant rulers.
 
-        Then each revolution set off another. Britain taxed its colonists to pay for a war:
-        **1776**. France went bankrupt helping the Americans: **1789**. News from Paris reached the
-        enslaved of Saint-Domingue: **1791**. Napoleon seized Spain in 1808, and its American
-        colonies were left without a king: **1810**.
+        A **revolution** is the overthrow of a government by its own people, and each one set
+        off another. Britain taxed its colonists to pay for a war: **1776**. France went bankrupt
+        helping the Americans: **1789**. News from Paris reached the enslaved of Saint-Domingue:
+        **1791**. Napoleon, the general who had taken power in France, seized Spain in 1808, and
+        its American colonies were left without a king: **1810**.
 
         [Green]{.green}: free of European rule by 1830, on today's borders.
       `,
@@ -418,9 +419,11 @@ export default {
       text: `
         Revolutionary France wanted measures "for all time, for all people". Surveyors spent
         seven years measuring the line from Dunkirk to Barcelona to fix a new unit: the **metre**,
-        one ten-millionth of the distance from the North Pole to the equator.
+        one ten-millionth of the distance from the North Pole to the equator. That distance is
+        therefore ten million metres.
 
-        So roughly **how far is it all the way round the Earth**, through both poles?
+        So roughly **how far is it all the way round the Earth**, through both poles? Answer in
+        kilometres (1 km is 1,000 metres).
       `,
       answer: 40000, tolerance: 100, unit: 'km',
       wrong: [

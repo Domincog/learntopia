@@ -78,9 +78,11 @@ export default {
 
         The **Han Empire** (206 BCE to 220 CE) covered the plains of the Yellow
         River and the Yangtze, and pushed a long arm west along the edge of the
-        deserts towards Central Asia.
+        deserts towards Central Asia, the dry middle of the continent between
+        the Caspian Sea and China.
 
-        Between them lay thousands of kilometres of mountain, steppe and desert,
+        Between them lay thousands of kilometres of mountain, steppe (dry
+        grassland) and desert,
         and two more empires: the **Parthians** in Iran, whose capital
         Ctesiphon stood on the Tigris, and the **Kushans** in Central Asia
         and northern India.

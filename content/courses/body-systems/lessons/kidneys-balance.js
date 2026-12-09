@@ -125,7 +125,8 @@ export default {
       text: `
         What you just ran is the most important control trick in the body.
         A change is **sensed**, a **control centre** compares it with a **set point**, and
-        **effectors** push the other way. The result is fed back to the sensors, so the loop
+        **effectors**, the parts that can act (muscles, glands, blood vessels), push the
+        other way. The result is fed back to the sensors, so the loop
         corrects itself.
 
         Because the response always *opposes* the change, it is called **negative feedback**.
@@ -359,7 +360,8 @@ export default {
       text: `
         The kidneys do not decide by themselves how much water to take back. They take
         their orders from a feedback loop. Its messenger is a hormone, **ADH**, which
-        tells the kidneys to take back more water.
+        tells the kidneys to take back more water. (A hormone is a chemical message that
+        travels in the blood.)
 
         **Put the loop in order.**
       `,
