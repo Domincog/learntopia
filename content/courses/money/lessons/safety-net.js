@@ -132,7 +132,7 @@ export default {
         { text: 'A collectable watch', bucket: 1, why: 'It has to be sold first, at whatever price a buyer offers that week.' },
       ],
       explain: r`
-        Safe and reachable usually means a plain account that pays little or no interest. That is the price of the job: the cushion is there to be available, not to grow. Growing is a different job, with different tools, and it comes in the next lesson.
+        Safe and reachable usually means a plain account that pays little or no interest. That is the price of the job: the cushion is there to be available, not to grow. Growing is a different job, with different tools, and it comes two lessons on, in *Owning a Slice*.
       `,
     },
     {

@@ -238,7 +238,7 @@ export const STUDIES = {
     authors: 'Roger Buehler, Dale Griffin and Michael Ross', cite: 'Buehler, Griffin and Ross, 1994', year: 1994,
     source: 'Exploring the "planning fallacy": why people underestimate their task completion times. Journal of Personality and Social Psychology 67(3), 366-381.',
     sample: 'Five studies with university students in Canada. Study 1: 37 students finishing a thesis. Study 4: 123 students with a computer assignment.',
-    finding: 'Study 1: students predicted 34 days on average and took 56. Their best-case guess was 27 days and their worst-case guess 49. Only 11 of the 37 finished by the date they had predicted. Study 4: students who first recalled how long similar work had taken before, and said how that applied this time, predicted 7 days and took 7. The others predicted five and a half and took nearly 7.',
+    finding: 'Study 1: students predicted 34 days on average and took 56. Their best-case guess was 27 days and their worst-case guess 49. Only 11 of the 37 finished by the date they had predicted. Study 4: students who first recalled how long similar work had taken before, and said how that applied this time, predicted 7 days and took 7. The group given no such instruction (41 students) predicted five and a half and took nearly 7; 40 students were in the first group.',
     status: 'The planning fallacy has been found again many times, for many kinds of task. The outside-view remedy rests on fewer studies.',
     checked: '[P] full text: 33.9, 55.5, 27.4 and 48.6 days; 29.7 per cent; study 4: 5.5 against 6.8 days, 7.0 against 7.0',
   },

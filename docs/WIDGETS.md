@@ -20,7 +20,7 @@ Every spec may include `alt` (a description for screen readers; always provide o
 
 ## Contents
 
-- [Built-in widgets](#built-in-widgets): [plot](#plot) · [geo](#geo) · [number-line](#number-line) · [grid](#grid) · [balance](#balance) · [bars](#bars) · [memory-curve](#memory-curve) · [calibration](#calibration) · [memory-span](#memory-span) · [switch-cost](#switch-cost) · [photo](#photo) · [timeline](#timeline) · [world-map](#world-map) · [body-map](#body-map) · [fraction-bar](#fraction-bar) · [fraction-area](#fraction-area) · [hundred-square](#hundred-square) · [ratio-tape](#ratio-tape) · [place-value](#place-value) · [power-blocks](#power-blocks) · [unit-cost](#unit-cost) · [microbe-growth](#microbe-growth) · [sales-funnel](#sales-funnel) · [mix-segregation](#mix-segregation) · [break-even](#break-even) · [water-activity](#water-activity) · [svg](#svg) · [code](#code)
+- [Built-in widgets](#built-in-widgets): [plot](#plot) · [geo](#geo) · [number-line](#number-line) · [grid](#grid) · [balance](#balance) · [bars](#bars) · [memory-curve](#memory-curve) · [calibration](#calibration) · [memory-span](#memory-span) · [switch-cost](#switch-cost) · [photo](#photo) · [timeline](#timeline) · [world-map](#world-map) · [body-map](#body-map) · [fraction-bar](#fraction-bar) · [fraction-area](#fraction-area) · [hundred-square](#hundred-square) · [ratio-tape](#ratio-tape) · [place-value](#place-value) · [power-blocks](#power-blocks) · [unit-cost](#unit-cost) · [microbe-growth](#microbe-growth) · [sales-funnel](#sales-funnel) · [mix-segregation](#mix-segregation) · [break-even](#break-even) · [water-activity](#water-activity) · [strategy-ladder](#strategy-ladder) · [discount-curve](#discount-curve) · [svg](#svg) · [code](#code)
 - [Writing a new widget](#writing-a-new-widget)
 - [The kit](#the-kit)
 - [Rules every widget must follow](#rules-every-widget-must-follow)
@@ -612,6 +612,33 @@ The water activity scale from 0 (bone dry) to 1 (pure water): foods as bars abov
 **State (pair):** `{ sealed, level, aw: [a, b], water: [a, b], from, to }`. Use with `check: (s) => s.level`; `setState({ sealed: true })` jumps to the end.
 
 Sources differ on the *Staphylococcus aureus* limit (0.83 to 0.86), so do not grade a value in that band.
+
+### strategy-ladder
+
+The points at which a person can act on a temptation, in order of time, with the pull drawn growing from the first step to the last (default: the five steps of Duckworth, Gendler and Gross, 2016: choose the situation, change the situation, move your attention, rethink, resist). The learner puts one made-up person's options on the steps: tap an option, then a step. With `static: true` it is a read-only figure with every placed option shown on its step.
+
+```js
+{ type: 'strategy-ladder', who: 'Diego wants to practise the piano each evening. The pull: a series on the TV.',
+  cards: [{ id: 'a', text: 'Puts the remote in a drawer in another room' }, { id: 'b', text: 'Tells himself "one more episode" is a trap' }] }
+{ type: 'strategy-ladder', static: true, cards: [...], placed: { a: 'change', b: 'rethink' } }   // a finished figure
+```
+
+Options: `rungs: [{ id, label, hint }]` (earliest first) replaces the five default steps; `placed: { cardId: rungId }` starts with options already placed; `scale: [top, bottom]` replaces the captions.
+
+**State:** `{ placed, byRung, count, complete, selected }`. `placed` maps every card id to a step id, or `null` while it is in the tray; `byRung` lists the card ids on each step. The widget does not know which step is right: that is the lesson's `check`, for example `(s) => s.complete && Object.entries(KEY).every(([card, rung]) => s.placed[card] === rung)`. `setState({ placed })`.
+
+**Keyboard:** Tab to an option, Enter to pick it up, Tab to a step, Enter to put it there; or with an option focused, Down and Up move it one step later or earlier (Up from the first step returns it to the tray) and Delete returns it to the tray.
+
+### discount-curve
+
+Two rewards on a time line, a smaller one that comes sooner and a larger one that comes later, each with a curve of what it feels worth on the days before it arrives. The learner moves "today" towards the rewards (drag the dot, tap the chart, or arrow keys; Shift moves five steps). From far away the larger, later reward feels worth more; close up the smaller, sooner one overtakes it, and the two curves cross: a preference reversal made visible. The model is hyperbolic, `amount / (1 + k × days of delay)`. It is a teaching model, and a lesson that uses it should say so. Values are shown rounded to whole units, so use amounts in the hundreds. `static: true` gives a picture with no handle.
+
+```js
+{ type: 'discount-curve', soon: { amount: 500, day: 90 }, late: { amount: 600, day: 120 }, k: 0.01, today: 0, step: 5 }
+{ type: 'discount-curve', soon: { amount: 200, day: 40 }, late: { amount: 300, day: 60 }, k: 0.05, today: 30, static: true }
+```
+
+**State:** `{ today, soon, late, prefers, cross, seen, swapped }`. `soon` and `late` are what each reward feels worth from `today` (two decimals); `prefers` is `'late'`, `'soon'` or `'equal'`; `cross` is the day on which the two feel worth the same (or `null`); `seen` lists every value `prefers` has taken; `swapped` is true once both `'late'` and `'soon'` have been seen. Typical check: `(s) => s.prefers === 'equal' && s.swapped` with `solution: { today: 40, seen: ['late', 'equal', 'soon'] }`. The module also exports `worth(amount, delay, k)`, `crossing(soon, late, k)`, `preference(soon, late, k, today)`, `view(...)` and `describe(view, soon, late, unit)`.
 
 ### svg
 

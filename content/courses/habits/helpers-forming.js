@@ -204,7 +204,7 @@ export const STUDIES = {
     finding: 'When new employees were enrolled automatically unless they opted out, the share of them saving in the plan rose by 48 percentage points, to more than 8 in 10. Most stayed at the low saving rate and the fund the company had set as the default.',
     status: 'One company; the result was repeated at other companies by Choi, Laibson, Madrian and Metrick.',
     checked: '[P] NBER abstract; [R] the size of the rise as quoted in Choi, Laibson, Madrian and Metrick (NBER working paper 8651)',
-    leftOut: 'The exact before and after percentages (37% and 86% in most accounts; not confirmed from the paper, so given as "fewer than 4 in 10" and "more than 8 in 10").',
+    leftOut: 'The exact before and after percentages (37% and 86% in most accounts; not confirmed from the paper, so given as a rise of "about 48 in every 100, to more than 8 in 10").',
   },
   mertens2022: {
     authors: 'Stephanie Mertens, Mario Herberz, Ulf Hahnel and Tobias Brosch', cite: 'Mertens and colleagues, 2022', year: 2022,
