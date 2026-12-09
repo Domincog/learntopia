@@ -233,7 +233,8 @@ export default function create(spec, env) {
         plate.setAttribute('width', 26);
         plate.style.display = w > 0 ? '' : 'none';
       }
-      if (i === 0) seg.count.style.fill = '#1D1B26';
+      // dark text on the vivid fill, with no halo (the theme's halo would smudge it in dark mode)
+      if (i === 0) { seg.count.style.fill = '#1D1B26'; seg.count.style.stroke = 'none'; }
       x += w;
     });
     roStruggle.set(v.struggle);

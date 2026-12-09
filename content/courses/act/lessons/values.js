@@ -42,9 +42,9 @@ export default {
       type: 'info',
       title: 'Values: how you want to act',
       text: `
-        In ACT, **values** are chosen qualities of action: how you want to behave, and what you want to stand for, in the parts of life you care about (${cite('hayes2006')}).
+        In ACT, **values** are "chosen qualities" of action (${cite('hayes2006')}). In plain words: how you want to behave, and what you want to stand for, in the parts of life you care about.
 
-        Noor's, from lesson 1: *${NOOR.value}*.
+        Noor's, from lesson 2: *${NOOR.value}*.
 
         | What makes it a value | For Noor |
         |---|---|
@@ -250,7 +250,7 @@ export default {
         A test with ${F.chase.students} psychology students at one university in the United States (${cite('chase2013')}). They were put by chance into three groups:
 
         - **goals**: a short online training in setting goals for their studies;
-        - **values and goals**: the same, plus a part on why their education mattered to them;
+        - **values and goals**: the same, plus a part on exploring their own personal values;
         - a **waiting list**: a comparison group who would get the training later.
 
         The training took 30 to 45 minutes. **Whose grades were better over the next term than the waiting group's?** This is a guess.

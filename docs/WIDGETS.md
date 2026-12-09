@@ -20,7 +20,7 @@ Every spec may include `alt` (a description for screen readers; always provide o
 
 ## Contents
 
-- [Built-in widgets](#built-in-widgets): [plot](#plot) · [geo](#geo) · [number-line](#number-line) · [grid](#grid) · [balance](#balance) · [bars](#bars) · [memory-curve](#memory-curve) · [calibration](#calibration) · [memory-span](#memory-span) · [switch-cost](#switch-cost) · [photo](#photo) · [timeline](#timeline) · [world-map](#world-map) · [body-map](#body-map) · [fraction-bar](#fraction-bar) · [fraction-area](#fraction-area) · [hundred-square](#hundred-square) · [ratio-tape](#ratio-tape) · [place-value](#place-value) · [power-blocks](#power-blocks) · [unit-cost](#unit-cost) · [break-even](#break-even) · [sales-funnel](#sales-funnel) · [microbe-growth](#microbe-growth) · [water-activity](#water-activity) · [mix-segregation](#mix-segregation) · [strategy-ladder](#strategy-ladder) · [discount-curve](#discount-curve) · [svg](#svg) · [code](#code)
+- [Built-in widgets](#built-in-widgets): [plot](#plot) · [geo](#geo) · [number-line](#number-line) · [grid](#grid) · [balance](#balance) · [bars](#bars) · [memory-curve](#memory-curve) · [calibration](#calibration) · [memory-span](#memory-span) · [switch-cost](#switch-cost) · [photo](#photo) · [timeline](#timeline) · [world-map](#world-map) · [body-map](#body-map) · [fraction-bar](#fraction-bar) · [fraction-area](#fraction-area) · [hundred-square](#hundred-square) · [ratio-tape](#ratio-tape) · [place-value](#place-value) · [power-blocks](#power-blocks) · [unit-cost](#unit-cost) · [break-even](#break-even) · [sales-funnel](#sales-funnel) · [microbe-growth](#microbe-growth) · [water-activity](#water-activity) · [mix-segregation](#mix-segregation) · [strategy-ladder](#strategy-ladder) · [discount-curve](#discount-curve) · [thought-count](#thought-count) · [svg](#svg) · [code](#code)
 - [Writing a new widget](#writing-a-new-widget)
 - [The kit](#the-kit)
 - [Rules every widget must follow](#rules-every-widget-must-follow)
@@ -639,6 +639,17 @@ Two rewards on a time line, a smaller one that comes sooner and a larger one tha
 ```
 
 **State:** `{ today, soon, late, prefers, cross, seen, swapped }`. `soon` and `late` are what each reward feels worth from `today` (two decimals); `prefers` is `'late'`, `'soon'` or `'equal'`; `cross` is the day on which the two feel worth the same (or `null`); `seen` lists every value `prefers` has taken; `swapped` is true once both `'late'` and `'soon'` have been seen. Typical check: `(s) => s.prefers === 'equal' && s.swapped` with `solution: { today: 40, seen: ['late', 'equal', 'soon'] }`. The module also exports `worth(amount, delay, k)`, `crossing(soon, late, k)`, `preference(soon, late, k, today)`, `view(...)` and `describe(view, soon, late, unit)`.
+
+### thought-count
+
+A short timer with a tally button, for "for the next half minute, try not to think of a white bear, and tap each time one comes to mind" (the procedure of Wegner and colleagues, 1987, cut down to seconds). When the time is up it shows the learner's own count beside an optional figure from the lesson, and a sentence saying that the count is not a score. `count: false` gives a plain timer with nothing counted (used for the word-repetition exercise). The timer can be skipped before it starts and stopped at any time, and every ending reaches the same finished screen. It is a demonstration, never a test: use it on an `interact` step with `graded: false` and check only `done`.
+
+```js
+{ type: 'thought-count', seconds: 30, count: true, heading, intro, tapLabel, startLabel, skip: true, mine,
+  compare: { value: 'more than once a minute', label: '…in the 1987 study' }, after: 'This is a count, not a score.' }
+```
+
+**State:** `{ phase, done, skipped, stopped, taps, seconds, elapsed, perMinute }`. `solution: { done: true, skipped: true }` passes without making up a count.
 
 ### svg
 

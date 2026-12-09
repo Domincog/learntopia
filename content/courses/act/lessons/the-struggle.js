@@ -194,7 +194,7 @@ export default {
 
         At once, the sinking feeling [[*eases|gets worse|stays the same]]. That relief acts as a [[*reward|punishment|trial]], so he does it again.
 
-        Over the weeks, the feeling [[has gone for good|*is back whenever he thinks of the inbox]], and two invitations to interview go [[*unanswered|well]].
+        Over the weeks, the feeling [[has gone for good|*keeps coming back]], and two invitations to interview go [[*unanswered|well]].
       `,
       hints: ['Follow Noor\'s ledger: what happens at once, and what happens over time?'],
       explain: 'Closing the inbox is experiential avoidance, not laziness: it is done to stop a feeling, and it works at once. The relief rewards it, so it is repeated. Over time the feeling returns and the life shrinks: two interviews missed.',

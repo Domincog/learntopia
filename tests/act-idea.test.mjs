@@ -26,6 +26,8 @@ import * as H from '../content/courses/act/helpers-idea.js';
 import { plural, durationText, normalise, secondsLeft, shareLeft, perMinute, summarise, endLine, examples } from '../src/widgets/thought-count.js';
 
 const SEEDS = 200;
+/** The course's lessons in order, read from its chapters. */
+const COURSE_IDS = course.chapters.flatMap((c) => c.lessons.map((l) => l.id));
 const LESSONS = ['what-act-is', 'the-struggle', 'defusion'];
 /** Every generated step. Each one is re-derived by a test below; a later test keeps this list complete. */
 const GENERATED = {
@@ -91,14 +93,16 @@ function visible(step) {
 }
 const stepText = (lesson, id, seed = 1) => visible(resolveStep(raw(lesson, id), makeRng(seed), id)).map(flat).join(' \n ');
 /** All the text of a lesson that a learner can see: every step (several variants of each generated one), recap and closing line. */
-function lessonText(lesson, seeds = [1, 2, 3, 4, 5, 6, 7, 8]) {
+function lessonText(lesson, seeds = [1, 2, 3, 4, 5, 6, 7, 8], pre = (t) => t) {
   const out = [];
   for (const step of lessons[lesson].steps) {
     for (const seed of (step.gen ? seeds : [1])) out.push(...visible(resolveStep(step, makeRng(seed), step.id)));
   }
   out.push(...rawLessons[lesson].recap, rawLessons[lesson].next);
-  return out.map(flat);
+  return out.map((t) => flat(pre(t)));
 }
+/** The same text with each callout's title line (":::warn Where acceptance stops") made a sentence of its own, and the fences dropped. */
+const calloutSentences = (str) => String(str).replace(/^[ \t]*:::\w*[ \t]*([^\n]*)$/gm, (m, title) => (title ? `${title}.` : ''));
 const allText = (lesson) => lessonText(lesson).join(' \n ');
 
 /** Run a generated step with many seeds and hand each concrete step to `verify`. */
@@ -137,7 +141,8 @@ const nameIn = (text, what) => {
 /* ------------------------------------------------------------------------------------------- 1. structure */
 
 test('the three lessons are lessons 1 to 3 of the course, in order, with their files', () => {
-  assert.deepEqual(course.lessons.slice(0, 3).map((l) => l.id), LESSONS);
+  assert.deepEqual(COURSE_IDS.slice(0, 3), LESSONS);
+  assert.deepEqual(course.chapters[0].lessons.map((l) => l.id), LESSONS.slice(0, 2), 'lessons 1 and 2 make the first chapter');
   for (const id of LESSONS) assert.equal(rawLessons[id].id, id);
 });
 
@@ -160,16 +165,17 @@ test('step counts, no three info screens in a row, recap and closing line', () =
 
 test('a teaching screen comes before the first graded step, and every graded step has feedback', () => {
   for (const id of LESSONS) {
-    const steps = lessons[id].steps;
+    // whether a step is graded is settled when it is resolved (a poll or a `graded: false` activity is not)
+    const steps = lessons[id].steps.map((s) => resolveStep(s, makeRng(3), s.id));
     const firstTeach = steps.findIndex((s) => s.type === 'info' || (s.type === 'interact' && s.graded === false));
     const firstGraded = steps.findIndex((s) => s.graded);
+    assert.ok(firstGraded > 0, `${id}: has graded steps`);
     assert.ok(firstTeach >= 0 && firstTeach < firstGraded, `${id}: teaching before the first graded step`);
     assert.ok(steps.filter((s) => s.type === 'info').length >= 3, `${id}: at least three teaching screens`);
     for (const s of steps.filter((x) => x.graded)) {
-      const r = resolveStep(s, makeRng(3), s.id);
-      assert.ok(r.explain && flat(r.explain).length > 30, `${id}/${s.id}: has an explanation`);
-      // each graded step follows a screen (info, or an explained step) that came before it
-      assert.ok(steps.indexOf(s) > 0, `${id}/${s.id}: is not the first step`);
+      assert.ok(s.explain && flat(s.explain).length > 30, `${id}/${s.id}: has an explanation`);
+      // each graded step comes after at least one teaching screen
+      assert.ok(steps.slice(0, steps.indexOf(s)).some((x) => x.type === 'info'), `${id}/${s.id}: a teaching screen comes before it`);
     }
     const predictions = steps.filter((s) => s.mode === 'predict' && (s.options || []).some((o) => o.correct));
     assert.ok(predictions.length <= 2, `${id}: at most two predictions`);
@@ -301,6 +307,10 @@ test('every study row is complete: authors, year, journal, sample, comparison, r
   assert.match(H.STUDIES.levin2012.sample, /^66 laboratory-based studies/);
   assert.match(H.STUDIES.brown2021.sample, /Six randomised trials with 274 participants/);
   assert.match(H.STUDIES.atjak2015.sample, /39 randomised trials with 1,821 patients/);
+  // details the finishing check corrected against the sources
+  assert.match(H.STUDIES.niczyporuk2025.journal, /^The effectiveness and adaptiveness of suppressing unwanted thoughts\. Psychonomic Bulletin and Review 33\(1\)/);
+  assert.match(H.STUDIES.masuda2004.comparison, /breathing exercise/);
+  assert.match(H.STUDIES.bach2002.comparison, /45 to 50 minutes/);
 });
 
 test('lesson 1 states the Bach and Hayes trial as it was, with its limits and what came after', () => {
@@ -308,6 +318,8 @@ test('lesson 1 states the Bach and Hayes trial as it was, with its limits and wh
   assert.match(predict, /In 2002 Patricia Bach and Steven Hayes/);
   assert.match(predict, /state psychiatric hospital in Nevada/);
   assert.match(predict, /The 80 patients/);
+  assert.match(predict, /each of 45 to 50 minutes/);
+  assert.match(predict, /psychotic symptoms\*\* when they came into hospital/);
   assert.match(predict, /By chance, 40 got the hospital's usual care\. The other 40 got the usual care and \*\*4 sessions of ACT\*\*/);
   assert.match(predict, /4 months after leaving hospital, 35 people in each group/);
   assert.match(predict, /21 of the 35 said they still had symptoms, against 11 of the 35/);
@@ -431,7 +443,7 @@ test('lesson 2 teaches experiential avoidance, workability and their limits in t
   const blanks = [...fixed('the-struggle', 'ledger').template.matchAll(/\[\[(.+?)\]\]/g)].map((m) => m[1]);
   assert.equal(blanks.length, 5);
   for (const b of blanks) assert.equal((b.match(/\*/g) || []).length, 1, `one starred option in [[${b}]]`);
-  assert.deepEqual(blanks.map((b) => b.split('|').find((o) => o.startsWith('*')).slice(1)), ['experiential avoidance', 'eases', 'reward', 'is back whenever he thinks of the inbox', 'unanswered']);
+  assert.deepEqual(blanks.map((b) => b.split('|').find((o) => o.startsWith('*')).slice(1)), ['experiential avoidance', 'eases', 'reward', 'keeps coming back', 'unanswered']);
   const LIMIT_KEY = [[/takes blood/, 0], [/fight has started/, 0], [/toothache/, 0], [/every invitation for a year/, 1], [/letters from the bank/, 1], [/doctor's appointment for months/, 1]];
   const sort = fixed('the-struggle', 'limits-sort');
   assert.equal(sort.items.length, 6);
@@ -451,10 +463,11 @@ test('lesson 3 states the word-repetition study and the component review as they
   assert.match(milk, /\*\*Eight\*\* female students each chose two negative thoughts about herself and cut each down to one word/);
   assert.match(milk, /as fast as she could, for \*\*30 seconds\*\*/);
   assert.match(milk, /from 0 to 100/);
-  assert.match(milk, /For all eight, both ratings were lower after repetition than after a comparison task: reading about something else, or trying not to think the thought/);
+  assert.match(milk, /For all eight, both ratings were lower after repetition than after a comparison task: reading about something else, or trying to control the thought \(by arguing with it, thinking positively, or a breathing exercise\)/);
   assert.match(milk, /Eight students, rating themselves, with one of ACT's developers among the researchers/);
   assert.match(milk, /does not show the technique helps in therapy/);
   assert.match(milk, /2012 review by ACT researchers pooled 66 laboratory studies/);
+  assert.match(milk, /did better than inactive comparison tasks, in short tests/);
   const check = fixed('defusion', 'masuda-check');
   assert.match(oneCorrect(check, 'masuda-check').text, /^In a very small study/);
   assert.ok(check.options.some((o) => !o.correct && /proven treatment/.test(o.text)));
@@ -478,7 +491,7 @@ test('lesson 3 teaches fusion and defusion in the shared helper\'s words, and wh
   assert.ok(widths[0] > widths[1] && widths[1] > widths[2], 'the thought takes up less of the view at each step back');
   // the fill: the stepped-back phrases are the starred ones, and the disputing and suppressing phrases are wrong
   const blanks = [...fixed('defusion', 'forms').template.matchAll(/\[\[(.+?)\]\]/g)].map((m) => m[1]);
-  assert.deepEqual(blanks.map((b) => b.split('|').find((o) => o.startsWith('*')).slice(1)), ['I\'m having the thought that', 'I notice', 'not changed', 'how much distance Tomás has from it']);
+  assert.deepEqual(blanks.map((b) => b.split('|').find((o) => o.startsWith('*')).slice(1)), ['I\'m having the thought that', 'I notice', 'not changed', 'his distance from it']);
   for (const b of blanks) assert.equal((b.match(/\*/g) || []).length, 1);
   // techniques, with sources
   const tech = stepText('defusion', 'teach-techniques');
@@ -729,8 +742,10 @@ test('lesson 1 carries the care note word for word and the crisis pointers, on i
 
 test('no telephone number is typed into a lesson file or into this part\'s helper', () => {
   const helper = readFileSync(new URL('../content/courses/act/helpers-idea.js', import.meta.url), 'utf8');
-  for (const [name, src] of [...Object.entries(sources), ['helpers-idea', helper]]) {
-    for (const line of S.CRISIS_LINES) assert.ok(!src.includes(line.number), `${name}: ${line.number} is not typed in`);
+  for (const [name, file] of [...Object.entries(sources), ['helpers-idea', helper]]) {
+    for (const line of S.CRISIS_LINES) assert.ok(!file.includes(line.number), `${name}: ${line.number} is not typed in`);
+    // drawing coordinates ("0 0 360 136") and a citation's volume, issue and pages ("44(1), 1-25") are not telephone numbers
+    const src = file.replace(/viewBox: '[\d .]+'/g, '').replace(/\b\d+\(\d+\), \d+-\d+\b/g, '');
     assert.doesNotMatch(src, /\b\d{3}[ -]\d{3}[ -]?\d{0,4}\b|\b\d{2} \d{2} \d{2}\b|\+\d{6,}/, `${name}: nothing shaped like a telephone number`);
     assert.doesNotMatch(src, /findahelpline/, `${name}: the directory comes from the shared helper`);
   }
@@ -816,7 +831,7 @@ test('tone: sober on every step about psychosis, hospital care, a crisis, abuse 
     }
   }
   // no method, no detail, and never as common or as a solution: these lessons do not go beyond the care note
-  for (const id of LESSONS) assert.doesNotMatch(allText(id).replace(S.CARE_NOTE, ''), /suicid|self-harm|kill|overdose/i, `${id}: suicide is mentioned nowhere but through the care note`);
+  for (const id of LESSONS) assert.doesNotMatch(allText(id).replace(S.CARE_NOTE, ''), /suicid|self-harm|\bkill(s|ed|ing)?\b|overdose/i, `${id}: suicide is mentioned nowhere but through the care note`);
 });
 
 test('the edges of acceptance are stated wherever lessons 1 to 3 teach acceptance', () => {
@@ -883,13 +898,16 @@ test('made-up people: only this part\'s names and Noor, and Noor keeps to the sh
   // real people named in these lessons (researchers and therapists)
   const REAL = ['Steven', 'Hayes', 'Kirk', 'Strosahl', 'Kelly', 'Wilson', 'Patricia', 'Bach', 'Daniel', 'Wegner', 'Edward', 'Titchener', 'Russ', 'Harris', 'Masuda'];
   // capitalised words that are not names
-  const WORDS = /^(ACT|CBT|CV|I|I'm|I'll|Noor|Noor's|Monday|Tuesday|Wednesday|Thursday|Thursday's|Friday|Nevada|Texas|United|States|American|Lesson|Lessons)$/;
+  const WORDS = /^(ACT|CBT|CV|I|I'm|I'll|Noor|Noor's|Monday|Tuesday|Wednesday|Thursday|Thursday's|Friday|Nevada|Texas|United|States|American|Lesson|Lessons|Canada|Kingdom|Ireland|Australia|Samaritans|Lifeline)$/;   // places and services in the crisis pointers
   for (const id of LESSONS) {
-    const text = allText(id);
+    // a callout's title (":::note Help at any hour") is a line of its own, not the middle of a sentence
+    // the names of the skills and parts are the course's own proper names, and may start with a capital anywhere
+    let text = lessonText(id, undefined, calloutSentences).join(' \n ');
+    for (const n of [...S.PROCESSES, ...S.PARTS].map((x) => x.name)) text = text.split(n).join('the skill');
     for (const n of others) assert.ok(!new RegExp(`\\b${n}\\b`).test(text), `${id}: ${n} belongs to another part of the course`);
     assert.match(text, /Noor/, `${id}: returns to Noor`);
     // any capitalised word in the middle of a sentence must be a known name or an ordinary proper noun
-    for (const m of text.matchAll(/(?<=[a-z,;] )([A-Z][a-zé]+(?:'s)?)\b/g)) {
+    for (const m of text.matchAll(/(?<=[a-z,;] )([A-Z][a-zà-ÿ]+(?:'s)?)(?![A-Za-zà-ÿ])/g)) {
       const w = m[1].replace(/'s$/, '');
       assert.ok(NAMES.includes(w) || REAL.includes(w) || WORDS.test(m[1]) || WORDS.test(w), `${id}: unexpected name "${m[1]}"`);
     }
@@ -913,7 +931,7 @@ test('the skill names are the shared helper\'s, and each technical term is taugh
     assert.ok(map.content.includes(`>${p.name}<`), `the map shows "${p.name}"`);
     assert.ok(map.alt.includes(p.name), `the map's alt text names "${p.name}"`);
     assert.ok(map.content.includes(`>lesson ${H.LESSON_NUMBER[p.lesson]}<`));
-    assert.equal(H.LESSON_NUMBER[p.lesson], course.lessons.findIndex((l) => l.id === p.lesson) + 1, `${p.lesson}: its number in the course`);
+    assert.equal(H.LESSON_NUMBER[p.lesson], COURSE_IDS.indexOf(p.lesson) + 1, `${p.lesson}: its number in the course`);
     assert.ok(H.SKILL_GLOSS[p.id] && H.SKILL_GLOSS[p.id].length <= 50, `${p.id}: a short gloss that fits the map`);
   }
   for (const part of S.PARTS) assert.ok(map.content.includes(`>${part.name}<`) && map.content.includes(`>${part.plain}<`), `the map shows "${part.name}"`);
@@ -1017,6 +1035,10 @@ test('thought-count: taps per minute, and the state a lesson sees', () => {
   const skipped = summarise({ phase: 'done', taps: 9, elapsedMs: 5000, skipped: true }, 30);
   assert.deepEqual(skipped, { phase: 'done', done: true, skipped: true, stopped: false, taps: 0, seconds: 30, elapsed: 0, perMinute: null }, 'a skipped run has no tally');
   assert.equal(summarise({ phase: 'done', taps: -4, elapsedMs: 30000 }, 30).taps, 0);
+  // stopped within the first half second: the run still lasted a second, never "0 seconds"
+  const instant = summarise({ phase: 'done', taps: 3, elapsedMs: 300 }, 30);
+  assert.equal(instant.elapsed, 1);
+  assert.equal(endLine(instant, normalise({})), 'Stopped after 1 second. 3 taps.');
   // nothing in the state is a rating: only counts and times
   assert.deepEqual(Object.keys(summarise({ phase: 'done', taps: 1, elapsedMs: 30000 }, 30)).sort(), ['done', 'elapsed', 'perMinute', 'phase', 'seconds', 'skipped', 'stopped', 'taps']);
 });

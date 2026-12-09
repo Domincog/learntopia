@@ -53,7 +53,7 @@ export default {
         | The **noticing** of what is here now | self as process | "My heart is pounding" |
         | The **place you notice from** | **${P.self.term}** | the ${NOOR.name} who hears both of those sentences |
 
-        The first two keep changing. This lesson's claim is about the third, which the course map calls "${P.self.name}".
+        The noticing changes from moment to moment, and even a story changes over a life. This lesson's claim is about the third, which the course map calls "${P.self.name}".
       `,
     },
     {
@@ -123,14 +123,14 @@ export default {
       text: `
         ${DANIELA} is 55.
 
-        **Tap each of the three ages** on the line and read what her body, her roles, her thoughts and her feelings were like at the time.
+        **Tap each of the three points** on the line, at ages 10, 30 and 55, and read what her body, her roles, her thoughts and her feelings were like at the time.
       `,
       widget: {
-        type: 'timeline', from: 0, to: 60, step: 10, era: 'never', axisLabel: 'age in years', mode: 'explore',
+        type: 'timeline', from: 5, to: 60, step: 10, era: 'never', axisLabel: 'age in years', mode: 'explore',
         events: DANIELA_AGES.map((e) => ({ ...e, color: 'blue' })),
-        alt: `A line of ${DANIELA}'s life from birth to 60, with three ages marked: 10, 30 and 55. Tapping an age shows what her body, roles, thoughts and feelings were like then`,
+        alt: `A line of ${DANIELA}'s life, with three ages marked: 10, 30 and 55. Tapping an age shows what her body, roles, thoughts and feelings were like then`,
       },
-      check: (s) => s.seenCount >= DANIELA_AGES.length || `Tap all three ages. ${DANIELA_AGES.length - s.seenCount} still to read.`,
+      check: (s) => s.seenCount >= DANIELA_AGES.length || `Tap all three points. ${DANIELA_AGES.length - s.seenCount} still to read.`,
       solution: { seen: DANIELA_AGES.map((e) => e.id) },
       explain: `
         Body, roles, thoughts, feelings: every item on the list changed, and more than once. Yet ${DANIELA} would say of all three, "that was me".
@@ -206,7 +206,7 @@ export default {
 
         **The chessboard** (${BOOK}). The pieces are pleasant and unpleasant thoughts and feelings, forever at war. You are neither army. You are the board, which holds every piece and has no side to win.
 
-        Both make one point: to step back from a thought (lesson 3) or make room for a feeling (lesson 4), there has to be somewhere to stand. This skill ties the two "Be here" skills to the two "Open up" skills.
+        Both make one point: to step back from a thought (lesson 3) or make room for a feeling (lesson 4), there has to be somewhere to stand.
       `,
       figure: SKY_FIGURE,
     },
@@ -265,9 +265,9 @@ export default {
       type: 'info',
       title: 'How well tested is this?',
       text: `
-        Less than any of the other five skills.
+        Less than any of the other five skills, as ACT researchers themselves say (${cite('zettle2025')}).
 
-        - A review by ACT researchers of ${F.levin.studies} laboratory studies of single skills reported benefits for several of them. This skill was not among those (${cite('levin2012')}).
+        - A review by ACT researchers of ${F.levin.studies} laboratory studies, which tested the skills one or a few at a time, reported benefits for several of them. This skill was not among those (${cite('levin2012')}).
         - A review of this skill alone found ${F.godbee.studies} studies, most of them questionnaires or single sessions, and only provisional, very limited evidence (${cite('godbee2020')}).
         - A first trial of ACT with and without this part had ${F.stockton.people} people: too few to show a difference (${cite('stockton2021')}).
         - When ${F.francis.people} adults answered questions about all six skills, their answers fell into ${F.francis.groups} groups, not six (${cite('francis2016')}).
@@ -289,7 +289,7 @@ export default {
         { text: 'It is the least tested of the six. Trials tested ACT as a whole', correct: true },
         { text: `Yes: ${F.levin.studies} laboratory studies showed that it helps`, why: `The review of ${F.levin.studies} studies reported benefits for other skills. This one was not among them.` },
         { text: 'No: studies showed that it does not help', why: 'The studies are too few and too small to show that either. Not yet tested is different from tested and failed.' },
-        { text: 'It cannot be tested, so evidence is beside the point', why: `It can be tested. A first small trial did so in 2021, with ${F.stockton.people} people.` },
+        { text: 'It cannot be tested, so evidence is beside the point', why: `It can be tested. A first small trial in 2021 compared ACT with and without it, in ${F.stockton.people} people.` },
       ],
       hints: ['Few studies, small ones, and a first trial too small to show a difference: what does that add up to?'],
       explain: 'The fair reply has two halves. Tested by itself, this skill has little evidence for or against. It was, though, part of the whole therapy that trials have tested, and lesson 9 looks at those.',
@@ -314,6 +314,22 @@ export default {
       explain: `${NOOR.name} notices the story as a story, and does not argue with it. It may be with her all through the meeting. What it no longer does is decide. Thursday is still open, and what she does with it is still to come.`,
     },
     {
+      id: 'map-so-far',
+      type: 'info',
+      title: 'Four skills on the map',
+      text: `
+        Four of the six skills are now on the map from lesson 1.
+
+        - **Open up**: ${lower(P.defusion.name)}, and ${lower(P.acceptance.name)}.
+        - **Be here**: ${lower(P.present.name)}, and ${lower(P.self.name)}.
+
+        They work together. You notice where attention has gone, and come back. From the place you notice from, a thought or a feeling is something you have. From there you can step back from it, or make room for it.
+
+        None of the four says what to do next. That is what the last two are for.
+      `,
+      figure: mapFigure(['defusion', 'acceptance', 'present', 'self']),
+    },
+    {
       id: 'map',
       type: 'match',
       title: 'Four skills so far',
@@ -324,11 +340,10 @@ export default {
       `,
       pairs: [
         [`Hears "${NOOR.thought}" as a thought, not a fact`, P.defusion.name],
-        ['Lets her heart pound, and stays in her seat', P.acceptance.name],
+        ['Lets her heart pound, without fighting it', P.acceptance.name],
         ['Brings her attention back to a colleague\'s voice', P.present.name],
         [`Hears "${NOOR.story}" as a story she has`, P.self.name],
       ],
-      figure: mapFigure(['defusion', 'acceptance', 'present', 'self']),
       hints: ['Two of these are about a thought and a story. One is about a feeling in the body, and one is about where attention is.'],
       explain: `Two skills for opening up and two for being here. None of the four tells ${NOOR.name} what to do with the meeting. That takes the last two on the map: ${lower(P.values.name)}, and ${lower(P.action.name)}.`,
     },
@@ -338,7 +353,7 @@ export default {
     'Stories about ourselves are useful summaries. They become traps when they are in charge, and flattering stories trap too.',
     'Thoughts, feelings, bodies and roles change, and something has been there noticing throughout. From there, a thought or feeling is something you **have**, not something you **are**.',
     'It is not a soul, not numbness, and not a rule that your stories are false. Feeling unreal or cut off from yourself, if frequent or distressing, is something to raise with a professional.',
-    'This is the least tested of the six skills: the studies are few and small. It is taught because it supports the others and was part of the whole therapy that trials tested.',
+    'This is the least tested of the six skills: the studies are few and small. It is taught because ACT\'s developers hold that it supports the others, and because it was part of the whole therapy that trials tested.',
   ],
   next: 'Next: what the four skills are for. Values, and how to tell a direction from a goal, a feeling or a rule.',
 };

@@ -40,7 +40,7 @@ export default {
       type: 'info',
       title: 'From a value to a step',
       text: `
-        **Committed action** is doing what a value points to: in steps, again and again, including after stopping. On the course map it is **${skill('action')}**.
+        In acceptance and commitment therapy (ACT), **committed action** is doing what a value points to: in steps, again and again, including after stopping. On the course map it is **${skill('action')}**.
 
         :::example Arjun, from value to step
         **Value:** being a father who is there for his daughter.
@@ -101,9 +101,9 @@ export default {
     {
       id: 'teach-barriers',
       type: 'info',
-      title: 'The barriers are mostly inside',
+      title: 'Many barriers are inside',
       text: `
-        The key move in ACT: when a planned step is not taken, the barrier is usually **inside**. And the four earlier skills are the answer to those barriers.
+        The key move in ACT: when a planned step is not taken, the barrier is often **inside**: a thought, a feeling, a story. And the four earlier skills are ACT's answer to those barriers.
 
         Chidi sits down to study for the exam he failed last year.
 
@@ -147,9 +147,9 @@ export default {
 
         The discomfort is named in advance. When it arrives, it is expected company, not a signal to stop.
 
-        Then she fixes the moment with an **if-then plan**: "If it is Thursday's meeting and we reach item two, then I will ask my question."
+        Then she fixes the moment with an **if-then plan**, which ties a small action to a clear moment in advance: "If it is Thursday's meeting and we reach item two, then I will ask my question."
 
-        A review of **${F.ifThen.studies} studies** with more than ${grouped(F.ifThen.people)} people found that those who made an if-then plan reached their goal more often than those who only held the goal: a medium to large difference (${cite('gollwitzer2006')}). Many of those studies were short and used students.
+        A review of **${F.ifThen.studies} studies** with more than ${grouped(F.ifThen.people)} people found that those who made an if-then plan reached their goal more often than those who only held the goal: a medium to large difference (${cite('gollwitzer2006')}). Many of those studies were short and used students, and the reviews come from the researchers who proposed the idea.
       `,
     },
     {
@@ -227,7 +227,7 @@ export default {
       text: `
         **Behavioural activation** is a therapy for depression built on this lesson's subject: planning activities that matter to the person and doing them step by step, without waiting for the mood to lift first.
 
-        A trial in England put ${F.cobra.adults} adults with depression, by chance, into behavioural activation from junior mental health workers or cognitive behavioural therapy (CBT) from psychological therapists (${cite('richards2016')}). After ${F.cobra.months} months the two groups' average depression scores were the same. There was no untreated group, so the trial shows "as good as CBT", not how much either helped.
+        A trial in England put ${F.cobra.adults} adults with depression, by chance, into behavioural activation from junior mental health workers or cognitive behavioural therapy (CBT) from psychological therapists (${cite('richards2016')}). After ${F.cobra.months} months the two groups' average depression scores were the same, as judged by assessors who did not know who had which therapy. There was no untreated group, so the trial shows "as good as CBT", not how much either helped.
 
         **Exposure**, approaching what is feared in planned steps, is among the best-supported methods for anxiety problems. ACT frames it as practising willingness for the sake of a value. Planned exposure for a phobia, obsessive-compulsive disorder or trauma is work to do with a trained therapist.
       `,
@@ -249,7 +249,7 @@ export default {
         { text: 'Behavioural activation cures depression', why: 'Average scores fell in both groups, but an average is not a cure for everyone, and with no untreated group the trial cannot say how much of the change was due to the therapy.' },
         { text: 'CBT does not work', why: 'The opposite reading is fairer. CBT is a well-tested therapy, and a simpler therapy matched it.' },
       ],
-      explain: 'Action that matters to the person, planned in steps and done before the mood lifts, is a tested therapy for depression when delivered by trained people. That is the research ground under this lesson\'s idea.',
+      explain: 'Action that matters to the person, planned in steps and done before the mood lifts, is a tested therapy for depression when delivered by trained people. It is one of several, alongside other talking therapies and medicines, and which suits a person is worked out with a doctor or mental health professional.',
     },
     {
       id: 'teach-after-stopping',
@@ -264,7 +264,7 @@ export default {
         | **Be kind** | She speaks to herself as she would to a team-mate. Researchers call this self-compassion. The World Health Organization's stress guide (lesson 9) calls it "being kind" |
         | **Choose again** | A step for this week |
 
-        The usual reason a step is not taken is that it was **too big**. The repair is a smaller step: not four sessions, one message to the coach.
+        A common reason a step is not taken is that it was **too big**. The repair is a smaller step: not four sessions, one message to the coach.
       `,
     },
     {
@@ -323,10 +323,10 @@ export default {
   ],
   recap: [
     '**Committed action** is doing what a value points to, in steps, again and again. A step is something hands, feet or voice can do, at a time and in a place.',
-    'The barriers are mostly inside, and the earlier skills meet them: stepping back from a thought, making room for a feeling, coming back to now, noticing a story about yourself.',
+    'The barriers are often inside, and the earlier skills meet them: stepping back from a thought, making room for a feeling, coming back to now, noticing a story about yourself.',
     '**Willingness** goes into the plan: "I am willing to have the pounding heart in order to ask my question." Noor asked with her heart pounding. The course does not say the fear went away.',
     'Outside barriers, such as money, time and other people, call for problem-solving. Acceptance is never for putting up with mistreatment or danger.',
-    'Commitment is coming back after stopping: notice, be kind, choose again. When a step is not taken, the usual repair is a smaller step.',
+    'Commitment is coming back after stopping: notice, be kind, choose again. When a step is not taken, a smaller step is often the repair.',
   ],
-  next: 'Next: does ACT work? What more than a thousand trials show, where the evidence is weak, what self-help can and cannot do, and how to find real help.',
+  next: 'Next: does ACT work? What its trials show and what they were compared with, where the evidence is weak, what self-help can and cannot do, and how to find real help.',
 };

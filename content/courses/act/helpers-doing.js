@@ -5,7 +5,7 @@
 // sample, comparison, result and what is known since. tests/act-doing.test.mjs keeps a second, separately typed
 // table of the key numbers and checks that the two agree, and that no lesson names a source missing here.
 //
-// How each row was checked (December 2026):
+// How each row was checked (December 2026; every row re-checked against its source by the finishing author):
 //   [P]  against the paper itself: the published abstract (PubMed) or an open full text (named in the row)
 //   [R]  against a reliable account: the guideline body's or the society's own page, or a systematic review
 //        that tabulates the study
@@ -27,8 +27,8 @@ export const STUDIES = {
     sample: 'A statement of the model by ACT\'s developers, with a review of the studies to that date. No new participants.',
     comparison: 'Not a trial: no comparison group.',
     result: 'Defines values as "chosen qualities of purposive action that can never be obtained as an object but can be instantiated moment by moment". The lessons give this in plain words: chosen qualities of action, a direction that is never finished.',
-    since: 'The six-process model it sets out is the one the trials of the whole package tested. The second edition of the ACT book (Hayes, Strosahl and Wilson, 2012) keeps the definition.',
-    checked: '[R] the sentence as quoted, with its page, in later papers that cite it; the paper\'s details from the journal',
+    since: 'The six-process model it sets out is the one the trials of the whole package tested. The lesson attributes only the core phrase, "chosen qualities of action", to this paper; the plain gloss (how you want to behave, what you want to stand for) is the course\'s own wording.',
+    checked: '[R] the sentence as quoted, with its page (p. 9), in later papers that cite it; the paper\'s details from the journal. Re-checked December 2026 (second author).',
   },
   wilson2010: {
     kind: 'questionnaire',
@@ -38,7 +38,7 @@ export const STUDIES = {
     comparison: 'Not a trial: no comparison group.',
     result: 'The questionnaire names 10 areas of life. A person rates from 1 to 10 how important each is to them, and from 1 to 10 how consistently they acted in line with it in the past week.',
     since: 'Widely used in ACT research as a measure of valued living. It is described in lesson 7 as how researchers ask. It is never given to the learner.',
-    checked: '[R] the Association for Contextual Behavioral Science page for the questionnaire and published summaries of its scoring',
+    checked: '[P] the authors\' manuscript on the Association for Contextual Behavioral Science\'s site: importance of 10 domains rated 1 to 10, consistency "during the past week" rated 1 to 10, samples of undergraduates',
     leftOut: 'The names of the ten areas (the lesson gives the usual headings in its own words instead).',
   },
   chase2013: {
@@ -49,8 +49,8 @@ export const STUDIES = {
     comparison: 'Goal-setting training alone, against values training plus goal setting, against a waiting list (and, not by chance, students who did not answer the invitation).',
     result: 'Grade averages over the next term improved in the values-plus-goals group compared with the waiting list: a medium-sized difference. Goal setting alone made no measurable difference.',
     since: 'One study at one university; its authors include one of ACT\'s developers. A systematic review of values interventions (Matheus Rahal and Caserta Gon, 2020, International Journal of Psychology and Psychological Therapy 20(3), 355–372) found 17 studies of very varied design, most of them small.',
-    checked: '[P] published abstract (the journal\'s and the Association for Contextual Behavioral Science\'s pages); [R] the 2020 systematic review\'s table for the number of students, the length of the training and the size of the difference',
-    leftOut: 'The number of students in each group and the grade averages themselves (full text not open).',
+    checked: '[P] published abstract (the Association for Contextual Behavioral Science\'s page): psychology majors in their second year or later, randomised to three groups; the values part was ACT-based exploration of personal values. [R] the 2020 systematic review\'s table for the number of students (132), the length of the training (30 to 45 minutes) and the size of the difference ("medium")',
+    leftOut: 'The number of students in each group and the grade averages themselves (full text not open). Whether the 132 of the review\'s table counts only the randomised students could not be confirmed from the abstract.',
   },
   branstetter2009: {
     kind: 'laboratory study',
@@ -60,7 +60,7 @@ export const STUDIES = {
     comparison: 'Acceptance training with a two-minute exercise of imagining bearing pain for the sake of a personal value, against acceptance training alone, against no training. All then held a hand in very cold water (the cold-pressor task).',
     result: 'The values group kept the hand in longest; both trained groups lasted longer than the untrained group. The point at which the cold was first called painful did not differ, and the untrained group, who took the hand out soonest, rated the pain lowest.',
     since: 'One small laboratory study with students. The 2020 systematic review of values interventions notes that its procedure was not described in enough detail to repeat exactly.',
-    checked: '[P] published abstract (PubMed 19398384); [R] the 2020 systematic review\'s table (students, the imagery exercise, pain ratings)',
+    checked: '[P] published abstract (PubMed 19398384): group sizes, tolerance, threshold, the control group\'s lower pain ratings; [R] the 2020 systematic review\'s table: undergraduate students, a 2-minute imagery exercise, pain ratings higher in the values group',
   },
   levin2012: {
     kind: 'meta-analysis',
@@ -90,8 +90,8 @@ export const STUDIES = {
     journal: 'Cost and Outcome of Behavioural Activation versus Cognitive Behavioural Therapy for Depression (COBRA): a randomised, controlled, non-inferiority trial. The Lancet 388(10047), 871–880.',
     sample: '440 adults with depression, recruited from family doctors and therapy services in Devon, Durham and Leeds in England: 221 put by chance into behavioural activation, 219 into CBT.',
     comparison: 'Behavioural activation from junior mental health workers against cognitive behavioural therapy from psychological therapists. No untreated group.',
-    result: 'At 12 months the average depression score (PHQ-9) was 8.4 points in both groups (difference 0.1, range -1.3 to 1.5): behavioural activation was no worse than CBT. The people who rated the outcomes did not know the groups.',
-    since: 'An earlier trial in the United States (Dimidjian and colleagues, 2006) had also found behavioural activation comparable to cognitive therapy. About 8 in 10 participants gave data at 12 months. Later trials were not checked for this course.',
+    result: 'At 12 months the average depression score (PHQ-9) was 8.4 points in both groups (adjusted difference 0.1, 95% range -1.3 to 1.5; the margin set in advance was 1.9): behavioural activation was no worse than CBT. The people who rated the outcomes did not know the groups.',
+    since: 'Data at 12 months came from 175 of 221 (79%) in the behavioural activation group and 189 of 219 (86%) in the CBT group. Behavioural activation was also cheaper to deliver. Later trials were not checked for this course.',
     checked: '[P] published abstract (PubMed 27461440; open access)',
   },
   gollwitzer2006: {
@@ -113,7 +113,7 @@ export const STUDIES = {
     comparison: 'ACT against a waiting list (9 trials, 346 people), a psychological placebo (5 trials, 238), treatment as usual (12 trials, 457) and established treatments, mostly cognitive behavioural therapy (9 trials, 456).',
     result: 'Effect sizes (Hedges\' g) with their 95% ranges: waiting list 0.82 (0.54 to 1.09); placebo 0.51 (0.26 to 0.77); treatment as usual 0.64 (0.28 to 1.00); established treatments 0.32 (-0.10 to 0.74), not a significant difference (p = 0.14).',
     since: 'Öst (2017) notes that his own, more critical, 2014 figures were very similar. Later reviews (Gloster and colleagues, 2020) find the same pattern.',
-    checked: '[P] published abstract (PubMed 25547522) and the authors\' accepted manuscript in the University of Amsterdam repository for the numbers of trials and the ranges',
+    checked: '[P] published abstract (PubMed 25547522) for the effect sizes and p = 0.140; the authors\' submitted manuscript in the University of Amsterdam repository for the numbers of trials and people and the 95% ranges. "Established treatments" there were CBT (6 comparisons), cognitive therapy (3) and exposure (1)',
   },
   gloster2020: {
     kind: 'review of meta-analyses',
@@ -131,9 +131,9 @@ export const STUDIES = {
     journal: 'Chronic pain (primary and secondary) in over 16s: assessment of all chronic pain and management of chronic primary pain. NICE guideline NG193, April 2021.',
     sample: 'A guideline committee\'s review of the trial evidence for people aged 16 and over with chronic primary pain.',
     comparison: 'Psychological therapies against usual care and against each other.',
-    result: 'Recommendation 1.2.3: "Consider acceptance and commitment therapy (ACT) or cognitive behavioural therapy (CBT) for pain for people aged 16 years and over with chronic primary pain, delivered by healthcare professionals with appropriate training." The committee found not enough evidence to prefer ACT over CBT or CBT over ACT.',
-    since: 'The wording is "consider", not "offer", because the evidence was not of high quality. Guidelines in other countries differ.',
-    checked: '[R] NICE\'s own pages for NG193 (recommendations; rationale and impact), as quoted in search results (the pages refuse automated reading)',
+    result: 'Recommendation 1.2.3: "Consider acceptance and commitment therapy (ACT) or cognitive behavioural therapy (CBT) for pain for people aged 16 years and over with chronic primary pain, delivered by healthcare professionals with appropriate training." Rationale: "There was not enough evidence to support a preference for ACT over cognitive behavioural therapy (CBT) or CBT over ACT."',
+    since: 'NICE says "consider" (a weaker recommendation than "offer"): the ACT evidence came from a fairly small number of studies, and the CBT evidence was not of high quality. Chronic primary pain, in the guideline\'s words, is pain that persists or recurs for more than 3 months and that no underlying condition adequately accounts for (the pain or its impact). Guidelines in other countries differ.',
+    checked: '[R] NICE\'s own pages for NG193, read in full December 2026: "Recommendations" (1.1 and 1.2.3) and "Rationale and impact" (recommendations 1.2.3 and 1.2.4)',
   },
   div12: {
     kind: 'list of treatments',
@@ -141,19 +141,19 @@ export const STUDIES = {
     journal: 'Research-supported psychological treatments: "Acceptance and Commitment Therapy for Chronic Pain". societyofclinicalpsychology.org, read December 2026.',
     sample: 'A list kept by a professional society, rating treatments by the trials behind them.',
     comparison: 'Not a trial.',
-    result: 'ACT for chronic pain: research support "Strong" under the society\'s 1998 criteria. Under its 2015 criteria the entry reads "Treatment pending re-evaluation".',
+    result: 'ACT for chronic pain: "1998 EST Status: Strong". "2015 EST Status: Treatment pending re-evaluation".',
     since: 'Öst (2014) disputed the "strong" rating; Atkins and colleagues (2017) defended it.',
-    checked: '[R] the society\'s own page for the treatment, December 2026',
+    checked: '[R] the society\'s own page for the treatment (societyofclinicalpsychology.org), read December 2026',
   },
   acbs2026: {
     kind: 'list of trials',
     authors: 'Association for Contextual Behavioral Science (ACBS)', cite: 'ACBS, 2026', year: 2026,
-    journal: 'ACT Randomized Controlled Trials (1986 to present). contextualscience.org, list last updated September 2026.',
-    sample: '1,553 randomised controlled trials of ACT or its components published in scientific journals, by the association\'s own count.',
+    journal: 'ACT Randomized Controlled Trials (1986 to present). contextualscience.org, list last updated November 2026.',
+    sample: '1,633 randomised controlled trials, by the association\'s own count ("Current Total Number of ACT RCTs Around the World: 1,633").',
     comparison: 'Not a trial.',
-    result: 'More than 1,500 randomised trials by September 2026.',
+    result: 'More than 1,600 randomised trials by November 2026.',
     since: 'The list is kept by ACT\'s own professional association and counts trials of every size and quality. Its authors themselves warn that counting trials is no way to judge a therapy.',
-    checked: '[R] the association\'s page as shown in search results, December 2026',
+    checked: '[R] the association\'s own page, read December 2026',
   },
   ost2008: {
     kind: 'meta-analysis',
@@ -241,7 +241,7 @@ export const STUDIES = {
     authors: 'Kate French, Nima Golijani-Moghaddam and Thomas Schröder', cite: 'French, Golijani-Moghaddam and Schröder, 2017', year: 2017,
     journal: 'What is the evidence for the efficacy of self-help acceptance and commitment therapy? A systematic review and meta-analysis. Journal of Contextual Behavioral Science 6(4), 360–374.',
     sample: '13 randomised trials of self-help ACT (books and computer programmes) with 2,580 participants.',
-    comparison: 'Self-help ACT against control groups, mostly waiting lists.',
+    comparison: 'Self-help ACT against control groups (waiting lists and other comparisons).',
     result: 'Small effects in favour of self-help: depression 0.34, anxiety 0.35, psychological flexibility 0.42. More guidance from a clinician went with better results; book against computer made no clear difference.',
     since: 'The authors call their conclusions tentative: small effects, few trials, results that vary, and signs of bias in methods and reporting. Thompson and colleagues (2021) found the same for online ACT.',
     checked: '[P] published abstract (the journal\'s page and the University of Nottingham repository)',
@@ -260,7 +260,7 @@ export const STUDIES = {
     kind: 'trial',
     authors: 'Wietse Tol, Marx Leku, Daniel Lakin and 11 others', cite: 'Tol and colleagues, 2020', year: 2020,
     journal: 'Guided self-help to reduce psychological distress in South Sudanese female refugees in Uganda: a cluster randomised trial. The Lancet Global Health 8(2), e254–e263.',
-    sample: '694 South Sudanese refugee women with at least moderate distress, in 14 villages of a refugee settlement in northern Uganda (331 Self-Help Plus, 363 enhanced usual care). Villages, not individuals, were assigned by chance.',
+    sample: '694 South Sudanese refugee women with at least moderate distress, in 14 villages of rural refugee settlements in northern Uganda (331 Self-Help Plus, 363 enhanced usual care). Villages, not individuals, were assigned by chance.',
     comparison: 'Self-Help Plus (five two-hour group workshops built on recorded audio, led by briefly trained helpers, with an illustrated book) plus usual care, against enhanced usual care.',
     result: 'Less psychological distress three months later in the Self-Help Plus villages: a small difference (d = 0.26). Five of eight other measures also improved more.',
     since: 'Prevention trials followed: no difference at six months among refugees and asylum seekers in western Europe (Purgato and colleagues, 2021), a clear difference at six months among Syrian refugees in Türkiye (Acarturk and colleagues, 2022).',
@@ -318,7 +318,7 @@ export const FACTS = {
   ifThen: { studies: 94, people: 8000 },
   atjak: { trials: 39, patients: 1821 },
   gloster: { metaAnalyses: 20, studies: 133, people: 12477 },
-  acbs: { trials: 1500, year: 2026 },
+  acbs: { trials: 1600, year: 2026, month: 'November' },
   nice: { age: 16, year: 2021, id: 'NG193' },
   div12: { criteria: [1998, 2015] },
   ost2008: { trials: 13 },
@@ -562,7 +562,7 @@ export const NOOR_MAP = [
 // Made-up trials, by their comparison group.
 export const TRIAL_ITEMS = {
   waiting: [
-    'Half start the therapy now. The other half are told they will get it in three months',
+    'Half begin the therapy now. The other half are told they will get it in three months',
     'One group has eight sessions. The other is on the clinic\'s list and only fills in the forms',
     'People not picked for the first course are promised a place on the next one',
   ],

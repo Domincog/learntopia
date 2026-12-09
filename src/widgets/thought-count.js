@@ -126,7 +126,8 @@ export function perMinute(taps, elapsedSeconds) {
 /** What `getState()` returns, worked out from the raw facts of a run. */
 export function summarise({ phase = 'ready', taps = 0, elapsedMs = 0, skipped = false } = {}, seconds = 30) {
   const done = phase === 'done';
-  const ran = skipped ? 0 : Math.min(seconds, Math.max(0, Math.round(elapsedMs / 1000)));
+  // a run that started counts as at least 1 second, so that stopping at once never reads "after 0 seconds"
+  const ran = skipped || !(elapsedMs > 0) ? 0 : Math.min(seconds, Math.max(1, Math.round(elapsedMs / 1000)));
   return {
     phase,
     done,

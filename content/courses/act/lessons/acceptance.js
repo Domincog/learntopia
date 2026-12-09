@@ -44,7 +44,7 @@ export default {
       graded: false,
       title: 'Two dials',
       text: `
-        A picture from the book that first set out ACT (${BOOK}), redrawn here. One dial is ${YUSUF}'s anxiety. It has **no handle**. The other is how **willing** he is to have the anxiety, and that one can be turned. The bar is his evening.
+        An image from the book that first set out ACT (${BOOK}), where it is two scales, redrawn here as two dials. One dial is ${YUSUF}'s anxiety. It has **no handle**. The other is how **willing** he is to have the anxiety, and that one can be turned. The bar is his evening.
 
         **Try three things:**
 
@@ -63,7 +63,7 @@ export default {
         return true;
       },
       solution: { pushes: 1, willingness: 10, ticks: 2, willingTicks: 2 },
-      hints: ['The slider under the picture turns the willingness dial. The two buttons push the anxiety and let an hour pass.'],
+      hints: ['The Willingness slider turns the right-hand dial. One button pushes the anxiety down, and the other lets an hour pass.'],
       explain: `
         Pushing did nothing lasting to the anxiety, and it cost ${YUSUF} room. Turning willingness up did nothing to the anxiety **either**: it went on rising and falling by itself.
 
@@ -202,7 +202,7 @@ export default {
       type: 'interact',
       title: 'Clean and dirty',
       text: `
-        ${PIOTR}'s closest friend has moved abroad. Sadness comes in waves all Sunday.
+        ${PIOTR}'s closest friend left this morning to live abroad. Sadness comes in waves all Sunday.
 
         The 1999 book has two names for what the day holds. **Clean discomfort** is the sadness itself, which comes with caring about a friend: lesson 1's **pain**. **Dirty discomfort** is what the fight adds, such as being angry with himself for being sad, or forcing a smile all day: lesson 1's **struggle**.
 
@@ -262,9 +262,9 @@ export default {
       text: `
         | Study | Who took part | What was found |
         |---|---|---|
-        | ${cite('eifert2003')} | ${F.eifert.people} women students with a strong fear of bodily sensations. None was a patient | The carbon dioxide test again. Of ${F.eifert.perGroup} trained in acceptance, **none** dropped out. Of ${F.eifert.perGroup} trained to control their breathing, ${F.eifert.droppedBreathing} did, and of ${F.eifert.perGroup} with no training, ${F.eifert.droppedNothing}. Heart rate was the same in all groups |
-        | ${cite('campbellSills2006')} | ${F.campbellSills.people} people with anxiety or mood disorders | Told to accept or to suppress their emotions during an upsetting film. Distress during the film was about the same. The acceptance group felt less bad in the minutes afterwards |
-        | ${cite('kohl2012')} | A review of ${F.kohl.studies} such experiments, most with healthy volunteers | Acceptance helped people **keep going longer** with a painful task. There was no reliable difference in **how much** pain or bad feeling they reported |
+        | ${cite('eifert2003')} | ${F.eifert.people} women students with a strong fear of bodily sensations. None was a patient | The carbon dioxide test again. Dropped out: **none** of ${F.eifert.perGroup} trained in acceptance, ${F.eifert.droppedBreathing} of ${F.eifert.perGroup} trained to control their breathing, ${F.eifert.droppedNothing} of ${F.eifert.perGroup} with no training. Heart rate did not differ |
+        | ${cite('campbellSills2006')} | ${F.campbellSills.people} people with anxiety or mood disorders | Told to accept or to suppress their emotions during an upsetting film. Distress during it was about the same. Afterwards, the acceptance group felt less bad |
+        | ${cite('kohl2012')} | A review of ${F.kohl.studies} experiments comparing acceptance with other strategies | Acceptance helped people **keep going longer** with a painful task. There was no reliable difference in **how much** pain or bad feeling they reported |
 
         All of these are single short sessions. They test an instruction, not a therapy. Lesson 9 has the trials of ACT as a whole.
       `,
@@ -284,7 +284,7 @@ export default {
         { text: 'People kept going longer. They did not reliably report less pain', correct: true },
         { text: 'Acceptance made no difference to anything', why: 'It made a difference to one thing: how long people kept going with a painful task.' },
         { text: 'Acceptance made the pain worse, and people got used to it', why: 'The review found no reliable difference in reported pain in either direction.' },
-        { text: 'It only works for people who have a diagnosis', why: 'Most of the experiments were with healthy volunteers, and the tests with patients showed a similar pattern.' },
+        { text: 'It only works for people who have a diagnosis', why: 'Nothing in these studies shows that. The tests in this lesson found the same kind of result in students who were not patients and in people with a diagnosis.' },
       ],
       hints: ['The review looked at two kinds of result: how long people kept going, and how much pain or bad feeling they reported.'],
       explain: `
@@ -331,7 +331,7 @@ export default {
       type: 'fill',
       title: `${NOOR.name}, on Thursday`,
       text: `
-        ${NOOR.name}, from lesson 1, ${NOOR.work}. In the weekly meeting she has ideas and says nothing. When she is about to speak there is ${NOOR.feeling}. Her old plan was to get confident first.
+        ${NOOR.name}, from lesson 1, ${NOOR.work}. In the weekly meeting she has ideas and says nothing. What she feels is ${NOOR.feeling}. Her old plan was to get confident first.
 
         **Complete the plan that ACT would suggest.**
       `,

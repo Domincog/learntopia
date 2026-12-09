@@ -46,7 +46,7 @@ export default {
 
         The people in the examples are made up, and nothing in this course is a test of you.
 
-        Crisis lines are for anyone in distress. With support, most people come through such a time.
+        If things are hard for you right now, you do not have to manage alone. Help works. With support, most people come through such a time.
 
         :::note Help at any hour
         ${crisisPointers()}. These lines are for anyone, including you.
@@ -304,11 +304,11 @@ export default {
       title: 'An early trial',
       shuffle: false,
       text: `
-        In ${STUDIES.bach2002.year} Patricia Bach and Steven Hayes reported a trial at a state psychiatric hospital in Nevada, in the United States. The ${B.people} patients who took part had **psychosis**: they heard voices that other people could not hear, or held beliefs that others found impossible, and this had brought them into hospital.
+        In ${STUDIES.bach2002.year} Patricia Bach and Steven Hayes reported a trial at a state psychiatric hospital in Nevada, in the United States. The ${B.people} patients who took part had **psychotic symptoms** when they came into hospital: they heard voices that other people could not hear, or held beliefs that others found impossible.
 
-        By chance, ${B.perGroup} got the hospital's usual care. The other ${B.perGroup} got the usual care and **${B.sessions} sessions of ACT**, each about 45 minutes. The sessions did not try to stop the voices or disprove the beliefs. Patients practised noticing them as thoughts, and working towards their own goals with them present.
+        By chance, ${B.perGroup} got the hospital's usual care. The other ${B.perGroup} got the usual care and **${B.sessions} sessions of ACT**, each of 45 to 50 minutes. The sessions did not try to stop the voices or disprove the beliefs. Patients practised noticing them as thoughts, and working towards their own goals with them present.
 
-        ${B.months} months after leaving hospital, ${B.followed} people in each group could be followed up. **Which group more often said they still had symptoms?** This is a guess.
+        Over the ${B.months} months after leaving hospital, ${B.followed} people in each group could be followed up. **Which group more often said they still had symptoms?** This is a guess.
       `,
       options: [
         { text: 'The ACT group', correct: true },

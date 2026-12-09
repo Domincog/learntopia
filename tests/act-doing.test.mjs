@@ -116,7 +116,7 @@ const FACTS = {
   ifThen: { studies: 94, people: 8000 },                      // Gollwitzer & Sheeran 2006, as in the Habits course
   atjak: { trials: 39, patients: 1821 },                      // A-Tjak et al. 2015, Psychother Psychosom 84:30, abstract
   gloster: { metaAnalyses: 20, studies: 133, people: 12477 }, // Gloster et al. 2020, J Contextual Behav Sci 18:181
-  nice: { age: 16, year: 2021 },                              // NICE NG193, recommendation 1.2.3
+  nice: { age: 16, year: 2021 },                              // NICE NG193, recommendation 1.2.3 (nice.org.uk, read December 2026)
   div12: { criteria: [1998, 2015] },                          // Society of Clinical Psychology, ACT for chronic pain
   ost2008: { trials: 13 },                                    // Öst 2008, Behav Res Ther 46:296, abstract
   ost2014: { trials: 60, people: 4234, effect: 0.42 },        // Öst 2014, Behav Res Ther 61:105, abstract
@@ -176,7 +176,7 @@ test('the helper\'s numbers equal this file\'s second table', () => {
   // The lesson gives the two shares as whole numbers "in 100".
   assert.deepEqual([F.acarturk.with, F.acarturk.without], [Math.round(FACTS.acarturk.with), Math.round(FACTS.acarturk.without)]);
   assert.ok(F.tyndall.people < 524, 'the lesson says "more than" a round number below the 524 analysed');
-  assert.ok(F.acbs.trials < 1553, 'the lesson says "more than" a round number below the 1,553 listed');
+  assert.ok(F.acbs.trials < 1633 && F.acbs.trials >= 1600, 'the lesson says "more than" a round number just below the 1,633 listed in November 2026');
   // The pooled effects, row by row.
   assert.deepEqual(H.COMPARISONS.map((c) => c.id), Object.keys(POOLED));
   for (const c of H.COMPARISONS) {
@@ -191,10 +191,10 @@ test('the key numbers are in the text the learner reads', () => {
     'committed-action': [`${FACTS.cobra.adults} adults with depression`, `${FACTS.cobra.activation} adults`, `${FACTS.cobra.cbt} had CBT`, `${FACTS.cobra.months} months`, `${FACTS.ifThen.studies} studies`, `more than ${grouped(FACTS.ifThen.people)} people`],
     evidence: [
       `${FACTS.atjak.trials} trials`, `${grouped(FACTS.atjak.patients)} patients`, `${FACTS.gloster.metaAnalyses} meta-analyses`, `${FACTS.gloster.studies} studies`, `${grouped(FACTS.gloster.people)} participants`,
-      `aged ${FACTS.nice.age} years and over`, `its ${FACTS.div12.criteria[0]} criteria`, `its ${FACTS.div12.criteria[1]} criteria`, `first ${FACTS.ost2008.trials} trials`, `With ${FACTS.ost2014.trials} trials`, `(${FACTS.ost2014.effect})`,
+      `aged ${FACTS.nice.age} years and over`, `its ${FACTS.div12.criteria[0]} criteria`, `its ${FACTS.div12.criteria[1]} criteria`, `the ${FACTS.ost2008.trials} trials of ACT published by then`, `With ${FACTS.ost2014.trials} trials`, `(${FACTS.ost2014.effect})`,
       `${FACTS.atkins.errors} errors`, 'Ten ACT researchers', `${FACTS.munder.metaAnalyses} meta-analyses`, `${FACTS.aaq.items} statements`, `from ${FACTS.aaq.low} ("never true") to ${FACTS.aaq.high} ("always true")`, `"${FACTS.aaq.item}"`,
       `${FACTS.french.trials} trials`, `${FACTS.thompson.trials} trials`, `${FACTS.tol.women} South Sudanese refugee women in Uganda`, `${FACTS.tol.months} months later`,
-      `about ${Math.round(FACTS.acarturk.with)} in 100 with a disorder against ${Math.round(FACTS.acarturk.without)} in 100`, 'more than 1,500 randomised trials', 'more than 500 adults',
+      `about ${Math.round(FACTS.acarturk.with)} in 100 with a disorder against ${Math.round(FACTS.acarturk.without)} in 100`, 'By November 2026, the list kept by ACT\'s own professional association held more than 1,600 randomised trials', 'more than 500 adults',
       ...Object.values(POOLED).map((p) => `**${p.g}**`),
     ],
   };
@@ -249,7 +249,7 @@ test('the diagram of pooled effects draws what the table says', () => {
   ranges.forEach(([lo, hi], i) => assert.equal(lo < zero && zero < hi, i === 3, `row ${i}`));
   assert.ok(/diagram/i.test(fig.caption) && /diagram/i.test(fig.alt), 'says it is a diagram');
   const dir = H.directionFigure();
-  assert.ok(/diagram/i.test(dir.caption) && dir.alt.includes('Ask one question on Thursday'.toLowerCase()) && /west/.test(dir.alt));
+  assert.ok(/diagram/i.test(dir.caption) && /ask one question on Thursday/i.test(dir.alt) && /west/.test(dir.alt));
 });
 
 /* ------------------------------------------------------------------------ 2. structure */
@@ -381,7 +381,7 @@ test('each study is told with its people, its comparison and its limits', () => 
   assert.ok(H.STUDIES.nice2021.result.includes('Consider acceptance and commitment therapy (ACT) or cognitive behavioural therapy (CBT) for pain for people aged 16 years and over with chronic primary pain, delivered by healthcare professionals with appropriate training.'));
   assert.ok(e.includes('"not yet well-established for any disorder"') && e.includes('kept his verdict'));
   assert.ok(/Its authors are ACT researchers/.test(e) && /Many ACT trials were run by ACT researchers/.test(e));
-  assert.ok(/Western Europe: no difference at six months/.test(e), 'the prevention trials are given as mixed');
+  assert.ok(/Western Europe: fewer new disorders just after the course, but no difference at six months/.test(e) && /Türkiye: at six months, about 22 in 100/.test(e), 'the prevention trials are given as mixed, each with its timing');
   assert.ok(/It has not been tested as a treatment, and it is not one/.test(e));
 });
 
@@ -484,7 +484,7 @@ test('committed-action/pick-next: after stopping, a smaller step and no self-att
     assert.ok(who && CAST.doing.includes(who), 'one of this part\'s people');
     const right = s.options.find((o) => o.correct);
     assert.ok(/smaller step/.test(right.text) && /Notice/.test(right.text));
-    for (const o of s.options) if (!o.correct) assert.ok(/never miss|double|never real|guilt has passed/.test(o.text), `"${o.text}" is one of the four slips`);
+    for (const o of s.options) if (!o.correct) assert.ok(/never to miss|double|never real|guilt has passed/.test(o.text), `"${o.text}" is one of the four slips`);
     assert.equal(s.options.length, 4);
     assert.ok(s.explain.includes(who) && people[who].test(s.explain), 'the smaller step fits the person');
     assert.ok(people[who].test(text), 'the story fits the person');

@@ -124,7 +124,7 @@ export default {
       type: 'info',
       title: 'The wider picture',
       text: `
-        By September ${F.acbs.year}, the list kept by ACT's own professional association held more than ${grouped(F.acbs.trials)} randomised trials. A count says nothing about quality, so reviews matter more.
+        By ${F.acbs.month} ${F.acbs.year}, the list kept by ACT's own professional association held more than ${grouped(F.acbs.trials)} randomised trials. A count says nothing about quality, so reviews matter more.
 
         The broadest review gathered ${F.gloster.metaAnalyses} meta-analyses, covering ${F.gloster.studies} studies and ${grouped(F.gloster.people)} participants: anxiety, depression, drug and alcohol use, pain, and mixed groups (${cite('gloster2020')}). Its authors are ACT researchers. The pattern matched the diagram.
 
@@ -140,8 +140,8 @@ export default {
       text: `
         For people living with **long-term pain**.
 
-        - England's guideline body, NICE, on chronic primary pain (pain lasting more than three months that no underlying condition accounts for): "Consider acceptance and commitment therapy (ACT) or cognitive behavioural therapy (CBT) for pain for people aged ${F.nice.age} years and over" (${cite('nice2021')}). It found no grounds to prefer one to the other.
-        - In the United States, the Society of Clinical Psychology lists ACT for chronic pain with "strong" research support under its ${F.div12.criteria[0]} criteria. Under its ${F.div12.criteria[1]} criteria the entry is still waiting to be re-rated.
+        - England's guideline body, NICE, on chronic primary pain (pain that lasts or keeps returning for more than three months, and that no underlying condition fully accounts for): "Consider acceptance and commitment therapy (ACT) or cognitive behavioural therapy (CBT) for pain for people aged ${F.nice.age} years and over" (${cite('nice2021')}). It found not enough evidence to prefer one to the other.
+        - In the United States, the Society of Clinical Psychology (part of the American Psychological Association) lists ACT for chronic pain with "strong" research support under its ${F.div12.criteria[0]} criteria. Under its ${F.div12.criteria[1]} criteria the entry is still waiting to be re-rated.
 
         For depression, anxiety, psychosis and other problems there are trials too, with less agreement on how strong they are. Guidelines differ by country, and which therapy suits a person is for them and a professional.
       `,
@@ -183,9 +183,9 @@ export default {
       type: 'info',
       title: 'The critic and the reply',
       text: `
-        The sharpest critic is the Swedish researcher Lars-Göran Öst.
+        The best-known critic is the Swedish researcher Lars-Göran Öst.
 
-        - **2008.** He set the first ${F.ost2008.trials} trials of ACT, with trials of similar newer therapies, beside CBT trials: their methods were significantly less strict (${cite('ost2008')}).
+        - **2008.** He set the ${F.ost2008.trials} trials of ACT published by then, with trials of similar newer therapies, beside CBT trials: their methods were significantly less strict (${cite('ost2008')}).
         - **2014.** With ${F.ost2014.trials} trials: a small average effect (${F.ost2014.effect}), no gain in the quality of the trials, and ACT "not yet well-established for any disorder" (${cite('ost2014')}).
         - **2017.** Ten ACT researchers replied that his review held ${F.atkins.errors} errors, touching four in every five trials, and should be set aside (${cite('atkins2017')}). He answered point by point and kept his verdict (${cite('ost2017')}).
 
@@ -235,13 +235,11 @@ export default {
       type: 'info',
       title: 'ACT without a therapist',
       text: `
-        | Tested | Found |
-        |---|---|
-        | Books and computer programmes: ${F.french.trials} trials (${cite('french2017')}). Online courses: ${F.thompson.trials} trials (${cite('thompson2021')}) | Small effects on depression and anxiety, larger with guidance. Online, people completed about three quarters of a programme on average |
-        | **Self-Help Plus**, the World Health Organization's group course built on ACT: ${F.tol.women} South Sudanese refugee women in Uganda (${cite('tol2020')}) | Less distress ${F.tol.months} months later: a small difference |
-        | The same course, to prevent mental disorders in refugees | Western Europe: no difference at six months (${cite('purgato2021')}). Türkiye: about ${F.acarturk.with} in 100 with a disorder against ${F.acarturk.without} in 100 (${cite('acarturk2022')}) |
+        - **Books and computer programmes** (${F.french.trials} trials; ${cite('french2017')}) and **online courses** (${F.thompson.trials} trials; ${cite('thompson2021')}): small effects on depression and anxiety, larger with guidance. Online, people completed about three quarters of a programme on average.
+        - **Self-Help Plus**, the World Health Organization's group course built on ACT, with ${F.tol.women} South Sudanese refugee women in Uganda: less distress ${F.tol.months} months later, a small difference (${cite('tol2020')}).
+        - **The same course, to prevent mental disorders in refugees.** Western Europe: fewer new disorders just after the course, but no difference at six months (${cite('purgato2021')}). Türkiye: at six months, about ${F.acarturk.with} in 100 with a disorder against ${F.acarturk.without} in 100 (${cite('acarturk2022')}).
 
-        Its picture book, [${WHO_GUIDE.title}](${WHO_GUIDE.url}), is free from the WHO in many languages. A course like this one can explain the ideas. It has not been tested as a treatment, and it is not one.
+        The course's picture book, [${WHO_GUIDE.title}](${WHO_GUIDE.url}), is free from the WHO in many languages. A course like this one can explain the ideas. It has not been tested as a treatment, and it is not one.
       `,
     },
     {

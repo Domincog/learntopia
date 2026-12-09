@@ -6,7 +6,8 @@
 // tests/act-aware.test.mjs keeps a second, separately typed table of the key numbers and checks that the two
 // agree, and that no lesson names a study that is missing here.
 //
-// How each row was checked (December 2026):
+// How each row was checked (December 2026; every row and source was checked again by the author who finished
+// these lessons, and the details that did not hold were corrected or taken out):
 //   [P]  against the paper itself (full text, or the published abstract where that is all a row needs)
 //   [R]  against a reliable account: the journal's or the authors' own page, an official body's page, or a
 //        later paper that quotes it
@@ -52,7 +53,7 @@ export const STUDIES = {
     comparison: 'A 10-minute recording that told them to accept their feelings, one that told them to suppress their feelings, or a neutral story. Then all breathed air with 5.5% carbon dioxide for 15 minutes, which brings on bodily sensations like those of panic.',
     result: 'The acceptance group reported less anxiety during the test and was more willing to go through it a second time than either other group. The groups did not differ in the panic symptoms they reported or in the bodily measures.',
     since: 'A study with students found the same pattern (Eifert and Heffner, 2003). A review of 30 such experiments found that acceptance helped people keep going with a painful task, and found no reliable difference in how bad they said they felt (Kohl, Rief and Glombiewski, 2012). One session in a laboratory: it says nothing about weeks of therapy.',
-    checked: '[P] published abstract (journal record and the Association for Contextual Behavioral Science copy): sample, the three recordings, 15 minutes of 5.5% carbon dioxide, results; [R] Eifert and Heffner\'s paper, which describes it in the same words',
+    checked: '[P] published abstract (Association for Contextual Behavioral Science copy, re-read December 2026; citation confirmed on Crossref): 60 patients, random assignment to three conditions, 10-minute recording, 15 minutes of 5.5% carbon dioxide, less subjective anxiety and avoidance (willingness to do a second challenge) in the acceptance group, no difference in self-reported panic symptoms or physiological measures, suppression and control groups alike; [R] Eifert and Heffner\'s paper, which describes it in the same words',
     leftOut: 'Scores on the anxiety scale and the share of each group willing to return: not confirmed from the full text, so not stated.',
   },
   eifert2003: {
@@ -62,7 +63,7 @@ export const STUDIES = {
     comparison: 'Before breathing air with 10% carbon dioxide for two periods of 10 minutes: training to observe the sensations without fighting them (with a metaphor acted out), training to control them with slow breathing, or no instructions.',
     result: 'Nobody in the acceptance group dropped out; 4 of the 20 in the breathing group and 5 of the 20 with no instructions did. The acceptance group reported less intense fear and fewer catastrophic thoughts. Heart rate and skin conductance did not differ between the groups.',
     since: 'The same pattern was found in patients with panic disorder (Levitt and colleagues, 2004). Small, with students, and one of its authors writes ACT treatment books.',
-    checked: '[P] full text: screening of 482 students, final sample, group sizes, mean age 19.4, drop-outs (9 in all: 4 and 5), heart rate and skin conductance',
+    checked: '[P] full text, re-read December 2026: screening of 482 female undergraduates for anxiety sensitivity, final sample of 60, 20 per group, mean age 19.4, two 10-minute periods of 10% carbon dioxide, withdrawals (9 in all: 4 breathing, 5 no instructions, none acceptance), no heart rate or skin conductance differences between groups',
   },
   campbellSills2006: {
     authors: 'Laura Campbell-Sills, David Barlow, Timothy Brown and Stefan Hofmann', cite: 'Campbell-Sills and colleagues, 2006', year: 2006,
@@ -76,11 +77,12 @@ export const STUDIES = {
   kohl2012: {
     authors: 'Annika Kohl, Winfried Rief and Julia Glombiewski', cite: 'Kohl, Rief and Glombiewski, 2012', year: 2012,
     journal: 'How effective are acceptance strategies? A meta-analytic review of experimental results. Journal of Behavior Therapy and Experimental Psychiatry 43(4), 988-1001.',
-    sample: '30 laboratory experiments, most of them with healthy volunteers.',
+    sample: '30 laboratory experiments, each comparing an instruction to accept a pain or a feeling with an instruction to handle it another way.',
     comparison: 'Being told to accept a pain or a feeling against being told to use another strategy: suppressing it, distracting oneself, or thinking about it differently.',
     result: 'Acceptance did better for how long people kept going with a painful task, by a small to moderate amount. For how strong they said the pain was, and for how bad they said they felt, there was no reliable difference between acceptance and the other strategies.',
-    since: 'Still the usual summary of these experiments. They are single short sessions, mostly with volunteers who were well, so they test an instruction and not a therapy. Lesson 9 has the trials of ACT as a whole.',
-    checked: '[P] published abstract (PubMed record 22561050): 30 studies, pain tolerance g = 0.43 (95% interval 0.12 to 0.73), no significant difference for pain intensity or negative affect; [R] the first author\'s thesis summary for "mostly healthy samples"',
+    since: 'Still the usual summary of these experiments. They are single short sessions, so they test an instruction and not a therapy. Lesson 9 has the trials of ACT as a whole.',
+    checked: '[P] published abstract (PubMed record 22561050), re-read December 2026: 30 studies, the strategies compared (suppression, distraction, reappraisal), pain tolerance g = 0.43 (95% interval 0.12 to 0.73), no significant difference for pain intensity or negative affect',
+    leftOut: 'How many of the 30 experiments were with healthy volunteers: not in the abstract, and the full text could not be reached, so the lessons do not say.',
   },
   /* ---- lesson 5, present-moment ---- */
   killingsworth2010: {
@@ -95,11 +97,11 @@ export const STUDIES = {
   poerio2013: {
     authors: 'Giulia Poerio, Peter Totterdell and Eleanor Miles', cite: 'Poerio, Totterdell and Miles, 2013', year: 2013,
     journal: 'Mind-wandering and negative mood: does one thing really lead to another? Consciousness and Cognition 22(4), 1412-1421.',
-    sample: '24 volunteers in the United Kingdom, average age 24, who answered questions on a phone for 7 days.',
+    sample: '24 volunteers found through personal contacts (14 of them postgraduate students), average age 24, who answered questions on a phone 6 times a day for 7 days.',
     comparison: 'No comparison group. Mood was measured before and after each report of a wandering mind.',
     result: 'Sadness tended to come before mind-wandering. Mind-wandering was not followed by lower mood, unless what the mind had gone to was itself unpleasant.',
     since: 'A small study. It shows that the order of events in the 2010 study is not settled.',
-    checked: '[P] full text (university repository copy): 24 volunteers, mean age 24.2, 7 days; published abstract for the results',
+    checked: '[P] full text (White Rose repository copy), re-read December 2026: 24 volunteers, 14 postgraduates, mean age 24.17, 6 signals a day for 7 days, the results as the abstract states them',
   },
   gross2025: {
     authors: 'Madeleine Gross, S. Raynes, Jonathan Schooler, E. Guo and Karen Dobkins', cite: 'Gross and colleagues, 2025', year: 2025,
@@ -131,21 +133,21 @@ export const STUDIES = {
   britton2021: {
     authors: 'Willoughby Britton, Jared Lindahl, David Cooper, Nicholas Canby and Roman Palitsky', cite: 'Britton and colleagues, 2021', year: 2021,
     journal: 'Defining and measuring meditation-related adverse effects in mindfulness-based programs. Clinical Psychological Science 9(6), 1185-1204.',
-    sample: '96 adults with low mood who completed one of three versions of an 8-week mindfulness course. People with a history of psychosis or with current post-traumatic stress disorder were not admitted to the study.',
+    sample: '96 adults with depression (mild to severe were admitted; most had mild to moderate) who completed one of three versions of an 8-week course of mindfulness-based cognitive therapy; 104 had started. People with a history of psychosis or bipolar disorder, or with current post-traumatic stress disorder, were not admitted to the study.',
     comparison: 'No comparison group. Afterwards an interviewer who had not taught them asked about 44 possible effects of meditating, one by one.',
-    result: '83 in every 100 reported at least one side effect of meditating. 58 in 100 reported one that felt unpleasant, and 37 in 100 one that got in the way of daily life for a time. Between 6 and 14 in 100 had a bad effect that lasted: more than a month for 6, more than a day for 14.',
-    since: 'One study from one research group. Its authors conclude that such effects are about as common as in other psychological treatments, and that studies find them roughly in proportion to how carefully they ask.',
-    checked: '[P] published abstract (PubMed record 35174010) and the open full text (PubMed Central PMC8845498): 96 completers, 44-item interview by an independent assessor, 83%, 58%, 37%, lasting bad effects 6 to 14% (more than a month 6.4%, more than a week 9.0%, more than a day 14.1%), exclusion criteria',
+    result: '83 in every 100 reported at least one side effect of meditating. 58 in 100 (56 of 96) reported one that was unpleasant while it lasted, and 37 in 100 (30 of the 81 asked) one that got in the way of daily life for a time. Between 6 and 14 in 100 had a bad effect that lasted: more than a day for 14, more than a week for 9, more than a month for 6.',
+    since: 'One study from one research group. Its authors conclude that such effects are about as common as in other psychological treatments, and that waiting for people to report harms (rather than asking about each one) can miss most of them: a single open question in their own study found only about a third of the people who had a side effect.',
+    checked: '[P] published abstract (PubMed record 35174010) and the open full text (PubMed Central PMC8845498), re-read December 2026: 104 randomised and 96 completers, mild-to-severe depression admitted and mild to moderate on average, 44-item interview by an independent assessor, 83%, 58% (56 of 96, unpleasant while occurring), 37% (30 of 81, harm to functioning), lasting bad effects 6 to 14% (more than a day 14.10%, more than a week 8.97%, more than a month 6.41%, of 78), exclusion criteria, the open question that found 26 of 80',
   },
   /* ---- lesson 6, observing-self ---- */
   levin2012: {
     authors: 'Michael Levin, Mikaela Hildebrandt, Jason Lillis and Steven Hayes', cite: 'Levin and colleagues, 2012', year: 2012,
     journal: 'The impact of treatment components suggested by the psychological flexibility model: a meta-analysis of laboratory-based component studies. Behavior Therapy 43(4), 741-756.',
-    sample: '66 laboratory studies, each testing one or two of ACT\'s skills on their own, many of them with students.',
+    sample: '66 laboratory studies, each testing one of ACT\'s skills, or a few of them together, in a short session.',
     comparison: 'A short exercise in one skill against doing nothing in particular, or against a different instruction.',
     result: 'Against doing nothing in particular, there were benefits for exercises in acceptance, in defusion, in present-moment attention and in values, and for mixtures of them. Self-as-context is not among the skills for which a benefit is reported.',
     since: 'A review of the studies of self-as-context alone followed (Godbee and Kangas, 2020). The authors of the 2012 review are ACT researchers, and one is a founder of ACT.',
-    checked: '[P] published abstract (PubMed record 23046777): 66 studies, the list of components with significant effects',
+    checked: '[P] published abstract (PubMed record 23046777), re-read December 2026: 66 studies, the six components named, the list of components with significant effects (self-as-context and committed action not among them), no difference between at-risk and convenience samples',
     leftOut: 'How many of the 66 studies tested self-as-context alone (a later trial registration says none): not confirmed from the full text, so the lesson says only that it is not among the skills with a reported benefit.',
   },
   godbee2020: {
@@ -164,7 +166,7 @@ export const STUDIES = {
     comparison: '8 sessions of ACT against 8 sessions of ACT with the self-as-context part taken out.',
     result: 'A test of whether such a trial can be run. It can. With 16 people (10 of whom attended every session) it could not show whether the part matters.',
     since: 'No full-size trial of this kind had been published when this lesson was written (December 2026), as far as its author could find.',
-    checked: '[P] full text (open access): design, 16 randomised, 10 attended all 8 sessions',
+    checked: '[P] full text (open access); [R] the publisher\'s abstract, re-read December 2026: 16 randomised to 8 sessions of full ACT or ACT without self-as-context, drop-out 37.5% (so 10 completed), the conclusion that a full trial is possible',
   },
   zettle2025: {
     authors: 'Robert Zettle and three colleagues (G. A. Lyons, J. M. Larson and C. Leonard)', cite: 'Zettle and colleagues, 2025', year: 2025,
@@ -199,8 +201,8 @@ export const SOURCES = {
   hayes1999: {
     cite: 'Hayes, Strosahl and Wilson, 1999',
     what: 'Steven Hayes, Kirk Strosahl and Kelly Wilson, Acceptance and Commitment Therapy: An Experiential Approach to Behavior Change (Guilford Press, 1999). The source of the two scales (here "two dials") image for willingness, of the terms clean and dirty discomfort, of the chessboard image and of the observer exercise.',
-    checked: '[R] the Association for Contextual Behavioral Science\'s chapter summaries of the book (two scales, pages 132 to 135; clean and dirty discomfort, pages 136 to 141) and its list of clinical materials (chessboard, observer exercise); a later paper that cites the observer exercise to pages 193 to 195',
-    leftOut: 'That the observer exercise was adapted from Roberto Assagioli: not confirmed, so not stated.',
+    checked: '[R] the Association for Contextual Behavioral Science\'s chapter summary of the book, pages 132 to 135 (two scales, discomfort and willingness; "willingness" preferred because "acceptance" is confused with resignation); Kanter, Baruch and Gaynor, The Behavior Analyst 29 (2006), which cites "dirty discomfort" to page 136 and describes the observer exercise; the same association\'s review of ACT books (chessboard, pages 190 to 192; observer exercise, pages 192 to 196)',
+    leftOut: 'That the observer exercise draws on Roberto Assagioli (the association\'s review of ACT books says so): not needed by the lesson, so not stated.',
   },
   hayes2006: {
     cite: 'Hayes and colleagues, 2006',
@@ -211,12 +213,12 @@ export const SOURCES = {
   kabatZinn1994: {
     cite: 'Kabat-Zinn, 1994',
     what: 'Jon Kabat-Zinn, Wherever You Go, There You Are (Hyperion, 1994), page 4: mindfulness as paying attention in a particular way, "on purpose, in the present moment, and nonjudgmentally". The lessons give it in plainer words.',
-    checked: '[R] an academic chapter that quotes the sentence with its page number; the same wording on this site\'s Sleep, Stress and Mental Health course',
+    checked: '[R] an academic chapter and a training document that quote the sentence with its page number (December 2026); the same wording on this site\'s Sleep, Stress and Mental Health course',
   },
   harris: {
     cite: 'Russ Harris',
     what: 'The image of the sky and the weather for the part of a person that notices is used in the training materials and books of the ACT trainer Russ Harris.',
-    checked: '[R] his workshop handouts (2007, 2013), which list "sky and weather" among images for the observing self',
+    checked: '[R] his workshop handouts (2007, 2013), which list "sky and weather" among images for the observing self; the Association for Contextual Behavioral Science\'s review of ACT books, which lists "the sky and the weather" in several of them',
     leftOut: 'Where the image first appeared, and its older roots in meditation teaching: not confirmed, so the lesson says only who made it widely known in ACT.',
   },
   who2020: {
@@ -232,8 +234,8 @@ export const SOURCES = {
   },
   advice: {
     cite: 'Healthdirect Australia, 2025',
-    what: 'Advice to talk to a doctor or mental health professional before practising mindfulness for anyone who has experienced psychosis (Healthdirect Australia, the government-funded health information service, page "Mindfulness", reviewed December 2025). The United States Department of Veterans Affairs says the same for people with schizophrenia or post-traumatic stress disorder (Whole Health handout "Seated Meditation", 2019).',
-    checked: '[P] healthdirect.gov.au/mindfulness; [P] the handout on va.gov',
+    what: 'Advice to talk to a doctor or mental health professional before practising mindfulness for anyone who has experienced psychosis (Healthdirect Australia, the government-funded health information service, page "Mindfulness", reviewed December 2025). The United States Department of Veterans Affairs advises people with schizophrenia or post-traumatic stress disorder to talk with their health care team before meditating (Whole Health handout "Seated Meditation", dated 15 June 2020).',
+    checked: '[P] healthdirect.gov.au/mindfulness, re-read December 2026 (psychosis: consult a doctor or mental health professional first; "Last reviewed: December 2025"); [P] the handout on va.gov ("Who shouldn\'t meditate?")',
   },
 };
 
@@ -250,7 +252,7 @@ export const FACTS = {
   gross: { people: 337 },
   goyal: { trials: 47, people: 3515 },
   farias: { studies: 83, people: 6703, studiesWithAny: 55, per100: 8, per100Experiments: 4, per100Surveys: 33 },
-  britton: { people: 96, weeks: 8, items: 44, any: 83, unpleasant: 58, inTheWay: 37, lastingMonth: 6, lastingDay: 14 },
+  britton: { people: 96, weeks: 8, items: 44, any: 83, unpleasant: 58, inTheWay: 37, lastingMonth: 6, lastingWeek: 9, lastingDay: 14 },
   levin: { studies: 66 },
   godbee: { studies: 20, papers: 14, lab: 7, trials: 2, questionnaire: 11 },
   stockton: { people: 16, sessions: 8 },
@@ -560,7 +562,7 @@ export const SELF_NO = [
 
 // Daniela at three ages, for the timeline of lesson 6: everything on the list changes, and someone notices it all.
 export const DANIELA_AGES = [
-  { id: 'ten', year: 10, label: 'Age 10', note: 'A schoolgirl. A body about 140 centimetres tall. A thought that fills her days: "I hate maths." A feeling: dread on Sunday evenings.' },
-  { id: 'thirty', year: 30, label: 'Age 30', note: 'A nurse, and a new mother. A different body. A thought that fills her days: "Will I cope?" A feeling: a tired sort of joy.' },
-  { id: 'fiftyfive', year: 55, label: 'Age 55', note: 'A ward manager, and a grandmother. A different body again. A thought that fills her days: "Where did the time go?" A feeling: pride, and some worry.' },
+  { id: 'ten', year: 10, label: 'Schoolgirl', note: 'At school. A body about 140 centimetres tall. A thought that fills her days: "I hate maths." A feeling: dread on Sunday evenings.' },
+  { id: 'thirty', year: 30, label: 'New mother', note: 'A nurse, and a new mother. A different body. A thought that fills her days: "Will I cope?" A feeling: a tired sort of joy.' },
+  { id: 'fiftyfive', year: 55, label: 'Grandmother', note: 'A ward manager, and a grandmother. A different body again. A thought that fills her days: "Where did the time go?" A feeling: pride, and some worry.' },
 ];

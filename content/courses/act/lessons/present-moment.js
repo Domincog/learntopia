@@ -250,7 +250,7 @@ export default {
       tone: 'sober',
       title: 'Is it pleasant for everyone?',
       text: `
-        One study asked with unusual care (${cite('britton2021')}). ${F.britton.people} adults with low mood had finished a mindfulness course of ${F.britton.weeks} weeks. An interviewer who had not taught them then asked about ${F.britton.items} possible effects of meditating, one at a time.
+        One study asked with unusual care (${cite('britton2021')}). ${F.britton.people} adults with depression, most of it mild to moderate, had finished a mindfulness course of ${F.britton.weeks} weeks. An interviewer who had not taught them then asked about ${F.britton.items} possible effects of meditating, one at a time.
 
         **Out of every 100, how many do you think reported at least one effect that felt unpleasant?** This is a guess.
       `,
@@ -261,7 +261,7 @@ export default {
         { text: 'About 95', why: `Fewer: ${F.britton.unpleasant} in every 100.` },
       ],
       explain: `
-        **${F.britton.unpleasant} in every 100** reported at least one unpleasant effect of meditating. For ${F.britton.inTheWay} in 100, an effect got in the way of daily life for a time. For ${F.britton.lastingMonth} in 100, a bad effect lasted more than a month.
+        **${F.britton.unpleasant} in every 100** reported at least one effect of meditating that was unpleasant while it lasted. For ${F.britton.inTheWay} in 100, an effect got in the way of daily life for a time. For ${F.britton.lastingMonth} in 100, a bad effect lasted more than a month.
 
         One study, from one research group. Its authors conclude that such effects are about as common as with other psychological treatments.
       `,
@@ -273,10 +273,10 @@ export default {
       title: 'What to make of that',
       text: `
         - A review of ${F.farias.studies} studies of meditation, with ${n(F.farias.people)} people, counted whatever each study had recorded as an unwanted effect (${cite('farias2020')}). About **${F.farias.per100} in every 100** people had one, most often anxiety or depression. Some had no earlier mental health problem.
-        - ${F.farias.per100} against ${F.britton.unpleasant}: the more carefully a study asks, the more it finds.
+        - ${F.farias.per100} in 100 in that review, where each study counted in its own way; ${F.britton.unpleasant} in 100 when each effect was asked about one by one: the more carefully a study asks, the more it finds.
         - Both looked at meditation courses and regular practice, which are much longer than the exercises in this lesson.
 
-        Healthdirect Australia, a public health information service, advises anyone who has experienced psychosis to talk to a doctor or mental health professional before practising mindfulness. The United States Department of Veterans Affairs says the same about schizophrenia and post-traumatic stress disorder.
+        Healthdirect Australia, a public health information service, advises anyone who has experienced psychosis to talk to a doctor or mental health professional before practising mindfulness. The United States Department of Veterans Affairs advises people with schizophrenia or post-traumatic stress disorder to talk with their health care team before meditating.
 
         And for anyone: if an attention exercise feels bad, stopping is a sensible response, not a failure.
       `,
@@ -299,7 +299,7 @@ export default {
         { text: 'Meditating is free of risk, so nobody needs advice first', why: 'Unwanted effects were found in every careful count, and some people are advised to talk to a professional first.' },
       ],
       hints: ['Two of the four are supported. One overstates the benefit, and one understates the risk.'],
-      explain: 'A fair summary: mindfulness courses help some people by a small to moderate amount, about as much as other active approaches and not more. A share of people find the practice unpleasant, and stopping is a sensible response.',
+      explain: 'A fair summary: mindfulness courses helped by a small to moderate amount, with no evidence that they do better than other active approaches. A share of people find the practice unpleasant, and stopping is a sensible response.',
     },
     {
       id: 'why-act',

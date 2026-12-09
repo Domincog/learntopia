@@ -38,8 +38,8 @@ export const STUDIES = {
     sample: 'Not a study: the first full account of the therapy, written for therapists.',
     comparison: 'None. It sets out the approach and its exercises.',
     result: 'The source of most of ACT\'s well-known exercises and images, including the "milk" word-repetition exercise, "I\'m having the thought that", thanking the mind, the tug of war with a monster and the quicksand image.',
-    since: 'ACT had been developed by Hayes from the early 1980s. The second edition (2012) reorganised the book round psychological flexibility and its six processes.',
-    checked: '[R] publisher\'s and library records for the title, authors and year; Masuda and colleagues (2004) state that the "milk" exercise is drawn from this book; the list of ACT exercises kept by the Association for Contextual Behavioral Science (contextualscience.org) for the others',
+    since: 'ACT had been developed by Hayes from the early 1980s. The second edition (dated 2012, published at the end of 2011, subtitled The Process and Practice of Mindful Change) reorganised the book round psychological flexibility and its six processes.',
+    checked: '[R] publisher\'s and library records for the title, authors and year; Masuda and colleagues (2004, full text) say their word-repetition rationale and training were drawn from this book; Bach and Hayes (2002, full text) list the book as the source of their sessions; the tug of war with a monster and struggling in quicksand are attributed to it by the Association for Contextual Behavioral Science (contextualscience.org) and by clinical handouts that cite it. Re-checked December 2026.',
     leftOut: 'Page numbers and the wording of any exercise: the lessons describe each in their own words. The word "hexaflex" for the six-sided diagram was not traced to a first use, so the lesson says only that ACT books call it that.',
   },
   hayes2006: {
@@ -49,7 +49,7 @@ export const STUDIES = {
     comparison: 'A review, with pooled results of the early trials.',
     result: 'Defines psychological flexibility, in substance, as the ability to contact the present moment fully as a conscious human being and to change or persist in behaviour when doing so serves valued ends. It also says there were not yet enough well-controlled studies to conclude that ACT is generally more effective than other active treatments.',
     since: 'The definition is the one the field still uses. Later meta-analyses (lesson 9) have kept to the same conclusion about other active treatments.',
-    checked: '[P] published abstract for the conclusion about active treatments; [R] the definition as quoted in later papers by the same authors',
+    checked: '[P] published abstract (PubMed 16300724) for the conclusion about active treatments; [R] the definition as quoted in later papers and in the ACBS pages ("the ability to contact the present moment more fully as a conscious human being, and to change or persist in behavior when doing so serves valued ends"). Re-checked December 2026.',
     leftOut: 'The definition is given in plain words and is not quoted, because its exact wording was not checked against the paper.',
   },
   bach2002: {
@@ -59,7 +59,7 @@ export const STUDIES = {
     comparison: 'Random assignment, 40 to each group: the hospital\'s usual care (medicine, groups, case management) against usual care plus four individual ACT sessions of 45 to 50 minutes, given by a psychology intern (the first author) trained by Hayes.',
     result: 'Four months after discharge, 35 people in each group could be followed (in each group four had moved away and one had died). Back in hospital: 7 of 35 with ACT (20%) against 14 of 35 with usual care (40%). Reporting symptoms at follow-up: 21 of 35 with ACT against 11 of 35. Among those reporting symptoms, the ACT group rated them as less believable; how often they occurred and how distressing they were did not differ.',
     since: 'A one-year follow-up of the same 80 people still found fewer returns to hospital in the ACT group (Bach, Hayes and Gallop, 2012). A second small trial pointed the same way without a statistically clear difference (Gaudiano and Herbert, 2006). A 2021 meta-analysis of six trials found no clear effect of ACT on psychotic symptoms (Brown and colleagues, 2021).',
-    checked: '[P] full text: sample, assignment, sessions, follow-up, all four counts, believability, the authors\' own list of limits (self-reported symptoms, no standardised diagnosis, no check of how closely the therapy was followed, a usual-care comparison)',
+    checked: '[P] full text, re-read December 2026: 80 inpatients with auditory hallucinations or delusions at admission, one in five of those approached agreed, random assignment 40 per group, four 45 to 50 minute sessions by a psychology intern trained by Hayes, four moved away and one died in each group, 35 followed in each, 7 (20%) against 14 (40%) rehospitalised within four months, 21 (60%) against 11 (31%) reporting symptoms, lower believability in the ACT group; the authors\' own list of limits (self-reported symptoms, no standardised measures, no check of adherence to the manual)',
   },
   bach2012: {
     authors: 'Patricia Bach, Steven C. Hayes and Robert Gallop', cite: 'Bach, Hayes and Gallop, 2012', year: 2012,
@@ -68,7 +68,7 @@ export const STUDIES = {
     comparison: 'The same two groups, followed for one year after discharge.',
     result: 'The ACT group showed less rehospitalisation than the usual-care group at four months and again at one year.',
     since: 'Still one sample, analysed by the original authors.',
-    checked: '[P] published abstract (PubMed 22116935)',
+    checked: '[P] published abstract (PubMed 22116935), re-read December 2026',
     leftOut: 'One-year counts: not in the abstract, so not stated.',
   },
   gaudiano2006: {
@@ -78,7 +78,7 @@ export const STUDIES = {
     comparison: 'Random assignment to enhanced usual care, or to enhanced usual care plus individual ACT sessions.',
     result: 'At discharge the ACT group did better on mood symptoms, overall improvement, social impairment and distress about hallucinations. Rehospitalisation over four months was lower in the ACT group, but the difference did not reach statistical significance.',
     since: 'The journal published a correction to the paper in 2020. Later trials are pooled in Brown and colleagues (2021).',
-    checked: '[P] published abstract (PubMed 15893293) and the record of the 2020 corrigendum (PubMed 31879017)',
+    checked: '[P] published abstract (PubMed 15893293) and the record of the 2020 corrigendum (PubMed 31879017), re-read December 2026',
     leftOut: 'The sample size (40) and the rehospitalisation percentages appear only in secondary accounts, so the lesson calls it "a second small trial" and gives no figures.',
   },
   brown2021: {
@@ -87,8 +87,8 @@ export const STUDIES = {
     sample: 'Six randomised trials with 274 participants.',
     comparison: 'ACT against the comparison group of each trial.',
     result: 'The pooled effect on overall psychotic symptoms was small and not statistically significant. The trials were judged to be at high risk of bias, and the authors concluded that the evidence was inadequate to say that ACT is a safe and effective treatment for psychotic symptoms.',
-    since: 'A broader 2020 meta-analysis of acceptance- and mindfulness-based therapies for psychosis (Jansen and colleagues, Schizophrenia Research 215, 25-37: 16 studies, 1,268 people) found benefits for overall symptoms and hospitalisation and none for hallucinations and delusions themselves.',
-    checked: '[P] published abstract: six trials, 274 participants, the non-significant pooled effect, the risk of bias and the conclusion; [P] abstract of Jansen and colleagues (2020)',
+    since: 'Brown and colleagues put the larger effect reported by an earlier meta-analysis down to errors in data extraction. A broader 2020 meta-analysis of acceptance- and mindfulness-based therapies for psychosis (Jansen and colleagues, Schizophrenia Research 215, 25-37: 16 studies, 1,268 people) found benefits for overall symptoms and hospitalisation and no significant effect on positive symptoms (hallucinations and delusions). Reviews disagree, and the trials are few.',
+    checked: '[P] published abstract (PubMed 32756808): six trials, 274 participants, the pooled effect (g = -0.21, 95% CI -0.60 to 0.18, not significant), the high risk of bias and the conclusion; [P] abstract of Jansen and colleagues (2020, PubMed 31780349). Re-checked December 2026.',
   },
   atjak2015: {
     authors: 'Jacqueline A-Tjak, Michelle Davis, Nexhmedin Morina, Mark Powers, Jasper Smits and Paul Emmelkamp', cite: 'A-Tjak and colleagues, 2015', year: 2015,
@@ -97,7 +97,7 @@ export const STUDIES = {
     comparison: 'ACT against waiting lists, psychological placebo, usual treatment and established treatments.',
     result: 'ACT did better than waiting lists, psychological placebo and usual treatment, and was not significantly different from established treatments such as cognitive behavioural therapy.',
     since: 'Lesson 9 (author C) tells this study and the later reviews in full. Lessons 1 to 3 use only the one-sentence summary and give no pooled figures.',
-    checked: '[P] published abstract (PubMed 25547522). Not named in lessons 1 to 3: it is the check behind FAIR_SUMMARY.',
+    checked: '[P] published abstract (PubMed 25547522), re-read December 2026. Not named in lessons 1 to 3: it is the check behind FAIR_SUMMARY.',
   },
   /* ---- lesson 2, the-struggle ---- */
   wegner1987: {
@@ -107,7 +107,7 @@ export const STUDIES = {
     comparison: 'Random assignment, 17 to each group. One group tried not to think of a white bear for five minutes and then tried to think of one for five minutes; the other group did the two in the opposite order. Everyone rang a bell at each thought or mention of a white bear.',
     result: 'While suppressing, students still showed the thought 6.78 times in five minutes on average (more than once a minute), against 19.22 times while trying to think of it. In the "think of it" period, students who had suppressed first showed it about 22 times against about 16 for those who thought of it from the start: the rebound.',
     since: 'Repeated many times with mixed results: see Abramowitz and colleagues (2001), Wang and colleagues (2020) and Niczyporuk (2025).',
-    checked: '[P] full text: sample, design, the means of 6.78 and 19.22, and Table 1, whose three measures sum to 22.06 (suppression first) and 16.38 (expression first) for the "think of it" period',
+    checked: '[P] full text, re-read December 2026: 34 Trinity University undergraduates (14 men, 20 women), random assignment to the two orders, 17 per group, bell and spoken mentions, the means of 6.78 (suppression) and 19.22 (expression), "more than once per minute" in the paper\'s own words, and Table 1, whose three measures sum to 22.06 (suppression first) and 16.38 (expression first) for the "think of it" period',
     leftOut: 'Experiment 2 (a set distractor thought reduced later preoccupation) is not in the lesson.',
   },
   abramowitz2001: {
@@ -117,7 +117,7 @@ export const STUDIES = {
     comparison: 'People told to suppress a thought against people not told to.',
     result: 'A small to moderate rebound effect, which varied with the kind of thought and with how thoughts were counted. Participants with clinical diagnoses did not show larger rebound effects than others, though only a few studies included them.',
     since: 'Superseded by Wang and colleagues (2020), who had more studies and corrected for publication bias.',
-    checked: '[P] published abstract',
+    checked: '[P] published abstract (PubMed 11434226), re-read December 2026',
     leftOut: 'The number of studies pooled: not in the abstract, so not stated.',
   },
   wang2020: {
@@ -127,7 +127,7 @@ export const STUDIES = {
     comparison: 'People told to suppress a thought against people told to think of it or given no instruction, with and without an extra mental task (cognitive load).',
     result: 'While suppressing with no extra task, people had the thought less than the comparison group; with an extra task they had it more. Afterwards there was a small rebound on average (d = 0.19, 95% confidence interval 0.02 to 0.35). There were signs that small studies with striking results were over-represented, and the estimate corrected for that was not significantly different from zero.',
     since: 'The authors wrote that the correction "raises questions over the true magnitude and even the existence of the effect", cautioned that correction methods are themselves uncertain, and called for large preregistered replications. A 2025 review reached a similar view (Niczyporuk, 2025).',
-    checked: '[P] the authors\' accepted manuscript (James Cook University repository): number of studies, both suppression findings, the rebound estimate and the bias-corrected result',
+    checked: '[P] the authors\' accepted manuscript (James Cook University repository), re-read December 2026: 31 studies published 1987 to 2015, fewer target thoughts during suppression without load (d = -1.38) and more with load (d = 0.34, 7 effect sizes), rebound d = 0.19 (0.02 to 0.35), the PEESE bias-corrected rebound not significantly different from zero, and the sentence quoted under `since`',
   },
   mamat2023: {
     authors: 'Zulkayda Mamat and Michael C. Anderson', cite: 'Mamat and Anderson, 2023', year: 2023,
@@ -136,16 +136,16 @@ export const STUDIES = {
     comparison: 'Three days of training to suppress thoughts of feared future events, against training to suppress neutral thoughts.',
     result: 'Suppressing feared thoughts did not make them come back more. Afterwards participants reported less anxiety, negative mood and depression, and the last of these was still lower three months later.',
     since: 'One study with outcomes reported by the participants themselves. It awaits repetition by other groups.',
-    checked: '[P] published abstract',
+    checked: '[P] published abstract (PubMed 37729415), re-read December 2026',
   },
   niczyporuk2025: {
     authors: 'Aneta Niczyporuk', cite: 'Niczyporuk, 2025', year: 2025,
-    journal: 'Is thought suppression really harmful? A critical review. Psychonomic Bulletin and Review 33(1), article 5.',
+    journal: 'The effectiveness and adaptiveness of suppressing unwanted thoughts. Psychonomic Bulletin and Review 33(1), article 5 (online December 2025, in the 2026 volume).',
     sample: 'A critical review of the laboratory and questionnaire research on thought suppression.',
     comparison: 'A review.',
-    result: 'Concludes that in healthy people suppression can be effective and that paradoxical effects of thought suppression are not convincingly demonstrated; the questionnaire links between suppression and symptoms mostly reflect how often unwanted thoughts intrude.',
+    result: 'Concludes that in healthy people suppression can be effective and that paradoxical effects of thought suppression have not been convincingly demonstrated, and that whether suppression is adaptive depends on the person and the context. It also argues that questionnaire measures of suppression partly reflect how often unwanted thoughts intrude.',
     since: 'Recent, and one author\'s reading of a disputed field. In 2026 the same author reported a white-bear experiment in which suppression worked while it lasted and the data gave strong evidence of no rebound (Consciousness and Cognition 145, 104135).',
-    checked: '[P] full text (PubMed Central PMC12689852); [P] published abstract of the 2026 experiment (PubMed 42800244)',
+    checked: '[P] full text (PubMed Central PMC12689852), re-read December 2026: the title (the draft had a wrong title), journal, issue and the conclusions; [P] published abstract of the 2026 experiment (PubMed 42800244)',
   },
   hayes1996: {
     authors: 'Steven C. Hayes, Kelly G. Wilson, Elizabeth V. Gifford, Victoria M. Follette and Kirk Strosahl', cite: 'Hayes and colleagues, 1996', year: 1996,
@@ -154,7 +154,7 @@ export const STUDIES = {
     comparison: 'None.',
     result: 'Defines experiential avoidance as what occurs when a person is unwilling to remain in contact with particular private experiences (bodily sensations, emotions, thoughts, memories) and takes steps to alter their form or frequency. The authors say that not all experiential avoidance is unhealthy, and limit their argument to avoidance that persists even when it is costly, useless or life distorting.',
     since: 'The idea is central to ACT. A 2007 review (Chawla and Ostafin, Journal of Clinical Psychology 63(9), 871-890) found that it is linked to many problems in the research literature, and that the basic limitation of that literature is how experiential avoidance is defined and measured. Lesson 9 returns to the measurement.',
-    checked: '[P] full text for the definition and the limits the authors set; [P] abstract of Chawla and Ostafin (2007)',
+    checked: '[P] full text, re-read December 2026, for the definition and the limits the authors set ("costly, useless, or life distorting"); [P] abstract of Chawla and Ostafin (2007, PubMed 17674402)',
   },
   /* ---- lesson 3, defusion ---- */
   titchener1915: {
@@ -164,17 +164,17 @@ export const STUDIES = {
     comparison: 'None.',
     result: 'Describes how a word repeated aloud over and over soon loses its meaning and becomes a mere sound.',
     since: 'The effect was later named "semantic satiation" (Leon Jakobovits James, 1962) and has been studied in the laboratory since.',
-    checked: '[R] quoted with its page in Tian and Huber (2010, Cognitive Psychology) and cited by Masuda and colleagues (2004), who cite Titchener\'s Text-book of Psychology in its 1916 printing',
+    checked: '[R] quoted with its pages in Tian and Huber (2010, Cognitive Psychology), who cite A Beginner\'s Psychology, and cited by Masuda and colleagues (2004, full text), who cite Titchener (1916, page 425). Re-checked December 2026',
     leftOut: 'The lesson says "more than a century ago" and gives no year, because the two sources cite different books by Titchener (first published 1910 and 1915).',
   },
   masuda2004: {
     authors: 'Akihiko Masuda, Steven C. Hayes, Casey F. Sackett and Michael P. Twohig', cite: 'Masuda and colleagues, 2004', year: 2004,
     journal: 'Cognitive defusion and self-relevant negative thoughts: examining the impact of a ninety year old technique. Behaviour Research and Therapy 42(4), 477-485.',
     sample: 'Eight female undergraduates aged 18 to 19 at the University of Nevada, Reno. Each chose two negative thoughts about herself and restated each as one word.',
-    comparison: 'Two small experiments of four students each. Saying the word aloud as fast as possible for 30 seconds (after an explanation and a practice with the word "milk") was compared with reading an article on another subject (first experiment) or with trying not to think the thought by any method (second experiment).',
+    comparison: 'Two small experiments of four students each, in which each student\'s two thoughts were randomly given to the two conditions, each run three times. Saying the word aloud as fast as possible for 30 seconds (after an explanation and a practice with the word "milk") was compared with reading an article on Japan (first experiment) or with "thought control": an explanation that negative thoughts should be removed by confronting them, making them more positive, distraction or suppression, and a 30-second breathing exercise applied to the thought (second experiment).',
     result: 'For all eight students, self-rated discomfort and believability (each from 0 to 100) were lower after word repetition than after the comparison task.',
-    since: 'The authors wrote that the data do not show that the technique is clinically useful. A later study by the same group found that discomfort fell within 3 to 10 seconds of repetition and believability within 20 to 30 seconds (Masuda and colleagues, 2009, Behavior Modification 33(2), 250-262). Laboratory studies of ACT\'s components are pooled in Levin and colleagues (2012).',
-    checked: '[P] full text: sample, both experiments, the scales, the result for every participant and the authors\' caution; [P] abstract of Masuda and colleagues (2009)',
+    since: 'Two further checks with 10 and 23 other students found that the explanations alone did not account for the result. The authors wrote that the data do not show that the technique is clinically useful. A later study by the same group found that discomfort fell within 3 to 10 seconds of repetition and believability within 20 to 30 seconds (Masuda and colleagues, 2009, Behavior Modification 33(2), 250-262). Laboratory studies of ACT\'s components are pooled in Levin and colleagues (2012).',
+    checked: '[P] full text, re-read December 2026: sample, both experiments, the scales, the result for every participant, the control studies and the authors\' caution. The draft lesson called the second comparison "trying not to think the thought"; the paper\'s condition was a package of control methods, and the lesson now says so. [P] abstract of Masuda and colleagues (2009, PubMed 19028961)',
     leftOut: 'The example thoughts in the paper are not quoted. The sample of the 2009 study was not confirmed and is not stated.',
   },
   levin2012: {
@@ -184,7 +184,7 @@ export const STUDIES = {
     comparison: 'One component against an inactive comparison condition (and, for some analyses, against other components).',
     result: 'Significant positive effects compared with inactive conditions for acceptance, defusion, present-moment, values, and mixed mindfulness components. Effects were larger when a component was taught with exercises and metaphors than with an explanation alone.',
     since: 'The review was written by ACT researchers, including its developer, and laboratory tasks are short tests, not treatment.',
-    checked: '[P] published abstract only: the full text could not be obtained',
+    checked: '[P] published abstract only (PubMed 23046777), re-read December 2026: the full text could not be obtained',
     leftOut: 'The size of the effects, the share of studies done with students, and how long effects lasted: not in the abstract, so not stated. The abstract does not list self-as-context or committed action among the components with significant effects.',
   },
 };
@@ -510,7 +510,7 @@ export function painFigure() {
     + '<text class="fig-label-sm" x="239" y="110" text-anchor="middle">what fighting it adds</text>'
     + '<text class="fig-label-sm text-muted" x="62" y="128" text-anchor="middle">a pounding heart</text>'
     + '<text class="fig-label-sm text-muted" x="239" y="128" text-anchor="middle">years of silence, waiting to feel ready</text>';
-  return { type: 'svg', viewBox: '0 0 360 136', maxWidth: 440, alt: 'A diagram of two blocks side by side. A smaller block is labelled Pain: what life brings, with Noor\'s pounding heart as the example. A larger block is labelled Struggle: what fighting it adds, with years of silence, waiting to feel ready, as the example. The sizes are an illustration, not a measurement.', content };
+  return { type: 'svg', viewBox: '0 0 360 136', maxWidth: 440, alt: 'A diagram of two blocks side by side. A smaller block is labelled "Pain: what life brings", with Noor\'s pounding heart as the example. A larger block is labelled "Struggle: what fighting it adds", with years of silence, waiting to feel ready, as the example. The sizes are an illustration, not a measurement.', content };
 }
 
 /** A trial in one picture: people, split by chance, two groups, the same measurement. */

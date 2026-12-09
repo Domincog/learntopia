@@ -103,7 +103,7 @@ export default {
 
         Two steps back: "[[I am sure that|I refuse to believe that|*I notice]] I'm having the thought that he won't want to hear from me."
 
-        The thought itself has [[been proved wrong|gone away|*not changed]]. What has changed is [[whether it is true|*how much distance Tomás has from it]].
+        The thought itself has [[been proved wrong|gone away|*not changed]]. What has changed is [[whether it is true|*his distance from it]].
       `,
       hints: ['Stepping back adds words in front of the thought. It does not contradict the thought or forbid it.'],
       explain: '"I\'m having the thought that…" and "I notice I\'m having the thought that…" leave the words of the thought alone and add distance. "It is false that…" is an argument, and "I must stop thinking that…" is an attempt to push the thought away: both are different moves.',
@@ -168,13 +168,13 @@ export default {
       type: 'info',
       title: 'A word said until it is only a sound',
       text: `
-        The oldest of these techniques is **word repetition**. More than a century ago the psychologist Edward Titchener described how a word said aloud over and over soon loses its meaning and becomes a mere sound.
+        One technique rests on a very old observation: **word repetition**. More than a century ago the psychologist Edward Titchener described how a word said aloud over and over soon loses its meaning and becomes a mere sound.
 
         In 2004 a small study tested it (${cite('masuda2004')}). **${M.students === 8 ? 'Eight' : M.students}** female students each chose two negative thoughts about herself and cut each down to one word. After a practice with the word "milk", each said one of her words aloud, as fast as she could, for **${M.seconds} seconds**. Before and after, she rated how uncomfortable the thought was and how much she believed it, from 0 to ${M.scaleTop}.
 
-        For all eight, both ratings were lower after repetition than after a comparison task: reading about something else, or trying not to think the thought.
+        For all eight, both ratings were lower after repetition than after a comparison task: reading about something else, or trying to control the thought (by arguing with it, thinking positively, or a breathing exercise).
 
-        **How far to trust it.** Eight students, rating themselves, with one of ACT's developers among the researchers. The authors wrote that this does not show the technique helps in therapy. A 2012 review by ACT researchers pooled ${FACTS.levin.studies} laboratory studies of ACT's separate skills, and found that stepping back did better than doing nothing, in short tests.
+        **How far to trust it.** Eight students, rating themselves, with one of ACT's developers among the researchers. The authors wrote that this does not show the technique helps in therapy. A 2012 review by ACT researchers pooled ${FACTS.levin.studies} laboratory studies of ACT's separate skills, and found that stepping back did better than inactive comparison tasks, in short tests.
       `,
     },
     {
@@ -190,7 +190,7 @@ export default {
         { text: 'Repeating a word makes the thought behind it disappear', why: 'The thoughts were not removed. They were rated, straight afterwards, as less uncomfortable and less believable.' },
         { text: 'Students believed their thoughts more after repeating them', why: 'The ratings went the other way: believability was lower after repetition than after the comparison task.' },
       ],
-      explain: 'Eight students, self-ratings, half a minute: a careful first test of an old observation, and no more than that. The wider laboratory evidence (66 studies, pooled in 2012) points the same way for short tests, and was gathered by ACT researchers.',
+      explain: 'Eight students, self-ratings, half a minute: a careful first test of an old observation, and no more than that. The wider laboratory evidence (66 studies, pooled in 2012 by ACT researchers) points the same way, for short tests.',
     },
     {
       id: 'milk',
