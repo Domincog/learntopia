@@ -209,7 +209,7 @@ export default {
 
         Of those who believed they were the **only** listener, ${BYSTANDER.alone}% went. With one other listener it was ${BYSTANDER.oneOther}%, and with four others ${BYSTANDER.fourOthers}%.
 
-        The more people who could help, the less each one feels it is up to them: **diffusion of responsibility**. The students who stayed put were not indifferent. They were found tense and upset, unsure whether to act and assuming someone else already had.
+        The more people who could help, the less each one feels it is up to them: **diffusion of responsibility**. The drop in helping that follows is known as the **bystander effect**. The students who stayed put were not indifferent. They were found tense and upset, unsure whether to act and assuming someone else already had.
       `,
       figure: {
         type: 'bars', yMax: 100, yStep: 25, unit: '%', yLabel: 'went for help',
@@ -364,7 +364,7 @@ export default {
 
         ${solidTable()}
 
-        Two in the right-hand column are new. Scores on the "implicit association test" predict an individual's behaviour only weakly, and the same person's score shifts from day to day. And reminding people of a stereotype is said to lower their test scores: some studies find it, but large pre-registered repeats have often found little or nothing.
+        Two in the right-hand column are new. Scores on the "implicit association test" predict an individual's behaviour only weakly, and the same person's score shifts from day to day. And reminding people of a stereotype is said to lower their test scores: some studies find it, but large pre-registered repeats have often found little or nothing. (Pre-registered, as in lesson 1: the plan was fixed before the data came in.)
       `,
     },
     {

@@ -80,10 +80,11 @@ export default {
         states. Three were ruled by Muslim dynasties: the **Ottomans**, the
         **Safavids** of Iran and the **Mughals** of India. Beyond them lay
         **China**, under the Ming and then the Qing, and **Japan** under the
-        Tokugawa shoguns.
+        Tokugawa shoguns, military rulers who governed in the emperor's name.
 
         To the north, **Russia** was pushing east across Siberia in search of
-        furs. A party of its Cossacks reached the Pacific in 1639.
+        furs. A party of its Cossacks, frontier horsemen in
+        the service of the tsar (Russia's emperor), reached the Pacific in 1639.
       `,
       figure: {
         type: 'world-map', view: [8, 4, 150, 64],
@@ -167,9 +168,10 @@ export default {
       type: 'interact',
       title: 'The Safavids: a choice that still shows',
       text: `
-        In 1501 a teenage conqueror, **Shah Ismail**, made Shia Islam the
-        religion of his new state. It set his people apart from their Sunni
-        neighbours, the Ottomans to the west and the Uzbeks and Mughals to the
+        In 1501 a teenage conqueror, **Shah Ismail** (*shah* is Persian for
+        king), made Shia Islam the religion of his new state. Shia and Sunni
+        are the two main branches of Islam. The choice set his people apart
+        from their Sunni neighbours, the Ottomans to the west and the Uzbeks and Mughals to the
         east, and it stuck. A century later Shah Abbas built the Safavids a
         splendid new capital at **Isfahan**.
 
@@ -300,7 +302,8 @@ export default {
       text: `
         In 1603 **Tokugawa Ieyasu** became shogun, ending a century of civil
         war. The shoguns ruled from **Edo**, today's Tokyo. Fearing that
-        foreign missionaries would bring foreign armies, Ieyasu's heirs banned
+        foreign missionaries, priests sent to spread Christianity, would bring
+        foreign armies, Ieyasu's heirs banned
         Christianity, expelled the Portuguese and forbade Japanese to sail
         abroad.
 

@@ -226,7 +226,7 @@ export default {
       }),
       template: 'From the title of his book comes the word [[*algebra|alchemy|almanac]]. From the Latin form of his name comes the word [[*algorithm|alphabet|arithmetic]], a step-by-step method.',
       explain: `
-        **Algebra** and **algorithm**. Every program you write in the computing courses on this site is, by name, "a thing in the manner of al-Khwarizmi". He came from Khwarazm, south of the Aral Sea, which is all his name means: "the man from Khwarazm".
+        **Algebra** and **algorithm**. Every computer program is an algorithm, so every one is, by name, "a thing in the manner of al-Khwarizmi". He came from Khwarazm, south of the Aral Sea, which is all his name means: "the man from Khwarazm".
       `,
     },
     {
@@ -234,9 +234,9 @@ export default {
       type: 'order',
       title: 'The journey of 0 to 9',
       text: `
-        Try adding MCMXLVII and DCCCLXXXVIII in your head. Roman numerals have no **place value** and no **zero**, so sums need a counting board.
+        Try adding MCMXLVII and DCCCLXXXVIII in your head. Roman numerals have no **zero** and no **place value** (in 507 the 5 means five hundreds because of where it stands), so sums need a counting board.
 
-        Our ten digits were worked out in **India**. Europeans call them "Arabic" because they learned them from books in Arabic.
+        Our ten digits were worked out in **India**. Europeans call them "Arabic" because they learned them from books in Arabic, by way of North Africa and al-Andalus (Muslim Spain).
 
         **Put their journey in order, earliest first.**
       `,
@@ -313,7 +313,7 @@ export default {
       type: 'multi',
       title: 'The sky in your hand',
       text: `
-        This brass instrument was made in Yemen in 1291 by a prince, later sultan, who was known for his writings on science. It is an **astrolabe**: a flat model of the sky. You hang it from the ring, sight a star or the Sun along the bar on its back to measure its height, and turn the pierced plate (each point is a named star) to match. The plate then shows the hour.
+        This brass instrument was made in Yemen in 1291 by a prince, later sultan (ruler), who was known for his writings on science. It is an **astrolabe**: a flat model of the sky. You hang it from the ring, sight a star or the Sun along the bar on its back to measure its height, and turn the pierced plate (each point is a named star) to match. The plate then shows the hour.
 
         **Which of these could its owner do with it?** Choose every one.
       `,
@@ -330,7 +330,7 @@ export default {
         { text: 'See the moons of Jupiter', why: 'For that you need lenses. The telescope was invented about 1608 (you will meet Galileo in *One World*). An astrolabe has no glass in it.' },
       ],
       explain: `
-        The astrolabe was a Greek idea that scholars writing in Arabic turned into the pocket computer of the Middle Ages: clock, calendar, star map and surveying tool in one. Prayer times and the direction of Mecca gave astronomy a daily use in every town.
+        The astrolabe was a Greek idea that scholars writing in Arabic turned into the pocket computer of the Middle Ages (roughly the years 500 to 1500): clock, calendar, star map and surveying tool in one. Prayer times and the direction of Mecca gave astronomy a daily use in every town.
 
         European sailors later used a stripped-down version to find their latitude at sea. And most bright stars still carry the Arabic names from plates like this one.
       `,

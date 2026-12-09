@@ -397,9 +397,9 @@ export default {
         In the picture $f'(1) = 0$, because $f$ is level at $x = 1$.
         Read $f'$ like a gauge:
 
-        - $f' > 0$: $f$ is climbing
+        - $f' > 0$ (greater than zero): $f$ is climbing
         - $f' = 0$: $f$ is level, as at a peak or a valley
-        - $f' < 0$: $f$ is falling
+        - $f' < 0$ (less than zero): $f$ is falling
         - the further $f'$ is from zero, the steeper $f$ is
       `,
       figure: {
@@ -544,7 +544,7 @@ export default {
       pairs: [
         [r`$f$ reaches a peak`, r`$f'$ switches from $+$ to $-$`],
         [r`$f$ reaches the bottom of a valley`, r`$f'$ switches from $-$ to $+$`],
-        [r`$f$ is a straight line sloping upward`, r`$f'$ is a positive constant`],
+        [r`$f$ is a straight line sloping upward`, r`$f'$ is the same positive number everywhere`],
         [r`$f$ climbs, getting steeper and steeper`, r`$f'$ is positive and growing`],
       ],
       explain: `

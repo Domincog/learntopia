@@ -130,7 +130,7 @@ export default {
       tone: 'sober',          // the cost of the conquests
       title: 'From outcast to khan',
       text: `
-        About 1162 a boy named **Temüjin** was born into a minor clan. His father was poisoned, his family was cast out, and he grew up hunted and poor. By alliances and war he united the peoples of the Mongolian steppe, and in **1206** they proclaimed him **Chinggis Khan** (also spelled Genghis).
+        About 1162 a boy named **Temüjin** was born into a minor clan. His father was poisoned, his family was cast out, and he grew up hunted and poor. By alliances and war he united the peoples of the Mongolian steppe, and in **1206** they proclaimed him **Chinggis Khan** (also spelled Genghis). A *khan* is a ruler.
 
         Then the armies rode out. The dates show when each city fell, to him or to his sons and grandsons.
 
@@ -159,7 +159,7 @@ export default {
       tone: 'sober',          // its replies speak of the sack of Baghdad
       title: 'Not unstoppable',
       text: `
-        The Mongols lost too. In **1260** the Mamluk army of Egypt beat a Mongol force at Ain Jalut, south-west of the Sea of Galilee. In **1274** and **1281** storms and samurai wrecked two invasion fleets sent against Japan.
+        The Mongols lost too. In **1260** the Mamluk army of Egypt beat a Mongol force at Ain Jalut, south-west of the Sea of Galilee. In **1274** and **1281** storms and samurai, Japan's warriors, wrecked two invasion fleets sent against Japan.
 
         **Tap the two cities that never fell to the Mongols.**
       `,
@@ -193,7 +193,7 @@ export default {
       text: `
         By about 1260 the empire was too big for one ruler. It became four realms, each under a branch of Chinggis Khan's family.
 
-        The greatest was the **Yuan**, ruled by his grandson **Kublai Khan**, who conquered the Song (lesson 4) in 1279 and governed China from a new capital on the site of today's **Beijing**. Korea's kings became his vassals. Another grandson, **Hülegü**, who had destroyed Baghdad in 1258, founded the **Ilkhanate** in Persia.
+        The greatest was the **Yuan**, ruled by his grandson **Kublai Khan**, who conquered the Song (lesson 4) in 1279 and governed China from a new capital on the site of today's **Beijing**. Korea's kings became his vassals: they kept their thrones, but obeyed him and paid him. Another grandson, **Hülegü**, who had destroyed Baghdad in 1258, founded the **Ilkhanate** in Persia.
 
         The four khans quarrelled, but for about a century roads from the Black Sea to the Pacific lay under one family. Historians call it the **Mongol Peace**.
       `,
@@ -315,7 +315,7 @@ export default {
       text: `
         Between 1347 and 1351 the Black Death killed perhaps **a third to a half** of the people of Europe. Egypt and Syria suffered as badly. For most other regions the evidence is too thin to say. Nobody knew the cause, and no doctor had a cure: the bacterium was identified only in 1894.
 
-        - **Work.** With so many workers gone, land was cheap and labour dear. Survivors could demand higher wages, and in western Europe many serfs gained their freedom as lords competed for hands.
+        - **Work.** With so many workers gone, land was cheap and labour dear. Survivors could demand higher wages, and in western Europe many serfs (peasants tied to a lord's manor, lesson 5) gained their freedom as lords competed for hands.
         - **Blame.** Terror sought someone to blame. Jews were falsely accused of poisoning wells, and in 1348 and 1349 Jewish communities across the German lands were massacred, although popes and many rulers said plainly that the accusation was false.
         - **Trade** slumped, and then recovered.
       `,

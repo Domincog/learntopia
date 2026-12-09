@@ -46,6 +46,8 @@ export default {
       text: `
         A food-delivery app has logged eight past orders: how far each one went and how many minutes it took.
 
+        Each dot is one order. The further right it sits, the longer the trip. The higher up, the more minutes it took.
+
         A new order comes in from **6 km** away. **How many minutes would you tell the customer?**
       `,
       figure: deliveryLab({
@@ -70,9 +72,10 @@ export default {
 
         $$ \text{minutes} = \blue{w} \times \text{km} $$
 
-        The number $w$ is a knob. Each [red bar]{.red} shows how far one prediction misses the real time.
+        The number $w$ is a knob. The line shows what the recipe predicts for every distance.
+        Each [red bar]{.red} shows how far one prediction misses the real time.
 
-        **Turn the knob until the average miss is as small as you can make it.**
+        **Turn the knob until the average miss, the typical length of the red bars, is as small as you can make it.**
       `,
       widget: deliveryLab({
         b: false,
@@ -229,8 +232,8 @@ export default {
       text: r`
         The **error** of a model is one number that says how far its predictions miss. Ours is the **average miss**, the average length of the [red bars]{.red}:
 
-        1. For each example, find the gap between predicted and actual. Too high or too low, a miss is a distance, so drop the sign.
-        2. Average the gaps.
+        1. For each example, find the gap between predicted and actual. A miss is a distance: 3 too high and 3 too low both count as 3.
+        2. Average the gaps: add them up, then divide by how many there are.
 
         :::example Three orders
         | Predicted | Actual | Miss |
@@ -239,7 +242,7 @@ export default {
         | 47 min | 43 min | 4 |
         | 53 min | 55 min | 2 |
 
-        Average miss: $\frac{3 + 4 + 2}{3} = 3$ minutes.
+        Average miss: $(3 + 4 + 2) \div 3 = 9 \div 3 = 3$ minutes.
         :::
       `,
       figure: {
@@ -280,11 +283,11 @@ export default {
           unit: 'min',
           wrong: [
             [total, `That is the total of the three misses. Divide it by 3.`],
-            [Math.abs(signedAvg), 'Too high by 3 and too low by 3 do not cancel out: both predictions missed by 3. Drop the signs before you average.'],
-            [signedAvg, 'A miss is a distance, so it is never negative. Drop the signs before you average.'],
+            [Math.abs(signedAvg), 'Too high by 3 and too low by 3 do not cancel out: both predictions missed by 3. Count every miss as a plain distance before you average.'],
+            [signedAvg, 'A miss is a distance, so it is never negative. Count every miss as a plain distance before you average.'],
           ],
-          hints: ['For each order, find the gap between predicted and actual. Ignore which one is bigger.', `The three misses are ${misses.join(', ')}. Now average them.`],
-          explain: r`The misses are ${misses.join(', ')} minutes. Their average is $\frac{${misses.join(' + ')}}{3} = ${avg}$ minutes. One number for “how wrong is this model?” is exactly what we need to compare one setting of the weights with another.`,
+          hints: ['For each order, find the gap between predicted and actual. Ignore which one is bigger.', `The three misses are ${misses.join(', ')}. Add them up and divide by 3.`],
+          explain: r`The misses are ${misses.join(', ')} minutes. Their average is $(${misses.join(' + ')}) \div 3 = ${total} \div 3 = ${avg}$ minutes. One number for “how wrong is this model?” is exactly what we need to compare one setting of the weights with another.`,
         };
       },
     },
@@ -378,7 +381,7 @@ export default {
 
         $$ -12 \times 12 + 98 = -46 $$
 
-        Minus 46 points of charge. No phone can do that, but the recipe does not notice. It answers *any* input in the same matter-of-fact way, whether or not it has seen anything like it.
+        Twelve hours at 12 points lost per hour is 144 points lost, and the phone only had 98. That lands 46 below zero. Minus 46 points of charge. No phone can do that, but the recipe does not notice. It answers *any* input in the same matter-of-fact way, whether or not it has seen anything like it.
 
         :::key
         Near its examples, a prediction is backed by evidence. Far from them the line simply carries on, and nobody has checked that the pattern does.

@@ -147,6 +147,9 @@ const steps = [
 
 ${CHAIN.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
 
+      CPR stands for cardiopulmonary resuscitation: pushing on the chest to keep the blood
+      moving, with breaths added by people who are trained to give them.
+
       The first three links are in the hands of whoever is there, and a chain is only as strong
       as its weakest link: the best hospital can do little for a brain that went ten minutes
       without blood.
@@ -216,10 +219,12 @@ ${CHAIN.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
       4. After every push, let the chest **come all the way back up**.
 
       The centre of the chest means the lower half of the breastbone: pressing there squeezes
-      the heart against the spine.
+      the heart against the spine. The heel of the hand is the firm base of the palm, next to
+      the wrist.
 
       **Everyone: compressions.** People who are trained and willing add rescue breaths, in
       cycles of ${CPR.ratio[0]} compressions and ${CPR.ratio[1]} breaths. Someone untrained keeps pushing without a break.
+      (A rescue breath is a breath blown into the person's mouth.)
     `,
     figure: photo(MEDIA['cpr-compressions'], {
       alt: 'Someone in a camouflage uniform kneels on a carpet beside a training manikin, with the face out of the picture. The arms are straight, and the two hands, one on top of the other with the fingers interlocked, press on the centre of the manikin\'s chest.',

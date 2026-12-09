@@ -255,7 +255,7 @@ export default {
         | $(5 - 9x)^8$ | $8(5 - 9x)^7$ | $-9$ |
         | $e^{7x}$ | $e^{7x}$ | $7$ |
 
-        Multiply along each row: $(x^2 + 9)^7$ has derivative $\mathord{7(x^2 + 9)^6} \times 2x$, which is $\mathord{14x(x^2 + 9)^6}$.
+        ($\frac{d}{dx}$ in front means "the derivative of".) Multiply along each row: $(x^2 + 9)^7$ has derivative $\mathord{7(x^2 + 9)^6} \times 2x$, which is $\mathord{14x(x^2 + 9)^6}$.
         In the second row the inside slopes downhill, so its factor is negative: $\mathord{-72(5 - 9x)^7}$.
       `,
     },

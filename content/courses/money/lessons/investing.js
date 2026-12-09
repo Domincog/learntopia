@@ -22,7 +22,7 @@ export default {
       mode: 'predict',
       title: 'Pick a share, any share',
       text: r`
-        A researcher followed every share listed on the US stock markets from ${BESS.from} to ${BESS.to}: about ${thousands(BESS.shares)} companies. For each he compared two things: what the share earned over its whole life on the market, and what the same money would have earned in the safest government bills.
+        A **share** is a small slice of the ownership of a company, and a stock market is where shares are bought and sold. A researcher followed every share listed on the US stock markets from ${BESS.from} to ${BESS.to}: about ${thousands(BESS.shares)} companies. For each he compared two things: what the share earned over its whole life on the market, and what the same money would have earned in government bills, short loans to the government that are about as safe as cash.
 
         Over those ninety years the stock market as a whole did far better than the bills. **What percentage of the individual shares did better than the bills?**
       `,
@@ -42,7 +42,7 @@ export default {
 
         - **A savings account**: a promise from a bank to give the money back on request, with a little interest.
         - **A bond**: a loan to a government or a company. It pays interest each year, and the money back on a fixed date. (A government *bill* is a very short loan of the same kind, close to cash.)
-        - **A share**: part-ownership of a company, a slice of whatever it earns in future.
+        - **A share** (also called *stock*): part-ownership of a company, a slice of whatever it earns in future.
         - **A fund**: a basket of many bonds or shares, owned jointly with thousands of other investors.
       `,
     },
@@ -123,7 +123,7 @@ export default {
       type: 'info',
       title: 'What the smooth lines hide',
       text: r`
-        Real returns jump about from year to year, and those of shares jump most. Country by country from ${LONG_RUN.from} to ${LONG_RUN.sdTo} (the same researchers, Dimson, Marsh and Staunton), the yearly return on shares after inflation has typically been some ${Math.round(LONG_RUN.sd.shares)} percentage points above or below its average. For bonds the typical swing is about ${Math.round(LONG_RUN.sd.bonds)} points, for bills about ${Math.round(LONG_RUN.sd.bills)}.
+        Real returns jump about from year to year, and those of shares jump most. Country by country from ${LONG_RUN.from} to ${LONG_RUN.sdTo} (the same researchers, Dimson, Marsh and Staunton), the yearly return on shares after inflation has typically been some ${Math.round(LONG_RUN.sd.shares)} percentage points above or below its average. (A percentage point is one step on the per cent scale: from 5% up to 28% is 23 points.) For bonds the typical swing is about ${Math.round(LONG_RUN.sd.bonds)} points, for bills about ${Math.round(LONG_RUN.sd.bills)}.
 
         :::key
         **Risk and return travel together.** Shares have earned most and swung most: they can lose a large part of their value and stay down for years. The extra return is what investors are paid for living with that.
@@ -240,7 +240,7 @@ export default {
       },
       solution: { n: 25, years: 1 },
       explain: r`
-        **25 companies**: the swing from company luck falls from 30 points to 6, a fifth, because it shrinks with the square root of the number of holdings ($30 \div \sqrt{25} = 6$). A hundred companies bring it to 3.
+        **25 companies**: the swing from company luck falls from 30 points to 6, a fifth, because it shrinks with the square root of the number of holdings: the square root of 25 is 5 (5 × 5 = 25), and 30 ÷ 5 = 6. A hundred companies bring it to 3.
 
         The market's own swing, about 15 points in this model, is still there in full. And real companies share more of their luck than the model's do, so real portfolios need more holdings for the same effect: one reason funds hold hundreds.
       `,
@@ -291,7 +291,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'Their prices are extremely volatile, in many countries they are largely unregulated, and buyers should be prepared to lose all the money they put in', correct: true },
+        { text: 'Their prices swing violently, in many countries they are largely unregulated, and buyers should be prepared to lose all the money they put in', correct: true },
         { text: 'They are protected by the same guarantee as bank deposits', why: 'Deposit protection covers money in bank accounts. Crypto-assets are not covered by it.' },
         { text: 'Their price can only rise over time, because the supply is limited', why: 'A limited supply does not put a floor under a price. Crypto prices have fallen by more than half several times.' },
         { text: 'They are illegal to own in every country', why: 'In most countries owning them is legal. The warnings are about risk, not legality.' },
@@ -330,7 +330,7 @@ export default {
       explain: r`
         Over one year, shares lost money about one time in four. Over twenty years, in this record, never. Money that is needed soon may have to be taken out at a bad moment; money with decades ahead of it can wait.
 
-        Two honest cautions. After inflation the record is worse, and other countries have fared worse than the United States: Japan's main share index took ${LOSING.nikkeiYears} years to get back to its 1989 peak. The past is a guide, not a guarantee.
+        Two honest cautions. After inflation the record is worse, and other countries have fared worse than the United States: Japan's main share index (the combined price of its largest companies' shares) took ${LOSING.nikkeiYears} years to get back to its 1989 peak. The past is a guide, not a guarantee.
       `,
     },
     {

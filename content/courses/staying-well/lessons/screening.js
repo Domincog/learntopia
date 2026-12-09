@@ -114,8 +114,8 @@ export default {
         | Adds to the risk | What lowers it |
         |---|---|
         | Tobacco: ${CANCER.tobaccoShare} of all cancer deaths | Not smoking |
-        | HPV, a virus: almost all cervical cancer | The HPV vaccine |
-        | Long-lasting hepatitis B: liver cancer | The hepatitis B vaccine |
+        | HPV, a virus: almost all cancer of the cervix (the neck of the womb) | The HPV vaccine |
+        | Long-lasting hepatitis B, a virus infection of the liver: liver cancer | The hepatitis B vaccine |
         | Alcohol: several cancers, more with more | Drinking less |
         | Ultraviolet light: skin cancer | Protecting skin from strong sun |
 
@@ -157,7 +157,7 @@ export default {
       check: (s) => s.stage === 3 || (s.stage === 0 ? 'Press "Who has cancer?" to begin.' : 'Keep going, to "Positives only".'),
       solution: { stage: 3 },
       explain: r`
-        **106** women have a positive test. **7** of them have cancer, and **99** do not: $\frac{7}{106} \approx 7\%$.
+        **106** women have a positive test. **7** of them have cancer, and **99** do not. 7 out of 106 is about 7 in every 100. In symbols: $\frac{7}{106} \approx 7\%$, where ≈ means "is about".
 
         The test is wrong about only 1 in 10 of the women without cancer. But there are 992 of them, and 10% of 992 is far more than 7. A positive screening test therefore means "more tests are needed", and for most people those tests bring good news.
       `,
@@ -204,8 +204,8 @@ export default {
         Given how common a disease is, and a test's sensitivity and specificity, you can count out what a positive result means. Always start from 1,000 people.
 
         :::example Worked example: ${EX.ill} in every 1,000 have the disease; sensitivity ${EX.sens}%, specificity ${EX.spec}%
-        1. **${EX.ill}** have the disease. The test catches ${EX.sens}% of them: **${EX.truePos}**.
-        2. **${EX.well}** do not have it. A specificity of ${EX.spec}% clears ${EX.spec}% of them, so ${100 - EX.spec}% are wrongly flagged: **${EX.falsePos}**.
+        1. **${EX.ill}** have the disease. The test catches ${EX.sens}% of them: ${EX.ill} ÷ 100 × ${EX.sens} = **${EX.truePos}**.
+        2. **${EX.well}** do not have it. A specificity of ${EX.spec}% clears ${EX.spec}% of them, so ${100 - EX.spec}% are wrongly flagged: ${EX.well} ÷ 100 × ${100 - EX.spec} = **${EX.falsePos}**.
         3. Positive results: ${EX.truePos} + ${EX.falsePos} = **${EX.positives}**. Of those, **${EX.truePos}** are right: about ${num(EX.ppv * 100, 0)}%.
         :::
 
@@ -235,11 +235,11 @@ export default {
             So of [[${c.positives}]] positive results, [[${c.truePos}]] are right.
           `,
           hints: [
-            `Sensitivity ${c.sens}%: take ${c.sens}% of the ${c.ill} people who have the disease.`,
-            `Specificity ${c.spec}% means ${100 - c.spec}% of the ${c.well} people without the disease are flagged by mistake.`,
+            `Sensitivity ${c.sens}%: take ${c.sens}% of the ${c.ill} people who have the disease. That is ${c.ill} ÷ 100 × ${c.sens}.`,
+            `Specificity ${c.spec}% means ${100 - c.spec}% of the ${c.well} people without the disease are flagged by mistake. That is ${c.well} ÷ 100 × ${100 - c.spec}.`,
           ],
           explain: r`
-            ${c.sens}% of ${c.ill} is ${c.truePos}, and ${100 - c.spec}% of ${c.well} is ${c.falsePos}. That makes ${c.positives} positive results, of which ${c.truePos} are right: $\frac{${c.truePos}}{${c.positives}} \approx ${num(c.ppv * 100, 0)}\%$.${c.missed ? ` The test also misses ${c.missed} of the people who have the disease: a negative result is reassuring, never a guarantee.` : ''}
+            ${c.sens}% of ${c.ill} is ${c.truePos}, and ${100 - c.spec}% of ${c.well} is ${c.falsePos}. That makes ${c.positives} positive results, of which ${c.truePos} are right. ${c.truePos} out of ${c.positives} is about ${num(c.ppv * 100, 0)} in every 100: $\frac{${c.truePos}}{${c.positives}} \approx ${num(c.ppv * 100, 0)}\%$.${c.missed ? ` The test also misses ${c.missed} of the people who have the disease: a negative result is reassuring, never a guarantee.` : ''}
           `,
         };
       },
@@ -347,7 +347,7 @@ export default {
         { text: 'The estimate shows that the test is inaccurate', why: 'Overdiagnosis is not a mistake by the test. The cancers are real; they are simply of a kind that would not have gone on to cause harm.' },
       ],
       explain: `
-        Both numbers are real, and both are uncertain (the panel called them best estimates). Finding harmless disease, **overdiagnosis**, is the hardest cost of screening to see, because everyone treated believes that they were saved.
+        Both numbers are real, and both are uncertain (the expert panel behind the estimate called them best estimates). Finding harmless disease, **overdiagnosis**, is the hardest cost of screening to see, because everyone treated believes that they were saved.
 
         So invitations to breast screening increasingly come with numbers like these, and the choice is the person's own: taking part and declining are both reasonable, and a doctor or nurse can talk it through. Cervical and bowel screening can also find changes *before* they turn into cancer, and there the balance leans more clearly towards taking part.
       `,

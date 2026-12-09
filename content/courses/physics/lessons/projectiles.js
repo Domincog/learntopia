@@ -368,7 +368,7 @@ A dropped object falls 5 m in 1 s, 20 m in 2 s, 45 m in 3 s and 80 m in 4 s.`,
       items: [
         ['Velocity stays the same', 0],
         ['No force acts in this direction', 0],
-        ['Strobe gaps are all equal', 0],
+        ['In photos taken at equal time steps, the gaps are all equal', 0],
         ['Decides how far the ball gets', 0],
         ['Gravity acts in this direction', 1],
         [r`Accelerates at $10 \text{ m/s}^2$`, 1],

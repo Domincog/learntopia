@@ -226,7 +226,7 @@ export default {
       type: 'interact',
       title: 'What an IQ score is',
       text: `
-        A modern IQ score is not an amount of anything. It says **where a person stands compared with others of the same age**. The average is set at ${IQ.mean}, and the scale is stretched so that scores spread out in the bell shape shown.
+        A modern IQ score is not an amount of anything. It says **where a person stands compared with others of the same age**. The average is set at ${IQ.mean}, and the scale is stretched so that scores spread out in the bell shape shown. The curve is high over scores that many people get and low over scores that few get.
 
         **Set the two limits to 85 and 115.** What share of people falls between them?
       `,
@@ -261,7 +261,7 @@ export default {
         A test is scaled to an average of 200 with a standard deviation of 20. What share scores **above 220**?
 
         - 220 is one standard deviation above the average, so about 68% score between 180 and 220.
-        - That leaves 32% outside, split evenly between the two tails.
+        - That leaves 32% outside, split evenly between the two tails. (The tails are the two thin ends of the curve.)
         - So about **16%** score above 220.
         :::
       `,
@@ -352,7 +352,7 @@ export default {
       tone: 'sober',
       title: 'What the tests were used for',
       text: `
-        Binet's test was soon put to uses he had warned against. In the early twentieth century the **eugenics** movement treated low scores as proof of inherited inferiority. Its supporters used test results to argue for the quotas of the United States Immigration Act of ${EUGENICS.immigrationAct}, and for laws under which more than ${thousands(EUGENICS.usSterilised)} people in the United States were sterilised without their consent (upheld by the Supreme Court in ${EUGENICS.buckVBell}). A German law of ${EUGENICS.germanLaw} that drew on these led to about ${thousands(EUGENICS.germanSterilised)} forced sterilisations.
+        Binet's test was soon put to uses he had warned against. In the early twentieth century the **eugenics** movement, which set out to "improve" a population by controlling who was allowed to have children, treated low scores as proof of inherited inferiority. Its supporters used test results to argue for the quotas of the United States Immigration Act of ${EUGENICS.immigrationAct}, and for laws under which more than ${thousands(EUGENICS.usSterilised)} people in the United States were sterilised without their consent (upheld by the Supreme Court in ${EUGENICS.buckVBell}). A German law of ${EUGENICS.germanLaw} that drew on these led to about ${thousands(EUGENICS.germanSterilised)} forced sterilisations.
 
         **What was the basic scientific error?**
       `,
@@ -375,9 +375,9 @@ export default {
       text: `
         Types, traits and IQ you have met. Three more ideas about people are widely sold, and each has been put to the test.
 
-        - **Growth mindset.** Teaching pupils that ability can grow does help, a little. In a study of ${thousands(MINDSET.students)} students in the United States (${MINDSET.year}), a short online course raised the grades of lower-achieving students by about a tenth of a grade point.
+        - **Growth mindset.** Teaching pupils that ability can grow does help, a little. In a study of ${thousands(MINDSET.students)} students in the United States (${MINDSET.year}), a short online course raised the grades of lower-achieving students by about a tenth of a grade point (on the American scale, where the top grade counts 4 points).
         - **"Grit"**, or sticking at long-term goals, is offered as a newly found key to success. It predicts a little, and overlaps very strongly with conscientiousness, which was already known.
-        - **"Multiple intelligences"**: the idea that there are eight or so separate ones. Abilities that are supposed to be separate turn out to be correlated, and no good tests of the separate intelligences exist.
+        - **"Multiple intelligences"**: the idea that there are eight or so separate ones. Abilities that are supposed to be separate turn out to be correlated (people strong in one tend to be strong in the others), and no good tests of the separate intelligences exist.
 
         Small, real effects are normal in psychology.
       `,
@@ -407,7 +407,7 @@ export default {
       `,
       min: 0, max: 100, step: 1, answer: WEIRD.westernPct, tolerance: 6, start: 50, unit: '%',
       explain: `
-        **${WEIRD.westernPct}%**, and ${WEIRD.usPct}% from the United States alone, most of them students. Researchers call such samples **WEIRD**: Western, Educated, Industrialised, Rich and Democratic (${WEIRD.year}). Some findings travel well. Others do not: even the Müller-Lyer illusion from lesson 2 is weaker in some societies. Psychology is now testing its classics in far more places.
+        **${WEIRD.westernPct}%**, and ${WEIRD.usPct}% from the United States alone, most of them students. Researchers call such groups of participants **WEIRD**: Western, Educated, Industrialised, Rich and Democratic (${WEIRD.year}). Some findings travel well. Others do not: even the Müller-Lyer illusion from lesson 2 is weaker in some societies. Psychology is now testing its classics in far more places.
 
         :::tip Optional, this week
         When a quiz, an app or an article offers to tell you what kind of person you are, ask the ruler questions. Would I get the same result next month? What does it predict? And would this description fit almost anyone?

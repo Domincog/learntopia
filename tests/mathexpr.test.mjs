@@ -121,3 +121,34 @@ test('custom functions', () => {
   assert.equal(f({ a: 3 }), 10);
   assert.equal(evaluate('2g(4)', {}, { fns: { g: (x) => x + 1 } }), 10);
 });
+
+test('withoutLeadIn drops a typed "y =" when the step already shows it', async () => {
+  const { withoutLeadIn } = await import('../src/core/mathexpr.js');
+  assert.equal(withoutLeadIn('y = 2x + 1', '$y =$'), '2x + 1');
+  assert.equal(withoutLeadIn('Y=2x+1', '$y =$'), '2x+1');
+  assert.equal(withoutLeadIn('x = 5', '$x =$'), '5');
+  assert.equal(withoutLeadIn('dy/dx = 6x', String.raw`$\dfrac{dy}{dx} =$`), '6x');
+  assert.equal(withoutLeadIn("f'(x) = 2x", String.raw`$f'(x) =$`), '2x');
+  assert.equal(withoutLeadIn('slope = 3', 'slope $=$'), '3');
+  // a different left-hand side, no equals sign, two equals signs, or no lead-in: left alone
+  assert.equal(withoutLeadIn('x = 2x + 1', '$y =$'), 'x = 2x + 1');
+  assert.equal(withoutLeadIn('2x + 1', '$y =$'), '2x + 1');
+  assert.equal(withoutLeadIn('y = x = 3', '$y =$'), 'y = x = 3');
+  assert.equal(withoutLeadIn('y = 3', ''), 'y = 3');
+  assert.equal(withoutLeadIn('y = 3', undefined), 'y = 3');
+  assert.equal(withoutLeadIn('y = 3', 'slope'), 'y = 3');
+  assert.equal(withoutLeadIn('= 3', '$=$'), '= 3', 'a bare equals sign is not a lead-in');
+  assert.equal(withoutLeadIn(null, '$y =$'), '');
+});
+
+test('parseNumber accepts a word unit in the singular or the plural', () => {
+  assert.equal(parseNumber('2 stones', { unit: 'stones' }), 2);
+  assert.equal(parseNumber('1 stone', { unit: 'stones' }), 1);
+  assert.equal(parseNumber('3 stones', { unit: 'stone' }), 3);
+  assert.equal(parseNumber('12 cm', { unit: 'cm' }), 12);
+  assert.equal(parseNumber('12cm', { unit: 'cm' }), 12);
+  assert.equal(parseNumber('5 m/s', { unit: 'm/s' }), 5);
+  assert.equal(parseNumber('7', { unit: 'stones' }), 7);
+  assert.ok(Number.isNaN(parseNumber('2 pebbles', { unit: 'stones' })));
+  assert.ok(Number.isNaN(parseNumber('stones', { unit: 'stones' })));
+});

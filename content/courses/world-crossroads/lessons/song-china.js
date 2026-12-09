@@ -347,7 +347,7 @@ export default {
       type: 'info',
       title: 'China and the world on one line',
       text: `
-        Here are the lesson's dates on one line, beside two you know from other lessons: Baghdad was founded in ${when('baghdad')}, and Charlemagne was crowned in ${when('charlemagne')}.
+        Here are the lesson's dates on one line, beside two from other lessons: Baghdad was founded in ${when('baghdad')} (lesson 2), and in ${when('charlemagne')} a king named Charlemagne was crowned emperor in Rome (you will meet him in the next lesson).
 
         The **Tang** dynasty begins in ${when('tang')} and prints the Diamond Sutra in ${when('diamondsutra')}. The **Song** begins in ${when('song')}, and Bi Sheng's movable type follows ${when('movabletype')}.
 

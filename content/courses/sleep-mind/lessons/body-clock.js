@@ -116,11 +116,12 @@ export default {
 
         The clock that is set is the **master clock**: a cluster of about
         ${CLOCK.scnNeurons.toLocaleString('en-US')} nerve cells deep in the brain, in the **hypothalamus**,
-        just above the place where the two optic nerves cross.
+        just above the place where the two optic nerves (the nerves from
+        the eyes) cross.
 
-        It has a line to the eyes. Special cells in the retina, which are
-        not used for seeing pictures, report to it how bright the world
-        is.
+        It has a line to the eyes. Special cells in the retina, the
+        light-sensitive layer at the back of the eye, report to it how
+        bright the world is. They are not used for seeing pictures.
 
         The picture is a diagram from a medical review. Its clock face
         marks the master clock, and the black line from the eye is the
@@ -205,10 +206,11 @@ export default {
           "the day has begun" and pulls it [**earlier**]{.teal}.
         - In the body's afternoon, light hardly moves it.
 
-        Darkness sends a signal too. As it falls, the pineal gland in the
-        brain releases **melatonin**, which tells the whole body that
-        night has come. Bright light late in the evening holds melatonin
-        back.
+        Darkness sends a signal too. As it falls, the pineal gland, a
+        pea-sized part of the brain, releases **melatonin** into the
+        blood. Melatonin is a **hormone**: a chemical signal that the
+        blood carries round the body. This one says that night has come.
+        Bright light late in the evening holds melatonin back.
       `,
       figure: { type: 'body-clock', offset: 0, light: false, zones: true, static: true, alt: `${DIAL_ALT} The nine hours before the low point at 04:30 are marked in orange, where light moves the clock later, and the nine hours after it in teal, where light moves it earlier.` },
     },
@@ -311,6 +313,9 @@ export default {
         const local = rng.pick(east ? [7, 8, 9, 10] : [18, 19, 20, 21, 22]);
         const body = (((local - f.ahead) % 24) + 24) % 24;
         const other = (((local + f.ahead) % 24) + 24) % 24;
+        // the sum crosses midnight in some variants: the second hint then says how to count across it
+        const wraps = local - f.ahead < 0 || local - f.ahead >= 24;
+        const across = !wraps ? '' : east ? ' Count back past midnight: one hour before 00:00 is 23:00.' : ' Count on past midnight: one hour after 23:00 is 00:00.';
         return {
           text: `
             ${f.who} flies from ${f.from} to ${f.to}, where the clocks are
@@ -324,7 +329,7 @@ export default {
           answer: body,
           unit: ':00',
           wrong: [[other, `${f.to} is ${n} hours ${east ? 'ahead of' : 'behind'} ${f.from}, so the body clock, still on ${f.from} time, is ${n} hours ${east ? 'behind' : 'ahead of'} the local clocks.`]],
-          hints: [`The body clock is still on ${f.from} time.`, `${f.from} time is ${n} hours ${east ? 'earlier' : 'later'} than the time in ${f.to}.`],
+          hints: [`The body clock is still on ${f.from} time.`, `${f.from} time is ${n} hours ${east ? 'earlier' : 'later'} than the time in ${f.to}.${across}`],
           explain: `${f.from} is ${n} hours ${east ? 'behind' : 'ahead'}, so at ${clock(local)} in ${f.to} the body clock shows **${clock(body)}**. ${f.who}'s body is still living ${n} hours ${east ? 'behind' : 'ahead of'} the local day: sleepy, hungry and alert at the wrong times. That mismatch is **jet lag**.`,
         };
       },
@@ -393,7 +398,10 @@ export default {
           answer: days,
           unit: 'days',
           wrong: [[otherDays, `That uses the rate for a flight ${east ? 'west' : 'east'}. Clocks that are ${east ? 'ahead' : 'behind'} mean ${f.who} flew ${east ? 'east' : 'west'}.`]],
-          hints: [`Clocks that are ${east ? 'ahead' : 'behind'} mean a flight ${east ? 'east' : 'west'}: about ${east ? '1 hour' : '1½ hours'} a day.`],
+          hints: [
+            `Clocks that are ${east ? 'ahead' : 'behind'} mean a flight ${east ? 'east' : 'west'}: about ${east ? '1 hour' : '1½ hours'} a day.`,
+            east ? `At 1 hour a day, the clock needs as many days as there are hours to make up.` : `1½ hours a day is 3 hours every 2 days. How many lots of 3 hours are there in ${n} hours? Each lot takes 2 days.`,
+          ],
           explain: `${f.to} is ${east ? 'east' : 'west'} of ${f.from}, so the clock moves about ${east ? '1 hour' : '1½ hours'} a day: ${n} ÷ ${rate} = **${days}** days. ${east ? 'The same distance westward would take less time.' : `The same trip eastward would take about ${daysText(n)}.`} People differ, and daylight at the right times helps.`,
         };
       },
@@ -409,7 +417,9 @@ export default {
         long they do it.
 
         **Well documented.** Years of night work go with more sleep
-        problems, accidents, type 2 diabetes and heart disease.
+        problems, accidents, type 2 diabetes and heart disease. (Type 2
+        diabetes is a long-term condition in which the level of sugar in
+        the blood runs too high.)
 
         **Much less certain.** In 2019 the World Health Organization's
         cancer agency rated night shift work as "probably"

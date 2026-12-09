@@ -140,7 +140,8 @@ export default {
         shares no factor with 33. That is Fermat's little theorem from the last lesson, working
         on both primes at once.
 
-        So the power 21 is "back to 1, then one more step": $m^{21} = m^{20} \times m = m$.
+        So the power 21 is "back to 1, then one more step". Twenty of the 21 copies of the
+        message multiply to 1 on this clock, and 1 times the message is the message.
         The message comes back. (It comes back for the multiples of 3 and 11 as well, by a
         slightly longer argument.)
       `,
@@ -152,7 +153,7 @@ export default {
       text: r`
         The three lines you just filled in are the recipe for any lock of this kind.
 
-        1. Pick two primes $p$ and $q$. The clock size is $N = p \times q$.
+        1. Pick two primes and call them $p$ and $q$. The clock size is $N = p \times q$.
         2. Work out $(p - 1) \times (q - 1)$.
         3. Choose the powers $e$ and $d$ so that $e \times d$ leaves **remainder 1** when divided by that number.
 
@@ -314,9 +315,9 @@ export default {
   ],
   recap: [
     'A public key is two numbers anyone may know: a clock size $N$ and a locking power $e$.',
-    'The private key is an unlocking power $d$, chosen so that $e \\times d$ leaves remainder 1 on division by $(p-1)(q-1)$.',
+    'The private key is an unlocking power $d$, chosen so that $e \\times d$ leaves remainder 1 on division by $(p-1) \\times (q-1)$, where $p$ and $q$ are the two secret primes.',
     'Finding $d$ needs the two primes inside $N$. That is why factoring is the attack, and why it must stay hard.',
     'Run backwards, the same lock makes digital signatures.',
   ],
-  next: 'That is the end of this course. The reviews will keep its ideas fresh, a few minutes at a time.',
+  next: 'That is the end of this course. The reviews will keep its ideas fresh, a few minutes at a time. Twice here you met an argument that settles a question for good: why the digit-sum test works, and why the primes never end. The next course on this path, Proofs: How to Be Certain, is about arguments of that kind. It writes them with letters standing for numbers, so take Algebra Foundations first if that is new to you.',
 };

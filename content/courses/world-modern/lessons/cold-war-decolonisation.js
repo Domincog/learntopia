@@ -129,10 +129,11 @@ export default {
       text: `
         [**The empires end.**]{.orange} In 1945 most of Africa and much of Asia were colonies.
         India and Pakistan became independent in 1947 and Ghana in 1957. In 1960, the "Year of
-        Africa", 17 African countries followed in a single year.
+        Africa", 17 African countries followed in a single year. Colonies becoming independent
+        countries is called **decolonisation**.
 
         [**The Cold War.**]{.blue} The two strongest victors of 1945, the United States and the
-        Soviet Union, led rival armed blocs for forty-five years. It ended when the Berlin Wall
+        Soviet Union, led rival armed blocs (groups of allied countries) for forty-five years. It ended when the Berlin Wall
         opened in 1989 and the Soviet Union broke apart, in December 1991, into 15 countries.
       `,
       figure: {
@@ -183,9 +184,11 @@ export default {
       type: 'interact',
       title: 'A continent cut in two',
       text: `
-        The two strongest victors of 1945 had opposite systems: the **United States**, capitalist
-        and democratic, and the **Soviet Union**, communist and ruled by one party. Each feared the
-        other. By 1955 Europe was split between [NATO]{.blue} and the [Warsaw Pact]{.red}.
+        The two strongest victors of 1945 had opposite systems. The **United States** was
+        **capitalist** (factories, farms and banks belong to private owners) and democratic. The
+        **Soviet Union** was communist (they belong to the state) and ruled by one party. Each
+        feared the other. By 1955 Europe was split between two military alliances: [NATO]{.blue},
+        led by the United States, and the [Warsaw Pact]{.red}, led by the Soviet Union.
 
         The thick line marks the frontier between them, roughly. One country was itself cut
         in two by it, for forty years. **Tap it.**

@@ -286,7 +286,8 @@ export default {
         When Malik stays, the fear peaks and then comes down **by itself**,
         and his brain learns something new: nothing bad happened. The next
         peak is lower. This is the idea behind **exposure**, the
-        best-tested treatment for phobias and many anxiety problems.
+        best-tested treatment for phobias (strong fears of one particular
+        thing) and many anxiety problems.
 
         Real progress is bumpier than this model, the steps are chosen to
         be manageable, and for strong fears the work is done with a

@@ -103,7 +103,7 @@ export default {
         The upper line is 200 units long. Someone leaves the [blue line]{.blue} at 170, as drawn here.
 
         - It is 200 − 170 = **30 units** short.
-        - As a share of the true length: 30 ÷ 200 = **15%**.
+        - As a share of the true length: 30 ÷ 200 = **15%**. (The division gives 0.15, which means 15 in every 100: 15 per cent.)
 
         For this person the illusion is 15%.
         :::
@@ -136,7 +136,7 @@ export default {
             ...(Math.abs(bySetting - off) > 0.05 ? [[bySetting, `You divided by ${who}'s setting. Compare the difference with the true length, ${truth} mm.`]] : []),
           ],
           hints: [`How many millimetres short is the line? Then: what fraction of ${truth} is that?`],
-          explain: `The line is ${truth} − ${setting} = ${truth - setting} mm short, and ${truth - setting} ÷ ${truth} = ${off}%. Measuring an illusion by adjustment turns "it looks longer" into a number that can be compared between people and between figures.`,
+          explain: `The line is ${truth} − ${setting} = ${truth - setting} mm short, and ${truth - setting} ÷ ${truth} = ${off}% (the division gives ${(off / 100).toFixed(2)}, which is ${off} in every 100). Measuring an illusion by adjustment turns "it looks longer" into a number that can be compared between people and between figures.`,
         };
       },
     },
@@ -249,7 +249,7 @@ export default {
       explain: `
         Identical sensation, two perceptions. And you get one at a time: perception commits to a single answer and shows you that.
 
-        What you expect matters too. In one study, visitors to a zoo at Easter were far more likely to see a rabbit first than visitors in the autumn.
+        What you expect matters too. In one study, visitors to a zoo at Easter, a spring holiday whose symbol there is a rabbit, were far more likely to see a rabbit first than visitors in the autumn.
       `,
     },
     {

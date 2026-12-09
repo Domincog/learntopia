@@ -87,7 +87,7 @@ export default {
       type: 'info',
       title: 'Which kind is it?',
       text: r`
-        Given only a list of numbers, compare each number with the one before it. **Subtract** neighbours: equal differences mean linear. **Divide** neighbours, as in $21 \div 7 = 3$: equal ratios mean exponential, and that ratio is the **growth factor**.
+        Given only a list of numbers, compare each number with the one before it. **Subtract** neighbours: equal differences mean linear. **Divide** neighbours, as in $21 \div 7 = 3$. The result of such a division is called a **ratio**. Equal ratios mean exponential, and that ratio is the **growth factor**.
 
         | List | Neighbours | Kind |
         |---|---|---|

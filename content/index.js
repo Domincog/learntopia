@@ -130,7 +130,7 @@ export const paths = [
     title: 'Machine learning',
     color: 'violet',
     icon: 'brain-circuit',
-    blurb: 'What it means for a machine to learn, the mathematics underneath, and how language models work.',
+    blurb: 'What it means for a machine to learn, the mathematics underneath, and how language models work. The second course builds on Algebra Foundations and Geometry from the Mathematics path.',
     courses: ['ai', 'linear-algebra', 'neural-networks'],
   },
   {
@@ -138,7 +138,7 @@ export const paths = [
     title: 'Logic & proof',
     color: 'orange',
     icon: 'puzzle',
-    blurb: 'From detective puzzles to arguments that settle a question for ever.',
+    blurb: 'From detective puzzles to arguments that settle a question for ever. The last course also builds on Algebra Foundations from the Mathematics path.',
     courses: ['logic', 'number-theory', 'proofs'],
   },
   {

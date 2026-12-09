@@ -54,7 +54,8 @@ export default {
       type: 'info',
       title: 'First, keep them out',
       text: `
-        Microbes are everywhere, and most never get in. The first line of
+        **Microbes** are germs: bacteria, viruses and other things too small
+        to see. They are everywhere, and most never get in. The first line of
         defence is not cells at all but **barriers**.
 
         ${BARRIERS.map(([barrier, how]) => `- **${barrier}**: ${lower(how)}.`).join('\n        ')}
@@ -166,7 +167,8 @@ export default {
       text: `
         Some microbes multiply faster than phagocytes can eat them. Then a
         slower, far more precise defence takes over. Its best-known weapons
-        are **antibodies**.
+        are **antibodies**: proteins that stick to a microbe and mark it
+        for destruction.
 
         **Let this body meet microbe A for the first time.** Watch when
         the antibodies appear, and how long the illness lasts.

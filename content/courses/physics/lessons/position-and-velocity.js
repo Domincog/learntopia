@@ -93,10 +93,13 @@ export default {
       type: 'info',
       title: 'Slope is velocity',
       text: r`
-        The faster something moves, the steeper its line. **Velocity** puts a
-        number on that: how fast the position changes, and which way.
+        The faster something moves, the steeper its line. The steepness of a
+        line is called its **slope**. **Velocity** puts a number on it: how
+        fast the position changes, and which way.
 
         $$ v = \frac{\text{change in position}}{\text{time taken}} $$
+
+        The bar means "divided by".
 
         :::example
         Take two points on the line: (1 s, 3 m) and (4 s, 9 m).
@@ -169,11 +172,12 @@ export default {
         :::example
         A cart is at the 11 m mark at 1 s, and at the 3 m mark at 5 s.
 
-        - Change in position: $3 - 11 = -8$ m
+        - Change in position: $3 - 11 = -8$ m. The position went *down* by
+          8 m, so the change is minus 8.
         - Time taken: $5 - 1 = 4$ s
 
-        So $v = \frac{-8}{4} = -2$ m/s. The minus sign says the cart is
-        moving back towards 0.
+        So $v = \frac{-8}{4} = -2$ m/s: minus 8 m shared over 4 s is minus 2 m
+        each second. The minus sign says the cart is moving back towards 0.
         :::
       `,
       figure: {
@@ -245,7 +249,7 @@ export default {
             At $t = ${t0}$ s a ${c.thing} is at the **${x0} m** mark of a straight ${c.place}.
             At $t = ${t0 + dt}$ s the ${c.thing} is at the **${x1} m** mark.
 
-            What is the ${c.thing}'s velocity? (Moving away from the 0 m mark counts as positive.)
+            What is the ${c.thing}'s velocity? (Here $t$ is the time on the clock. Moving away from the 0 m mark counts as positive.)
           `,
           answer: -speed,
           unit: 'm/s',

@@ -57,7 +57,7 @@ export const PLACES = {
   mecca: { name: 'Mecca', at: [39.83, 21.42], country: 'SA', clue: 'the pilgrimage city in western Arabia, a little inland from the Red Sea', fact: 'Mecca, where Muhammad was born about 570, lies in western Arabia about 70 km from the Red Sea.' },
   medina: { name: 'Medina', at: [39.61, 24.47], country: 'SA' },
   damascus: { name: 'Damascus', at: [36.29, 33.51], country: 'SY' },
-  cordoba: { name: 'Córdoba', at: [-4.78, 37.89], country: 'ES', clue: 'the capital of al-Andalus, in the south of the Iberian Peninsula', fact: 'Córdoba, in southern Spain, was the capital of al-Andalus and about the year 1000 one of the largest cities in Europe.' },
+  cordoba: { name: 'Córdoba', at: [-4.78, 37.89], country: 'ES', clue: 'the capital of al-Andalus, in the south of the Iberian Peninsula (today\'s Spain and Portugal)', fact: 'Córdoba, in southern Spain, was the capital of al-Andalus and about the year 1000 one of the largest cities in Europe.' },
   bejaia: { name: 'Béjaïa', at: [5.08, 36.75], country: 'DZ' },
   pisa: { name: 'Pisa', at: [10.4, 43.72], country: 'IT' },
 
@@ -68,7 +68,7 @@ export const PLACES = {
   taghaza: { name: 'Taghaza', at: [-5.0, 23.6], country: 'ML', clue: 'the salt mines deep in the Sahara, about halfway between the Niger and Morocco', fact: 'At Taghaza, in the middle of the Sahara, salt was cut from the ground in slabs. Even the houses were built of salt blocks.' },
   sijilmasa: { name: 'Sijilmasa', at: [-4.28, 31.28], country: 'MA' },
   greatzimbabwe: { name: 'Great Zimbabwe', at: [30.93, -20.27], country: 'ZW', clue: 'the stone-walled capital on the high plateau of southern Africa, inland between the Zambezi and the Limpopo', fact: 'Great Zimbabwe stands on the plateau between the Zambezi and the Limpopo, in the country that took its name.' },
-  lalibela: { name: 'Lalibela', at: [39.04, 12.03], country: 'ET', clue: 'the town of rock-cut churches in the highlands of the Horn of Africa', fact: 'Lalibela lies about 2,500 metres up in the highlands of Ethiopia.' },
+  lalibela: { name: 'Lalibela', at: [39.04, 12.03], country: 'ET', clue: 'the town of rock-cut churches in the highlands of the Horn of Africa, the eastern point of the continent', fact: 'Lalibela lies about 2,500 metres up in the highlands of Ethiopia.' },
   ife: { name: 'Ife', at: [4.56, 7.47], country: 'NG', clue: 'the Yoruba city of the metal heads, in the forest country near the Gulf of Guinea', fact: 'Ife, in what is now south-western Nigeria, is the sacred city of the Yoruba people.' },
 
   // --- East Asia

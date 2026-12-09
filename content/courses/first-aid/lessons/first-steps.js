@@ -80,6 +80,10 @@ ${FIRST_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
       **Danger, response, call, breathing, then act.** Older leaflets put the call one step
       later. The point is the same: the call must not wait.
 
+      Two of the words: the airway is the passage that carries air from the mouth and nose down
+      to the lungs, and chest compressions are hard, fast pushes on the centre of the chest,
+      which lesson 2 teaches.
+
       The next screens take these steps one at a time.
     `,
   },
@@ -196,8 +200,8 @@ ${FIRST_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
         explain: kind.pattern === 'normal'
           ? `Regular, even breaths: ${who} is **breathing normally**. Unresponsive but breathing normally means the recovery position, and watching that the breathing continues.`
           : kind.pattern === 'gasping'
-            ? `Isolated gasps with long stillness between them: ${who} is **not breathing normally**. With no response as well, this is treated as a cardiac arrest: chest compressions start now.`
-            : `No movement in ten seconds: ${who} is **not breathing**. With no response as well, this is a cardiac arrest: chest compressions start now.`,
+            ? `Isolated gasps with long stillness between them: ${who} is **not breathing normally**. With no response as well, this is treated as a cardiac arrest: chest compressions start now. A cardiac arrest means that the heart has stopped pumping blood.`
+            : `No movement in ten seconds: ${who} is **not breathing**. With no response as well, this is a cardiac arrest: chest compressions start now. A cardiac arrest means that the heart has stopped pumping blood.`,
       };
     },
   },
@@ -220,6 +224,8 @@ ${FIRST_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
       point is the same: the call must not wait.
 
       With other people around, share the work: one calls, one fetches a defibrillator.
+      (A defibrillator is a machine that gives the heart an electric shock, which can restart a
+      normal rhythm. Many public buildings keep one, and lesson 2 shows how it is used.)
     `,
   },
   {

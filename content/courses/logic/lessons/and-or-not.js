@@ -231,7 +231,7 @@ export default {
             [2 ** (n - 1), `That is the table for ${n - 1} statements. One more doubling to go.`],
           ],
           hints: ['Start from the 4 rows for 2 statements, and double once for each statement you add.', '1 statement: 2 rows. 2 statements: 4 rows. 3 statements: 8 rows…'],
-          explain: r`Every statement doubles the table: $2^{${n}} = ${answer}$ rows. This is why truth tables are a job for patience, or for a computer.`,
+          explain: r`Every statement doubles the table. Start from 1 and double ${n} times: $${Array(n).fill(2).join(r` \times `)} = ${answer}$ rows. This is why truth tables are a job for patience, or for a computer.`,
         };
       },
     },

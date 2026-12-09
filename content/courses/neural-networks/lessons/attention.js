@@ -78,7 +78,7 @@ export default {
         :::example Two tokens with made-up vectors: it = (1, 0), trophy = (3, 1)
         1. **Score.** "it" scores every token, itself included, by a dot product with its own vector: it · it $= 1$ and it · trophy $= 1 \times 3 + 0 \times 1 = 3$.
         2. **Weigh.** Softmax turns the scores into weights that add up to 1. With powers of 2: $\;2^1 = 2$ and $2^3 = 8$, total 10. Weights: 0.2 and 0.8.
-        3. **Mix.** The new vector is the weighted average: $\;0.2 \times (1, 0) + 0.8 \times (3, 1) = (2.6,\ 0.8)$.
+        3. **Mix.** Multiply each vector by its weight and add. That is a weighted average: $\;0.2 \times (1, 0) + 0.8 \times (3, 1) = (2.6,\ 0.8)$.
         :::
 
         "it" went in as $(1, 0)$ and comes out as $(2.6, 0.8)$, the dashed arrow: mostly "trophy".
@@ -128,7 +128,8 @@ export default {
       title: 'Step 2: weigh',
       text: r`
         Scores of ${BANK_SCORES.join(', ')} for *the*, *river* and *bank*. Next they are turned into
-        **weights** that add up to 1. You know the tool: softmax.
+        **weights** that add up to 1. You know the tool: softmax. (These are shares, worked out
+        afresh for every text. They are not the trained weights of the network.)
 
         By hand, use powers of 2 as in "Scoring a Guess": raise 2 to each score, then take each share of the total.
       `,

@@ -145,7 +145,7 @@ export default {
 
         $$\pi = 3.14159\ldots$$
 
-        Its digits go on for ever with no repeating pattern, so we round it. In this course, use $\pi \approx 3.14$.
+        Its digits go on for ever with no repeating pattern, so we round it. In this course, use $\pi \approx 3.14$. The sign $\approx$ means "is about".
 
         :::key
         circumference = $\pi$ × diameter
@@ -212,7 +212,7 @@ export default {
         2. The circumference is $\pi$ × diameter: $3.14 \times 40 = 125.6$ cm.
         :::
 
-        In symbols, with $r$ for the radius and $C$ for the circumference: $C = 2 \pi r$.
+        In symbols, with $r$ for the radius and $C$ for the circumference: $C = 2 \pi r$. Symbols written side by side are multiplied, so that is $2 \times \pi \times r$.
       `,
       figure: circleFigure({ show: 'radius', label: '20 cm', alt: 'A circle with a line from its centre to its edge, labelled 20 cm.' }),
     },

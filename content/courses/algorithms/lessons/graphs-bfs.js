@@ -378,5 +378,5 @@ export default {
     'A **queue** (first in, first out) keeps the layers in order.',
     'BFS finds the route with the **fewest edges**. With edges of different lengths, you need a different algorithm.',
   ],
-  next: 'That is the end of the course. You can now read an algorithm, run it by hand, and say how its work grows.',
+  next: 'That is the end of the course. You can now read an algorithm, run it by hand, and say how its work grows. Next in the path is Python II, where you write longer programs of your own. Algorithms II then picks up where this course stops.',
 };

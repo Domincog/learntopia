@@ -238,6 +238,8 @@ export default {
         3. Take the square root: $c = \sqrt{2500} = 50$ cm, because $50 \times 50 = 2500$.
         :::
 
+        A calculator finds square roots with its √ key. Without one, try a few numbers: $40 \times 40$ is too small, $60 \times 60$ too big, $50 \times 50$ fits.
+
         A quick check: the hypotenuse is the longest side, but shorter than $30 + 40$.
       `,
       figure: rightTriangleFigure({
@@ -357,7 +359,7 @@ export default {
               'The width, the height and the diagonal make a right-angled triangle. Which one is the hypotenuse?',
               `$${w}^2 + ${h}^2 = ${w * w + h * h}$. Use a calculator for the square root.`,
             ],
-            explain: `The diagonal is the hypotenuse: $\\sqrt{${w}^2 + ${h}^2} = \\sqrt{${w * w + h * h}} \\approx ${num(answer)}$ cm.`,
+            explain: `The diagonal is the hypotenuse: $\\sqrt{${w}^2 + ${h}^2} = \\sqrt{${w * w + h * h}} \\approx ${num(answer)}$ cm. (The sign $\\approx$ means "is about".)`,
           };
         }
         const [foot, reach, ladder] = rng.pick(LADDERS);

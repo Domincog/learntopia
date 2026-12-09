@@ -6,7 +6,7 @@ export default {
   level: 'Intermediate',
   color: 'yellow',
   cover: 'wave',
-  requires: ['geometry', 'algebra'],
+  requires: ['algebra', 'geometry', 'functions'],
   description: 'Trigonometry starts with a simple fact about similar triangles and ends by describing sound, tides and anything that repeats. Measure a tree without climbing it, walk a point around a circle, and see the sine wave appear from its shadow.',
   outcomes: [
     'Use sine, cosine and tangent to find unknown sides and angles of right triangles',

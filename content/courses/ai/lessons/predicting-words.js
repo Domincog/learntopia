@@ -67,7 +67,7 @@ export default {
         :::example After “cat”
         “cat” occurs 4 times in the training text. Next comes “sat” twice, “saw” once, and once the sentence ends.
 
-        So after “cat” the model gives “sat” a chance of 2 in 4. That is 2 ÷ 4 = 0.5, or **50%**.
+        So after “cat” the model gives “sat” a chance of 2 in 4. That is 2 ÷ 4 = 0.5. Multiply by 100 to get a percentage: **50%**, or 50 times in 100.
         “saw” gets 1 in 4, or 25%.
         :::
 
@@ -128,7 +128,7 @@ export default {
 
             **What chance does the model give “${set.nexts[which]}” after “${set.word}”?**
 
-            (A count of 3 out of 12 would be a chance of 3 ÷ 12 = 0.25, or 25%.)
+            (A count of 3 out of 12 would be a chance of 3 ÷ 12 = 0.25. Times 100: 25%.)
           `,
           answer,
           unit: '%',
@@ -137,8 +137,8 @@ export default {
             [100 / 3, 'The three words are not equally likely: the counts differ.'],
             [100 - answer, `That is the chance of anything *except* “${set.nexts[which]}”.`],
           ],
-          hints: [`How many of the ${total} times is “${set.word}” followed by “${set.nexts[which]}”?`, `${counts[which]} out of ${total}. Turn that into a percentage.`],
-          explain: `${counts[which]} out of ${total} is ${answer}%. Counting how often each word follows, then dividing by the total: that is all this kind of model does to “learn”.`,
+          hints: [`How many of the ${total} times is “${set.word}” followed by “${set.nexts[which]}”?`, `${counts[which]} out of ${total}: divide ${counts[which]} by ${total}, then multiply by 100.`],
+          explain: `${counts[which]} ÷ ${total} = ${counts[which] / total}, and times 100 that is ${answer}%. Counting how often each word follows, then dividing by the total: that is all this kind of model does to “learn”.`,
         };
       },
     },

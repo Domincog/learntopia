@@ -209,7 +209,8 @@ export default {
 
         This is **delayed-onset muscle soreness**. Its cause is microscopic
         damage: tiny tears and disruption inside muscle fibres, followed
-        by inflammation and repair. It follows unfamiliar work, especially
+        by inflammation (the swelling and tenderness of tissue that is
+        being repaired) and repair. It follows unfamiliar work, especially
         when muscles lengthen under load: walking downhill, lowering a
         weight.
 
@@ -365,7 +366,7 @@ export default {
           ].filter((x) => Math.abs(x[0] - pct) > 1.01),
           tolerance: 0.5,
           hints: [`The increase is $${b} - ${a} = ${b - a}$ ${unit}.`, `Divide by the old load: $${b - a} \\div ${a}$.`],
-          explain: `$\\frac{${b} - ${a}}{${a}} = \\frac{${b - a}}{${a}} = ${Math.round(pct)}\\%$. ${pct >= 50 ? 'A jump of this size is the classic route to an overuse injury.' : pct <= 10 ? 'A small step like this is how loads are usually built up.' : 'That is a sizeable step for one week.'} A popular rule says "never more than 10% a week"; a trial that tested it found no fewer injuries, so the number is not magic. What studies do agree on is that sudden large jumps go with more injuries, because tendons and bones adapt over months, not weeks.`,
+          explain: `The increase is ${b} − ${a} = ${b - a} ${unit}. As a share of the old load: ${b - a} ÷ ${a} = ${(b - a) / a}, which is **${Math.round(pct)}%**. ${pct >= 50 ? 'A jump of this size is the classic route to an overuse injury.' : pct <= 10 ? 'A small step like this is how loads are usually built up.' : 'That is a sizeable step for one week.'} A popular rule says "never more than 10% a week"; a trial that tested it found no fewer injuries, so the number is not magic. What studies do agree on is that sudden large jumps go with more injuries, because tendons and bones adapt over months, not weeks.`,
         };
       },
     },

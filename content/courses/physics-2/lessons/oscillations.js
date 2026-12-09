@@ -106,19 +106,22 @@ export default {
       type: 'info',
       title: 'What sets the period',
       text: r`
-        Three experiments, one answer.
-
-        - **Mass:** no effect. Heavy and light bobs swing together.
+        - **Mass:** no effect. Heavy and light **bobs** (the weight on the
+          end) swing together.
         - **Angle:** hardly any, as long as the swing is small.
         - **Length:** the one thing that counts. Four times the length gives
           twice the period, and a quarter of the length gives half. The
           period goes with the **square root** of the length.
 
+        The square root of a number, written $\sqrt{\phantom{9}}$, is the
+        number that multiplied by itself gives it.
+
         :::example
         A pendulum has a period of 1.5 s. Its string is made **sixteen**
         times as long.
 
-        1. $\sqrt{16} = 4$, so the period is 4 times as long.
+        1. $\sqrt{16} = 4$, because $4 \times 4 = 16$. So the period is 4
+           times as long.
         2. $1.5 \times 4 = 6$ s.
 
         With a heavier bob on the old string, it would still be 1.5 s.
@@ -171,7 +174,9 @@ export default {
 
         $$ T = 2\pi\sqrt{\frac{L}{g}} $$
 
-        No mass in it, and no angle. With $L = 1$ m and $g = 10 \text{ m/s}^2$
+        Here $\pi$ ("pi") is the circle number, about 3.14: the distance
+        round a circle divided by the distance across it.
+        No mass in the formula, and no angle. With $L = 1$ m and $g = 10 \text{ m/s}^2$
         it gives $2\pi\sqrt{0.1} \approx 1.99$ s, as you measured. Gravity is
         under the root too: where $g$ is weaker, the period is longer.
 

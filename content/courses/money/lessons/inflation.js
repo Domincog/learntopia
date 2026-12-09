@@ -195,8 +195,8 @@ export default {
 
         :::example Pay rises by ${REAL_EX.nominal}% in a year in which prices rise by ${REAL_EX.inflation}%
         1. Quick estimate of the real change: ${REAL_EX.nominal} − ${REAL_EX.inflation} = ${REAL_EX.nominal - REAL_EX.inflation}%.
-        2. Exact: $\mathord{${num(1 + REAL_EX.nominal / 100)} \div ${num(1 + REAL_EX.inflation / 100)} \approx ${num(1 + realReturn(REAL_EX.nominal, REAL_EX.inflation) / 100, 4)}}$, a real rise of **${realPct(REAL_EX.nominal, REAL_EX.inflation)}%** (to two decimal places).
-        3. Had prices risen by ${REAL_EX.high}% instead: $\mathord{${num(1 + REAL_EX.nominal / 100)} \div ${num(1 + REAL_EX.high / 100)} \approx ${num(1 + realReturn(REAL_EX.nominal, REAL_EX.high) / 100, 4)}}$, a real change of **${realPct(REAL_EX.nominal, REAL_EX.high)}%**. The pay would buy less.
+        2. Exact: $\mathord{${num(1 + REAL_EX.nominal / 100)} \div ${num(1 + REAL_EX.inflation / 100)} \approx ${num(1 + realReturn(REAL_EX.nominal, REAL_EX.inflation) / 100, 4)}}$. That is ${num(realReturn(REAL_EX.nominal, REAL_EX.inflation) / 100, 4)} above 1: a real rise of **${realPct(REAL_EX.nominal, REAL_EX.inflation)}%** (to two decimal places).
+        3. Had prices risen by ${REAL_EX.high}% instead: $\mathord{${num(1 + REAL_EX.nominal / 100)} \div ${num(1 + REAL_EX.high / 100)} \approx ${num(1 + realReturn(REAL_EX.nominal, REAL_EX.high) / 100, 4)}}$. That is ${num(-realReturn(REAL_EX.nominal, REAL_EX.high) / 100, 4)} below 1: a real change of **${realPct(REAL_EX.nominal, REAL_EX.high)}%**, with a minus sign because the pay would buy less.
         :::
       `,
     },

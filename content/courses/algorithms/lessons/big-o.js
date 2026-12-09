@@ -43,7 +43,7 @@ export default {
       type: 'info',
       title: 'Four ways for work to grow',
       text: r`
-        Call the number of items $n$. So far the work has depended on $n$ in four ways:
+        What an algorithm is given to work on is called its **input**. Call its number of items $n$. So far the work has depended on $n$ in four ways:
 
         | Steps | Read it as | For $n = ${GROW_N}$ |
         |:-:|:--|:-:|
@@ -52,7 +52,7 @@ export default {
         | $n \log_2 n$ | $n$ times $\log_2 n$ | ${GROW_N * GROW_LOG} |
         | $n^2$ | $n$ times $n$ | ${GROW_N * GROW_N} |
 
-        You have met all four. **Binary search** needs about $\log_2 n$ checks: $${GROW_CHAIN}$ is ${GROW_LOG} halvings. **Finding the largest number** takes $n$ looks. **Merge sort** moves all $n$ cards on each of $\log_2 n$ levels. **Bubble sort** compares nearly every pair, which is about half of $n^2$.
+        You have met all four. **Binary search** needs about $\log_2 n$ checks: $${GROW_CHAIN}$ is ${GROW_LOG} halvings. **Finding the largest number** takes $n$ looks. **Merge sort** moves all $n$ cards on each of $\log_2 n$ levels. **Bubble sort** compares nearly every pair, which is about half of $n^2$. ($n^2$ is said "$n$ squared", or "the square of $n$".)
       `,
       figure: {
         type: 'bars', yMax: 70, yStep: 10, yLabel: `steps for ${GROW_N} items`,
@@ -150,7 +150,7 @@ export default {
       `,
       options: [
         { text: 'It stays about the same', why: r`That is closer to what happens with $\log_2 n$, which only goes from about 7 to about 10.` },
-        { text: 'About 10 times more', why: r`That is what happens to an algorithm that needs $n$ steps: 100 becomes 1,000. Squaring makes it worse.` },
+        { text: 'About 10 times more', why: r`That is what happens to an algorithm that needs $n$ steps: 100 becomes 1,000. With $n$ times $n$ it is worse.` },
         { text: '100 times more', correct: true },
         { text: '1,000 times more', why: r`Not quite that bad: $100^2 = 10{,}000$ and $1000^2 = 1{,}000{,}000$. Divide one by the other.` },
       ],
@@ -171,12 +171,12 @@ export default {
         |-------|------------|
         | $O(1)$ | the same work, however big the input |
         | $O(\log n)$ | grows with the number of halvings |
-        | $O(n)$ | grows in proportion to $n$ |
+        | $O(n)$ | grows in proportion to $n$: twice the input, twice the work |
         | $O(n \log n)$ | a little faster than in proportion |
-        | $O(n^2)$ | grows with the square of $n$ |
+        | $O(n^2)$ | grows with the square of $n$, that is $n$ times $n$ |
         | $O(2^n)$ | doubles with every extra item |
 
-        Big O keeps the shape and drops the details. Bubble sort makes $n(n-1)/2$ comparisons, which is about half of $n^2$. Its label is simply $O(n^2)$: whatever the constant in front, doubling $n$ makes the work about four times bigger.
+        Big O keeps the shape and drops the details. Bubble sort makes about half of $n^2$ comparisons. Its label is simply $O(n^2)$: whatever fixed number stands in front (here a half), doubling $n$ makes the work about four times bigger. The small 2 of $\log_2$ is left out of a label in the same way.
       `,
     },
     {
@@ -300,9 +300,9 @@ export default {
       `,
       hints: [r`Try it with numbers: compare $n = 8$ with $n = 16$.`],
       explain: r`
-        $2n$ is twice $n$. And $(2n)^2 = 4n^2$ is four times $n^2$.
+        Try it with $n = 8$ and $n = 16$. One step per item: 8 steps become 16, twice as many. For $n^2$: $8 \times 8 = 64$ steps become $16 \times 16 = 256$, four times as many.
 
-        But $\log_2(2n) = \log_2 n + 1$: doubling the input adds a single halving, however big the input already is.
+        But $\log_2 n$ only goes from 3 halvings to 4: doubling the input adds a single halving, however big the input already is.
       `,
     },
     {
@@ -311,7 +311,7 @@ export default {
       attempts: 6,
       title: 'Big O is about big inputs',
       text: r`
-        Algorithm A needs $100n$ steps. Algorithm B needs $n^2$ steps. Big O ranks A as the better one: $O(n)$ grows more slowly than $O(n^2)$. But look at small inputs.
+        Algorithm A needs $100n$ steps, which is short for 100 times $n$. Algorithm B needs $n^2$ steps. Big O ranks A as the better one: $O(n)$ grows more slowly than $O(n^2)$. But look at small inputs.
 
         **Slide $n$ to the point where the two need exactly the same number of steps.**
       `,
@@ -346,12 +346,12 @@ export default {
       solution: { n: 100 },
       hints: [
         'Watch the two readouts. Where do they show the same number?',
-        r`$100n = n^2$ exactly when $n = 100$.`,
+        r`100 times $n$ is the same as $n$ times $n$ exactly when $n$ is 100.`,
       ],
       explain: r`
         At $n = 100$ both need 10,000 steps. Below that, the "worse" algorithm B is actually faster: for 10 items it needs 100 steps against A's 1,000. Above it A wins, and its lead grows without end.
 
-        Big O tells you who wins **in the long run**. For small inputs, the constants it ignores can matter more.
+        Big O tells you who wins **in the long run**. For small inputs, the fixed numbers it ignores, like the 100 here, can matter more.
       `,
     },
     {
@@ -389,12 +389,12 @@ export default {
       text: r`How does the work grow as $n$ grows? Sort each job into its class.`,
       buckets: [r`$O(\log n)$`, r`$O(n)$`, r`$O(n^2)$`],
       items: [
-        { text: 'Find a word in a dictionary by halving', bucket: 0, why: 'Every look in the middle throws away half of what is left: that is logarithmic.' },
-        { text: 'The higher / lower guessing game', bucket: 0, why: 'Each guess in the middle halves the range: logarithmic.' },
+        { text: 'Find a word in a dictionary by halving', bucket: 0, why: r`Every look in the middle throws away half of what is left: that is $O(\log n)$.` },
+        { text: 'The higher / lower guessing game', bucket: 0, why: r`Each guess in the middle halves the range: $O(\log n)$ again.` },
         { text: r`Add up $n$ prices`, bucket: 1, why: 'Each price is handled once: twice the prices, twice the work.' },
         { text: r`Find the tallest of $n$ people`, bucket: 1, why: 'One look at each person is enough: the work grows in proportion.' },
-        { text: r`Bubble-sort $n$ cards`, bucket: 2, why: 'Bubble sort compares about every pair of cards: quadratic.' },
-        { text: r`$n$ people all shake hands`, bucket: 2, why: r`Everybody with everybody is $n(n-1)/2$ handshakes: that grows with the square of $n$.` },
+        { text: r`Bubble-sort $n$ cards`, bucket: 2, why: r`Bubble sort compares about every pair of cards: about half of $n^2$ comparisons.` },
+        { text: r`$n$ people all shake hands`, bucket: 2, why: r`Everybody with everybody is one handshake for every pair of people, about half of $n^2$: that grows with the square of $n$.` },
       ],
       explain: r`
         Halving is $O(\log n)$. Handling each item once is $O(n)$. Dealing with every *pair* of items is $O(n^2)$.

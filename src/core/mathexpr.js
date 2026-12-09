@@ -392,6 +392,22 @@ export function equivalent(exprA, exprB, vars = ['x'], opts = {}) {
 }
 
 /**
+ * A learner asked for "y = …" often types the "y =" as well, although the step already shows it
+ * in front of the box. When what they typed before the equals sign is the lead-in the step shows
+ * (`prefix`, as authored: "$y =$", "slope $=$", "$\\dfrac{dy}{dx} =$"), return only what follows it.
+ * Anything else comes back unchanged.
+ */
+export function withoutLeadIn(raw, prefix) {
+  const text = String(raw == null ? '' : raw);
+  const at = text.indexOf('=');
+  if (at < 0 || !prefix || text.indexOf('=', at + 1) >= 0) return text;
+  const bare = (part) => String(part).replace(/\\[dt]?frac/g, '').replace(/[\s$\\{}/]/g, '').toLowerCase();
+  const shown = bare(prefix);
+  if (shown.length < 2 || !shown.endsWith('=')) return text;
+  return bare(text.slice(0, at + 1)) === shown ? text.slice(at + 1).trim() : text;
+}
+
+/**
  * Parse what a learner typed into a number box. Accepts decimals, fractions,
  * mixed numbers ("1 1/2"), thousands separators, simple arithmetic, a comma
  * decimal mark ("3,5"), and leading currency / trailing unit noise.
@@ -406,7 +422,13 @@ export function parseNumber(input, opts = {}) {
   // strip a trailing unit word the author told us about, e.g. "12 cm"
   if (opts.unit) {
     const unit = String(opts.unit).trim();
-    if (unit && str.toLowerCase().endsWith(unit.toLowerCase())) str = str.slice(0, -unit.length).trim();
+    // a unit that is an ordinary word is also accepted in its other number: "1 stone" for "stones"
+    const forms = [unit];
+    if (/^[a-z]{3,}$/i.test(unit)) forms.push(/s$/i.test(unit) ? unit.slice(0, -1) : `${unit}s`);
+    forms.sort((a, b) => b.length - a.length);
+    const lower = str.toLowerCase();
+    const found = forms.find((f) => f && lower.endsWith(f.toLowerCase()) && /[\d\s)]$/.test(str.slice(0, -f.length) || ' '));
+    if (found) str = str.slice(0, -found.length).trim();
   }
   str = str.replace(/°$/, '').trim();
   // mixed number: "1 1/2" or "-2 3/4"

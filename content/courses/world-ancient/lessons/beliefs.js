@@ -320,8 +320,9 @@ export default {
       tone: 'sober',
       title: 'A people of the book',
       text: `
-        Jews believe in **one God**, who made a covenant with the people of
-        Israel and gave them the **Torah**. When Babylon destroyed the Temple in
+        Jews believe in **one God**, who made a covenant, a solemn agreement,
+        with the people of Israel and gave them the **Torah**, the teaching
+        and law at the heart of their scriptures. When Babylon destroyed the Temple in
         Jerusalem in 586 BCE, the exiles held on to their faith through its
         writings.
 
@@ -408,7 +409,8 @@ export default {
       text: `
         **Jesus of Nazareth**, a Jewish teacher, was crucified by the Roman
         governor of Judaea about 30 CE. Christians believe that God raised him
-        from the dead and that he is the Messiah (in Greek, *Christos*), the Son
+        from the dead and that he is the Messiah, the deliverer whom many Jews
+        were awaiting (in Greek, *Christos*), the Son
         of God. Followers such as Paul carried the message along Roman roads and
         sea lanes. In 313 the emperor Constantine made it legal; in 380 it
         became the empire's official religion.

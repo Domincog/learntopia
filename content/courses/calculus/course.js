@@ -11,7 +11,7 @@ export default {
   outcomes: [
     'Tell an average rate from an instantaneous one, and find both from a graph or a table',
     'Read a derivative as the slope of a curve at a point, and match a graph to the graph of its derivative',
-    'Differentiate polynomials with the power rule',
+    'Differentiate sums of powers of x, such as x³ − 4x + 1, with the power rule',
     'Read an integral as accumulated area, and estimate it with rectangles',
     'Explain why slopes and areas undo each other, and use that to find exact areas',
     'Find the best value of something by looking where its slope is zero',

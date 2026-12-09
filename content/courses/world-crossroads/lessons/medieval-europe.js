@@ -129,9 +129,9 @@ export default {
       type: 'info',
       title: 'Meanwhile, in the west',
       text: `
-        In the west, kings of the Franks, Goths and Anglo-Saxons ruled where Roman governors had. Towns shrank, trade thinned and few people could read. But it was not darkness.
+        In the west, kings of the Franks, Goths and Anglo-Saxons, Germanic peoples from beyond the old frontier, ruled where Roman governors had. Towns shrank, trade thinned and few people could read. But it was not darkness.
 
-        **Monks** copied the old Latin books by hand: most Roman literature we have survives because of them. In **800** the Frankish king **Charlemagne**, who ruled most of what is now France, western Germany and northern Italy, was crowned emperor by the pope.
+        **Monks**, men living in religious communities called monasteries, copied the old Latin books by hand: most Roman literature we have survives because of them. In **800** the Frankish king **Charlemagne**, who ruled most of what is now France, western Germany and northern Italy, was crowned emperor by the **pope**, the bishop of Rome and head of the western church.
 
         His scribes developed a clear, rounded handwriting. You are looking at its descendant: our **lower-case letters**. Tap the timeline to see the whole thousand years.
       `,
@@ -212,9 +212,9 @@ export default {
       type: 'info',
       title: 'After 1000: towns, schools, towers',
       text: `
-        After 1000, better ploughs and new farmland roughly **doubled** Europe's population in three centuries. Towns grew. Craftsmen formed guilds, and so did teachers and students: the first **universities**, at Bologna, Paris and Oxford. The scholar of the first screen taught at one.
+        After 1000, better ploughs and new farmland roughly **doubled** Europe's population in three centuries. Towns grew. Craftsmen formed guilds, associations that set the rules of their trade, and so did teachers and students: the first **universities**, at Bologna, Paris and Oxford. The scholar of the first screen taught at one.
 
-        Towns also competed to build the tallest church, and met a problem. A stone vault pushes its walls **outward**. Earlier builders had resisted the push with thick walls and small windows, as in the drawing: strong, but low and dark.
+        Towns also competed to build the tallest church, and met a problem. A church's arched stone ceiling is called a vault, and a stone vault pushes its walls **outward**. Earlier builders had resisted the push with thick walls and small windows, as in the drawing: strong, but low and dark.
       `,
       figure: VAULT_DIAGRAM,
     },
@@ -324,7 +324,7 @@ export default {
         By now Europe's Christians lived in two worlds.
 
         - **The Latin west** followed the **pope in Rome** and held its services in Latin. Charlemagne's capital at Aachen, the university city of Paris and the Gothic cathedrals belong to it.
-        - **The Greek east** followed the **patriarch of Constantinople** and held its services in Greek. Its missionaries **Cyril and Methodius** brought writing to the Slavs, and Kyiv took its Christianity from Constantinople in 988.
+        - **The Greek east** followed the **patriarch of Constantinople** and held its services in Greek. Its missionaries **Cyril and Methodius** brought writing to the Slavs, the peoples of eastern Europe, and Kyiv took its Christianity from Constantinople in 988.
 
         In **1054** the two churches broke with each other: **Catholic** west, **Orthodox** east. (Córdoba, in the far south-west, was under Muslim rule: lesson 2.)
       `,

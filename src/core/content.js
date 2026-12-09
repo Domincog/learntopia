@@ -112,6 +112,23 @@ export function pathOf(courseId) {
 /** The courses a course builds on (its `requires` list), as course objects. */
 export const prerequisitesOf = (course) => ((course && course.requires) || []).map(getCourse).filter(Boolean);
 
+/**
+ * The courses a learner should finish before starting this one: everything it builds on that
+ * `isComplete(course)` does not report as done. Empty when the learner is ready for it.
+ */
+export const missingPrerequisites = (course, isComplete) => prerequisitesOf(course).filter((c) => !isComplete(c));
+
+/**
+ * The courses a course builds on that are not earlier courses of its own learning path, so that
+ * following the path from its first course would not have covered them. Empty for a course in no path.
+ */
+export function prerequisitesOutsidePath(course) {
+  const place = course && pathOf(course.id);
+  if (!place) return [];
+  const earlier = new Set(place.path.courses.slice(0, place.index));
+  return prerequisitesOf(course).filter((c) => !earlier.has(c.id));
+}
+
 /** What to take after a course: the next one in its path, if there is one. */
 export function nextCourseAfter(courseId) {
   const place = pathOf(courseId);

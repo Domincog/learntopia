@@ -110,7 +110,7 @@ export default {
         { text: 'A sieve only ever needs one-digit primes', why: 'On a board up to 200 you would need 11 and 13 as well. The cut-off depends on where the board ends.' },
       ],
       explain: r`
-        A composite number is a product of two smaller numbers. They cannot *both* be bigger than 10, or the product would be more than $10 \times 10 = 100$.
+        A composite number is a **product** of two smaller numbers: what you get by multiplying them. They cannot *both* be bigger than 10, or the product would be more than $10 \times 10 = 100$.
 
         So every composite number up to 100 has a factor of 10 or less, and therefore one of the prime factors 2, 3, 5 or 7.
       `,
@@ -248,7 +248,7 @@ export default {
         You have just met one of the most important facts in mathematics, the *fundamental theorem of arithmetic*:
 
         :::key
-        Every whole number greater than 1 is a product of primes **in exactly one way** (apart from the order).
+        Every whole number greater than 1 is a product of primes (primes multiplied together) **in exactly one way**, apart from the order.
         :::
 
         60 is $2 \times 2 \times 3 \times 5$ and can never be anything else. Primes are the atoms that all whole numbers are built from, and every number has its own recipe.
@@ -393,7 +393,7 @@ export default {
         Every number greater than 1 has a prime factor. The prime factors of $N$ cannot be on the list, because everything on the list leaves remainder 1.
         So some prime is missing.
 
-        This works for **any** finite list of primes, so no finite list can ever be complete: the primes go on forever.
+        This works for **any** list of primes that comes to an end, so no such list can ever be complete: the primes go on forever.
 
         Notice what the argument does *not* say: $N$ need not be prime. Here $211$ happens to be, but $2 \times 3 \times 5 \times 7 \times 11 \times 13 + 1 = 30031 = 59 \times 509$.
       `,

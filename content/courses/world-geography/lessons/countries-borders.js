@@ -264,7 +264,7 @@ export default {
       text: `
         Between the 1880s and 1914, in the "Scramble for Africa", seven European powers took almost the whole continent. By 1914 only [Ethiopia and Liberia]{.green} were still independent.
 
-        The powers settled the lines between their colonies by treaty, in Europe, often along lines of latitude and longitude across land that none of them had seen.
+        A land taken and ruled from abroad like this is a **colony**. The powers settled the lines between their colonies by treaty, in Europe, often along lines of latitude and longitude across land that none of them had seen.
 
         Older African states had frontiers of their own, and the new lines often followed them, or a river or a lake. Where there was no such guide, above all in the deserts, the ruler decided.
       `,
@@ -466,7 +466,7 @@ export default {
       explain: `
         The United Nations was founded in ${MAP_CHANGES[0].year}; seventeen African countries became independent in ${MAP_CHANGES[1].year}, the "Year of Africa"; the Soviet Union broke up in ${MAP_CHANGES[2].year}; Timor-Leste became independent in ${MAP_CHANGES[3].year} and South Sudan in ${MAP_CHANGES[4].year}.
 
-        The United Nations has grown from 51 members to ${UN_MEMBERS}, mostly because empires broke up into independent countries. Well over half of today's countries became independent after 1945.
+        The United Nations has grown from 51 members to ${UN_MEMBERS}, mostly because empires (many lands under one ruling power) broke up into independent countries. Well over half of today's countries became independent after 1945.
       `,
     },
   ],

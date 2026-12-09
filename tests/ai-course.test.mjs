@@ -294,7 +294,8 @@ test('prediction-machines/average-miss: the mean absolute gap of the table', () 
     const average = misses.reduce((t, v) => t + v, 0) / 3;
     assert.ok(Number.isInteger(average) && average > 0, s.text);
     assert.equal(s.answer, average, s.text);
-    assert.ok(s.explain.includes(`The misses are ${misses.join(', ')} minutes`) && s.explain.includes(`{${misses.join(' + ')}}{3} = ${average}$`), s.explain);
+    const sum = misses.reduce((t, v) => t + v, 0);
+    assert.ok(s.explain.includes(`The misses are ${misses.join(', ')} minutes`) && s.explain.includes(`(${misses.join(' + ')}) \\div 3 = ${sum} \\div 3 = ${average}$`), s.explain);
     assert.ok(s.hints[1].includes(`The three misses are ${misses.join(', ')}.`), s.hints[1]);
   }
 });
@@ -366,7 +367,8 @@ test('predicting-words/count-to-chance: counts add up to the total and give a wh
     assert.equal((counts[asked] * 100) % num(total), 0, 'a whole number of percent');
     assert.equal(s.answer, (counts[asked] * 100) / num(total), s.text);
     assert.equal(s.unit, '%');
-    assert.ok(s.explain.startsWith(`${counts[asked]} out of ${total} is ${s.answer}%.`), s.explain);
+    assert.ok(s.explain.startsWith(`${counts[asked]} ÷ ${total} = ${counts[asked] / num(total)}, and times 100 that is ${s.answer}%.`), s.explain);
+    assert.ok(String(counts[asked] / num(total)).length <= 4, 'the decimal is short enough to read: at most two places');
     assert.ok(!/ 1 times/.test(s.text));
   }
 });
@@ -795,13 +797,16 @@ test('teach before you ask, lesson 1: a worked prediction, a worked average miss
   }
 
   // the worked average miss: the table is what the line in the figure does to the three orders
-  const err = teaches(L, 'teach-error', 'average-miss', [/\*\*error\*\*/, /\*\*average miss\*\*/, /drop the sign/, /:::example/]);
+  const err = teaches(L, 'teach-error', 'average-miss', [/\*\*error\*\*/, /\*\*average miss\*\*/, /too high and 3 too low both count as 3/, /add them up, then divide by how many/, /:::example/]);
   const rows = [...err.text.matchAll(/\| (\d+) min \| (\d+) min \| (\d+) \|/g)].map((r) => r.slice(1).map(num));
   assert.deepEqual(rows, err.figure.points.map(([x, y]) => { const p = err.figure.w.value * x + err.figure.b.value; return [p, y, Math.abs(p - y)]; }));
-  const quoted = /\\frac\{([\d +]+)\}\{(\d+)\} = (\d+)\$ minutes/.exec(err.text);
+  // written without a fraction bar: (3 + 4 + 2) ÷ 3 = 9 ÷ 3 = 3
+  const quoted = /\(([\d +]+)\) \\div (\d+) = (\d+) \\div (\d+) = (\d+)\$ minutes/.exec(err.text);
   assert.deepEqual(quoted[1].split(' + ').map(num), rows.map((r) => r[2]));
   assert.equal(num(quoted[2]), rows.length);
-  assert.equal(num(quoted[3]), mean(rows.map((r) => r[2])));
+  assert.equal(num(quoted[3]), rows.reduce((t, r) => t + r[2], 0));
+  assert.equal(num(quoted[4]), rows.length);
+  assert.equal(num(quoted[5]), mean(rows.map((r) => r[2])));
   assert.ok(rows.some(([p, y]) => p > y) && rows.some(([p, y]) => p < y), 'it shows a miss in each direction');
   const smallest = Math.min(...rows.map((r) => r[0]));
   for (const s of variants(L, 'average-miss')) {
@@ -946,12 +951,12 @@ test('teach before you ask, lesson 5: counting, temperature, tokens and one roun
   assert.equal(counting.figure.start, 'cat');
   assert.deepEqual([total, cat.sat, cat.saw, cat['.']], [4, 2, 1, 1]);
   assert.ok(counting.text.includes('“cat” occurs 4 times') && counting.text.includes('“sat” twice, “saw” once, and once the sentence ends'));
-  assert.ok(counting.text.includes(`2 ÷ 4 = 0.5, or **${(100 * cat.sat) / total}%**`) && counting.text.includes(`1 in 4, or ${(100 * cat.saw) / total}%`));
+  assert.ok(counting.text.includes(`2 ÷ 4 = 0.5. Multiply by 100 to get a percentage: **${(100 * cat.sat) / total}%**`) && counting.text.includes(`1 in 4, or ${(100 * cat.saw) / total}%`));
   // neither that example nor the worked line in the practice step itself can come up as the question
   for (const s of variants(L, 'count-to-chance')) {
     const asked = num(/occurs \*\*(\d+) times\*\*/.exec(s.text)[1]);
     assert.ok(asked !== total && asked !== 12, s.text);
-    assert.ok(s.text.includes('(A count of 3 out of 12 would be a chance of 3 ÷ 12 = 0.25, or 25%.)'));
+    assert.ok(s.text.includes('(A count of 3 out of 12 would be a chance of 3 ÷ 12 = 0.25. Times 100: 25%.)'));
   }
   assert.equal(3 / 12, 0.25);
 

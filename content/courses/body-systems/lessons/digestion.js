@@ -63,7 +63,7 @@ const ROOM_NOTES = [
   'a wave of muscle squeezes each mouthful down in about ten seconds.',
   'acid kills most germs, and an enzyme starts on the protein.',
   'bile from the liver and enzymes from the pancreas finish the cutting, and nearly everything useful is absorbed.',
-  'water and salts are taken back. Trillions of bacteria ferment part of the fibre and make some vitamins, such as vitamin K.',
+  'water and salts are taken back. Trillions of bacteria ferment part of the fibre (the parts of plants that our enzymes cannot cut) and make some vitamins, such as vitamin K.',
 ];
 
 // Where each enzyme of ENZYME_PAIRS works.
@@ -103,7 +103,7 @@ export default {
       type: 'info',
       title: 'Cut small first',
       text: [
-        'Three kinds of large molecule supply nearly all the energy and building material in food. Each is built from small units, and each is cut into its own units before it can be absorbed.',
+        'A molecule is the smallest particle of a substance. Three kinds of large molecule supply nearly all the energy and building material in food. Each is built from small units, and each is cut into its own units before it can be absorbed.',
         '',
         ...NUTRIENTS.map((n) => `- **${n.name}**, as in ${n.food}, is cut into **${n.units.toLowerCase()}**.`),
         '',
@@ -328,7 +328,7 @@ export default {
             its own blood supply.
 
             As a smooth pipe, one person's small intestine would have an inner surface of about
-            **${say(smooth)} m²**. Folds, villi and microvilli make the real surface about **${factor} times** larger.
+            **${say(smooth)} m²**. Folds, villi and microvilli (still finer fingers on each cell of a villus) make the real surface about **${factor} times** larger.
             **How large is it?**
           `,
           figure: VILLI,

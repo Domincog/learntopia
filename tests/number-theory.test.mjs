@@ -625,7 +625,7 @@ const TEACHING = {
   primes: [
     ['names', 'sieve', [/\*\*prime\*\*/, /\*\*composite\*\*/, /smallest prime is 2/, /And 1\?.*neither/]],
     ['teach-prime-test', 'spot-primes', [/try 2, 3, 5, 7, 11/, /\*\*times itself\*\*/, /\*\*square root\*\*/, /:::example Is 103 prime\?/, /11 \\times 11 = 121/, /\*\*103 is prime\*\*/]],
-    ['unique', 'factorise', [/product of primes \*\*in exactly one way\*\*/]],
+    ['unique', 'factorise', [/product of primes \(primes multiplied together\) \*\*in exactly one way\*\*/]],
     ['example-factorise', 'factorise', [/:::example/, /\*\*smallest prime that divides\*\*/, /156 = 2 \\times 2 \\times 3 \\times 13/]],
     ['teach-euclid-proof', 'euclid-conclusion', [/must have a prime factor/, /add 1/, /leaves remainder 1/, /at least one prime is missing/]],
   ],
@@ -646,9 +646,9 @@ const TEACHING = {
     ['rsa', 'truths', [/open padlock/, /two huge secret primes/, /\*\*public-key cryptography\*\*/, /Nobody has \*proved\*/]],
   ],
   'power-cycles': [
-    ['teach-powers', 'explore', [/\*\*power\*\*/, /\*\*exponent\*\*/, /7 \\times 7 \\times 7/, /\*\*last digit\*\*.*remainder mod 10/]],
-    ['method', 'small-power', [/kept only the remainder/, /9 \\times 7 = 63/, /Multiply by \$a\$, reduce, and repeat/, /:::example/, /3\^3 \\bmod 5 = 2/]],
-    ['fermat', 'fermat-use', [/not a multiple of \$p\$/, /a\^\{\\,p-1\} \\bmod p = 1/]],
+    ['teach-powers', 'explore', [/\*\*power\*\*/, /\*\*exponent\*\*/, /\*\*base\*\*/, /7 \\times 7 \\times 7/, /\*\*last digit\*\*.*remainder mod 10/]],
+    ['method', 'small-power', [/kept only the remainder/, /9 \\times 7 = 63/, /Multiply by the base, reduce, and repeat/, /:::example/, /3\^3 \\bmod 5 = 2/]],
+    ['fermat', 'fermat-use', [/\$p\$ for the size of the clock and \$a\$ for the base/, /not a multiple of \$p\$/, /a\^\{\\,p-1\} \\bmod p = 1/]],
     ['example-fermat', 'fermat-use', [/:::example/, /5\^\{20\} \\bmod 7/, /20 = 3 \\times 6 \+ 2/, /by \$p - 1\$, not by \$p\$/, /answer is 1/]],
   ],
   'public-keys': [

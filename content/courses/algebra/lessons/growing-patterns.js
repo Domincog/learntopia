@@ -344,7 +344,7 @@ export default {
         |---|---|
         | Four sides of $n$ tiles, plus four corners | $4n + 4$ |
         | Four strips of $n + 1$ tiles: a side and one corner each | $4(n + 1)$ |
-        | The big square minus the pool | $\mathord{(n + 2)^2 - n^2}$ |
+        | The big square, $n + 2$ tiles each way, minus the pool | $\mathord{(n + 2) \times (n + 2) - n \times n}$ |
 
         Different ways of counting give different-looking expressions for the same number. Much of algebra is about moving between such forms.
       `,

@@ -812,7 +812,9 @@ test('review: table sizes (all seeds), "every window", and the connectives', () 
     const count = (k) => { if (k === n) { rows++; return; } count(k + 1); count(k + 1); };
     count(0);
     assert.equal(s.answer, rows);
-    assert.ok(s.explain.includes(`2^{${n}} = ${rows}`));
+    // the doubling is written out as a product (no exponent notation: this is a Beginner course)
+    assert.ok(s.explain.includes(`${Array(n).fill(2).join(' \\times ')} = ${rows}`));
+    assert.ok(!s.explain.includes('^'), 'no exponent notation before it is taught');
     for (const [value] of s.wrong) assert.notEqual(value, s.answer);
   }
   const windows = [];
@@ -996,7 +998,7 @@ test('review: first-move questions — one winning move by game search, it wins 
       if (!range) assert.match(s.text, /1, 2 or 3/);
       assert.deepEqual(winningTakes(n, k), [s.answer], `${id}: n=${n}, k=${k}`);
       assert.ok(strategyWins(n, k), `${id}: n=${n}, k=${k}`);
-      assert.equal(s.unit, s.answer === 1 ? 'stone' : 'stones');
+      assert.equal(s.unit, 'stones', 'the label must not change with the answer');
       for (let v = 1; v <= k; v++) {
         if (v === s.answer) continue;
         const fb = s.feedback(v);

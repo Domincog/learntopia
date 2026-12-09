@@ -1083,7 +1083,9 @@ test('lesson 5: which pain is which, and the size of a jump in load', () => {
     near(step.answer, ((b - before) / before) * 100, 1e-9);
     assert.ok(Number.isInteger(step.answer) && step.answer >= 10 && step.answer <= 100);
     assert.equal(step.unit, '%');
-    assert.ok(step.explain.includes(`\\frac{${b - before}}{${before}} = ${step.answer}\\%`));
+    // the explanation works the percentage out the way the worked example before it does: increase ÷ old load, then as a percentage
+    assert.ok(step.explain.includes(`${b - before} ÷ ${before} = ${(b - before) / before}, which is **${step.answer}%**`));
+    assert.ok(!/\\frac/.test(step.explain), 'no fraction notation: the lesson teaches this sum with ÷');
     assert.match(step.explain, step.answer >= 50 ? /classic route to an overuse injury/ : step.answer <= 10 ? /small step like this/ : /sizeable step/);
     for (const [slip, why] of step.wrong) { assert.ok(Math.abs(slip - step.answer) > 1); assert.ok(why.includes(unit) || why.includes(String(before))); }
   });

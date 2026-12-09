@@ -99,7 +99,7 @@ export default {
       explain: r`
         $4 \times 3 \times 2 \times 1 = 24$ orders, and $24 \div 2 = 12$ round trips.
 
-        In general, $n$ towns give $(n - 1) \times (n - 2) \times \dots \times 1$ orders, and half as many round trips.
+        The same works for any number of towns: start with one less than the number of towns, multiply all the way down to 1, then halve. For 6 towns that is $5 \times 4 \times 3 \times 2 \times 1 = 120$ orders, so 60 round trips.
       `,
     },
     {
@@ -214,7 +214,7 @@ export default {
       text: `
         Computer scientists sort problems by this difference between finding and checking.
 
-        - **P** is the class of problems that can be *solved* fast: the work grows only like n, n², n³ … with the size of the input. Sorting is in P, and so is finding a shortest route with Dijkstra's algorithm.
+        - **P** is the class of problems that can be *solved* fast: the work grows only like n, n², n³ … with the size of the input (n³ is n × n × n). Sorting is in P, and so is finding a shortest route with Dijkstra's algorithm.
         - **NP** is the class of problems whose proposed answers can be *checked* fast. "Is there a round trip of at most 110 km?" is in NP: show me the trip and I add it up.
 
         Two more problems are in NP, and like the round trip they have no known fast way of *finding* an answer. Can a map be coloured with three colours so that neighbouring countries differ? Do these parcels fit into a given number of vans? A proposed colouring is checked border by border, a proposed packing van by van.
@@ -296,7 +296,7 @@ export default {
       explain: `
         ${arrow(NEAR.order)}: **${NEAR.length} km**, after six quick decisions instead of ${TRIPS} round trips.
 
-        The best trip is ${BEST.length} km, so this one is about ${Math.round((NEAR.length / BEST.length - 1) * 100)}% longer. It grabbed short legs early and paid for them later: the drive home from ${NEAR.order[N - 1]} alone is ${km(TOWNS, NEAR.order[N - 1], 'A')} km.
+        The best trip is ${BEST.length} km, so this one is about ${Math.round((NEAR.length / BEST.length - 1) * 100)}% longer (${NEAR.length - BEST.length} km more). It grabbed short legs early and paid for them later: the drive home from ${NEAR.order[N - 1]} alone is ${km(TOWNS, NEAR.order[N - 1], 'A')} km.
       `,
     },
     {
@@ -343,7 +343,7 @@ export default {
         { text: 'Nobody has found a fast method for an NP-complete problem, and nobody has proved that there is none', correct: true },
         { text: 'It has been proved that NP-complete problems cannot be solved fast', why: 'That would settle P versus NP. The question is still open.' },
         { text: 'A computer cannot solve NP-complete problems at all', why: 'It can: trying every possibility always works. It only takes too long when the input is large, and small cases are solved every day.' },
-        { text: 'NP stands for "not polynomial", so NP problems are the ones outside P', why: 'NP stands for "nondeterministic polynomial time". It is about fast *checking*, and it includes every problem in P.' },
+        { text: 'NP stands for "not polynomial", so NP problems are the ones outside P', why: 'NP stands for "nondeterministic polynomial time". "Polynomial time" is the technical name for what this lesson calls fast. NP is about fast *checking*, and it includes every problem in P.' },
       ],
       explain: `
         The careful version: for NP-complete problems, answers are fast to **check**, no fast way to **find** them is known, and whether one exists is an open question.

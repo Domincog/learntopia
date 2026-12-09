@@ -362,8 +362,10 @@ export default {
       type: 'choice',
       title: 'What is in the tank',
       text: `
-        Muscles burn a mix of **fat** and **carbohydrate**. Some gym machines
-        mark a gentle effort as the "fat-burning zone".
+        Muscles burn a mix of **fat** and **carbohydrate**: sugar, which the
+        body stores as glycogen in muscle and liver (*Burning Fuel*, in The
+        Body I). Some gym machines mark a gentle effort as the "fat-burning
+        zone".
 
         **Slide the effort** and watch the bar: its length is the energy used
         each minute, and its two parts show where that energy comes from.

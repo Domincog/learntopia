@@ -82,7 +82,7 @@ export default {
       graded: false,
       title: 'A day in the life of a tooth',
       text: `
-        Bacteria living in the film on your teeth (plaque) turn sugar into **acid** within minutes. Below a pH of about ${TEETH.criticalPh}, the acid dissolves minerals out of the enamel. Saliva takes most of an hour to put things right.
+        Bacteria living in the film on your teeth (plaque) turn sugar into **acid** within minutes. Acidity is measured on the **pH** scale: 7 is neutral, and the lower the number, the stronger the acid. Below a pH of about ${TEETH.criticalPh}, the acid dissolves minerals out of the enamel, the hard outer layer of a tooth. Saliva takes most of an hour to put things right.
 
         Here is Dana's day: three meals ([blue squares]{.blue}) and five sugary snacks or drinks ([pink dots]{.pink}). **Drag one of the snacks onto a mealtime** and watch the curve.
       `,
@@ -299,7 +299,7 @@ export default {
       explain: `
         Time outdoors is the one with a trial behind it: ${MYOPIA_TRIAL.minutes} extra minutes a day cut new cases from about ${MYOPIA_TRIAL.usual} to about ${MYOPIA_TRIAL.outdoors} in 100. The other three are often said, and none has been shown to prevent short-sightedness.
 
-        For screens, the "20-20-20" habit (every 20 minutes, look 20 feet away, about 6 metres, for 20 seconds) is sensible for tired eyes, though the evidence for it is thin. Regular eye tests matter more: they catch conditions such as glaucoma before any sight is lost.
+        For screens, the "20-20-20" habit (every 20 minutes, look 20 feet away, about 6 metres, for 20 seconds) is sensible for tired eyes, though the evidence for it is thin. Regular eye tests matter more: they catch conditions such as glaucoma (slow damage to the nerve of the eye) before any sight is lost.
       `,
     },
     {
@@ -366,14 +366,14 @@ export default {
           unit: 'minutes',
           wrong: [
             [NOISE.refHours * 60 - steps * 60, `That takes an hour off for each ${NOISE.exchangeDb} dB. The rule is to **halve** the time, ${steps === 1 ? 'once' : `${steps} times over`}.`],
-            ...(steps > 1 ? [[(NOISE.refHours * 60) / steps, `${db} dB is ${steps} steps of ${NOISE.exchangeDb} dB above ${NOISE.refDb}. Halve the time once for each step: that divides it by $2^{${steps}} = ${2 ** steps}$, not by ${steps}.`]] : []),
+            ...(steps > 1 ? [[(NOISE.refHours * 60) / steps, `${db} dB is ${steps} steps of ${NOISE.exchangeDb} dB above ${NOISE.refDb}. Halve the time once for each step: that divides it by 2, ${steps} times over (by ${2 ** steps} in all), not by ${steps}.`]] : []),
             [answer / 60, 'That is the time in hours. The question asks for minutes.'],
           ],
           hints: [
             `${db} dB is ${db - NOISE.refDb} dB above ${NOISE.refDb} dB: ${steps} step${steps === 1 ? '' : 's'} of ${NOISE.exchangeDb} dB.`,
             `Start from ${NOISE.refHours} hours, which is ${NOISE.refHours * 60} minutes, and halve it ${steps === 1 ? 'once' : `${steps} times`}.`,
           ],
-          explain: r`${db} dB is ${steps} step${steps === 1 ? '' : 's'} of ${NOISE.exchangeDb} dB above ${NOISE.refDb}, so the ${NOISE.refHours * 60} minutes are halved ${steps === 1 ? 'once' : `${steps} times`}: $${NOISE.refHours * 60} \div ${2 ** steps} = ${num(answer)}$ minutes. For leisure listening the World Health Organization's advice is stricter still: ${NOISE.whoDb} dB for ${NOISE.whoHoursPerWeek} hours a week. Ringing ears or muffled hearing after noise are a warning that hair cells have been overworked.`,
+          explain: r`${db} dB is ${steps} step${steps === 1 ? '' : 's'} of ${NOISE.exchangeDb} dB above ${NOISE.refDb}, so the ${NOISE.refHours * 60} minutes are halved ${steps === 1 ? 'once' : `${steps} times`} (${Array.from({ length: steps + 1 }, (_, i) => num((NOISE.refHours * 60) / 2 ** i)).join(' → ')}): $${NOISE.refHours * 60} \div ${2 ** steps} = ${num(answer)}$ minutes. For leisure listening the World Health Organization's advice is stricter still: ${NOISE.whoDb} dB for ${NOISE.whoHoursPerWeek} hours a week. Ringing ears or muffled hearing after noise are a warning that hair cells have been overworked.`,
         };
       },
     },

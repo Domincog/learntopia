@@ -412,7 +412,7 @@ export default {
         :::
 
         The table's distances come from the same steps. In symbols:
-        $d = \tfrac{1}{2} g t^2$.
+        $d = \tfrac{1}{2} g t^2$, where $t^2$ ("$t$ squared") means $t \times t$.
       `,
       figure: {
         type: 'ramp-roll', scene: 'none', static: true, a: 10, v0: 0, duration: 5, length: 130, vMax: 60,

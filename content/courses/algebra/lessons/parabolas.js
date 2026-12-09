@@ -43,6 +43,8 @@ export default {
         Squaring is not doubling: $6^2$ is $\mathord{6 \times 6 = 36},$ not 12. And a negative number has a **positive** square, because a negative times a negative is positive:
 
         $$ (-2)^2 = (-2) \times (-2) = 4 $$
+
+        Why positive? Multiplying by a negative number flips the sign: $2 \times (-2) = -4.$ Start from $-2$ instead and the flip lands on the positive side.
       `,
     },
     {
@@ -155,7 +157,7 @@ export default {
         | between 0 and 1 | a [wider]{.green} bowl |
         | negative | turned over: a [hill]{.orange} |
 
-        On a hill the vertex is the **highest** point.
+        On a hill the vertex is the **highest** point. A bare minus sign in front, as in $y = -x^2$, means $a = -1$: square first, then change the sign.
 
         :::key
         Only the sign of the number **in front of $x^2$** decides which way a parabola opens. A number added at the end, as in $y = x^2 - 5$, just slides the whole curve up or down.

@@ -493,6 +493,9 @@ const steps = [
         or trouble seeing
 
       Signs can appear late, so someone should **watch the person for 24 to 48 hours**.
+
+      (A seizure is a fit: the person stops responding, and the body stiffens or jerks. The
+      next lesson deals with it.)
     `,
   },
   {
@@ -518,7 +521,8 @@ const steps = [
       for 24 to 48 hours**.
 
       After any suspected concussion in sport: **off the field, and no return to play that day**.
-      "If in doubt, sit them out."
+      "If in doubt, sit them out." (A concussion is a mild brain injury from a blow or a jolt:
+      the person may be dazed, confused, forgetful or sick.)
     `,
   },
   {

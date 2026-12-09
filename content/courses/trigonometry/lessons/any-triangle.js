@@ -433,7 +433,7 @@ export default {
         Two angles are as good as three, because the three add up to 180°.
 
         :::warn A caution
-        $\sin\theta = \sin(180^\circ - \theta)$, so a sine cannot tell an acute angle from an obtuse one.
+        $\sin\theta = \sin(180^\circ - \theta)$, so a sine cannot tell an acute angle (below 90°) from an obtuse one (above 90°).
         When this law is used to find an *angle*, two different triangles can sometimes fit the same
         measurements. Here it is only used to find sides, where there is no such doubt.
         :::
@@ -637,5 +637,5 @@ export default {
     'Two sides and the angle between them, or three sides: cosines. A side with the angle facing it, plus another angle: sines.',
     'A baseline and two angles locate a point you cannot reach. That is triangulation.',
   ],
-  next: 'That completes Trigonometry: Circles & Waves. One fact about similar triangles took you to the unit circle, to radians and waves, and back to triangles of every shape. Your review queue will keep it fresh.',
+  next: 'That completes Trigonometry: Circles & Waves. One fact about similar triangles took you to the unit circle, to radians and waves, and back to triangles of every shape. You can now find any side or angle of a triangle, measure angles in radians, and read the height, length and position of a wave from its equation. Calculus in Pictures comes next on the path: it asks how fast such curves rise and fall. Your review queue will keep it fresh.',
 };

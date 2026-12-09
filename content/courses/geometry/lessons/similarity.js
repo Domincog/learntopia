@@ -143,7 +143,7 @@ export default {
       text: r`A scale factor of $k$ multiplies every **length** by $k$. What does it multiply the **area** by?`,
       options: [
         { text: r`$k^2$ (that is, $k \times k$)`, correct: true },
-        { text: r`$2k$`, why: r`That fits $k = 2$ (both give 4), but for $k = 3$ the area was multiplied by 9, not 6.` },
+        { text: r`$2 \times k$`, why: r`That fits $k = 2$ (both give 4), but for $k = 3$ the area was multiplied by 9, not 6.` },
         { text: r`$k$, the same as the lengths`, why: 'At a scale factor of 3 the lengths tripled, but 3 squares became 27.' },
         { text: r`$k + 2$`, why: r`That fits $k = 2$, but for $k = 3$ the area was multiplied by 9, not 5.` },
       ],
@@ -483,5 +483,5 @@ export default {
     'To enlarge, multiply. Adding the same amount to every side changes the shape.',
     'Similar triangles let you measure things you cannot reach, like the height of a tree from its shadow.',
   ],
-  next: 'That is the end of Geometry: Shape & Space. Your review queue will keep these ideas fresh.',
+  next: 'That is the end of Geometry: Shape & Space. You can now work out unknown angles, areas, the third side of a right-angled triangle, the measurements of a circle, and what scaling does to a shape. Next on the path is Algebra II: Functions & Growth, which picks up from Algebra Foundations. Trigonometry, after it, builds directly on two ideas from this course: similar triangles and Pythagoras. Your review queue will keep them fresh.',
 };

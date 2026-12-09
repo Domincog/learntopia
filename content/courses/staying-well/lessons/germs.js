@@ -252,6 +252,8 @@ export default {
 
         Every round **multiplies** the last one by R.
         :::
+
+        A short way to write 6 × 6 × 6 is $6^3$: the small raised 3 counts the 6s that are multiplied together.
       `,
       figure: {
         type: 'bars', yMax: 240, yStep: 40, yLabel: 'new cases',
@@ -286,7 +288,7 @@ export default {
           ],
           hints: [
             `Round 1 has ${R} new cases. Each of them infects ${R} more, so round 2 has ${R} × ${R} = ${R * R}.`,
-            `Multiply by ${R} once for every round: $${R}^{${n}}$.`,
+            `Multiply by ${R} once for every round: $${R}^{${n}}$, which means ${n} ${R}s multiplied together.`,
           ],
           explain: r`Each round multiplies the last by ${R}: ${chain}${n > 4 ? ' → …' : ''} So round ${n} has $${R}^{${n}} = ${thousands(answer)}$ new cases. Growth like this, by multiplying, is why outbreaks seem to come from nowhere.`,
         };
@@ -312,9 +314,9 @@ export default {
         return s.ran || 'That is the setting. Now press **Start the outbreak** to see what it does.';
       },
       solution: { cut: 0.6 },
-      hints: ['Watch the readout "one case now infects". Outbreaks grow while it is above 1.', r`You need $2.5 \times (1 - \text{cut}) = 1$.`],
+      hints: ['Watch the readout "one case now infects". Outbreaks grow while it is above 1.', 'A cut of 50% leaves half of the 2.5, which is 1.25: still more than 1. You need what is left of the 2.5 to be exactly 1.'],
       explain: r`
-        A cut of **60%** is enough: $2.5 \times 0.4 = 1$. Each case then only just replaces itself, and the chains sputter out instead of growing.
+        A cut of **60%** is enough. It leaves 40% of the spread, and 40% of 2.5 is 1: $2.5 \times 0.4 = 1$. Each case then only just replaces itself, and the chains sputter out instead of growing.
 
         Nobody has to be perfect. Several ordinary measures, each blocking some of the spread, add up to an outbreak that never happens.
 

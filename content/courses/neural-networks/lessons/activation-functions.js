@@ -453,9 +453,9 @@ export default {
 
         $$ \text{sigmoid}(\text{score}) = \frac{1}{1 + e^{-\text{score}}} $$
 
-        Here $e \approx 2.718$ is a fixed number (more in the next lesson). For a score of 2,
-        $e^{-2} \approx 0.135$, so the output is $1 \div 1.135 \approx 0.88$: the point in the
-        picture. You met this curve in *How AI Learns*, in neurons that "switch on gradually".
+        Here $e$ is a fixed number, about 2.718 (more in the next lesson), and $\approx$ means “is about”.
+        For a score of 2, $e^{-2}$ is $1 \div (e \times e) \approx 0.135$, so the output is
+        $1 \div 1.135 \approx 0.88$. You met this curve in *How AI Learns*, in neurons that "switch on gradually".
         Drag the point and read the outputs.
       `,
       figure: {

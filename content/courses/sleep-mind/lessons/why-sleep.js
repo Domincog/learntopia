@@ -42,7 +42,8 @@ export default {
       title: 'One night, drawn',
       text: `
         This chart is a **hypnogram**: one night of a healthy young adult,
-        worked out from recordings of brain waves. Time runs from left to
+        worked out from recordings of brain waves (the brain's electrical
+        activity, picked up through the scalp). Time runs from left to
         right. The higher the line, the closer the sleeper is to waking.
 
         **Drag the orange marker through the night** until it has been on
@@ -105,7 +106,8 @@ export default {
       title: 'Early and late',
       text: `
         The night is not the same all the way through. **Drag the marker**
-        and compare the two halves in the small table.
+        and compare the two halves in the small table. (For the last
+        blank: this night holds five cycles in its eight hours.)
       `,
       figure: { ...HYP, mode: 'read', at: 60, halves: true, alt: NIGHT_ALT },
       template: 'Most **deep sleep** comes in the [[second|*first]] half of the night, and most **REM sleep** in the [[*second|first]] half. One sleep cycle lasts very roughly [[20|240|*90]] minutes.',
@@ -179,8 +181,11 @@ export default {
 
         **Well supported.** While you sleep, the day's learning is replayed
         and filed, so it lasts. Most growth hormone is released in deep
-        sleep. And in studies pooled in 2023, people who slept less than
-        about six hours around a vaccination made fewer antibodies.
+        sleep. (A hormone is a chemical signal carried in the blood. This
+        one tells the body to grow and repair.) And in studies pooled in
+        2023, people who slept less than about six hours around a
+        vaccination made fewer antibodies, the proteins that defend the
+        body against a germ.
 
         **Still being worked out.** Does sleep wash waste out of the brain?
         A 2013 study in mice suggested so. A 2024 study found the
@@ -208,8 +213,8 @@ export default {
       ],
       explain: `
         The best-established job is **memory** (see *How to Learn
-        Anything*). Sleep also sets hormones, supports the immune system
-        and steadies mood. Other ideas, such as brain cleaning, are active
+        Anything*). Sleep also sets the levels of hormones, supports the
+        immune system (the body's defence against germs) and steadies mood. Other ideas, such as brain cleaning, are active
         research, and honest scientists say so.
       `,
     },

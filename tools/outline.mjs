@@ -111,6 +111,9 @@ for (const meta of lessons) {
     if (role === 'teach' || role === 'explore') taught += 1;
     if (role === 'teach') teachScreens += 1;
   });
+  // How the lesson ends: what the summary screen says was learned, and where it points next.
+  (lesson.recap || []).forEach((line, k) => console.log(`${k ? '          ' : '\n   RECAP: '}- ${cut(line, 300)}`));
+  if (lesson.next) console.log(`   NEXT:  ${cut(lesson.next, 500)}`);
   console.log(`\n   shape: ${roles.join('')}   (T teaching screen, e exploration, p prediction, G graded, r reflection, o opinion poll, c closing screen)`);
   console.log(`   ${lesson.steps.length} steps · ${teachScreens} teaching screen(s) · ${words(lesson.steps.filter((s) => s.type === 'info').map((s) => s.text).join(' '))} words taught before answers${cold.length ? ` · graded before any teaching: ${cold.join(', ')}` : ''}`);
 }

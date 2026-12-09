@@ -135,6 +135,8 @@ export default {
       text: r`
         Without a machine or a scale, write one line for each move. Each line is the whole equation after the move.
 
+        To read what happened to $x$, use the order every calculation follows: with no brackets, **multiplying and dividing are done before adding and subtracting**.
+
         :::example
         Solve $\;10x - 6 = 64$. Here $x$ was multiplied by 10, and then 6 was subtracted. The subtracting came last, so it is undone first.
 

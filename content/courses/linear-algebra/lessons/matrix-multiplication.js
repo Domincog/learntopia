@@ -371,7 +371,7 @@ export default {
         $$ ${mat(TALL)}${mat(WIDE)} = ${mat(mul(TALL, WIDE))} $$
 
         Some pairs of matrices can be swapped. Most cannot. So the safe rule is:
-        **never swap the order of a product unless you have checked.** In general $AB \ne BA$.
+        **never swap the order of a product unless you have checked.** In general $AB \ne BA$, where $\ne$ means “is not equal to”.
       `,
     },
     {

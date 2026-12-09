@@ -69,7 +69,8 @@ export default {
         continent among themselves.
 
         This lesson asks **how a handful of industrial countries came to rule so much of the
-        world**, and how a few places escaped. It starts in Europe, with a new and powerful idea.
+        world**, and how a few places escaped. Building an empire by taking other peoples' lands
+        is called **imperialism**. The story starts in Europe, with a new and powerful idea.
       `,
     },
     {
@@ -79,8 +80,9 @@ export default {
       title: 'Making a nation',
       text: `
         The idea: every **nation**, a people with a shared language and history, should have its own
-        state. In 1861 a patchwork of kingdoms and duchies became [Italy]{.green}. In 1871 Prussia welded
-        some two dozen states into [Germany]{.orange}.
+        state. It is called **nationalism**. In 1861 a patchwork of kingdoms and duchies became
+        [Italy]{.green}. In 1871 Prussia, the strongest German kingdom, welded some two dozen
+        states into [Germany]{.orange}.
 
         **When Italy was unified, about how many of its people spoke Italian?**
       `,
@@ -104,8 +106,9 @@ export default {
         Sicilian to Venetian. A saying of those years, later credited to the statesman Massimo
         d'Azeglio, put it like this: "We have made Italy. Now we must make Italians."
 
-        Nations were **built**: by schools teaching one language, by conscript armies, railways,
-        newspapers, flags and anthems. The idea could unite, as here, or tear apart the
+        Nations were **built**: by schools teaching one language, by conscript armies (in which
+        every young man had to serve), railways, newspapers, flags and anthems. Nationalism could
+        unite, as here, or tear apart the
         many-peopled Austrian and Ottoman empires. Keep that in mind for the next lesson.
       `,
     },
@@ -305,7 +308,8 @@ export default {
         - **Liberia**, a small republic on the Atlantic coast of West Africa, founded by freed
           African Americans and independent since 1847.
 
-        Neither is coloured here. You will be asked to find them.
+        Neither is coloured here. You will be asked to find them. Look, too, at which power
+        held which of the twelve: a later question asks about one of them.
       `,
       figure: {
         type: 'world-map', view: 'africa', zoom: false, dots: false,
@@ -348,7 +352,8 @@ export default {
       title: 'Adwa, 1 March 1896',
       text: `
         Italy held [Eritrea]{.red}, on the Red Sea, and claimed that a treaty made Ethiopia its
-        protectorate. Emperor **Menelik II** replied that the version in his own language,
+        protectorate: a state that keeps its ruler but takes orders from a stronger one.
+        Emperor **Menelik II** replied that the version in his own language,
         Amharic, said no such thing.
 
         Menelik prepared. He bought tens of thousands of modern rifles from rival powers,
@@ -440,6 +445,11 @@ export default {
             alt: `A map with ${name} highlighted.`,
           },
           options: rng.shuffle([t.by, ...others]).map((p) => ({ text: cap(p), correct: p === t.by })),
+          // seventeen pairs are a lot to hold after two maps: the hints lay the two maps out in words
+          hints: [
+            'Think back to the two coloured maps. Britain and France held the most. Britain: Nigeria, Kenya, Ghana and India. France: Algeria, Senegal, Madagascar and Vietnam.',
+            'The smaller empires: Germany held Namibia and Cameroon; Portugal, Angola and Mozambique; Belgium, the Congo; Italy, Libya; the Netherlands, Indonesia; the United States, the Philippines; Japan, Korea.',
+          ],
           explain: `**${cap(t.by)}.** ${t.note}`,
         };
       },

@@ -758,6 +758,20 @@ const TEACHING = {
   ],
 };
 
+test('negative numbers are taught, and checked, before the course uses them', () => {
+  const at = (lessonId, stepId) => { const i = lessons[lessonId].steps.findIndex((s) => s.id === stepId); assert.ok(i >= 0, `${lessonId} has a step "${stepId}"`); return i; };
+  // below zero: before the first falling line
+  assert.ok(at('rate-of-change', 'below-zero') < at('rate-of-change', 'below-zero-check'));
+  assert.ok(at('rate-of-change', 'below-zero-check') < at('rate-of-change', 'downhill'));
+  assert.deepEqual(fixed('rate-of-change', 'below-zero-check').blanks.map((b) => b.numbers[0]), [3 - 7, -5 + 2, 4 * (-3), -10 / 5]);
+  // taking away a negative: before the slope through two points that may lie below the axis
+  assert.ok(at('lines', 'minus-a-negative') < at('lines', 'minus-a-negative-check'));
+  assert.ok(at('lines', 'minus-a-negative-check') < at('lines', 'through-two-points'));
+  assert.match(fixed('lines', 'minus-a-negative').text, /5 - \(-3\) = 8/);
+  const [rise, run, slope] = fixed('lines', 'minus-a-negative-check').blanks.map((b) => b.numbers[0]);
+  assert.deepEqual([rise, run, slope], [2 - (-4), 3 - 1, (2 - (-4)) / (3 - 1)]);
+});
+
 test('every lesson: teach before you ask', () => {
   const role = (s) => (s.type === 'info' ? 'teach' : s.mode === 'predict' ? 'predict' : s.type === 'reflect' ? 'reflect' : s.graded ? 'graded' : 'explore');
   for (const id of LESSONS) {

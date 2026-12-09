@@ -90,7 +90,7 @@ export default {
             **How many should you take** to be certain of winning?
           `,
           answer,
-          unit: answer === 1 ? 'stone' : 'stones',
+          unit: 'stones', // always plural: a label that changed with the answer would give away a 1
           feedback: (v) => {
             if (!Number.isInteger(v) || v < 1 || v > 3) return 'You may only take 1, 2 or 3 stones.';
             const left = n - v;
@@ -143,7 +143,8 @@ export default {
       type: 'info',
       title: 'The pattern: multiples of 4',
       text: `
-        The losing piles, 4, 8 and 12, are the **multiples of 4**. That is no accident.
+        The losing piles, 4, 8 and 12, are the **multiples of 4**: the numbers in the 4 times table
+        (4, 8, 12, 16, 20 and so on). That is no accident.
 
         - From a multiple of 4 you cannot reach another one: you may take at most 3.
         - From any other pile you can step down to the nearest multiple of 4 below it.
@@ -190,7 +191,7 @@ export default {
             The pile has **${n} stones** and you go first. **How many should you take** to be sure of winning?
           `,
           answer,
-          unit: answer === 1 ? 'stone' : 'stones',
+          unit: 'stones', // always plural: a label that changed with the answer would give away a 1
           feedback: moveFeedback(n, 3),
           hints: [`The losing piles are the multiples of 4. Which is the nearest one below ${n}?`, `Leave exactly ${n - answer}.`],
           explain: `
@@ -264,14 +265,15 @@ export default {
             The pile has **${n} stones** and you go first. **How many should you take** to be sure of winning?
           `,
           answer,
-          unit: answer === 1 ? 'stone' : 'stones',
+          unit: 'stones', // always plural: a label that changed with the answer would give away a 1
           feedback: moveFeedback(n, k),
           hints: [
             'With moves of 1 to 3, the losing piles were the multiples of 4, because the second player could always make a round total 4. What can a round always total now?',
             `The losing piles are the multiples of ${m}. Step down to the nearest one.`,
           ],
           explain: `
-            Whatever your opponent takes, say $t$, you can answer with $${m} - t$, so every round removes ${m}.
+            Whatever your opponent takes, you can take what is missing to make ${m}: they take 1, you take ${m - 1};
+            they take ${k}, you take 1. So every round removes ${m}.
             The losing piles are the multiples of **${m}**: one more than the largest move. The nearest one below ${n} is ${base}, so take **${answer}**.
           `,
         };
@@ -360,7 +362,7 @@ export default {
     'Label positions for the player about to move: **losing** if every move helps the opponent, **winning** if some move leaves a losing position.',
     'Find the labels by working backwards from the end of the game.',
     'Take 1 to 3, last stone wins: the losing piles are the multiples of 4. Always leave one.',
-    'Take 1 to *k*: the losing piles are the multiples of *k* + 1.',
+    'Other limits work the same way: the losing piles are the multiples of one more than the largest move (take 1 to 9: multiples of 10).',
   ],
-  next: 'That is the end of the course. The same habits (rule things out, test assumptions, work backwards) will serve you in every other subject.',
+  next: 'That is the end of the course. The same habits (rule things out, test assumptions, work backwards) will serve you in every other subject. Next on this path, The Secret Life of Numbers turns them on whole numbers, and the proofs course after it shows how to be certain.',
 };

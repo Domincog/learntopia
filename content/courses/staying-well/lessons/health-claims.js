@@ -115,7 +115,7 @@ export default {
         - **Absolute**: how many people it changes. "20 more in every 1,000".
 
         :::example Worked example: "25% more", where 80 in every 1,000 are affected
-        - The 25% is taken **of the 80**, not of the 1,000: 80 × 0.25 = 20.
+        - The 25% is taken **of the 80**, not of the 1,000: 80 ÷ 100 × 25 = 20. In one step, 80 × 0.25 = 20, because 25% is 0.25 as a decimal.
         - So **20 more** in every 1,000: from 80 to 100.
         :::
 

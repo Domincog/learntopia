@@ -389,8 +389,10 @@ export default {
         const top = a * u.x + b * v.x;
         const bottom = a * u.y + b * v.y;
         const sign = b < 0 ? '-' : '+';
+        // a subtraction that meets a negative entry: say what taking away a negative does
+        const signNote = b < 0 && (v.x < 0 || v.y < 0) ? 'Mind the signs: taking away a negative number adds, as in $8 - (-3) = 8 + 3 = 11$.' : '';
         return {
-          text: r`**Work out this combination.** $$ ${a}\,${vec(u.x, u.y)} ${sign} ${Math.abs(b)}\,${vec(v.x, v.y)} $$`,
+          text: r`**Work out this combination.** $$ ${a}\,${vec(u.x, u.y)} ${sign} ${Math.abs(b)}\,${vec(v.x, v.y)} $$ ${signNote}`,
           template: vecBlanks(top, bottom),
           hints: [
             'Scale each vector first. Then combine the results row by row.',
@@ -488,7 +490,7 @@ export default {
 
         1. Top row: $a + b = 9$.
         2. Bottom row: $a - b = 5$.
-        3. Add the two equations, and $b$ drops out: $2a = 14$, so $a = 7$.
+        3. Add the two equations: left sides together, right sides together. $(a + b) + (a - b) = 9 + 5$. The $+b$ and $-b$ cancel: $2a = 14$, so $a = 7$.
         4. Back to the top row: $7 + b = 9$, so $b = 2.$
         :::
 

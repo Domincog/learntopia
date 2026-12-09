@@ -87,7 +87,7 @@ export default {
         A lever balances when *force × distance from the pivot* is the
         same on both sides. The load is ${SKELETON.forearmReach / SKELETON.bicepsAttach} times further from the elbow
         than the muscle is, so the muscle must pull ${SKELETON.forearmReach / SKELETON.bicepsAttach} times harder:
-        $F \\times ${SKELETON.bicepsAttach} = \\text{load} \\times ${SKELETON.forearmReach}$.
+        muscle's pull × ${SKELETON.bicepsAttach} cm = load × ${SKELETON.forearmReach} cm.
 
         (The model leaves out the weight of the forearm itself, so real
         muscle forces are higher still.)

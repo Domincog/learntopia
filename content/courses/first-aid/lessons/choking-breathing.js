@@ -135,6 +135,10 @@ ${CHOKING_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
       European guidelines say "up to ${BACK_BLOWS}" of each, American ones "${BACK_BLOWS} and ${ABDOMINAL_THRUSTS}": check after every blow whether the
       blockage has cleared. Babies under one need a different method (back blows and chest
       thrusts, never abdominal thrusts), taught in classes.
+
+      **If you are alone with them**, do not go to look for a phone first: shout for help and
+      start the back blows. Make the call as soon as you can without stopping, with a phone on
+      loudspeaker if you have one.
     `,
   },
   {
@@ -240,7 +244,7 @@ ${CHOKING_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
     explain: `
       **In the midline, just above the navel and well below the breastbone.** A sharp pull inwards
       and upwards drives the diaphragm up against the lungs, and the air squeezed out of them
-      acts like a cough from below.
+      acts like a cough from below. (The diaphragm is the sheet of muscle under the lungs.)
 
       Late in pregnancy, or when you cannot reach round the person, the thrusts are given on the
       breastbone. In Australia and New Zealand chest thrusts are taught for everyone.
@@ -288,7 +292,8 @@ ${CHOKING_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
 
       You recognise anaphylaxis by what it threatens: the **airway** (a swollen tongue, a hoarse
       voice), the **breathing** (wheezing, a struggle to breathe) or the **circulation**
-      (feeling faint, pale and clammy).
+      (feeling faint, pale and clammy). The immune system is the body's defence against germs,
+      and the circulation is the flow of blood round the body.
     `,
     figure: photo(MEDIA['auto-injector'], {
       alt: 'A pen-shaped device about the length of a hand, lying on its side: a yellow cap at one end, a white printed label along the barrel with a small clear window in the middle, and a black tip at the other end.',
@@ -342,7 +347,7 @@ ${CHOKING_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
       - Help the person to **lie down with the legs raised**; someone who is struggling to
         breathe may need to sit up.
       - If they are no better after about **${SECOND_DOSE_MINUTES} minutes**, a second auto-injector can be used.
-        Bodies differ on whether a second dose comes after 5 minutes or somewhat later (5 to 15
+        Guidelines differ on whether a second dose comes after 5 minutes or somewhat later (5 to 15
         minutes on some labels).
 
       Brands differ in colour and in details. Every device prints its steps on the label.
@@ -410,7 +415,7 @@ ${CHOKING_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
       person collapse.
 
       They need hospital even if they recover, because the reaction can return. Antihistamine
-      tablets do not treat anaphylaxis and must never delay the adrenaline. Bodies differ on
+      tablets do not treat anaphylaxis and must never delay the adrenaline. Guidelines differ on
       small points, such as whether a second dose comes after 5 minutes or somewhat later
       (5 to 15 minutes on some labels).
     `,

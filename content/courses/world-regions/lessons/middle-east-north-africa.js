@@ -63,7 +63,7 @@ export default {
         there is water:
 
         - along the **Nile**, and the **Tigris** and **Euphrates** (the lands
-          of the first cities, which you met in *First Worlds*);
+          of the first cities: see *First Worlds*);
         - on the rainy coasts and mountains of the north: the Maghreb, the
           eastern Mediterranean, Turkey and northern Iran.
 

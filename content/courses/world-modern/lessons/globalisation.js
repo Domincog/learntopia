@@ -280,6 +280,7 @@ export default {
       text: `
         The first lesson ended with coal smoke over Manchester. Burning coal, oil and gas releases
         **carbon dioxide** (CO₂), a gas that traps heat. The graph shows how much of it is in the air.
+        It is measured in parts per million: how many of every million particles of air are CO₂.
         For 10,000 years before 1750 the level had stayed close to 280.
 
         **What does the shape of the curve tell you?**

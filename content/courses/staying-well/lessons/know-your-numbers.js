@@ -75,7 +75,7 @@ export default {
       tone: 'sober',
       title: 'What people die of',
       text: `
-        Germs once caused most deaths. The last three lessons were about how that changed.
+        Germs once caused most deaths. The first three lessons of this course were about how that changed.
 
         Today, **out of every 10 deaths in the world, how many are caused by diseases that are not infections**: heart disease, stroke, cancer, diabetes and long-term lung disease?
       `,
@@ -94,8 +94,10 @@ export default {
       text: `
         Most heart attacks and strokes are the last step of one slow process, called **atherosclerosis**. The picture shows its middle stage, in an artery of the heart.
 
+        Cholesterol is a fatty substance that every cell needs. It does not dissolve in blood, so it travels in tiny parcels, and the parcels called **LDL** carry it out to the tissues.
+
         - **LDL cholesterol**, carried in the blood, seeps into the wall of an artery.
-        - Over decades, a fatty **plaque** builds up in the wall. The channel narrows, and nothing is felt.
+        - Over decades, a fatty **plaque** builds up in the wall. (Here the word means a patch of fatty deposit, not the film on teeth.) The channel narrows, and nothing is felt.
         - One day the surface of the plaque tears. A **blood clot** forms on the tear, as it would on a wound, and the clot blocks the artery.
       `,
       figure: photo(MEDIA['artery-plaque'], {
@@ -155,7 +157,7 @@ export default {
       explain: `
         Each heartbeat sends a pulse of pressure through the arteries (the upper, **systolic** number), which falls back between beats (the lower, **diastolic** number).
 
-        Artery walls under constantly high pressure stiffen and scar, and plaque grows faster in them. High blood pressure is the biggest single risk factor for stroke, and one of the biggest for heart attack, kidney failure and dementia.
+        Artery walls under constantly high pressure stiffen and scar, and plaque grows faster in them. A **risk factor** is anything that makes a disease more likely. High blood pressure is the biggest single risk factor for stroke, and one of the biggest for heart attack, kidney failure and dementia.
       `,
     },
     {
@@ -165,7 +167,7 @@ export default {
       text: `
         Kenji measures his blood pressure at home. The blue dots are the upper number on seven quiet mornings. The [orange]{.orange} dot is a reading he took just after running for a bus.
 
-        **Drag the orange dot** and watch the mean. Then: **which number best describes Kenji's blood pressure?**
+        **Drag the orange dot** and watch the mean. (The mean is the average: all the readings added up, divided by how many there are.) Then: **which number best describes Kenji's blood pressure?**
       `,
       figure: {
         type: 'dot-plot', min: 120, max: 160, step: 2, major: 10, values: READINGS, drag: [7], show: ['mean'], unit: 'mmHg', digits: 0,
@@ -290,7 +292,7 @@ export default {
         const answer = Math.round(bmi(weight, height) * 10) / 10;
         return {
           text: r`
-            The **body mass index (BMI)** compares weight with height: $\text{BMI} = \dfrac{\text{weight in kg}}{(\text{height in m})^2}$.
+            The **body mass index (BMI)** compares weight with height: $\text{BMI} = \dfrac{\text{weight in kg}}{(\text{height in m})^2}$. The small raised 2 means *squared*: the height multiplied by itself. Then the weight is divided by the result.
 
             Health agencies use it to track whole populations. A worked example, for a height of 2 m and a weight of 88 kg: 2 × 2 = 4, and 88 ÷ 4 = 22.
 
@@ -304,7 +306,7 @@ export default {
           ],
           hints: [r`First the height squared: $${num(height)} \times ${num(height)} = ${num(height * height, 4)}$.`, `Then ${weight} ÷ ${num(height * height, 4)}.`],
           explain: r`
-            $${num(height)}^2 = ${num(height * height, 4)}$, and $${weight} \div ${num(height * height, 4)} \approx ${num(answer, 1)}$.
+            $${num(height)} \times ${num(height)} = ${num(height * height, 4)}$, and ${weight} ÷ ${num(height * height, 4)} is about **${num(answer, 1)}**.
 
             Health agencies use BMI to track whole **populations**: across millions of people, risks of diabetes and heart disease climb as it rises above about ${BMI_BANDS[1]}, and also when it falls below about ${BMI_BANDS[0]}. For one person it is only a rough first look. It cannot tell muscle from fat, or say where fat is carried, and its bands fit some ethnic groups poorly. That is why waist size is often measured as well: fat around the organs matters most.
           `,
@@ -319,7 +321,7 @@ export default {
       text: `
         Doctors do not judge each number alone. They combine them into one figure: the chance of a heart attack or stroke in the next **ten years**.
 
-        Sam is 55. Of 100 people like Sam with none of the risk factors below, about ${RISK_MODEL.base} would have one in that time. **Switch the factors on one at a time, then two or more together.**
+        Sam is 55. Of 100 people like Sam with none of the risk factors below (the things that make a heart attack or stroke more likely), about ${RISK_MODEL.base} would have one in that time. **Switch the factors on one at a time, then two or more together.**
       `,
       widget: { ...RISK, alt: 'One hundred dots stand for 100 people like Sam. Four switches turn risk factors on and off, and the number of people affected within ten years changes.' },
       check: (s) => s.on.length >= 2 || (s.on.length === 1 ? 'Now switch on a second factor as well, and compare.' : 'Tap one of the factors above the dots.'),

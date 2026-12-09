@@ -48,11 +48,11 @@ export default {
       type: 'info',
       title: 'Two numbers',
       text: `
-        **Latitude** says how far north or south of the Equator you are: from 0° at the Equator to 90° at each pole. Lines of equal latitude are circles that never meet, so they are called **parallels**.
+        **Latitude** says how far north or south of the Equator you are. It is counted in degrees (°), the unit for angles: from 0° at the Equator to 90°, a quarter of the way round the Earth, at each pole. Lines of equal latitude are circles that never meet, so they are called **parallels**.
 
         **Longitude** says how far east or west you are of the **prime meridian**, a line from pole to pole through Greenwich in London: from 0° to 180° each way. Lines of equal longitude are **meridians**.
 
-        Latitude first, then longitude: Cairo is at **30° N, 31° E**. Turn the globe and find it.
+        Latitude first, then longitude: Cairo is at **30° N, 31° E**. That is 30° north of the Equator and 31° east of the prime meridian. Turn the globe and find it.
       `,
       figure: {
         type: 'world-map', projection: 'orthographic', center: [15, 25], graticule: 15, maxWidth: 420,
@@ -147,7 +147,7 @@ export default {
       type: 'info',
       title: 'Four lines the Sun draws',
       text: `
-        Four parallels have names, and all four come from one fact: the Earth's axis is **tilted by ${TILT}°**.
+        Four parallels have names, and all four come from one fact: the Earth's axis, the line through the two poles that the planet spins around, is **tilted by ${TILT}°**.
 
         Because of the tilt, the Sun can stand straight overhead only between ${TILT}° N, the **Tropic of Cancer**, and ${TILT}° S, the **Tropic of Capricorn**. The zone between them is [the tropics]{.orange}.
 
@@ -194,7 +194,7 @@ export default {
           explain: `
             The height of the Pole Star above the horizon **is** your latitude: ${a}° N, about ${(Math.round((a * KM_PER_DEGREE) / 100) * 100).toLocaleString('en-US')} km north of the Equator (each degree is about ${KM_PER_DEGREE} km).
 
-            Arab pilots in the Indian Ocean measured it with a knotted cord and a small wooden board, the *kamal*; later sailors used the astrolabe and, from the eighteenth century, the sextant. *One World* follows them across the oceans. South of the Equator, where the Pole Star is out of sight, the height of the Sun at noon does the same job.
+            Arab pilots in the Indian Ocean measured it with a knotted cord and a small wooden board, the *kamal*; later sailors used the astrolabe and, from the 1700s, the sextant. *One World* follows them across the oceans. South of the Equator, where the Pole Star is out of sight, the height of the Sun at noon does the same job.
           `,
         };
       },
@@ -207,7 +207,7 @@ export default {
         Nothing in the sky marks longitude. But the Earth spins: once round, 360°, every 24 hours. That is **15° every hour**. The Sun reaches places to the east first, so noon arrives one hour later for every 15° you go west.
 
         :::example A ship's noon
-        A ship's clock keeps Greenwich time. When the Sun is highest over the ship, the clock reads 22:00.
+        A ship's clock keeps Greenwich time. When the Sun is highest over the ship, the clock reads 22:00 on the 24-hour clock: ten at night.
 
         1. Noon at Greenwich was 10 hours ago. The Sun got there first, so the ship is to the **west**.
         2. 10 hours × 15° = 150°. The ship is at **150° W**.

@@ -366,7 +366,8 @@ export default {
         In ${NONAGENARIANS.year}, ten frail nursing-home residents with an average age of
         **${NONAGENARIANS.meanAge}** trained their thigh muscles hard for ${NONAGENARIANS.weeks} weeks. In the
         nine who finished, strength rose by **${NONAGENARIANS.gainPercent}%** on average, the
-        thigh muscles grew and walking got faster.
+        thigh muscles grew and walking got faster. (A rise of 100% is a
+        doubling.)
 
         **Which conclusions does this small study support?**
       `,

@@ -34,7 +34,7 @@ export default {
       mode: 'predict',
       title: 'How many people do you need to ask?',
       text: `
-        A country has 50 million voters. A polling company wants to know what share of them support a new law, to within about 3 percentage points.
+        A country has 50 million voters. A polling company wants to know what share of them support a new law, to within about 3 percentage points: if the true share is 54%, the poll should say something between 51% and 57%.
 
         If it picks voters at random, **roughly how many must it ask?**
       `,
@@ -122,7 +122,7 @@ export default {
       type: 'choice',
       title: 'How fast does it tighten?',
       text: `
-        Here are 40 samples of each size. The shaded bands show where about 95% of all samples land: within 31 points of the truth for samples of 10, and so on.
+        Here are 40 samples of each size. The shaded bands show where about 95% of all samples land: within 31 percentage points of the truth for samples of 10 (the label ±31 is read "plus or minus 31"), and so on.
 
         Each row uses a sample **four times** as large as the row above. **What happens to the width of the band each time?**
       `,
@@ -133,7 +133,7 @@ export default {
       options: [
         { text: 'It roughly halves', correct: true },
         { text: 'It shrinks to a quarter', why: 'Check the labels: ±31, then ±15, then ±7. Four times the sample buys less than you might hope.' },
-        { text: 'It shrinks by the same number of points', why: 'From 31 to 15 is a drop of 16 points, but from 15 to 7 is a drop of only 8. Compare the ratios instead.' },
+        { text: 'It shrinks by the same number of points', why: 'From 31 to 15 is a drop of 16 points, but from 15 to 7 is a drop of only 8. Ask instead how many times narrower each band is than the one above.' },
         { text: 'It stays about the same', why: 'Check the labels: ±31, then ±15, then ±7.' },
       ],
       explain: `
@@ -223,7 +223,7 @@ export default {
           ],
           feedback: (v) => (v <= n ? 'A smaller margin needs *more* people than before, not fewer.' : null),
           hints: [`${k} times smaller needs ${k} × ${k} = ${k * k} times as many people.`],
-          explain: `To cut the margin to ${words[k]}, multiply the sample by $${k}^2 = ${k * k}$: $${n} \\times ${k * k} = ${n * k * k}$ people.`,
+          explain: `To cut the margin to ${words[k]}, multiply the sample by $${k} \\times ${k} = ${k * k}$: $${n} \\times ${k * k} = ${n * k * k}$ people.`,
         };
       },
     },

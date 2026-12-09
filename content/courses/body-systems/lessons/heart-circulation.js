@@ -99,8 +99,8 @@ export default {
         chambers. It is drawn as if you were **facing the person**, so their right side is on
         your left. Each side has an upper chamber, the **atrium**, that receives blood, and
         a lower one, the **ventricle**, that pumps it out. A **valve** guards the way into
-        each ventricle and another the way out. Numbers are pressures in **mmHg**, the
-        unit used for blood pressure.
+        each ventricle and another the way out. Numbers are pressures in **mmHg**
+        (millimetres of mercury), the unit used for blood pressure.
 
         **Press "Next moment" until you have seen the whole beat.** Watch the four
         valves: when does each pair open and close?
@@ -196,7 +196,8 @@ export default {
         The right side collects used blood and sends it to the lungs next door, at about
         ${HEART.rightPeak} mmHg. The left side collects it from the lungs and drives it round the
         whole body, at about ${HEART.leftPeak} mmHg. **Tap the six stops in the picture, in the
-        order of the lap.** The white arrows in the drawing show which way the blood moves.
+        order of the lap.** The lungs and the body are outside the picture: for those two
+        stops, tap the artery that leads there. The white arrows show which way the blood moves.
 
         The colours are only a convention. Real blood is always red: bright red when it
         is loaded with oxygen, darker red when it has given some up.

@@ -64,7 +64,7 @@ export default {
       min: 0, max: 100, step: 1, answer: 52, tolerance: 4, unit: '%', start: 0,
       explain: r`
         About 52%: only a little better than even. A tempting shortcut says
-        "four rolls at $\frac{1}{6}$ each, so $\frac{4}{6} \approx 67\%$". But
+        "four rolls at $\frac{1}{6}$ each, so $\frac{4}{6} \approx 67\%$" (the sign $\approx$ means "is about"). But
         the same shortcut would give more than 100% for seven rolls, which
         cannot be right.
 
@@ -193,7 +193,7 @@ export default {
         :::example
         Heads on a coin **and** red on a spinner with 8 equal sections, one
         of them red: $\frac{1}{2} \times \frac{1}{8} = \frac{1}{16}$.
-
+        To multiply fractions, multiply top by top and bottom by bottom.
         With more events, keep multiplying. Three rolls of a die, all sixes:
         $\frac{1}{6} \times \frac{1}{6} \times \frac{1}{6} = \frac{1}{216}$.
         :::
@@ -240,7 +240,7 @@ export default {
           const k = rng.pick([3, 4, 5]);
           text = `You flip a fair coin ${k} times. What is the probability of getting **heads every time**?`;
           parts = Array.from({ length: k }, () => [1, 2]);
-          wrong.push([1 / (2 * k), `That is 1 over 2 × ${k}. Multiply one half by itself ${k} times: the denominator doubles with every flip.`]);
+          wrong.push([1 / (2 * k), `That is 1 over 2 × ${k}. Multiply one half by itself ${k} times: the bottom number doubles with every flip.`]);
         } else {
           const [red, total] = rng.pick([[2, 5], [1, 4], [3, 4], [2, 3], [3, 5], [1, 3]]);
           text = `A bag holds ${red} red and ${total - red} blue ${total - red === 1 ? 'marble' : 'marbles'}. You draw one marble, put it back, and draw again. What is the probability of drawing **red both times**?`;
@@ -407,11 +407,13 @@ export default {
       id: 'which-calc',
       type: 'choice',
       title: 'Back to the four rolls',
-      text: `
+      text: r`
         You now have every tool the opening puzzle needs: **at least one six
         in four rolls** of a die.
 
-        Which calculation gives the right probability?
+        Which calculation gives the right probability? A small raised number
+        counts copies to multiply: $\left(\frac{1}{2}\right)^3$ is short for
+        $\frac{1}{2} \times \frac{1}{2} \times \frac{1}{2}$.
       `,
       options: [
         { text: r`$1 - \left(\frac{5}{6}\right)^4$`, correct: true },
@@ -494,7 +496,7 @@ export default {
         of his day it should have been just as good as the first bet. Check it.
       `,
       template: r`
-        On one roll of two dice, $P(\text{double six}) = \frac{1}{36}$, so $P(\text{no double six}) =$ [[35/36;0.972;0.9722]].
+        On one roll of two dice, $P(\text{double six}) = \frac{1}{36}$, so $P(\text{no double six}) =$ [[35/36;0.972;0.9722;0.97]].
 
         For no double six in 24 rolls, multiply that number by itself [[24]] times. The result is about 0.509.
 

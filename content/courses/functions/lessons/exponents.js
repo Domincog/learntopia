@@ -106,7 +106,7 @@ export default {
         To **divide** powers of the same base, **subtract** the exponents: $\;\dfrac{x^m}{x^n} = x^{m-n}$
         :::
 
-        This needs $x \ne 0$, because nothing can be divided by zero.
+        This needs $x \ne 0$ (the sign $\ne$ means "is not equal to"), because nothing can be divided by zero.
       `,
       figure: {
         type: 'power-factors', op: 'over', m: 5, n: 2, rule: true, static: true,

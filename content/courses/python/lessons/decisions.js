@@ -118,7 +118,7 @@ export default {
       type: 'info',
       title: 'if and else: one branch of two',
       text: [
-        'An `if` line asks a question and ends with a **colon**. The **indented** lines under it run only when the answer is `True`.',
+        'An `if` line asks a question, called its **condition**, and ends with a **colon**. The **indented** lines under it (each starts four spaces further in) run only when the answer is `True`.',
         '`else:` means *otherwise*: its indented lines run when the answer is `False`. Exactly **one** of the two branches runs. Then Python carries on with the next line that is not indented.',
         ':::example\n`70 > 60` is `True`: Python prints `Slow down`, skips the `else` branch and prints `Drive on`. Change 70 to 60 and press **Run**: 60 is not greater than 60, so the other branch runs.\n:::',
         'An `if` needs no `else`. Without one, a `False` answer simply skips the indented lines.',
@@ -290,6 +290,7 @@ export default {
       text: [
         'A test is passed with a score of **50 or more**. Right now the program says nothing when the score is too low.',
         'Add the missing branch so that it prints `Fail` in that case. The checker changes the first line to try other scores.',
+        'To indent a line, press the **Tab** key: it puts in four spaces.',
       ].join('\n\n'),
       starter: py`
         score = 62
@@ -309,7 +310,7 @@ export default {
         { set: { score: 50 }, stdout: 'Pass' },
       ],
       hints: ['`else:` starts at the left edge, lined up with `if`, and ends with a colon.', 'Under it, indented by 4 spaces: `print("Fail")`.'],
-      explain: '`else:` lines up with its `if` and catches every case the condition did not. Its body is indented, just like the body of the `if`.',
+      explain: '`else:` lines up with its `if` and catches every case the condition did not. The line under it is indented, just like the line under the `if`.',
     },
     {
       id: 'code-weather',

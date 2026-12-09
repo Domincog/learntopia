@@ -74,8 +74,10 @@ export default {
         insulin climbs, glucose turns round and falls. Then insulin falls
         too. About two hours after the meal, both are back where they began.
 
-        The level is measured in **mmol/L** in most countries and in
-        **mg/dL** in some (the right-hand scale): ${GLUCOSE.fasting} mmol/L is ${GLUCOSE.fasting * GLUCOSE.mgPerMmol} mg/dL.
+        The level says how much glucose is in each litre of blood. It is
+        measured in **mmol/L** (millimoles per litre) in most countries and in
+        **mg/dL** (milligrams per tenth of a litre) in some (the right-hand
+        scale): ${GLUCOSE.fasting} mmol/L is ${GLUCOSE.fasting * GLUCOSE.mgPerMmol} mg/dL.
 
         This is a simplified model. Real curves depend on the meal, the
         person and even the time of day.
@@ -87,7 +89,8 @@ export default {
       title: 'A messenger in the blood',
       text: `
         What you just watched is run by a **hormone**: a chemical
-        messenger that a **gland** releases into the blood. Here the gland
+        messenger that a **gland** releases into the blood. (A gland is an
+        organ that makes a substance and releases it.) Here the gland
         is the **pancreas**, and the hormone is **insulin**.
 
         Read the two curves again:
@@ -182,8 +185,9 @@ export default {
         take in. Above about ${GLUCOSE.kidneyThreshold} mmol/L the kidneys lose glucose into the
         urine, and water follows it.
 
-        This is untreated **type 1 diabetes**: the immune system has
-        destroyed the insulin-making cells of the pancreas. Nothing the
+        This is untreated **type 1 diabetes**: the immune system, the body's
+        defence against germs, has by mistake destroyed the insulin-making
+        cells of the pancreas. Nothing the
         person ate or did causes it.
 
         :::warn

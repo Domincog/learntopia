@@ -205,12 +205,12 @@ export default {
         :::example
         Each week 20% of a library's books on the shelf are borrowed, and 60% of its books on loan come back.
 
-        1. Balance the flows: $0.2 \times S = 0.6 \times L$.
-        2. Divide both sides by 0.2: $S = 3L$.
-        3. Three on the shelf for every one on loan: **75%** are on the shelf in the long run.
+        1. Balance the flows: 20% of the shelf books must equal 60% of the books on loan.
+        2. Swap the numbers: **60 parts** on the shelf for every **20** on loan. Check: 20% of 60 is 12, and so is 60% of 20.
+        3. The shelf holds 60 parts of 80: $60 \div 80 = 0.75$, or **75%** of the books.
         :::
 
-        The picture checks it for 1000 books: 150 leave, 150 come back.
+        The picture checks it: 150 leave, 150 come back.
       `,
       figure: {
         ...LIBRARY, start: [750, 250],
@@ -222,19 +222,20 @@ export default {
       type: 'fill',
       title: 'The same trick, without the slider',
       text: `
-        Back to the 1000 weather towns, with $S$ sunny and $R$ rainy. Each day 10% of the sunny towns
+        Back to the 1000 weather towns. Each day 10% of the sunny towns
         turn rainy, and 40% of the rainy towns turn sunny.
 
         **Balance the flows.**
       `,
       template: r`
-        In the steady state, $0.1 \times S = 0.4 \times R$. So there are [[4]] times as many sunny towns as rainy ones.
+        In the steady state, 10% of the sunny towns equals 40% of the rainy towns. So there are [[4]] times as many sunny towns as rainy ones.
 
         Out of 1000 towns, that makes [[800]] sunny and [[200]] rainy.
       `,
-      hints: ['Divide both sides of the equation by 0.1.', 'If $S = 4R$, then the 1000 towns are 5 equal parts: 4 sunny and 1 rainy.'],
+      hints: ['Swap the two numbers, as in the library: 40 parts sunny for every 10 parts rainy. Check: 10% of 40 is 4, and 40% of 10 is 4.', '40 parts to 10 parts is 4 to 1. So the 1000 towns are 5 equal parts: 4 sunny and 1 rainy.'],
       explain: r`
-        $0.1 \times S = 0.4 \times R$ gives $S = 4R$. With $S + R = 1000$, that is $5R = 1000$: so $R = 200$ and $S = 800$.
+        The flows match with 40 parts sunny for every 10 parts rainy: 4 times as many. That makes 5 equal parts of
+        $1000 \div 5 = 200$ towns each: 200 rainy and $4 \times 200 = 800$ sunny.
 
         The tanks agree. No stepping was needed.
       `,
@@ -261,12 +262,12 @@ export default {
             [50, 'Two states do not have to share the time equally. Balance the flows between them.'],
           ]),
           hints: [
-            `Call the long-run shares A (${scene.A}) and B (${scene.B}). In the steady state, ${a}% of A equals ${b}% of B.`,
-            `So A : B = ${b} : ${a}. What share of the whole is A?`,
+            `In the steady state the two flows match: ${a}% of the "${scene.A}" share equals ${b}% of the "${scene.B}" share.`,
+            `Swap the two numbers: ${b} parts "${scene.A}" for every ${a} parts "${scene.B}". What share of the ${a + b} parts is "${scene.A}"?`,
           ],
           explain: r`
             In the steady state the flows balance: ${a}% of the "${scene.A}" share equals ${b}% of the "${scene.B}" share.
-            So the two shares are in the ratio ${b} : ${a}, and "${scene.A}" takes $\dfrac{${b}}{${a} + ${b}} = ${num(answer)}\%$.
+            That fits with ${b} parts "${scene.A}" for every ${a} parts "${scene.B}", so "${scene.A}" takes $\dfrac{${b}}{${a} + ${b}} = ${num(answer)}\%$.
           `,
         };
       },
@@ -399,8 +400,8 @@ export default {
         A gambler starts with **2 coins** and stops at **7 coins**, or at none.
 
         1. The game is fair, so the average fortune stays at 2.
-        2. At the end the fortune is 7 with probability $P$, and 0 otherwise: an average of $7 \times P$.
-        3. So $7 \times P = 2$, and $P = \dfrac{2}{7}$.
+        2. Call the chance of reaching 7 coins $P$. At the end the fortune is 7 with probability $P$, and 0 otherwise: an average of $7 \times P$.
+        3. So $7 \times P = 2$. Divide 2 by 7 to find it: $P = \dfrac{2}{7}$.
         :::
       `,
       figure: {
@@ -489,5 +490,5 @@ export default {
     'For two states, set flow out equal to flow in and solve. Chains like the weather forget where they started.',
     '**Absorbing states** cannot be left. A fair game from $k$ coins reaches $N$ coins with probability $k/N$.',
   ],
-  next: 'That completes Probability II. You can now count without listing, measure how much a random quantity wobbles, explain where the bell curve comes from, and follow chance as it unfolds over time.',
+  next: 'That completes Probability II. You can now count without listing, measure how much a random quantity wobbles, explain where the bell curve comes from, and follow chance as it unfolds over time. The last course on the path, Statistical Inference, turns these tools on real data. It builds on Data & Statistics and on Probability & Chance.',
 };

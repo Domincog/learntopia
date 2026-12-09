@@ -138,14 +138,14 @@ export default {
       type: 'info',
       title: 'Variance and standard deviation',
       text: r`
-        Here is the recipe the chart was using, for a random variable with expected value $\mu$.
+        Here is the recipe the chart was using, for any random variable.
 
-        1. For each value, take its distance from $\mu$ and **square** it.
+        1. For each value, take its distance from the expected value and **square** it: multiply it by itself.
         2. Take the expected value of those squares: weight each by its probability and add. This is the **variance**.
-        3. Take the **square root**. This is the **standard deviation**, in the same unit as the variable.
+        3. Take the **square root**, written $\sqrt{\ }$: the number that gives the variance when multiplied by itself. This is the **standard deviation**, in the same unit as the variable.
 
         For the die that shows 1 or 6: the distances are $-2.5$ and $+2.5$, both squares are $6.25$, so the
-        variance is $6.25$ and the SD is $\sqrt{6.25} = 2.5$.
+        variance is $6.25$ and the SD is $\sqrt{6.25} = 2.5$, because $2.5 \times 2.5 = 6.25$.
 
         :::note
         If you have met the standard deviation of a data set, this is the same recipe. The only change

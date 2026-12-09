@@ -235,8 +235,9 @@ export default {
         'Now make the cart heavier. What happens to the acceleration, and how could a bigger push make up for it?',
       ],
       explain: r`
-        Every winning pair has the same ratio: 3 N on 1 kg, 6 N on 2 kg, 9 N on
-        3 kg, 12 N on 4 kg. Each time, push ÷ mass $= 3$.
+        Every winning pair has the same **ratio**, which means one number
+        divided by the other: 3 N on 1 kg, 6 N on 2 kg, 9 N on 3 kg, 12 N on
+        4 kg. Each time, push ÷ mass $= 3$.
 
         Doubling the push doubles the acceleration. Doubling the mass halves it.
       `,
@@ -246,7 +247,7 @@ export default {
       type: 'info',
       title: "Newton's second law",
       text: r`
-        That ratio is the rule for all motion:
+        That ratio, force ÷ mass, is the rule for all motion:
 
         $$ a = \frac{F_{\text{net}}}{m} \qquad \text{or} \qquad F_{\text{net}} = m \times a $$
 

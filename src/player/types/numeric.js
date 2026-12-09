@@ -7,7 +7,7 @@
  * so that typing the question back is not an answer.
  */
 import { h } from '../../core/dom.js';
-import { parseNumber, formatNumber } from '../../core/mathexpr.js';
+import { parseNumber, formatNumber, withoutLeadIn } from '../../core/mathexpr.js';
 import { mdText } from '../../core/markdown.js';
 import { mdSpan, numbersMatch, commaAlternative, dotThousandsAlternative, isPlainNumber } from '../ui.js';
 
@@ -37,7 +37,9 @@ export default function numeric(step, env) {
     env.onReady(input.value.trim() !== '');
   });
 
-  const read = () => parseNumber(input.value, { unit: plainUnit, percentAsNumber: plainUnit === '%' });
+  // "x = 5" typed into a box that already shows "x =" is read as "5".
+  const typed = () => withoutLeadIn(input.value.trim(), step.prefix);
+  const read = () => parseNumber(typed(), { unit: plainUnit, percentAsNumber: plainUnit === '%' });
   const matches = (v, target) => numbersMatch(v, target, step.tolerance);
 
   return {
@@ -48,15 +50,15 @@ export default function numeric(step, env) {
         return { invalid: true, message: 'That does not look like a number yet. Try something like `12`, `0.5` or `3/4`.' };
       }
       if (step.plain) {
-        let typed = input.value.trim().replace(/[−–—]/g, '-');
-        if (plainUnit && typed.toLowerCase().endsWith(plainUnit.toLowerCase())) typed = typed.slice(0, -plainUnit.length).trim();
-        if (!isPlainNumber(typed)) {
+        let plain = typed().replace(/[−–—]/g, '-');
+        if (plainUnit && plain.toLowerCase().endsWith(plainUnit.toLowerCase())) plain = plain.slice(0, -plainUnit.length).trim();
+        if (!isPlainNumber(plain)) {
           return { invalid: true, title: 'One more step', message: 'Work it out and type the result as a single number, such as `8`, `0.125` or `1/8`.' };
         }
       }
       // "3,301" may be three thousand or a decimal comma: either reading that is right counts.
-      const alt = commaAlternative(input.value);
-      const dotted = dotThousandsAlternative(input.value); // "40.000" meant as forty thousand
+      const alt = commaAlternative(typed());
+      const dotted = dotThousandsAlternative(typed()); // "40.000" meant as forty thousand
       const right = (x) => matches(x, step.answer) || step.accept.some((a) => matches(x, a));
       if (right(v) || right(alt) || right(dotted)) {
         row.classList.add('is-right');

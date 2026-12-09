@@ -318,7 +318,7 @@ export default {
       title: 'A monk and a printing press',
       text: `
         In 1517 **Martin Luther**, a monk and professor at Wittenberg, wrote
-        ninety-five theses against the sale of *indulgences*: printed
+        ninety-five theses, points for debate, against the sale of *indulgences*: printed
         certificates which, buyers were told, shortened a soul's punishment
         after death. A century earlier, before Gutenberg, the Czech priest Jan
         Hus had made similar protests, and was burned at the stake.

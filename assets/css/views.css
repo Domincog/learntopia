@@ -583,6 +583,7 @@ a.card.path-course { display: flex; align-items: center; gap: var(--s3); padding
 .path-meta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s1) var(--s2); font-size: var(--fs-sm); color: var(--ink-2); }
 .path-meta .chip { font-size: var(--fs-xs); padding: 1px 8px; min-height: 0; }
 .path-status { display: inline-flex; align-items: center; gap: 4px; }
+.path-first { font-size: var(--fs-xs); font-weight: 700; color: var(--ink-2); }
 .path-step.is-done .path-status { color: var(--green-text); font-weight: 700; }
 .path-step.is-next a.card.path-course { border-color: var(--edge-strong); }
 
@@ -592,6 +593,7 @@ a.card.path-course { display: flex; align-items: center; gap: var(--s3); padding
 .course-builds { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2); font-size: var(--fs-sm); color: var(--ink-2); }
 .course-builds a.chip { text-decoration: none; }
 .course-builds a.chip:hover { filter: brightness(0.97); }
+.course-builds-note { margin: 0; font-size: var(--fs-sm); color: var(--ink-2); max-width: 60ch; }
 .course-next { display: grid; gap: var(--s3); }
 .course-next .grid { grid-template-columns: minmax(0, 34rem); }
 

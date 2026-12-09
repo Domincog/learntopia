@@ -168,7 +168,8 @@ export default {
 
         - **The caravel**: small, and shallow enough for unknown coasts. Its
           triangular *lateen* sails, long used by Arab and Mediterranean
-          sailors, let it sail closer to the wind.
+          sailors, let it sail closer to the wind: at a slant towards
+          where the wind is coming from, which a square sail cannot do.
         - **The magnetic compass**, first used at sea in China, holds a
           heading out of sight of land.
         - **The astrolabe** measures the height of the Sun or the Pole Star,

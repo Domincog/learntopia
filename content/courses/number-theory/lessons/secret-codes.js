@@ -101,9 +101,9 @@ export default {
       type: 'info',
       title: 'A code is arithmetic',
       text: r`
-        Number the letters, starting from 0. Then a Caesar cipher with key $k$ is nothing but **addition on a clock with 26 places**:
+        Number the letters, starting from 0. Then a Caesar cipher is nothing but **addition on a clock with 26 places**:
 
-        $$ \text{secret letter} = (\text{letter} + k) \bmod 26 $$
+        $$ \text{new letter} = (\text{letter} + \text{key}) \bmod 26 $$
 
         Take key 3. H is 7, and $7 + 3 = 10$, which is K. Near the end of the alphabet the clock wraps round:
         Y is 24, and $(24 + 3) \bmod 26 = 1$, which is B.
@@ -187,7 +187,7 @@ export default {
         With 25 keys an attacker just tries them all. That is called a **brute-force attack**.
 
         A good cipher needs so many possible keys that trying them all is hopeless, and no shortcut like letter counting either.
-        One widely used modern cipher, AES, has more than $10^{38}$ keys.
+        One widely used modern cipher, AES, has more keys than a 1 followed by 38 zeros.
       `,
     },
     {

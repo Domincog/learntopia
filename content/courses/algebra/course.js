@@ -30,8 +30,8 @@ export default {
       title: 'From patterns to lines',
       lessons: [
         { id: 'growing-patterns', title: 'Growing Patterns', summary: 'See how a pattern grows, then write a rule that works for any step.', minutes: 10 },
-        { id: 'rate-of-change', title: 'Rate of Change', summary: 'Slope: how much y changes each time x goes up by one.', minutes: 11 },
-        { id: 'lines', title: 'The Line y = mx + b', summary: 'A starting value and a slope describe every straight line. Steer them yourself.', minutes: 12 },
+        { id: 'rate-of-change', title: 'Rate of Change', summary: 'Slope: how much y changes each time x goes up by one.', minutes: 13 },
+        { id: 'lines', title: 'The Line y = mx + b', summary: 'A starting value and a slope describe every straight line. Steer them yourself.', minutes: 14 },
         { id: 'systems', title: 'Where Lines Meet', summary: 'Two rules, one answer: find the crossing point by graph and by algebra.', minutes: 11 },
       ],
     },

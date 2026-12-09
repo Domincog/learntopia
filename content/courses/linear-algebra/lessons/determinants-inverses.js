@@ -281,8 +281,8 @@ export default {
       type: 'info',
       title: 'The inverse',
       text: r`
-        A matrix that undoes $A$ is called the **inverse** of $A$, written $A^{-1}$. Doing one
-        after the other changes nothing: $A^{-1}A = I$.
+        A matrix that undoes $A$ is called the **inverse** of $A$, written $A^{-1}$ and read
+        “A inverse”. Doing one after the other changes nothing: $A^{-1}A = I$, the identity matrix.
 
         :::key
         A matrix has an inverse exactly when its determinant is **not zero**.
@@ -330,7 +330,7 @@ export default {
           template: matrixBlanks(inv, '$A^{-1}$'),
           hints: [
             r`First the determinant: $${num(a)} \times ${par(d)} - ${par(b)} \times ${par(c)}$.`,
-            r`The determinant is $${num(D)}$. Now swap the two entries on the main diagonal and change the signs of the other two: $${mat([[d, -b], [-c, a]])}.$ ${D === 1 ? 'Dividing by 1 changes nothing.' : 'Then divide every entry by $-1$.'}`,
+            r`The determinant is $${num(D)}$. Now swap $a$ and $d$ (top left and bottom right) and change the signs of the other two: $${mat([[d, -b], [-c, a]])}.$ ${D === 1 ? 'Dividing by 1 changes nothing.' : 'Then divide every entry by $-1$.'}`,
           ],
           explain: r`
             The determinant is $${num(a * d)} - ${par(b * c)} = ${num(D)}$. Swapping and changing signs gives $${mat([[d, -b], [-c, a]])}$${D === 1 ? ', and dividing by 1 leaves it as it is' : r`, and dividing by $-1$ flips every sign: $${mat(inv)}$`}.

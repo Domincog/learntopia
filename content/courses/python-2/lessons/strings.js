@@ -315,7 +315,7 @@ export default {
       type: 'info',
       title: 'Text with gaps in it',
       text: [
-        'One more tool for building text. Put an `f` in front of the opening quote, and the string becomes an **f-string**: a text with gaps in it. Each pair of curly brackets is a gap. Python **works out** whatever stands in it and drops the value into the text.',
+        'One more tool for building text. Put an `f` in front of the opening quote, and the string becomes an **f-string**: a text with gaps in it. Each pair of curly brackets is a gap. Python **works out** whatever stands in it and drops the value into the text. Anything Python can work out to a value (a name, a calculation) is an **expression**.',
         ':::example\nLine 3 fills its two gaps with the values of `pet` and `age`. A gap can hold a calculation too: line 4 works out `age + 1`. Line 5 has no `f`, so its curly brackets are printed just as they stand.\n:::',
       ].join('\n\n'),
       figure: example(labelled, 'A five-line program in an editor with two f-strings and one ordinary string. Its output: Rex is 4 years old, then Next year: 5, then the text with its curly brackets unfilled.'),

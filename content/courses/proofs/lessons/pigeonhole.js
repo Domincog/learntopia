@@ -251,8 +251,8 @@ export default {
       solution: { A: { x: 0, y: 0 }, B: { x: 1, y: 0 }, C: { x: 1, y: 1 }, D: { x: 0, y: 1 }, E: { x: 0.5, y: 0.5 } },
       hints: ['Send four people to the corners. Where is the fifth furthest from all of them?'],
       explain: r`
-        Four corners and the centre: the closest pairs are $\frac{\sqrt{2}}{2} \approx 0.707$ km
-        apart, and however you try, you cannot beat it.
+        Four corners and the centre: the closest pairs are about 0.707 km apart (corner to centre,
+        half of the field's diagonal), and however you try, you cannot beat it.
 
         But "I could not do better" is evidence, not proof. Pigeons can settle it.
       `,
@@ -271,15 +271,17 @@ export default {
       figure: QUARTERED,
       columns: 1,
       options: [
-        { text: r`$\frac{\sqrt{2}}{2} \approx 0.71$ km: the diagonal of a small square`, correct: true },
+        { text: r`About 0.71 km: the diagonal of a small square`, correct: true },
         { text: r`$\frac{1}{2}$ km: the side of a small square`, why: 'Two opposite corners of a small square are further apart than its side is long.' },
         { text: r`$1$ km: the side of the field`, why: 'A small square is only half as wide as the field.' },
-        { text: r`$\sqrt{2} \approx 1.41$ km: the diagonal of the field`, why: 'That is the longest distance in the whole field, not inside one small square.' },
+        { text: r`About 1.41 km: the diagonal of the field`, why: 'That is the longest distance in the whole field, not inside one small square.' },
       ],
       hints: ['The two points of a square that are furthest apart sit in opposite corners.'],
       explain: r`
-        The longest distance inside a square of side $\frac12$ is its diagonal:
-        $\sqrt{\frac14 + \frac14} = \frac{\sqrt{2}}{2} \approx 0.71$.
+        The longest distance inside a square is its diagonal, from one corner to the opposite
+        corner. For a small square that is the corner-to-centre distance you measured in the
+        field: about 0.71 km. (The exact value is $\frac{\sqrt{2}}{2}$ km, half the square
+        root of 2. Pythagoras' theorem about right-angled triangles gives it.)
 
         So **among any five points in the square, two are at most 0.71 apart**, proved for every
         arrangement at once. Nobody handed you the holes this time: they had to be invented.

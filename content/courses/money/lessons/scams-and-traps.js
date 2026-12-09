@@ -322,7 +322,7 @@ export default {
       mode: 'predict',
       title: 'Busy hands',
       text: r`
-        Two researchers studied the accounts of ${thousands(BO.households)} households at a US stockbroker over six years in the 1990s. They sorted the households into five groups by how often they bought and sold shares.
+        Two researchers studied the accounts of ${thousands(BO.households)} households at a US stockbroker (a firm that buys and sells shares for its customers) over six years in the 1990s. They sorted the households into five groups by how often they bought and sold shares.
 
         **Which group ended up with the best return after costs?**
       `,
@@ -353,7 +353,7 @@ export default {
       check: (s) => s.plays >= 100 || `That is ${s.plays} so far. Play at least 100: the button for 100 games is quickest.`,
       solution: { plays: 300 },
       explain: r`
-        Over many games the average settles near **−${money(1)} a game** (after only a hundred it can still be some way off: keep playing and watch it close in). The prizes come to ${money(1)} a game on average ($\tfrac{1}{100} \times 50 + \tfrac{10}{100} \times 5$), and each game costs ${money(2)}.
+        Over many games the average settles near **−${money(1)} a game** (after only a hundred it can still be some way off: keep playing and watch it close in). The prizes come to ${money(1)} a game on average (a hundred games pay out one prize of ${money(50)} and ten of ${money(5)}: ${money(100)} in all), and each game costs ${money(2)}.
 
         That gap is the **house edge**, and it is how every lottery, casino and betting firm earns its living. A single player can win; the players as a group cannot.
       `,
@@ -366,7 +366,7 @@ export default {
       text: r`
         The long-run average result of one game is called its **expected value**: each prize times its chance, added up, minus the price. For the wheel that is ${money(1)} − ${money(2)}, a loss of ${money(1)} a game.
 
-        When the share of the stakes that is paid out as prizes is known, the sum is shorter.
+        When the share of the ticket money that is paid out as prizes is known, the sum is shorter.
 
         :::example A raffle pays out ${RAFFLE.share}% of the ticket money as prizes. A ticket costs ${money(RAFFLE.ticket)}
         1. On average ${RAFFLE.share}% of ${money(RAFFLE.ticket)} comes back: ${money(RAFFLE.back, 2)}.
@@ -386,7 +386,7 @@ export default {
         const share = rng.pick([45, 50, 55, 60]);
         const back = (ticket * share) / 100;
         return {
-          text: r`A lottery pays out **${share}%** of all the money staked as prizes. A ticket costs **${money(ticket)}**. **On average, how much does a player lose on each ticket?**`,
+          text: r`A lottery pays out **${share}%** of all the ticket money as prizes. A ticket costs **${money(ticket)}**. **On average, how much does a player lose on each ticket?**`,
           answer: Math.round((ticket - back) * 100) / 100,
           prefix: r`\$`,
           tolerance: 0.001,

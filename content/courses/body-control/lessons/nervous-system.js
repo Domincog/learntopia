@@ -160,8 +160,9 @@ export default {
         **${NERVE.slowSpeed} metre per second** on the slowest, which are bare.
 
         So the time for a journey is **distance ÷ speed**. The journeys
-        are long: from the big toe up the nerves of the leg to the spinal
-        cord is about ${tidyNum(NERVE_PATHS[1][1])} m in a tall adult.
+        are long: from the big toe up the nerves of the leg to the **spinal
+        cord**, the thick cable of nerve tissue inside the backbone, is about
+        ${tidyNum(NERVE_PATHS[1][1])} m in a tall adult.
 
         :::example A worked example
         A signal has **0.6 m** to travel, along a fibre that carries it at

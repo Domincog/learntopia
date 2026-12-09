@@ -72,7 +72,8 @@ export default {
         - $12 = 1 \times 12 + 0$, so $12 \bmod 12 = 0$: a full turn leaves nothing over
         :::
 
-        The clock does not need 12 places. One with $m$ places counts $0, 1, 2, \dots$ up to $m - 1$, then starts again at 0.
+        The clock does not need 12 places. One with 7 places counts $0, 1, 2, \dots$ up to 6, then starts again at 0.
+        The count starts at 0, so the last place is always one less than the number of places.
         Arithmetic done this way is called **modular arithmetic**. You already use it for hours, weekdays and months.
 
         :::note
@@ -280,7 +281,7 @@ export default {
         const days = Math.floor(total / 24);
         const what = rng.pick(['A night train', 'A ferry', 'A long-distance coach', 'A cargo ship']);
         return {
-          text: `${what} leaves at **${depart}:00** and the journey takes **${hours} hours**, all in one time zone. What does a 24-hour clock show when it arrives?`,
+          text: `${what} leaves at **${depart}:00** and the journey takes **${hours} hours**, all in one time zone. A 24-hour clock counts the hours of the day from 0 to 23, so ${depart}:00 is ${depart - 12} in the ${depart < 18 ? 'afternoon' : 'evening'}. What does a 24-hour clock show when it arrives?`,
           answer,
           unit: ':00',
           wrong: [
@@ -403,9 +404,9 @@ export default {
     },
   ],
   recap: [
-    '$a \\bmod m$ is the remainder when $a$ is divided by $m$: where you land on a clock with $m$ places.',
-    'Numbers that differ by a multiple of $m$ land on the same place.',
-    'You can reduce mod $m$ before or after adding and multiplying. The answer is the same.',
+    '$17 \\bmod 12$ is the remainder when 17 is divided by 12: where 17 lands on a clock with 12 places.',
+    'Numbers that differ by a multiple of the clock size land on the same place.',
+    'You can reduce (throw away full turns) before or after adding and multiplying. The answer is the same.',
     'Weekdays, 24-hour time and check digits are all modular arithmetic.',
   ],
   next: 'Next: put clock arithmetic to work, first breaking a 2,000-year-old code and then meeting the idea that guards the internet.',

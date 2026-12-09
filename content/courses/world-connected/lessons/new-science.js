@@ -210,7 +210,7 @@ export default {
         **What did he do about it?**
       `,
       options: [
-        { text: 'He gave up circles, and after years of work found that the orbit is an ellipse', correct: true },
+        { text: 'He gave up circles, and after years of work found that the orbit is an ellipse, a slightly squashed circle', correct: true },
         { text: 'He decided Tycho must have measured badly', why: 'He trusted the measurements more than his own theory. That was the new attitude.' },
         { text: 'He ignored such a small difference', why: 'An older astronomer might have. Kepler trusted Tycho\'s figures too much to let eight minutes of arc go.' },
         { text: 'He went back to Ptolemy\'s Earth-centred system', why: 'Ptolemy\'s circles fitted Tycho\'s data no better.' },

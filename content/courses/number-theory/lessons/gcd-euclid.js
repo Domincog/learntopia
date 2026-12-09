@@ -176,7 +176,7 @@ export default {
         | $18 = 1 \times 12 + 6$ | 6 |
         | $12 = 2 \times 6 + 0$ | 0 |
 
-        It is one of the oldest algorithms still in everyday use. Computers run it constantly, for instance whenever they simplify a fraction.
+        A fixed recipe of steps like this is called an **algorithm**, and this one is among the oldest still in everyday use. Computers run it constantly, for instance whenever they simplify a fraction.
       `,
     },
     {
@@ -376,10 +376,10 @@ export default {
     },
   ],
   recap: [
-    'The **gcd** of two numbers is the largest number that divides both: the side of the biggest square tile for an $a \\times b$ rectangle.',
+    'The **gcd** of two numbers is the largest number that divides both: the side of the biggest square tile for a rectangle with those two side lengths.',
     "**Euclid's algorithm:** divide, keep the smaller number and the remainder, repeat. When the remainder is 0, the last divisor is the gcd.",
     'Dividing the top and bottom of a fraction by their gcd simplifies it in one step.',
-    'The least common multiple follows from the gcd: $\\text{lcm} = a \\times b \\div \\gcd(a, b)$.',
+    'The least common multiple follows from the gcd: multiply the two numbers, then divide by their gcd.',
   ],
   next: 'Next: what happens to arithmetic when numbers go round in circles.',
 };

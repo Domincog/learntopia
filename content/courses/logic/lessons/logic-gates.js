@@ -303,7 +303,7 @@ export default {
         and with it logic has turned into arithmetic.
 
         Chain adders together, one stage per digit, and you can add numbers of any size.
-        A phone’s processor holds billions of transistors wired up as gates, and deep down this is what they are doing.
+        The chip at the heart of a phone holds billions of tiny electronic switches wired up as gates, and deep down this is what they are doing.
       `,
     },
     {

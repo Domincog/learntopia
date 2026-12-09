@@ -83,6 +83,7 @@ export default {
         (black) carrying hydrogen atoms (small circles). This one has
         18 carbons, each holding as many hydrogens as it can.
 
+        The links that hold the atoms together are called **bonds**.
         **Tap a dashed ring** to turn that bond into a double bond. Try
         one, two and three. Watch the shape, the hydrogens and the melting
         point.
@@ -243,6 +244,9 @@ export default {
       type: 'info',
       title: 'How fat travels',
       text: `
+        **Cholesterol** is a waxy, fat-like substance that every cell
+        builds into its membrane. The liver makes most of it.
+
         Fat and cholesterol do not dissolve in blood, so the body ships
         them in tiny protein-coated parcels called **lipoproteins**.
         Two matter most here.
@@ -332,7 +336,7 @@ export default {
         A Cochrane review (${COCHRANE_SATFAT.year}) pooled the trials in
         which people were assigned to eat less saturated fat for at least
         two years. Heart attacks, strokes and other cardiovascular events
-        fell by about ${COCHRANE_SATFAT.events}% in the latest edition of the
+        (those of the heart and blood vessels) fell by about ${COCHRANE_SATFAT.events}% in the latest edition of the
         review, and by 21% in the edition before it. Deaths from all causes
         changed little or not at all. The reviewers graded this as
         moderate-quality evidence.
@@ -363,8 +367,10 @@ export default {
         { text: 'Saturated fat turned out to protect the heart', why: 'No. Eating less of it lowered cardiovascular events in the pooled trials.' },
       ],
       columns: 1,
+      hints: ['The last screen gave the figures: about 17% and 21% fewer heart attacks and strokes, and little change in deaths. One in six is about 17%, and one in five is 20%.'],
       explain: `
-        A moderate benefit, graded as moderate-quality evidence. It agrees
+        17% is about a sixth, and 21% about a fifth: a moderate benefit,
+        graded as moderate-quality evidence. It agrees
         with the observational studies and with what is known about LDL.
 
         So the mainstream position is: keep saturated fat to no more than

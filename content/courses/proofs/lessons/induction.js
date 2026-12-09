@@ -126,6 +126,7 @@ export default {
       title: 'Proof by induction',
       text: r`
         To prove a claim for **every** whole number $n \ge 1$, two small proofs are enough.
+        (The sign $\ge$ means "greater than or equal to": here, $n$ is 1, 2, 3 and so on.)
 
         :::key
         **Base case.** Prove the claim for $n = 1$. *(The first domino falls.)*
@@ -162,7 +163,8 @@ export default {
       type: 'fill',
       title: 'Your turn: an induction step',
       text: r`
-        **Claim:** $\;1 + 2 + 3 + \cdots + n = \dfrac{n(n + 1)}{2}$. For $n = 4$ both sides are 10.
+        **Claim:** $\;1 + 2 + 3 + \cdots + n = \dfrac{n(n + 1)}{2}$. The dots stand for all the
+        numbers in between, and $n(n + 1)$ means $n \times (n + 1)$. For $n = 4$ both sides are 10.
 
         Suppose it holds for some $n$. Add the next number, $n + 1$, to both sides. The right-hand
         side becomes $\dfrac{n(n + 1)}{2} + (n + 1)$. Tidy it up, the way these numbers tidy up
@@ -268,6 +270,7 @@ export default {
         It can be done. But "I managed it" is evidence about one board. The claim worth proving
         is far bigger: **every** $2^n \times 2^n$ board with one square removed can be tiled,
         whether it is $8 \times 8$, $16 \times 16$ or $1024 \times 1024$, and wherever the hole is.
+        ($2^n$ is $n$ twos multiplied together, so these are the boards whose side is 2, 4, 8, 16 …)
 
         That is a job for dominoes.
       `,

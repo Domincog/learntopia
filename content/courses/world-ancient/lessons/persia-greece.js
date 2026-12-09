@@ -37,8 +37,8 @@ export default {
       mode: 'predict',
       title: 'The king\'s post',
       text: `
-        About 500 BCE the Persian king Darius ruled from the Aegean Sea to the
-        Indus. His **Royal Road** ran some 2,700 km from Sardis, near the Aegean,
+        About 500 BCE the Persian king Darius ruled from the Aegean Sea,
+        between today's Greece and Turkey, to the River Indus. His **Royal Road** ran some 2,700 km from Sardis, near the Aegean,
         to his court at Susa. A traveller on foot needed about **90 days**.
 
         **How many days do you think the king's messengers needed?**
@@ -59,8 +59,8 @@ export default {
       type: 'info',
       title: 'The Persian way to rule',
       text: `
-        **Cyrus** of Persia, from what is now Iran, founded the empire about
-        550 BCE. When he took Babylon in 539 BCE he let the peoples deported there
+        An **empire** is many lands and peoples under one ruler. **Cyrus** of
+        Persia, from what is now Iran, founded this one about 550 BCE. When he took Babylon in 539 BCE he let the peoples deported there
         go home, the Jews among them, and rebuild their temples.
 
         **Darius** (ruled 522 to 486 BCE) gave the empire its shape:
@@ -128,7 +128,8 @@ export default {
       text: `
         On the empire's western edge lived the **Greeks**. Mountains and sea cut
         their land into small pockets, and each pocket was its own tiny state: a
-        ***polis***, a city with its farmland. There were about a thousand.
+        ***polis***, or **city-state**: a city with its farmland. There were
+        about a thousand.
 
         When a polis outgrew its land, it sent out a shipload of settlers to
         found a new one overseas. The philosopher Plato said the Greeks lived
@@ -195,7 +196,9 @@ export default {
         **Athens** was a sea power with a great fleet. Its citizens ran the
         city themselves, in the assembly and the law courts, and it loved
         talk, theatre and fine building. The **Parthenon** in the picture, a
-        temple on the rock above the city, went up in the fifth century BCE.
+        temple on the rock above the city, went up in the fifth century BCE:
+        the 400s BCE. (Centuries are numbered one ahead of their years, as
+        the 1900s were the twentieth century.)
 
         **Sparta** was a land power organised for war. Two kings ruled
         together, with a council of elders. Citizen men were full-time
@@ -379,7 +382,7 @@ export default {
         alt: 'A map of Egypt with the Nile. Alexandria is marked on the Mediterranean coast and Syene far to the south on the Nile; a dashed line about 800 km long joins them.',
       },
       template: '360° ÷ 7.2° = [[50]], so the distance all the way round the Earth is that many times 800 km: about [[40000]] km.',
-      hints: ['7.2 goes into 360 exactly fifty times.', 'Fifty lots of 800 km.'],
+      hints: ['Build it up by multiplying: ten lots of 7.2 make 72. How many 72s make 360?', '7.2 goes into 360 exactly fifty times. Then take fifty lots of 800 km.'],
       explain: `
         Fifty times 800 km is **40,000 km**: the true figure is about 40,008 km
         through the poles. We do not know the exact length of the unit
@@ -397,8 +400,9 @@ export default {
       text: `
         After Alexander, Greek-speaking kings ruled for two centuries in
         **Gandhara**, now north-west Pakistan and eastern Afghanistan. Long after
-        they had gone, about the second century CE, Buddhist sculptors there
-        carved this figure of the Buddha.
+        they had gone, about the second century CE (the 100s), sculptors there
+        carved this figure of the **Buddha**, the Indian teacher whose
+        followers are called Buddhists. You will meet him in lesson 7.
 
         Greek sculptors gave their gods wavy hair, and cloaks that hang in
         heavy, natural folds. **Tap one detail that would look at home on a Greek statue.**

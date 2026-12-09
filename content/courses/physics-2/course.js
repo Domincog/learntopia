@@ -49,7 +49,7 @@ export default {
       title: 'When waves meet',
       lessons: [
         { id: 'superposition', title: 'Adding Waves', summary: 'Two waves in the same place simply add. That one rule gives beats, silence and music.', minutes: 13 },
-        { id: 'light', title: 'Light as a Wave', summary: 'Mirrors, lenses and rainbows: what bending and colour tell us about light.', minutes: 14 },
+        { id: 'light', title: 'Light as a Wave', summary: 'Mirrors, a pool that looks too shallow, and rainbows: what bending and colour tell us about light.', minutes: 14 },
       ],
     },
   ],

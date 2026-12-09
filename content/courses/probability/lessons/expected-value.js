@@ -80,7 +80,8 @@ export default {
 
         $$ \frac{1}{6} \times 12 + \frac{5}{6} \times 0 = 2 \text{ coins} $$
 
-        You pay 3 coins for it. That leaves $2 - 3 = -1$ coin per spin.
+        You pay 3 coins for it. That leaves $2 - 3 = -1$ coin per spin. The
+        minus sign marks a loss: on average you end each spin 1 coin down.
 
         :::key
         The **expected value** of a game is its long-run average result per
@@ -251,7 +252,7 @@ export default {
 
         **A bet:** heads you win 5 coins, tails you lose 3.
 
-        - $\frac{1}{2} \times 5 + \frac{1}{2} \times (-3) = +1$ coin.
+        - $\frac{1}{2} \times 5 + \frac{1}{2} \times (-3) = 2.5 - 1.5 = +1$ coin.
         :::
       `,
     },

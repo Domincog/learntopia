@@ -379,8 +379,9 @@ export default {
         :::
 
         :::example
-        - Forks of 300 Hz and 307 Hz together: $307 - 300 = 7$ beats each
-          second.
+        - A **tuning fork** is a metal fork that rings at one fixed
+          frequency. Forks of 300 Hz and 307 Hz together:
+          $307 - 300 = 7$ beats each second.
         - A string sounded with a 200 Hz fork gives 8 beats each second, and
           is known to be too high. It differs from the fork by 8 Hz, so it
           sounds $200 + 8 = 208$ Hz.

@@ -21,7 +21,7 @@ export default {
       title: 'What a network computes',
       lessons: [
         { id: 'activation-functions', title: 'Bending the Line', summary: 'Without a bend, a hundred layers are no better than one. Build curves from ReLU pieces.', minutes: 13 },
-        { id: 'scores-to-probabilities', title: 'Scoring a Guess', summary: 'Softmax turns scores into probabilities. Cross-entropy says how wrong they were.', minutes: 12 },
+        { id: 'scores-to-probabilities', title: 'Scoring a Guess', summary: 'Softmax turns scores into probabilities. Cross-entropy says how wrong they were.', minutes: 13 },
       ],
     },
     {

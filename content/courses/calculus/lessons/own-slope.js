@@ -43,8 +43,8 @@ export default {
       type: 'info',
       title: 'A curve that doubles',
       text: r`
-        Doubling at every step is the rule $y = 2^x$. The variable sits in the **exponent**, so
-        curves like this are called **exponential**. Each step of 1 to the right doubles the height,
+        Doubling at every step is the rule $y = 2^x$. The variable sits where the power goes,
+        in the **exponent**, so curves like this are called **exponential**. Each step of 1 to the right doubles the height,
         and each step to the left halves it.
 
         | $x$ | $-1$ | $0$ | $1$ | $2$ | $3$ | $4$ |
@@ -196,9 +196,11 @@ export default {
 
         A very generous bank pays **100% interest a year**. Leave £1 for a year and you have £2.
         But suppose the interest is paid in two halves: 50% after six months, and another 50%
-        on *whatever you then have*. That gives $1.5 \times 1.5 = £2.25$.
+        on *whatever you then have*. Adding 50% multiplies your money by 1.5, so that gives
+        $1.5 \times 1.5 = £2.25$.
 
         **What do you have after a year if it is paid in four quarters of 25%?**
+        Round to two decimal places.
       `,
       answer: 2.44,
       tolerance: 0.01,
@@ -209,7 +211,7 @@ export default {
         [5, r`That multiplies 1.25 by 4. Each quarter *multiplies* your money by 1.25: $1.25^4$.`],
       ],
       hints: [r`Each quarter multiplies your money by 1.25. So work out $1.25^4$, or $1.5625^2$.`],
-      explain: r`$1.25^4 = 1.5625^2 \approx £2.44$. Splitting the same interest into more payments gives more, because every payment earns interest on the earlier ones.`,
+      explain: r`$1.25^4 = 1.5625^2 \approx £2.44$ (the sign $\approx$ means "is about"). Splitting the same interest into more payments gives more, because every payment earns interest on the earlier ones.`,
     },
     {
       id: 'limit',
@@ -386,7 +388,7 @@ export default {
         area under a curve from $a$ to $b$ is $F(b) - F(a)$.
 
         **Use that to find the area under $y = e^x$ from $x = 0$ to $x = 1$.**
-        Take $e \approx 2.718$, and remember that $e^0 = 1$.
+        Take $e \approx 2.718$, and note that $e^0 = 1$, just as $2^0 = 1$ in the doubling table.
       `,
       figure: {
         type: 'plot', x: [-1, 2], y: [0, 5], xStep: 1, yStep: 1,
@@ -440,5 +442,5 @@ export default {
     'The derivative of $e^{kx}$ is $k\\,e^{kx}$. Positive $k$ is growth, negative $k$ is decay.',
     'Rule of 70: growth of $r$% a year doubles in about $70 \\div r$ years.',
   ],
-  next: 'That is the end of the course: slopes, areas, the bridge between them, and two of the places they are used.',
+  next: 'That is the end of the course: slopes, areas, the bridge between them, and two of the places they are used. You can now differentiate and integrate powers of $x$, find where a curve peaks, and recognise growth in proportion to size. Calculus II: The Toolkit adds the rules for functions built from other functions. It also uses Functions & Growth and Trigonometry.',
 };

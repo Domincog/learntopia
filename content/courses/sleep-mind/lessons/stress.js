@@ -64,7 +64,9 @@ export default {
       title: 'Two hormones, two small glands',
       text: `
         What you just read all over the body is the work of two stress
-        hormones, **adrenaline** and **cortisol**.
+        hormones, **adrenaline** and **cortisol**. A hormone is a
+        chemical signal that the blood carries round the body, and a
+        gland is an organ that makes one and releases it.
 
         Both come from the **adrenal glands**: a pair of small glands that
         sit like caps on top of the kidneys. (The name means "beside the
@@ -138,7 +140,8 @@ export default {
         The two curves differ because the alarm reaches the adrenal glands
         by two routes. Both start in the brain: the **amygdala**, deep
         inside it, flags a threat, and the **hypothalamus** switches on
-        the alarm.
+        the alarm. (The hypothalamus is a control centre at the base of
+        the brain.)
 
         - **The fast route is a nerve route.** Within seconds, nerves make
           the adrenal glands release adrenaline.
@@ -148,7 +151,8 @@ export default {
           cortisol.
 
         The picture is an MRI scan, seen from the side: the pituitary
-        hangs on a short stalk under the hypothalamus.
+        hangs on a short stalk under the hypothalamus. (An MRI scan is a
+        hospital scanner's picture of the inside of a living body.)
       `,
       figure: pic('pituitary-mri', {
         alt: 'A black-and-white MRI scan through the middle of a head, seen from the side, front to the left. A pale arch curves through the middle of the brain, and the thick stem of the brain runs down towards the back. Under the brain, in a small pocket of bone above a black air space, a pea-sized gland hangs on a thin stalk; two red arrows point at it.',
@@ -245,7 +249,8 @@ export default {
 
         - disturbs sleep;
         - keeps blood pressure up;
-        - weakens some immune defences: in experiments, volunteers under
+        - weakens some immune defences, the body's protection against
+          germs: in experiments, volunteers under
           long-lasting stress were more likely to develop a cold after
           being given the same dose of virus;
         - wears on mood.

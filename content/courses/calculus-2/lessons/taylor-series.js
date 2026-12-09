@@ -56,8 +56,8 @@ export default {
         $\cos 0.5 = 0.87758\ldots$ and $1 - \frac{0.25}{2} = 0.875$. They differ by less than 0.003.
 
         A parabola needs nothing but multiplying and adding, yet near 0 it does the job of a
-        cosine. This lesson shows where that parabola comes from, and how to build a polynomial
-        stand-in for any smooth curve, as accurate as you like.
+        cosine. This lesson shows where that parabola comes from, and how to build a stand-in
+        like it, made only of powers of $x$, for any smooth curve, as accurate as you like.
       `,
     },
     {
@@ -66,10 +66,14 @@ export default {
       title: 'Agree at one point',
       text: r`
         That parabola was built to agree with $\cos x$ at one point, $\mathord{x = 0}$. This is the plan
-        for the whole lesson: pick a point, and make a polynomial agree with the curve there,
-        one feature at a time. First the value, then the slope.
+        for the whole lesson: pick a point, and make a **polynomial** agree with the curve there,
+        one feature at a time. A polynomial is a sum of whole-number powers of $x$, each with a
+        number in front (its **coefficient**), such as $3 - 2x + 5x^2$. Its highest power is its
+        **degree**.
 
-        A straight line $a_0 + a_1x$ has the value $a_0$ at $x = 0$, and its slope is $a_1$.
+        First the value, then the slope. A straight line is a polynomial of degree 1. Write it
+        $a_0 + a_1x$: the small 0 and 1 only label two numbers. It has the value $a_0$ at
+        $x = 0$, and its slope is $a_1$.
 
         :::example
         Imitate $f(x) = e^{2x}$ near $x = 0$ with a line.

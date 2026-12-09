@@ -187,7 +187,7 @@ export default {
         $$ 0,\;\; 1,\; -1,\;\; 2,\; -2,\;\; 3,\; -3,\;\; \ldots $$
 
         Listing $0, 1, 2, 3, \ldots$ first would never get round to the negatives. Alternating
-        reaches everything: any whole number you name appears after finitely many steps.
+        reaches everything: any whole number you name appears after a limited number of steps.
       `,
     },
     {

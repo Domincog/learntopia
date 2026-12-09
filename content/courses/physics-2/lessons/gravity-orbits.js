@@ -300,7 +300,8 @@ export default {
       min: 0, max: 100, step: 5, start: 50, answer: 90, tolerance: 5, unit: '%',
       explain: r`
         About **90%**. The station is 6,800 km from the centre instead of
-        6,400 km, and $\left(\frac{6400}{6800}\right)^2 \approx 0.89$.
+        6,400 km, and $\left(\frac{6400}{6800}\right)^2 \approx 0.89$. (The
+        sign $\approx$ means "is about".)
 
         An astronaut who weighs 700 N on the ground still weighs about 620 N
         up there. So why does she float?

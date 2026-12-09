@@ -93,7 +93,8 @@ export default {
         [time taken]{.green} and the **average speed**: the distance covered
         divided by the time taken.
 
-        **Find a stretch exactly 1 second long with an average speed of 10 m/s.**
+        **Find a stretch exactly 1 second long with an average speed of 10 m/s**
+        (metres per second).
       `,
       widget: { ...TRIP, a: 4, b: 6, play: false, alt: 'The distance–time graph with two draggable markers A and B.' },
       check: (s) => {

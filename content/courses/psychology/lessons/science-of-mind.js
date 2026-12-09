@@ -200,7 +200,7 @@ export default {
 
         An **experiment** closes that gap:
 
-        - the researcher decides who gets the treatment, by chance: **random assignment**;
+        - the researcher decides who gets the **treatment** (the thing being tested: here, the app), by chance: **random assignment**;
         - the others form a **control group**, measured in the same way but without the treatment.
 
         A coin cannot tell who is keen, so keen students land on both sides.
@@ -219,7 +219,7 @@ export default {
       columns: 1,
       options: [
         { text: 'It makes the two groups alike, on average, in everything except the treatment', correct: true },
-        { text: 'It makes sure the sample represents the whole population', why: 'That is random *sampling*: who gets into the study at all. Random *assignment* is about who gets which treatment once they are in.' },
+        { text: 'It makes sure the people in the study are typical of people in general', why: 'That depends on who gets into the study at all (random *sampling*). Random *assignment* is about who gets which treatment once they are in.' },
         { text: 'It guarantees that the treatment will show an effect', why: 'It does the opposite of guaranteeing anything: it lets a useless treatment show up as useless.' },
         { text: 'It lets people have the treatment they prefer', why: 'Letting people choose is exactly what brings hidden differences between the groups.' },
       ],
@@ -261,7 +261,7 @@ export default {
       text: `
         A finding should turn up again when someone repeats the study: it should **replicate**.
 
-        In ${OSC.year}, ${OSC.authors} researchers repeated ${OSC.studies} studies from leading psychology journals, as exactly as they could. ${OSC.originalSig} of the 100 originals had reported a clear ("statistically significant") effect.
+        In ${OSC.year}, ${OSC.authors} researchers repeated ${OSC.studies} studies from leading psychology journals (the publications in which researchers report their results), as exactly as they could. ${OSC.originalSig} of the 100 originals had reported a clear ("statistically significant") effect.
 
         **How many of the 100 repeats found one?**
       `,
@@ -278,7 +278,7 @@ export default {
       graded: false,
       title: 'The file drawer',
       text: `
-        How can so many results fail to come back? Here are 40 small studies of an effect that **does not exist**. By luck alone, a few cross the line that counts as "significant".
+        How can so many results fail to come back? Here are 40 small studies of an effect that **does not exist**. Each tile shows a study's **p-value**: how often luck alone would give a result at least that strong if there were no real effect. Below 0.05 (1 chance in 20), a result is called "statistically significant". By luck alone, a few cross that line.
 
         Journals have mostly printed the exciting ones. **Switch the view to "published only".**
       `,
@@ -300,7 +300,7 @@ export default {
       graded: false,
       title: 'Twenty ways to look',
       text: `
-        A second leak. One team tests a "focus drink" that does nothing. They measured five things and can split the people four ways. **Tap tiles to run analyses until one comes out below 0.05.**
+        A second leak. One team tests a "focus drink" that does nothing. They measured five things and can split the people four ways. **Tap tiles to run analyses until one comes out with a p-value below 0.05.**
       `,
       widget: {
         type: 'many-tests', mode: 'paths', rows: PATHS.rows, cols: PATHS.cols, p: PATHS.p, open: [[0, 0]],
@@ -313,7 +313,7 @@ export default {
       solution: { opened: [[0, 0], [2, 2]] },
       hints: ['Keep tapping. With twenty looks at pure noise, one or two will cross the line.', 'Try reaction time in men, or mood in the under-30s.'],
       explain: `
-        "Focus drink speeds men's reactions (p = 0.03)" would make a fine headline. It was found by trying analysis after analysis on noise.
+        "Focus drink speeds men's reactions (p = 0.03)" would make a fine headline. It was found by trying analysis after analysis on numbers that held nothing but chance.
 
         Nobody needs to cheat for this to happen. A researcher who honestly tries several reasonable analyses and reports the one that "worked" produces the same result.
       `,

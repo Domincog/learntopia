@@ -90,7 +90,7 @@ export default {
       type: 'numeric',
       title: 'The stretch, in numbers',
       text: `
-        On the globe, the circle of latitude 60° N (through Oslo, St Petersburg and the southern tip of Greenland) is exactly **half** as long as the Equator.
+        Take the east–west grid line two-thirds of the way from the Equator to the North Pole. It runs through Oslo, St Petersburg and the southern tip of Greenland, and is called **60° N** (the next lesson explains the numbers). On the globe, that circle is exactly **half** as long as the Equator.
 
         Mercator's map draws it just as long as the Equator: everything there is stretched to **twice** its width. To keep shapes right, the map stretches it to twice its height as well.
 
@@ -101,7 +101,7 @@ export default {
       wrong: [[2, 'That is the stretch in one direction. Area is width times height, and both are doubled.']],
       hints: ['A square that becomes twice as wide and twice as tall covers how many of the original squares?'],
       explain: `
-        $2 \\times 2 = 4$. And it gets worse fast: in northern Greenland, at 75° N, areas are drawn about 15 times too large. At the poles the stretch would be infinite, which is why this kind of map never shows them.
+        $2 \\times 2 = 4$. And it gets worse fast: in northern Greenland, at 75° N and so nearer still to the pole, areas are drawn about 15 times too large. At the poles the stretch would be infinite, which is why this kind of map never shows them.
       `,
     },
     {
@@ -133,7 +133,7 @@ export default {
       type: 'info',
       title: 'What Mercator\'s map is good at',
       text: `
-        On Mercator's map a course on one steady compass bearing is a **straight line**. A navigator rules a line from port to port, reads off the angle, and steers by it all the way. The map can do this because it keeps **angles and shapes** true at every point.
+        A **compass bearing** is a direction read off a compass: north-west, say, held without change. On Mercator's map a course on one steady compass bearing is a **straight line**. A navigator rules a line from port to port, reads off the angle, and steers by it all the way. The map can do this because it keeps **angles and shapes** true at every point.
 
         The price is paid in **size**, and Mercator knew it: the further from the Equator, the more his map swells the land. For a sailor that did not matter. It began to matter when his sea chart became everybody's picture of the world.
       `,

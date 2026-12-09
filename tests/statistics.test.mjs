@@ -863,7 +863,7 @@ test('sampling: the margin table, the pot and the fixed claims', () => {
   // two standard errors either side, with the correction for drawing without replacement from 1,000 beads
   const band = (n) => 200 * Math.sqrt((0.6 * 0.4) / n) * Math.sqrt((1000 - n) / 999);
   assert.deepEqual(halving.figure.rows.map((row) => Math.round(band(row.n))), [31, 15, 7]);
-  assert.match(halving.text, /within 31 points of the truth for samples of 10/);
+  assert.match(halving.text, /within 31 percentage points of the truth for samples of 10/);
   assert.ok(halving.figure.rows.every((row, i, all) => i === 0 || row.n === 4 * all[i - 1].n));
   assert.match(halving.options.find((o) => o.correct).text, /roughly halves/);
   // exact chance that a sample lands inside its band (hypergeometric): "about 95%"

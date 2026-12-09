@@ -179,7 +179,7 @@ export default {
       solution: { vaccinated: 0.8 },
       hints: ['Watch the readout "one case now infects" as you drag the slider.', 'Out of 5 people a case would have infected, 4 must already be immune.'],
       explain: r`
-        At **80%**, four of every five people a case meets are immune, so it infects $5 \times \tfrac{1}{5} = 1$ person. The infection can no longer grow.
+        At **80%**, four of every five people a case meets are immune. Only one in five can still catch it, and a fifth of 5 is **1** person. The infection can no longer grow.
 
         Below 80%, each case still more than replaces itself. The tipping point is sharp.
       `,
@@ -189,9 +189,9 @@ export default {
       type: 'info',
       title: 'The herd-immunity threshold',
       text: r`
-        If a share $v$ of the people are immune, one case infects $R_0 \times (1 - v)$ others. Outbreaks stop growing when that is 1 or less:
+        In the last town one case would have infected 5 people, and outbreaks stopped growing once 4 of those 5 were immune: only 1 in 5 could still catch it.
 
-        $$ v \;\ge\; 1 - \frac{1}{R_0} $$
+        For any $R_0$, at most 1 person in every $R_0$ may be left without immunity. That share is $1 \div R_0$, also written $\frac{1}{R_0}$. Everyone else must be immune, so the **immune share needed** is $1 - \frac{1}{R_0}$.
 
         | $R_0$ | 3 | 5 | 6 | 12 | 15 |
         |---|:-:|:-:|:-:|:-:|:-:|
@@ -210,8 +210,8 @@ export default {
       title: 'The formula at work',
       text: r`
         :::example Worked example: an infection with $R_0 = 1.25$, about that of seasonal flu
-        1. **The threshold.** $1 - \frac{1}{1.25} = 1 - 0.8 = 0.2$, so **20%** must be immune.
-        2. **Is 10% immune enough?** Then 90% of the people a case meets can still be infected: $1.25 \times 0.9 = 1.125$. More than 1, so outbreaks keep growing.
+        1. **The threshold.** $1 \div 1.25 = 0.8$, and $1 - 0.8 = 0.2$. A share of 0.2 is 20 in every 100, so **20%** must be immune.
+        2. **Is 10% immune enough?** Then 90% of the people a case meets can still be infected. As a decimal, 90% is 0.9: $1.25 \times 0.9 = 1.125$. More than 1, so outbreaks keep growing.
         3. **And 30%?** $1.25 \times 0.7 = 0.875$. Less than 1, so outbreaks die out.
         :::
 
@@ -248,9 +248,9 @@ export default {
           ],
           hints: [
             `Of the ${num(r0)} people one case would infect, all but 1 must already be immune.`,
-            r`$1 - \frac{1}{${num(r0)}}$, as a percentage.`,
+            r`Work out $1 \div ${num(r0)}$, take the result away from 1, and read what is left as a percentage: 0.25 would be 25%.`,
           ],
-          explain: r`$1 - \frac{1}{${num(r0)}} = ${num(herdThreshold(r0), 3)}$, so **${num(answer)}%** must be immune. Then each case meets only enough susceptible people to infect one of them: $${num(r0)} \times ${num(1 / r0, 3)} = 1$.`,
+          explain: r`$1 \div ${num(r0)} = ${num(1 / r0, 3)}$, and $1 - ${num(1 / r0, 3)} = ${num(herdThreshold(r0), 3)}$, so **${num(answer)}%** must be immune. Then each case meets only enough susceptible people to infect one of them: $${num(r0)} \times ${num(1 / r0, 3)} = 1$.`,
         };
       },
     },
@@ -266,7 +266,7 @@ export default {
         return {
           text: r`${place}, **${v}%** of the people are immune to an infection with $R_0 = ${r0}$. Work out what one case does there.`,
           template: `One case infects [[${num(re)}]] people on average, so outbreaks [[${options}]].`,
-          hints: [`${v}% are immune, so ${100 - v}% of the people a case meets can still be infected.`, r`$${r0} \times ${num((100 - v) / 100)}$`],
+          hints: [`${v}% are immune, so ${100 - v}% of the people a case meets can still be infected.`, r`As a decimal, ${100 - v}% is ${num((100 - v) / 100)}. So: $${r0} \times ${num((100 - v) / 100)}$`],
           explain: r`$${r0} \times ${num((100 - v) / 100)} = ${num(re)}$. That is ${grows ? 'more' : 'less'} than 1, so each round of cases is ${grows ? 'bigger' : 'smaller'} than the last. The threshold for $R_0 = ${r0}$ is ${pctText(herdThreshold(r0))}${grows ? `, and ${v}% falls short of it` : `, and ${v}% is above it`}.`,
         };
       },
@@ -299,7 +299,7 @@ export default {
       text: `
         Vaccines have side effects. Most are mild and common: a sore arm, tiredness, a day of fever. Serious ones are real and rare.
 
-        Here are four risks, as health agencies estimate them. **Order them from most likely to least likely.**
+        Here are four risks, as health agencies estimate them. "1 in 20" means one person out of every 20, so the bigger the second number, the rarer the event. **Order them from most likely to least likely.**
       `,
       items: [
         `Pneumonia, for a child who catches measles (about 1 in ${MEASLES.pneumoniaOneIn})`,

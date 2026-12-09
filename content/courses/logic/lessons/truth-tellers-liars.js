@@ -315,7 +315,7 @@ export default {
       ],
       explain: `
         A knight gives a true report of her true answer. A liar lies about the lie she would have told,
-        and **two lies cancel**, like two minus signs. From either of them, “yes” means the left road is the one.
+        and **two lies cancel**: the opposite of the opposite is the truth. From either of them, “yes” means the left road is the one.
       `,
     },
     {
