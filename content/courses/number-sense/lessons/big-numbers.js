@@ -23,7 +23,7 @@ const twoRows = (() => {
     row.forEach((d, c) => {
       const cx = colX(c) + w / 2;
       if (c === 0) out += `<rect class="${d ? 'fill-yellow' : 'fill-none'} stroke-ink" stroke-width="2" ${d ? '' : 'stroke-dasharray="4 4"'} x="${cx - 17}" y="${y - 26}" width="34" height="36" rx="7"/>`;
-      if (d) out += `<text class="fig-label-lg" x="${cx}" y="${y}" text-anchor="middle" ${c === 0 ? 'style="fill:#1D1B26"' : ''}>${d}</text>`;
+      if (d) out += `<text class="fig-label-lg" x="${cx}" y="${y}" text-anchor="middle" ${c === 0 ? 'style="fill: var(--on-color)"' : ''}>${d}</text>`;
     });
   });
   out += `<text class="fig-label-lg text-muted" x="${x0 + 3 * w + gap / 2}" y="78" text-anchor="middle">,</text>`;

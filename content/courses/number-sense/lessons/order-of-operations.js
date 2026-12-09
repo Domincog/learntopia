@@ -248,11 +248,9 @@ export default {
         | multiply | $12 \times 4$ or $12 \cdot 4$ | **product** |
         | divide | $12 \div 4$ or $12 / 4$ or $\dfrac{12}{4}$ | **quotient** |
 
-        The raised dot means "times", just as × does. The slash and the bar in $\frac{12}{4}$ are both read "divided by". A long bar also works like brackets: finish the top, finish the bottom, then divide.
+        The raised dot means "times", just as × does, and a keyboard uses an asterisk: 12 * 4. The slash and the bar in $\frac{12}{4}$ are both read "divided by". A long bar also works like brackets: finish the top, finish the bottom, then divide.
 
         $$ \frac{12 + 4}{4} = \frac{16}{4} = 4 $$
-
-        On a keyboard, "times" is typed as an asterisk: 12 * 4.
       `,
     },
     {

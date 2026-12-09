@@ -1,6 +1,6 @@
 // Number Sense · Lesson 9 · Ratios and Rates
 import { r, num } from '../../../kit.js';
-import { n, price, tag, exact, tape, doubleLine } from '../helpers-percent.js';
+import { n, price, tag, exact, ratio, tape, doubleLine } from '../helpers-percent.js';
 
 const GOALS = {
   type: 'bars',
@@ -46,11 +46,11 @@ export default {
       title: 'A ratio compares parts',
       text: r`
         A **ratio** compares two amounts by saying how many equal **parts** of each there
-        are. Syrup to water is written **1 : 4** and read "one to four": for every 1 part of
+        are. Syrup to water is written **${ratio(1, 4)}** and read "one to four": for every 1 part of
         syrup, 4 parts of water. A part can be a spoonful or a bucket, as long as every part
         is the same size.
 
-        **Order matters.** syrup : water is 1 : 4. water : syrup is 4 : 1. Swap the numbers
+        **Order matters.** ${ratio('syrup', 'water')} is ${ratio(1, 4)}. ${ratio('water', 'syrup')} is ${ratio(4, 1)}. Swap the numbers
         without swapping the words and you have described a different drink.
 
         **Parts and the whole.** 1 + 4 = 5 parts in all, so syrup is $\frac{1}{5}$ of the
@@ -67,7 +67,7 @@ export default {
         The label on a salad dressing says that **oil is $\frac{3}{4}$ of the dressing**. The
         rest is vinegar.
 
-        **Set the tape to show the ratio oil : vinegar.**
+        **Set the tape to show the ratio ${ratio('oil', 'vinegar')}.**
       `,
       widget: tape([['oil', 1], ['vinegar', 1]], { adjust: true, range: [1, 8], show: ['ratio'], alt: 'A tape of equal parts of oil and vinegar. Sliders change how many parts there are of each.' }),
       check: (s) => {
@@ -81,7 +81,7 @@ export default {
       hints: ['Three quarters means 3 parts out of 4 parts in all.', 'If 3 of the 4 parts are oil, how many parts are left for vinegar?'],
       explain: r`
         $\frac{3}{4}$ means 3 parts out of 4 in all. If 3 of the 4 parts are oil, 1 part is
-        left for vinegar: oil : vinegar = **3 : 1**. (6 : 2 is the same mix, as the next
+        left for vinegar: ${ratio('oil', 'vinegar')} = **${ratio(3, 1)}**. (${ratio(6, 2)} is the same mix, as the next
         screen shows.)
       `,
     },
@@ -103,8 +103,8 @@ export default {
         when no whole number above 1 divides both of its numbers.
 
         :::example
-        12 : 18. Both numbers divide by 6, giving **2 : 3**. Two steps are fine too: halve
-        both to get 6 : 9, then divide both by 3.
+        ${ratio(12, 18)}. Both numbers divide by 6, giving **${ratio(2, 3)}**. Two steps are fine
+        too: halve both to get ${ratio(6, 9)}, then divide both by 3.
         :::
       `,
       figure: [
@@ -129,7 +129,7 @@ export default {
           text: `${story}\n\n**Write the ratio in its simplest form.**`,
           template: `${first} : ${second} = [[${a}]] : [[${b}]]`,
           hints: [`Find a number that divides both ${A} and ${B}, and divide both by it.`, 'Is there still a number above 1 that divides both? If so, divide again.'],
-          explain: `Both ${A} and ${B} divide by ${k}: ${A} ÷ ${k} = ${a} and ${B} ÷ ${k} = ${b}. No whole number above 1 divides both ${a} and ${b}, so **${a} : ${b}** is the simplest form.`,
+          explain: `Both ${A} and ${B} divide by ${k}: ${A} ÷ ${k} = ${a} and ${B} ÷ ${k} = ${b}. No whole number above 1 divides both ${a} and ${b}, so **${ratio(a, b)}** is the simplest form.`,
         };
       },
     },
@@ -139,7 +139,7 @@ export default {
       title: 'Sharing in a ratio',
       text: `
         Ana and Ben run a market stall. Ana works 3 days a week and Ben 5, so they split the
-        profit in the ratio 3 : 5. This week the profit is 400.
+        profit in the ratio ${ratio(3, 5)}. This week the profit is 400.
 
         1. **Count the parts.** 3 + 5 = 8 parts in all.
         2. **Find one part.** 400 ÷ 8 = 50.
@@ -164,9 +164,9 @@ export default {
         const one = rng.pick([2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 50]);
         const N = one * (a + b);
         const [story, first, second, unit] = rng.pick([
-          [`Mia and Noor share a prize of **${n(N)}** in the ratio **${a} : ${b}**.`, 'Mia gets', 'Noor gets', ''],
-          [`Green paint is mixed from blue and yellow in the ratio **${a} : ${b}**. A decorator needs **${n(N)}** litres of green.`, 'Blue:', 'Yellow:', ' litres'],
-          [`Mortar is mixed from cement and sand in the ratio **${a} : ${b}**. A builder needs **${n(N)}** kg of mortar.`, 'Cement:', 'Sand:', ' kg'],
+          [`Mia and Noor share a prize of **${n(N)}** in the ratio **${ratio(a, b)}**.`, 'Mia gets', 'Noor gets', ''],
+          [`Green paint is mixed from blue and yellow in the ratio **${ratio(a, b)}**. A decorator needs **${n(N)}** litres of green.`, 'Blue:', 'Yellow:', ' litres'],
+          [`Mortar is mixed from cement and sand in the ratio **${ratio(a, b)}**. A builder needs **${n(N)}** kg of mortar.`, 'Cement:', 'Sand:', ' kg'],
         ]);
         return {
           text: `${story}\n\n**Work out one part, then each share.**`,
@@ -488,8 +488,8 @@ export default {
     },
   ],
   recap: [
-    r`A ratio a : b compares parts, and its order matters. 2 : 3 means 5 parts in all, so the first share is $\frac{2}{5}$ of the whole.`,
-    'Multiplying or dividing both numbers by the same number keeps the ratio: 12 : 18 is 2 : 3.',
+    r`A ratio ${ratio('a', 'b')} compares parts, and its order matters. ${ratio(2, 3)} means 5 parts in all, so the first share is $\frac{2}{5}$ of the whole.`,
+    `Multiplying or dividing both numbers by the same number keeps the ratio: ${ratio(12, 18)} is ${ratio(2, 3)}.`,
     'To share in a ratio or to scale a recipe, go through one: one part, one person, one centimetre.',
     'A rate is an amount *per one*. Divide to find it, multiply to use it. A unit price makes two packs comparable.',
     'The mean is the total shared out equally: add up, then divide by how many.',

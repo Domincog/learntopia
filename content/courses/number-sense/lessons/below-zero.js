@@ -13,7 +13,7 @@ const building = (() => {
     const y = top + i * hgt;
     out += `<rect class="${f < 0 ? 'fill-blue-soft' : 'fill-surface'} stroke-ink" stroke-width="2.5" x="120" y="${y}" width="120" height="${hgt}"/>`;
     out += `<circle class="${f === 0 ? 'fill-yellow' : f < 0 ? 'fill-blue' : 'fill-surface'} stroke-ink" stroke-width="2.5" cx="76" cy="${y + hgt / 2}" r="15"/>`;
-    out += `<text class="fig-label" x="76" y="${y + hgt / 2 + 5}" text-anchor="middle">${f < 0 ? '−' + -f : f}</text>`;
+    out += `<text class="fig-label" x="76" y="${y + hgt / 2 + 5}" text-anchor="middle"${f <= 0 ? ' style="fill: var(--on-color)"' : ''}>${f < 0 ? '−' + -f : f}</text>`;
   });
   out += `<line class="stroke-ink" stroke-width="3" stroke-linecap="round" x1="4" y1="${ground}" x2="336" y2="${ground}"/>`;
   out += `<text class="fig-label-sm" x="252" y="${top + 2.5 * hgt + 4}">ground floor</text>`;

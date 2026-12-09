@@ -17,6 +17,9 @@ export const price = (v) => (Number.isInteger(Math.round(v * 100) / 100) ? n(Mat
 /** A price that always shows two places: "6.00", "4.50". For lists of prices that are compared. */
 export const tag = (v) => (Math.round(v * 100) / 100).toFixed(2);
 
+/** A ratio that never breaks across two lines: ratio(2, 3) is "2 : 3", ratio('oil', 'vinegar') is "oil : vinegar". */
+export const ratio = (...terms) => terms.join('\u00a0:\u00a0');
+
 /** "35%" */
 export const pc = (p) => `${num(p)}%`;
 

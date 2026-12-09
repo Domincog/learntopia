@@ -15,7 +15,7 @@ import { makeRng } from '../src/core/rng.js';
 import { parseNumber } from '../src/core/mathexpr.js';
 import { describeFill, snapFill, fillAt, onSquare, examples as squareExamples } from '../src/widgets/hundred-square.js';
 import { simplestRatio, shareOut, lineReading, spreadLabels, examples as tapeExamples } from '../src/widgets/ratio-tape.js';
-import { n, price, tag, pc, exact, multiplier, BY_HEART, SHARE_WORDS } from '../content/courses/number-sense/helpers-percent.js';
+import { n, price, tag, pc, exact, ratio, multiplier, BY_HEART, SHARE_WORDS } from '../content/courses/number-sense/helpers-percent.js';
 
 const SEEDS = 300;
 const LESSONS = ['percentages', 'percentage-change', 'ratios-rates'];
@@ -518,7 +518,7 @@ test('ratios-rates: a ratio in its simplest form', () => {
 test('ratios-rates: sharing in a ratio', () => {
   eachVariant('ratios-rates', 'share', (step) => {
     const story = step.text.split('\n\n')[0];
-    const [, a, b] = /\*\*(\d+) : (\d+)\*\*/.exec(story).map(Number);
+    const [, a, b] = /\*\*(\d+)\u00a0:\u00a0(\d+)\*\*/.exec(story).map(Number);   // the ratio does not break across two lines
     const others = bolds(story).filter((t) => !t.includes(':')).flatMap(nums);
     assert.equal(others.length, 1, 'one amount to share');
     const N = others[0];
@@ -831,6 +831,8 @@ test('helpers: numbers as text', () => {
   assert.equal(tag(6), '6.00');
   assert.equal(tag(1.4), '1.40');
   assert.equal(pc(12.5), '12.5%');
+  assert.equal(ratio(2, 3), '2\u00a0:\u00a03');
+  assert.equal(ratio('oil', 'vinegar').replace(/\s/g, ' '), 'oil : vinegar');
   assert.equal(exact(0.07 * 250), 17.5);
   assert.equal(exact(0.1 + 0.2), 0.3);
   assert.equal(multiplier(7), 1.07);
