@@ -495,6 +495,17 @@ const COVERS = {
     <circle cx="${cx}" cy="${cy}" r="13" fill="${A}" ${SW}/>`;
   })(),
 
+  // aptitude & cognitive tests: a 2x2 progressive pattern matrix with a "?" missing tile
+  aptitude: `
+    <rect x="34" y="16" width="42" height="42" rx="8" fill="${CREAM}" ${SW}/>
+    <circle cx="55" cy="37" r="12" fill="${A}" ${SW}/>
+    <rect x="84" y="16" width="42" height="42" rx="8" fill="${CREAM}" ${SW}/>
+    <rect x="94" y="26" width="22" height="22" rx="3" fill="${SOFT}" ${SW}/>
+    <rect x="34" y="66" width="42" height="42" rx="8" fill="${CREAM}" ${SW}/>
+    <path d="M55 75 L67 98 H43 Z" fill="${SOFT}" ${SW}/>
+    <rect x="84" y="66" width="42" height="42" rx="8" fill="${A}" ${SW} stroke-dasharray="5 3"/>
+    <text x="105" y="95" text-anchor="middle" font-family="Georgia, serif" font-weight="800" font-size="26" fill="${INK}">?</text>`,
+
   // generic puzzle piece fallback
   puzzle: `
     <path d="M44 34 H70 Q66 22 78 22 T86 34 H114 V60 Q126 56 126 68 T114 76 V100 H86 Q90 88 78 88 T70 100 H44 V76 Q32 80 32 68 T44 60 Z" fill="${A}" ${SW}/>

@@ -22,6 +22,7 @@ import numberTheory from './courses/number-theory/course.js';
 import linearAlgebra from './courses/linear-algebra/course.js';
 import logic from './courses/logic/course.js';
 import proofs from './courses/proofs/course.js';
+import aptitude from './courses/aptitude/course.js';
 import python from './courses/python/course.js';
 import algorithms from './courses/algorithms/course.js';
 import python2 from './courses/python-2/course.js';
@@ -79,6 +80,7 @@ export const courses = [
   linearAlgebra,
   logic,
   proofs,
+  aptitude,
   python,
   algorithms,
   python2,

@@ -20,7 +20,7 @@ Every spec may include `alt` (a description for screen readers; always provide o
 
 ## Contents
 
-- [Built-in widgets](#built-in-widgets): [plot](#plot) · [geo](#geo) · [number-line](#number-line) · [grid](#grid) · [balance](#balance) · [bars](#bars) · [memory-curve](#memory-curve) · [calibration](#calibration) · [memory-span](#memory-span) · [switch-cost](#switch-cost) · [photo](#photo) · [timeline](#timeline) · [world-map](#world-map) · [body-map](#body-map) · [fraction-bar](#fraction-bar) · [fraction-area](#fraction-area) · [hundred-square](#hundred-square) · [ratio-tape](#ratio-tape) · [place-value](#place-value) · [power-blocks](#power-blocks) · [unit-cost](#unit-cost) · [break-even](#break-even) · [sales-funnel](#sales-funnel) · [microbe-growth](#microbe-growth) · [water-activity](#water-activity) · [mix-segregation](#mix-segregation) · [strategy-ladder](#strategy-ladder) · [discount-curve](#discount-curve) · [thought-count](#thought-count) · [choice-point](#choice-point) · [two-dials](#two-dials) · [svg](#svg) · [code](#code)
+- [Built-in widgets](#built-in-widgets): [plot](#plot) · [geo](#geo) · [number-line](#number-line) · [grid](#grid) · [balance](#balance) · [bars](#bars) · [memory-curve](#memory-curve) · [calibration](#calibration) · [memory-span](#memory-span) · [switch-cost](#switch-cost) · [photo](#photo) · [timeline](#timeline) · [world-map](#world-map) · [body-map](#body-map) · [fraction-bar](#fraction-bar) · [fraction-area](#fraction-area) · [hundred-square](#hundred-square) · [ratio-tape](#ratio-tape) · [place-value](#place-value) · [power-blocks](#power-blocks) · [unit-cost](#unit-cost) · [break-even](#break-even) · [sales-funnel](#sales-funnel) · [microbe-growth](#microbe-growth) · [water-activity](#water-activity) · [mix-segregation](#mix-segregation) · [strategy-ladder](#strategy-ladder) · [discount-curve](#discount-curve) · [thought-count](#thought-count) · [choice-point](#choice-point) · [two-dials](#two-dials) · [mental-split](#mental-split) · [series-diff](#series-diff) · [euler-circles](#euler-circles) · [pattern-matrix](#pattern-matrix) · [cube-net](#cube-net) · [svg](#svg) · [code](#code)
 - [Writing a new widget](#writing-a-new-widget)
 - [The kit](#the-kit)
 - [Rules every widget must follow](#rules-every-widget-must-follow)
@@ -673,6 +673,68 @@ A picture of willingness in ACT, after the "two scales" of Hayes, Strosahl and W
 ```
 
 **State:** `{ feeling, willingness, struggle, room, free, ticks, pushes, willingTicks, top, peak }`. `willingTicks` counts hours passed with willingness at 8 or more; `peak` is true when the feeling is at the highest value of its series. Typical check: `(s) => s.pushes >= 1 && s.willingness >= 8 && s.willingTicks >= 2`, with `solution: { pushes: 1, willingness: 10, ticks: 2, willingTicks: 2 }`. The module also exports `TOTAL`, `WILLING`, `DEFAULT_SERIES`, `cleanSeries`, `feelingAt(series, ticks)`, `view(feeling, willingness)`, `afterPush(w, by)` and `describe(view, { who, feeling, span })`.
+
+### mental-split
+
+Interactive mental-math breakdowns in three modes: `'bridge'` (number-track jumps for bridging to friendly tens, round-and-adjust, or left-to-right addition/subtraction), `'rect'` (area-split rectangle for mental multiplication, including overshoot-and-subtract), and `'percent'` (a 100% bar assembled from mental benchmark chunks such as 10%, 5% and 1%).
+
+```js
+{ type: 'mental-split', mode: 'bridge', a: 47, op: '+', b: 38, strategies: ['bridge', 'round', 'tens'] }
+{ type: 'mental-split', mode: 'rect', a: 19, b: 16, split: 10, splitRange: [10, 22, 1] }
+{ type: 'mental-split', mode: 'percent', whole: 240, target: 35, blocks: [10, 5, 1] }
+```
+
+**State:** `bridge` → `{ strategy, jump, mid, rest, answer, friendly, strategiesTried }`; `rect` → `{ a, b, split, rem, part1, part2, answer, friendly, overshoot }`; `percent` → `{ whole, percent, value, blocks, count, matchesTarget }`. Exports `bridgePlan`, `rectPlan` and `percentPlan`.
+
+### series-diff
+
+Interactive sequence inspector in two modes: `'number'` (sequence boxes with optional `?` and toggleable rows for 1st differences, 2nd differences, ratios and odd/even alternating strands) and `'alpha'` (an A–Z alphabet strip with EJOTY anchors E=5, J=10, O=15, T=20, Y=25 highlighted, clickable to inspect or pick a letter).
+
+```js
+{ type: 'series-diff', terms: [3, 6, 11, 18, 27], missing: true, tools: ['diff1', 'diff2', 'split'], show: ['diff1'] }
+{ type: 'series-diff', mode: 'alpha', letters: ['D', 'H', 'L', 'P'], pick: true }
+```
+
+**State:** `number` → `{ shown, seen, split, diff1, diff2 }`; `alpha` → `{ selected, pos, inspected }`. Exports `ALPHABET`, `EJOTY`, `letterPos`, `posLetter` and `analyzeSeries`.
+
+### euler-circles
+
+Interactive Euler circle diagram for categorical logic and syllogisms (`all`, `no`, `some`, `some-not`). The learner slides a movable circle (or uses preset buttons) to test whether all premises hold while breaking a claimed conclusion—building a visual counterexample.
+
+```js
+{ type: 'euler-circles',
+  sets: [{ id: 'A', label: 'Gloops', x: 185, y: 120, r: 40, color: 'blue' },
+         { id: 'B', label: 'Bleeps', x: 240, y: 120, r: 96, color: 'teal' },
+         { id: 'C', label: 'Zaps', x: 245, y: 120, r: 48, color: 'orange', move: 'x', range: [190, 415] }],
+  premises: [{ kind: 'all', a: 'A', b: 'B', text: 'All Gloops are Bleeps' }, { kind: 'some', a: 'B', b: 'C', text: 'Some Bleeps are Zaps' }],
+  claim: { kind: 'some', a: 'A', b: 'C', text: 'Some Gloops are Zaps' } }
+```
+
+**State:** `{ positions, x, premisesOk, claimHolds, counterexample }`. `setState` accepts `{ x }` or `{ positions }`. Exports `circleDist`, `holdsRelation` and `evaluateEuler`.
+
+### pattern-matrix
+
+Raven-style 2×2 or 3×3 progressive matrices, 1×N abstract visual sequences, line-overlay / XOR puzzles, and compact single-tile thumbnails (`cell`) for visual `choice` options. Supply `build` to let the learner construct the missing tile directly with buttons for shape, shading, rotation, count, perimeter dot or toggleable line segments.
+
+```js
+{ type: 'pattern-matrix', sequence: [{ shape: 'arrow', fill: 'solid', color: 'blue', rot: 0, dot: 0 }, /* … */, null] }
+{ type: 'pattern-matrix', grid: [[/* row 0 */], [/* row 1 */], [/* row 2 */, null]],
+  build: { start: { shape: 'circle', fill: 'empty', color: 'blue' }, shapes: ['circle', 'square', 'triangle'], fills: ['empty', 'soft', 'solid'] } }
+```
+
+**State (build):** `{ shape, fill, color, rot, count, dot, lines }` (`lines` sorted). Exports `SHAPES`, `FILLS`, `ALL_LINES`, `xorLines`, `addLines`, `cleanCell` and `cellsMatch`.
+
+### cube-net
+
+Spatial reasoning widget in three modes: `'net'` (a 2D cube net across six valid layouts—`'cross'`, `'t'`, `'z'`, `'stair'`, `'l'`, `'offset'`—with a live fold slider to an isometric 3D cube or clickable faces in `pick: true` mode), `'cube'` (a static isometric 3-face 3D cube for visual `choice` options), and `'rotate'` (chiral 2D shapes with 90° CW/CCW rotation and mirror-flip controls or thumbnails).
+
+```js
+{ type: 'cube-net', mode: 'net', net: 'z', highlight: 0, pick: true }
+{ type: 'cube-net', mode: 'cube', top: { sym: 'star', color: 'blue', label: 'A' }, left: { sym: 'circle', color: 'orange', label: 'B' }, right: { sym: 'triangle', color: 'teal', label: 'C' } }
+{ type: 'cube-net', mode: 'rotate', shape: 'f-shape', target: { rot: 90, mirror: false } }
+```
+
+**State:** `net` (`pick`) → `{ picked, index, oppositeId, isOpposite }`; `net` (fold) → `{ fold, folded, triedFold, viewIdx }`; `rotate` → `{ rot, mirror, rotated, mirrored, matchesTarget }`. Exports `NETS`, `foldNet`, `oppositeIndex`, `isValidCubeView`, `ROTATE_SHAPES`, `transformCells` and `shapeSignature`.
 
 ### svg
 

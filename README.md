@@ -23,7 +23,7 @@ The mascot is Lem, a ring-tailed lemur who cheers when you get something right a
 
 ## What is inside
 
-43 courses, 305 lessons and about 5,100 interactive steps, all original and freely licensed. Beginner courses assume nothing; intermediate and advanced courses build on them, and **learning paths** show what to take in which order:
+44 courses, 325 lessons and about 5,400 interactive steps, all original and freely licensed. Beginner courses assume nothing; intermediate and advanced courses build on them, and **learning paths** show what to take in which order:
 
 - **Mathematics:** Number Sense → Algebra Foundations → Geometry: Shape & Space → Algebra II: Functions & Growth → Trigonometry: Circles & Waves → Calculus in Pictures → Calculus II: The Toolkit
 - **Chance & data:** Probability & Chance → Data & Statistics → Probability II: Random Variables → Statistical Inference
@@ -52,6 +52,7 @@ The mascot is Lem, a ring-tailed lemur who cheers when you get something right a
 | Linear Algebra: Vectors & Matrices | Intermediate | 6 | The mathematics of arrows, grids and data. |
 | Logic & Deduction | Beginner | 6 | Reason carefully. Enjoy being stumped. |
 | Proofs: How to Be Certain | Intermediate | 6 | A thousand examples are not a proof. One good argument is. |
+| Aptitude & Cognitive Tests | Beginner | 20 | Mental math, patterns, logic, verbal reasoning and spatial puzzles, built from the ground up. |
 | Thinking in Code | Beginner | 7 | Learn to program by reading, predicting and writing real code. |
 | Algorithms | Beginner | 6 | Think like a computer scientist. |
 | Python II: Building Programs | Intermediate | 6 | From single lines to programs with moving parts. |
@@ -82,7 +83,7 @@ The mascot is Lem, a ring-tailed lemur who cheers when you get something right a
 | Money: Financial Literacy for Real Life | Beginner | 10 | How pay, prices, debt, saving and investing really work, so that money decisions stop being guesswork. |
 | Starting a Small Business: Customers, Costs and Cash | Beginner | 10 | Who it is for, what one sale really earns, and how to test an idea before you bet on it. |
 
-Plus a daily puzzle and a small puzzle arcade (Lights Out, Target Number, Code Breaker, Nonogram), a Python interpreter that runs in the browser, and more than 190 interactive figures that lessons can reuse.
+Plus a daily puzzle and a small puzzle arcade (Lights Out, Target Number, Code Breaker, Nonogram), a Python interpreter that runs in the browser, and more than 210 interactive figures that lessons can reuse.
 
 ## Run it locally
 
