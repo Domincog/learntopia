@@ -247,6 +247,11 @@ export function lessonHasProgress(state, courseId, lessonId) {
   return false;
 }
 
+/** Does this course hold anything that could be reset: a finished mark, half-finished attempt, or review item? */
+export function courseHasProgress(state, course) {
+  return course.chapters.some((chapter) => chapter.lessons.some((lesson) => lessonHasProgress(state, course.id, lesson.id)));
+}
+
 /** How many review items a lesson has on the schedule. */
 export function lessonCardCount(state, courseId, lessonId) {
   const prefix = lessonKey(courseId, lessonId) + '/';

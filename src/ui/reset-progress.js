@@ -7,10 +7,12 @@
 import { h } from '../core/dom.js';
 import { store } from '../core/store.js';
 import { clock } from '../core/dates.js';
-import { lessonRecord, lessonHasProgress, lessonCardCount, resetLessons, undoReset } from '../core/progress.js';
+import { lessonRecord, lessonHasProgress, courseHasProgress, lessonCardCount, resetLessons, undoReset } from '../core/progress.js';
 import { openModal } from './modal.js';
 import { toast } from './toast.js';
 import { plural } from './components.js';
+
+export { courseHasProgress };
 
 /** What a lesson holds, in a few words: "Finished · 4 review items". */
 function statusOf(state, courseId, lessonId) {
@@ -21,11 +23,6 @@ function statusOf(state, courseId, lessonId) {
   else if (rec && rec.resume) parts.push('In progress');
   if (cards) parts.push(plural(cards, 'review item'));
   return parts.join(' · ');
-}
-
-/** Does this course hold anything that could be reset? */
-export function courseHasProgress(state, course) {
-  return course.chapters.some((chapter) => chapter.lessons.some((lesson) => lessonHasProgress(state, course.id, lesson.id)));
 }
 
 export function openResetDialog(course) {

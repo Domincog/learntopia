@@ -103,10 +103,13 @@ export default {
     function finish(summary) {
       const at = clock.now();
       const bonusXp = XP.lessonDone + (summary.perfect ? XP.perfect : 0);
-      const outcome = store.update((s) => finishLesson(s, at, {
-        courseId, lessonId, accuracy: summary.accuracy, bonusXp,
-        stepResults: summary.results.filter((r) => r.graded),
-      }));
+      const outcome = store.update((s) => {
+        s.profile.onboarded = true;
+        return finishLesson(s, at, {
+          courseId, lessonId, accuracy: summary.accuracy, bonusXp,
+          stepResults: summary.results.filter((r) => r.graded),
+        });
+      });
       const earned = store.update((s) => checkAchievements(s, at, getCourses()));
       if (outcome.levelUp) toast({ icon: 'zap', hue: 'yellow', title: `Level ${outcome.levelUp.to}: ${outcome.levelUp.title}`, duration: 4500 });
       if (player) { player.destroy(); player = null; }
@@ -146,7 +149,10 @@ export default {
         onStepShown: ({ origin, pass, results }) => {
           if (pass !== 1 || origin === 0 || !player) return;
           const snap = player.snapshot();
-          store.update((s) => saveResume(s, courseId, lessonId, { pos: origin, results, seed: snap.seed, at: clock.now() }), { silent: true });
+          store.update((s) => {
+            s.profile.onboarded = true;
+            saveResume(s, courseId, lessonId, { pos: origin, results, seed: snap.seed, at: clock.now() });
+          }, { silent: true });
         },
         onExit: () => { store.flush(); navigate(`/course/${courseId}`); },
         onFinish: finish,

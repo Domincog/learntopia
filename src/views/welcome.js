@@ -3,7 +3,7 @@
  * (name, interests, daily goal) that ends inside the first lesson.
  */
 import { h, cx, mount, toTop } from '../core/dom.js';
-import { href, navigate } from '../core/router.js';
+import { href, navigate, replaceAddress } from '../core/router.js';
 import { store } from '../core/store.js';
 import { config, repoLink } from '../config.js';
 import { getCategories, getCourses, countLessons, lessonsOf } from '../core/content.js';
@@ -27,7 +27,12 @@ function firstLessonFor(interests) {
  */
 function setupWizard(root, { onClose }) {
   const page = root.closest('.welcome');
-  const draft = { name: '', interests: [], goal: 40 };
+  const existing = store.state.profile;
+  const draft = {
+    name: existing.name || '',
+    interests: Array.isArray(existing.interests) ? existing.interests.slice() : [],
+    goal: existing.goal || 40,
+  };
   let stepIdx = 0;
 
   const steps = [
@@ -93,7 +98,7 @@ function setupWizard(root, { onClose }) {
     },
   ];
 
-  function finish() {
+  function finish(dest) {
     store.update((s) => {
       s.profile.name = draft.name;
       s.profile.interests = draft.interests.slice();
@@ -101,7 +106,7 @@ function setupWizard(root, { onClose }) {
       s.profile.onboarded = true;
     });
     play('streak');
-    navigate(firstLessonFor(draft.interests));
+    navigate(dest || firstLessonFor(draft.interests));
   }
 
   function next() {
@@ -110,7 +115,7 @@ function setupWizard(root, { onClose }) {
 
   function back() {
     if (stepIdx > 0) { stepIdx--; draw(); return; }
-    // from the first question, Back leads out to the welcome page again
+    // from the first question, Back leads out to the welcome page (or back to Courses if opened from there)
     page.classList.remove('is-setup');
     mount(root);
     toTop();
@@ -119,6 +124,7 @@ function setupWizard(root, { onClose }) {
 
   function draw() {
     const step = steps[stepIdx]();
+    const isLast = stepIdx === steps.length - 1;
     // While the questions are open they are the whole page, so the question is its main heading.
     const heading = h('h1', { tabindex: '-1' }, step.title);
     mount(root,
@@ -128,6 +134,10 @@ function setupWizard(root, { onClose }) {
         h('div.setup-head', mascot(step.mood, { size: 96 }), h('div.bubble', heading)),
         h('div.setup-body', step.body),
         h('p.small.muted', step.note),
+        isLast ? h('p.small.muted.setup-alt',
+          'Prefer to pick your own lesson? ',
+          h('button.link-btn', { type: 'button', onclick: () => finish('/') }, 'Go to Home instead'),
+        ) : null,
         h('div.setup-actions',
           h('button.btn.btn-ghost.setup-back', { type: 'button', 'aria-label': 'Back', onclick: back }, icon('arrow-left', 18), h('span', 'Back')),
           h('button.btn.btn-primary.btn-lg', { type: 'button', onclick: next }, step.cta || 'Continue', icon('arrow-right', 20)),
@@ -153,7 +163,7 @@ const FEATURES = [
 export default {
   title: 'Welcome',
   focus: true,
-  render() {
+  render(ctx) {
     const stage = h('div.welcome-stage');
     const courses = getCourses();
     const lessonTotal = courses.reduce((n, c) => n + countLessons(c), 0);
@@ -170,7 +180,7 @@ export default {
         h('p.welcome-lead', 'Interactive lessons in math, logic, computer science, science, history, geography, health, psychology and money — built on what research says actually makes learning stick.'),
         h('div.welcome-cta',
           startBtn,
-          h('a.btn.btn-ghost', { href: href('/courses'), onclick: () => store.update((s) => { s.profile.onboarded = true; }) }, 'Browse courses first'),
+          h('a.btn.btn-ghost', { href: href('/courses') }, 'Browse courses first'),
         ),
         h('p.small.faint.welcome-facts',
           h('span', `${courses.length} courses · ${lessonTotal} lessons · no sign-up`),
@@ -193,22 +203,36 @@ export default {
 
     const shelf = h('section.welcome-shelf',
       h('h2.center', 'Pick a path'),
-      h('div.shelf-row', courses.slice(0, 8).map((c) => h('div', { class: cx('shelf-item', `hue-${c.color}`) },
+      h('div.shelf-row', courses.slice(0, 8).map((c) => h('a', {
+        class: cx('shelf-item', `hue-${c.color}`),
+        href: href(`/course/${c.id}`),
+      },
         h('div.shelf-cover', cover(c.cover)),
         h('div.shelf-title', c.title),
       ))),
     );
 
-    return h('div.welcome',
+    const page = h('div.welcome',
       hero,
       stage,
       features,
       shelf,
       h('footer.welcome-foot.small.faint',
         h('span', `${config.name} is open source. `),
-        h('a', { href: href('/about'), onclick: () => store.update((s) => { s.profile.onboarded = true; }) }, 'How it works'),
+        h('a', { href: href('/about') }, 'How it works'),
         repoLink() ? [h('span', ' · '), h('a', { href: repoLink(), target: '_blank', rel: 'noopener noreferrer' }, 'Source code')] : null,
       ),
     );
+
+    if (ctx?.query?.setup === '1') {
+      const fromCourses = ctx.query.from === 'courses';
+      setupWizard(stage, {
+        onClose: () => {
+          if (fromCourses) navigate('/courses');
+          else { replaceAddress('/welcome'); startBtn.focus({ preventScroll: true }); }
+        },
+      });
+    }
+    return page;
   },
 };

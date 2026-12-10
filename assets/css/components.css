@@ -45,6 +45,12 @@
   border-color: var(--edge);
 }
 
+.btn-lg { min-height: 56px; padding: 0.9rem 1.6rem; font-size: var(--fs-lg); border-radius: 14px; }
+.btn-sm { min-height: 36px; padding: 0.4rem 0.8rem; font-size: var(--fs-sm); border-radius: 10px; box-shadow: 2px 2px 0 var(--drop); }
+.btn-sm:hover { box-shadow: 3px 3px 0 var(--drop); }
+.btn-sm:active { transform: translate(2px, 2px); }
+.btn-block { width: 100%; }
+
 .btn-ghost {
   border-color: transparent;
   background: transparent;
@@ -53,12 +59,6 @@
 .btn-ghost:hover { background: var(--sunken); transform: none; box-shadow: none; }
 .btn-ghost:active { transform: scale(0.97); box-shadow: none; }
 .btn-ghost[disabled] { box-shadow: none; }
-
-.btn-lg { min-height: 56px; padding: 0.9rem 1.6rem; font-size: var(--fs-lg); border-radius: 14px; }
-.btn-sm { min-height: 36px; padding: 0.4rem 0.8rem; font-size: var(--fs-sm); border-radius: 10px; box-shadow: 2px 2px 0 var(--drop); }
-.btn-sm:hover { box-shadow: 3px 3px 0 var(--drop); }
-.btn-sm:active { transform: translate(2px, 2px); }
-.btn-block { width: 100%; }
 
 .icon-btn {
   display: inline-grid;

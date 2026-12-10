@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { defaultState, migrate } from '../src/core/store.js';
 import { pack, unpack, mergeStates, describe } from '../src/core/sync.js';
-import { finishLesson, saveResume } from '../src/core/progress.js';
-import { nextActiveCourse, yourCourses, setCoursePaused } from '../src/core/rotation.js';
+import { finishLesson, saveResume, resetLessons } from '../src/core/progress.js';
+import { nextActiveCourse, yourCourses, setCoursePaused, canRemoveCourse, removeCourse, restoreCourse } from '../src/core/rotation.js';
 
 const courses = ['algebra', 'chance', 'ai'].map(id => ({
   id, chapters: [{ lessons: Array.from({ length: 20 }, (_, i) => ({ id: String(i + 1) })) }],
@@ -97,4 +97,53 @@ test('pausing keeps the card and its priority through backup and sync; resuming 
     setCoursePaused(copy, 'algebra', false, 132);
     assert.equal(yourCourses(copy, courses, 132).filter(e => e.status === 'active').length, 2);
   }
+});
+
+test('zero-progress and fully reset courses can be removed from Your courses, undone, and synced', () => {
+  const [algebra, chance, ai] = courses;
+  const s = learner({ ai: 4, algebra: 3 });
+
+  // Unstarted added courses can be removed outright.
+  assert.equal(canRemoveCourse(s, ai), true);
+  assert.equal(canRemoveCourse(s, algebra), true);
+
+  // Starting a lesson (finished or half-finished) or holding review cards blocks removal until reset.
+  finishLesson(s, 110, {
+    courseId: 'algebra', lessonId: '1',
+    stepResults: [{ id: 'q1', review: true, correct: true, attempts: 1 }],
+  });
+  saveResume(s, 'chance', '1', { at: 112, pos: 2 });
+  assert.equal(canRemoveCourse(s, algebra), false);
+  assert.equal(canRemoveCourse(s, chance), false);
+
+  // Removing an unstarted course drops it from Your courses and Up Next, and Undo puts back its priority.
+  const prevAi = removeCourse(s, 'ai', 115);
+  assert.deepEqual(prevAi, { weight: 4, paused: false });
+  assert.ok(!yourCourses(s, courses, 116).some(e => e.course.id === 'ai'));
+  restoreCourse(s, 'ai', prevAi, 117);
+  assert.equal(yourCourses(s, courses, 118).find(e => e.course.id === 'ai').weight, 4);
+
+  // Pausing and then fully resetting a course makes it removable; removing clears both weight and paused flag.
+  setCoursePaused(s, 'algebra', true, 120);
+  resetLessons(s, 125, 'algebra', ['1']);
+  assert.equal(canRemoveCourse(s, algebra), true);
+  const prevAlg = removeCourse(s, 'algebra', 130);
+  assert.deepEqual(prevAlg, { weight: 3, paused: true });
+  assert.ok(!yourCourses(s, courses, 131).some(e => e.course.id === 'algebra'));
+  assert.ok(!s.rotation.paused.includes('algebra'));
+  assert.equal(s.rotation.weights.algebra, undefined);
+
+  // Sync propagates the removal, including when the final course is removed.
+  const other = learner({ ai: 4, algebra: 3 });
+  removeCourse(s, 'ai', 135);
+  const synced = mergeStates(other, unpack(pack(s), 140), 140).state;
+  assert.deepEqual(synced.rotation.weights, {});
+  assert.deepEqual(synced.rotation.paused, []);
+  assert.equal(yourCourses(synced, courses, 141).length, 0);
+
+  // Undo restores both paused state and priority weight.
+  restoreCourse(s, 'algebra', prevAlg, 145);
+  const entry = yourCourses(s, courses, 146).find(e => e.course.id === 'algebra');
+  assert.equal(entry.status, 'paused');
+  assert.equal(entry.weight, 3);
 });

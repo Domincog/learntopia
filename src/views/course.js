@@ -4,13 +4,14 @@ import { href } from '../core/router.js';
 import { store } from '../core/store.js';
 import { clock, formatMinutes } from '../core/dates.js';
 import { getCourse, getCategory, lessonsOf, countLessons, courseMinutes, pathOf, prerequisitesOf } from '../core/content.js';
-import { courseStatus, DEFAULT_PRIORITY } from '../core/rotation.js';
+import { courseStatus, canRemoveCourse, DEFAULT_PRIORITY } from '../core/rotation.js';
 import { courseProgress, lessonRecord, lessonStrength, strengthLabel } from '../core/progress.js';
 import { icon } from '../ui/icon.js';
 import { cover } from '../ui/covers.js';
 import { bar, chip, plural, pct } from '../ui/components.js';
 import { courseCard } from '../ui/course-card.js';
 import { levelChip } from '../ui/path-strip.js';
+import { removeFromYourCourses } from '../ui/active-courses.js';
 import { courseHasProgress, openResetDialog } from '../ui/reset-progress.js';
 import { toast } from '../ui/toast.js';
 import { lessonDestination } from '../player/browse-model.js';
@@ -67,7 +68,9 @@ export default {
     const category = getCategory(course.category);
     const progress = courseProgress(state, course, now);
     const next = progress.next;
-    const canAdd = !progress.complete && !courseStatus(state.rotation, course.id, progress);
+    const status = courseStatus(state.rotation, course.id, progress);
+    const canAdd = !progress.complete && !status;
+    const canRemove = !progress.complete && !!status && canRemoveCourse(state, course);
     let number = 0;
 
     // Where this course sits in its learning path, and what it builds on.
@@ -140,15 +143,18 @@ export default {
           ) : null,
           h('div.course-hero-actions',
             cta,
-            previewLink || canAdd ? h('div.course-hero-links',
+            previewLink || canAdd || canRemove ? h('div.course-hero-links',
               previewLink,
               canAdd ? h('button.link-btn', { type: 'button', onclick: () => {
                 store.update(s => {
+                  s.profile.onboarded = true;
                   s.rotation.weights[course.id] = DEFAULT_PRIORITY;
                   s.rotation.updatedAt = clock.now();
                 });
                 toast({ icon: 'check', title: 'Added to Your courses' });
-              } }, 'Add to Your courses') : null,
+              } }, 'Add to Your courses') : canRemove ? h('button.link-btn', {
+                type: 'button', onclick: () => removeFromYourCourses(course),
+              }, 'Remove from Your courses') : null,
             ) : null,
           ),
         ),

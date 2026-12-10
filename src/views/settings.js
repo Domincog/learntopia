@@ -33,12 +33,12 @@ export default {
     ctx.d(() => stopSpeech());
 
     const name = h('input.input', { type: 'text', maxlength: 24, value: s.profile.name, placeholder: 'Your first name', 'aria-label': 'Your name', autocomplete: 'given-name', style: { maxWidth: '220px' } });
-    name.addEventListener('change', () => set((st) => { st.profile.name = name.value.trim(); }));
+    name.addEventListener('change', () => set((st) => { st.profile.name = name.value.trim(); st.profile.onboarded = true; }));
 
     const goalPicker = h('div.goal-picker', { role: 'group', 'aria-label': 'Daily goal' }, GOALS.map((g) => {
       const btn = h('button', { type: 'button', class: cx('filter'), 'aria-pressed': String(s.profile.goal === g.xp), title: g.note }, `${g.label} · ${g.xp} XP`);
       btn.addEventListener('click', () => {
-        set((st) => { st.profile.goal = g.xp; });
+        set((st) => { st.profile.goal = g.xp; st.profile.onboarded = true; });
         for (const b of goalPicker.children) b.setAttribute('aria-pressed', 'false');
         btn.setAttribute('aria-pressed', 'true');
       });

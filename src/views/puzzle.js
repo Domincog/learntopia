@@ -57,6 +57,7 @@ export default {
       const paidToday = (store.state.days[day] && store.state.days[day].puzzles) || 0;
       const xp = firstDaily ? XP.dailyPuzzle : paidToday < MAX_PAID_SOLVES_PER_DAY ? XP.puzzle : 0;
       const activity = store.update((s) => {
+        s.profile.onboarded = true;
         const rec = s.puzzles[meta.id] || (s.puzzles[meta.id] = { solved: 0 });
         rec.solved = (rec.solved || 0) + 1;
         rec.level = level;

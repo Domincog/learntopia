@@ -1,5 +1,5 @@
 /** Home dashboard: what to do next, today's goal, reviews, puzzle, courses. */
-import { nextActiveCourse, yourCourses } from '../core/rotation.js';
+import { nextActiveCourse, yourCourses, canRemoveCourse } from '../core/rotation.js';
 import { learningCourseCard } from '../ui/active-courses.js';
 import { h, cx } from '../core/dom.js';
 import { href } from '../core/router.js';
@@ -73,11 +73,13 @@ function suggestCourses(state, progressOf, shelf) {
   return out;
 }
 
-function heroCard(state, pick, allPaused) {
-  if (allPaused) {
+function heroCard(state, pick, pausedState) {
+  if (pausedState) {
     return h('section.panel.paused-hero',
       icon('pause', 22), h('div', h('h2', 'Your courses are paused'),
-        h('p.muted', 'Resume a course below to bring it back to Up Next.')));
+        h('p.muted', pausedState.canResume
+          ? 'Resume a course below to bring it back to Up Next.'
+          : 'Remove a course below, or browse courses to start something new.')));
   }
   if (!pick) {
     return h('div.card.hero-card.hue-green',
@@ -225,7 +227,9 @@ export default {
         ),
       ),
 
-      heroCard(state, pick, paused.length > 0 && !active.length),
+      heroCard(state, pick, paused.length > 0 && !active.length
+        ? { canResume: paused.some(entry => !canRemoveCourse(state, entry.course)) }
+        : null),
 
       shelf.length ? h('section.section',
         sectionHead('Your courses', h('a.small', { href: href('/courses') }, 'Browse courses')),

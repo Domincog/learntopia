@@ -1,5 +1,5 @@
 import { DAY_MS } from './dates.js';
-import { courseProgress } from './progress.js';
+import { courseProgress, courseHasProgress } from './progress.js';
 
 export const DEFAULT_PRIORITY = 3;
 const courseIdPattern = /^[a-z0-9][a-z0-9-]{0,79}$/;
@@ -41,6 +41,28 @@ export function setCoursePaused(state, id, paused, now) {
     state.rotation.weights[id] ??= DEFAULT_PRIORITY;
   }
   state.rotation.paused = [...ids];
+  state.rotation.updatedAt = now;
+}
+
+/** Whether a course has zero saved progress and can be removed from Your courses instead of paused. */
+export function canRemoveCourse(state, course) {
+  return !courseHasProgress(state, course);
+}
+
+/** Remove an unstarted course from Your courses; returns its previous rotation entry for Undo. */
+export function removeCourse(state, id, now) {
+  const weight = state.rotation.weights[id];
+  const paused = state.rotation.paused.includes(id);
+  delete state.rotation.weights[id];
+  state.rotation.paused = state.rotation.paused.filter(x => x !== id);
+  state.rotation.updatedAt = now;
+  return { weight, paused };
+}
+
+/** Put back a course removed by `removeCourse`. */
+export function restoreCourse(state, id, previous, now) {
+  if (previous.weight != null) state.rotation.weights[id] = previous.weight;
+  if (previous.paused && !state.rotation.paused.includes(id)) state.rotation.paused = [...state.rotation.paused, id];
   state.rotation.updatedAt = now;
 }
 

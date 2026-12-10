@@ -5,6 +5,7 @@ import { courseCard } from '../ui/course-card.js';
 import { pathStrip } from '../ui/path-strip.js';
 import { segmented } from '../ui/components.js';
 import { icon } from '../ui/icon.js';
+import { mascot } from '../ui/mascot.js';
 import { href, replaceAddress } from '../core/router.js';
 import { store } from '../core/store.js';
 import { lessonRecord } from '../core/progress.js';
@@ -134,12 +135,28 @@ export default {
     })) : null;
     filters.hidden = view !== 'all';
 
+    const nudge = !store.state.profile.onboarded ? h('aside.panel.welcome-nudge', { 'aria-label': 'Getting started' },
+      mascot('happy', { size: 42, variant: 'face', animate: false }),
+      h('div.welcome-nudge-body',
+        h('strong', 'Browsing before you start?'),
+        h('p', 'Open any course to preview or start it, or answer 3 quick questions to get a starting path.'),
+      ),
+      h('div.welcome-nudge-actions',
+        h('a.btn.btn-sm.btn-primary', { href: href('/welcome?setup=1&from=courses') }, 'Quick setup', icon('arrow-right', 16)),
+        h('button.btn.btn-sm.btn-ghost', {
+          type: 'button', 'aria-label': 'Skip setup',
+          onclick: () => { store.update((s) => { s.profile.onboarded = true; }); nudge.remove(); },
+        }, 'Skip'),
+      ),
+    ) : null;
+
     draw();
     return h('div.page',
       h('header.page-head',
         h('h1', 'Courses'),
         h('p', 'Every course is a series of short, hands-on lessons. Start anywhere: nothing is locked.'),
       ),
+      nudge,
       h('div.search-row', h('span.search-icon', icon('search', 18)), search),
       viewSwitch,
       filters,
