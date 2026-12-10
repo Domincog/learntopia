@@ -65,7 +65,7 @@ export function defaultState(now = clock.now()) {
      * "reset here" from "never studied here", so that a reset is not undone by an older snapshot.
      */
     resets: {},
-    rotation: { updatedAt: 0, weights: {} },
+    rotation: { updatedAt: 0, weights: {}, paused: [] },
     recent: { course: null },
   };
 }

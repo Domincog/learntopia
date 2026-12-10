@@ -1,55 +1,83 @@
 import { DAY_MS } from './dates.js';
 import { courseProgress } from './progress.js';
 
-/** A missing plan is the default for learners who have never chosen courses. */
+export const DEFAULT_PRIORITY = 3;
+const courseIdPattern = /^[a-z0-9][a-z0-9-]{0,79}$/;
 export function readRotation(raw, now) {
   const entries = raw?.weights && typeof raw.weights === 'object' && !Array.isArray(raw.weights)
     ? Object.entries(raw.weights) : [];
   const weights = Object.fromEntries(entries.filter(([id, weight]) =>
-    /^[a-z0-9][a-z0-9-]{0,79}$/.test(id) && Number.isInteger(weight) && weight >= 1 && weight <= 5));
+    courseIdPattern.test(id) && Number.isInteger(weight) && weight >= 1 && weight <= 5));
   const at = raw?.updatedAt;
   const updatedAt = Number.isSafeInteger(at) && at > 0 && at <= now + DAY_MS ? at : 0;
-  return { updatedAt, weights };
+  const paused = Array.isArray(raw?.paused)
+    ? [...new Set(raw.paused.filter(id => typeof id === 'string' && courseIdPattern.test(id)))] : [];
+  return { updatedAt, weights, paused };
+}
+
+/** The same membership rule drives the Home cards and the next-lesson recommendation. */
+export function courseStatus(rotation, id, progress) {
+  if (progress.complete) return null;
+  if (rotation?.paused?.includes(id)) return 'paused';
+  return progress.started || rotation?.weights[id] ? 'active' : null;
+}
+
+export function yourCourses(state, courses, now, progressOf) {
+  const shelf = [];
+  for (const course of courses) {
+    const progress = progressOf?.get(course.id) ?? courseProgress(state, course, now);
+    const status = courseStatus(state.rotation, course.id, progress);
+    if (status) shelf.push({ course, progress, status, weight: state.rotation.weights[course.id] ?? DEFAULT_PRIORITY });
+  }
+  return shelf;
+}
+
+export function setCoursePaused(state, id, paused, now) {
+  const ids = new Set(state.rotation.paused);
+  if (paused) ids.add(id);
+  else {
+    ids.delete(id);
+    // A synced device may have the pause preference before it has lesson progress.
+    state.rotation.weights[id] ??= DEFAULT_PRIORITY;
+  }
+  state.rotation.paused = [...ids];
+  state.rotation.updatedAt = now;
 }
 
 /** Weighted round robin, derived from first completions since the last plan edit.
  * Give the next lesson to the course furthest below its share of the next total.
  * Looking at a recommendation never consumes it. Break ties in favour of the course waiting longest.
  */
-export function nextActiveCourse(state, courses, now) {
-  const plan = state.rotation;
-  if (!plan) return null;
-  const active = [];
-  let totalWeight = 0;
-  let lessons = 0;
-  for (const course of courses) {
-    const weight = plan.weights[course.id];
-    if (!weight) continue;
-    const progress = courseProgress(state, course, now);
-    if (progress.complete || !progress.next) continue;
-    let taken = 0;
-    let last = 0;
-    for (const chapter of course.chapters) {
-      for (const lesson of chapter.lessons) {
-        const rec = state.lessons[`${course.id}/${lesson.id}`];
-        if (rec?.done > 0 && rec.first >= plan.updatedAt) {
-          taken++;
-          last = Math.max(last, rec.first);
-        }
-      }
+export function nextActiveCourse(state, courses, now, shelf = yourCourses(state, courses, now)) {
+  const active = shelf.filter(entry => entry.status === 'active' && entry.progress.next);
+  const totalWeight = active.reduce((sum, entry) => sum + entry.weight, 0);
+  // Start counting turns when the current mix came together. A newly started course
+  // should not need to catch up on months of work in the learner's other courses.
+  let since = state.rotation?.updatedAt || 0;
+  const rounds = active.map(entry => {
+    const records = entry.course.chapters.flatMap(chapter => chapter.lessons)
+      .map(lesson => state.lessons[`${entry.course.id}/${lesson.id}`]).filter(Boolean);
+    if (!state.rotation.weights[entry.course.id] && records.length) {
+      const starts = records.map(rec => rec.first || rec.resume?.at).filter(Boolean);
+      if (starts.length) since = Math.max(since, Math.min(...starts));
     }
-    active.push({ course, progress, weight, taken, last });
-    totalWeight += weight;
-    lessons += taken;
+    return { entry, completions: records.filter(rec => rec.done > 0).map(rec => rec.first) };
+  });
+  let lessons = 0;
+  for (const round of rounds) {
+    const turns = round.completions.filter(at => at >= since);
+    round.taken = turns.length;
+    round.last = Math.max(0, ...turns);
+    lessons += turns.length;
   }
   let pick = null;
   let best = -Infinity;
-  for (const entry of active) {
-    const score = (lessons + 1) * entry.weight - entry.taken * totalWeight;
-    if (score > best || (score === best && entry.last < pick.last)) {
-      pick = entry;
+  for (const round of rounds) {
+    const score = (lessons + 1) * round.entry.weight - round.taken * totalWeight;
+    if (score > best || (score === best && round.last < pick.last)) {
+      pick = round;
       best = score;
     }
   }
-  return pick;
+  return pick?.entry || null;
 }

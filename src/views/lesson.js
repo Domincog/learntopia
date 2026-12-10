@@ -105,7 +105,7 @@ export default {
       if (player) { player.destroy(); player = null; }
       mount(root, h('div.player.is-summary', lessonSummary({
         course, lesson: meta, lessonData: lesson, summary, outcome, bonusXp, earned,
-        rotation: store.state.rotation.weights[courseId] ? nextActiveCourse(store.state, getCourses(), at) : null,
+        rotation: !store.state.rotation.paused.includes(courseId) ? nextActiveCourse(store.state, getCourses(), at) : null,
         next: nextLessonAfter(courseId, lessonId),
         nextCourse: nextCourseAfter(courseId),
         onReplay: () => run({ fresh: true }),

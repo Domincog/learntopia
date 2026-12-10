@@ -167,7 +167,10 @@ async function render(match, { keepScroll = false } = {}) {
   }
   if (token !== renderToken) { ctx.d.run(); return; }
 
+  const focused = document.activeElement;
+  const restoreId = keepScroll && focused?.hasAttribute('data-restore-focus') && focused.id;
   mount(shell.main, el);
+  if (restoreId) document.getElementById(restoreId)?.focus({ preventScroll: true });
   shell.update(match.path);
   const title = typeof view.title === 'function' ? view.title(ctx) : view.title;
   document.title = title ? `${title} · ${config.name}` : `${config.name} — learn by doing`;

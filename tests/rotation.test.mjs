@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { defaultState, migrate } from '../src/core/store.js';
 import { pack, unpack, mergeStates, describe } from '../src/core/sync.js';
 import { finishLesson, saveResume } from '../src/core/progress.js';
-import { nextActiveCourse } from '../src/core/rotation.js';
+import { nextActiveCourse, yourCourses, setCoursePaused } from '../src/core/rotation.js';
 
 const courses = ['algebra', 'chance', 'ai'].map(id => ({
   id, chapters: [{ lessons: Array.from({ length: 20 }, (_, i) => ({ id: String(i + 1) })) }],
@@ -11,7 +11,7 @@ const courses = ['algebra', 'chance', 'ai'].map(id => ({
 
 function learner(weights) {
   const s = defaultState(1);
-  s.rotation = { updatedAt: 100, weights };
+  s.rotation = { updatedAt: 100, weights, paused: [] };
   return s;
 }
 
@@ -69,4 +69,32 @@ test('sync transfers the latest plan, including clearing the final course', () =
   assert.equal(ahead.rotation.updatedAt, 105);
   const merged = mergeStates(s, ahead, 102);
   assert.equal(mergeStates(merged.state, cleared, 103).summary.changed, false);
+});
+
+test('started courses join automatically alongside earlier picks, without catching up on old lessons', () => {
+  const s = learner({ ai: 2 });
+  for (let i = 1; i < 10; i++) finishLesson(s, 100 + i, { courseId: 'algebra', lessonId: String(i) });
+  saveResume(s, 'chance', '1', { at: 200, pos: 1 });
+  assert.deepEqual(yourCourses(s, courses, 200).map(e => [e.course.id, e.status, e.weight]),
+    [['algebra', 'active', 3], ['chance', 'active', 3], ['ai', 'active', 2]]);
+  const first = nextActiveCourse(s, courses, 200);
+  finishLesson(s, 201, { courseId: first.course.id, lessonId: first.progress.next.id });
+  assert.equal(nextActiveCourse(s, courses, 202).course.id, 'chance');
+});
+
+test('pausing keeps the card and its priority through backup and sync; resuming restores its turns', () => {
+  const s = learner({ ai: 5 });
+  saveResume(s, 'algebra', '1', { at: 110, pos: 2 });
+  setCoursePaused(s, 'ai', true, 120);
+  setCoursePaused(s, 'algebra', true, 121);
+  for (const copy of [migrate(s, 130), mergeStates(defaultState(1), unpack(pack(s), 130), 130).state]) {
+    assert.equal(nextActiveCourse(copy, courses, 130), null);
+    assert.ok(yourCourses(copy, courses, 130).every(e => e.status === 'paused'));
+    setCoursePaused(copy, 'ai', false, 131);
+    const pick = nextActiveCourse(copy, courses, 131);
+    assert.equal(pick.course.id, 'ai');
+    assert.equal(pick.weight, 5);
+    setCoursePaused(copy, 'algebra', false, 132);
+    assert.equal(yourCourses(copy, courses, 132).filter(e => e.status === 'active').length, 2);
+  }
 });

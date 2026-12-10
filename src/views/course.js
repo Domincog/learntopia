@@ -4,6 +4,7 @@ import { href } from '../core/router.js';
 import { store } from '../core/store.js';
 import { clock, formatMinutes } from '../core/dates.js';
 import { getCourse, getCategory, lessonsOf, countLessons, courseMinutes, pathOf, prerequisitesOf } from '../core/content.js';
+import { courseStatus, DEFAULT_PRIORITY } from '../core/rotation.js';
 import { courseProgress, lessonRecord, lessonStrength, strengthLabel } from '../core/progress.js';
 import { icon } from '../ui/icon.js';
 import { cover } from '../ui/covers.js';
@@ -11,6 +12,7 @@ import { bar, chip, plural, pct } from '../ui/components.js';
 import { courseCard } from '../ui/course-card.js';
 import { levelChip } from '../ui/path-strip.js';
 import { courseHasProgress, openResetDialog } from '../ui/reset-progress.js';
+import { toast } from '../ui/toast.js';
 import notFound from './notfound.js';
 
 const STRENGTH_HUE = { strong: 'green', good: 'teal', fading: 'yellow', weak: 'red' };
@@ -57,6 +59,7 @@ export default {
     const category = getCategory(course.category);
     const progress = courseProgress(state, course, now);
     const next = progress.next;
+    const canAdd = !progress.complete && !courseStatus(state.rotation, course.id, progress);
     let number = 0;
 
     // Where this course sits in its learning path, and what it builds on.
@@ -121,7 +124,13 @@ export default {
             bar(progress.pct, { label: 'Course progress' }),
             h('span.small.muted.nowrap', `${progress.done} of ${progress.total} done`),
           ) : null,
-          h('div', cta),
+          h('div.row.row-wrap', cta, canAdd ? h('button.link-btn', { type: 'button', onclick: () => {
+            store.update(s => {
+              s.rotation.weights[course.id] = DEFAULT_PRIORITY;
+              s.rotation.updatedAt = clock.now();
+            });
+            toast({ icon: 'check', title: 'Added to Your courses' });
+          } }, 'Add to Your courses') : null),
         ),
         h('div.course-hero-art', cover(course.cover)),
       ),

@@ -1,11 +1,11 @@
 /** Home dashboard: what to do next, today's goal, reviews, puzzle, courses. */
-import { nextActiveCourse } from '../core/rotation.js';
-import { editActiveCourses } from '../ui/active-courses.js';
+import { nextActiveCourse, yourCourses } from '../core/rotation.js';
+import { learningCourseCard } from '../ui/active-courses.js';
 import { h, cx } from '../core/dom.js';
 import { href } from '../core/router.js';
 import { store } from '../core/store.js';
 import { clock, greeting, formatDay, today, relativeDays, diffDays, dayKey } from '../core/dates.js';
-import { getCourses, getCourse, lessonsOf, nextCourseAfter, prerequisitesOf, missingPrerequisites } from '../core/content.js';
+import { getCourses, lessonsOf, nextCourseAfter, prerequisitesOf, missingPrerequisites } from '../core/content.js';
 import { courseProgress, streakStatus, weekStrip, todayRecord, dueCount, reviewForecast, levelInfo } from '../core/progress.js';
 import { icon } from '../ui/icon.js';
 import { mascot } from '../ui/mascot.js';
@@ -35,10 +35,10 @@ const TIPS = [
  *      their chosen interests first, then one per subject in turn for variety;
  *   3. the rest, in catalog order.
  */
-function suggestCourses(state, now) {
+function suggestCourses(state, progressOf, shelf) {
   const courses = getCourses();
-  const progressOf = new Map(courses.map((c) => [c.id, courseProgress(state, c, now)]));
-  const fresh = courses.filter((c) => !progressOf.get(c.id).started);
+  const yours = new Set(shelf.map(entry => entry.course.id));
+  const fresh = courses.filter(c => !yours.has(c.id) && !progressOf.get(c.id).complete);
   const isFresh = new Set(fresh.map((c) => c.id));
   const ready = (c) => prerequisitesOf(c).every((req) => progressOf.get(req.id).complete);
 
@@ -73,40 +73,19 @@ function suggestCourses(state, now) {
   return out;
 }
 
-function pickStartCourse(state) {
-  const courses = getCourses();
-  const now = clock.now();
-  const active = nextActiveCourse(state, courses, now);
-  if (active) return active;
-  // 1. the course most recently touched that still has lessons left
-  const recent = state.recent.course && getCourse(state.recent.course);
-  if (recent) {
-    const p = courseProgress(state, recent, now);
-    if (!p.complete) return { course: recent, progress: p };
+function heroCard(state, pick, allPaused) {
+  if (allPaused) {
+    return h('section.panel.paused-hero',
+      icon('pause', 22), h('div', h('h2', 'Your courses are paused'),
+        h('p.muted', 'Resume a course below to bring it back to Up Next.')));
   }
-  // 2. any started, unfinished course
-  for (const course of courses) {
-    const p = courseProgress(state, course, now);
-    if (p.started && !p.complete) return { course, progress: p };
-  }
-  // 3. something new: the next course in a finished path, or one the learner is ready for and interested in
-  const interests = state.profile.interests || [];
-  const suggestions = suggestCourses(state, now);
-  const preferred = suggestions.find((c) => interests.includes(c.category)) || suggestions[0];
-  if (preferred) return { course: preferred, progress: courseProgress(state, preferred, now) };
-  return null;
-}
-
-function heroCard(state) {
-  const pick = pickStartCourse(state);
-  const manage = h('button.link-btn', { type: 'button', onclick: editActiveCourses }, 'Active courses');
   if (!pick) {
     return h('div.card.hero-card.hue-green',
       h('div.hero-card-body',
         h('div.eyebrow', 'All caught up'),
         h('h2', 'You have finished every course!'),
         h('p.muted', 'Keep your knowledge fresh with reviews and puzzles — and check back for new courses.'),
-        h('div.row.row-wrap', h('a.btn.btn-primary', { href: href('/review') }, 'Go to reviews', icon('arrow-right', 18)), manage),
+        h('div.row.row-wrap', h('a.btn.btn-primary', { href: href('/review') }, 'Go to reviews', icon('arrow-right', 18))),
       ),
       h('div.hero-card-art', mascot('proud', { size: 150 })),
     );
@@ -128,8 +107,7 @@ function heroCard(state) {
       ),
       progress.started ? h('div', { style: { maxWidth: '20rem' } }, bar(progress.pct, { label: 'Course progress' })) : null,
       h('div.row.row-wrap', h('a.btn.btn-primary.btn-lg', { href: href(`/learn/${course.id}/${lesson.id}`) },
-        resuming ? 'Resume lesson' : progress.started ? 'Continue' : 'Start learning', icon('arrow-right', 20)),
-        manage),
+        resuming ? 'Resume lesson' : progress.started ? 'Continue' : 'Start learning', icon('arrow-right', 20))),
     ),
     h('div.hero-card-art', cover(course.cover)),
   );
@@ -220,12 +198,17 @@ export default {
     const state = store.state;
     const now = clock.now();
     const courses = getCourses();
-    const inProgress = courses.filter((c) => {
-      const p = courseProgress(state, c, now);
-      return p.started && !p.complete;
-    });
-    const fresh = suggestCourses(state, now);
-    const done = courses.filter((c) => courseProgress(state, c, now).complete);
+    const progressOf = new Map(courses.map(c => [c.id, courseProgress(state, c, now)]));
+    const shelf = yourCourses(state, courses, now, progressOf);
+    const active = shelf.filter(entry => entry.status === 'active');
+    const paused = shelf.filter(entry => entry.status === 'paused');
+    const fresh = suggestCourses(state, progressOf, shelf);
+    const done = courses.filter(c => progressOf.get(c.id).complete);
+    let pick = nextActiveCourse(state, courses, now, active);
+    if (!shelf.length && fresh.length) {
+      const course = fresh.find(c => state.profile.interests.includes(c.category)) || fresh[0];
+      pick = { course, progress: progressOf.get(course.id) };
+    }
     const name = state.profile.name ? `, ${state.profile.name}` : '';
     const tip = TIPS[hashString(today()) % TIPS.length];
     const level = levelInfo(state.xp);
@@ -242,19 +225,20 @@ export default {
         ),
       ),
 
-      heroCard(state),
+      heroCard(state, pick, paused.length > 0 && !active.length),
+
+      shelf.length ? h('section.section',
+        sectionHead('Your courses', h('a.small', { href: href('/courses') }, 'Browse courses')),
+        active.length ? h('div.learning-course-grid', active.map(learningCourseCard)) : null,
+        paused.length ? h('div.learning-course-grid', paused.map(learningCourseCard)) : null,
+      ) : null,
 
       h('section.section',
         h('div.today-grid', goalCard(state, now), reviewCard(state, now), puzzleCard(state)),
       ),
 
-      inProgress.length ? h('section.section',
-        sectionHead('Your courses'),
-        h('div.grid.grid-auto', inProgress.map((c) => courseCard(c, { compact: true }))),
-      ) : null,
-
       fresh.length ? h('section.section',
-        sectionHead(inProgress.length ? 'Explore something new' : 'Pick a course', h('a.small', { href: href('/courses') }, 'See all')),
+        sectionHead(shelf.length ? 'Explore something new' : 'Pick a course', h('a.small', { href: href('/courses') }, 'See all')),
         h('div.grid.grid-auto', fresh.slice(0, 6).map((c) => courseCard(c))),
       ) : null,
 
