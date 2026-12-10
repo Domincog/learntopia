@@ -11,6 +11,7 @@
  *   store.update((s) => { s.settings.sound = false; });
  *   const off = store.subscribe((state) => rerender());
  */
+import { readRotation } from './rotation.js';
 import { config } from '../config.js';
 import { clock } from './dates.js';
 
@@ -60,6 +61,7 @@ export function defaultState(now = clock.now()) {
      * "reset here" from "never studied here", so that a reset is not undone by an older snapshot.
      */
     resets: {},
+    rotation: { updatedAt: 0, weights: {} },
     recent: { course: null },
   };
 }
@@ -70,6 +72,7 @@ export function migrate(raw, now = clock.now()) {
   if (!raw || typeof raw !== 'object') return base;
   const out = { ...base, ...raw };
   out.v = SCHEMA_VERSION;
+  out.rotation = readRotation(raw.rotation, now);
   out.profile = { ...base.profile, ...(raw.profile || {}) };
   out.settings = { ...base.settings, ...(raw.settings || {}) };
   out.streak = { ...base.streak, ...(raw.streak || {}) };

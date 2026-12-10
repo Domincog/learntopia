@@ -97,9 +97,10 @@ export default {
         nothing
           ? h('p', 'This device already has everything in that snapshot. There is nothing to merge.')
           : adds
-            ? h('p', 'Merging adds to this device: ', h('b', adds), '. Nothing here is overwritten: each lesson and review item keeps whichever side is further along.')
-            : clears ? null : h('p', 'Merging brings a few details up to date here (streak and statistics). No lessons change.'),
+            ? h('p', 'Merging adds to this device: ', h('b', adds), '. Each lesson and review item keeps whichever side is further along.')
+            : clears || preview.summary.rotation ? null : h('p', 'Merging brings a few details up to date here (streak and statistics). No lessons change.'),
         clears ? h('p', { class: adds ? 'small muted' : null }, `${adds ? 'It also clears' : 'Merging clears'} ${plural(clears, 'lesson')} here that you reset on the other device${adds ? '' : '. Everything else stays as it is'}.`) : null,
+        preview.summary.rotation ? h('p', 'Up Next will use the active courses and priorities chosen on the other device.') : null,
         nothing && otherBehind ? h('p.small.muted', 'The other device is the one that is behind. Send it a link from this device, below.') : null,
         h('div.sync-actions',
           nothing ? null : h('button.btn.btn-primary', {
@@ -127,7 +128,8 @@ export default {
         h('h2', { id: 'sync-done-title' }, icon('circle-check', 22), 'Merged'),
         gains(merged.summary) ? h('p', 'Added to this device: ', h('b', gains(merged.summary)), '.') : null,
         merged.summary.cleared ? h('p', `${plural(merged.summary.cleared, 'lesson')} that you reset on the other device ${merged.summary.cleared === 1 ? 'was' : 'were'} cleared here too.`) : null,
-        !gains(merged.summary) && !merged.summary.cleared ? h('p', 'A few details were brought up to date (streak and statistics).') : null,
+        merged.summary.rotation ? h('p', 'Your active courses and priorities are up to date.') : null,
+        !gains(merged.summary) && !merged.summary.cleared && !merged.summary.rotation ? h('p', 'A few details were brought up to date (streak and statistics).') : null,
         merged.otherBehind
           ? h('p', 'The other device does not have everything from this one yet. To bring it level, send it a link from here, below.')
           : h('p.muted', 'Both devices now hold the same progress.'),
@@ -178,7 +180,7 @@ export default {
           h('div.sync-actions', copyBtn, shareBtn, fileBtn),
           sizeNote,
           h('details.sync-details', h('summary', 'Show the link'), linkBox),
-          h('p.small.muted', `The link holds your progress and the name you entered, and nothing else. It is not uploaded anywhere: ${config.name} has no server to send it to. Anyone you give the link to can copy that progress, so keep it to yourself.`),
+          h('p.small.muted', `The link includes your progress, active courses, learning preferences and the name you entered. It is not uploaded anywhere: ${config.name} has no server to send it to. Anyone you give the link to can copy that progress, so keep it to yourself.`),
         ],
     );
 

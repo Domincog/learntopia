@@ -1,4 +1,6 @@
 /** Home dashboard: what to do next, today's goal, reviews, puzzle, courses. */
+import { nextActiveCourse } from '../core/rotation.js';
+import { editActiveCourses } from '../ui/active-courses.js';
 import { h, cx } from '../core/dom.js';
 import { href } from '../core/router.js';
 import { store } from '../core/store.js';
@@ -74,6 +76,8 @@ function suggestCourses(state, now) {
 function pickStartCourse(state) {
   const courses = getCourses();
   const now = clock.now();
+  const active = nextActiveCourse(state, courses, now);
+  if (active) return active;
   // 1. the course most recently touched that still has lessons left
   const recent = state.recent.course && getCourse(state.recent.course);
   if (recent) {
@@ -95,13 +99,14 @@ function pickStartCourse(state) {
 
 function heroCard(state) {
   const pick = pickStartCourse(state);
+  const manage = h('button.link-btn', { type: 'button', onclick: editActiveCourses }, 'Active courses');
   if (!pick) {
     return h('div.card.hero-card.hue-green',
       h('div.hero-card-body',
         h('div.eyebrow', 'All caught up'),
         h('h2', 'You have finished every course!'),
         h('p.muted', 'Keep your knowledge fresh with reviews and puzzles — and check back for new courses.'),
-        h('div', h('a.btn.btn-primary', { href: href('/review') }, 'Go to reviews', icon('arrow-right', 18))),
+        h('div.row.row-wrap', h('a.btn.btn-primary', { href: href('/review') }, 'Go to reviews', icon('arrow-right', 18)), manage),
       ),
       h('div.hero-card-art', mascot('proud', { size: 150 })),
     );
@@ -114,7 +119,7 @@ function heroCard(state) {
   const resuming = !!(rec && rec.resume);
   return h('div', { class: cx('card hero-card', `hue-${course.color}`) },
     h('div.hero-card-body',
-      h('div.eyebrow', progress.started ? (resuming ? 'Pick up where you left off' : 'Up next') : 'Start here'),
+      h('div.eyebrow', resuming ? 'Pick up where you left off' : progress.started || pick.weight ? 'Up next' : 'Start here'),
       h('h2', lesson.title),
       h('p.muted.hero-card-summary', lesson.summary),
       h('div.hero-card-meta',
@@ -122,8 +127,9 @@ function heroCard(state) {
         h('span.small.faint', ` · Lesson ${idx + 1} of ${list.length} · ${lesson.minutes || 8} min`),
       ),
       progress.started ? h('div', { style: { maxWidth: '20rem' } }, bar(progress.pct, { label: 'Course progress' })) : null,
-      h('div', h('a.btn.btn-primary.btn-lg', { href: href(`/learn/${course.id}/${lesson.id}`) },
-        resuming ? 'Resume lesson' : progress.started ? 'Continue' : 'Start learning', icon('arrow-right', 20))),
+      h('div.row.row-wrap', h('a.btn.btn-primary.btn-lg', { href: href(`/learn/${course.id}/${lesson.id}`) },
+        resuming ? 'Resume lesson' : progress.started ? 'Continue' : 'Start learning', icon('arrow-right', 20)),
+        manage),
     ),
     h('div.hero-card-art', cover(course.cover)),
   );

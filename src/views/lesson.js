@@ -5,6 +5,7 @@ import { store } from '../core/store.js';
 import { clock, DAY_MS, relativeDays } from '../core/dates.js';
 import { getCourse, getCourses, lessonMeta, loadLesson, nextLessonAfter, nextCourseAfter, lessonsOf, loadCardStep } from '../core/content.js';
 import { lessonRecord, saveResume, clearResume, finishLesson, XP, dueCardIds, applyReview } from '../core/progress.js';
+import { nextActiveCourse } from '../core/rotation.js';
 import { checkAchievements } from '../core/achievements.js';
 import { createPlayer } from '../player/player.js';
 import { lessonSummary } from '../player/summary.js';
@@ -104,6 +105,7 @@ export default {
       if (player) { player.destroy(); player = null; }
       mount(root, h('div.player.is-summary', lessonSummary({
         course, lesson: meta, lessonData: lesson, summary, outcome, bonusXp, earned,
+        rotation: store.state.rotation.weights[courseId] ? nextActiveCourse(store.state, getCourses(), at) : null,
         next: nextLessonAfter(courseId, lessonId),
         nextCourse: nextCourseAfter(courseId),
         onReplay: () => run({ fresh: true }),

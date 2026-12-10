@@ -1,5 +1,5 @@
 {
- "version": "01c5e167438b",
+ "version": "06f32d72ea27",
  "files": [
   "./",
   "assets/body/back.js",
@@ -470,6 +470,7 @@
   "src/core/mathtex.js",
   "src/core/progress.js",
   "src/core/rng.js",
+  "src/core/rotation.js",
   "src/core/router.js",
   "src/core/srs.js",
   "src/core/store.js",
@@ -502,6 +503,7 @@
   "src/puzzles/nonogram.js",
   "src/puzzles/registry.js",
   "src/puzzles/target.js",
+  "src/ui/active-courses.js",
   "src/ui/components.js",
   "src/ui/course-card.js",
   "src/ui/covers.js",

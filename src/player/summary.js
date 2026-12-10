@@ -75,7 +75,7 @@ function actionBar(primary, heading) {
  *        p.outcome (from finishLesson), p.bonusXp, p.earned (achievements), p.next (lesson meta|null),
  *        p.nextCourse (the course that follows in the learning path, offered after the last lesson)
  */
-export function lessonSummary({ course, lesson, lessonData, summary, outcome, bonusXp, earned, next, nextCourse = null, onReplay }) {
+export function lessonSummary({ course, lesson, lessonData, summary, outcome, bonusXp, earned, next, nextCourse = null, rotation = null, onReplay }) {
   const totalXp = summary.xp + bonusXp;
   // Lessons marked tone: 'sober' (war, slavery, genocide) end quietly: no cheering, no confetti, no mascot.
   const sober = lessonData.tone === 'sober';
@@ -102,8 +102,11 @@ export function lessonSummary({ course, lesson, lessonData, summary, outcome, bo
       ),
     ) : null;
 
-  const forward = next
-    ? h('a.btn.btn-primary.btn-lg', { href: href(`/learn/${course.id}/${next.id}`) }, `Next: ${next.title}`, icon('arrow-right', 20))
+  const upcoming = rotation ? rotation.progress.next : next;
+  const upcomingCourse = rotation ? rotation.course : course;
+  const forward = upcoming
+    ? h('a.btn.btn-primary.btn-lg', { href: href(`/learn/${upcomingCourse.id}/${upcoming.id}`) },
+      upcomingCourse.id === course.id ? `Next: ${upcoming.title}` : `Up next: ${upcomingCourse.title}`, icon('arrow-right', 20))
     : nextCourse
       ? h('a.btn.btn-primary.btn-lg', { href: href(`/course/${nextCourse.id}`) }, `Next course: ${nextCourse.title}`, icon('arrow-right', 20))
       : h('a.btn.btn-primary.btn-lg', { href: href(`/course/${course.id}`) }, 'Course complete — see overview', icon('trophy', 20));
@@ -124,10 +127,10 @@ export function lessonSummary({ course, lesson, lessonData, summary, outcome, bo
     recap,
     memory,
     achievementRows(earned),
-    lessonData.next ? h('p.summary-teaser', { html: mdInline(lessonData.next) }) : null,
+    lessonData.next && (!rotation || rotation.course.id === course.id) ? h('p.summary-teaser', { html: mdInline(lessonData.next) }) : null,
     h('div.summary-actions',
       h('div.row.row-wrap', { style: { justifyContent: 'center' } },
-        next || nextCourse ? h('a.btn.btn-ghost', { href: href(`/course/${course.id}`) }, 'Back to course') : null, // otherwise the main button already goes there
+        rotation || next || nextCourse ? h('a.btn.btn-ghost', { href: href(`/course/${course.id}`) }, 'Back to course') : null, // otherwise the main button already goes there
         h('a.btn.btn-ghost', { href: href('/') }, 'Home'),
         onReplay ? h('button.btn.btn-ghost', { type: 'button', onclick: onReplay }, icon('reset', 18), 'Practise again') : null,
       ),

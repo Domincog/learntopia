@@ -17,6 +17,7 @@
  * the tests. A snapshot comes from outside, so `sanitize` rebuilds it field by
  * field and keeps only what has the right shape.
  */
+import { readRotation } from './rotation.js';
 import { defaultState, migrate } from './store.js';
 import { addDays } from './dates.js';
 import { MAX_REST_DAYS, levelInfo } from './progress.js';
@@ -49,6 +50,7 @@ export function sanitize(raw, now = Date.now()) {
   // the same times). A time more than a day ahead means a wrong clock, and is pulled back.
   const time = (v) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? (n > now + DAY_MS ? now : Math.round(n)) : null; };
 
+  out.rotation = readRotation(raw.rotation, now);
   out.createdAt = time(raw.createdAt) || now;
   out.xp = int(raw.xp);
 
@@ -187,6 +189,7 @@ export function pack(state) {
   return {
     v: 1,
     c: state.createdAt,
+    ...(state.rotation?.updatedAt ? { rotation: state.rotation } : {}),
     x: state.xp,
     p: [p.name || '', p.avatar, p.goal, p.interests || [], p.onboarded ? 1 : 0],
     s: [s.retention, s.reviewSize, s.confidence ? 1 : 0, s.warmup !== false ? 1 : 0],
@@ -207,7 +210,7 @@ export function unpack(packed, now = Date.now()) {
   if (!isObj(packed) || packed.v !== 1) throw new Error('This sync link was made by a newer version of the site. Update this device (reload the page) and try again.');
   const arr = (v) => (Array.isArray(v) ? v : []);
   const obj = (v) => (isObj(v) ? v : {});
-  const raw = { createdAt: packed.c, xp: packed.x, lessons: {}, cards: {}, days: {}, puzzles: { daily: {} }, ach: obj(packed.a), resets: obj(packed.e), calib: {} };
+  const raw = { rotation: packed.rotation, createdAt: packed.c, xp: packed.x, lessons: {}, cards: {}, days: {}, puzzles: { daily: {} }, ach: obj(packed.a), resets: obj(packed.e), calib: {} };
   const [name, avatar, goal, interests, onboarded] = arr(packed.p);
   raw.profile = { name, avatar, goal, interests, onboarded: onboarded === 1 };
   const [retention, reviewSize, confidence, warmup] = arr(packed.s);
@@ -343,6 +346,11 @@ export function mergeStates(local, remote, now = Date.now()) {
   const summary = { lessons: 0, cards: 0, cardsUpdated: 0, days: 0, xp: 0, achievements: 0, puzzles: 0, cleared: 0, profile: false, changed: false };
   const before = JSON.stringify(out);
 
+  if (theirs.rotation.updatedAt > (out.rotation?.updatedAt || 0)) {
+    out.rotation = theirs.rotation;
+    summary.rotation = true;
+  }
+
   // resets first: they decide which records on either side still count
   for (const key of Object.keys(theirs.resets)) out.resets[key] = Math.max(out.resets[key] || 0, theirs.resets[key]);
   const survives = (key, at) => { const [course, lesson] = key.split('/'); const reset = resetAt(out.resets, course, lesson); return !reset || (at || 0) > reset; };
@@ -452,6 +460,6 @@ export function describe(state) {
     xp: state.xp,
     level: levelInfo(state.xp).level,
     lastDay: days.length ? days[days.length - 1] : null,
-    empty: lessons === 0 && state.xp === 0 && Object.keys(state.cards).length === 0,
+    empty: lessons === 0 && state.xp === 0 && Object.keys(state.cards).length === 0 && !state.rotation?.updatedAt,
   };
 }
