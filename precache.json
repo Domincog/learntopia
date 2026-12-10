@@ -1,5 +1,5 @@
 {
- "version": "a2daa374ba6f",
+ "version": "de54ea44c010",
  "files": [
   "./",
   "assets/body/back.js",
@@ -481,6 +481,7 @@
   "src/lang/check-code-step.js",
   "src/lang/editor.js",
   "src/lang/minipy.js",
+  "src/player/browse-model.js",
   "src/player/chips.js",
   "src/player/normalize.js",
   "src/player/player.js",
@@ -524,6 +525,7 @@
   "src/views/course.js",
   "src/views/courses.js",
   "src/views/home.js",
+  "src/views/lesson-browse.js",
   "src/views/lesson.js",
   "src/views/notfound.js",
   "src/views/profile.js",

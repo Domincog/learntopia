@@ -46,6 +46,7 @@ route('/', lazy(() => import('./views/home.js')));
 route('/welcome', lazy(() => import('./views/welcome.js')));
 route('/courses', lazy(() => import('./views/courses.js')));
 route('/course/:courseId', lazy(() => import('./views/course.js')));
+route('/course/:courseId/:lessonId', lazy(() => import('./views/lesson-browse.js')));
 route('/learn/:courseId/:lessonId', lazy(() => import('./views/lesson.js')));
 route('/review', lazy(() => import('./views/review.js')));
 route('/review/session', lazy(() => import('./views/review-session.js')));

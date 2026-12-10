@@ -60,7 +60,7 @@ There is no server-side state at all. Deploying is copying files.
 | `confetti.js` | Canvas confetti |
 | `geom.js` | Geometry helpers shared by widgets and lesson checks |
 
-`srs.js`, `progress.js`, `sync.js`, `mathexpr.js`, `markdown.js`, `pronunciation.js`, `speech-text.js`, `rng.js`, `normalize.js` and the interpreter have no DOM dependencies and are unit-tested with `node:test`.
+`srs.js`, `progress.js`, `sync.js`, `mathexpr.js`, `markdown.js`, `pronunciation.js`, `speech-text.js`, `rng.js`, `normalize.js`, `browse-model.js` and the interpreter have no DOM dependencies and are unit-tested with `node:test`.
 
 ## The lesson player (`src/player`)
 
@@ -69,6 +69,8 @@ There is no server-side state at all. Deploying is copying files.
 - `lesson` — up to 2–4 attempts per step with hints; a step missed on the first attempt is queued again at the end ("second look"); XP and activity are recorded as you go.
 - `review` — one attempt per item, optional confidence rating; results go to the scheduler via `onResult`.
 - `preview` — nothing is saved (author tools).
+
+Alongside the interactive player, `#/course/:courseId/:lessonId` (`views/lesson-browse.js`, backed by `player/browse-model.js`) provides a read-only scrollable look-through and preview view of any lesson: key takeaways (`recap`), lazy-mounted figures and interactive widgets, an "All steps / Key ideas" filter, toggleable answers and explanations (open by default on completed lessons, tucked away by default on previews), and lesson-to-lesson course navigation. Nothing in this view touches saved progress.
 
 For each step the player resolves generators with a seeded rng (`resolveStep`), mounts figures (widgets), then asks the step type's **renderer** for a controller:
 

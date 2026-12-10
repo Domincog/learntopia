@@ -13,6 +13,7 @@ import { courseCard } from '../ui/course-card.js';
 import { levelChip } from '../ui/path-strip.js';
 import { courseHasProgress, openResetDialog } from '../ui/reset-progress.js';
 import { toast } from '../ui/toast.js';
+import { lessonDestination } from '../player/browse-model.js';
 import notFound from './notfound.js';
 
 const STRENGTH_HUE = { strong: 'green', good: 'teal', fading: 'yellow', weak: 'red' };
@@ -21,15 +22,22 @@ function lessonRow(course, lesson, number, state, now, isNext) {
   const rec = lessonRecord(state, course.id, lesson.id);
   const done = !!(rec && rec.done > 0);
   const resuming = !!(rec && rec.resume);
+  const dest = lessonDestination(course.id, lesson.id, rec);
   const strength = done ? lessonStrength(state, course.id, lesson.id, now) : null;
   const sl = strengthLabel(strength);
 
   const node = h('div', { class: cx('trail-node', done && 'is-done', isNext && 'is-next', resuming && 'is-resume') },
     done ? icon('check', { size: 22, stroke: 3 }) : resuming ? icon('play', { size: 18, filled: true }) : String(number));
 
+  const trailing = isNext
+    ? h('span.btn.btn-primary.btn-sm', resuming ? 'Resume' : done ? 'Again' : 'Start')
+    : dest.browse
+      ? [h('span.trail-browse-label', 'Look through'), icon('chevron-right', 20)]
+      : icon('chevron-right', 22);
+
   return h('li', { class: cx('trail-item', isNext && 'is-next') },
     node,
-    h('a.card.card-link.trail-card', { href: href(`/learn/${course.id}/${lesson.id}`) },
+    h('a.card.card-link.trail-card', { href: href(dest.path) },
       h('div.grow',
         h('div.trail-title', lesson.title),
         h('div.small.muted', lesson.summary),
@@ -40,7 +48,7 @@ function lessonRow(course, lesson, number, state, now, isNext) {
           done && rec.best >= 1 ? chip('Perfect', { hue: 'yellow', icon: 'star' }) : null,
         ),
       ),
-      h('span.trail-cta', isNext ? h('span.btn.btn-primary.btn-sm', resuming ? 'Resume' : done ? 'Again' : 'Start') : icon('chevron-right', 22)),
+      h('span', { class: cx('trail-cta', dest.browse && !isNext && 'is-browse') }, trailing),
     ),
   );
 }
@@ -101,6 +109,12 @@ export default {
     if (typeof ResizeObserver === 'function') new ResizeObserver(measure).observe(desc);
     else requestAnimationFrame(measure);
 
+    const firstLesson = lessonsOf(course)[0];
+    const previewLink = firstLesson
+      ? h('a.link-btn.course-preview-link', { href: href(`/course/${course.id}/${firstLesson.id}`) },
+        icon('eye', 16), progress.started ? 'Look through lessons' : 'Preview course')
+      : null;
+
     return h('div', { class: cx('page course-page', `hue-${course.color}`) },
       h('a.back-link', { href: href('/courses') }, icon('arrow-left', 18), 'All courses'),
       h('header.course-hero',
@@ -124,13 +138,19 @@ export default {
             bar(progress.pct, { label: 'Course progress' }),
             h('span.small.muted.nowrap', `${progress.done} of ${progress.total} done`),
           ) : null,
-          h('div.row.row-wrap', cta, canAdd ? h('button.link-btn', { type: 'button', onclick: () => {
-            store.update(s => {
-              s.rotation.weights[course.id] = DEFAULT_PRIORITY;
-              s.rotation.updatedAt = clock.now();
-            });
-            toast({ icon: 'check', title: 'Added to Your courses' });
-          } }, 'Add to Your courses') : null),
+          h('div.course-hero-actions',
+            cta,
+            previewLink || canAdd ? h('div.course-hero-links',
+              previewLink,
+              canAdd ? h('button.link-btn', { type: 'button', onclick: () => {
+                store.update(s => {
+                  s.rotation.weights[course.id] = DEFAULT_PRIORITY;
+                  s.rotation.updatedAt = clock.now();
+                });
+                toast({ icon: 'check', title: 'Added to Your courses' });
+              } }, 'Add to Your courses') : null,
+            ) : null,
+          ),
         ),
         h('div.course-hero-art', cover(course.cover)),
       ),

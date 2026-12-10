@@ -77,6 +77,7 @@ export function createPlayer(opts) {
     startIndex = 0,
     seed = randomSeed(),
     intro = null,
+    introLabel = null,
     initialResults = [],
     confidence = false,
     record = mode !== 'preview',
@@ -852,7 +853,7 @@ export function createPlayer(opts) {
       screenSpeech = introParts.length ? () => chunkSpeech(markdownToSpoken(introParts.join('\n'))) : null;
       refreshSpeakUI();
       bottom.dataset.state = 'info';
-      setPrimary(pos > 0 ? 'Resume' : 'Start', () => { play('step'); show(); });
+      setPrimary(introLabel || (pos > 0 ? 'Resume' : 'Start'), () => { play('step'); show(); });
       hintBtn.hidden = true;
       revealBtn.hidden = true;
     } else {

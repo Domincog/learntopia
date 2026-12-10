@@ -7,7 +7,8 @@ import { segmented } from '../ui/components.js';
 import { icon } from '../ui/icon.js';
 import { href, replaceAddress } from '../core/router.js';
 import { store } from '../core/store.js';
-import { isLessonDone } from '../core/progress.js';
+import { lessonRecord } from '../core/progress.js';
+import { lessonDestination } from '../player/browse-model.js';
 
 const norm = (text) => String(text || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '');
 
@@ -49,11 +50,16 @@ export default {
           courses.length ? h('section.section', h('div.section-head', h('h2', 'Courses')), h('div.grid.grid-auto', courses.map((c) => courseCard(c)))) : null,
           lessons.length ? h('section.section',
             h('div.section-head', h('h2', 'Lessons')),
-            h('div.panel.search-lessons', lessons.slice(0, 30).map(({ course, lesson }) => h('a', { class: cx('search-lesson', `hue-${course.color}`), href: href(`/learn/${course.id}/${lesson.id}`) },
-              h('span.search-dot', isLessonDone(store.state, course.id, lesson.id) ? icon('check', { size: 14, stroke: 3 }) : null),
-              h('span.grow', h('strong', lesson.title), h('span.small.muted', ` · ${course.title}`), h('div.small.muted', lesson.summary)),
-              icon('chevron-right', 18),
-            ))),
+            h('div.panel.search-lessons', lessons.slice(0, 30).map(({ course, lesson }) => {
+              const rec = lessonRecord(store.state, course.id, lesson.id);
+              const done = !!(rec && rec.done > 0);
+              const dest = lessonDestination(course.id, lesson.id, rec);
+              return h('a', { class: cx('search-lesson', `hue-${course.color}`), href: href(dest.path) },
+                h('span.search-dot', done ? icon('check', { size: 14, stroke: 3 }) : null),
+                h('span.grow', h('strong', lesson.title), h('span.small.muted', ` · ${course.title}`), h('div.small.muted', lesson.summary)),
+                icon('chevron-right', 18),
+              );
+            })),
           ) : null,
         );
         return;
