@@ -1,5 +1,5 @@
 {
- "version": "06f32d72ea27",
+ "version": "b47ee62cd76d",
  "files": [
   "./",
   "assets/body/back.js",
@@ -469,9 +469,12 @@
   "src/core/mathexpr.js",
   "src/core/mathtex.js",
   "src/core/progress.js",
+  "src/core/pronunciation.js",
   "src/core/rng.js",
   "src/core/rotation.js",
   "src/core/router.js",
+  "src/core/speech-text.js",
+  "src/core/speech.js",
   "src/core/srs.js",
   "src/core/store.js",
   "src/core/sync.js",
@@ -481,6 +484,7 @@
   "src/player/chips.js",
   "src/player/normalize.js",
   "src/player/player.js",
+  "src/player/pronounce.js",
   "src/player/sortable.js",
   "src/player/steps.js",
   "src/player/summary.js",

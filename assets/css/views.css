@@ -538,13 +538,17 @@
 .setting-hint { font-size: var(--fs-sm); color: var(--ink-3); max-width: 44ch; }
 .setting-control { flex: none; max-width: 60%; display: flex; justify-content: flex-end; }
 .goal-picker { display: flex; flex-wrap: wrap; gap: var(--s2); justify-content: flex-end; }
+.voice-picker { display: flex; align-items: center; gap: var(--s2); width: 100%; max-width: 21rem; }
+.voice-select { min-height: 40px; padding: 0.35rem 0.7rem; font-size: var(--fs-sm); min-width: 0; flex: 1; }
 @media (max-width: 640px) {
   .setting { flex-direction: column; align-items: flex-start; gap: var(--s2); }
   .setting-control { max-width: 100%; justify-content: flex-start; }
   /* a choice of three or four fills the row instead of wrapping inside its own frame */
-  .setting-control:has(> .segmented) { align-self: stretch; }
+  .setting-control:has(> .segmented),
+  .setting-control:has(> .voice-picker) { align-self: stretch; }
   .setting-control > .segmented { display: flex; flex: 1; flex-wrap: nowrap; }
   .setting-control > .segmented button { flex: 1 1 auto; justify-content: center; padding-inline: 0.4rem; }
+  .voice-picker { max-width: none; }
   .goal-picker { justify-content: flex-start; }
   .settings-group { padding: var(--s1) var(--s4); }
 }

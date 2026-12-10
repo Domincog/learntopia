@@ -54,10 +54,13 @@ There is no server-side state at all. Deploying is copying files.
 | `markdown.js` | Lesson text: a small Markdown dialect + KaTeX |
 | `highlight.js` | Tiny syntax highlighter |
 | `audio.js` | Synthesised sound effects (Web Audio; no audio files) |
+| `speech.js` | Lesson read-aloud engine (Web Speech API, voice quality ranking, offline fallback) |
+| `speech-text.js` | Markdown, KaTeX math and step conversion into natural spoken chunks |
+| `pronunciation.js` | Curated pronunciation lexicon and syllable guides for tricky lesson terms |
 | `confetti.js` | Canvas confetti |
 | `geom.js` | Geometry helpers shared by widgets and lesson checks |
 
-`srs.js`, `progress.js`, `sync.js`, `mathexpr.js`, `markdown.js`, `rng.js`, `normalize.js` and the interpreter have no DOM dependencies and are unit-tested with `node:test`.
+`srs.js`, `progress.js`, `sync.js`, `mathexpr.js`, `markdown.js`, `pronunciation.js`, `speech-text.js`, `rng.js`, `normalize.js` and the interpreter have no DOM dependencies and are unit-tested with `node:test`.
 
 ## The lesson player (`src/player`)
 

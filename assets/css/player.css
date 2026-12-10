@@ -48,6 +48,9 @@
   color: var(--orange-text);
 }
 .player-combo svg { color: var(--orange); }
+.player-speak { flex: none; color: var(--ink-3); }
+.player-speak:hover { color: var(--ink); }
+.player-speak.is-speaking { background: var(--blue-soft); color: var(--blue-text); }
 
 /* ---------------------------------------------------------------- stage */
 .player-body { flex: 1; display: flex; flex-direction: column; }
@@ -322,6 +325,7 @@
 .reflect-input { font-size: var(--fs-lg); }
 .reflect-model { padding: var(--s4); border: var(--bw) solid var(--violet); border-radius: var(--r-lg); background: var(--violet-soft); }
 .reflect-model .eyebrow { color: var(--violet-text); margin-bottom: var(--s2); }
+.reflect-model .eyebrow.reflect-head { display: flex; align-items: center; gap: var(--s2); }
 .reflect-rating { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
 
 /* ------------------------------------------------- hints + explanation */
@@ -333,6 +337,81 @@
 .explain-card { padding: var(--s4); border: var(--bw) solid var(--hair); border-left: 6px solid var(--blue); border-radius: var(--r-lg); background: var(--surface); }
 .explain-head { display: flex; align-items: center; gap: var(--s2); margin-bottom: var(--s2); font-size: var(--fs-xs); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blue-text); }
 .explain-card .md { font-size: 1.05rem; }
+
+/* --------------------------------------------- read aloud + pronunciation */
+.speak-mini {
+  margin-left: auto;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-block: -5px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: currentColor;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.speak-mini:hover, .speak-mini:focus-visible { background: var(--sunken); }
+.speak-mini:active { transform: scale(0.92); }
+.speak-mini.is-speaking { background: var(--blue-soft); color: var(--blue-text); }
+@media (pointer: coarse) {
+  .speak-mini::after { content: ''; position: absolute; inset: -8px; }
+}
+
+.pronounce-term {
+  display: inline;
+  padding: 0 0.06em;
+  margin: 0 -0.06em;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  text-align: inherit;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--ink-3);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  text-decoration-skip-ink: auto;
+  transition: background-color 0.15s ease, color 0.15s ease, text-decoration-color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.pronounce-term:hover,
+.pronounce-term:focus-visible,
+.pronounce-term.is-speaking {
+  background: var(--blue-soft);
+  color: var(--blue-text);
+  text-decoration-style: solid;
+  text-decoration-color: var(--blue-text);
+}
+
+.pronounce-pill {
+  position: fixed;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: calc(100vw - 24px);
+  padding: 0.3rem 0.72rem;
+  border: var(--bw) solid var(--edge-strong);
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.25;
+  box-shadow: var(--shadow-soft);
+  pointer-events: none;
+  animation: pop-in 0.18s var(--ease-spring) both;
+}
+.pronounce-pill svg { flex: none; }
+:root[data-motion='reduce'] .pronounce-pill { animation: none; }
 
 /* ----------------------------------------------------------- bottom bar */
 .player-bottom {

@@ -188,6 +188,7 @@ export default function choice(step, env) {
       return true;
     },
     picked: () => Array.from(selected),
+    optionTexts: () => order.map((idx) => step.options[idx].text),
     solve() { // used by automated tests
       selected.clear();
       step.options.forEach((o, i) => { if (o.correct) selected.add(i); });

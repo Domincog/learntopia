@@ -32,6 +32,10 @@ export function defaultState(now = clock.now()) {
       theme: 'auto',     // 'auto' | 'light' | 'dark'
       sound: true,
       haptics: true,
+      speech: true,      // show quiet read-aloud controls in lessons
+      pronunciation: true, // subtly underline tricky terms for tap-to-hear pronunciation
+      speechRate: 1,     // 0.85 | 1 | 1.15 | 1.3
+      speechVoice: '',   // empty = automatic best voice on this device
       motion: 'auto',    // 'auto' | 'reduce' | 'full'
       fontScale: 1,      // 0.9 | 1 | 1.15 | 1.3
       reviewSize: 10,    // max items per review session

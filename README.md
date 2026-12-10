@@ -13,6 +13,7 @@
 - **Works offline** and installs as an app (PWA)
 - **No build step, no dependencies** — plain HTML, CSS and JavaScript modules; a lesson is one small file
 - **Fits the screen it is on** — one column on a phone, question and interactive side by side on a laptop, larger on a big monitor
+- **Read aloud and pronunciation** — listen to any lesson step, hint or explanation using the voices built into your browser or device (with spoken maths and natural sentence pacing), or tap subtly underlined unfamiliar names and technical terms to hear how they are said and see a syllable guide
 - **Accessible** — keyboard-operable interactives, screen-reader labels, dark mode, adjustable text size, reduced motion
 
 The mascot is Lem, a ring-tailed lemur who cheers when you get something right and is entirely unbothered when you do not.

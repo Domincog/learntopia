@@ -1,5 +1,5 @@
 /** Settings: profile, appearance, sound, learning preferences and data. */
-import { h, cx } from '../core/dom.js';
+import { h, cx, mount } from '../core/dom.js';
 import { href, navigate } from '../core/router.js';
 import { store } from '../core/store.js';
 import { config, repoLink, supportLink } from '../config.js';
@@ -9,6 +9,7 @@ import { toggle, segmented } from '../ui/components.js';
 import { confirmDialog } from '../ui/modal.js';
 import { toast } from '../ui/toast.js';
 import { play } from '../core/audio.js';
+import { speechSupported, getAvailableVoices, getResolvedVoice, subscribeVoices, speakChunks, stopSpeech, getSpeechState, subscribeSpeech } from '../core/speech.js';
 import { download } from '../ui/download.js';
 import { install } from '../app.js';
 
@@ -28,6 +29,8 @@ export default {
   render(ctx) {
     const s = store.state;
     const set = (fn) => store.update(fn);
+    const hasSpeech = speechSupported();
+    ctx.d(() => stopSpeech());
 
     const name = h('input.input', { type: 'text', maxlength: 24, value: s.profile.name, placeholder: 'Your first name', 'aria-label': 'Your name', autocomplete: 'given-name', style: { maxWidth: '220px' } });
     name.addEventListener('change', () => set((st) => { st.profile.name = name.value.trim(); }));
@@ -41,6 +44,53 @@ export default {
       });
       return btn;
     }));
+
+    let voiceRow = null;
+    if (hasSpeech) {
+      const voiceSelect = h('select.select.voice-select', { 'aria-label': 'Voice' });
+      const testBtn = h('button.btn.btn-sm', { type: 'button' }, icon('volume', 15), 'Test');
+      const syncTestBtn = () => {
+        const active = getSpeechState().speaking && getSpeechState().id === 'settings-test';
+        mount(testBtn, icon(active ? 'square' : 'volume', active ? 13 : 15), active ? 'Stop' : 'Test');
+      };
+      testBtn.addEventListener('click', () => {
+        const st = getSpeechState();
+        if (st.speaking && st.id === 'settings-test') { stopSpeech(); return; }
+        speakChunks(['Welcome to Learntopia. Tap any underlined term, like alveoli or Oiler, to hear how it is said.'], {
+          id: 'settings-test',
+          rate: Number(store.state.settings.speechRate) || 1,
+          onError: (reason) => {
+            if (reason === 'unavailable') toast({ icon: 'info', hue: 'blue', title: 'No voice available', body: 'This browser does not have a speech voice installed.' });
+          },
+        });
+      });
+      voiceSelect.addEventListener('change', () => {
+        stopSpeech();
+        set((st) => { st.settings.speechVoice = voiceSelect.value; });
+      });
+
+      const populateVoices = () => {
+        const voices = getAvailableVoices();
+        const best = getResolvedVoice();
+        const saved = store.state.settings.speechVoice || '';
+        const autoLabel = best && !saved ? `Automatic (${best.name})` : 'Automatic (best available)';
+        mount(voiceSelect,
+          h('option', { value: '' }, autoLabel),
+          voices.map((v) => {
+            const label = v.lang && !v.name.toLowerCase().includes(v.lang.toLowerCase()) ? `${v.name} (${v.lang})` : v.name;
+            return h('option', { value: v.voiceURI || v.name }, label);
+          }),
+        );
+        voiceSelect.value = voices.some((v) => (v.voiceURI || v.name) === saved) ? saved : '';
+        if (voiceRow) voiceRow.hidden = !voices.length;
+      };
+
+      voiceRow = row('Voice', 'Uses the voices built into your browser or device. Learntopia makes no requests of its own.', h('div.voice-picker', voiceSelect, testBtn));
+      populateVoices();
+      syncTestBtn();
+      ctx.d(subscribeVoices(populateVoices));
+      ctx.d(subscribeSpeech(syncTestBtn));
+    }
 
     const fileInput = h('input', { type: 'file', accept: 'application/json,.json', hidden: true });
     fileInput.addEventListener('change', async () => {
@@ -106,6 +156,23 @@ export default {
         row('Vibration', 'A light tap on phones that support it.', toggle({
           checked: s.settings.haptics, label: 'Vibration', onChange: (v) => set((st) => { st.settings.haptics = v; }),
         })),
+      ),
+
+      group('Reading aloud',
+        hasSpeech ? row('Read aloud', 'Show a quiet speaker button in lessons to read a step, hint or explanation aloud.', toggle({
+          checked: s.settings.speech !== false, label: 'Read aloud',
+          onChange: (v) => set((st) => { st.settings.speech = v; }),
+        })) : null,
+        row('Pronunciation hints', 'Subtly underline unfamiliar names and technical terms in lessons so you can tap to hear how they are said.', toggle({
+          checked: s.settings.pronunciation !== false, label: 'Pronunciation hints',
+          onChange: (v) => set((st) => { st.settings.pronunciation = v; }),
+        })),
+        hasSpeech ? row('Reading speed', null, segmented({
+          label: 'Reading speed', value: Number(s.settings.speechRate) || 1,
+          options: [{ value: 0.85, label: 'Slow' }, { value: 1, label: 'Normal' }, { value: 1.15, label: 'Fast' }, { value: 1.3, label: 'Faster' }],
+          onChange: (v) => set((st) => { st.settings.speechRate = v; }),
+        })) : null,
+        voiceRow,
       ),
 
       group('Learning',

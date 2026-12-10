@@ -24,6 +24,9 @@ import { icon } from '../ui/icon.js';
 import { mascot } from '../ui/mascot.js';
 import { chip } from '../ui/components.js';
 import { play } from '../core/audio.js';
+import { speechSupported, speakChunks, stopSpeech, getSpeechState, subscribeSpeech } from '../core/speech.js';
+import { stepToSpeechChunks, markdownToSpoken, chunkSpeech } from '../core/speech-text.js';
+import { enhancePronunciation, dismissPronunciation } from './pronounce.js';
 import { store } from '../core/store.js';
 import { clock, today } from '../core/dates.js';
 import { addActivity, todayRecord, XP } from '../core/progress.js';
@@ -101,6 +104,7 @@ export function createPlayer(opts) {
   const progressBar = h('div.player-progress', { role: 'progressbar', 'aria-label': `${label} progress`, 'aria-valuemin': '0', 'aria-valuemax': '100' }, progressFill);
   const comboEl = h('div.player-combo', { hidden: true, 'aria-hidden': 'true' });
   const exitBtn = h('button.icon-btn', { type: 'button', 'aria-label': 'Exit', title: 'Exit (your place is saved)' }, icon('x', 24));
+  const speakBtn = h('button.icon-btn.player-speak', { type: 'button', hidden: true, 'aria-label': 'Read aloud', 'aria-pressed': 'false', title: 'Read aloud (R)' }, icon('volume', 20));
   const stage = h('div.player-stage');
   const verdict = h('div.verdict', { hidden: true });
   const confidenceRow = h('div.confidence', { hidden: true });
@@ -114,7 +118,7 @@ export function createPlayer(opts) {
       h('div.player-actions', h('div.player-actions-left', hintBtn, revealBtn), primaryBtn),
     ),
   );
-  const topBar = h('header.player-top', exitBtn, progressBar, comboEl);
+  const topBar = h('header.player-top', exitBtn, progressBar, comboEl, speakBtn);
   const el = h('div.player', { dataset: { mode } },
     h('h1.sr-only', label),
     topBar,
@@ -122,7 +126,59 @@ export function createPlayer(opts) {
     bottom,
   );
 
-  exitBtn.addEventListener('click', () => onExit());
+  let screenSpeech = null;
+  let warnedUnavailable = false;
+  const miniSpeakBtns = new Map();
+  const speechOn = () => speechSupported() && store.state.settings.speech !== false;
+
+  function syncSpeakBtn(btn, active, idleLabel, size = 20, shortcut = '') {
+    btn.classList.toggle('is-speaking', active);
+    btn.setAttribute('aria-pressed', String(active));
+    btn.setAttribute('aria-label', active ? 'Stop reading' : idleLabel);
+    btn.title = active ? 'Stop reading (Esc)' : (shortcut ? `${idleLabel} (${shortcut})` : idleLabel);
+    mount(btn, icon(active ? 'square' : 'volume', active ? Math.max(12, size - 4) : size));
+  }
+
+  function refreshSpeakUI() {
+    const st = getSpeechState();
+    speakBtn.hidden = !(speechOn() && screenSpeech);
+    syncSpeakBtn(speakBtn, st.speaking && st.id === 'player-step', 'Read aloud', 20, 'R');
+    for (const [id, entry] of miniSpeakBtns) {
+      entry.btn.hidden = !speechOn();
+      syncSpeakBtn(entry.btn, st.speaking && st.id === id, entry.label, 15);
+    }
+  }
+
+  function playSpoken(id, chunks) {
+    const st = getSpeechState();
+    if (st.speaking && st.id === id) { stopSpeech(); return; }
+    dismissPronunciation();
+    speakChunks(chunks, {
+      id,
+      onError: (reason) => {
+        if (reason === 'unavailable' && !warnedUnavailable) {
+          warnedUnavailable = true;
+          toast({ icon: 'info', hue: 'blue', title: 'No voice available', body: 'This browser does not have a speech voice installed.' });
+        }
+      },
+    });
+  }
+
+  function makeMiniSpeak(id, getText, idleLabel) {
+    const btn = h('button.speak-mini', { type: 'button', hidden: !speechOn(), 'aria-label': idleLabel, 'aria-pressed': 'false', title: idleLabel }, icon('volume', 15));
+    btn.addEventListener('click', () => playSpoken(id, chunkSpeech(getText())));
+    miniSpeakBtns.set(id, { btn, label: idleLabel });
+    return btn;
+  }
+
+  d(subscribeSpeech(refreshSpeakUI));
+
+  exitBtn.addEventListener('click', () => { stopSpeech(); dismissPronunciation(); onExit(); });
+  speakBtn.addEventListener('click', () => {
+    const st = getSpeechState();
+    if (st.speaking && st.id === 'player-step') { stopSpeech(); return; }
+    if (screenSpeech) playSpoken('player-step', screenSpeech());
+  });
   primaryBtn.addEventListener('click', () => primaryAction());
   hintBtn.addEventListener('click', () => showHint());
   revealBtn.addEventListener('click', () => {
@@ -285,6 +341,10 @@ export function createPlayer(opts) {
   d(() => { window.removeEventListener('resize', fitSide); if (sizeWatcher) sizeWatcher.disconnect(); });
 
   function cleanupCurrent() {
+    stopSpeech();
+    dismissPronunciation();
+    miniSpeakBtns.clear();
+    screenSpeech = null;
     if (!current) return;
     try { if (current.renderer && current.renderer.destroy) current.renderer.destroy(); } catch (err) { console.error(err); }
     for (const w of current.widgets || []) w.destroy();
@@ -394,10 +454,13 @@ export function createPlayer(opts) {
     const inputAside = !!inputEl && !board && (SIDE_INPUT.has(step.type) || longChoice);
     const split = board ? 'board' : figuresEl || inputAside ? (inputAside ? 'input' : 'figure') : null;
     mine.sideEl = split && !board ? h('div.step-side', figuresEl, inputAside ? inputEl : null) : null;
+    mine.pronounceSeen = new Set();
+    const textEl = step.text ? mdBlock(step.text, 'md step-text') : null;
+    if (textEl) enhancePronunciation(textEl, mine.pronounceSeen);
     const article = h('article.step.rise-in', { dataset: { type: step.type, split }, tabindex: '-1' },
       badges.length ? h('div.step-badges', badges) : null,
       step.title ? h('h2.step-title', step.title) : null,
-      step.text ? mdBlock(step.text, 'md step-text') : null,
+      textEl,
       mine.sideEl,
       inputAside ? null : inputEl,
       mine.hintsEl,
@@ -408,6 +471,12 @@ export function createPlayer(opts) {
     mount(stage, article);
     watchSide(mine.sideEl);
     toTop();
+
+    const hasSpeakable = !!(step.title || step.text || step.template || (Array.isArray(step.options) && step.options.some((o) => o && o.text)));
+    screenSpeech = hasSpeakable
+      ? () => stepToSpeechChunks(step, { optionTexts: renderer && renderer.optionTexts ? renderer.optionTexts() : null })
+      : null;
+    refreshSpeakUI();
 
     // the streak flame in the header steps aside while a sober step is on screen
     if (step.tone === 'sober') comboEl.hidden = true;
@@ -464,15 +533,19 @@ export function createPlayer(opts) {
 
   function showInterstitial(item) {
     const remaining = queue.slice(pos + 1).filter((q) => !q.interstitial).length;
+    const title = remaining === 1 ? 'One to look at again' : `${remaining} to look at again`;
+    const body = mode === 'review'
+      ? 'A couple slipped away — completely normal. Seeing them once more now makes the next recall much easier.'
+      : 'Let’s revisit what tripped you up. Getting it right after a short gap is far more powerful than getting it right the first time.';
     setWide(false);
     watchSide(null);
     mount(stage, h('article.step.step-interstitial.rise-in', { tabindex: '-1' },
       mascot('think', { size: 130 }),
-      h('h2.step-title', remaining === 1 ? 'One to look at again' : `${remaining} to look at again`),
-      h('p.md', mode === 'review'
-        ? 'A couple slipped away — completely normal. Seeing them once more now makes the next recall much easier.'
-        : 'Let’s revisit what tripped you up. Getting it right after a short gap is far more powerful than getting it right the first time.'),
+      h('h2.step-title', title),
+      h('p.md', body),
     ));
+    screenSpeech = () => chunkSpeech(`${title}. ${markdownToSpoken(body)}`);
+    refreshSpeakUI();
     bottom.dataset.state = 'info';
     const here = pos;
     setPrimary('Let’s go', () => { if (pos === here) next(); }); // guard against double clicks
@@ -483,6 +556,8 @@ export function createPlayer(opts) {
   function showBroken(item, err) {
     console.error('[player] step failed to render', item && item.step && item.step.id, err);
     current = null;
+    screenSpeech = null;
+    refreshSpeakUI();
     setWide(false);
     watchSide(null);
     mount(stage, h('article.step.rise-in',
@@ -501,9 +576,15 @@ export function createPlayer(opts) {
     const { step } = current;
     if (current.hints >= step.hints.length) return;
     const i = current.hints++;
+    const hintBody = mdBlock(step.hints[i]);
+    enhancePronunciation(hintBody, current.pronounceSeen);
     const card = h('div.hint-card.rise-in',
-      h('div.hint-head', icon('lightbulb', 16), step.hints.length > 1 ? `Hint ${i + 1} of ${step.hints.length}` : 'Hint'),
-      mdBlock(step.hints[i]),
+      h('div.hint-head',
+        icon('lightbulb', 16),
+        step.hints.length > 1 ? `Hint ${i + 1} of ${step.hints.length}` : 'Hint',
+        makeMiniSpeak(`player-hint-${i}`, () => markdownToSpoken(step.hints[i]), 'Read hint aloud'),
+      ),
+      hintBody,
     );
     current.hintsEl.appendChild(card);
     play('hint');
@@ -675,10 +756,25 @@ export function createPlayer(opts) {
     // What a step shows inside itself once it is answered (the model answer of a "reflect" step)
     // is brought into view like the explanation: on a phone it would open behind the bottom bar.
     const shown = renderer.resultEl && renderer.resultEl.isConnected ? renderer.resultEl : null;
+    if (shown) {
+      const modelMd = shown.querySelector('.md');
+      if (modelMd) enhancePronunciation(modelMd, mine.pronounceSeen);
+      const eyebrow = shown.querySelector('.eyebrow');
+      if (eyebrow && step.model && !shown.querySelector('.speak-mini')) {
+        eyebrow.classList.add('reflect-head');
+        eyebrow.appendChild(makeMiniSpeak('player-model', () => markdownToSpoken(step.model), 'Read answer aloud'));
+      }
+    }
     if (step.explain) {
+      const explainBody = mdBlock(step.explain);
+      enhancePronunciation(explainBody, mine.pronounceSeen);
       mount(mine.explainEl, h('div.explain-card.rise-in',
-        h('div.explain-head', icon('message', 16), outcome.kind === 'predict' ? 'What is going on' : 'Why'),
-        mdBlock(step.explain),
+        h('div.explain-head',
+          icon('message', 16),
+          outcome.kind === 'predict' ? 'What is going on' : 'Why',
+          makeMiniSpeak('player-explain', () => markdownToSpoken(step.explain), 'Read explanation aloud'),
+        ),
+        explainBody,
       ));
       mine.explainEl.hidden = false;
       ensureVisible(mine.explainEl, shown || mine.explainEl);
@@ -719,6 +815,12 @@ export function createPlayer(opts) {
   /* ----------------------------------------------------------- keyboard */
   d.on(document, 'keydown', (ev) => {
     if (ev.defaultPrevented || ev.isComposing || document.querySelector('.modal-scrim')) return;
+    if (ev.key === 'Escape' && getSpeechState().speaking) {
+      ev.preventDefault();
+      stopSpeech();
+      dismissPronunciation();
+      return;
+    }
     const target = ev.target;
     const tag = target && target.tagName;
     if (ev.key === 'Enter') {
@@ -730,7 +832,11 @@ export function createPlayer(opts) {
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
     if (target && target.closest && target.closest('[data-keys="own"]')) return;
     if (current && current.state === 'idle' && current.renderer && current.renderer.onKey) {
-      if (current.renderer.onKey(ev)) ev.preventDefault();
+      if (current.renderer.onKey(ev)) { ev.preventDefault(); return; }
+    }
+    if (!ev.ctrlKey && !ev.metaKey && !ev.altKey && (ev.key === 'r' || ev.key === 'R') && !speakBtn.hidden) {
+      ev.preventDefault();
+      speakBtn.click();
     }
   });
 
@@ -740,6 +846,11 @@ export function createPlayer(opts) {
     if (intro) {
       setWide(false);
       mount(stage, intro);
+      const introParts = Array.from(intro.querySelectorAll('.eyebrow, h2, .md'))
+        .map((n) => (n.textContent || '').trim())
+        .filter(Boolean);
+      screenSpeech = introParts.length ? () => chunkSpeech(markdownToSpoken(introParts.join('\n'))) : null;
+      refreshSpeakUI();
       bottom.dataset.state = 'info';
       setPrimary(pos > 0 ? 'Resume' : 'Start', () => { play('step'); show(); });
       hintBtn.hidden = true;

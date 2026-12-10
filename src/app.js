@@ -8,6 +8,7 @@ import { clock } from './core/dates.js';
 import { route, start, setNotFound, current } from './core/router.js';
 import { h, mount, disposer, announce } from './core/dom.js';
 import { configureAudio } from './core/audio.js';
+import { configureSpeech, stopSpeech } from './core/speech.js';
 import { settleStreak } from './core/progress.js';
 import { checkAchievements } from './core/achievements.js';
 import { getCourses } from './core/content.js';
@@ -30,6 +31,11 @@ export function applySettings(settings = store.state.settings) {
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', dark ? '#16151C' : '#FAF5EA');
   configureAudio({ sound: settings.sound !== false, haptics: settings.haptics !== false });
+  configureSpeech({
+    enabled: settings.speech !== false,
+    rate: Number(settings.speechRate) || 1,
+    voiceURI: typeof settings.speechVoice === 'string' ? settings.speechVoice : '',
+  });
 }
 
 /* -------------------------------------------------------------- routes */
@@ -62,6 +68,7 @@ let renderToken = 0;
 let rerenderQueued = false;
 
 function teardown() {
+  stopSpeech();
   if (!active) return;
   try { active.ctx.d.run(); } catch (err) { console.error(err); }
   active = null;
