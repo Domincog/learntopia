@@ -275,7 +275,8 @@ function registerServiceWorker() {
   if (location.protocol !== 'https:' && !local) return;
   if (local && !force) return; // keep local development free of caching surprises
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch((err) => console.warn('[sw] registration failed', err));
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+      .catch((err) => console.warn('[sw] registration failed', err));
   });
 }
 

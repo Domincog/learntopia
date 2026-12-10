@@ -78,6 +78,13 @@ for (const f of kept) {
 const version = hash.digest('hex').slice(0, 12);
 writeFileSync(join(root, 'precache.json'), JSON.stringify({ version, files: ['./', ...kept] }, null, 1) + '\n');
 
+const swPath = join(root, 'sw.js');
+if (existsSync(swPath)) {
+  const sw = readFileSync(swPath, 'utf8');
+  const stamped = sw.replace(/const PRECACHE_VERSION = '[^']*';/, `const PRECACHE_VERSION = '${version}';`);
+  if (stamped !== sw) writeFileSync(swPath, stamped);
+}
+
 const widgets = readdirSync(join(root, 'src/widgets'))
   .filter((f) => f.endsWith('.js') && !['index.js', 'kit.js'].includes(f))
   .map((f) => f.replace(/\.js$/, ''))

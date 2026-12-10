@@ -27,4 +27,4 @@ jobs:
       - name: Offline file list is up to date
         run: |
           node tools/gen-precache.mjs
-          git diff --exit-code precache.json src/dev/widget-list.js
+          git diff --exit-code precache.json src/dev/widget-list.js sw.js

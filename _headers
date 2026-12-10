@@ -13,10 +13,46 @@
 /vendor/*
   Cache-Control: public, max-age=604800
 
+/
+  Cache-Control: no-cache
+
+/index.html
+  Cache-Control: no-cache
+
+/404.html
+  Cache-Control: no-cache
+
+/manifest.webmanifest
+  Cache-Control: no-cache
+
 /sw.js
   Cache-Control: no-cache
 
 /precache.json
+  Cache-Control: no-cache
+
+/src/*
+  Cache-Control: no-cache
+
+/assets/css/*
+  Cache-Control: no-cache
+
+/assets/geo/*
+  Cache-Control: no-cache
+
+/assets/body/*
+  Cache-Control: no-cache
+
+/content/index.js
+  Cache-Control: no-cache
+
+/content/kit.js
+  Cache-Control: no-cache
+
+/content/media.js
+  Cache-Control: no-cache
+
+/content/courses/*
   Cache-Control: no-cache
 
 /LICENSE
