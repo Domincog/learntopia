@@ -10,7 +10,7 @@
 - **Your courses** — Up Next rotates through courses you have started or added. Pause or resume a course on its Home card (or remove a course with no progress using **×**), or open its settings to choose a priority from 1 to 5.
 - **Preview and look through** — preview any course or lesson without touching saved progress, or click any finished lesson to look straight through its key takeaways, teaching screens, interactive figures and explanations without redoing it from scratch (with a one-click filter for key ideas and show/hide answers).
 - **Spaced review** with an open memory model (FSRS) and regenerated problems, so you practise the skill rather than recall an answer
-- **Private by construction** — no accounts, no tracking, no cookies, no server; progress lives in the learner's browser, can be exported, and syncs between devices with a link or a file that the other device merges (no server involved)
+- **Private by construction** — no accounts, no tracking, no cookies, no server; progress lives in the learner's browser, can be exported, and syncs between devices either automatically through your own Dropbox (browser-direct, sandboxed to an App folder) or manually with a link or file
 - **Works offline** and installs as an app (PWA)
 - **No build step, no dependencies** — plain HTML, CSS and JavaScript modules; a lesson is one small file
 - **Fits the screen it is on** — one column on a phone, question and interactive side by side on a laptop, larger on a big monitor
@@ -127,7 +127,7 @@ The included [`_headers`](_headers) file sets a strict Content-Security-Policy a
 
 **Custom domain.** The reference site runs at <https://learntopia.org>. That address appears in three places: `siteUrl` in [`src/config.js`](src/config.js), the canonical and Open Graph tags in [`index.html`](index.html), and [`robots.txt`](robots.txt) with [`sitemap.xml`](sitemap.xml). Change them if you host a copy somewhere else, then attach the domain to the Pages project under *Custom domains*.
 
-If you publish the source in a public repository, put its address in `repoUrl` in [`src/config.js`](src/config.js). The app then shows a "Source code" link and a "Suggest an edit" link at the end of every lesson that opens that lesson's file in the repository's web editor. The same file is where you rename the site.
+If you publish the source in a public repository, put its address in `repoUrl` in [`src/config.js`](src/config.js). The app then shows a "Source code" link and a "Suggest an edit" link at the end of every lesson that opens that lesson's file in the repository's web editor. The same file is where you rename the site or configure `dropbox.appKey` (a public OAuth 2.0 PKCE App Key for an App Folder app — no App Secret is ever used).
 
 ## Project layout
 

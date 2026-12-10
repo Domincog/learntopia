@@ -78,7 +78,7 @@ export default {
       h('section.section',
         h('div.panel.about-block',
           h('h2', 'Your data stays with you'),
-          h('p', `There are no accounts, no ads, no analytics and no cookies. Your progress is saved in this browser and nowhere else. `, h('a', { href: href('/settings') }, 'Settings'), ' lets you sync it to another device with a link, download a backup, or erase everything.'),
+          h('p', `There are no accounts, no ads, no analytics and no cookies. Your progress is saved in this browser and nowhere else unless you choose to sync it. `, h('a', { href: href('/settings') }, 'Settings'), ` lets you connect your own Dropbox for automatic sync (your browser talks straight to a single Apps/${(config.dropbox && config.dropbox.folderName) || config.name} folder — nothing touches a ${config.name} server), sync manually with a link, download a backup, or erase everything.`),
           h('p', 'Once a lesson has loaded it keeps working without an internet connection.'),
         ),
       ),

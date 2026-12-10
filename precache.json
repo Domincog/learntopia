@@ -1,5 +1,5 @@
 {
- "version": "aba5ffec2a4c",
+ "version": "352d55838cb6",
  "files": [
   "./",
   "assets/body/back.js",
@@ -463,6 +463,8 @@
   "src/core/content.js",
   "src/core/dates.js",
   "src/core/dom.js",
+  "src/core/dropbox-api.js",
+  "src/core/dropbox-sync.js",
   "src/core/geom.js",
   "src/core/highlight.js",
   "src/core/markdown.js",

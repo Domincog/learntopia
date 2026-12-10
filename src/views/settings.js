@@ -11,7 +11,7 @@ import { toast } from '../ui/toast.js';
 import { play } from '../core/audio.js';
 import { speechSupported, getAvailableVoices, getResolvedVoice, subscribeVoices, speakChunks, stopSpeech, getSpeechState, subscribeSpeech } from '../core/speech.js';
 import { download } from '../ui/download.js';
-import { install } from '../app.js';
+import { install, ensureDropboxSync } from '../app.js';
 
 function row(label, hint, control) {
   return h('div.setting',
@@ -122,6 +122,35 @@ export default {
       offline.textContent = 'Not supported by this browser.';
     }
 
+    const hasDropbox = () => { try { return !!localStorage.getItem('lemma:dropbox:v1'); } catch { return false; } };
+    const syncHint = h('span', 'Sync automatically with Dropbox, or carry progress with a one-time link or file. No Learntopia account needed.');
+    const syncBtn = h('a.btn.btn-sm', { href: href('/sync') }, icon('phone', 16), 'Sync');
+    if (hasDropbox()) {
+      let alive = true;
+      ctx.d(() => { alive = false; });
+      ensureDropboxSync().then((dbx) => {
+        if (!alive) return;
+        const paint = (st) => {
+          if (!st.connected) {
+            syncHint.textContent = 'Sync automatically with Dropbox, or carry progress with a one-time link or file. No Learntopia account needed.';
+            mount(syncBtn, icon('phone', 16), 'Sync');
+            return;
+          }
+          const who = st.account && (st.account.name || st.account.email);
+          const whoPart = who ? ` (${who})` : '';
+          if (st.state === 'syncing') syncHint.textContent = `Connected to Dropbox${whoPart} · Syncing…`;
+          else if (st.state === 'auth_required') syncHint.textContent = `Connected to Dropbox${whoPart} · Reconnect needed.`;
+          else if (st.state === 'offline') syncHint.textContent = `Connected to Dropbox${whoPart} · Offline — will sync when back online.`;
+          else if (st.state === 'error') syncHint.textContent = `Connected to Dropbox${whoPart} · Sync paused.`;
+          else if (st.lastSync) syncHint.textContent = `Connected to Dropbox${whoPart} · Synced ${dbx.formatRelativeTime(st.lastSync)}.`;
+          else syncHint.textContent = `Connected to Dropbox${whoPart}.`;
+          mount(syncBtn, icon('cloud', 16), 'Sync');
+        };
+        paint(dbx.status());
+        ctx.d(dbx.subscribe(paint));
+      }).catch(() => {});
+    }
+
     return h('div.page.page-narrow',
       h('header.page-head', h('h1', 'Settings')),
 
@@ -199,11 +228,10 @@ export default {
 
       group('Your data',
         h('p.small.muted', { style: { marginBottom: 'var(--s3)' } },
-          `${config.name} has no accounts and no servers. Your progress is stored only in this browser`,
-          store.persistent ? '.' : ' — and this browser is blocking storage, so it will be lost when you close the tab.',
-          ' Sync it to carry it to another device, or back it up to keep it safe.'),
-        row('Sync devices', 'Carry your progress to another phone or computer and merge it there. No account needed.',
-          h('a.btn.btn-sm', { href: href('/sync') }, icon('phone', 16), 'Sync')),
+          `${config.name} has no accounts and no servers. Your progress is stored in this browser`,
+          store.persistent ? '' : ' — and this browser is blocking storage, so it will be lost when you close the tab',
+          '. Sync it across devices with your own Dropbox or a link, or download a backup to keep it safe.'),
+        row('Sync devices', syncHint, syncBtn),
         row('Back up', 'Download everything as one file.', h('button.btn.btn-sm', {
           type: 'button',
           onclick: () => { download(`${config.name.toLowerCase()}-progress-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(store.exportData(), null, 2)); toast({ icon: 'download', hue: 'blue', title: 'Backup downloaded' }); },
@@ -217,12 +245,18 @@ export default {
         row('Start over', 'Erase all progress in this browser. To start one course, one part or one lesson again, use "Reset progress" at the bottom of that course\u2019s page.', h('button.btn.btn-sm.btn-danger', {
           type: 'button',
           onclick: async () => {
+            const linked = hasDropbox();
             const ok = await confirmDialog({
               title: 'Erase all progress?',
-              body: 'Your streak, XP, finished lessons and review schedule will be permanently deleted from this browser. This cannot be undone.',
+              body: linked
+                ? 'Your streak, XP, finished lessons and review schedule will be permanently deleted from this browser. Dropbox sync will also be disconnected on this device (the file in your Dropbox stays untouched).'
+                : 'Your streak, XP, finished lessons and review schedule will be permanently deleted from this browser. This cannot be undone.',
               confirmLabel: 'Erase everything', danger: true,
             });
             if (!ok) return;
+            if (linked) {
+              try { await (await ensureDropboxSync()).disconnect({ revoke: true }); } catch { /* ignore */ }
+            }
             store.reset();
             toast({ icon: 'trash', hue: 'red', title: 'All progress erased' });
             navigate('/');

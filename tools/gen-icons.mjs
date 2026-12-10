@@ -36,6 +36,7 @@ microscope orbit magnet waves activity trending-up hash divide equal rabbit turt
 paw:paw-print tree:tree-pine moon-star glasses hourglass alarm:alarm-clock swords key
 door:door-open box blocks cuboid joystick gamepad:gamepad-2 thumbs-up smile laugh quote focus
 crosshair milestone route signpost waypoints pin:map-pin navigation pointer mouse-click:mouse-pointer-click
+cloud
 `.trim().split(/\s+/);
 
 const out = {};

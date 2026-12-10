@@ -49,8 +49,35 @@ export const config = {
    * Take a name out of this list to switch that widget on again.
    */
   disabledWidgets: ['body-map'],
+  /**
+   * Optional Dropbox sync (OAuth 2.0 PKCE, browser-direct, App Folder only).
+   * No server and no App Secret are used. When `appKey` is set, learners can
+   * connect Dropbox with one click on #/sync; when empty, self-hosters can
+   * enter their own Dropbox App Key on that page or set it here.
+   *
+   * `redirectUris` lists origins registered under OAuth 2 in the Dropbox App
+   * Console. On any other origin (or inside an installed standalone PWA), the
+   * flow automatically falls back to Dropbox's copy-paste authorization code
+   * (like Joplin), so forks, preview URLs and local servers work too.
+   */
+  dropbox: {
+    /** Public Dropbox App Key (client_id). Never put an App Secret here. */
+    appKey: '1i5xqlvqgchicsd',
+    /** Name of the Dropbox App Folder under /Apps/ shown in UI copy. */
+    folderName: 'learntopia',
+    /** Single progress file stored inside the sandboxed Apps/<folderName> folder. */
+    filePath: '/learntopia-progress.json',
+    /**
+     * Optional registered OAuth 2 redirect URIs (exact origin + pathname).
+     * Left empty by default so every origin (learntopia.org, localhost, forks,
+     * installed PWAs) uses Dropbox's copy-paste authorization code flow (like
+     * Joplin) with zero redirect-URI setup required. Add 'https://learntopia.org/'
+     * here if you also register it in the Dropbox App Console for one-click redirect.
+     */
+    redirectUris: [],
+  },
   /** Semantic version of the app shell. */
-  version: '1.6.2',
+  version: '1.7.0',
   /**
    * localStorage key for all learner data. Bump only with a migration. (It
    * keeps the project's working name so that progress saved before the site

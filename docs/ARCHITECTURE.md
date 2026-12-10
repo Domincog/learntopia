@@ -29,7 +29,7 @@ There is no server-side state at all. Deploying is copying files.
 
 **Hash routing.** `#/course/algebra` works on every static host with zero configuration and survives being opened from a subdirectory. The router gives each history entry a key (kept in `history.state`); `app.js` remembers the scroll position under that key, so Back, Forward and a reload return to where the reader was, while a link always opens a page at its top.
 
-**Local-first data.** Everything a learner does is one JSON document under the `lemma:v1` key in `localStorage` (see `defaultState()` in `core/store.js`). There are no accounts and no server, so two devices sync by handing each other a snapshot (`core/sync.js`, the `#/sync` page): one device makes a link whose fragment carries the compressed snapshot (a fragment is never sent to a server), or saves a file; the other device shows what it holds and merges it on a button press. The merge keeps the further-along side of every lesson, review item and day, so it gives the same result in either order and repeating it changes nothing. Resetting a lesson (the "Reset progress" dialog on a course page) leaves a time stamp in `resets`, which stops an older snapshot from bringing the progress back. Export and import (Settings) remain as a whole-document backup and restore. `migrate()` upgrades older documents; bump `SCHEMA_VERSION` when the shape changes.
+**Local-first data.** Everything a learner does is one JSON document under the `lemma:v1` key in `localStorage` (see `defaultState()` in `core/store.js`). There are no accounts and no Learntopia server. Two devices can sync either manually by handing each other a snapshot (`core/sync.js`, the `#/sync` page — a link whose fragment carries the compressed snapshot, or a file) or automatically through the learner's own Dropbox (`core/dropbox-api.js` and `core/dropbox-sync.js`). Dropbox sync runs purely in the browser via OAuth 2.0 PKCE (no backend, no App Secret), keeps its credentials in a separate `lemma:dropbox:v1` key so tokens never leak into backups or sync links, and stores one JSON progress file inside a sandboxed App Folder (`Apps/Learntopia`). Both paths use the same lossless `mergeStates()` merge — keeping the further-along side of every lesson, review item, day, reset and course priority — and Dropbox uploads check the file's revision (`rev`) with automatic re-merge on conflict. Export and import (Settings) remain as a whole-document backup and restore. `migrate()` upgrades older documents; bump `SCHEMA_VERSION` when the shape changes.
 
 **Content as code.** A lesson is an ES module exporting a plain object. Using JavaScript rather than JSON or Markdown lets a step carry a problem *generator* (`gen(rng)`) and a `check(state)` function for interactive steps. `player/normalize.js` turns the forgiving authoring format into the strict shape the player needs and produces clear error messages; the command-line validator reuses exactly that code.
 
@@ -43,6 +43,8 @@ There is no server-side state at all. Deploying is copying files.
 | `router.js` | Hash router with `:params` and query strings; a key per history entry |
 | `store.js` | Load / save / migrate / export / import the learner document; change subscriptions |
 | `sync.js` | Snapshots for syncing devices: clean untrusted data, pack and compress into a link, read a link or file, merge two documents |
+| `dropbox-api.js` | Pure, zero-DOM Dropbox OAuth 2.0 PKCE and API v2 client + conflict-safe two-way sync engine |
+| `dropbox-sync.js` | Browser coordinator for optional automatic Dropbox sync (lazy-loaded only when connected or setting up) |
 | `dates.js` | Local-day keys and the app clock (shiftable for testing) |
 | `rng.js` | Seeded random numbers (mulberry32) |
 | `srs.js` | The review scheduler (FSRS model): `schedule()`, `retrievability()`, `gradeFrom()`, `interleave()` |
@@ -60,7 +62,7 @@ There is no server-side state at all. Deploying is copying files.
 | `confetti.js` | Canvas confetti |
 | `geom.js` | Geometry helpers shared by widgets and lesson checks |
 
-`srs.js`, `progress.js`, `sync.js`, `mathexpr.js`, `markdown.js`, `pronunciation.js`, `speech-text.js`, `rng.js`, `normalize.js`, `browse-model.js` and the interpreter have no DOM dependencies and are unit-tested with `node:test`.
+`srs.js`, `progress.js`, `sync.js`, `dropbox-api.js`, `mathexpr.js`, `markdown.js`, `pronunciation.js`, `speech-text.js`, `rng.js`, `normalize.js`, `browse-model.js` and the interpreter have no DOM dependencies and are unit-tested with `node:test`.
 
 ## The lesson player (`src/player`)
 
@@ -121,8 +123,8 @@ Use `#/dev/time` to move the app clock forward and watch reviews come due.
 
 ## Security and privacy
 
-- No third-party requests of any kind: fonts, KaTeX and icons are vendored.
-- `_headers` sets a Content-Security-Policy of `default-src 'self'` (inline *styles* are allowed because KaTeX needs them; inline scripts are not).
+- No third-party requests by default: fonts, KaTeX and icons are vendored, and the Dropbox sync module is not even loaded unless the learner connects Dropbox.
+- `_headers` sets a strict Content-Security-Policy (`default-src 'self'`; `connect-src` additionally permits `https://api.dropboxapi.com` and `https://content.dropboxapi.com` for optional Dropbox sync; inline *styles* are allowed because KaTeX needs them; inline scripts are not).
 - Lesson text is HTML-escaped before formatting; links are restricted to `http(s)`, `mailto` and in-app routes.
 - Learner-written code runs in an interpreter written in JavaScript with step and depth limits; it has no access to the page or the network.
 

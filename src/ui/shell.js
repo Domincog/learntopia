@@ -17,9 +17,9 @@ const NAV = [
   { path: '/courses', label: 'Courses', tab: 'Learn', icon: 'courses', match: /^\/course/ },
   { path: '/review', label: 'Review', icon: 'review', match: /^\/review/, badge: true },
   { path: '/puzzles', label: 'Puzzles', icon: 'puzzle', match: /^\/puzzles/ },
-  // On a phone the "Me" tab stands for all four pages. In the sidebar, Settings, How it works and
+  // On a phone the "Me" tab stands for these pages. In the sidebar, Settings, How it works and
   // Support have links of their own, so "Progress" lights up only for the progress page itself.
-  { path: '/profile', label: 'Progress', tab: 'Me', icon: 'stats', match: /^\/(profile|settings|about|support)/, sideMatch: /^\/profile/ },
+  { path: '/profile', label: 'Progress', tab: 'Me', icon: 'stats', match: /^\/(profile|settings|sync|about|support)/, sideMatch: /^\/profile/ },
 ];
 
 function wordmark() {
@@ -27,6 +27,17 @@ function wordmark() {
     brandMark(34),
     h('span', config.name, h('span.wordmark-dot', '.')),
   );
+}
+
+function shortSyncAge(at) {
+  if (!at) return 'connected';
+  const diff = Math.max(0, Date.now() - at);
+  if (diff < 45 * 1000) return 'synced just now';
+  const mins = Math.round(diff / 60000);
+  if (mins < 60) return `synced ${mins}m ago`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `synced ${hours}h ago`;
+  return 'synced';
 }
 
 export function createShell() {
@@ -45,6 +56,7 @@ export function createShell() {
   });
 
   const statusCard = h('div.status-card');
+  const syncFoot = h('a.sync-foot', { href: href('/sync'), hidden: true });
   const topStats = h('div.topbar-stats');
 
   const sidebar = h('aside.sidebar', { 'aria-label': 'Main' },
@@ -52,6 +64,7 @@ export function createShell() {
     h('nav.nav', { 'aria-label': 'Sections' }, navLinks.map((n) => n.el)),
     h('div.sidebar-foot',
       statusCard,
+      syncFoot,
       h('nav.nav', { 'aria-label': 'More' },
         h('a.nav-item', { href: href('/settings') }, icon('settings', 20), h('span', 'Settings')),
         h('a.nav-item', { href: href('/about') }, icon('info', 20), h('span', 'How it works')),
@@ -63,6 +76,45 @@ export function createShell() {
   const topbar = h('header.topbar', wordmark(), topStats);
   const tabbar = h('nav.tabbar', { 'aria-label': 'Sections' }, tabs.map((t) => t.el));
   const el = h('div.shell', sidebar, h('div.shell-col', topbar, main), tabbar);
+
+  let lastSyncStatus = null;
+  let ageTimer = null;
+
+  function renderSyncFoot(status) {
+    lastSyncStatus = status && status.connected ? status : null;
+    if (!lastSyncStatus) {
+      syncFoot.hidden = true;
+      if (ageTimer) { clearInterval(ageTimer); ageTimer = null; }
+      return;
+    }
+    syncFoot.hidden = false;
+    syncFoot.classList.toggle('is-warn', lastSyncStatus.state === 'auth_required' || lastSyncStatus.state === 'error');
+    let ic;
+    let label;
+    if (lastSyncStatus.state === 'syncing') {
+      ic = icon('refresh', { size: 14, cls: 'sync-spin' });
+      label = 'Syncing with Dropbox…';
+    } else if (lastSyncStatus.state === 'auth_required') {
+      ic = icon('alert', 14);
+      label = 'Dropbox · reconnect';
+    } else if (lastSyncStatus.state === 'offline') {
+      ic = icon('offline', 14);
+      label = 'Dropbox · offline';
+    } else if (lastSyncStatus.state === 'error') {
+      ic = icon('alert', 14);
+      label = 'Dropbox · sync paused';
+    } else {
+      ic = icon('cloud', 14);
+      label = `Dropbox · ${shortSyncAge(lastSyncStatus.lastSync)}`;
+    }
+    syncFoot.title = lastSyncStatus.lastError || 'Dropbox sync — click to manage';
+    mount(syncFoot, ic, h('span', label));
+    if (!ageTimer) {
+      ageTimer = setInterval(() => { if (lastSyncStatus && lastSyncStatus.state === 'idle') renderSyncFoot(lastSyncStatus); }, 60000);
+    }
+  }
+
+  window.addEventListener('lemma:dropbox-status', (ev) => renderSyncFoot(ev.detail));
 
   function refreshStats() {
     const state = store.state;
@@ -115,6 +167,8 @@ export function createShell() {
       if (a.getAttribute('href') === href(path)) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
     }
+    if (path === '/sync') syncFoot.setAttribute('aria-current', 'page');
+    else syncFoot.removeAttribute('aria-current');
     refreshStats();
   }
 

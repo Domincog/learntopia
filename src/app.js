@@ -183,6 +183,7 @@ async function render(match, { keepScroll = false } = {}) {
   }
   navigated = true;
   scrollSettled = true;
+  if (dropboxSyncRef) dropboxSyncRef.notifyRouteChange();
   warmUp();
 }
 
@@ -208,6 +209,53 @@ function warmUp() {
 }
 
 let navigated = false;
+let dropboxSyncRef = null;
+let dropboxSyncLoad = null;
+
+function hasSavedDropbox() {
+  try { return !!localStorage.getItem('lemma:dropbox:v1'); } catch { return false; }
+}
+
+function hasPendingDropboxOAuth() {
+  try {
+    return !!(sessionStorage.getItem('lemma:dropbox:oauth') || localStorage.getItem('lemma:dropbox:oauth'));
+  } catch {
+    return false;
+  }
+}
+
+/** Intercept a Dropbox OAuth redirect (?code=...&state=...) before the hash router runs. */
+function takeDropboxOAuthCallback() {
+  if (!location.search || !hasPendingDropboxOAuth()) return null;
+  const params = new URLSearchParams(location.search);
+  const code = params.get('code');
+  const error = params.get('error');
+  const state = params.get('state');
+  if (!code && !error) return null;
+  try { history.replaceState(null, '', `${location.pathname}#/sync`); } catch { location.hash = '#/sync'; }
+  return {
+    code: code || '',
+    state: state || '',
+    error: error || '',
+    errorDescription: params.get('error_description') || '',
+  };
+}
+
+/** Load and initialise the optional Dropbox sync module on demand (never fetched unless used). */
+export function ensureDropboxSync() {
+  if (!dropboxSyncLoad) {
+    dropboxSyncLoad = import('./core/dropbox-sync.js').then(({ dropboxSync }) => {
+      dropboxSyncRef = dropboxSync;
+      dropboxSync.init({
+        onRemoteMerge: () => {
+          store.update((s) => checkAchievements(s, clock.now(), getCourses()), { silent: true });
+        },
+      });
+      return dropboxSync;
+    });
+  }
+  return dropboxSyncLoad;
+}
 
 function queueRerender() {
   if (rerenderQueued) return;
@@ -254,6 +302,15 @@ function boot() {
     if (snap !== lastSettings) { lastSettings = snap; applySettings(state.settings); }
     if (active && active.view.live) queueRerender();
   });
+
+  const oauthCallback = takeDropboxOAuthCallback();
+  if (oauthCallback) {
+    ensureDropboxSync()
+      .then((dbx) => dbx.completeOAuthCallback(oauthCallback))
+      .catch((err) => console.warn('[dropbox] oauth callback failed', err));
+  } else if (hasSavedDropbox()) {
+    ensureDropboxSync().catch((err) => console.warn('[dropbox] init failed', err));
+  }
 
   start((match) => render(match));
   registerServiceWorker();

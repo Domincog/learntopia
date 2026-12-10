@@ -1,22 +1,25 @@
 /**
- * Sync devices: carry progress to another phone or computer and merge it there.
+ * Sync devices: keep progress in step across your phone and computer.
  *
- *   #/sync              send from this device, or bring progress in
- *   #/sync?d=lt1.…      a sync link opened on the receiving device
+ *   #/sync              connect Dropbox for automatic sync, or use a link / file
+ *   #/sync?d=lt1.…      a one-time sync link opened on the receiving device
  *
- * There is no server, so nothing happens in the background: one device makes a
- * link (or a file), the other opens it and merges. The rules of a merge are in
- * src/core/sync.js. Nothing is merged without the learner pressing the button,
- * and a merge can be undone while this page stays open.
+ * Learntopia still has no accounts and no server of its own. Dropbox sync talks
+ * straight from the browser to a single file inside the app's sandboxed Dropbox
+ * folder (OAuth 2.0 PKCE), while one-time links and files remain available with
+ * no cloud storage at all. Both paths use the same lossless merge in
+ * src/core/sync.js.
  */
-import { h } from '../core/dom.js';
+import { h, mount } from '../core/dom.js';
 import { href, replaceAddress } from '../core/router.js';
 import { store } from '../core/store.js';
 import { config } from '../config.js';
 import { clock, dayKey, formatDay } from '../core/dates.js';
 import { encodeSync, decodeSync, syncLink, mergeStates, describe } from '../core/sync.js';
+import { ensureDropboxSync } from '../app.js';
 import { icon } from '../ui/icon.js';
-import { plural } from '../ui/components.js';
+import { plural, chip, toggle } from '../ui/components.js';
+import { confirmDialog } from '../ui/modal.js';
 import { toast } from '../ui/toast.js';
 import { download } from '../ui/download.js';
 
@@ -64,6 +67,221 @@ async function copyText(text) {
   }
 }
 
+function statusChip(status) {
+  if (status.connecting) return chip('Connecting…', { hue: 'blue' });
+  if (!status.connected) return null;
+  if (status.state === 'syncing') return chip('Syncing…', { hue: 'blue' });
+  if (status.state === 'auth_required') return chip('Reconnect needed', { hue: 'orange', icon: 'alert' });
+  if (status.state === 'offline') return chip('Offline', { icon: 'offline' });
+  if (status.state === 'error') return chip('Sync paused', { hue: 'orange', icon: 'alert' });
+  return chip('Connected', { hue: 'green', icon: 'check' });
+}
+
+function exactTimeTitle(at) {
+  if (!at) return null;
+  try { return new Date(at).toLocaleString(); } catch { return null; }
+}
+
+function buildDropboxPanel(dbx, status, { onConnectedChanged, preparedAuthUrl = null }) {
+  const head = h('div.sync-dropbox-head',
+    h('h2', { id: 'sync-dropbox-title' }, icon('cloud', 20), 'Dropbox'),
+    statusChip(status),
+  );
+
+  const connectControl = (label) => preparedAuthUrl
+    ? h('a.btn.btn-primary', {
+      href: preparedAuthUrl,
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      onclick: () => { dbx.activatePreparedCodeConnect(); },
+    }, icon('cloud', 18), label)
+    : h('button.btn.btn-primary', {
+      type: 'button',
+      onclick: () => dbx.startConnect(),
+    }, icon('cloud', 18), label);
+
+  // Connecting (completing OAuth redirect or code exchange)
+  if (status.connecting) {
+    return h('section.panel.sync-panel.sync-dropbox', { 'aria-labelledby': 'sync-dropbox-title' },
+      head,
+      h('div.sync-busy', { role: 'status' }, h('div.spinner'), h('span', 'Connecting to Dropbox and syncing your progress…')),
+    );
+  }
+
+  // Waiting for Joplin-style pasted authorization code (initial connect or reconnect)
+  if (status.pendingCode) {
+    const codeInput = h('input.input', {
+      type: 'text',
+      id: 'sync-dropbox-code',
+      placeholder: 'Paste authorization code here',
+      autocomplete: 'off',
+      autocapitalize: 'off',
+      spellcheck: false,
+    });
+    const finish = async () => {
+      const res = await dbx.finishCodeConnect(codeInput.value);
+      if (res.ok) {
+        toast({ icon: 'check', hue: 'green', title: 'Dropbox connected' });
+        onConnectedChanged();
+      }
+    };
+    codeInput.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); finish(); } });
+    requestAnimationFrame(() => { try { codeInput.focus({ preventScroll: true }); } catch { /* ignore */ } });
+
+    return h('section.panel.sync-panel.sync-dropbox', { 'aria-labelledby': 'sync-dropbox-title' },
+      head,
+      h('p', 'Approve access in the Dropbox tab, copy the authorization code it shows you, and paste it below.'),
+      status.pendingCode.authUrl
+        ? h('p.small', h('a', { href: status.pendingCode.authUrl, target: '_blank', rel: 'noopener noreferrer' }, 'Open Dropbox authorization page', ' ', icon('external', 14)))
+        : null,
+      status.lastError ? h('p.sync-problem', { role: 'alert' }, icon('alert', 18), h('span', status.lastError)) : null,
+      h('label.small.muted', { for: 'sync-dropbox-code' }, 'Authorization code'),
+      codeInput,
+      h('div.sync-actions',
+        h('button.btn.btn-primary', { type: 'button', onclick: finish }, icon('check', 18), 'Finish connecting'),
+        h('button.btn.btn-ghost', { type: 'button', onclick: () => dbx.cancelConnect() }, 'Cancel'),
+      ),
+    );
+  }
+
+  // Connected
+  if (status.connected) {
+    const acct = status.account;
+    const who = acct && acct.name
+      ? [h('b', acct.name), acct.email ? ` (${acct.email})` : null]
+      : acct && acct.email
+        ? [h('b', acct.email)]
+        : ['your Dropbox account'];
+
+    const syncedText = status.state === 'syncing'
+      ? 'Syncing now…'
+      : status.lastSync
+        ? `Last synced ${dbx.formatRelativeTime(status.lastSync)}`
+        : 'Ready to sync';
+
+    const fileDisplay = `Apps/${status.folderName}${status.filePath}`;
+    const summary = status.lastSummary && status.lastSummary.changed ? status.lastSummary : null;
+    const pulledText = summary ? gains(summary) : '';
+    const pulledNote = !summary ? null : pulledText
+      ? h('p', 'Brought over from Dropbox: ', h('b', pulledText), '.')
+      : summary.cleared
+        ? h('p', `${plural(summary.cleared, 'lesson')} reset on another device ${summary.cleared === 1 ? 'was' : 'were'} cleared here too.`)
+        : summary.rotation
+          ? h('p', 'Your active courses and priorities were brought up to date from Dropbox.')
+          : null;
+
+    const syncBtn = status.state === 'auth_required'
+      ? connectControl('Reconnect Dropbox')
+      : h('button.btn.btn-primary', {
+        type: 'button',
+        disabled: status.state === 'syncing',
+        onclick: async () => {
+          const res = await dbx.syncNow({ manual: true });
+          if (res.ok) {
+            const added = res.localChanged && res.summary ? gains(res.summary) : '';
+            const body = added
+              ? `Brought over ${added}.`
+              : res.outcome === 'pushed'
+                ? 'Your latest progress is saved in Dropbox.'
+                : 'This device and Dropbox are already in step.';
+            toast({ icon: 'check', hue: 'green', title: 'Synced with Dropbox', body });
+          } else if (res.kind !== 'offline') {
+            toast({ icon: 'alert', hue: 'red', title: 'Could not sync', body: res.error });
+          }
+        },
+      }, icon('refresh', { size: 18, cls: status.state === 'syncing' ? 'sync-spin' : '' }), status.state === 'syncing' ? 'Syncing…' : 'Sync now');
+
+    const disconnectBtn = h('button.btn.btn-ghost', {
+      type: 'button',
+      onclick: async () => {
+        const ok = await confirmDialog({
+          title: 'Disconnect Dropbox on this device?',
+          body: 'Your local progress and the progress file in your Dropbox will both stay intact. This device will simply stop syncing automatically.',
+          confirmLabel: 'Disconnect',
+        });
+        if (!ok) return;
+        await dbx.disconnect({ revoke: true });
+        toast({ icon: 'cloud', hue: 'blue', title: 'Dropbox disconnected' });
+        onConnectedChanged();
+      },
+    }, 'Disconnect');
+
+    return h('section.panel.sync-panel.sync-dropbox', { 'aria-labelledby': 'sync-dropbox-title' },
+      head,
+      h('p.sync-facts', 'Connected to ', who),
+      h('p.small.muted', { title: exactTimeTitle(status.lastSync) },
+        h('code.sync-path', fileDisplay), ' · ', syncedText),
+
+      status.state === 'offline'
+        ? h('p.small.muted', status.lastError || 'You are offline. Progress stays saved on this device and will sync once you are back online.')
+        : status.lastError
+          ? h('p.sync-problem', { role: 'alert' }, icon('alert', 18), h('span', status.lastError))
+          : null,
+
+      pulledNote
+        ? h('div.sync-dropbox-note',
+          pulledNote,
+          h('a.link-btn.small', { href: href('/') }, 'Carry on learning →'),
+        )
+        : null,
+
+      h('div.sync-actions', syncBtn, disconnectBtn),
+
+      h('div.sync-auto-row',
+        h('div.grow',
+          h('div.setting-label', 'Automatic sync'),
+          h('div.setting-hint', `Sync quietly when you open ${config.name} and after you finish lessons or reviews.`),
+        ),
+        toggle({
+          checked: status.auto,
+          label: 'Automatic sync',
+          onChange: (v) => dbx.setAutoSync(v),
+        }),
+      ),
+    );
+  }
+
+  // Disconnected — default state
+  if (status.configured) {
+    return h('section.panel.sync-panel.sync-dropbox', { 'aria-labelledby': 'sync-dropbox-title' },
+      head,
+      h('p', `Sync automatically across your phone and computer using a single file inside a dedicated `, h('code.sync-path', `Apps/${status.folderName}`), ` folder in your own Dropbox. ${config.name} cannot see any other files, and nothing passes through a ${config.name} server.`),
+      status.lastError ? h('p.sync-problem', { role: 'alert' }, icon('alert', 18), h('span', status.lastError)) : null,
+      h('div.sync-actions', connectControl('Connect Dropbox')),
+      h('p.small.muted', 'Progress from each device is merged without throwing anything away. Theme, sound and voice preferences stay specific to each device.'),
+    );
+  }
+
+  // Disconnected — self-hosted copy without a built-in App Key in src/config.js
+  const appKeyInput = h('input.input', {
+    type: 'text',
+    id: 'sync-dropbox-appkey',
+    placeholder: 'Paste your Dropbox App key',
+    autocomplete: 'off',
+    autocapitalize: 'off',
+    spellcheck: false,
+  });
+  const startCustom = () => dbx.startConnect({ customAppKey: appKeyInput.value });
+  appKeyInput.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); startCustom(); } });
+
+  return h('section.panel.sync-panel.sync-dropbox', { 'aria-labelledby': 'sync-dropbox-title' },
+    head,
+    h('p', `Sync automatically across devices using a single file in your own Dropbox. Everything talks directly from your browser to Dropbox — ${config.name} has no server of its own.`),
+    status.lastError ? h('p.sync-problem', { role: 'alert' }, icon('alert', 18), h('span', status.lastError)) : null,
+    h('details.sync-details', { open: !!status.lastError },
+      h('summary', 'Set up with a Dropbox App key'),
+      h('div.sync-custom-key',
+        h('p.small.muted', 'Create a free Scoped App Folder app in the ', h('a', { href: 'https://www.dropbox.com/developers/apps/create', target: '_blank', rel: 'noopener noreferrer' }, 'Dropbox App Console'), ', enable ', h('code', 'files.metadata.read'), ', ', h('code', 'files.content.read'), ', ', h('code', 'files.content.write'), ' and ', h('code', 'account_info.read'), ', then paste the public App key (never the App secret) below.'),
+        h('label.small.muted', { for: 'sync-dropbox-appkey' }, 'Dropbox App key'),
+        appKeyInput,
+        h('div.sync-actions',
+          h('button.btn.btn-primary', { type: 'button', onclick: startCustom }, icon('cloud', 18), 'Connect Dropbox'),
+        ),
+      ),
+    ),
+  );
+}
+
 export default {
   title: 'Sync devices',
   async render(ctx) {
@@ -75,6 +293,7 @@ export default {
       replaceAddress('/sync');
     }
 
+    const dbx = await ensureDropboxSync();
     const state = store.state;
     const mine = describe(state);
     const take = async (text) => {
@@ -143,6 +362,44 @@ export default {
       );
     }
 
+    /* ---- Dropbox automatic sync ---- */
+    const initialStatus = dbx.status();
+    let prevConnected = initialStatus.connected;
+    let preparedAuthUrl = null;
+    let alive = true;
+    ctx.d(() => { alive = false; });
+
+    const dropboxHost = h('div.sync-dropbox-host');
+    const refreshPrepared = (status) => {
+      if (status.pendingCode || status.connecting) return;
+      if (status.connected && status.state !== 'auth_required') return;
+      if (!status.configured && !status.connected) return;
+      dbx.prepareCodeConnect().then((prep) => {
+        if (!alive) return;
+        const nextUrl = prep ? prep.authUrl : null;
+        if (nextUrl === preparedAuthUrl) return;
+        preparedAuthUrl = nextUrl;
+        const cur = dbx.status();
+        if (!cur.pendingCode && !cur.connecting && (!cur.connected || cur.state === 'auth_required')) {
+          mount(dropboxHost, buildDropboxPanel(dbx, cur, { onConnectedChanged: () => ctx.rerender(), preparedAuthUrl }));
+        }
+      }).catch(() => {});
+    };
+
+    const drawDropbox = (status) => {
+      if (status.connected !== prevConnected) {
+        prevConnected = status.connected;
+        ctx.rerender();
+        return;
+      }
+      if (status.pendingCode) preparedAuthUrl = null;
+      else refreshPrepared(status);
+      mount(dropboxHost, buildDropboxPanel(dbx, status, { onConnectedChanged: () => ctx.rerender(), preparedAuthUrl }));
+    };
+    mount(dropboxHost, buildDropboxPanel(dbx, initialStatus, { onConnectedChanged: () => ctx.rerender(), preparedAuthUrl }));
+    refreshPrepared(initialStatus);
+    ctx.d(dbx.subscribe(drawDropbox));
+
     /* ---- send from this device ---- */
     const linkBox = h('textarea.textarea.sync-link', { readonly: true, rows: 3, 'aria-label': 'Sync link', onfocus: (ev) => ev.target.select() });
     const sizeNote = h('p.small.muted', { hidden: true }, 'You have a lot of progress, so this link is long. If an app cuts it short, save the file instead and open it on the other device.');
@@ -205,6 +462,17 @@ export default {
       ),
     );
 
+    const manualPanels = mine.empty ? [receivePanel, sendPanel] : [sendPanel, receivePanel];
+    const manualBlock = initialStatus.connected
+      ? h('details.sync-manual', { open: !!problem },
+        h('summary', 'Sync manually with a link or file instead'),
+        h('div.sync-manual-body', manualPanels),
+      )
+      : [
+        h('div.sync-divider-label', 'Or sync without Dropbox'),
+        ...manualPanels,
+      ];
+
     const top = incomingPanel || mergedPanel;
     if (top) requestAnimationFrame(() => { try { top.focus({ preventScroll: true }); top.scrollIntoView({ block: 'nearest' }); } catch { /* ignore */ } });
 
@@ -213,11 +481,12 @@ export default {
       h('a.back-link', { href: href('/settings') }, icon('arrow-left', 18), 'Settings'),
       h('header.page-head',
         h('h1', 'Sync devices'),
-        h('p.muted', `${config.name} has no accounts and no server, so two devices sync by handing a snapshot of your progress from one to the other. The device that receives it merges it in. A merge never throws progress away, so you can do it in either direction, as often as you like.`),
+        h('p.muted', `Keep your progress in step across your phone and computer — automatically through your own Dropbox, or by hand with a link or file. ${config.name} has no accounts and no server of its own.`),
       ),
       top,
-      mine.empty ? [receivePanel, sendPanel] : [sendPanel, receivePanel],
-      lastSync ? h('p.small.faint.center', `Last merge on this device: ${formatDay(dayKey(lastSync))}.`) : null,
+      dropboxHost,
+      manualBlock,
+      !initialStatus.connected && lastSync ? h('p.small.faint.center', `Last manual merge on this device: ${formatDay(dayKey(lastSync))}.`) : null,
     );
   },
 };
