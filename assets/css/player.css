@@ -620,3 +620,65 @@
 @media (min-width: 1000px) and (min-height: 900px) {
   .player-stage { padding-top: clamp(1.5rem, 5vh, 3.5rem); }
 }
+
+/* Look back shares the top bar with audio. Keep the progress bar flexible
+   even with the streak counter and enlarged text on a small phone. */
+.player-look-back { flex: none; min-height: 44px; padding: 0 0.45rem; color: var(--ink-2); }
+@media (max-width: 480px) {
+  .player-top:has(.player-look-back:not([hidden])) { gap: 4px; padding-inline: 6px; }
+  .player-look-back { gap: 5px; padding-inline: 4px; }
+  .player-combo { min-width: 0; }
+}
+@media (max-width: 359px) {
+  .player-look-back svg { display: none; }
+  .idea-head .eyebrow { font-size: min(var(--fs-xs), 3.8vw); }
+  .idea-foot .btn.btn-primary { font-size: var(--fs-sm); padding-inline: 6px; }
+}
+
+/* Only the idea scrolls. Navigation and the way back stay in reach. */
+html:has(.look-back[open]) { overflow: hidden; }
+.look-back {
+  --gutter: clamp(14px, 4vw, 26px);
+  width: min(42rem, 100% - 24px);
+  max-width: none;
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  color: var(--ink);
+  overflow: hidden;
+}
+.look-back[open] { display: flex; flex-direction: column; }
+.look-back::backdrop { background: var(--scrim); }
+.idea-head, .idea-foot { display: flex; align-items: center; justify-content: space-between; flex: none; }
+.idea-head { padding: 4px 6px 4px var(--gutter); border-bottom: 1px solid var(--hair); }
+.idea-nav { display: flex; align-items: center; font-weight: 750; font-variant-numeric: tabular-nums; }
+/* Keep the arrow targets in place as the size of the example changes. */
+.look-back:has(.idea-nav) { --top: clamp(12px, 12dvh - 56px, 96px); margin-block: var(--top) auto; max-height: calc(100dvh - var(--top) - 14px); }
+@media (min-width: 480px) {
+  .idea-head { display: grid; grid-template-columns: 1fr auto 1fr; padding-inline: var(--gutter); }
+  .idea-head > .icon-btn { grid-column: 3; justify-self: end; margin-right: -10px; }
+}
+.idea-nav button:disabled { color: var(--ink-3); opacity: 0.4; cursor: default; background: transparent; }
+.idea-scroll { overflow: auto; overscroll-behavior: contain; padding: var(--s4) var(--gutter) var(--s5); }
+.idea-scroll:focus-visible { outline-offset: -3px; }
+.idea-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); margin-top: var(--s4); }
+.idea-content .explain-card { margin: 0; }
+.idea-foot { padding: 10px var(--gutter) 14px; gap: var(--s3); border-top: 1px solid var(--hair); }
+.idea-foot .btn { margin-left: auto; white-space: normal; padding-inline: var(--s3); }
+.idea-foot .speak-mini { margin: 0; width: 44px; height: 44px; flex: none; color: var(--ink-2); }
+.idea-foot .speak-mini svg { width: 20px; height: 20px; }
+@media (max-width: 480px) {
+  .idea-foot .btn { flex: 1; }
+  .idea-head .eyebrow { letter-spacing: 0.04em; }
+}
+@media (min-width: 1024px) {
+  /* Give examples room beside the diagram, as in the lesson itself. */
+  .look-back:has(.step-figures) { width: min(65rem, 100% - 5rem); }
+  .idea-content:has(.step-figures) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--s6);
+    align-items: start;
+  }
+  .idea-content .step-figures { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  .idea-content .step-figures:only-child { grid-column: 1 / -1; }
+}

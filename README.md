@@ -8,6 +8,7 @@
 - **The human body** — published anatomical plates, micrographs, scans and medical illustrations from Wikimedia Commons, with the parts outlined on the picture so that they can be tapped, explored and found ([guide](docs/IMAGES.md#parts-of-a-picture)). Things with a true shape are sourced, not drawn. An interactive anatomy diagram drawn in code is kept in the code base but switched off until its drawings have been reviewed ([status](docs/BODY.md))
 - **Health and money courses written with care** — sourced to current guidance, each checked by a second reviewer, never asking for your own health or financial data; general education, not medical or financial advice ([how they are written](docs/HEALTH.md))
 - **Your courses** — Up Next rotates through courses you have started or added. Pause or resume a course on its Home card (or remove a course with no progress using **×**), or open its settings to choose a priority from 1 to 5.
+- **Look back** — revisit earlier explanations, worked examples and interactive figures without leaving a lesson. Return to the same question with your draft answer, selections and hints intact.
 - **Preview and look through** — preview any course or lesson without touching saved progress, or click any finished lesson to look straight through its key takeaways, teaching screens, interactive figures and explanations without redoing it from scratch (with a one-click filter for key ideas and show/hide answers).
 - **Spaced review** with an open memory model (FSRS) and regenerated problems, so you practise the skill rather than recall an answer
 - **Private by construction** — no accounts, no tracking, no cookies, no server; progress lives in the learner's browser, can be exported, and syncs between devices either automatically through your own Dropbox (browser-direct, sandboxed to an App folder) or manually with a link or file
@@ -212,6 +213,8 @@ Plays every lesson in a headless browser at laptop and phone sizes and fails if 
 ```bash
 npm install --no-save playwright && npx playwright install chromium
 ```
+
+Run `node tools/look-back.mjs` to check Look back in a live lesson, including draft answers, independent sliders, keyboard focus and resuming on a phone or laptop.
 
 ```bash
 npm run a11y

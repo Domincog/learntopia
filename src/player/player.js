@@ -14,7 +14,9 @@
  * decides what happens with the results (see views/lesson.js, review-session.js).
  */
 import { h, mount, cx, disposer, announce, reducedMotion, toTop } from '../core/dom.js';
-import { makeRng, randomSeed } from '../core/rng.js';
+import { stepRng, randomSeed } from '../core/rng.js';
+import { earlierIdeas, lessonIdea } from './browse-model.js';
+import { openLookBack } from './look-back.js';
 import { resolveStep } from './normalize.js';
 import { RENDERERS, attemptsAllowed } from './steps.js';
 import { createWidget, preloadWidget } from '../widgets/index.js';
@@ -99,12 +101,17 @@ export function createPlayer(opts) {
   let totalMs = 0;
   let finished = false;
   let primaryAction = () => {};
+  let closeLookBack = null;
+  const ideas = mode === 'lesson' ? earlierIdeas(items, pos, seed) : [];
 
   /* ------------------------------------------------------------ skeleton */
   const progressFill = h('i');
   const progressBar = h('div.player-progress', { role: 'progressbar', 'aria-label': `${label} progress`, 'aria-valuemin': '0', 'aria-valuemax': '100' }, progressFill);
   const comboEl = h('div.player-combo', { hidden: true, 'aria-hidden': 'true' });
   const exitBtn = h('button.icon-btn', { type: 'button', 'aria-label': 'Exit', title: 'Exit (your place is saved)' }, icon('x', 24));
+  const lookBackBtn = h('button.btn.btn-ghost.btn-sm.player-look-back', {
+    type: 'button', hidden: true, 'aria-haspopup': 'dialog', title: 'Look back at earlier ideas',
+  }, icon('history', 17), 'Look back');
   const speakBtn = h('button.icon-btn.player-speak', { type: 'button', hidden: true, 'aria-label': 'Read aloud', 'aria-pressed': 'false', title: 'Read aloud (R)' }, icon('volume', 20));
   const stage = h('div.player-stage');
   const verdict = h('div.verdict', { hidden: true });
@@ -119,7 +126,7 @@ export function createPlayer(opts) {
       h('div.player-actions', h('div.player-actions-left', hintBtn, revealBtn), primaryBtn),
     ),
   );
-  const topBar = h('header.player-top', exitBtn, progressBar, comboEl, speakBtn);
+  const topBar = h('header.player-top', exitBtn, progressBar, comboEl, lookBackBtn, speakBtn);
   const el = h('div.player', { dataset: { mode } },
     h('h1.sr-only', label),
     topBar,
@@ -173,6 +180,28 @@ export function createPlayer(opts) {
   }
 
   d(subscribeSpeech(refreshSpeakUI));
+
+  // A pointer click moves focus before the click event. Remember the active
+  // control so a draft (including its selection) can be continued immediately.
+  let returnFocus = null;
+  lookBackBtn.addEventListener('pointerdown', () => {
+    returnFocus = stage.contains(document.activeElement) ? document.activeElement : null;
+  });
+  lookBackBtn.addEventListener('click', (ev) => {
+    if (!current || closeLookBack) return;
+    const focus = ev.detail && returnFocus ? returnFocus : lookBackBtn;
+    returnFocus = null;
+    closeLookBack = openLookBack({
+      ideas: ideas.filter((idea) => idea.origin < current.item.origin),
+      returnLabel: current.state === 'idle' ? 'Back to my answer' : 'Back to lesson',
+      makeSpeak: (text) => makeMiniSpeak('player-idea', text, 'Read idea aloud'),
+      onClose: () => {
+        closeLookBack = null;
+        miniSpeakBtns.delete('player-idea');
+        focus.focus({ preventScroll: true });
+      },
+    });
+  });
 
   exitBtn.addEventListener('click', () => { stopSpeech(); dismissPronunciation(); onExit(); });
   speakBtn.addEventListener('click', () => {
@@ -342,6 +371,8 @@ export function createPlayer(opts) {
   d(() => { window.removeEventListener('resize', fitSide); if (sizeWatcher) sizeWatcher.disconnect(); });
 
   function cleanupCurrent() {
+    if (closeLookBack) closeLookBack();
+    lookBackBtn.hidden = true;
     stopSpeech();
     dismissPronunciation();
     miniSpeakBtns.clear();
@@ -385,7 +416,7 @@ export function createPlayer(opts) {
     const item = queue[pos];
     if (item.interstitial) { showInterstitial(item); return; }
 
-    const rng = makeRng((seed + item.origin * 7919 + item.pass * 104729) >>> 0);
+    const rng = stepRng(seed, item.origin, item.pass);
     let step;
     try {
       step = resolveStep(item.step, rng, item.step.id);
@@ -409,6 +440,7 @@ export function createPlayer(opts) {
       note: (data) => { Object.assign(mine.notes, data); },
     };
 
+    const idea = mode === 'lesson' && item.pass === 1 ? lessonIdea(step, item.origin, rng) : null;
     let renderer;
     let widgets;
     try {
@@ -426,6 +458,11 @@ export function createPlayer(opts) {
       return;
     }
     mine.renderer = renderer;
+    if (mode === 'lesson') {
+      // On a second look, keep the same boundary as on the original question.
+      lookBackBtn.hidden = !ideas.some((entry) => entry.origin < item.origin);
+      if (idea) ideas.push(idea);
+    }
 
     const badges = [];
     if (item.context && mode === 'review') badges.push(chip(`${item.context.courseTitle} · ${item.context.lessonTitle}`, { icon: 'courses' }));
@@ -815,7 +852,7 @@ export function createPlayer(opts) {
 
   /* ----------------------------------------------------------- keyboard */
   d.on(document, 'keydown', (ev) => {
-    if (ev.defaultPrevented || ev.isComposing || document.querySelector('.modal-scrim')) return;
+    if (closeLookBack || ev.defaultPrevented || ev.isComposing || document.querySelector('.modal-scrim')) return;
     if (ev.key === 'Escape' && getSpeechState().speaking) {
       ev.preventDefault();
       stopSpeech();

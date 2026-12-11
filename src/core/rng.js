@@ -70,8 +70,15 @@ export function makeRng(seed = randomSeed()) {
       const k = Math.floor((hi - lo) / step + 1e-9);
       return Math.round((lo + rng.int(0, k) * step) * 1e9) / 1e9;
     },
+    /** Replay from this point without advancing the original stream. */
+    clone: () => makeRng(a),
     /** A child generator with an independent stream. */
     fork: (label = '') => makeRng(hashString(String(a) + ':' + label)),
   };
   return rng;
+}
+
+/** A step's variant is independent of the order in which screens are opened. */
+export function stepRng(seed, origin, pass = 1) {
+  return makeRng((seed + origin * 7919 + pass * 104729) >>> 0);
 }

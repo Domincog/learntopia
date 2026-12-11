@@ -62,7 +62,7 @@ export default {
         Every lesson here follows one simple loop: **a short explanation, then you try it straight away**.
 
         - **Mistakes cost nothing.** There are no lives, no timers and no penalties. Anything you miss comes back gently at the end for a **second look**.
-        - **Hints are optional.** Tap **Hint** at the bottom whenever you want a nudge.
+        - Tap **Hint** for a nudge. From the next screen, **Look back** at the top lets you revisit an example without losing your answer.
         - **Audio help.** Tap the speaker button at the top right to hear a screen read aloud, or tap a dotted word like alveoli to hear how it is pronounced.
 
         :::tip Try it now

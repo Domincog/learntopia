@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { courses } from '../content/index.js';
-import { normalizeLesson } from '../src/player/normalize.js';
+import { normalizeLesson, resolveStep } from '../src/player/normalize.js';
 import { lessonsOf } from '../src/core/content.js';
 import {
   lessonSeed,
+  earlierIdeas, lessonIdea,
   browseShuffle,
   stepKind,
   isKeyIdeaStep,
@@ -15,7 +16,7 @@ import {
   lessonDestination,
   lessonNeighbors,
 } from '../src/player/browse-model.js';
-import { makeRng } from '../src/core/rng.js';
+import { makeRng, stepRng } from '../src/core/rng.js';
 
 test('lessonDestination sends finished lessons (not mid-replay) to look-through, others to player', () => {
   assert.deepEqual(lessonDestination('algebra', 'lines', null), {
@@ -156,4 +157,35 @@ test('every published lesson resolves deterministically for look-through with va
   }
   assert.ok(lessonCount >= 300, `expected >= 300 lessons, saw ${lessonCount}`);
   assert.ok(stepCount >= 5000, `expected >= 5000 steps, saw ${stepCount}`);
+});
+
+test('Look back restores only earlier teaching and exploration, without touching future steps', () => {
+  const items = [
+    { type: 'info', id: 'first', teach: true, text: 'First idea' },
+    { type: 'choice', mode: 'predict', options: ['a', 'b'], explain: 'A guess' },
+    { type: 'interact', id: 'play', graded: false, widget: { type: 'balance' }, target: { solved: true } },
+    { type: 'interact', id: 'test', widget: { type: 'balance' }, target: { solved: true } },
+    { type: 'info', id: 'broken', teach: true, gen: () => { throw Error('Skipped'); } },
+    { type: 'info', id: 'closing', text: 'Closing' },
+    { type: 'reflect', model: 'Model answer' },
+    { type: 'numeric', answer: 17, explain: 'Solution' },
+    { type: 'info', id: 'later', teach: true, text: 'Later idea' },
+  ].map((step) => ({ step }));
+  assert.deepEqual(earlierIdeas(items, 0, 7), []);
+  assert.deepEqual(earlierIdeas(items, 2, 7).map((e) => e.origin), [0]);
+  assert.deepEqual(earlierIdeas(items, 8, 7).map((e) => e.origin), [0, 2]);
+  assert.deepEqual(earlierIdeas(items, 9, 7).map((e) => e.origin), [0, 2, 8]);
+});
+
+test('Look back restores a generated example and its figure without consuming the live random stream', () => {
+  const raw = { id: 'demo', type: 'info', teach: true, gen: (rng) => ({ text: String(rng.next()) }) };
+  const live = stepRng(1729, 0);
+  const step = resolveStep(raw, live);
+  const idea = lessonIdea(step, 0, live);
+  const [restored] = earlierIdeas([{ step: raw }], 1, 1729);
+  assert.equal(restored.step.text, step.text);
+  const value = restored.rng.clone().next();
+  assert.equal(idea.rng.clone().next(), value);
+  assert.equal(idea.rng.clone().next(), value);
+  assert.equal(live.next(), value);
 });

@@ -3,7 +3,7 @@
  * Kept free of DOM dependencies so every lesson and step type can be tested
  * directly with `node:test`.
  */
-import { makeRng, hashString } from '../core/rng.js';
+import { stepRng, hashString } from '../core/rng.js';
 import { formatNumber } from '../core/mathexpr.js';
 import { exprToTex } from '../core/mathtex.js';
 import { resolveStep } from './normalize.js';
@@ -138,7 +138,7 @@ export function formatSimpleAnswer(step) {
 export function resolveLessonSteps(lesson, courseId, lessonId) {
   const seed = lessonSeed(courseId, lessonId);
   return lesson.steps.map((raw, index) => {
-    const rng = makeRng((seed + index * 7919 + 104729) >>> 0);
+    const rng = stepRng(seed, index);
     try {
       const step = resolveStep(raw, rng, raw.id);
       const kind = stepKind(step);
@@ -196,4 +196,29 @@ export function lessonNeighbors(list, lessonId) {
     prev: index > 0 ? list[index - 1] : null,
     next: index >= 0 && index + 1 < list.length ? list[index + 1] : null,
   };
+}
+
+/** Keep an independent copy of the random stream before the figures consume it. */
+export function lessonIdea(step, origin, rng) {
+  const kind = stepKind(step);
+  return kind === 'teach' || kind === 'explore' ? { step, origin, rng: rng.clone() } : null;
+}
+
+/**
+ * Rebuild only the teaching and exploration screens before this question.
+ * Use the learner's first-pass seed, including after a resume or a second look.
+ * Never resolve a later screen, even if the player has queued retries at the end.
+ */
+export function earlierIdeas(items, origin, seed) {
+  const ideas = [];
+  for (let i = 0; i < origin; i++) {
+    const raw = items[i].step;
+    if (raw.type !== 'info' && raw.type !== 'interact') continue;
+    const rng = stepRng(seed, i);
+    try {
+      const idea = lessonIdea(resolveStep(raw, rng, raw.id), i, rng);
+      if (idea) ideas.push(idea);
+    } catch { /* A broken screen the learner skipped must not block the rest. */ }
+  }
+  return ideas;
 }

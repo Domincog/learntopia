@@ -1,5 +1,5 @@
 {
- "version": "56f99cd742a9",
+ "version": "9ad050188aee",
  "files": [
   "./",
   "assets/body/back.js",
@@ -513,6 +513,7 @@
   "src/lang/minipy.js",
   "src/player/browse-model.js",
   "src/player/chips.js",
+  "src/player/look-back.js",
   "src/player/normalize.js",
   "src/player/player.js",
   "src/player/pronounce.js",

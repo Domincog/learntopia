@@ -46,7 +46,7 @@ export function dismissPronunciation() {
 
 function showPill(anchor, guide, withSpeaker) {
   dismissPronunciation();
-  const host = document.getElementById('overlay-root') || document.body;
+  const host = anchor.closest('dialog') || document.getElementById('overlay-root') || document.body;
   const pill = h('div.pronounce-pill', { 'aria-hidden': 'true' },
     withSpeaker ? icon('volume', 14) : null,
     h('span', guide),
