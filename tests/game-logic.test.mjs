@@ -59,6 +59,109 @@ test('comeback and calibration achievements', () => {
   assert.ok(ids.includes('calibrated'));
 });
 
+test('scaling achievements step up as milestones are reached and keep history', () => {
+  const s = defaultState(T0);
+  // Start locked at 1,000 XP with progress bar
+  const xpCard = (state) => achievementList(state, COURSES).find((a) => a.id.startsWith('xp-'));
+  assert.equal(xpCard(s).id, 'xp-1000');
+  assert.equal(xpCard(s).earnedAt, null);
+  assert.deepEqual(xpCard(s).progress, [0, 1000]);
+  assert.equal(xpCard(s).next, null);
+
+  // Reach 1,000 XP: card unlocks at Four Digits and shows Next toward 5,000 XP
+  s.xp = 1200;
+  assert.deepEqual(checkAchievements(s, T0, COURSES).map((a) => a.id), ['xp-1000']);
+  let card = xpCard(s);
+  assert.equal(card.id, 'xp-1000');
+  assert.equal(card.title, 'Four Digits');
+  assert.equal(card.earnedAt, T0);
+  assert.equal(card.tier, 1);
+  assert.equal(card.earnedCount, 1);
+  assert.equal(card.next.id, 'xp-5000');
+  assert.deepEqual(card.next.progress, [1200, 5000]);
+
+  // Reach 5,000 then 10,000 then 20,000 XP: continues scaling past legacy tiers
+  s.xp = 5000;
+  assert.deepEqual(checkAchievements(s, T0 + DAY_MS, COURSES).map((a) => a.id), ['xp-5000']);
+  assert.equal(xpCard(s).title, 'High Voltage');
+  assert.equal(xpCard(s).next.id, 'xp-10000');
+
+  s.xp = 25000;
+  const scaled = checkAchievements(s, T0 + 2 * DAY_MS, COURSES);
+  assert.deepEqual(scaled.map((a) => a.id), ['xp-10000', 'xp-20000']);
+  assert.equal(scaled[0].title, 'High Voltage · 10,000');
+  assert.equal(scaled[0].desc, 'Earn 10,000 XP.');
+  card = xpCard(s);
+  assert.equal(card.id, 'xp-20000');
+  assert.equal(card.earnedCount, 4);
+  assert.equal(card.next.id, 'xp-30000');
+  assert.deepEqual(card.next.progress, [25000, 30000]);
+
+  // Step size widens smoothly along 1–2–5 at 10x boundaries (100k -> 120k)
+  s.xp = 120000;
+  const high = checkAchievements(s, T0 + 3 * DAY_MS, COURSES).map((a) => a.id);
+  assert.ok(high.includes('xp-100000'));
+  assert.ok(high.includes('xp-120000'));
+  assert.equal(xpCard(s).next.id, 'xp-140000');
+
+  // Extreme values stay bounded and never hang
+  s.xp = 1e9;
+  const huge = checkAchievements(s, T0 + 4 * DAY_MS, COURSES);
+  assert.ok(huge.length > 0 && huge.length < 200);
+});
+
+test('scaling achievements retain earned tier after lesson reset and hide unreachable catalog targets', () => {
+  const s = defaultState(T0);
+  // Finish all 3 courses in COURSES (4 lessons total)
+  P.finishLesson(s, T0, { courseId: 'a', lessonId: 'l1', bonusXp: 10, stepResults: [] });
+  P.finishLesson(s, T0, { courseId: 'a', lessonId: 'l2', bonusXp: 10, stepResults: [] });
+  checkAchievements(s, T0, COURSES);
+  let courseCard = achievementList(s, COURSES).find((a) => a.id.startsWith('course-'));
+  assert.equal(courseCard.id, 'course-1');
+  assert.equal(courseCard.next.id, 'course-3');
+  assert.deepEqual(courseCard.next.progress, [1, 3]);
+
+  // Finish the remaining two courses -> reaches course-3, and next (5) exceeds the 3-course catalog
+  P.finishLesson(s, T0, { courseId: 'b', lessonId: 'l1', bonusXp: 10, stepResults: [] });
+  P.finishLesson(s, T0, { courseId: 'c', lessonId: 'l1', bonusXp: 10, stepResults: [] });
+  assert.ok(checkAchievements(s, T0, COURSES).some((a) => a.id === 'course-3'));
+  courseCard = achievementList(s, COURSES).find((a) => a.id.startsWith('course-'));
+  assert.equal(courseCard.id, 'course-3');
+  assert.equal(courseCard.title, 'Completionist · 3');
+  assert.equal(courseCard.next, null);
+
+  // Resetting a course does not downgrade the earned course-3 badge
+  P.resetLessons(s, T0 + DAY_MS, 'c', ['l1']);
+  courseCard = achievementList(s, COURSES).find((a) => a.id.startsWith('course-'));
+  assert.equal(courseCard.id, 'course-3');
+  assert.equal(courseCard.earnedAt, T0);
+});
+
+test('all scaling tracks advance past legacy milestones and round-trip through sync', async () => {
+  const { pack, unpack } = await import('../src/core/sync.js');
+  const s = defaultState(T0);
+  // Seed enough progress to cross beyond legacy caps on every scaling track
+  for (let i = 0; i < 110; i++) s.lessons[`c${Math.floor(i / 2)}/l${i}`] = { done: 1, first: T0, last: T0, best: 1 };
+  for (let d = 0; d < 20; d++) {
+    const key = new Date(T0 - d * DAY_MS).toISOString().slice(0, 10);
+    s.days[key] = { xp: 60, lessons: 1, reviews: 30, answered: 30, correct: 30, ms: 60000, puzzles: 1 };
+    s.puzzles.daily[key] = { id: 'lights', moves: 4, seconds: 15 };
+  }
+  s.streak.best = 210;
+  s.xp = 12000;
+  const bigCatalog = Array.from({ length: 10 }, (_, i) => ({
+    id: `c${i}`, category: 'math', chapters: [{ lessons: [{ id: `l${i * 2}` }, { id: `l${i * 2 + 1}` }] }],
+  }));
+
+  const earnedIds = checkAchievements(s, T0, bigCatalog).map((a) => a.id);
+  for (const id of ['lessons-100', 'course-10', 'streak-200', 'goal-14', 'review-500', 'puzzle-daily-15', 'xp-10000']) {
+    assert.ok(earnedIds.includes(id), `expected ${id} to unlock`);
+  }
+
+  const unpacked = unpack(pack(s), T0);
+  assert.deepEqual(unpacked.ach, s.ach);
+});
+
 test('nonogram clues and the line solver', () => {
   assert.deepEqual(cluesOf([1, 1, 0, 1, 0]), [2, 1]);
   assert.deepEqual(cluesOf([0, 0, 0]), [0]);

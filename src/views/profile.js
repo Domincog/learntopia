@@ -99,6 +99,8 @@ export default {
     const t = totals(state);
     const achievements = achievementList(state, getCourses());
     const earned = achievements.filter((a) => a.earnedAt);
+    const milestones = achievements.reduce((n, a) => n + (a.earnedCount || (a.earnedAt ? 1 : 0)), 0);
+    const fmtNum = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     const started = getCourses().map((c) => ({ c, p: courseProgress(state, c, now) })).filter((x) => x.p.started);
 
     return h('div.page',
@@ -142,14 +144,31 @@ export default {
       ) : null,
 
       h('section.section',
-        sectionHead('Achievements', h('span.small.muted', `${earned.length} of ${achievements.length}`)),
-        h('div.ach-grid', achievements.map((a) => h('div', { class: cx('ach-card', `hue-${a.hue}`, !a.earnedAt && 'is-locked') },
-          h('div.ach-icon', icon(a.earnedAt ? a.icon : 'lock', 22)),
-          h('div.ach-title', a.title),
-          h('div.tiny.muted', a.desc),
-          !a.earnedAt && a.progress ? h('div', { style: { marginTop: '6px' } }, bar(Math.min(1, a.progress[0] / a.progress[1]), { thin: true, label: `${a.title} progress` })) : null,
-          a.earnedAt ? h('div.tiny.faint', formatDay(new Date(a.earnedAt).toISOString().slice(0, 10))) : null,
-        ))),
+        sectionHead('Achievements', h('span.small.muted',
+          milestones > earned.length
+            ? `${earned.length} of ${achievements.length} · ${plural(milestones, 'milestone')}`
+            : `${earned.length} of ${achievements.length}`)),
+        h('div.ach-grid', achievements.map((a) => {
+          const dot = a.title.indexOf(' · ');
+          const title = dot >= 0 ? [a.title.slice(0, dot), ' ', h('span.nowrap', a.title.slice(dot + 1))] : a.title;
+          return h('div', { class: cx('ach-card', `hue-${a.hue}`, !a.earnedAt && 'is-locked') },
+            h('div.ach-icon', icon(a.earnedAt ? a.icon : 'lock', 22)),
+            h('div.ach-title', title),
+            h('div.tiny.muted', a.desc),
+            !a.earnedAt && a.progress ? h('div.ach-prog',
+              bar(Math.min(1, a.progress[0] / a.progress[1]), { thin: true, label: `${a.title} progress` }),
+              h('div.tiny.faint.ach-prog-num', `${fmtNum(a.progress[0])} / ${fmtNum(a.progress[1])}`),
+            ) : null,
+            a.earnedAt ? h('div.tiny.faint', formatDay(new Date(a.earnedAt).toISOString().slice(0, 10))) : null,
+            a.earnedAt && a.next ? h('div.ach-next', { title: a.next.desc },
+              h('div.ach-next-head.tiny.faint',
+                h('span', 'Next'),
+                h('span.ach-prog-num', `${fmtNum(a.next.progress[0])} / ${fmtNum(a.next.progress[1])}`),
+              ),
+              bar(Math.min(1, a.next.progress[0] / a.next.progress[1]), { thin: true, label: `Next: ${a.next.desc}` }),
+            ) : null,
+          );
+        })),
       ),
 
       h('section.section.center',

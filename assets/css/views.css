@@ -552,11 +552,16 @@
 @media (max-width: 480px) { .calib-row { grid-template-columns: 6rem minmax(0, 1fr) 2.625rem; gap: var(--s2); } }
 
 .ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr)); gap: var(--s3); }
-.ach-card { display: grid; gap: 4px; align-content: start; padding: var(--s4); border: var(--bw) solid var(--edge); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-sm); }
+.ach-card { display: flex; flex-direction: column; gap: 4px; padding: var(--s4); border: var(--bw) solid var(--edge); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-sm); }
 .ach-card .ach-icon { margin-bottom: var(--s2); }
 .ach-card.is-locked { border-color: var(--hair); box-shadow: none; background: transparent; }
 .ach-card.is-locked .ach-icon { background: var(--sunken); border-color: var(--hair); color: var(--ink-3); box-shadow: none; }
 .ach-card.is-locked .ach-title { color: var(--ink-2); }
+.ach-prog { display: grid; gap: 4px; margin-top: auto; padding-top: 6px; }
+.ach-next { display: grid; gap: 4px; margin-top: auto; padding-top: 6px; }
+.ach-next::before { content: ''; display: block; border-top: 1px solid var(--hair); margin-bottom: 4px; }
+.ach-next-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.ach-prog-num { font-variant-numeric: tabular-nums; }
 
 /* ------------------------------------------------------------- settings */
 .settings-title { font-size: var(--fs-lg); margin-bottom: var(--s3); }
