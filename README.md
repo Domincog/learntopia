@@ -23,7 +23,7 @@ The mascot is Lem, a ring-tailed lemur who cheers when you get something right a
 
 ## What is inside
 
-44 courses, 325 lessons and about 5,400 interactive steps, all original and freely licensed. Beginner courses assume nothing; intermediate and advanced courses build on them, and **learning paths** show what to take in which order:
+45 courses, 327 lessons and about 5,400 interactive steps, all original and freely licensed. Beginner courses assume nothing; intermediate and advanced courses build on them, and **learning paths** show what to take in which order:
 
 - **Mathematics:** Number Sense → Algebra Foundations → Geometry: Shape & Space → Algebra II: Functions & Growth → Trigonometry: Circles & Waves → Calculus in Pictures → Calculus II: The Toolkit
 - **Chance & data:** Probability & Chance → Data & Statistics → Probability II: Random Variables → Statistical Inference
@@ -38,6 +38,7 @@ The mascot is Lem, a ring-tailed lemur who cheers when you get something right a
 
 | Course | Level | Lessons | |
 |--------|-------|:-------:|--|
+| Welcome to Learntopia | Beginner | 2 | A 10-minute interactive tour of how Learntopia works and how to make it yours. |
 | How to Learn Anything | Beginner | 8 | The science of making knowledge stick. |
 | Number Sense | Beginner | 10 | Fractions, decimals, percentages and negative numbers, from the ground up. |
 | Algebra Foundations | Beginner | 9 | Find the unknown by keeping things balanced. |

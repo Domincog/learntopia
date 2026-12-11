@@ -6,16 +6,15 @@ import { h, cx, mount, toTop } from '../core/dom.js';
 import { href, navigate, replaceAddress } from '../core/router.js';
 import { store } from '../core/store.js';
 import { config, repoLink } from '../config.js';
-import { getCategories, getCourses, countLessons, lessonsOf } from '../core/content.js';
+import { getCategories, getCourses, countLessons, lessonsOf, starterCourse } from '../core/content.js';
 import { GOALS } from '../core/progress.js';
 import { icon } from '../ui/icon.js';
 import { mascot, brandMark } from '../ui/mascot.js';
 import { cover } from '../ui/covers.js';
 import { play } from '../core/audio.js';
 
-function firstLessonFor(interests) {
-  const courses = getCourses();
-  const course = courses.find((c) => interests.includes(c.category)) || courses[0];
+function firstLessonFor() {
+  const course = starterCourse();
   if (!course) return '/courses';
   const first = lessonsOf(course)[0];
   return first ? `/learn/${course.id}/${first.id}` : `/course/${course.id}`;
@@ -52,7 +51,7 @@ function setupWizard(root, { onClose }) {
       };
     },
     () => {
-      // The "Start here" course is for everyone, so it is not offered as an interest.
+      // The "Start here" courses are for everyone, so they are not offered as an interest.
       const cats = getCategories().filter((cat) => cat.id !== 'meta' && getCourses().some((c) => c.category === cat.id));
       const grid = h('div.pick-grid', cats.map((cat) => {
         const btn = h('button', {
@@ -71,7 +70,7 @@ function setupWizard(root, { onClose }) {
       return {
         mood: 'think',
         title: draft.name ? `Nice to meet you, ${draft.name}. What are you curious about?` : 'What are you curious about?',
-        note: 'Pick as many as you like. Everything stays open either way.',
+        note: 'Pick as many as you like. We will have these ready right after your quick tour — and everything stays open either way.',
         body: grid,
       };
     },
@@ -91,9 +90,9 @@ function setupWizard(root, { onClose }) {
       return {
         mood: 'proud',
         title: 'How much time feels doable each day?',
-        note: 'Little and often wins: spreading practice out is one of the most reliable findings in learning research. You can change this any time.',
+        note: 'Little and often wins. You will start with a 10-minute interactive tour of Learntopia, and you can change your goal any time.',
         body: list,
-        cta: 'Start my first lesson',
+        cta: 'Start the quick tour',
       };
     },
   ];
@@ -106,7 +105,7 @@ function setupWizard(root, { onClose }) {
       s.profile.onboarded = true;
     });
     play('streak');
-    navigate(dest || firstLessonFor(draft.interests));
+    navigate(dest || firstLessonFor());
   }
 
   function next() {

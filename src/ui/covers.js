@@ -506,6 +506,19 @@ const COVERS = {
     <rect x="84" y="66" width="42" height="42" rx="8" fill="${A}" ${SW} stroke-dasharray="5 3"/>
     <text x="105" y="95" text-anchor="middle" font-family="Georgia, serif" font-weight="800" font-size="26" fill="${INK}">?</text>`,
 
+  // welcome to learntopia: a folded trail map with stepping stones and a flag
+  guide: `
+    <path d="M22 32 L58 24 V90 L22 98 Z" fill="${CREAM}" ${SW}/>
+    <path d="M58 24 L100 34 V100 L58 90 Z" fill="${SOFT}" ${SW}/>
+    <path d="M100 34 L138 26 V92 L100 100 Z" fill="${CREAM}" ${SW}/>
+    <path d="M40 78 C56 78 62 58 80 60 C96 62 102 50 118 50" fill="none" stroke="${INK}" stroke-width="3.5" stroke-dasharray="1 8" stroke-linecap="round"/>
+    <circle cx="40" cy="78" r="6.5" fill="${A}" ${SW}/>
+    <circle cx="80" cy="60" r="5" fill="${CREAM}" ${SW}/>
+    <circle cx="118" cy="50" r="4" fill="${INK}"/>
+    <path d="M118 50 V18" ${SW} fill="none"/>
+    <path d="M118 18 L142 26 L118 35 Z" fill="${A}" ${SW}/>
+    <path d="M36 14 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 z" fill="${A}" ${SW} stroke-width="2"/>`,
+
   // generic puzzle piece fallback
   puzzle: `
     <path d="M44 34 H70 Q66 22 78 22 T86 34 H114 V60 Q126 56 126 68 T114 76 V100 H86 Q90 88 78 88 T70 100 H44 V76 Q32 80 32 68 T44 60 Z" fill="${A}" ${SW}/>

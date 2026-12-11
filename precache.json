@@ -1,5 +1,5 @@
 {
- "version": "0f39b05a6441",
+ "version": "7075997c6dd9",
  "files": [
   "./",
   "assets/body/back.js",
@@ -203,6 +203,9 @@
   "content/courses/geometry/lessons/pythagoras.js",
   "content/courses/geometry/lessons/similarity.js",
   "content/courses/geometry/lessons/triangle-sum.js",
+  "content/courses/getting-started/course.js",
+  "content/courses/getting-started/lessons/habits-progress-and-saving.js",
+  "content/courses/getting-started/lessons/how-learning-works-here.js",
   "content/courses/habits/course.js",
   "content/courses/habits/helpers-forming.js",
   "content/courses/habits/helpers-keeping.js",

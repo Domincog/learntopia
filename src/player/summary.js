@@ -148,7 +148,7 @@ export function lessonSummary({ course, lesson, lessonData, summary, outcome, bo
  * Settings), and is absent when no support address is configured.
  */
 function supportNote(course) {
-  if (!supportLink()) return null;
+  if (!supportLink() || course.starter) return null;
   const state = store.state;
   const flag = `supportNote:${course.id}`;
   if (state.settings.supportNote === false || (state.flags && state.flags[flag])) return null;

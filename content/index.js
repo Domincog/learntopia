@@ -8,6 +8,7 @@
  * take next. Courses outside every path (such as "How to Learn Anything")
  * stand on their own.
  */
+import gettingStarted from './courses/getting-started/course.js';
 import learning from './courses/learning/course.js';
 import numberSense from './courses/number-sense/course.js';
 import algebra from './courses/algebra/course.js';
@@ -54,7 +55,7 @@ import money from './courses/money/course.js';
 import business from './courses/business/course.js';
 
 export const categories = [
-  { id: 'meta', title: 'Start here', color: 'orange', icon: 'sprout', blurb: 'Learn how to learn. A short course that makes every other course work better.' },
+  { id: 'meta', title: 'Start here', color: 'orange', icon: 'sprout', blurb: 'Take a 10-minute tour of Learntopia, or dive deeper into the science of how memory works.' },
   { id: 'math', title: 'Math', color: 'blue', icon: 'sigma', blurb: 'Numbers, shapes, change and chance.' },
   { id: 'logic', title: 'Logic & Puzzles', color: 'violet', icon: 'puzzle', blurb: 'Reason carefully. Enjoy being stumped.' },
   { id: 'cs', title: 'Computer Science', color: 'teal', icon: 'code', blurb: 'Algorithms, code and how machines think.' },
@@ -66,6 +67,7 @@ export const categories = [
 ];
 
 export const courses = [
+  gettingStarted,
   learning,
   numberSense,
   algebra,

@@ -5,7 +5,7 @@ import { h, cx } from '../core/dom.js';
 import { href } from '../core/router.js';
 import { store } from '../core/store.js';
 import { clock, greeting, formatDay, today, relativeDays, diffDays, dayKey } from '../core/dates.js';
-import { getCourses, lessonsOf, nextCourseAfter, prerequisitesOf, missingPrerequisites } from '../core/content.js';
+import { getCourses, lessonsOf, nextCourseAfter, prerequisitesOf, missingPrerequisites, starterCourse } from '../core/content.js';
 import { courseProgress, streakStatus, weekStrip, todayRecord, dueCount, reviewForecast, levelInfo } from '../core/progress.js';
 import { icon } from '../ui/icon.js';
 import { mascot } from '../ui/mascot.js';
@@ -208,7 +208,11 @@ export default {
     const done = courses.filter(c => progressOf.get(c.id).complete);
     let pick = nextActiveCourse(state, courses, now, active);
     if (!shelf.length && fresh.length) {
-      const course = fresh.find(c => state.profile.interests.includes(c.category)) || fresh[0];
+      const starter = starterCourse();
+      const starterFirst = !done.length && starter && !progressOf.get(starter.id).complete;
+      const course = starterFirst
+        ? starter
+        : fresh.find((c) => state.profile.interests.includes(c.category)) || fresh[0];
       pick = { course, progress: progressOf.get(course.id) };
     }
     const name = state.profile.name ? `, ${state.profile.name}` : '';

@@ -135,6 +135,22 @@ export function nextCourseAfter(courseId) {
   return place ? place.next : null;
 }
 
+/** The expected first course for new learners (marked `starter: true`, or the first course in the catalog). */
+export function starterCourse() {
+  return courses.find((c) => c.starter) || courses[0] || null;
+}
+
+/**
+ * What to suggest right after finishing the starter tour: the first open course
+ * matching the learner's chosen interests, or the first open non-starter course.
+ */
+export function nextAfterStarter(interests = [], isComplete = () => false) {
+  const open = courses.filter((c) => !c.starter && !isComplete(c) && prerequisitesOf(c).every(isComplete));
+  if (!open.length) return null;
+  const list = Array.isArray(interests) ? interests : [];
+  return open.find((c) => list.includes(c.category)) || open[0];
+}
+
 /** Everything in one list, for search and stats. */
 export function allLessons() {
   const out = [];

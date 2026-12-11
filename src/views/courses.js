@@ -72,7 +72,7 @@ export default {
         const others = loose.filter((c) => c.category !== 'meta');
         mount(list, h('div.paths',
           first.length ? h('section.path-block',
-            h('div.path-head', h('div.grow', h('h2', 'Start here'), h('p.small.muted', 'Short, and it makes every other course work better.'))),
+            h('div.path-head', h('div.grow', h('h2', 'Start here'), h('p.small.muted', 'Begin with the 10-minute tour of Learntopia, then explore the science of memory whenever you like.'))),
             h('div.grid.grid-auto', first.map((c) => courseCard(c, { compact: true }))),
           ) : null,
           h('p.paths-intro', 'Each path below runs from first steps to advanced ideas. Follow one in order, or jump in wherever you like: nothing is locked.'),
