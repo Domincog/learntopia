@@ -145,7 +145,13 @@ export default {
         h('a.btn.btn-sm.btn-primary', { href: href('/welcome?setup=1&from=courses') }, 'Quick setup', icon('arrow-right', 16)),
         h('button.btn.btn-sm.btn-ghost', {
           type: 'button', 'aria-label': 'Skip setup',
-          onclick: () => { store.update((s) => { s.profile.onboarded = true; }); nudge.remove(); },
+          onclick: () => {
+            store.update((s) => {
+              s.profile.onboarded = true;
+              s.flags.skippedTour = true;
+            });
+            nudge.remove();
+          },
         }, 'Skip'),
       ),
     ) : null;

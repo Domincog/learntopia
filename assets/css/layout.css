@@ -148,7 +148,42 @@
   }
   .topbar .wordmark > span { line-height: 34px; white-space: nowrap; }
   @media (max-width: 380px) { .topbar .wordmark { font-size: 1.3rem; } }   /* keeps the name on a 360px phone */
-  .topbar-stats { flex: none; display: flex; align-items: center; gap: var(--s2); }
+  .topbar-tools, .topbar-stats { flex: none; display: flex; align-items: center; gap: var(--s2); }
+
+  /* Keep a full touch target around the cloud without another pill or row. */
+  .sync-top {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -8px;
+    border-radius: 50%;
+    color: var(--ink-2);
+    --sync-bg: var(--paper);
+    background: var(--sync-bg);
+  }
+  .sync-top:hover, .sync-top[aria-current='page'] { --sync-bg: var(--sunken); }
+  .sync-mark {
+    position: absolute;
+    right: 6px;
+    bottom: 7px;
+    background: var(--sync-bg);
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--sync-bg);
+  }
+  .sync-top[data-mark='check'] .sync-mark { color: var(--green-text); }
+  .sync-top[data-mark='refresh'] .sync-mark { color: var(--blue-text); }
+  .sync-top[data-mark='alert'] { color: var(--orange-text); --sync-bg: var(--orange-soft); }
+
+  @media (max-width: 440px) {
+    .topbar.has-sync { gap: 6px; padding-inline: 12px; }
+    .topbar.has-sync .wordmark { font-size: 1.25rem; gap: 6px; }
+    .topbar.has-sync .stat-pill { padding-inline: 6px; }
+  }
+  @media (max-width: 359px) {
+    .topbar.has-sync .stat-pill { padding-inline: 4px; gap: 2px; }
+  }
 
   .tabbar {
     position: fixed;

@@ -10,6 +10,7 @@ import { DAY_MS } from '../src/core/dates.js';
 import { setCoursePaused, removeCourse } from '../src/core/rotation.js';
 import { preloadList } from '../tools/preload-list.mjs';
 import { config } from '../src/config.js';
+import { syncIndicator } from '../src/ui/shell.js';
 import {
   DropboxError,
   httpHeaderSafeJson,
@@ -31,6 +32,30 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const T0 = new Date(2026, 2, 2, 10, 0, 0).getTime();
 const day = (n) => T0 + n * DAY_MS;
 const NOW = day(30);
+
+test('Dropbox header stays hidden until connected and reserves the check for synced progress', () => {
+  const status = { connected: true, state: 'idle', auto: true, lastSync: NOW - 300000 };
+  assert.equal(syncIndicator(null), null);
+  assert.equal(syncIndicator({ ...status, connected: false }), null);
+  assert.equal(syncIndicator({ ...status, lastSync: null }).icon, null);
+  assert.deepEqual(syncIndicator(status, NOW), { icon: 'check', label: 'Dropbox · synced 5m ago' });
+  assert.deepEqual(syncIndicator({ ...status, dirty: true }), { icon: 'clock', label: 'Dropbox · sync pending' });
+});
+
+test('Dropbox header prioritizes active sync and problems over manual mode or pending changes', () => {
+  const status = { connected: true, auto: false, dirty: true, lastSync: NOW };
+  for (const [state, icon, label] of [
+    ['idle', 'pause', /auto-sync off/],
+    ['syncing', 'refresh', /Syncing/],
+    ['offline', 'offline', /offline/],
+    ['error', 'alert', /sync paused/],
+    ['auth_required', 'alert', /reconnect/],
+  ]) {
+    const indicator = syncIndicator({ ...status, state });
+    assert.equal(indicator.icon, icon);
+    assert.match(indicator.label, label);
+  }
+});
 
 function study(state, at, courseId, lessonId, steps = ['a', 'b']) {
   P.addActivity(state, at, { xp: 20, lessons: 1, answered: steps.length, correct: steps.length });

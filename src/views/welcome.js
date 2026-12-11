@@ -70,7 +70,7 @@ function setupWizard(root, { onClose }) {
       return {
         mood: 'think',
         title: draft.name ? `Nice to meet you, ${draft.name}. What are you curious about?` : 'What are you curious about?',
-        note: 'Pick as many as you like. We will have these ready right after your quick tour — and everything stays open either way.',
+        note: 'Pick as many as you like. Your choices help us suggest courses. Everything stays open.',
         body: grid,
       };
     },
@@ -90,22 +90,23 @@ function setupWizard(root, { onClose }) {
       return {
         mood: 'proud',
         title: 'How much time feels doable each day?',
-        note: 'Little and often wins. You will start with a 10-minute interactive tour of Learntopia, and you can change your goal any time.',
+        note: 'You can change your goal any time. The optional tour takes about 10 minutes.',
         body: list,
         cta: 'Start the quick tour',
       };
     },
   ];
 
-  function finish(dest) {
+  function finish({ skipTour = false } = {}) {
     store.update((s) => {
       s.profile.name = draft.name;
       s.profile.interests = draft.interests.slice();
       s.profile.goal = draft.goal;
+      s.flags.skippedTour = skipTour;
       s.profile.onboarded = true;
     });
     play('streak');
-    navigate(dest || firstLessonFor());
+    navigate(skipTour ? '/' : firstLessonFor());
   }
 
   function next() {
@@ -135,7 +136,7 @@ function setupWizard(root, { onClose }) {
         h('p.small.muted', step.note),
         isLast ? h('p.small.muted.setup-alt',
           'Prefer to pick your own lesson? ',
-          h('button.link-btn', { type: 'button', onclick: () => finish('/') }, 'Go to Home instead'),
+          h('button.link-btn', { type: 'button', onclick: () => finish({ skipTour: true }) }, 'Go to Home instead'),
         ) : null,
         h('div.setup-actions',
           h('button.btn.btn-ghost.setup-back', { type: 'button', 'aria-label': 'Back', onclick: back }, icon('arrow-left', 18), h('span', 'Back')),

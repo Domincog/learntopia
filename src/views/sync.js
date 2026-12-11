@@ -74,6 +74,8 @@ function statusChip(status) {
   if (status.state === 'auth_required') return chip('Reconnect needed', { hue: 'orange', icon: 'alert' });
   if (status.state === 'offline') return chip('Offline', { icon: 'offline' });
   if (status.state === 'error') return chip('Sync paused', { hue: 'orange', icon: 'alert' });
+  if (status.auto === false) return chip('Auto-sync off', { icon: 'pause' });
+  if (status.dirty) return chip('Sync pending', { icon: 'clock' });
   return chip('Connected', { hue: 'green', icon: 'check' });
 }
 

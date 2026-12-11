@@ -38,7 +38,8 @@ const TIPS = [
 function suggestCourses(state, progressOf, shelf) {
   const courses = getCourses();
   const yours = new Set(shelf.map(entry => entry.course.id));
-  const fresh = courses.filter(c => !yours.has(c.id) && !progressOf.get(c.id).complete);
+  const fresh = courses.filter(c => !yours.has(c.id) && !progressOf.get(c.id).complete
+    && !(c.starter && state.flags.skippedTour));
   const isFresh = new Set(fresh.map((c) => c.id));
   const ready = (c) => prerequisitesOf(c).every((req) => progressOf.get(req.id).complete);
 
@@ -73,6 +74,27 @@ function suggestCourses(state, progressOf, shelf) {
   return out;
 }
 
+// A skipped tour stays in Courses and can still join the rotation if started manually.
+export function homeCourses(state, now) {
+  const courses = getCourses();
+  const progressOf = new Map(courses.map(c => [c.id, courseProgress(state, c, now)]));
+  const shelf = yourCourses(state, courses, now, progressOf);
+  const active = shelf.filter(entry => entry.status === 'active');
+  const paused = shelf.filter(entry => entry.status === 'paused');
+  const fresh = suggestCourses(state, progressOf, shelf);
+  const done = courses.filter(c => progressOf.get(c.id).complete);
+  let pick = nextActiveCourse(state, courses, now, active);
+  if (!shelf.length && fresh.length) {
+    const starter = starterCourse();
+    const starterFirst = !done.length && fresh.includes(starter);
+    const course = starterFirst
+      ? starter
+      : fresh.find((c) => state.profile.interests.includes(c.category)) || fresh[0];
+    pick = { course, progress: progressOf.get(course.id) };
+  }
+  return { shelf, active, paused, fresh, done, pick };
+}
+
 function heroCard(state, pick, pausedState) {
   if (pausedState) {
     return h('section.panel.paused-hero',
@@ -85,7 +107,7 @@ function heroCard(state, pick, pausedState) {
     return h('div.card.hero-card.hue-green',
       h('div.hero-card-body',
         h('div.eyebrow', 'All caught up'),
-        h('h2', 'You have finished every course!'),
+        h('h2', state.flags.skippedTour ? 'Time for a review?' : 'You have finished every course!'),
         h('p.muted', 'Keep your knowledge fresh with reviews and puzzles — and check back for new courses.'),
         h('div.row.row-wrap', h('a.btn.btn-primary', { href: href('/review') }, 'Go to reviews', icon('arrow-right', 18))),
       ),
@@ -199,22 +221,7 @@ export default {
   render() {
     const state = store.state;
     const now = clock.now();
-    const courses = getCourses();
-    const progressOf = new Map(courses.map(c => [c.id, courseProgress(state, c, now)]));
-    const shelf = yourCourses(state, courses, now, progressOf);
-    const active = shelf.filter(entry => entry.status === 'active');
-    const paused = shelf.filter(entry => entry.status === 'paused');
-    const fresh = suggestCourses(state, progressOf, shelf);
-    const done = courses.filter(c => progressOf.get(c.id).complete);
-    let pick = nextActiveCourse(state, courses, now, active);
-    if (!shelf.length && fresh.length) {
-      const starter = starterCourse();
-      const starterFirst = !done.length && starter && !progressOf.get(starter.id).complete;
-      const course = starterFirst
-        ? starter
-        : fresh.find((c) => state.profile.interests.includes(c.category)) || fresh[0];
-      pick = { course, progress: progressOf.get(course.id) };
-    }
+    const { shelf, active, paused, fresh, done, pick } = homeCourses(state, now);
     const name = state.profile.name ? `, ${state.profile.name}` : '';
     const tip = TIPS[hashString(today()) % TIPS.length];
     const level = levelInfo(state.xp);

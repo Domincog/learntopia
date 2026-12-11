@@ -29,15 +29,27 @@ function wordmark() {
   );
 }
 
-function shortSyncAge(at) {
+function shortSyncAge(at, now) {
   if (!at) return 'connected';
-  const diff = Math.max(0, Date.now() - at);
+  const diff = Math.max(0, now - at);
   if (diff < 45 * 1000) return 'synced just now';
   const mins = Math.round(diff / 60000);
   if (mins < 60) return `synced ${mins}m ago`;
   const hours = Math.round(mins / 60);
   if (hours < 24) return `synced ${hours}h ago`;
   return 'synced';
+}
+
+// Both links use the same status event. A previous sync doesn't mean new work is saved yet.
+export function syncIndicator(status, now = Date.now()) {
+  if (!status?.connected) return null;
+  if (status.state === 'syncing') return { icon: 'refresh', label: 'Syncing with Dropbox…' };
+  if (status.state === 'auth_required') return { icon: 'alert', label: 'Dropbox · reconnect' };
+  if (status.state === 'error') return { icon: 'alert', label: 'Dropbox · sync paused' };
+  if (status.state === 'offline') return { icon: 'offline', label: 'Dropbox · offline' };
+  if (status.auto === false) return { icon: 'pause', label: 'Dropbox · auto-sync off' };
+  if (status.dirty) return { icon: 'clock', label: 'Dropbox · sync pending' };
+  return { icon: status.lastSync ? 'check' : null, label: `Dropbox · ${shortSyncAge(status.lastSync, now)}` };
 }
 
 export function createShell() {
@@ -57,6 +69,7 @@ export function createShell() {
 
   const statusCard = h('div.status-card');
   const syncFoot = h('a.sync-foot', { href: href('/sync'), hidden: true });
+  const syncTop = h('a.sync-top', { href: href('/sync'), hidden: true });
   const topStats = h('div.topbar-stats');
 
   const sidebar = h('aside.sidebar', { 'aria-label': 'Main' },
@@ -73,48 +86,39 @@ export function createShell() {
     ),
   );
 
-  const topbar = h('header.topbar', wordmark(), topStats);
+  const topbar = h('header.topbar', wordmark(), h('div.topbar-tools', topStats, syncTop));
   const tabbar = h('nav.tabbar', { 'aria-label': 'Sections' }, tabs.map((t) => t.el));
   const el = h('div.shell', sidebar, h('div.shell-col', topbar, main), tabbar);
 
   let lastSyncStatus = null;
   let ageTimer = null;
 
-  function renderSyncFoot(status) {
-    lastSyncStatus = status && status.connected ? status : null;
-    if (!lastSyncStatus) {
-      syncFoot.hidden = true;
+  function renderSync(status) {
+    const indicator = syncIndicator(status);
+    lastSyncStatus = indicator ? status : null;
+    syncFoot.hidden = syncTop.hidden = !indicator;
+    topbar.classList.toggle('has-sync', !!indicator);
+    if (!indicator) {
       if (ageTimer) { clearInterval(ageTimer); ageTimer = null; }
       return;
     }
-    syncFoot.hidden = false;
-    syncFoot.classList.toggle('is-warn', lastSyncStatus.state === 'auth_required' || lastSyncStatus.state === 'error');
-    let ic;
-    let label;
-    if (lastSyncStatus.state === 'syncing') {
-      ic = icon('refresh', { size: 14, cls: 'sync-spin' });
-      label = 'Syncing with Dropbox…';
-    } else if (lastSyncStatus.state === 'auth_required') {
-      ic = icon('alert', 14);
-      label = 'Dropbox · reconnect';
-    } else if (lastSyncStatus.state === 'offline') {
-      ic = icon('offline', 14);
-      label = 'Dropbox · offline';
-    } else if (lastSyncStatus.state === 'error') {
-      ic = icon('alert', 14);
-      label = 'Dropbox · sync paused';
-    } else {
-      ic = icon('cloud', 14);
-      label = `Dropbox · ${shortSyncAge(lastSyncStatus.lastSync)}`;
-    }
-    syncFoot.title = lastSyncStatus.lastError || 'Dropbox sync — click to manage';
-    mount(syncFoot, ic, h('span', label));
+    const { icon: mark, label } = indicator;
+    const spin = mark === 'refresh' ? 'sync-spin' : '';
+    syncFoot.classList.toggle('is-warn', mark === 'alert');
+    syncFoot.title = status.lastError || 'Dropbox sync — click to manage';
+    const desktopIcon = !mark || mark === 'check' ? 'cloud' : mark;
+    mount(syncFoot, icon(desktopIcon, { size: 14, cls: spin }), h('span', label));
+
+    syncTop.title = label;
+    syncTop.setAttribute('aria-label', `Manage sync — ${label}`);
+    syncTop.dataset.mark = mark || '';
+    mount(syncTop, icon('cloud', 24), mark && icon(mark, { size: 14, stroke: 3, cls: `sync-mark ${spin}` }));
     if (!ageTimer) {
-      ageTimer = setInterval(() => { if (lastSyncStatus && lastSyncStatus.state === 'idle') renderSyncFoot(lastSyncStatus); }, 60000);
+      ageTimer = setInterval(() => { if (lastSyncStatus && lastSyncStatus.state === 'idle') renderSync(lastSyncStatus); }, 60000);
     }
   }
 
-  window.addEventListener('lemma:dropbox-status', (ev) => renderSyncFoot(ev.detail));
+  window.addEventListener('lemma:dropbox-status', (ev) => renderSync(ev.detail));
 
   function refreshStats() {
     const state = store.state;
@@ -167,8 +171,10 @@ export function createShell() {
       if (a.getAttribute('href') === href(path)) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
     }
-    if (path === '/sync') syncFoot.setAttribute('aria-current', 'page');
-    else syncFoot.removeAttribute('aria-current');
+    for (const link of [syncFoot, syncTop]) {
+      if (path === '/sync') link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
     refreshStats();
   }
 
