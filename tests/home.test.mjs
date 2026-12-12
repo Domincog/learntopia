@@ -4,8 +4,16 @@ import { defaultState, migrate } from '../src/core/store.js';
 import { starterCourse, lessonsOf, getCategories } from '../src/core/content.js';
 import { saveResume } from '../src/core/progress.js';
 import { homeCourses } from '../src/views/home.js';
+import { reviewEstimate } from '../src/ui/components.js';
 
 const starter = starterCourse();
+
+test('Home and Review show how many questions the time estimate covers when a session is capped', () => {
+  assert.equal(reviewEstimate(19, 5), 'Next session · 5 questions · about 3 min');
+  assert.equal(reviewEstimate(19), 'Next session · 10 questions · about 6 min');
+  assert.equal(reviewEstimate(5, 5), 'About 3 min');
+  assert.equal(reviewEstimate(1, 5), 'About 1 min');
+});
 
 test('Home still offers the tour by default, including for existing profiles', () => {
   const state = migrate({ profile: { onboarded: true, interests: ['cs'] } }, 1);

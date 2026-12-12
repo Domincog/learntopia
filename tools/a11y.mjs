@@ -111,7 +111,7 @@ async function auditPages() {
   const first = courses[0];
   const firstLesson = first && first.chapters[0] && first.chapters[0].lessons[0];
   const routes = ['/', '/courses', first ? `/course/${first.id}` : null, first && firstLesson ? `/course/${first.id}/${firstLesson.id}` : null, '/review', '/profile', '/settings', '/sync', '/about', '/support', '/puzzles',
-    '/puzzle/lights', '/puzzle/target', '/puzzle/codebreaker', '/puzzle/nonogram', '/dev', '/dev/widgets'].filter(Boolean);
+    '/puzzles/lights', '/puzzles/target', '/puzzles/codebreaker', '/puzzles/nonogram', '/dev', '/dev/widgets', '/no-such-page'].filter(Boolean);
   const page = await newPage();
   for (const route of routes) {
     await page.goto(`${base}#${route}`, { waitUntil: 'networkidle' });
@@ -120,6 +120,7 @@ async function auditPages() {
     // give its heading time to appear. A page that never gets one is still audited, and reported.
     await page.waitForSelector('h1', { timeout: 30000 }).catch(() => {});
     await page.waitForTimeout(400);
+    if (route.startsWith('/puzzles/')) await page.waitForSelector('.puzzle-stage');
     await audit(page, `page ${route}`);
   }
   await page.context().close();

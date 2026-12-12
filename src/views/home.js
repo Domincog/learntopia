@@ -10,19 +10,19 @@ import { courseProgress, streakStatus, weekStrip, todayRecord, dueCount, reviewF
 import { icon } from '../ui/icon.js';
 import { mascot } from '../ui/mascot.js';
 import { cover } from '../ui/covers.js';
-import { ring, bar, sectionHead, plural } from '../ui/components.js';
+import { ring, bar, sectionHead, plural, reviewEstimate } from '../ui/components.js';
 import { courseCard } from '../ui/course-card.js';
 import { hashString } from '../core/rng.js';
 import { dailyPuzzleInfo } from '../puzzles/registry.js';
 
 const TIPS = [
-  'Short and often beats long and rare. Ten focused minutes a day really adds up.',
+  'Only have a few minutes? Check the time beside each lesson before you start.',
   'Stuck on a question? Open one hint and see how far it gets you.',
   'Before you check an answer, try saying why you chose it.',
   'Before looking back at a lesson, jot down what you remember. Then check what you missed.',
   'Sleep helps memories settle. Try recalling one idea from today’s lesson tomorrow morning.',
   'Explain an idea out loud as if teaching a friend. The gaps show up fast.',
-  'Mixing topics feels messy, but it trains you to pick the right tool for a problem.',
+  'When Review switches topics, pause to decide which method fits the new question.',
   'How good are your hunches? Rate your confidence in Review, then compare it with your results in Progress.',
   'When you miss a question, compare your steps with the explanation. Where did they first differ?',
   'Coming back after a break? Open Review to see which questions are due.',
@@ -106,9 +106,9 @@ function heroCard(state, pick, pausedState) {
   if (!pick) {
     return h('div.card.hero-card.hue-green',
       h('div.hero-card-body',
-        h('div.eyebrow', 'All caught up'),
+        h('div.eyebrow', 'Your courses'),
         h('h2', state.flags.skippedTour ? 'Time for a review?' : 'You have finished every course!'),
-        h('p.muted', 'Keep your knowledge fresh with reviews and puzzles — and check back for new courses.'),
+        h('p.muted', 'Open Review to practise questions from any course you’ve finished.'),
         h('div.row.row-wrap', h('a.btn.btn-primary', { href: href('/review') }, 'Go to reviews', icon('arrow-right', 18))),
       ),
       h('div.hero-card-art', mascot('proud', { size: 150 })),
@@ -152,10 +152,10 @@ function goalCard(state, now) {
       }),
       h('div.grow',
         h('div.eyebrow', 'Today'),
-        h('div.today-title', met ? 'Daily goal reached!' : rec.xp > 0 ? `${goal - rec.xp} XP to go` : 'Ready when you are'),
+        h('div.today-title', met ? 'Daily goal reached!' : `${goal - rec.xp} XP to go`),
         h('div.small.muted', streak.current > 0
-          ? `${streak.current}-day streak${streak.doneToday ? '' : ' — practise today to keep it'}`
-          : 'Start a streak with one lesson'),
+          ? `${streak.current}-day streak${streak.doneToday ? '' : ' — practise today to extend it'}`
+          : 'Earn XP to start a streak'),
       ),
     ),
     h('div.week-strip', { role: 'list', 'aria-label': 'Last seven days' }, strip.map((d) =>
@@ -178,7 +178,7 @@ function reviewCard(state, now) {
       h('div.today-icon.hue-violet', icon('review', 24)),
       h('div.eyebrow', 'Review'),
       h('div.today-title', 'Nothing to review yet'),
-      h('p.small.muted', 'Finish a lesson and its key ideas will come back here just before you would forget them.'),
+      h('p.small.muted', 'Finish a lesson to save your first review questions.'),
     );
   }
   if (due === 0) {
@@ -188,16 +188,15 @@ function reviewCard(state, now) {
       h('div.today-icon.hue-green', icon('circle-check', 24)),
       h('div.eyebrow', 'Review'),
       h('div.today-title', 'All caught up'),
-      h('p.small.muted', nextIdx > 0 ? `Next review ${relativeDays(nextIdx)}. Your memory is doing fine without you.` : 'No reviews scheduled in the next month.'),
-      h('div', h('a.btn.btn-sm', { href: href('/review') }, 'Practise anyway')),
+      h('p.small.muted', nextIdx > 0 ? `Next review ${relativeDays(nextIdx)}.` : 'No reviews scheduled in the next month.'),
+      h('div', h('a.btn.btn-sm', { href: href('/review') }, 'See review schedule')),
     );
   }
-  const size = Math.min(due, state.settings.reviewSize || 10);
   return h('div.panel.today-card.is-hot',
     h('div.today-icon.hue-violet', icon('review', 24)),
     h('div.eyebrow', 'Review'),
-    h('div.today-title', `${plural(due, 'idea')} ready to strengthen`),
-    h('p.small.muted', `About ${Math.max(1, Math.round(size * 0.6))} min. Recalling them now is what moves them into long-term memory.`),
+    h('div.today-title', `${plural(due, 'question')} due`),
+    h('p.small.muted', reviewEstimate(due, state.settings.reviewSize)),
     h('div', h('a.btn.btn-violet', { href: href('/review/session') }, 'Start review', icon('arrow-right', 18))),
   );
 }
@@ -208,7 +207,7 @@ function puzzleCard(state) {
   return h('div.panel.today-card',
     h('div.today-icon.hue-teal', icon(info.icon || 'puzzle', 24)),
     h('div.eyebrow', 'Daily puzzle'),
-    h('div.today-title', done ? 'Solved — see you tomorrow' : info.title),
+    h('div.today-title', done ? `${info.title} solved` : info.title),
     h('p.small.muted', done ? 'A new puzzle unlocks at midnight.' : info.blurb),
     h('div', h('a', { class: cx('btn', done ? 'btn-sm' : 'btn-blue'), href: href(`/puzzles/${info.id}?daily=1`) },
       done ? 'Play again' : 'Play today’s puzzle', done ? null : icon('arrow-right', 18))),

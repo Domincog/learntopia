@@ -533,8 +533,10 @@
 }
 
 .memory-list { display: grid; gap: var(--s4); }
-.memory-row { display: flex; align-items: center; gap: var(--s4); }
-.memory-title { font-weight: 800; text-decoration: none; }
+.memory-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s4); }
+.memory-row > .grow { flex-basis: 12rem; }
+.memory-row .spread { flex-wrap: wrap; row-gap: var(--s1); }
+.memory-title { font-weight: 800; text-decoration: none; overflow-wrap: anywhere; }
 .memory-title:hover { text-decoration: underline; }
 .why-review { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s6); align-items: center; }
 .why-review .md { font-size: var(--fs-md); }
@@ -743,7 +745,7 @@ a.card.path-course { display: flex; align-items: center; gap: var(--s3); padding
 .course-path { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2) var(--s3); font-size: var(--fs-sm); color: var(--ink-2); }
 .course-path a { font-weight: 700; }
 .course-builds { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2); font-size: var(--fs-sm); color: var(--ink-2); }
-.course-builds a.chip { text-decoration: none; }
+.course-builds a.chip { text-decoration: none; white-space: normal; }
 .course-builds a.chip:hover { filter: brightness(0.97); }
 .course-builds-note { margin: 0; font-size: var(--fs-sm); color: var(--ink-2); max-width: 60ch; }
 .course-next { display: grid; gap: var(--s3); }

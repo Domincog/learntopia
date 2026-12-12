@@ -26,7 +26,7 @@ export default {
     return h('div.page',
       h('header.page-head',
         h('h1', 'Puzzles'),
-        h('p', 'A different kind of practice: no lesson, no right method, just a problem to think your way through.'),
+        h('p', 'Try today’s puzzle or choose a game and difficulty level in the arcade.'),
       ),
 
       h('div', { class: cx('card daily-card', `hue-${daily.hue}`) },

@@ -72,7 +72,11 @@ function calibrationCard(state) {
   const n = rows.reduce((t, r) => t + r.n, 0);
   if (n < 5) {
     return h('div.panel',
-      h('p.muted', 'During reviews you can say how sure you are before checking. After a handful of answers, this chart shows whether your confidence matches reality — one of the most useful things a learner can know about themselves.'),
+      h('p.muted',
+        state.settings.confidence === false
+          ? 'Turn on “Ask how sure I am” in Settings to rate your confidence during reviews. '
+          : 'In Review, rate how sure you are before checking each answer. ',
+        'After five ratings, you’ll see how often you were right at each confidence level.'),
     );
   }
   return h('div.panel.calib',
@@ -84,7 +88,7 @@ function calibrationCard(state) {
       ),
       h('div.calib-value', r.accuracy != null ? pct(r.accuracy) : '—'),
     )),
-    h('p.tiny.faint', 'Bars show how often you were right at each confidence level. The marker shows roughly where a well-calibrated learner would be. Bars left of the marker mean overconfidence.'),
+    h('p.tiny.faint', 'Each bar shows how often you were right. The marker shows the approximate accuracy expected at that confidence level. A shorter bar can suggest overconfidence.'),
   );
 }
 
@@ -130,7 +134,7 @@ export default {
 
       h('section.section', sectionHead('Activity'), h('div.panel', heatmap(state))),
       h('section.section', sectionHead('Last 14 days'), h('div.panel', xpChart(state))),
-      h('section.section', sectionHead('How well do you know what you know?'), calibrationCard(state)),
+      h('section.section', sectionHead('Confidence and accuracy'), calibrationCard(state)),
 
       started.length ? h('section.section',
         sectionHead('Courses'),
@@ -172,7 +176,9 @@ export default {
       ),
 
       h('section.section.center',
-        h('p.small.faint', 'Everything on this page is stored only in this browser. ',
+        h('p.small.faint', store.persistent
+          ? 'Your progress stays in this browser unless you sync it or save a backup. '
+          : 'This browser is blocking storage. Save a backup before closing the tab. ',
           h('a', { href: href('/settings') }, 'Back up or move your progress'), '.'),
         h('p.small.faint', h('a', { href: href('/about') }, `How ${config.name} works`),
           supportLink() ? [' · ', h('a', { href: href('/support') }, `Support ${config.name}`)] : null),

@@ -123,7 +123,7 @@ export default {
     }
 
     const hasDropbox = () => { try { return !!localStorage.getItem('lemma:dropbox:v1'); } catch { return false; } };
-    const syncHint = h('span', 'Sync automatically with Dropbox, or carry progress with a one-time link or file. No Learntopia account needed.');
+    const syncHint = h('span', 'Sync automatically with Dropbox or send a copy of your progress by link or file.');
     const syncBtn = h('a.btn.btn-sm', { href: href('/sync') }, icon('phone', 16), 'Sync');
     if (hasDropbox()) {
       let alive = true;
@@ -132,7 +132,7 @@ export default {
         if (!alive) return;
         const paint = (st) => {
           if (!st.connected) {
-            syncHint.textContent = 'Sync automatically with Dropbox, or carry progress with a one-time link or file. No Learntopia account needed.';
+            syncHint.textContent = 'Sync automatically with Dropbox or send a copy of your progress by link or file.';
             mount(syncBtn, icon('phone', 16), 'Sync');
             return;
           }
@@ -156,7 +156,7 @@ export default {
 
       group('You',
         row('Name', 'Used to greet you. Included when you sync or export your progress.', name),
-        row('Daily goal', 'A small target you can hit every day beats a big one you hit sometimes.', goalPicker),
+        row('Daily goal', 'Choose how much XP to aim for each day.', goalPicker),
       ),
 
       group('Appearance',
@@ -205,12 +205,12 @@ export default {
       ),
 
       group('Learning',
-        row('Review session length', 'How many items in one review sitting.', segmented({
+        row('Review session length', 'Maximum number of questions per session.', segmented({
           label: 'Review session length', value: s.settings.reviewSize,
           options: [5, 10, 15, 20].map((n) => ({ value: n, label: String(n) })),
           onChange: (v) => set((st) => { st.settings.reviewSize = v; }),
         })),
-        row('Review intensity', 'How likely you should be to remember an idea when it comes back. Higher means more frequent reviews.', segmented({
+        row('Review intensity', 'The target chance of recalling an answer when it’s due. A higher target means more frequent reviews.', segmented({
           label: 'Review intensity', value: s.settings.retention,
           options: [{ value: 0.85, label: 'Relaxed 85%' }, { value: 0.9, label: 'Balanced 90%' }, { value: 0.95, label: 'Thorough 95%' }],
           onChange: (v) => set((st) => { st.settings.retention = v; }),
@@ -221,16 +221,16 @@ export default {
         supportLink() ? row('Support note', `Show one short note about supporting ${config.name} when you finish a course. It never appears during a lesson.`, toggle({
           checked: s.settings.supportNote !== false, label: 'Support note', onChange: (v) => set((st) => { st.settings.supportNote = v; }),
         })) : null,
-        row('Ask how sure I am', 'In reviews, rate your confidence before checking. It sharpens the schedule and your self-knowledge.', toggle({
+        row('Ask how sure I am', 'Rate your confidence before checking a review answer. Your ratings help schedule reviews and appear in Progress.', toggle({
           checked: s.settings.confidence, label: 'Ask how sure I am', onChange: (v) => set((st) => { st.settings.confidence = v; }),
         })),
       ),
 
       group('Your data',
         h('p.small.muted', { style: { marginBottom: 'var(--s3)' } },
-          `${config.name} has no accounts and no servers. Your progress is stored in this browser`,
-          store.persistent ? '' : ' — and this browser is blocking storage, so it will be lost when you close the tab',
-          '. Sync it across devices with your own Dropbox or a link, or download a backup to keep it safe.'),
+          store.persistent
+            ? `Your progress is saved in this browser. You don’t need a ${config.name} account.`
+            : 'This browser is blocking storage. Sync or download a backup before closing the tab or you’ll lose your progress.'),
         row('Sync devices', syncHint, syncBtn),
         row('Back up', 'Download everything as one file.', h('button.btn.btn-sm', {
           type: 'button',

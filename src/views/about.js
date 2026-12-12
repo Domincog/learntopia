@@ -7,8 +7,8 @@ import { mascot } from '../ui/mascot.js';
 
 const PRINCIPLES = [
   {
-    icon: 'lightbulb', hue: 'blue', title: 'Shown first, then asked',
-    text: 'People new to a subject learn best from a clear explanation and a worked example, not from being left to guess. So each new idea is shown on a short screen before you are asked to use it.',
+    icon: 'lightbulb', hue: 'blue', title: 'Worked examples',
+    text: 'A worked example shows how to get from the question to the answer. As you read, try to explain why each step works.',
     how: 'Screens marked “Learn” teach one idea with a picture or an example. The questions that follow use what you have just been shown.',
   },
   {
@@ -32,19 +32,19 @@ const PRINCIPLES = [
     how: 'There are no lives to lose. Questions you miss on the first try come back at the end of the lesson.',
   },
   {
-    icon: 'review', hue: 'teal', title: 'Remember, don’t re-read',
-    text: 'Pulling an idea out of memory strengthens it much more than reading it again. Spreading those recalls out over time multiplies the effect.',
+    icon: 'review', hue: 'teal', title: 'Recall after a break',
+    text: 'Before rereading an explanation, try to recall it. Check what you missed, then try again after a break.',
     how: 'Each lesson saves a few key ideas. A memory model uses your answers to estimate when to review each one. The gaps can grow from days to weeks to months.',
   },
   {
     icon: 'shuffle', hue: 'green', title: 'Mix it up',
-    text: 'Practising one type of problem at a time feels smooth but teaches you less about when to use which idea.',
+    text: 'When the type of problem changes, you have to decide which method to use.',
     how: 'Review can mix questions from several courses. Some questions change the numbers each time so you can practise the method again.',
   },
   {
     icon: 'scale', hue: 'yellow', title: 'Know what you know',
     text: 'Feeling sure and being right are different things. Learners who can tell them apart study more effectively.',
-    how: 'In reviews you can say how confident you are before checking. Your Progress page shows how well your confidence matches reality.',
+    how: 'In reviews you can say how confident you are before checking. After five ratings, Progress shows how often you were right at each confidence level.',
   },
   {
     icon: 'coffee', hue: 'red', title: 'Little and often',
@@ -110,8 +110,8 @@ export default {
 
       supportLink() ? h('section.section',
         h('div.panel.about-block',
-          h('h2', 'Free, and paid for by its learners'),
-          h('p', `${config.name} has no ads and sells nothing, so it runs on voluntary support. If it has been useful to you, you can help keep it online and growing. Nothing is locked either way.`),
+          h('h2', 'Voluntary support'),
+          h('p', `Donations help pay for hosting and for writing and checking lessons. All ${config.name} courses and puzzles are free.`),
           h('div.row.row-wrap', { style: { marginTop: 'var(--s2)' } },
             h('a.btn', { href: href('/support') }, icon('heart', 18), 'How to support it'),
           ),

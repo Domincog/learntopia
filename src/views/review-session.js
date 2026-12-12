@@ -40,7 +40,7 @@ function emptyScreen({ practice, courseId, unavailable }) {
   } else if (saved && !practice) {
     title = 'All caught up';
     message = next > 0 ? `Your next review is ${relativeDays(next)}.` : 'No reviews are scheduled soon.';
-    action = h('a.btn', { href: reviewHref(courseId, { practice: true }) }, icon('dumbbell', 18), 'Practise anyway');
+    action = h('a.btn', { href: reviewHref(courseId, { practice: true }) }, icon('dumbbell', 18), 'Practise early');
   }
   return h('div.page.page-narrow', h('div.empty',
     mascot(saved ? 'proud' : 'happy', { size: 160 }),
@@ -60,7 +60,7 @@ export default {
   async render(ctx) {
     const practice = ctx.query.mode === 'practice';
     const courseId = ctx.query.course || null;
-    const root = h('div.lesson-root', loadingBlock('Gathering what is due…'));
+    const root = h('div.lesson-root', loadingBlock('Loading questions…'));
     let player = null;
     ctx.d(() => { if (player) player.destroy(); });
 

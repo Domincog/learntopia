@@ -8,7 +8,7 @@ import { dueCount, reviewForecast, strengthLabel } from '../core/progress.js';
 import { recallNow, isDue, maturity } from '../core/srs.js';
 import { icon } from '../ui/icon.js';
 import { mascot } from '../ui/mascot.js';
-import { bar, sectionHead, plural, pct, statTile } from '../ui/components.js';
+import { bar, sectionHead, plural, pct, statTile, reviewEstimate } from '../ui/components.js';
 import { createWidget } from '../widgets/index.js';
 
 const STRENGTH_HUE = { strong: 'green', good: 'teal', fading: 'yellow', weak: 'red' };
@@ -67,7 +67,6 @@ export default {
     const now = clock.now();
     const total = Object.keys(state.cards).length;
     const due = dueCount(state, now);
-    const size = Math.min(due, state.settings.reviewSize || 10);
     let longTerm = 0;
     let recallSum = 0;
     for (const id in state.cards) {
@@ -82,7 +81,7 @@ export default {
         h('div',
           h('h2', 'Nothing to review yet'),
           h('p.muted', 'Finish a lesson to save your first review questions. Come back here to see when they’re due.'),
-          h('div', { style: { marginTop: 'var(--s4)' } }, h('a.btn.btn-primary', { href: href('/courses') }, 'Start a lesson', icon('arrow-right', 18))),
+          h('div', { style: { marginTop: 'var(--s4)' } }, h('a.btn.btn-primary', { href: href('/courses') }, 'Choose a course', icon('arrow-right', 18))),
         ),
       );
     } else if (due) {
@@ -90,8 +89,8 @@ export default {
         mascot('think', { size: 120 }),
         h('div',
           h('div.eyebrow', 'Ready now'),
-          h('h2', `${plural(due, 'idea')} to strengthen`),
-          h('p.muted', `Sessions are short: ${plural(size, 'question')}, about ${Math.max(1, Math.round(size * 0.6))} min, mixed across everything you have learned.`),
+          h('h2', `${plural(due, 'question')} due`),
+          h('p.muted', reviewEstimate(due, state.settings.reviewSize)),
           h('div', { style: { marginTop: 'var(--s4)' } }, h('a.btn.btn-violet.btn-lg', { href: href('/review/session') }, 'Start review', icon('arrow-right', 20))),
         ),
       );
@@ -106,7 +105,7 @@ export default {
           h('p.muted', 'Practising early? A correct first try keeps the review date. A missed question comes back tomorrow.'),
           h('div.row.row-wrap', { style: { marginTop: 'var(--s4)' } },
             h('a.btn.btn-primary', { href: href('/courses') }, 'Learn something new'),
-            h('a.btn.btn-ghost', { href: href('/review/session?mode=practice') }, icon('dumbbell', 18), 'Practise anyway'),
+            h('a.btn.btn-ghost', { href: href('/review/session?mode=practice') }, icon('dumbbell', 18), 'Practise early'),
           ),
         ),
       );

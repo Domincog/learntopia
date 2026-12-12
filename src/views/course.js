@@ -167,7 +167,7 @@ export default {
       ),
 
       course.outcomes && course.outcomes.length ? h('section.section.outcomes',
-        h('h2', 'By the end you will be able to'),
+        h('h2', 'Course goals'),
         h('ul', course.outcomes.map((o) => h('li', icon('circle-check', 20), h('span', o)))),
       ) : null,
 

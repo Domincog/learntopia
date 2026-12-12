@@ -89,5 +89,14 @@ export function loadingBlock(text = 'Loading…') {
 /** Format a 0–1 fraction as a whole percent string. */
 export const pct = (v) => `${Math.round((v || 0) * 100)}%`;
 
+/** The time estimate covers one session, even when more questions are due. */
+export function reviewEstimate(due, reviewSize) {
+  const size = Math.min(due, reviewSize || 10);
+  const minutes = Math.max(1, Math.round(size * 0.6));
+  return size < due
+    ? `Next session · ${plural(size, 'question')} · about ${minutes} min`
+    : `About ${minutes} min`;
+}
+
 /** Pluralise: plural(3, 'lesson') -> "3 lessons" */
 export const plural = (n, word, pluralWord) => `${n} ${n === 1 ? word : (pluralWord || word + 's')}`;

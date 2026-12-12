@@ -6,7 +6,7 @@ Start with a particular reader on a particular screen. What are they trying to w
 
 A common complaint about AI-assisted writing is that it sounds the same wherever you encounter it. Three habits make that particularly costly in a course. An introduction can promise a result before the learner has tried anything. An explanation can praise an answer the learner never gave. A summary can repeat the introduction when the learner needs a way to check their work. Each has the same practical test. Read it with the actual answer, current screen and next action in view.
 
-For a quick decision, go to the [rubric](#decision-rubric). For the complete pass, see [coverage by course](#coverage-by-course).
+For a quick decision, go to the [rubric](#decision-rubric). For the review records, see [website pages](#website-review-for-1142) and [coverage by course](#coverage-by-course).
 
 ## What we can learn from readers
 
@@ -133,6 +133,34 @@ These are invented examples for reviewers.
 | An unusual joke that helps someone remember which quantity changes | Keep. | Distinctive language can carry the idea. |
 
 For each accepted edit, record the location, the cost, the supporting context, what improves and what must stay true. Compare the old and new versions in the app. Reconsider any change that needs an unrelated explanation or a weaker test to justify it.
+
+## Website review for 1.14.2
+
+A learner can see several different versions of the same page. On [1.14.1](https://github.com/Domincog/learntopia/tree/v1.14.1), a new profile saw an empty Review card on Home. A returning learner could see “19 ideas ready to strengthen” and “About 3 min.” The three minutes were for five questions. The problem only appeared when the number due exceeded the session limit.
+
+I compared 48 rendered states before and after the edits using temporary local profiles. I checked the first visit and all three setup steps, Home with and without saved work, both catalogue views, course pages, lesson browsing, Review and early practice, the daily puzzle and all four arcade games, Progress, Settings, Sync, How it works, Support, developer tools and a missing page. A second check covered all 45 course pages, searches with and without matches, the course controls and reset dialog, confidence ratings on either side of the chart threshold, blocked browser storage, sync previews, merging and undo, and the standalone error page. The sync check used local snapshots. It did not connect to a live Dropbox account.
+
+### Decisions by page
+
+These changes met all four tests in the [rubric](#decision-rubric). The last column records what a learner can still rely on.
+
+| Where | Reader cost and evidence | Change | Preserved |
+| --- | --- | --- | --- |
+| Home and Review | The estimate could appear to cover the entire queue. When nothing was due, Home claimed to know how well the learner remembered the material. | Show the total due and, when the session is capped, the number included in the estimate. Give the next review date when available. | Existing time calculation, forecast, queue, scheduling and session limit |
+| Home | The empty streak prompt implied a whole lesson was needed. The first XP of the day counts. A finished puzzle also lost its name. | Show remaining XP, explain when a streak starts or grows and keep the solved puzzle identifiable. Give a learner short on time a way to choose a lesson. | Daily targets, rest days, celebrations, tips and replay |
+| Courses | The page promised a personalised path from setup and repeated that all courses were available. A course heading presented goals as guaranteed results. | Describe the interests and goal choices, explain the suggested order once and label the existing outcomes as goals. | All paths, subjects, course goals, prerequisites and optional setup |
+| Review and Puzzles | Similar invitations to practise had different destinations. The puzzle introduction gave no clue about the game choices. | Distinguish browsing courses, viewing the schedule and starting early practice. Explain how the daily puzzle differs from the arcade. | Links, hints, game rules, difficulty choices and early practice behaviour |
+| Progress and Settings | The chart appeared after an unspecified “handful” of answers. An empty chart gave no way forward if ratings were off. | Name the five ratings needed, point to the setting when off and explain what the bars measure. Identify the session maximum and recall target. | Threshold, estimates, chart and preferences |
+| Settings, Progress and Sync | A reusable link was called one-time. A promise to keep everything overlooked resets and competing schedules. A browser that blocks storage cannot save progress locally. | Explain when progress can leave the browser, how a newer reset affects older work, which review schedule survives a merge and when to back up. | Storage, merge rules, warnings, undo and device preferences |
+| How it works | “Shown first, then asked” conflicted with 312 lessons that open with a prediction. A broad instruction against rereading left out checking a remembered answer. | Explain how to use a worked example and when to check what you recalled. | Prediction guidance, examples, sources and health and financial cautions |
+| Support | The pitch assumed what readers could afford and how most visitors found the site. The reminder text left readers looking for an unnamed switch. | Explain who pays, what donations cover, what stays free and where to turn off “Support note”. | Amounts, payment provider, course production disclosure and funding plans |
+| Missing pages | A joke obscured whether the site had found the address. | Name the error on both the app route and the static page. | Existing return links and explanations |
+
+I kept the welcome examples, the greeting, the paused-course instructions, the hints for an empty search and the puzzle rules. They already help someone choose, resume or recover. The lesson text and answer keys are unchanged in this pass.
+
+### Reading and navigation checks
+
+The large-text check exposed a long prerequisite link on *Staying Well* and course actions that could extend beyond the phone screen on Progress and Review. These rows now wrap. The accessibility check also used an old path for the arcade. It now waits for a puzzle board on each of the four game pages and checks the missing-page route separately.
 
 ## Review record for 1.14.1
 

@@ -250,7 +250,7 @@ function buildDropboxPanel(dbx, status, { onConnectedChanged, preparedAuthUrl = 
       h('p', `Sync automatically across your phone and computer using a single file inside a dedicated `, h('code.sync-path', `Apps/${status.folderName}`), ` folder in your own Dropbox. ${config.name} cannot see any other files, and nothing passes through a ${config.name} server.`),
       status.lastError ? h('p.sync-problem', { role: 'alert' }, icon('alert', 18), h('span', status.lastError)) : null,
       h('div.sync-actions', connectControl('Connect Dropbox')),
-      h('p.small.muted', 'Progress from each device is merged without throwing anything away. Theme, sound and voice preferences stay specific to each device.'),
+      h('p.small.muted', 'Resetting a lesson also clears older progress for it on synced devices. Theme, sound and voice settings stay on each device.'),
     );
   }
 
@@ -318,9 +318,9 @@ export default {
         nothing
           ? h('p', 'This device already has everything in that snapshot. There is nothing to merge.')
           : adds
-            ? h('p', 'Merging adds to this device: ', h('b', adds), '. Each lesson and review item keeps whichever side is further along.')
+            ? h('p', 'Merging adds to this device: ', h('b', adds), '. Each review question keeps the schedule from the device where you last practised it.')
             : clears || preview.summary.rotation ? null : h('p', 'Merging brings a few details up to date here (streak and statistics). No lessons change.'),
-        clears ? h('p', { class: adds ? 'small muted' : null }, `${adds ? 'It also clears' : 'Merging clears'} ${plural(clears, 'lesson')} here that you reset on the other device${adds ? '' : '. Everything else stays as it is'}.`) : null,
+        clears ? h('p', { class: adds ? 'small muted' : null }, `${adds ? 'It also clears' : 'Merging clears'} ${plural(clears, 'lesson')} here that you reset on the other device.`) : null,
         preview.summary.rotation ? h('p', 'Up Next will use the active courses and priorities chosen on the other device.') : null,
         nothing && otherBehind ? h('p.small.muted', 'The other device is the one that is behind. Send it a link from this device, below.') : null,
         h('div.sync-actions',
@@ -453,7 +453,7 @@ export default {
     });
     const receivePanel = h('section.panel.sync-panel', { 'aria-labelledby': 'sync-receive-title' },
       h('h2', { id: 'sync-receive-title' }, icon('download', 20), 'To this device'),
-      h('p', 'Open a sync link on this device and it arrives here by itself. You can also paste it, or choose a saved file.'),
+      h('p', 'Open or paste a sync link, or choose a saved file. You can check the changes before you merge.'),
       problem ? h('p.sync-problem', { role: 'alert' }, icon('alert', 18), h('span', problem)) : null,
       h('label.small.muted', { for: 'sync-paste' }, 'Sync link'),
       paste,
@@ -483,7 +483,7 @@ export default {
       h('a.back-link', { href: href('/settings') }, icon('arrow-left', 18), 'Settings'),
       h('header.page-head',
         h('h1', 'Sync devices'),
-        h('p.muted', `Keep your progress in step across your phone and computer — automatically through your own Dropbox, or by hand with a link or file. ${config.name} has no accounts and no server of its own.`),
+        h('p.muted', `Use Dropbox for automatic updates or send a copy of your progress by link or file. You don’t need a ${config.name} account.`),
       ),
       top,
       dropboxHost,
