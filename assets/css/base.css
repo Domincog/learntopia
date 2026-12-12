@@ -27,26 +27,24 @@ body {
 
 h1, h2, h3, h4, h5, h6 {
   margin: 0;
-  font-family: var(--font-display);
-  font-variation-settings: 'SOFT' 100;
-  font-weight: 650;
-  line-height: 1.15;
-  letter-spacing: -0.015em;
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
-h1 { font-size: var(--fs-3xl); }
+h1 { font-size: var(--fs-3xl); letter-spacing: -0.035em; }
 h2 { font-size: var(--fs-2xl); }
 h3 { font-size: var(--fs-xl); }
 h4 { font-size: var(--fs-lg); }
 
 p { margin: 0; text-wrap: pretty; }
-a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 a:hover { text-decoration-color: var(--brand); }
 img, svg, canvas { display: block; max-width: 100%; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 ul, ol { margin: 0; padding: 0; }
-hr { border: 0; border-top: 2px dashed var(--hair); margin: var(--s6) 0; }
+hr { border: 0; border-top: var(--bw) solid var(--hair); margin: var(--s6) 0; }
 strong, b { font-weight: 700; }
 ::selection { background: var(--yellow); color: #1D1B26; }
 
@@ -206,7 +204,7 @@ pre.code[data-lang]::after {
 
 .callout {
   border: var(--bw) solid var(--hair);
-  border-left-width: 6px;
+  border-left-width: 4px;
   border-radius: var(--r);
   padding: var(--s3) var(--s4);
   background: var(--surface);
@@ -233,7 +231,7 @@ pre.code[data-lang]::after {
 
 /* ------------------------------------------------------------ motion */
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes rise-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes pop-in { 0% { opacity: 0; transform: scale(0.85); } 100% { opacity: 1; transform: none; } }
 @keyframes shake {
   0%, 100% { transform: translateX(0); }
@@ -241,10 +239,6 @@ pre.code[data-lang]::after {
   40% { transform: translateX(6px); }
   60% { transform: translateX(-4px); }
   80% { transform: translateX(3px); }
-}
-@keyframes pulse-ring {
-  0% { box-shadow: 0 0 0 0 rgba(255, 138, 31, 0.55); }
-  100% { box-shadow: 0 0 0 14px rgba(255, 138, 31, 0); }
 }
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 @keyframes wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }

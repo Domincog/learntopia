@@ -1,5 +1,5 @@
 {
- "version": "a3c5f3ff60dc",
+ "version": "18668308cc88",
  "files": [
   "./",
   "assets/body/back.js",
@@ -33,6 +33,7 @@
   "assets/icons/icon-192.png",
   "assets/icons/icon-512.png",
   "assets/icons/maskable-512.png",
+  "assets/icons/welcome-sparks.svg",
   "content/courses/act/course.js",
   "content/courses/act/helpers-aware.js",
   "content/courses/act/helpers-doing.js",

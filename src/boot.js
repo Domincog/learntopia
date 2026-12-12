@@ -22,5 +22,5 @@
   if (settings.fontScale) root.style.setProperty('--font-scale', String(settings.fontScale));
 
   var meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', dark ? '#16151C' : '#FAF5EA');
+  if (meta) meta.setAttribute('content', dark ? '#10141F' : '#F7F8FB');
 })();

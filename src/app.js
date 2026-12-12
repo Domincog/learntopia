@@ -29,7 +29,7 @@ export function applySettings(settings = store.state.settings) {
   else delete root.dataset.motion;
   root.style.setProperty('--font-scale', String(settings.fontScale || 1));
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', dark ? '#16151C' : '#FAF5EA');
+  if (meta) meta.setAttribute('content', dark ? '#10141F' : '#F7F8FB');
   configureAudio({ sound: settings.sound !== false, haptics: settings.haptics !== false });
   configureSpeech({
     enabled: settings.speech !== false,
