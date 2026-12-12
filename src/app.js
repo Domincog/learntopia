@@ -28,9 +28,6 @@ export function applySettings(settings = store.state.settings) {
   if (settings.motion === 'reduce' || settings.motion === 'full') root.dataset.motion = settings.motion;
   else delete root.dataset.motion;
   root.style.setProperty('--font-scale', String(settings.fontScale || 1));
-  // A completion screen stays mounted if settings change in another tab.
-  const update = document.querySelector('[data-world-update]');
-  if (update && (settings.world === false || settings[update.dataset.worldUpdate] === false)) update.remove();
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', dark ? '#16151C' : '#FAF5EA');
   configureAudio({ sound: settings.sound !== false, haptics: settings.haptics !== false });
@@ -53,7 +50,6 @@ route('/course/:courseId/:lessonId', lazy(() => import('./views/lesson-browse.js
 route('/learn/:courseId/:lessonId', lazy(() => import('./views/lesson.js')));
 route('/review', lazy(() => import('./views/review.js')));
 route('/review/session', lazy(() => import('./views/review-session.js')));
-route('/world', lazy(() => import('./views/world.js')));
 route('/puzzles', lazy(() => import('./views/puzzles.js')));
 route('/puzzles/:puzzleId', lazy(() => import('./views/puzzle.js')));
 route('/profile', lazy(() => import('./views/profile.js')));

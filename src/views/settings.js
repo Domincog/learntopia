@@ -29,13 +29,6 @@ export default {
   render(ctx) {
     const s = store.state;
     const set = (fn) => store.update(fn);
-    const worldUpdates = (key, label, hint) => row(label, hint, toggle({
-      checked: s.settings[key] !== false, label,
-      onChange: v => set(st => { st.settings[key] = v; }),
-    }));
-    const afterLessons = worldUpdates('worldLessons', 'After lessons', 'Show what grew on the lesson summary.');
-    const afterReviews = worldUpdates('worldReviews', 'After reviews', 'Show what you restored on the review summary.');
-    afterLessons.hidden = afterReviews.hidden = s.settings.world === false;
     const hasSpeech = speechSupported();
     ctx.d(() => stopSpeech());
 
@@ -231,17 +224,6 @@ export default {
         row('Ask how sure I am', 'In reviews, rate your confidence before checking. It sharpens the schedule and your self-knowledge.', toggle({
           checked: s.settings.confidence, label: 'Ask how sure I am', onChange: (v) => set((st) => { st.settings.confidence = v; }),
         })),
-      ),
-
-      group('My World',
-        row('Show My World', 'Turn this off to hide the map and all updates on this device. Your learning progress stays safe.', toggle({
-          checked: s.settings.world !== false, label: 'Show My World',
-          onChange: v => {
-            afterLessons.hidden = afterReviews.hidden = !v;
-            set(st => { st.settings.world = v; });
-          },
-        })),
-        afterLessons, afterReviews,
       ),
 
       group('Your data',

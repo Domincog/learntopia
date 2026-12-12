@@ -231,7 +231,6 @@ export function finishLesson(state, now, { courseId, lessonId, accuracy = 1, ste
 
   let nextDue = null;
   let scheduled = 0;
-  const restored = [];
   for (const r of stepResults) {
     if (!r.review) continue;
     const id = cardKey(courseId, lessonId, r.id);
@@ -242,12 +241,11 @@ export function finishLesson(state, now, { courseId, lessonId, accuracy = 1, ste
     }
     scheduled++;
     const due = state.cards[id].due;
-    if (isDue(existing, now) && due > now) restored.push(id);
     if (nextDue === null || due < nextDue) nextDue = due;
   }
 
   const activity = addActivity(state, now, { xp: bonusXp, lessons: 1, ms });
-  return { ...activity, firstTime, scheduled, restored, nextDue, nextDueDays: nextDue === null ? null : diffDays(dayKey(now), dayKey(nextDue)) };
+  return { ...activity, firstTime, scheduled, nextDue, nextDueDays: nextDue === null ? null : diffDays(dayKey(now), dayKey(nextDue)) };
 }
 
 /**
@@ -358,28 +356,26 @@ export function applyReview(state, now, cardId, { correct, confidence = null, hi
     state.calib[confidence][0] += 1;
     if (correct) state.calib[confidence][1] += 1;
   }
-  const next = state.cards[cardId];
-  return { grade, changed, card: next, ivl: next.ivl, restored: due && next.due > now };
+  return { grade, changed, card: state.cards[cardId], ivl: state.cards[cardId].ivl };
 }
 
 /** Select the full eligible pool before sizing a review, practice run or warm-up. */
-export function reviewCandidates(state, now, { courseId, lessonId, excludeLesson, practice = false } = {}) {
+export function reviewCandidates(state, now, { courseId, excludeLesson, practice = false } = {}) {
   const out = [];
   for (const id in state.cards) {
     const card = state.cards[id];
     if (!card.reps || isDue(card, now) === practice) continue;
     const { courseId: course, lessonId: group } = parseCardKey(id);
-    if ((courseId && course !== courseId) || (lessonId && group !== lessonId) || group === excludeLesson) continue;
+    if ((courseId && course !== courseId) || group === excludeLesson) continue;
     out.push({ id, course, group, r: recallNow(card, now) });
   }
   return interleave(out).map((x) => x.id);
 }
 
-export function dueCount(state, now, courseId = null, lessonId = null) {
-  const prefix = courseId ? courseId + '/' + (lessonId ? lessonId + '/' : '') : '';
+export function dueCount(state, now, courseId = null) {
   let count = 0;
   for (const id in state.cards) {
-    if (id.startsWith(prefix) && isDue(state.cards[id], now)) count++;
+    if ((!courseId || id.startsWith(`${courseId}/`)) && isDue(state.cards[id], now)) count++;
   }
   return count;
 }

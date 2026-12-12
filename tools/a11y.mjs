@@ -110,7 +110,7 @@ async function audit(page, label) {
 async function auditPages() {
   const first = courses[0];
   const firstLesson = first && first.chapters[0] && first.chapters[0].lessons[0];
-  const routes = ['/', '/courses', first ? `/course/${first.id}` : null, first && firstLesson ? `/course/${first.id}/${firstLesson.id}` : null, '/review', '/world', '/profile', '/settings', '/sync', '/about', '/support', '/puzzles',
+  const routes = ['/', '/courses', first ? `/course/${first.id}` : null, first && firstLesson ? `/course/${first.id}/${firstLesson.id}` : null, '/review', '/profile', '/settings', '/sync', '/about', '/support', '/puzzles',
     '/puzzle/lights', '/puzzle/target', '/puzzle/codebreaker', '/puzzle/nonogram', '/dev', '/dev/widgets'].filter(Boolean);
   const page = await newPage();
   for (const route of routes) {
@@ -124,30 +124,7 @@ async function auditPages() {
   }
   await page.context().close();
   console.log(`· ${routes.length} pages checked`);
-  if (firstLesson) await auditWorld(first, firstLesson);
   await auditWelcome();
-}
-
-async function auditWorld(course, lesson) {
-  const page = await newPage();
-  await page.goto(base + '#/world');
-  await page.waitForSelector('.world-map.is-ready');
-  await page.evaluate(async ({ courseId, lessonId }) => {
-    const { store } = await import('/src/core/store.js');
-    const { finishLesson } = await import('/src/core/progress.js');
-    store.update(s => finishLesson(s, Date.now() - 30 * 86400000, {
-      courseId, lessonId, stepResults: [{ id: 'example', review: true, correct: true }],
-    }));
-  }, { courseId: course.id, lessonId: lesson.id });
-  await page.waitForSelector('.world-links .btn-violet');
-  await audit(page, 'My World with a due review');
-  await page.locator('.world-find').click();
-  await audit(page, 'My World landmark directory');
-  await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'History', exact: true }).click();
-  await audit(page, 'My World history');
-  await page.context().close();
-  console.log('· populated world, landmark directory and history checked');
 }
 
 /** What a new visitor sees: the welcome page, then the three setup questions. */

@@ -43,9 +43,6 @@ export function defaultState(now = clock.now()) {
       retention: 0.9,    // target recall probability for the scheduler
       confidence: true,  // ask "how sure are you?" during reviews
       warmup: true,      // start lessons with a couple of due review questions from the same course
-      world: true,       // show My World on this device
-      worldLessons: true,
-      worldReviews: true,
       supportNote: true, // show a short note about supporting the project when a course is finished
     },
     xp: 0,
