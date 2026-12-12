@@ -5,6 +5,7 @@
  * {
  *   type: 'grid',
  *   rows: 10, cols: 10,
+ *   narrowCols: 5,              // optional reflow for lists of choices only, never spatial diagrams
  *   on: [0, 11, 22],            // initially selected cell indices (row-major, 0-based)
  *   locked: [0],                // cells that cannot be changed
  *   colors: ['blue'],           // tapping cycles: off -> colors[0] -> colors[1] … -> off
@@ -90,14 +91,21 @@ export default function create(spec, env) {
   const base = spec.indexBase === 0 ? 0 : 1;
   const rowName = (r) => (spec.rowLabels && spec.rowLabels[r] != null ? spec.rowLabels[r] : r + base);
   const colName = (c) => (spec.colLabels && spec.colLabels[c] != null ? spec.colLabels[c] : c + base);
+  // Reflow keeps the same buttons, focus and row-major answers. Only the visible
+  // coordinates and the distance moved by the up/down keys change on rotation.
+  const narrow = spec.narrowCols && !spec.rowLabels && !spec.colLabels ? window.matchMedia('(max-width: 480px)') : null;
+  const visibleCols = () => narrow?.matches ? spec.narrowCols : cols;
+  const cellName = (i) => {
+    const width = visibleCols();
+    const label = labelOf(i);
+    return `Row ${rowName(Math.floor(i / width))}, column ${colName(i % width)}${label ? ': ' + label : ''}`;
+  };
   let painting = null; // value being painted during a drag
   for (let i = 0; i < n; i++) {
-    const r = Math.floor(i / cols);
-    const c = i % cols;
     const el = h('button.w-cell', {
       type: 'button',
       tabindex: i === 0 ? '0' : '-1',
-      'aria-label': `Row ${rowName(r)}, column ${colName(c)}${labelOf(i) ? ': ' + labelOf(i) : ''}`,
+      'aria-label': cellName(i),
       'aria-pressed': 'false',
     }, labelOf(i));
     if (locked.has(i)) el.classList.add('is-locked');
@@ -117,14 +125,22 @@ export default function create(spec, env) {
       let j = -1;
       if (ev.key === 'ArrowRight') j = i + 1;
       else if (ev.key === 'ArrowLeft') j = i - 1;
-      else if (ev.key === 'ArrowDown') j = i + cols;
-      else if (ev.key === 'ArrowUp') j = i - cols;
+      else if (ev.key === 'ArrowDown') j = i + visibleCols();
+      else if (ev.key === 'ArrowUp') j = i - visibleCols();
       else return;
       ev.preventDefault();
       if (j >= 0 && j < n) { cells[i].tabIndex = -1; cells[j].tabIndex = 0; cells[j].focus(); }
     });
     cells.push(el);
     board.appendChild(el);
+  }
+  function reflow() {
+    board.style.setProperty('--cols', visibleCols());
+    cells.forEach((cell, i) => cell.setAttribute('aria-label', cellName(i)));
+  }
+  if (narrow) {
+    reflow();
+    narrow.addEventListener('change', reflow);
   }
   const stopPaint = () => { painting = null; };
   window.addEventListener('pointerup', stopPaint);
@@ -175,6 +191,7 @@ export default function create(spec, env) {
     },
     setReadOnly(v) { readOnly = !!v; wrap.classList.toggle('is-readonly', readOnly); },
     destroy() {
+      narrow?.removeEventListener('change', reflow);
       window.removeEventListener('pointerup', stopPaint);
       window.removeEventListener('pointercancel', stopPaint);
     },

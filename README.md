@@ -117,7 +117,7 @@ Every push then deploys automatically, and nothing has to be downloaded or uploa
 npx wrangler pages deploy . --project-name learntopia
 ```
 
-**Option C — drag and drop.** Each [release](https://github.com/Domincog/learntopia/releases) has a file named `learntopia-<version>-cloudflare-pages.zip`. In the dashboard go to *Workers & Pages → Create → Pages → Upload assets* and drop that zip in as it is. A project made this way cannot be switched to Git later, and a project connected to Git does not take uploads.
+**Option C — drag and drop.** Download `learntopia-<version>-cloudflare-pages.zip` from the [release](https://github.com/Domincog/learntopia/releases) if available, or build it from the tagged source using the commands below. In the dashboard go to *Workers & Pages → Create → Pages → Upload assets* and drop that zip in as it is. A project made this way cannot be switched to Git later, and a project connected to Git does not take uploads.
 
 The repository folder itself, or the "Source code" zip, does **not** work by drag and drop: that route accepts at most 1,000 files, and the site has more (every lesson is its own file, plus about 440 picture files). Git and Wrangler allow 20,000. The Pages zip is the same site with each course's lessons packed into one file, which brings it under the limit. To build it yourself:
 
@@ -217,6 +217,8 @@ npm install --no-save playwright && npx playwright install chromium
 Run `node tools/review-smoke.mjs` to check every review question on laptop and phone screens, including course selection, continuing a session and scheduling. Pass a course id to check just that course.
 
 Run `node tools/look-back.mjs` to check Look back in a live lesson, including draft answers, independent sliders, keyboard focus and resuming on a phone or laptop.
+
+Run `node tools/lesson-fit.mjs` to check controls inside lessons at 320px, with default and largest text, and verify keyboard focus and selections on rotation.
 
 ```bash
 npm run a11y

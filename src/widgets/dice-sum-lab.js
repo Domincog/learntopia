@@ -48,6 +48,10 @@ addStyles('dice-sum-lab', `
   .widget-dice-sum-lab .dsl-die { display: flex; align-items: flex-end; justify-content: center; gap: var(--s3); }
   .widget-dice-sum-lab .dsl-die-label { font-size: var(--fs-sm); font-weight: 700; color: var(--ink-2); padding-bottom: 4px; max-width: 9ch; text-align: right; line-height: 1.2; }
   .widget-dice-sum-lab .dsl-faces { display: flex; gap: 4px; }
+  @media (max-width: 420px) {
+    .widget-dice-sum-lab .dsl-die { flex-direction: column; align-items: center; gap: var(--s1); }
+    .widget-dice-sum-lab .dsl-die-label { max-width: 100%; text-align: center; }
+  }
   .widget-dice-sum-lab .dsl-face {
     width: 40px; min-height: 76px; padding: 0 0 2px; display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: end; gap: 2px;
     border: var(--bw) solid var(--hair); border-radius: 10px; background: var(--surface); color: var(--ink);

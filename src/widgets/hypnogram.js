@@ -70,6 +70,10 @@ addStyles('hypnogram', `
   .widget-hypnogram .hy-table { display: grid; gap: 5px; font-size: var(--fs-sm); font-weight: 700; }
   .widget-hypnogram .hy-row { display: grid; grid-template-columns: 6.2em minmax(0, 1fr) 8.6em; align-items: center; gap: var(--s2); }
   .widget-hypnogram .hy-row > span:last-child { font-family: var(--font-mono); text-align: right; font-variant-numeric: tabular-nums; font-size: var(--fs-xs); }
+  @media (max-width: 480px) {
+    .widget-hypnogram .hy-row { grid-template-columns: auto minmax(0, 1fr); row-gap: 2px; }
+    .widget-hypnogram .hy-bar { grid-column: 1 / -1; grid-row: 2; }
+  }
   .widget-hypnogram .hy-bar { display: flex; height: 14px; border: var(--bw) solid var(--edge); border-radius: 999px; background: var(--sunken); overflow: hidden; }
   .widget-hypnogram .hy-bar i { display: block; height: 100%; }
   .widget-hypnogram .hy-halves { display: grid; grid-template-columns: auto auto auto; justify-content: center; gap: 2px var(--s4); font-size: var(--fs-sm); text-align: center; }

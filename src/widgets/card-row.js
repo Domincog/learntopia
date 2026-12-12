@@ -42,7 +42,7 @@ addStyles('card-row', `
     font-size: 1.35rem; font-weight: 800; font-variant-numeric: tabular-nums; box-shadow: 2px 2px 0 var(--drop);
   }
   .widget-card-row .cr-row { display: flex; justify-content: center; gap: 6px; }
-  .widget-card-row .cr-slot { flex: 1 1 0; min-width: 0; max-width: 62px; display: grid; gap: 4px; justify-items: center; }
+  .widget-card-row .cr-slot { flex: 1 1 0; min-width: 0; max-width: 62px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; justify-items: center; }
   .widget-card-row .cr-card {
     position: relative; width: 100%; min-height: 64px; padding: 0;
     display: grid; place-items: center; align-content: center; gap: 1px;
@@ -60,7 +60,7 @@ addStyles('card-row', `
   .widget-card-row .cr-card.is-out { background: transparent; color: transparent; border: var(--bw) dashed var(--hair); box-shadow: none; }
   .widget-card-row .cr-card.is-up.is-miss { background: var(--sunken); color: var(--ink-2); }
   .widget-card-row .cr-card.is-picked { box-shadow: 0 0 0 4px var(--blue); transform: translateY(-4px); }
-  .widget-card-row .cr-tag { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.01em; color: var(--ink-3); white-space: nowrap; }
+  .widget-card-row .cr-tag { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.01em; color: var(--ink-3); }
   .widget-card-row .cr-card.is-hit .cr-tag { color: #1D1B26; }
   .widget-card-row .cr-pos { font-size: var(--fs-xs); font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; }
   .widget-card-row .cr-status { min-height: 1.5em; text-align: center; font-size: var(--fs-sm); font-weight: 700; color: var(--ink-2); }

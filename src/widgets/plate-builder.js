@@ -36,6 +36,9 @@ const R = 122;
 addStyles('plate-builder', `
   .widget-plate-builder .pb-rows { display: grid; gap: 6px; }
   .widget-plate-builder .pb-row { display: grid; grid-template-columns: 18px minmax(0, 1fr) 40px 3.2em 40px; align-items: center; gap: 8px; font-size: var(--fs-sm); font-weight: 700; }
+  @media (max-width: 360px) {
+    .widget-plate-builder .pb-row { gap: 5px; }
+  }
   .widget-plate-builder .pb-key { width: 16px; height: 16px; border: 2px solid var(--ink); border-radius: 4px; }
   .widget-plate-builder .pb-count { text-align: center; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
   .widget-plate-builder .pb-btn { width: 40px; height: 40px; border: var(--bw) solid var(--edge); border-radius: 50%; background: var(--surface); color: var(--ink); font: inherit; font-size: 1.2rem; font-weight: 800; line-height: 1; cursor: pointer; }

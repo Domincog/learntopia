@@ -138,7 +138,7 @@ export default {
         **Tap every code that uses each letter exactly once.**
       `,
       widget: {
-        type: 'grid', rows: 3, cols: 9, labels: CODES, cell: 46, colors: ['orange'], counter: 'Selected',
+        type: 'grid', rows: 3, cols: 9, narrowCols: 3, labels: CODES, cell: 46, colors: ['orange'], counter: 'Selected',
         alt: 'A board of the 27 three-letter codes made from A, B and C, from AAA to CCC.',
       },
       check: (s) => {

@@ -77,6 +77,8 @@ addStyles('speed-trip', `
   .widget-speed-trip.is-readonly .filter { pointer-events: none; }
   @media (max-width: 520px) {
     .widget-speed-trip .st-gaps-label { flex-basis: 100%; text-align: center; }
+    .widget-speed-trip .st-eq { padding-inline: var(--s1); grid-template-columns: minmax(0, 1fr); }
+    .widget-speed-trip .st-table th, .widget-speed-trip .st-table td { padding-inline: 0.25em; white-space: normal; }
   }
 `);
 

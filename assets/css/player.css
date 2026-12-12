@@ -141,10 +141,21 @@
 .option:disabled, .option.is-locked { pointer-events: none; }
 .option.is-dim { opacity: 0.5; box-shadow: none; }
 .option.is-locked:not(.is-correct):not(.is-wrong):not([aria-checked='true']) { box-shadow: none; }
-@media (max-width: 480px) {
-  .options.is-grid:not(.has-figures):not(.is-tiny) { grid-template-columns: minmax(0, 1fr); }
-  .options.is-grid.is-tiny, .options.is-grid.has-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 560px) {
+  .options.is-grid:not(.has-photos) { grid-template-columns: minmax(0, 1fr); }
+  .options.is-grid.has-photos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .option { padding: 0.65rem 0.75rem; gap: var(--s2); }
+  .option-body { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+  /* Reserve a letter, a tick and enough text on every row, even before checking. */
+  .options.is-grid.is-tiny:not(.has-figures) {
+    --label-room: 5.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(50% - var(--s3) / 2, 58px + 1.5rem + var(--label-room))), 1fr));
+  }
+  .options.is-grid.is-tiny.is-numeric:not(.has-figures) { --label-room: 2.75rem; }
+  .options.is-grid.is-tiny:not(.has-figures) .option {
+    padding-inline: var(--s2);
+    gap: var(--s1);
+  }
 }
 
 /* ---------------------------------------------------- typed-answer rows */
@@ -178,7 +189,7 @@
 .step-input .expr-preview + .step-instruction { text-align: center; }
 
 /* ------------------------------------------------------------- sortable */
-.sort-list { list-style: none; display: grid; gap: var(--s2); }
+.sort-list { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
 .sort-label { font-size: var(--fs-xs); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); text-align: center; padding: var(--s1) 0; }
 .sort-item {
   position: relative;
@@ -210,6 +221,14 @@
 .sort-item.is-wrong .sort-mark { color: var(--red-text); }
 .sort-list.is-locked .sort-item { cursor: default; box-shadow: none; }
 .sort-list.is-locked .sort-grip { visibility: hidden; }
+/* Keep leading spaces in Python. A long line must stay readable while its row is being moved. */
+@media (max-width: 560px) {
+  .sort-item { gap: var(--s1); padding-inline: var(--s1); }
+  .sort-code { display: flex; }
+  .sort-indent { flex: none; font-size: 0.5em; }
+  .sort-code > :last-child { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .sort-text { overflow-wrap: anywhere; }
+}
 
 /* ------------------------------------------------------ chips and zones */
 .chip-pool {
@@ -271,7 +290,13 @@
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 .match-slot .chip-token { width: 100%; justify-content: center; }
-@media (max-width: 480px) { .match-arrow { display: none; } .match-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 480px) {
+  .match-arrow { display: none; }
+  .match-row { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+  .match-rows { gap: var(--s4); }
+  .match-left, .chip-token { padding-inline: var(--s2); overflow-wrap: anywhere; }
+  .match-left > *, .chip-token > * { min-width: 0; max-width: 100%; }
+}
 
 .bucketing { display: grid; gap: var(--s4); }
 .buckets { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: var(--s3); }
@@ -287,13 +312,17 @@
 .bucket { min-width: 0; }
 .bucket-title { padding: var(--s2) var(--s3); background: var(--sunken); border-bottom: var(--bw) solid var(--edge); font-weight: 800; text-align: center; }
 .bucket-body { flex: 1; display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: var(--s2); padding: var(--s3); }
-@media (max-width: 560px) { .buckets { grid-template-columns: repeat(min(var(--cols, 2), 2), minmax(0, 1fr)); } }
+@media (max-width: 560px) {
+  .buckets { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(10rem, 50% - var(--s3) / 2)), 1fr)); }
+  .bucket-title, .bucket-body { padding-inline: var(--s2); overflow-wrap: anywhere; }
+  .bucket-body .chip-token { max-width: 100%; }
+}
 
 /* ------------------------------------------------------------ fill-ins */
 .fill { font-size: 1.2rem; line-height: 2.4; }
 .fill .math-display { line-height: 1.4; }
-.blank { display: inline-block; vertical-align: baseline; margin: 0 0.15em; }
-.blank-input, .blank-select {
+.blank { display: inline-block; vertical-align: baseline; margin: 0 0.15em; max-width: calc(100% - 0.3em); }
+.blank-input, .blank-select, .blank-face {
   min-height: 44px;
   padding: 0.2rem 0.5rem;
   border: var(--bw) solid var(--edge);
@@ -306,13 +335,29 @@
   max-width: 100%;
 }
 .blank-select { text-align: left; padding-right: 0.3rem; }
-.blank-input:focus, .blank-select:focus { outline: none; border-color: var(--focus); box-shadow: var(--focus-ring); }
-.blank.is-right .blank-input, .blank.is-right .blank-select { border-color: var(--green); background: var(--green-soft); }
-.blank.is-wrong .blank-input, .blank.is-wrong .blank-select { border-color: var(--red); background: var(--red-soft); }
+.blank-face { display: none; }
+@media (max-width: 560px) {
+  .fill p .blank.has-select { display: inline-grid; grid-template-columns: minmax(0, 1fr); vertical-align: middle; max-width: calc(100% - 1em); }
+  .blank.has-select > * { grid-area: 1 / 1; }
+  .fill p .blank-face:not(:empty) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s2);
+    line-height: 1.35;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .blank-face::after { content: '▾'; }
+  .fill p .blank-face:not(:empty) + select { opacity: 0; width: 100%; height: 100%; }
+}
+.blank-input:focus, .blank-select:focus, .blank:focus-within .blank-face { outline: none; border-color: var(--focus); box-shadow: var(--focus-ring); }
+.blank.is-right > * { border-color: var(--green); background: var(--green-soft); }
+.blank.is-wrong > * { border-color: var(--red); background: var(--red-soft); }
 
 /* -------------------------------------------------------------- slider */
 .slider-q { display: grid; gap: var(--s2); padding: var(--s4) var(--s2); }
-.slider-readout { display: flex; align-items: baseline; justify-content: center; gap: var(--s2); }
+.slider-readout { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: var(--s2); }
 .slider-value { letter-spacing: -0.02em; font-weight: 800; font-size: 3rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .slider-ends { display: flex; justify-content: space-between; color: var(--ink-3); font-size: var(--fs-sm); font-weight: 700; }
 .slider-q.is-right .slider-value { color: var(--green-text); }
@@ -462,6 +507,8 @@
 
 @media (max-width: 560px) {
   .player-stage { padding: var(--s4) var(--s4) var(--s8); }
+  /* Keep long roots and fractions reachable without splitting the formula or widening the page. */
+  .player .md:not(.fill), .player .callout-body { min-width: 0; overflow-wrap: anywhere; overflow-x: auto; }
   /* Hint, Show answer and Check do not fit side by side on a phone: the two small ones
      take a row of their own and the main button keeps the full width below them. */
   .player-actions { flex: 1 1 100%; flex-wrap: wrap; }

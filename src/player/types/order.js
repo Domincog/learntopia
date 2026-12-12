@@ -15,9 +15,13 @@ export default function order(step, env) {
   const list = h('ol', { class: cx('sort-list', step.code && 'is-code'), 'aria-label': 'Put these in order. Drag, or tap one then tap its new position, or use the arrow keys.' });
 
   const els = perm.map((idx) => {
-    const body = step.code
-      ? h('code.sort-code', { html: highlight(step.items[idx], lang) })
-      : mdSpan(step.items[idx], 'sort-text');
+    const item = step.items[idx];
+    let body;
+    if (step.code) {
+      // Keep the indent separate so it cannot wrap onto a line of its own on a phone.
+      const indent = item.match(/^\s*/)[0];
+      body = h('code.sort-code', h('span.sort-indent', indent), h('span', { html: highlight(item.slice(indent.length), lang) }));
+    } else body = mdSpan(item, 'sort-text');
     const li = h('li.sort-item', { tabindex: '0', 'data-sort-item': '', dataset: { idx } },
       h('span.sort-grip', { 'aria-hidden': 'true' }, icon('grip', 18)),
       body,

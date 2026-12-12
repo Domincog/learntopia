@@ -75,7 +75,9 @@ addStyles('wason-cards', `
   .widget-wason-cards .wc-pair span + span { background: var(--yellow-soft); }
   .widget-wason-cards.is-readonly .wc-card, .widget-wason-cards.is-static .wc-card { pointer-events: none; }
   @media (max-width: 480px) {
-    .widget-wason-cards .wc-row { gap: var(--s2); }
+    .widget-wason-cards .wc-row { gap: var(--s2); grid-template-columns: repeat(2, minmax(0, 108px)); }
+    .widget-wason-cards .wc-card { aspect-ratio: 1; }
+    .widget-wason-cards .wc-note { grid-template-columns: minmax(0, 1fr); gap: var(--s1); }
     .widget-wason-cards .wc-text { font-size: 2.1rem; }
     .widget-wason-cards .wc-text.is-word { font-size: 1.05rem; }
     .widget-wason-cards .wc-text.is-long { font-size: 0.85rem; }

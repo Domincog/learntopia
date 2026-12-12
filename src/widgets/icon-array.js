@@ -39,6 +39,9 @@ import { play } from '../core/audio.js';
 addStyles('icon-array', `
   .widget-icon-array .ia-stages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); justify-self: center; width: 100%; max-width: 500px; }
   .widget-icon-array .ia-stages button { min-height: 44px; justify-content: center; padding: 0.3rem 0.35rem; text-align: center; white-space: normal; line-height: 1.15; }
+  @media (max-width: 460px) {
+    .widget-icon-array .ia-stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
   .widget-icon-array .ia-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s1) var(--s4); font-size: var(--fs-sm); font-weight: 700; min-height: 1.6em; }
   .widget-icon-array .ia-key { display: inline-flex; align-items: center; gap: 0.4rem; }
   .widget-icon-array .ia-key svg { flex: none; width: 16px; height: 16px; }

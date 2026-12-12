@@ -60,6 +60,12 @@ addStyles('food-label', `
   .widget-food-label .fl-head > span + span { font-family: var(--font-body); }
   .widget-food-label .fl-row.is-sub > span:first-child { padding-left: 1em; color: var(--ink-2); }
   .widget-food-label .fl-row.is-main > span:first-child { font-weight: 700; }
+  @media (max-width: 480px) {
+    .widget-food-label .fl-card { padding-inline: var(--s2); }
+    .widget-food-label .fl-row:not(.is-one) { grid-template-columns: 1.45fr 1fr 1fr; }
+    .widget-food-label .fl-row { padding-inline: 2px; overflow-wrap: anywhere; }
+    .widget-food-label .fl-row.is-sub > span:first-child { padding-left: var(--s2); }
+  }
   .widget-food-label button.fl-row, .widget-food-label button.fl-ing { cursor: pointer; border-radius: 6px; min-height: 34px; }
   .widget-food-label button.fl-row:hover, .widget-food-label button.fl-ing:hover { background: var(--sunken); }
   .widget-food-label button.fl-row[aria-pressed="true"], .widget-food-label button.fl-ing[aria-pressed="true"] { background: var(--yellow-soft); box-shadow: inset 0 0 0 2px var(--ink); }
@@ -77,6 +83,9 @@ addStyles('food-label', `
   .widget-food-label .fl-light.is-low { background: var(--green); }
   .widget-food-label .fl-light.is-medium { background: var(--yellow); }
   .widget-food-label .fl-light.is-high { background: var(--red); }
+  @media (max-width: 400px) {
+    .widget-food-label .fl-lights { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
 `);
 
 /** Energy of 100 g of a product from its grams, as a label states it. */

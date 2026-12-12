@@ -180,6 +180,10 @@ addStyles('training-sim', `
   }
   .widget-training-sim .ts-opt[aria-checked="true"] { background: var(--blue-soft); border-color: var(--blue); color: var(--ink); box-shadow: inset 0 0 0 1px var(--blue); }
   .widget-training-sim .ts-opt[aria-disabled="true"] { cursor: default; border-style: dashed; }
+  @media (max-width: 420px) {
+    .widget-training-sim .ts-block { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .widget-training-sim .ts-block > :first-child { grid-column: 1 / -1; }
+  }
   .widget-training-sim .ts-note { margin: 0; text-align: center; font-size: var(--fs-sm); color: var(--ink-2); min-height: 2.5em; text-wrap: balance; }
   .widget-training-sim .ts-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px var(--s4); font-size: var(--fs-sm); font-weight: 700; color: var(--ink-2); }
   .widget-training-sim .ts-key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid var(--edge-strong); margin-right: 5px; vertical-align: -1px; }

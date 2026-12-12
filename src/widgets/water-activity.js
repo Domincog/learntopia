@@ -136,6 +136,10 @@ addStyles('water-activity', `
   .widget-water-activity .wa-need { color: var(--ink-3); font-weight: 600; white-space: nowrap; }
   .widget-water-activity .wa-name { font-weight: 700; }
   .widget-water-activity .wa-state { font-weight: 800; white-space: nowrap; }
+  @media (max-width: 400px) {
+    .widget-water-activity .wa-list li { grid-template-columns: 16px minmax(0, 1fr); row-gap: 2px; }
+    .widget-water-activity .wa-state { grid-column: 2; }
+  }
   .widget-water-activity li.is-on { border-color: var(--ink); background: var(--surface); }
   .widget-water-activity li.is-off { color: var(--ink-3); }
   .widget-water-activity li.is-off .wa-name { font-weight: 600; text-decoration: line-through; text-decoration-thickness: 2px; }

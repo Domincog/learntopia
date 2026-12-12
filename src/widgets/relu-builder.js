@@ -199,7 +199,7 @@ export default function create(spec, env) {
     const terms = c.units.map((u, i) => {
       const coef = lead && i === 0 ? (u.weight < 0 ? `-${num(-u.weight)}` : num(u.weight)) : signed(u.weight);
       return `\\${COLORS[i % COLORS.length]}{${coef}}\\,${act(u)}`;
-    }).join(' ');
+    }).join('\\allowbreak ');
     return `y = ${lead ? '' : `${num(c.bias)} `}${terms}`;
   }
 

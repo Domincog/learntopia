@@ -62,6 +62,9 @@ addStyles('food-makeup', `
   .widget-food-makeup .fm-table th:first-child, .widget-food-makeup .fm-table td:first-child { text-align: left; }
   .widget-food-makeup .fm-table thead th { font-size: var(--fs-xs); color: var(--ink-2); font-weight: 800; }
   .widget-food-makeup .fm-table tfoot td { font-weight: 800; border-bottom: 0; }
+  @media (max-width: 400px) {
+    .widget-food-makeup .fm-table th, .widget-food-makeup .fm-table td { padding-inline: 4px; }
+  }
   .widget-food-makeup .fm-key { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border: 2px solid var(--ink); border-radius: 3px; vertical-align: -1px; }
   .widget-food-makeup .w-slider { grid-template-columns: 7.2em minmax(0, 1fr) 3.4em; }
   .widget-food-makeup .fm-seg-label { font-family: var(--font-body); font-size: 12px; font-weight: 800; fill: #1D1B26; pointer-events: none; }

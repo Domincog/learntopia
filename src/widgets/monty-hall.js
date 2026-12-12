@@ -40,6 +40,11 @@ addStyles('monty-hall', `
   .widget-monty-hall .mh-bar { position: relative; height: 22px; border: var(--bw) solid var(--edge); border-radius: 999px; background: var(--sunken); overflow: hidden; }
   .widget-monty-hall .mh-bar i { position: absolute; inset: 0 auto 0 0; background: var(--accent); transition: width 0.5s var(--ease-out); }
   .widget-monty-hall .mh-num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  @media (max-width: 460px) {
+    .widget-monty-hall .mh-row { grid-template-columns: auto minmax(0, 1fr); row-gap: 2px; }
+    .widget-monty-hall .mh-num { white-space: normal; }
+    .widget-monty-hall .mh-bar { grid-column: 1 / -1; grid-row: 2; }
+  }
   .widget-monty-hall .mh-auto { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s2); }
   .widget-monty-hall .mh-auto-label { flex-basis: 100%; text-align: center; font-size: var(--fs-sm); font-weight: 700; color: var(--ink-3); }
   .widget-monty-hall.is-readonly .mh-door { cursor: default; }

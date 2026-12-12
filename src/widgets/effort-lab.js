@@ -130,6 +130,10 @@ addStyles('effort-lab', `
   .widget-effort-lab .el-row > span:last-child { font-family: var(--font-mono); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .widget-effort-lab .el-bar { display: flex; height: 16px; border: var(--bw) solid var(--edge); border-radius: 999px; background: var(--sunken); overflow: hidden; }
   .widget-effort-lab .el-bar i { display: block; height: 100%; }
+  @media (max-width: 480px) {
+    .widget-effort-lab .el-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; }
+    .widget-effort-lab .el-bar { grid-column: 1 / -1; grid-row: 2; }
+  }
   .widget-effort-lab .el-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px var(--s4); font-size: var(--fs-sm); font-weight: 700; color: var(--ink-2); }
   .widget-effort-lab .el-key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid var(--edge-strong); margin-right: 5px; vertical-align: -1px; }
   .widget-effort-lab .el-fat { background: var(--yellow); }

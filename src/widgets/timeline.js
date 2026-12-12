@@ -244,6 +244,9 @@ addStyles('timeline', `
   .widget-timeline .tl-legend li { display: inline-flex; align-items: baseline; gap: 0.4em; }
   .widget-timeline .tl-legend i { font-style: normal; font-weight: 800; min-width: 1.5em; height: 1.5em; padding: 0 0.3em; display: inline-grid; place-items: center; border: 1.5px solid var(--ink); border-radius: 999px; font-size: var(--fs-xs); }
   .widget-timeline .tl-legend small { color: var(--ink-3); white-space: nowrap; }
+  @media (max-width: 520px) {
+    .widget-timeline .tl-note .tl-when, .widget-timeline .tl-legend small { white-space: normal; }
+  }
   .widget-timeline .tl-answers { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; font-size: var(--fs-sm); }
   .widget-timeline .tl-answers b { font-weight: 700; }
   .widget-timeline .tl-key { display: inline-block; width: 11px; height: 11px; margin-right: 0.45em; border-radius: 50%; background: var(--green); border: 2px solid var(--edge-strong); vertical-align: -1px; }

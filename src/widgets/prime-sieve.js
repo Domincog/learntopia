@@ -33,6 +33,10 @@ const PALETTE = ['blue', 'orange', 'green', 'violet', 'teal', 'pink'];
 
 addStyles('prime-sieve', `
   .widget-prime-sieve .w-grid { touch-action: manipulation; }
+  @media (max-width: 360px) {
+    .widget-prime-sieve .w-grid { gap: 2px; }
+    .widget-prime-sieve .ps-cell { font-variant-numeric: proportional-nums; letter-spacing: -0.04em; }
+  }
   .widget-prime-sieve .ps-cell {
     position: relative;
     font-size: clamp(0.68rem, 3.3vw, 1rem);

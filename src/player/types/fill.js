@@ -32,12 +32,18 @@ export default function fill(step, env) {
         h('option', { value: '' }, '— choose —'),
         blank.options.map((o) => h('option', { value: o }, o)),
       );
-      select.addEventListener('change', () => { span.classList.remove('is-right', 'is-wrong'); refresh(); });
+      // A native select cannot wrap a long selection. Keep the native picker and
+      // its accessible name, and let the mobile layout show the full answer.
+      const face = h('span.blank-face', { 'aria-hidden': 'true' });
+      const syncFace = () => { face.textContent = select.value; };
+      select.addEventListener('change', () => { syncFace(); span.classList.remove('is-right', 'is-wrong'); refresh(); });
+      span.classList.add('has-select');
+      span.appendChild(face);
       ctrl = {
         el: select,
         value: () => select.value,
         right: () => select.value === blank.answer,
-        show: () => { select.value = blank.answer; },
+        show: () => { select.value = blank.answer; syncFace(); },
         lock: () => { select.disabled = true; },
       };
     } else {

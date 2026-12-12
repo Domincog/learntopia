@@ -36,7 +36,7 @@ addStyles('lure-list', `
   .widget-lure-list .ll-stage p { margin: 0; text-wrap: balance; max-width: 100%; }
   .widget-lure-list .ll-word { box-sizing: border-box; width: min(320px, 100%); min-height: 110px; display: grid; place-items: center; border-radius: var(--r); background: var(--paper); border: var(--bw) solid var(--edge); font-family: var(--font-display); font-size: 2.4rem; font-weight: 800; }
   .widget-lure-list .ll-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); width: min(380px, 100%); }
-  .widget-lure-list .ll-tile { min-height: 48px; padding: 6px 10px; border: var(--bw) solid var(--edge-strong); border-radius: var(--r); background: var(--paper); color: var(--ink); font-weight: 800; font-size: var(--fs-md); display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; }
+  .widget-lure-list .ll-tile { min-height: 48px; padding: 6px 10px; border: var(--bw) solid var(--edge-strong); border-radius: var(--r); background: var(--paper); color: var(--ink); font-weight: 800; font-size: var(--fs-md); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; text-align: left; }
   .widget-lure-list .ll-tile[aria-pressed='true'] { background: var(--blue-soft); border-color: var(--blue); }
   .widget-lure-list .ll-tile .ll-box { flex: none; width: 20px; height: 20px; border: 2px solid var(--edge-strong); border-radius: 5px; display: grid; place-items: center; background: var(--surface); }
   .widget-lure-list .ll-tile:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }

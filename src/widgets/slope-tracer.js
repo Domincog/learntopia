@@ -38,6 +38,9 @@ addStyles('slope-tracer', `
   .widget-slope-tracer .sl-table th, .widget-slope-tracer .sl-table td { padding: 0.3em 0.7em; text-align: center; border: 1px solid var(--hair); min-width: 2.6em; }
   .widget-slope-tracer .sl-table th { font-weight: 800; text-align: right; white-space: nowrap; border-left: 0; }
   .widget-slope-tracer .sl-table td { font-family: var(--font-mono); font-weight: 700; }
+  @media (max-width: 480px) {
+    .widget-slope-tracer .sl-table th, .widget-slope-tracer .sl-table td { min-width: 0; padding-inline: 0.25em; }
+  }
   .widget-slope-tracer .sl-table td:last-child { border-right: 0; }
   .widget-slope-tracer .sl-table tr:first-child th, .widget-slope-tracer .sl-table tr:first-child td { border-top: 0; }
   .widget-slope-tracer .sl-table tr:last-child th, .widget-slope-tracer .sl-table tr:last-child td { border-bottom: 0; }

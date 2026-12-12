@@ -81,6 +81,10 @@ addStyles('next-word', `
   .widget-next-word .w-nw-num { font-family: var(--font-mono); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
   .widget-next-word .w-nw-num small { color: var(--ink-3); font-weight: 600; font-size: inherit; }
   .widget-next-word .w-nw-note { color: var(--ink-2); font-weight: 600; padding: var(--s2) 0; }
+  @media (max-width: 480px) {
+    .widget-next-word .w-nw-bar { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; overflow-wrap: anywhere; }
+    .widget-next-word .w-nw-track { grid-column: 1 / -1; grid-row: 2; }
+  }
   /* on a short laptop screen the training text, the bars and the buttons have to share one view */
   @media (min-width: 700px) and (max-height: 820px) {
     .widget-next-word { gap: var(--s2); }

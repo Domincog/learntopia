@@ -199,7 +199,7 @@ addStyles('world-map', `
   .widget-world-map .wm-zoom [role=button][aria-disabled=true] { opacity: 0.4; cursor: default; }
   .widget-world-map .wm-zoom [role=button][hidden] { display: none; }
   @container wcanvas (max-width: 470px) {
-    .widget-world-map .wm-zoom { left: 6px; bottom: 6px; gap: 8px; }
+    .widget-world-map .wm-zoom { position: static; padding: 8px; justify-content: center; gap: 8px; }
     .widget-world-map .wm-zoom [role=button] { width: 32px; height: 32px; border-radius: 9px; }
   }
   .widget-world-map .wm-status { min-height: 1.5em; text-align: center; font-size: var(--fs-sm); font-weight: 700; color: var(--ink-2); }

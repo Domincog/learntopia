@@ -78,6 +78,22 @@ addStyles('logic-grid', `
   .widget-logic-grid.is-compact .lg-cell { border-width: 1.5px; border-radius: 6px; }
   .widget-logic-grid.is-compact .lg-colhead, .widget-logic-grid.is-compact .lg-rowhead { font-size: var(--fs-xs); }
   .widget-logic-grid .lg-note { min-height: 1.5em; }
+  @media (max-width: 520px) {
+    .widget-logic-grid .lg-board {
+      width: 100%;
+      grid-template-columns: minmax(0, 1.65fr) repeat(var(--n), minmax(0, 1fr));
+      column-gap: 2px;
+      justify-items: center;
+    }
+    .widget-logic-grid .lg-rowhead { justify-self: end; white-space: normal; overflow-wrap: anywhere; padding-right: 0; }
+    .widget-logic-grid .lg-cell { max-width: 100%; }
+    /* With phrase-length column headings, give each row label its own line above its cells. */
+    .widget-logic-grid .lg-board.has-phrases { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+    .widget-logic-grid .has-phrases > :first-child { display: none; }
+    .widget-logic-grid .has-phrases .lg-rowhead {
+      grid-column: 1 / -1; justify-self: stretch; text-align: center; border-top: 1px solid var(--hair); padding-top: var(--s2);
+    }
+  }
   .widget-logic-grid .lg-note.is-nudge { color: var(--violet-text); font-weight: 700; }
 `);
 
@@ -147,6 +163,7 @@ export default function create(spec, env) {
   /* ----------------------------------------------------------------- view */
   const cells = rows.map(() => []);
   const board = h('div.lg-board', {
+    class: cols.some((name) => name.includes(' ')) ? 'has-phrases' : '',
     role: 'group',
     'aria-label': spec.alt || 'Deduction grid',
     style: { '--n': nC, '--cell': `${cellSize}px` },

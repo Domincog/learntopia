@@ -322,6 +322,13 @@ addStyles('photo', `
   .widget-photo .ph-spots.is-explore .ph-spot.is-selected:not(.has-shape) { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 38%, transparent); }
   .widget-photo .ph-spots.is-explore .ph-spot.is-selected::before { background: var(--blue); }
   .widget-photo .ph-below { display: grid; gap: var(--s2); min-width: 0; }
+  .widget-photo .ph-spots.has-key .ph-tag { display: none; }
+  .widget-photo .ph-spots.has-key:not(.has-nums) .ph-num { display: grid; transform: translate(-50%, -25%); }
+  .widget-photo .ph-spots.has-key:not(.has-nums) .at-bottom .ph-num { transform: translate(-50%, -75%); }
+  .widget-photo .ph-key { display: flex; align-items: start; gap: var(--s2); font-size: var(--fs-sm); }
+  .widget-photo .ph-key ol { flex: 1; padding-left: 1.6em; }
+  .widget-photo .ph-key li::marker { font-weight: 800; }
+  .widget-photo .ph-key .ph-zoom { position: static; flex: none; }
   .widget-photo .ph-info {
     margin: 0; padding: var(--s2) var(--s3); min-height: 3.4em; border: var(--bw) solid var(--hair); border-radius: var(--r);
     background: var(--surface); font-size: var(--fs-sm); line-height: 1.4; color: var(--ink-2);
@@ -502,10 +509,26 @@ export default function create(spec, env) {
   let pin = null;
   let hint = null;
   let info = null;
+  let key = null;
+  let zoomButton = null;
   let watcher = null;
   const buttons = new Map();
   const shapes = new Map();   // id -> the <polygon> that lights the part up
   const lit = new Set(Array.isArray(spec.highlight) ? spec.highlight : spots.filter((sp) => sp.shape).map((sp) => sp.id));   // label mode
+
+  // If the picture is too small for its labels, pair the same marks with a numbered key.
+  // Keep the enlarge button off those marks, especially on very shallow pictures.
+  function showKey(show) {
+    if (!key) return;
+    layer.classList.toggle('has-key', show);
+    if (key.hidden === !show) return;
+    const focused = document.activeElement === zoomButton;
+    key.hidden = !show;
+    if (zoomButton) {
+      (show ? key : canvas).appendChild(zoomButton);
+      if (focused) zoomButton.focus({ preventScroll: true });
+    }
+  }
 
   /**
    * Labels that are showing must not cover one another (narrow portrait pictures, spots close
@@ -519,6 +542,8 @@ export default function create(spec, env) {
    */
   function arrange() {
     if (!layer || !layer.isConnected) return;
+    if (hideLabels && !readOnly) return;
+    layer.classList.remove('has-key'); // measure the original labels again on resize
     const items = spots.map((sp) => buttons.get(sp.id)).map((el) => ({ el, tag: el && el.querySelector('.ph-tag') })).filter((it) => it.tag);
     const place = (it, where, shift) => {
       it.el.classList.toggle('is-flipped', where === 'flip');
@@ -530,7 +555,7 @@ export default function create(spec, env) {
     };
     for (const it of items) place(it, '', 0);
     const box = layer.getBoundingClientRect();
-    if (!box.width || items.length < 2) return;
+    if (!box.width || !items.length) return;
     const rect = (it) => it.tag.getBoundingClientRect();
     const hits = (a, b) => a.width > 0 && b.width > 0 && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
     // distance from the middle of a mark to the nearest edge of a label
@@ -566,6 +591,11 @@ export default function create(spec, env) {
       }
       place(me, best.where, best.shift);
     }
+    showKey(items.some((item, i) => {
+      const r = rect(item);
+      return r.left < box.left - 1 || r.right > box.right + 1 || r.top < box.top - 1 || r.bottom > box.bottom + 1
+        || items.slice(0, i).some((other) => hits(r, rect(other)));
+    }));
   }
   let arranging = 0;
   const arrangeSoon = () => {
@@ -577,6 +607,7 @@ export default function create(spec, env) {
     if (!layer) return;
     layer.classList.toggle('is-revealed', readOnly || mode === 'label');
     if (layer.classList.contains('is-revealed') || !hideLabels) arrangeSoon();
+    else showKey(false);
     if (hint) hint.hidden = readOnly;
     for (const [id, el] of buttons) {
       if (numbered) {
@@ -771,6 +802,10 @@ export default function create(spec, env) {
     if (mode === 'explore') {
       info = h('p.ph-info', { 'aria-hidden': 'true' });   // the same words are announced when a part is chosen
       under(info);
+    } else if (spots.some((sp) => sp.label)) {
+      key = h('div.ph-key', { hidden: true }, h('ol', spots.map((sp, i) =>
+        sp.label ? h('li', { value: i + 1 }, sp.label) : null)));
+      under(key);
     }
     if (Array.isArray(spec.legend) && spec.legend.length) {
       under(h('ul.ph-legend', spec.legend.filter((it) => it && it.label).map((it) => {
@@ -782,7 +817,8 @@ export default function create(spec, env) {
     canvas.appendChild(layer);
     if (canZoomParts) {
       const corner = freeCorner(spots);
-      canvas.appendChild(h('button', { class: cx('ph-zoom', `at-${corner}`), type: 'button', 'aria-label': 'Enlarge the picture', title: 'Enlarge', onclick: openZoom }, icon('search', { size: 18, stroke: 2.4 })));
+      zoomButton = h('button', { class: cx('ph-zoom', `at-${corner}`), type: 'button', 'aria-label': 'Enlarge the picture', title: 'Enlarge', onclick: openZoom }, icon('search', { size: 18, stroke: 2.4 }));
+      canvas.appendChild(zoomButton);
     }
     paint();
     if (typeof ResizeObserver === 'function' && spots.some((sp) => sp.label)) { watcher = new ResizeObserver(arrangeSoon); watcher.observe(canvas); }

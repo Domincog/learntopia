@@ -29,11 +29,12 @@ export default function choice(step, env) {
   const hasPhotos = step.options.some((o) => o.figure && o.figure.type === 'photo');
   const allShort = step.options.every((o) => plainLength(o.text) <= 16);
   const allTiny = step.options.every((o) => plainLength(o.text) <= 7);
+  const shortNumbers = step.options.every((o) => /^\$?\d{1,3}\$?$/.test(o.text));
   const cols = step.columns || (hasFigures ? 2 : allShort && n <= 8 ? 2 : 1);
 
   const buttons = new Map();
   const list = h('div', {
-    class: cx('options', multi && 'is-multi', cols > 1 && 'is-grid', hasFigures && 'has-figures', hasPhotos && 'has-photos', allTiny && 'is-tiny'),
+    class: cx('options', multi && 'is-multi', cols > 1 && 'is-grid', hasFigures && 'has-figures', hasPhotos && 'has-photos', allTiny && 'is-tiny', shortNumbers && 'is-numeric'),
     role: multi ? 'group' : 'radiogroup',
     'aria-label': multi ? 'Select all that apply' : 'Choose one answer',
     style: { '--cols': cols, '--n': n },

@@ -120,7 +120,7 @@ addStyles('place-value', `
     width: 100%;
   }
   .widget-place-value .pv-group {
-    flex: var(--pv-n) 1 0; min-width: 0;
+    flex: var(--pv-n) 1 0; min-width: min-content;
     display: grid; gap: 2px;
   }
   .widget-place-value .pv-group-name {
@@ -136,7 +136,7 @@ addStyles('place-value', `
   .widget-place-value .pv-col.is-hot { background: var(--surface); box-shadow: 0 0 0 var(--bw) var(--pv-vivid); }
   .widget-place-value .pv-place {
     font-size: var(--fs-xs); font-weight: 700; color: var(--ink-2); text-align: center; line-height: 1.15;
-    min-height: 1.2em; max-width: 100%; overflow: hidden; text-overflow: clip;
+    min-height: 1.2em; max-width: 100%; overflow-wrap: anywhere;
   }
   .widget-place-value .pv-digit {
     display: grid; place-items: center; width: 100%; min-height: 1.5em;
@@ -171,6 +171,9 @@ addStyles('place-value', `
   .widget-place-value.is-readonly .pv-btn { visibility: hidden; }
   .widget-place-value.is-compact .pv-digit { font-size: 1.05rem; }
   .widget-place-value.is-compact .pv-cols { padding: 2px; }
+  @container (max-width: 440px) {
+    .widget-place-value .pv-place { min-height: 2.3em; display: grid; align-items: end; hyphens: auto; }
+  }
   @container (max-width: 340px) {
     .widget-place-value .pv-cols { padding: 2px; gap: 1px; }
     .widget-place-value .pv-board { gap: 1px; }
