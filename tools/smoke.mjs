@@ -254,7 +254,7 @@ async function checkWidgets() {
 async function checkApp() {
   const firstCourse = courses[0];
   const firstLesson = firstCourse.chapters[0].lessons[0];
-  const routes = ['/', '/courses', `/course/${firstCourse.id}`, `/course/${firstCourse.id}/${firstLesson.id}`, `/learn/${firstCourse.id}/${firstLesson.id}`, '/review', '/review/session', '/puzzles',
+  const routes = ['/', '/courses', `/course/${firstCourse.id}`, `/course/${firstCourse.id}/${firstLesson.id}`, `/learn/${firstCourse.id}/${firstLesson.id}`, '/review', '/review/session', '/world', '/puzzles',
     '/puzzles/lights', '/puzzles/target', '/puzzles/codebreaker', '/puzzles/nonogram', '/profile', '/settings', '/sync', '/about', '/support', '/dev', '/dev/steps', '/dev/time', '/no-such-page'];
   const returning = JSON.stringify({ v: 1, xp: 230, profile: { name: 'Test', goal: 40, interests: ['math'], onboarded: true }, lessons: { [`${firstCourse.id}/${firstLesson.id}`]: { done: 1, first: 1, last: Date.now() - 5 * 86400000, best: 0.8 } }, cards: {}, days: {}, streak: { current: 0, best: 2, last: null, rest: 1, rested: [] } });
   let pages = 0;

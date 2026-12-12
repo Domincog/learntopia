@@ -107,9 +107,10 @@ export function replaceAddress(path) {
 export const href = (path) => '#' + path;
 
 /** Keep the same course when switching modes or starting another batch. */
-export function reviewHref(courseId, { practice = false, more = false } = {}) {
+export function reviewHref(courseId, { practice = false, more = false, lessonId } = {}) {
   const query = new URLSearchParams();
   if (courseId) query.set('course', courseId);
+  if (courseId && lessonId) query.set('lesson', lessonId);
   if (practice) query.set('mode', 'practice');
   if (more) query.set('t', Date.now()); // trigger the hash router even on the same route
   const params = query.toString();

@@ -17,6 +17,7 @@ const NAV = [
   { path: '/courses', label: 'Courses', tab: 'Learn', icon: 'courses', match: /^\/course/ },
   { path: '/review', label: 'Review', icon: 'review', match: /^\/review/, badge: true },
   { path: '/puzzles', label: 'Puzzles', icon: 'puzzle', match: /^\/puzzles/ },
+  { path: '/world', label: 'My World', tab: 'World', icon: 'globe', match: /^\/world/ },
   // On a phone the "Me" tab stands for these pages. In the sidebar, Settings, How it works and
   // Support have links of their own, so "Progress" lights up only for the progress page itself.
   { path: '/profile', label: 'Progress', tab: 'Me', icon: 'stats', match: /^\/(profile|settings|sync|about|support)/, sideMatch: /^\/profile/ },
@@ -131,6 +132,7 @@ export function createShell() {
 
     for (const group of [navLinks, tabs]) {
       for (const n of group) {
+        if (n.item.path === '/world') n.el.hidden = state.settings.world === false;
         if (!n.badge) continue;
         n.badge.hidden = due === 0;
         n.badge.textContent = due > 99 ? '99+' : String(due);

@@ -25,6 +25,7 @@ const TYPES = {
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
   '.txt': 'text/plain; charset=utf-8',
@@ -36,6 +37,12 @@ export function createStaticServer() {
   return createServer(async (req, res) => {
     try {
       const url = new URL(req.url, 'http://localhost');
+      // Chromium can request a default icon while browser checks seed
+      // localStorage on robots.txt, before it sees the icon in index.html.
+      if (url.pathname === '/favicon.ico') {
+        res.writeHead(302, { location: '/assets/icons/favicon.svg' }).end();
+        return;
+      }
       const rel = normalize(decodeURIComponent(url.pathname)).replace(/^([/\\])+/, '');
       let file = join(root, rel);
       if (file !== root && !file.startsWith(root + sep)) { res.writeHead(403).end('Forbidden'); return; }

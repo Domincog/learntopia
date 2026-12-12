@@ -11,6 +11,7 @@
 - **Look back** — revisit earlier explanations, worked examples and interactive figures without leaving a lesson. Return to the same question with your draft answer, selections and hints intact.
 - **Preview and look through** — preview any course or lesson without touching saved progress, or click any finished lesson to look straight through its key takeaways, teaching screens, interactive figures and explanations without redoing it from scratch (with a one-click filter for key ideas and show/hide answers).
 - **Spaced review** uses FSRS to schedule 3–5 questions from each finished lesson. Mix courses or focus on one. Try a fresh example, place a pin on a map or write a short Python program. Missed questions return at the end of the session and tomorrow.
+- **[My World](docs/MY-WORLD.md)** — each lesson builds a landmark on a growing chain of islands. Reviews bring its garden back into bloom. Find a lesson, revisit it or replay the growth of your world. You can hide the map or switch off either kind of completion update in Settings.
 - **Private by construction** — no accounts, no tracking, no cookies, no server; progress lives in the learner's browser, can be exported, and syncs between devices either automatically through your own Dropbox (browser-direct, sandboxed to an App folder) or manually with a link or file
 - **Works offline** and installs as an app (PWA)
 - **No build step, no dependencies** — plain HTML, CSS and JavaScript modules; a lesson is one small file
@@ -217,6 +218,8 @@ npm install --no-save playwright && npx playwright install chromium
 Run `node tools/review-smoke.mjs` to check every review question on laptop and phone screens, including course selection, continuing a session and scheduling. Pass a course id to check just that course.
 
 Run `node tools/look-back.mjs` to check Look back in a live lesson, including draft answers, independent sliders, keyboard focus and resuming on a phone or laptop.
+
+Run `npm run precache` and then `node tools/world.mjs` to exercise My World with real lessons, reviews, settings, a 500-lesson history and offline navigation.
 
 ```bash
 npm run a11y

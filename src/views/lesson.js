@@ -91,6 +91,7 @@ export default {
 
     const list = lessonsOf(course);
     const number = list.findIndex((l) => l.id === lessonId) + 1;
+    const warmupRepairs = [];
 
     function finish(summary) {
       const at = clock.now();
@@ -114,6 +115,7 @@ export default {
         : null);
       mount(root, h('div.player.is-summary', lessonSummary({
         course, lesson: meta, lessonData: lesson, summary, outcome, bonusXp, earned,
+        warmupRepairs: warmupRepairs.splice(0),
         rotation: !store.state.rotation.paused.includes(courseId) ? nextActiveCourse(store.state, getCourses(), at) : null,
         next,
         nextCourse,
@@ -172,6 +174,7 @@ export default {
           if (!result.graded || !item.context) return null;
           const out = store.update((st) => applyReview(st, clock.now(), item.context.cardId, { correct: result.firstTry, hints: result.hints }));
           if (!out || !out.changed) return null;
+          if (out.restored) warmupRepairs.push(item.context.cardId);
           return { note: result.firstTry ? `Next check-in ${relativeDays(out.ivl)}` : 'Back tomorrow' };
         },
         onExit: () => { store.flush(); navigate(`/course/${courseId}`); },
