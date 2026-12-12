@@ -509,6 +509,7 @@
   .player-stage { padding: var(--s4) var(--s4) var(--s8); }
   /* Keep long roots and fractions reachable without splitting the formula or widening the page. */
   .player .md:not(.fill), .player .callout-body { min-width: 0; overflow-wrap: anywhere; overflow-x: auto; }
+  .player .md :is(.math-display, .md-table-wrap, .callout-body, pre.code):focus-visible { outline-offset: -3px; }
   /* Hint, Show answer and Check do not fit side by side on a phone: the two small ones
      take a row of their own and the main button keeps the full width below them. */
   .player-actions { flex: 1 1 100%; flex-wrap: wrap; }

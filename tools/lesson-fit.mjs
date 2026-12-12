@@ -137,6 +137,18 @@ try {
   await zoom.tap();
   await page.getByRole('button', { name: 'Reset the view' }).tap();
 
+  await openStep('proofs', 'evidence-is-not-proof', 'euler-hunt');
+  await solve();
+  const formula = page.locator('.step-explain .math-display');
+  await page.locator('.step-explain .math-display[tabindex="0"]').waitFor();
+  await page.locator('.player-primary').focus();
+  await page.keyboard.press('Shift+Tab');
+  assert.ok(await formula.evaluate((el) => document.activeElement === el));
+  await page.keyboard.press('ArrowRight');
+  await page.waitForFunction(() => document.querySelector('.step-explain .math-display').scrollLeft > 0);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.locator('.step-explain .math-display:not([tabindex])').waitFor();
+
   await page.setViewportSize({ width: 390, height: 844 });
   await openStep('number-sense', 'big-numbers', 'teach-groups');
   await fits('.pv-group');

@@ -370,7 +370,23 @@ export function createPlayer(opts) {
   window.addEventListener('resize', fitSide);
   d(() => { window.removeEventListener('resize', fitSide); if (sizeWatcher) sizeWatcher.disconnect(); });
 
+  // Wide formulas, code and tables need keyboard scrolling. Only add a tab stop
+  // while there is something to scroll, including after a phone rotates.
+  const overflowWatcher = typeof ResizeObserver === 'function' ? new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      if (target.scrollWidth > target.clientWidth + 1 && getComputedStyle(target).overflowX === 'auto') target.tabIndex = 0;
+      else target.removeAttribute('tabindex');
+    }
+  }) : null;
+  function watchOverflow(root) {
+    if (!overflowWatcher) return;
+    for (const el of root.querySelectorAll('.md:not(.fill), .callout-body, .math-display, .md-table-wrap, pre.code')) {
+      if (!el.hasAttribute('tabindex') && !el.closest('button, a, [role="button"]')) overflowWatcher.observe(el);
+    }
+  }
+
   function cleanupCurrent() {
+    overflowWatcher?.disconnect();
     if (closeLookBack) closeLookBack();
     lookBackBtn.hidden = true;
     stopSpeech();
@@ -513,6 +529,7 @@ export function createPlayer(opts) {
     setWide(!!split);
     mount(stage, article);
     watchSide(mine.sideEl);
+    watchOverflow(article);
     toTop();
 
     const hasSpeakable = !!(step.title || step.text || step.template || (Array.isArray(step.options) && step.options.some((o) => o && o.text)));
@@ -630,6 +647,7 @@ export function createPlayer(opts) {
       hintBody,
     );
     current.hintsEl.appendChild(card);
+    watchOverflow(card);
     play('hint');
     updateIdleControls();
     ensureVisible(card);
@@ -826,6 +844,7 @@ export function createPlayer(opts) {
         explainBody,
       ));
       mine.explainEl.hidden = false;
+      watchOverflow(mine.explainEl);
       ensureVisible(mine.explainEl, shown || mine.explainEl);
     } else if (shown) {
       ensureVisible(renderer.el, shown);
