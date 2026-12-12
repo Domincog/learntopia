@@ -228,7 +228,9 @@ Runs the axe-core accessibility rules (WCAG 2.1 A and AA) on the main pages, on 
 npm install --no-save playwright axe-core
 ```
 
-After adding or removing files, refresh the offline file list, the widget gallery index and the list of modules that `index.html` preloads:
+For a [focused check](CONTRIBUTING.md#set-up), pass `--course` or `--lesson` after npm's `--` separator. For example, `npm run validate -- --lesson algebra/lines` checks one lesson. The same filters work with `smoke` and `a11y`.
+
+Run the following command after editing, adding or removing cached files. The offline version depends on file contents as well as names. The command also updates the review step ids, widget gallery index and module preloads in `index.html`.
 
 ```bash
 npm run precache

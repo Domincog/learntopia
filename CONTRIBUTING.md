@@ -31,14 +31,20 @@ npm test
 npm run validate
 ```
 
-If you changed a lesson or a widget, also run the browser smoke test for it (needs Playwright, see the README):
+For a quick check while editing, `validate`, `smoke` and `a11y` accept `--course <id>` or `--lesson <course>/<lesson>`. Use the ids in the course outline. An unknown target exits with status 2. Run page and widget checks separately from lesson checks.
+
+If you changed a lesson or a widget, also run the browser smoke test for it (see [browser dependencies](README.md#check-your-work)). For example, to check the lesson on lines in Algebra, run
 
 ```bash
-node tools/smoke.mjs --lesson <course>/<lesson> --shots /tmp/shots
-node tools/outline.mjs <course>/<lesson>                 # read the lesson as a beginner meets it: is everything taught before it is asked?
+node tools/smoke.mjs --lesson algebra/lines --shots /tmp/shots/desktop
+node tools/smoke.mjs --lesson algebra/lines --mobile --runs 1 --shots /tmp/shots/phone
+node tools/a11y.mjs --lesson algebra/lines
+node tools/outline.mjs algebra/lines
 ```
 
-and look at the screenshots at phone and desktop width. `node tools/a11y.mjs --lesson <course>/<lesson>` runs the automated accessibility rules on the same lesson.
+The default smoke test plays the lesson at both widths but saves screenshots only on the first run. The second command captures the phone layout. Inspect both sets of screenshots and read the outline to check that each idea is taught before it is tested.
+
+For changes to the app shell, run `node tools/smoke.mjs --app` and `node tools/a11y.mjs --pages`. For a shared widget change, `node tools/smoke.mjs --widgets` checks the gallery. Add `--dark` to either browser tool to check the dark theme.
 
 ## What makes a good pull request
 

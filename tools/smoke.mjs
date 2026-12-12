@@ -21,28 +21,16 @@
  * Needs Playwright:  npm install --no-save playwright && npx playwright install chromium
  */
 import { mkdirSync } from 'node:fs';
-import { join, dirname, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { join, resolve } from 'node:path';
 import { createRequire } from 'node:module';
+import { courses } from '../content/index.js';
+import { config } from '../src/config.js';
+import { checkOptions } from './check-options.mjs';
+import { createStaticServer } from './serve.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const args = process.argv.slice(2);
-const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? (args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : true) : null; };
-const KNOWN = ['course', 'lesson', 'widgets', 'app', 'runs', 'shots', 'mobile', 'dark'];
-const unknown = args.filter((a) => a.startsWith('--') && !KNOWN.includes(a.slice(2)));
-if (unknown.length) {
-  // an unrecognised option used to be ignored, which meant "run everything": several minutes of surprise
-  console.error(`Unknown option ${unknown.join(', ')}.\nOptions: ${KNOWN.map((k) => `--${k}`).join(' ')}`);
-  process.exit(2);
-}
-const onlyCourse = opt('course');
-const onlyLesson = opt('lesson');
-const widgetsOnly = !!opt('widgets');
-const appOnly = !!opt('app');
-const runs = Number(opt('runs')) || 2;
-const shotsDir = opt('shots') && opt('shots') !== true ? resolve(String(opt('shots'))) : null;
-const mobile = !!opt('mobile');
-const dark = !!opt('dark');
+const { widgets, app, runs = 2, shots, mobile, dark, lessons, filtered } =
+  checkOptions({ flags: ['widgets', 'app', 'mobile', 'dark'], values: ['runs', 'shots'] });
+const shotsDir = shots ? resolve(shots) : null;
 
 let chromium;
 try {
@@ -52,25 +40,8 @@ try {
   process.exit(2);
 }
 
-const { courses } = await import(pathToFileURL(join(root, 'content/index.js')).href);
-const lessons = [];
-for (const course of courses) {
-  if (onlyCourse && course.id !== onlyCourse) continue;
-  for (const chapter of course.chapters) {
-    for (const lesson of chapter.lessons) {
-      if (onlyLesson && onlyLesson !== `${course.id}/${lesson.id}`) continue;
-      lessons.push({ course: course.id, lesson: lesson.id });
-    }
-  }
-}
-if ((onlyCourse || onlyLesson) && !lessons.length && !widgetsOnly && !appOnly) {
-  console.error('No lesson matched. Use --course <id> or --lesson <course>/<lesson>.');
-  process.exit(2);
-}
-
-const { createStaticServer } = await import(pathToFileURL(join(root, 'tools/serve.mjs')).href);
 const server = createStaticServer();
-await new Promise((res) => server.listen(Number(opt('port')) || 0, res)); // port 0 = any free port
+await new Promise((res) => server.listen(0, res)); // port 0 = any free port
 const base = `http://localhost:${server.address().port}/`;
 const browser = await chromium.launch();
 const failures = [];
@@ -219,6 +190,7 @@ async function playLesson({ course, lesson }, run, viewport, takeShots) {
       while (problems.length) failures.push(`${sw}: ${problems.shift()}`);
       await page.evaluate(() => window.__lemmaPlayer.debug.primary());
     }
+    if (!steps) failures.push(`${where}: the preview showed no steps`);
     while (problems.length) failures.push(`${where}: ${problems.shift()}`);
   } catch (e) {
     failures.push(`${where}: ${e.message.split('\n')[0]}`);
@@ -261,12 +233,15 @@ async function checkApp() {
   for (const [label, saved, viewport] of [['new visitor', null, DESKTOP], ['returning learner', returning, DESKTOP], ['returning learner on a phone', returning, PHONE]]) {
     const { ctx, page, problems } = await newPage(viewport);
     try {
-      await page.goto(`${base}robots.txt`);
-      if (saved) await page.evaluate((v) => localStorage.setItem('lemma:v1', v), saved);
+      // Seed storage before boot. Visiting a text file first makes Chromium request a missing /favicon.ico.
+      if (saved) await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [config.storageKey, saved]);
       for (const r of routes) {
         await page.goto(`${base}#${r}`, { waitUntil: 'networkidle' });
         await page.waitForTimeout(250);
         pages++;
+        if (r === '/' && !await page.locator(saved ? '#main .home' : '#main .welcome').isVisible()) {
+          failures.push(`app / (${label}): expected ${saved ? 'Home' : 'the welcome page'}`);
+        }
         const state = await page.evaluate(() => {
           const main = document.querySelector('#main');
           const doc = document.documentElement;
@@ -292,7 +267,7 @@ async function checkApp() {
 }
 
 try {
-  if (!widgetsOnly && !appOnly) {
+  if (!widgets && !app) {
     for (const item of lessons) {
       const before = failures.length;
       let steps = 0;
@@ -306,8 +281,9 @@ try {
       console.log(`${failed ? '✖' : '✔'} ${item.course}/${item.lesson}  (${steps} steps × ${runs} runs)${failed ? `  — ${failed} problem(s)` : ''}`);
     }
   }
-  if (widgetsOnly || (!onlyCourse && !onlyLesson && !appOnly)) await checkWidgets();
-  if (appOnly || (!onlyCourse && !onlyLesson && !widgetsOnly)) await checkApp();
+  const fullRun = !filtered && !widgets && !app;
+  if (fullRun || widgets) await checkWidgets();
+  if (fullRun || app) await checkApp();
 } finally {
   await browser.close();
   server.close();

@@ -13,34 +13,27 @@
  *   node tools/validate.mjs --strict        # warnings fail the run too
  *   node tools/validate.mjs --seeds 50      # more random variants per generated step
  *
- * Exit code 1 if any errors were found. Interactive steps are fully
- * exercised by the browser-based tools/smoke.mjs.
+ * Exit code 1 for validation failures and 2 for invalid arguments.
+ * Interactive steps are fully exercised by the browser-based tools/smoke.mjs.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { categories, courses, paths } from '../content/index.js';
+import { config as siteConfig } from '../src/config.js';
+import { checkCodeStep } from '../src/lang/check-code-step.js';
 import { normalizeLesson, resolveStep, GRADED_TYPES } from '../src/player/normalize.js';
 import { makeRng } from '../src/core/rng.js';
 import { extractMath, mathError } from '../src/core/markdown.js';
 import { equivalent } from '../src/core/mathexpr.js';
 import { coverKeys } from '../src/ui/covers.js';
 import { ICONS } from '../src/ui/icons.js';
+import { checkOptions } from './check-options.mjs';
 import { verifyCourse as verifyMedia, creditWarnings } from './fetch-image.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const args = process.argv.slice(2);
-
-// Code steps are verified by really running their solution in the built-in interpreter.
-let checkCodeStep = null;
-if (existsSync(join(root, 'src/lang/check-code-step.js'))) {
-  try { ({ checkCodeStep } = await import(pathToFileURL(join(root, 'src/lang/check-code-step.js')).href)); } catch (e) { console.warn('Could not load the code-step checker:', e.message); }
-}
-const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? (args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : true) : null; };
-const onlyCourse = opt('course');
-const onlyLesson = opt('lesson');
-const strict = !!opt('strict');
-const quiet = !!opt('quiet');
-const SEEDS = Number(opt('seeds')) || 20;
+const { course: onlyCourse, lesson: onlyLesson, strict, quiet, seeds: SEEDS = 20 } =
+  checkOptions({ flags: ['strict', 'quiet'], values: ['seeds'] });
 
 const HUES = ['blue', 'red', 'green', 'orange', 'violet', 'teal', 'pink', 'yellow', 'gray'];
 const LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
@@ -98,7 +91,6 @@ function stringsOf(step) {
 }
 
 const widgetExists = (type) => /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(type) && existsSync(join(root, 'src/widgets', `${type}.js`));
-const { config: siteConfig } = await import(pathToFileURL(join(root, 'src/config.js')).href);
 const disabledWidgets = new Set(Array.isArray(siteConfig.disabledWidgets) ? siteConfig.disabledWidgets : []);
 /** A widget that is switched off may not appear in a lesson (src/config.js, disabledWidgets). */
 function checkSwitchedOn(where, type, what) {
@@ -293,11 +285,9 @@ function checkConcreteStep(where, step) {
       if (!widgetExists(step.widget.type)) err(where, `uses unknown widget type "${step.widget.type}" (no src/widgets/${step.widget.type}.js)`);
       break;
     case 'code':
-      if (checkCodeStep) {
-        let problems = [];
-        try { problems = checkCodeStep(step) || []; } catch (e) { problems = [`checker crashed: ${e.message}`]; }
-        for (const problem of problems) err(where, `code step: ${problem}`);
-      }
+      try {
+        for (const problem of checkCodeStep(step)) err(where, `code step: ${problem}`);
+      } catch (e) { err(where, `code step: checker crashed: ${e.message}`); }
       break;
     default:
   }
@@ -467,7 +457,6 @@ async function checkCourse(course, categories) {
 
 /* -------------------------------------------------------------------- main */
 
-const { categories, courses, paths = [] } = await import(pathToFileURL(join(root, 'content/index.js')).href);
 const allCourseIds = new Set(courses.map((c) => c.id));
 for (const cat of categories) {
   if (!ICONS[cat.icon]) err(`category ${cat.id}`, `unknown icon "${cat.icon}"`);

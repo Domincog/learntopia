@@ -21,6 +21,14 @@ Learntopia is a static, local-first web app: HTML, CSS and native JavaScript mod
 
 There is no server-side state at all. Deploying is copying files.
 
+## Where a change belongs
+
+- **First paint and settings.** `src/boot.js` runs synchronously in the document head. It reads the saved theme, motion and text size before the app loads. Keep those defaults in sync with `core/store.js` and `applySettings()` in `src/app.js`. The classic script runs before deferred modules so returning learners see their chosen theme immediately.
+- **Page lifetime.** Register cleanup for listeners, timers and players with `ctx.d` as you create them. A route change or a live view refresh can replace a view while its asynchronous `render()` is still running. When the older result arrives, `src/app.js` discards it and runs any cleanup registered since the view was removed.
+- **Loading lessons.** `core/content.js` imports a single lesson on demand. The optional drag-and-drop packager rewrites that exact import and its normalization call in the output copy. If you edit `loadLesson()`, check step 3 of [pages-bundle.mjs](../tools/pages-bundle.mjs) and [build the Pages zip](../README.md#deploy-to-cloudflare-pages) as well as testing the source site.
+
+When comparing two Pages builds, use the same output path relative to the working directory. esbuild includes that path in source comments, which also affect the offline cache version.
+
 ## Decisions and their reasons
 
 **No build step.** Source files are the deployed files. Anyone can view source, edit a lesson in a text editor and reload. The costs are many small HTTP requests (fine over HTTP/2 and cached by the service worker; `index.html` preloads every module the first screen needs, a list that `tools/gen-precache.mjs` writes from the import graph, so they are fetched in one round instead of level by level) and no TypeScript or JSX; we consider that a fair trade for a project whose main contributors are meant to be teachers and curious learners.
@@ -49,6 +57,7 @@ There is no server-side state at all. Deploying is copying files.
 | `rng.js` | Seeded random numbers (mulberry32) |
 | `srs.js` | The review scheduler (FSRS model): `schedule()`, `retrievability()`, `gradeFrom()`, `interleave()` |
 | `progress.js` | XP, levels, daily goal, streaks with rest days, finishing lessons, resetting lessons, applying reviews, summaries |
+| `rotation.js` | Membership, pause state and priorities for Your courses. Home and the lesson summary share `nextActiveCourse()` |
 | `achievements.js` | Achievement definitions and checks |
 | `content.js` | Catalog access and lazy lesson loading |
 | `mathexpr.js` | Safe expression parser/evaluator (no `eval`): numeric answers, algebraic equivalence, plotting |
@@ -68,9 +77,9 @@ There is no server-side state at all. Deploying is copying files.
 
 `createPlayer({ mode, items, … })` runs a queue of steps in one of three modes:
 
-- `lesson` — up to 2–4 attempts per step with hints; a step missed on the first attempt is queued again at the end ("second look"); XP and activity are recorded as you go.
+- `lesson` — `attemptsAllowed()` in `steps.js` sets the limit by question type and any explicit `attempts` value. A graded step missed on the first attempt returns at the end for a second look. XP and activity are recorded as you go.
 - `review` — one attempt per item, optional confidence rating; results go to the scheduler via `onResult`.
-- `preview` — nothing is saved (author tools).
+- `preview` — `#/dev/lesson?course=algebra&lesson=lines` runs the interactive player without saving progress or queuing retries. The smoke and accessibility tools use this route.
 
 Alongside the interactive player, `#/course/:courseId/:lessonId` (`views/lesson-browse.js`, backed by `player/browse-model.js`) provides a read-only scrollable look-through and preview view of any lesson: key takeaways (`recap`), lazy-mounted figures and interactive widgets, an "All steps / Key ideas" filter, toggleable answers and explanations (open by default on completed lessons, tucked away by default on previews), and lesson-to-lesson course navigation. Nothing in this view touches saved progress.
 

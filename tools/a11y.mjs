@@ -20,17 +20,13 @@
  * with a keyboard and a screen reader.
  */
 import { readFileSync } from 'node:fs';
-import { join, dirname } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
+import { courses } from '../content/index.js';
+import { checkOptions } from './check-options.mjs';
+import { createStaticServer } from './serve.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const args = process.argv.slice(2);
-const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? (args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : true) : null; };
-const onlyCourse = opt('course');
-const onlyLesson = opt('lesson');
-const pagesOnly = !!opt('pages');
-const dark = !!opt('dark');
+const { pages, dark, port, lessons, filtered } =
+  checkOptions({ flags: ['pages', 'dark'], values: ['port'] });
 const require = createRequire(import.meta.url);
 
 let chromium;
@@ -43,21 +39,8 @@ try {
   process.exit(2);
 }
 
-const { courses } = await import(pathToFileURL(join(root, 'content/index.js')).href);
-const lessons = [];
-for (const course of courses) {
-  if (onlyCourse && course.id !== onlyCourse) continue;
-  for (const chapter of course.chapters) {
-    for (const lesson of chapter.lessons) {
-      if (onlyLesson && onlyLesson !== `${course.id}/${lesson.id}`) continue;
-      lessons.push({ course: course.id, lesson: lesson.id });
-    }
-  }
-}
-
-const { createStaticServer } = await import(pathToFileURL(join(root, 'tools/serve.mjs')).href);
 const server = createStaticServer();
-await new Promise((res) => server.listen(Number(opt('port')) || 0, res));
+await new Promise((res) => server.listen(Number(port) || 0, res));
 const base = `http://localhost:${server.address().port}/`;
 const browser = await chromium.launch();
 const totals = new Map();
@@ -174,12 +157,13 @@ async function auditLesson({ course, lesson }) {
     await page.evaluate(() => window.__lemmaPlayer.debug.primary());
   }
   await page.context().close();
+  if (!steps) throw new Error(`${course}/${lesson}: the preview showed no steps`);
   console.log(`${findings === before ? '✔' : '✘'} ${course}/${lesson}  (${steps} steps)`);
 }
 
 try {
-  if (!onlyCourse && !onlyLesson) await auditPages();
-  if (!pagesOnly) for (const item of lessons) await auditLesson(item);
+  if (!filtered) await auditPages();
+  if (!pages) for (const item of lessons) await auditLesson(item);
 } finally {
   await browser.close();
   server.close();
