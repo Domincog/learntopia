@@ -5,8 +5,9 @@
  * Every function here is a plain function of the state document (see
  * store.js) and a timestamp, so the rules are easy to read, test and change.
  */
-import { dayKey, addDays, diffDays, DAY_MS, lastDays, weekdayShort } from './dates.js';
-import { schedule, recallNow, isDue, Grade, gradeFrom } from './srs.js';
+import { dayKey, addDays, diffDays, lastDays, weekdayShort } from './dates.js';
+import { schedule, recallNow, isDue, Grade, gradeFrom, dueAfter, interleave } from './srs.js';
+import { REVIEW_STEPS } from './review-steps.js';
 
 /** XP awarded for things. Tuned so a typical lesson is worth ~100–130 XP. */
 export const XP = Object.freeze({
@@ -66,6 +67,16 @@ function dayRecord(state, key) {
 }
 
 export const srsOptions = (state) => ({ retention: state.settings.retention || 0.9 });
+
+// A hint, a second attempt or a lucky guess earns partial credit. Check
+// unaided recall tomorrow before letting a long interval grow any further.
+function scheduleAnswer(state, card, grade, now) {
+  const options = srsOptions(state);
+  if (grade === Grade.Hard) options.maxInterval = 1;
+  const next = schedule(card, grade, now, options);
+  if (card && grade === Grade.Hard) next.s = Math.min(card.s, next.s);
+  return next;
+}
 
 /* ------------------------------------------------------------------ streak */
 
@@ -225,15 +236,16 @@ export function finishLesson(state, now, { courseId, lessonId, accuracy = 1, ste
     const id = cardKey(courseId, lessonId, r.id);
     const grade = gradeFrom(r);
     const existing = state.cards[id];
-    if (!existing) state.cards[id] = schedule(null, grade, now, srsOptions(state));
-    else if (isDue(existing, now) || grade === Grade.Again) state.cards[id] = schedule(existing, grade, now, srsOptions(state));
+    if (!existing || isDue(existing, now) || grade === Grade.Again) {
+      state.cards[id] = scheduleAnswer(state, existing, grade, now);
+    }
     scheduled++;
     const due = state.cards[id].due;
     if (nextDue === null || due < nextDue) nextDue = due;
   }
 
   const activity = addActivity(state, now, { xp: bonusXp, lessons: 1, ms });
-  return { ...activity, firstTime, scheduled, nextDue, nextDueDays: nextDue === null ? null : Math.max(1, Math.round((nextDue - now) / DAY_MS + 0.49)) };
+  return { ...activity, firstTime, scheduled, nextDue, nextDueDays: nextDue === null ? null : diffDays(dayKey(now), dayKey(nextDue)) };
 }
 
 /**
@@ -298,17 +310,48 @@ export function undoReset(state, removed) {
 
 /* ------------------------------------------------------------------ review */
 
+/**
+ * Restore missing questions after a content update or an older backup.
+ * A completed lesson is evidence of exposure, not of independent recall.
+ * Start conservatively at its actual completion date. Add at most a session
+ * of overdue catch-up questions per day, leaving all existing cards alone.
+ */
+export function addMissingReviews(state, now) {
+  const size = Math.max(1, Math.floor(state.settings.reviewSize || 10));
+  let overdue = 0;
+  for (const [key, rec] of Object.entries(state.lessons)) {
+    const steps = REVIEW_STEPS[key];
+    if (!Array.isArray(steps) || !(rec?.done > 0)) continue;
+    const last = rec.last || rec.first;
+    const reset = Math.max(state.resets?.[key] || 0, state.resets?.[key.split('/')[0]] || 0);
+    if (!Number.isFinite(last) || last <= reset || last > now) continue;
+    for (const step of steps) {
+      const id = `${key}/${step}`;
+      if (state.cards[id]) continue;
+      const card = scheduleAnswer(state, null, Grade.Hard, last);
+      if (isDue(card, now)) {
+        const delay = Math.floor(overdue++ / size);
+        if (delay) {
+          card.due = dueAfter(now, delay);
+          card.ivl = diffDays(dayKey(last), dayKey(card.due));
+        }
+      }
+      state.cards[id] = card;
+    }
+  }
+}
+
 /** Apply one review answer to a card. Cards practised early are only rescheduled if missed. */
 export function applyReview(state, now, cardId, { correct, confidence = null, hints = 0 }) {
   const card = state.cards[cardId];
   if (!card) return null;
   // "Certain" only earns the long Easy interval once an item has been recalled
   // before: one confident answer is not yet evidence of durable knowledge.
-  const trusted = confidence === 'sure' && card.reps < 2 ? 'think' : confidence;
+  const trusted = confidence === 'sure' && (card.reps < 2 || card.ivl === 1) ? 'think' : confidence;
   const grade = gradeFrom({ correct, attempts: 1, hints, confidence: trusted });
   const due = isDue(card, now);
   const changed = due || grade === Grade.Again;
-  if (changed) state.cards[cardId] = schedule(card, grade, now, srsOptions(state));
+  if (changed) state.cards[cardId] = scheduleAnswer(state, card, grade, now);
   if (confidence && state.calib[confidence]) {
     state.calib[confidence][0] += 1;
     if (correct) state.calib[confidence][1] += 1;
@@ -316,37 +359,34 @@ export function applyReview(state, now, cardId, { correct, confidence = null, hi
   return { grade, changed, card: state.cards[cardId], ivl: state.cards[cardId].ivl };
 }
 
-/** Ids of all due cards, weakest memory first. */
-export function dueCardIds(state, now) {
+/** Select the full eligible pool before sizing a review, practice run or warm-up. */
+export function reviewCandidates(state, now, { courseId, excludeLesson, practice = false } = {}) {
   const out = [];
   for (const id in state.cards) {
     const card = state.cards[id];
-    if (isDue(card, now)) out.push({ id, r: recallNow(card, now) });
+    if (!card.reps || isDue(card, now) === practice) continue;
+    const { courseId: course, lessonId: group } = parseCardKey(id);
+    if ((courseId && course !== courseId) || group === excludeLesson) continue;
+    out.push({ id, course, group, r: recallNow(card, now) });
   }
-  out.sort((a, b) => a.r - b.r);
-  return out.map((x) => x.id);
+  return interleave(out).map((x) => x.id);
 }
 
-export const dueCount = (state, now) => dueCardIds(state, now).length;
-
-/** Cards that are not due yet, weakest first (for optional extra practice). */
-export function weakestCardIds(state, now, limit = 10) {
-  const out = [];
+export function dueCount(state, now, courseId = null) {
+  let count = 0;
   for (const id in state.cards) {
-    const card = state.cards[id];
-    if (card.reps > 0 && !isDue(card, now)) out.push({ id, r: recallNow(card, now) });
+    if ((!courseId || id.startsWith(`${courseId}/`)) && isDue(state.cards[id], now)) count++;
   }
-  out.sort((a, b) => a.r - b.r);
-  return out.slice(0, limit).map((x) => x.id);
+  return count;
 }
 
 /** How many reviews fall due on each of the next `days` days (index 0 = today, incl. overdue). */
-export function reviewForecast(state, now, days = 7) {
+export function reviewForecast(state, now, days = 7, courseId = null) {
   const out = new Array(days).fill(0);
   const todayKey = dayKey(now);
   for (const id in state.cards) {
     const card = state.cards[id];
-    if (!card.reps) continue;
+    if (!card.reps || (courseId && !id.startsWith(`${courseId}/`))) continue;
     const idx = Math.max(0, diffDays(todayKey, dayKey(card.due)));
     if (idx < days) out[idx] += 1;
   }

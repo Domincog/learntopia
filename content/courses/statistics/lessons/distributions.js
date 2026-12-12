@@ -350,6 +350,7 @@ export default {
     {
       id: 'tail',
       type: 'numeric',
+      review: true,
       stretch: true,
       gen: (rng) => {
         const scene = rng.pick([

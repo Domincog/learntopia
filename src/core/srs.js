@@ -16,7 +16,8 @@
  * Pure functions, no DOM: unit-tested in tests/srs.test.mjs.
  */
 
-export const DAY_MS = 86400000;
+import { DAY_MS, startOfDay } from './dates.js';
+export { DAY_MS };
 
 export const Grade = Object.freeze({ Again: 1, Hard: 2, Good: 3, Easy: 4 });
 
@@ -71,9 +72,10 @@ function stabilityAfterLapse(d, s, r, w) {
 
 const stabilitySameDay = (s, g, w) => s * Math.exp(w[17] * (g - 3 + w[18]));
 
-function startOfDay(t) {
-  const d = new Date(t);
-  d.setHours(0, 0, 0, 0);
+/** Calendar days keep tomorrow's review at local midnight across clock changes. */
+export function dueAfter(t, days) {
+  const d = new Date(startOfDay(t));
+  d.setDate(d.getDate() + days);
   return d.getTime();
 }
 
@@ -114,7 +116,7 @@ export function schedule(card, grade, now, opts = {}) {
     s: Math.round(s * 1000) / 1000,
     d: Math.round(d * 1000) / 1000,
     last: now,
-    due: startOfDay(now) + interval * DAY_MS,
+    due: dueAfter(now, interval),
     ivl: interval,
     reps: (card && card.reps ? card.reps : 0) + 1,
     lapses: (card && card.lapses ? card.lapses : 0) + (!isNew && grade === Grade.Again ? 1 : 0),
@@ -153,21 +155,32 @@ export function maturity(card) {
   return { key: 'strong', label: 'Long-term' };
 }
 
-/**
- * Order due items so that neighbours come from different lessons where
- * possible (interleaving), weakest memories first.
- * @param {{ id: string, group: string, r: number }[]} items
- */
-export function interleave(items) {
-  const pool = items.slice().sort((a, b) => a.r - b.r);
+// Each nonempty queue gets one turn per round. Within a round start with
+// the weakest remaining memory, avoiding a repeat across round boundaries.
+function rounds(queues) {
   const out = [];
-  let lastGroup = null;
-  while (pool.length) {
-    let idx = pool.findIndex((it) => it.group !== lastGroup);
-    if (idx === -1) idx = 0;
-    const [it] = pool.splice(idx, 1);
-    out.push(it);
-    lastGroup = it.group;
+  let last;
+  for (let i = 0; queues.length; i++) {
+    queues = queues.filter((q) => i < q.length).sort((a, b) => a[i].r - b[i].r);
+    if (queues.length > 1 && queues[0] === last) [queues[0], queues[1]] = [queues[1], queues[0]];
+    for (const q of queues) out.push(q[i]);
+    last = queues[queues.length - 1];
   }
   return out;
+}
+
+/**
+ * Rotate through courses and, within each course, through lessons. Apply the
+ * session limit AFTER this step so a large backlog cannot crowd out a subject.
+ * @param {{ id: string, group: string, course?: string, r: number }[]} items
+ */
+export function interleave(items) {
+  const courses = new Map();
+  for (const item of items.slice().sort((a, b) => a.r - b.r)) {
+    if (!courses.has(item.course)) courses.set(item.course, new Map());
+    const lessons = courses.get(item.course);
+    if (!lessons.has(item.group)) lessons.set(item.group, []);
+    lessons.get(item.group).push(item);
+  }
+  return rounds(Array.from(courses.values(), (lessons) => rounds([...lessons.values()])));
 }

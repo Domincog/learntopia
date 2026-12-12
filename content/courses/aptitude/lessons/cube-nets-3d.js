@@ -109,11 +109,12 @@ export default {
     {
       id: 'interact-pick-opposite',
       type: 'interact',
+      review: true,
       title: 'Tap the opposite face on a Z-net',
       text: `
         Look closely at the **Z-shaped net** below. Face **A** (orange highlight) sits at the top-left.
 
-        **Tap the face that folds onto the exact OPPOSITE side from A!** *(Hint: use the tall 5-square Z-rule—or pair the Skip-One and short Z pairs first and take the leftover!)*
+        **Tap the face that folds onto the exact OPPOSITE side from A!**
       `,
       widget: {
         type: 'cube-net', mode: 'net', net: 'z', faces: CUBE_FACE_SETS[0], highlight: 0, pick: true,

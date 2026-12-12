@@ -306,6 +306,7 @@ export default {
     {
       id: 'excess',
       type: 'numeric',
+      review: true,
       gen: (rng) => {
         const name = rng.pick(PEOPLE);
         const excess = rng.pick([250, 500, 1000]);

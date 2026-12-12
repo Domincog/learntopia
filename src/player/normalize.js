@@ -243,7 +243,7 @@ export function normalizeLesson(raw, courseId, lessonId) {
     if (s.review && !s.id) throw new ContentError(`step ${i + 1} is marked review: true and therefore needs a stable explicit "id"`, where);
     const step = { ...s, id, index: i };
     if (s.tone === 'sober' || raw.tone === 'sober') step.tone = 'sober';
-    step.review = !!s.review && GRADED_TYPES.has(s.type) && s.mode !== 'predict';
+    step.review = !!s.review && GRADED_TYPES.has(s.type) && s.mode !== 'predict' && s.graded !== false;
     return step;
   });
   // An "info" screen that is followed by something to answer is a teaching screen: the player

@@ -480,6 +480,7 @@ export default {
     {
       id: 'no-replace',
       type: 'numeric',
+      review: true,
       stretch: true,
       title: 'Two in a row',
       gen: (rng) => {

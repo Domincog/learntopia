@@ -235,7 +235,8 @@ test('course shape: eight lessons of 17 to 20 steps, hands-on, with review steps
     const handsOn = lesson.steps.filter((s) => s.type === 'interact').length;
     assert.ok(handsOn >= 3, `${id}: ${handsOn} interact steps`);
     const reviews = lesson.steps.filter((s) => s.review);
-    assert.ok(reviews.length >= 2 && reviews.length <= 4, `${id}: ${reviews.length} review steps`);
+    assert.equal(reviews.length, id === 'north-america' ? 5 : 4, `${id}: review coverage`);
+    if (id === 'north-america') assert.ok(reviews.some((s) => s.id === 'find-country'));
     assert.ok(lesson.steps.filter((s) => s.gen).length >= 2, `${id}: at least two generated steps`);
     assert.ok(lesson.steps.filter((s) => s.type === 'choice').length <= 5, `${id}: no more than five choice steps`);
     assert.ok(lesson.steps.some((s) => s.type === 'order' || specsOf(resolveStep(s, makeRng(1), s.id)).some((w) => w.type === 'timeline')), `${id}: an order step or a timeline`);

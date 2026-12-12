@@ -185,6 +185,7 @@ export default {
     {
       id: 'build-xor',
       type: 'interact',
+      review: true,
       stretch: true,
       attempts: 6,
       title: 'Build it yourself',
@@ -210,7 +211,7 @@ export default {
         'Slot 2 is followed by a NOT. To end up with “not both”, slot 2 itself must say “both”. The last slot then needs both demands met.',
       ],
       explain: `
-        **(A OR B) AND NOT (A AND B)**: at least one, but not both. That is the *exclusive or* from the last lesson,
+        **(A OR B) AND NOT (A AND B)**: at least one, but not both. That is the *exclusive or*,
         made from the three basic gates.
       `,
     },

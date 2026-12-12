@@ -68,6 +68,7 @@ export default {
     {
       id: 'assemble',
       type: 'multi',
+      review: true,
       title: 'Assemble Mei\'s sentence',
       text: r`
         Mei tutors mathematics online in the evenings. She has six pieces on her desk. **Pick the three that together make a positioning sentence**: one that says who it is for, one that says what it does for them, and one that says how it differs from their alternative.

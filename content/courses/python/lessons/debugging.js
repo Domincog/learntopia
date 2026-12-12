@@ -162,6 +162,7 @@ export default {
     {
       id: 'code-name',
       type: 'code',
+      review: true,
       title: 'Bug hunt 1',
       text: [
         'This program should print the average of three marks: `4.0`. (`/` divides, and its result is always written with a decimal point.)',

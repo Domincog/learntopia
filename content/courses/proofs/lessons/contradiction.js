@@ -342,6 +342,7 @@ export default {
     {
       id: 'bogus',
       type: 'choice',
+      review: true,
       title: 'A "proof" that 2 = 1',
       text: r`
         This argument ends in nonsense, so one of its steps is not sound. Here $a$ and

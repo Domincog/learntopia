@@ -479,6 +479,7 @@ export default {
     {
       id: 'balloon',
       type: 'numeric',
+      review: true,
       stretch: true,
       title: 'Back to linked rates',
       gen: (rng) => {

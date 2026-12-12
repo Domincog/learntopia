@@ -312,6 +312,7 @@ export default {
     {
       id: 'sales-tax',
       type: 'numeric',
+      review: true,
       gen: (rng) => {
         const [owner, verb, one, many, prices] = rng.pick(TAXED_SALES);
         const price = rng.pick(prices);

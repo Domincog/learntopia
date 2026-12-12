@@ -239,6 +239,7 @@ export default {
     {
       id: 'prac-reversible-bucket',
       type: 'bucket',
+      review: true,
       title: 'Which single-sentence flips are valid?',
       text: 'Sort each logical flip by whether it is **Always valid** or **NOT valid**.',
       buckets: ['Always valid', 'NOT valid'],

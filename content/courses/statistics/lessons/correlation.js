@@ -293,6 +293,7 @@ export default {
     {
       id: 'sort-traps',
       type: 'bucket',
+      review: true,
       text: 'Imagine reading these six findings. Sort each one by its most likely explanation.',
       buckets: ['A third factor drives both', 'The arrow points the other way', 'Coincidence'],
       items: [

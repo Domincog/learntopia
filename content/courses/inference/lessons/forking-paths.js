@@ -116,8 +116,6 @@ export default {
         const answer = 100 * (1 - quiet);
         return {
           text: r`
-            In [And, Or, Not](#/learn/probability/and-or) you found the chance of "at least one" by turning it inside out: 1 minus the chance of none.
-
             ${study} measures **${k} different outcomes**. In truth the treatment affects none of them. Each outcome is tested at 0.05; treat the tests as independent.
 
             **What is the chance that at least one outcome comes out significant?** Give a percentage, to the nearest whole number.
@@ -132,6 +130,7 @@ export default {
             ...(k >= 4 ? [[5 * k, `Adding 5% per test overshoots, because it counts the cases with two false alarms twice. Use 1 minus the chance that all ${k} stay quiet.`]] : []),
           ],
           hints: [
+            'The opposite of "at least one" is "none". What is the chance of no false alarms? See [And, Or, Not](#/learn/probability/and-or).',
             r`One test stays quiet with probability 0.95. All ${k} stay quiet with probability $0.95^{${k}}$.`,
             r`$0.95^{${k}} \approx ${num(quiet, 3)}$. Subtract from 1.`,
           ],

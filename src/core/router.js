@@ -106,6 +106,16 @@ export function replaceAddress(path) {
 /** Build an href for a route path: href('/courses') -> '#/courses' */
 export const href = (path) => '#' + path;
 
+/** Keep the same course when switching modes or starting another batch. */
+export function reviewHref(courseId, { practice = false, more = false } = {}) {
+  const query = new URLSearchParams();
+  if (courseId) query.set('course', courseId);
+  if (practice) query.set('mode', 'practice');
+  if (more) query.set('t', Date.now()); // trigger the hash router even on the same route
+  const params = query.toString();
+  return href('/review/session' + (params ? '?' + params : ''));
+}
+
 export const current = () => currentMatch;
 
 /** Go back if there is in-app history, else to a fallback path. */

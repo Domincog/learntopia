@@ -434,6 +434,7 @@ export default {
     {
       id: 'cold-snap',
       type: 'numeric',
+      review: true,
       stretch: true,
       plain: true,
       title: 'A cold snap',

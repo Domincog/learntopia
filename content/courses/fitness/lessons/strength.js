@@ -213,6 +213,7 @@ export default {
     {
       id: 'log',
       type: 'numeric',
+      review: true,
       title: 'Reading a training log',
       gen: (rng) => {
         const who = rng.pick(PEOPLE);

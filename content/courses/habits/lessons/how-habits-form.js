@@ -249,6 +249,7 @@ export default {
     {
       id: 'sort-break',
       type: 'bucket',
+      review: true,
       text: `
         Elif wants to read in the evenings. But every evening she sits down on the sofa (the cue) and switches on the television (the action).
 

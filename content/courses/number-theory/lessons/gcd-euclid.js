@@ -343,6 +343,7 @@ export default {
     {
       id: 'neighbours',
       type: 'choice',
+      review: true,
       stretch: true,
       text: r`No calculator needed. What is $\gcd(1{,}000{,}000,\ 1{,}000{,}001)$?`,
       shuffle: false,

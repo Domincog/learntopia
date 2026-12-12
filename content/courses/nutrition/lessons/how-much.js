@@ -460,6 +460,7 @@ export default {
     {
       id: 'absorbed',
       type: 'numeric',
+      review: true,
       title: 'What gets through',
       gen: (rng) => {
         const food = rng.pick(['a leafy vegetable', 'a fortified drink', 'a bean stew', 'a cheese', 'a tin of fish with its bones']);

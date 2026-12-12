@@ -196,6 +196,7 @@ export default {
     {
       id: 'shift',
       type: 'choice',
+      review: true,
       title: 'Sliding a curve up and down',
       text: r`
         The blue curve is $y = x^2 + c$. **Slide $c$** to move it up and

@@ -268,6 +268,7 @@ export default {
     {
       id: 'code-count',
       type: 'code',
+      review: true,
       title: 'Your turn: count only some',
       text: [
         'This program counts **every** temperature. Change it so that it counts only the ones **below zero**.',

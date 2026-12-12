@@ -453,6 +453,7 @@ export default {
     {
       id: 'most-similar',
       type: 'choice',
+      review: true,
       stretch: true,
       gen: (rng) => {
         const names = ['Noor', 'Otto', 'Pia'];

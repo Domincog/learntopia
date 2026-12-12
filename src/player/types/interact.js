@@ -61,7 +61,6 @@ export default async function interact(step, env) {
   return {
     el: h('div.interact', widget.el),
     check() {
-      if (!widget.ok) return { correct: true }; // never trap a learner behind a broken widget
       return evaluate(widget.getState());
     },
     retry() { submitted = false; },

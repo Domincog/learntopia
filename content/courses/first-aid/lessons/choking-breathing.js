@@ -366,8 +366,8 @@ ${CHOKING_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
       Hana has been stung by a wasp. Her tongue is swelling and she feels faint. She hands you
       her adrenaline auto-injector.
 
-      The drawing of the thigh muscles showed the place. Find it again on this skeleton, seen
-      from the front: the thigh bone runs from the hip to the knee.
+      Someone is calling the emergency number. This skeleton is shown from the front.
+      The thigh bone runs from the hip to the knee.
 
       **Tap the place where an auto-injector is used.**
     `,

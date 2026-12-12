@@ -63,6 +63,7 @@
 /* minmax(0, 1fr): a wide child (a long line of code) scrolls inside itself instead of stretching the step */
 .step { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); outline: none; }
 .step-badges { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.step-badges .chip { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .step-title { font-size: clamp(1.45rem, 3.6vw, 1.9rem); }
 .step-text { font-size: 1.15rem; }
 .step-figures { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); justify-items: center; }

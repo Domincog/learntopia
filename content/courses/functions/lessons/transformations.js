@@ -403,6 +403,7 @@ export default {
     {
       id: 'point-moves',
       type: 'fill',
+      review: true,
       stretch: true,
       gen: (rng) => {
         const p = rng.nonzero(-5, 5);

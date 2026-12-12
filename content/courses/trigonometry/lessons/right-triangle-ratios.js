@@ -204,6 +204,7 @@ export default {
     {
       id: 'label-sides',
       type: 'interact',
+      review: true,
       title: 'Turn it round',
       text: `
         The names do not depend on which way up the triangle is.

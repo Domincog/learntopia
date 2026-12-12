@@ -201,6 +201,7 @@ export default {
     {
       id: 'bucket-saving',
       type: 'bucket',
+      review: true,
       title: 'Pick the right way to save',
       text: 'Sort each everyday situation into the option that fits it best.',
       buckets: ['Dropbox sync', 'Sync link', 'Export / Import file'],

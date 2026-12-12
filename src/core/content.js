@@ -8,6 +8,7 @@
  */
 import { categories, courses, paths } from '../../content/index.js';
 import { normalizeLesson } from '../player/normalize.js';
+import { REVIEW_STEPS } from './review-steps.js';
 
 const courseMap = new Map(courses.map((c) => [c.id, c]));
 const lessonCache = new Map();
@@ -74,15 +75,44 @@ export async function loadCardStep(cardId) {
   const course = getCourse(courseId);
   const meta = lessonMeta(courseId, lessonId);
   if (!course || !meta) return null;
-  try {
-    const lesson = await loadLesson(courseId, lessonId);
-    const step = lesson.steps.find((s) => s.id === stepId);
-    if (!step || !step.review) return null;
-    return { step, course, lesson: meta, cardId };
-  } catch (err) {
-    console.warn('[content] could not load', cardId, err);
-    return null;
+  const lesson = await loadLesson(courseId, lessonId);
+  const step = lesson.steps.find((s) => s.id === stepId);
+  if (!step || !step.review) return null;
+  return { step, course, lesson: meta, cardId };
+}
+
+/** Fetch only enough questions for this session. A failed import (e.g. offline)
+ * is not evidence that a question has been retired. Keep its schedule intact. */
+export async function loadReviewItems(ids, limit, load = loadCardStep) {
+  const items = [];
+  const retired = [];
+  const unavailable = new Set();
+  for (const id of ids) {
+    if (items.length >= limit) break;
+    const lesson = id.slice(0, id.lastIndexOf('/'));
+    if (unavailable.has(lesson)) continue;
+    try {
+      const found = await load(id);
+      if (!found) {
+        // An offline copy of the lesson can be older than the review index.
+        const known = REVIEW_STEPS[lesson];
+        if (Array.isArray(known) && known.includes(id.slice(lesson.length + 1))) unavailable.add(lesson);
+        else retired.push(id);
+        continue;
+      }
+      items.push({
+        step: found.step,
+        context: {
+          cardId: id, courseId: found.course.id, courseTitle: found.course.title,
+          lessonId: found.lesson.id, lessonTitle: found.lesson.title,
+        },
+      });
+    } catch (err) {
+      unavailable.add(lesson);
+      console.warn('[content] could not load', id, err);
+    }
   }
+  return { items, retired, unavailable: unavailable.size };
 }
 
 /* ---------------------------------------------------------- learning paths */

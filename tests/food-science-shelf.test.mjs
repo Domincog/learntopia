@@ -24,15 +24,15 @@ const SEEDS = 300;
 const LESSONS = ['allergens', 'shelf-life', 'reading-the-pack', 'kitchen-to-factory'];
 /** Every generated step. Each one is re-derived by a test below; a structure test keeps this list complete. */
 const GENERATED = {
-  allergens: [],
+  allergens: ['match-hidden'],
   'shelf-life': ['heat-rule'],
   'reading-the-pack': ['per-pack', 'per-100', 'percent-ref'],
   'kitchen-to-factory': ['scoop-error', 'scale-recipe', 'yield'],
 };
 /** The steps that come back in spaced review. */
 const REVIEW = {
-  allergens: ['emergency', 'may-contain', 'match-hidden'],
-  'shelf-life': ['heat-rule', 'date-kind'],
+  allergens: ['emergency', 'order-work', 'may-contain', 'match-hidden'],
+  'shelf-life': ['pack-match', 'heat-rule', 'date-kind'],
   'reading-the-pack': ['additive-match', 'per-pack', 'per-100'],
   'kitchen-to-factory': ['scale-recipe', 'yield', 'no-kill'],
 };
@@ -357,11 +357,18 @@ test('allergen facts: the two legal lists, the reference dose and the hidden sou
   // the items sorted as "EU and UK only" are exactly the five that the US list lacks
   const euOnly = sort.items.filter((it) => /14|EU|only/i.test(sort.buckets[it.bucket]) && !/both/i.test(sort.buckets[it.bucket])).map((it) => it.text.toLowerCase());
   for (const name of euOnly) assert.ok(FACTS.allergens.euExtra.some((x) => name.includes(x.replace(/s$/, ''))), `${name} is not on the US list`);
-  // the match of hidden sources follows the table
-  for (const [name, from] of fixed('allergens', 'match-hidden').pairs) {
-    const key = Object.keys(FACTS.hidden).find((k) => name.startsWith(k));
-    assert.ok(key && from.startsWith(FACTS.hidden[key]), `${name} comes from ${from}`);
+  const seen = new Set();
+  for (let seed = 1; seed <= SEEDS; seed++) {
+    const step = fixed('allergens', 'match-hidden', seed);
+    assert.equal(step.pairs.length, 3);
+    assert.equal(new Set(step.pairs.map(([, from]) => from)).size, 3);
+    for (const [name, from] of step.pairs) {
+      assert.equal(from, FACTS.hidden[name]);
+      assert.ok(step.explain.includes(name) && step.explain.includes(from.toLowerCase()));
+      seen.add(name);
+    }
   }
+  assert.deepEqual([...seen].sort(), Object.keys(FACTS.hidden).sort());
 });
 
 test('shelf-life facts: the rule of thumb, the waste figures and the date words', () => {

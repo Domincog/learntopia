@@ -228,6 +228,7 @@ export default {
     {
       id: 'match-places',
       type: 'match',
+      review: true,
       title: 'Find your way around',
       text: 'Match each thing you want to do with the section of Learntopia where you will find it.',
       pairs: [
@@ -237,7 +238,7 @@ export default {
         ['Play a daily brain teaser with no lesson required', 'Puzzles'],
       ],
       explain: `
-        The sidebar (or bottom bar on a phone) keeps all four sections one tap away — alongside **Progress** and **Settings**, which we will explore next.
+        The sidebar (or bottom bar on a phone) keeps all four sections one tap away — alongside **Progress** and **Settings**.
       `,
     },
     {

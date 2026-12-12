@@ -372,6 +372,7 @@ export default {
     {
       id: 'both-halves',
       type: 'choice',
+      review: true,
       text: 'Binary search and merge sort both cut a problem in half. **What is the difference?**',
       options: [
         { text: 'Binary search throws one half away; merge sort has to sort both halves', correct: true },

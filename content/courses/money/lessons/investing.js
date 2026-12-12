@@ -204,6 +204,7 @@ export default {
     {
       id: 'fund-share',
       type: 'numeric',
+      review: true,
       gen: (rng) => {
         const n = rng.pick([50, 100, 200, 500, 1000]);
         const lossPct = 100 / n;

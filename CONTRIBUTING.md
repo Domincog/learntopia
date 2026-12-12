@@ -50,7 +50,7 @@ and look at the screenshots at phone and desktop width. `node tools/a11y.mjs --l
 
 ## Lesson quality checklist
 
-The full version is at the end of [docs/AUTHORING.md](docs/AUTHORING.md). In short: one idea per lesson; one prediction to open, then every new thing taught on a short screen before it is asked; at least one hands-on step; every answer explained; practice generated with varied numbers; 2–4 stand-alone review steps; every fact true.
+See the full checklist at the end of [docs/AUTHORING.md](docs/AUTHORING.md). Teach one idea per lesson. Open with a prediction, teach each new thing before asking about it, include hands-on practice and explain every answer. Check every fact. Pick [3–5 standalone reviews](docs/AUTHORING.md#review-steps) that include a varied example and a task beyond picking options. Regenerate the review index with `node tools/gen-precache.mjs`.
 
 ## Code style
 

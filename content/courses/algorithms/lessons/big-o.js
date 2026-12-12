@@ -308,6 +308,7 @@ export default {
     {
       id: 'crossover',
       type: 'interact',
+      review: true,
       attempts: 6,
       title: 'Big O is about big inputs',
       text: r`

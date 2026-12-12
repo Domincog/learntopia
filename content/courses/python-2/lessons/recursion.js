@@ -358,6 +358,7 @@ export default {
     {
       id: 'code-reverse',
       type: 'code',
+      review: true,
       title: 'Your turn: reverse, recursively',
       text: [
         'Write `reverse(text)` with recursion and **no loop**. The idea: the reverse of `"stop"` is the reverse of `"top"`, followed by `"s"`.',

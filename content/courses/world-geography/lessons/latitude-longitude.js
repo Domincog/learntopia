@@ -110,6 +110,7 @@ export default {
     {
       id: 'place-coords',
       type: 'interact',
+      review: true,
       title: 'Steer by the numbers',
       gen: (rng) => {
         // Not Auckland: it lies so near the 180° line that the same numbers with E and W swapped are within the tolerance.
@@ -117,7 +118,7 @@ export default {
         const [lon, lat] = city.at;
         return {
           text: `
-            Now the other way round. The line under the map reports where the pin is, like the screen of a satellite navigator.
+            The line under the map reports where the pin is, like the screen of a satellite navigator.
 
             **Move the pin to ${coordText(city.at)}** and see which city you have found. Within 1,000 km counts.
           `,

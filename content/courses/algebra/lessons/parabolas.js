@@ -417,6 +417,7 @@ export default {
     {
       id: 'ball',
       type: 'numeric',
+      review: true,
       stretch: true,
       gen: (rng) => {
         const T = rng.pick([2, 3, 4]);

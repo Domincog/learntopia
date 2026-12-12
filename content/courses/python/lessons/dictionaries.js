@@ -312,6 +312,7 @@ export default {
     {
       id: 'code-price',
       type: 'code',
+      review: true,
       title: 'A function that looks things up',
       text: [
         'Write `price_of(menu, item)` so that it **returns** the price stored under `item`.',

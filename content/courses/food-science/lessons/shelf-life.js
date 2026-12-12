@@ -146,6 +146,7 @@ export default {
     {
       id: 'pack-match',
       type: 'match',
+      review: true,
       text: '**Match each food with the pack that protects it from what would end its life.**',
       pairs: [
         ['Crisps: fat that goes rancid, and a crunch that breaks', 'A metallised bag filled with nitrogen'],

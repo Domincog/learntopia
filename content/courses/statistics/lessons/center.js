@@ -318,6 +318,7 @@ export default {
     {
       id: 'outlier-effect',
       type: 'fill',
+      review: true,
       gen: (rng) => {
         const m = rng.pick([35, 40, 45, 50]);
         const k = rng.pick([20, 30, 50, 90]);

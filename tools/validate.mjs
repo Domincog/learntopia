@@ -305,7 +305,10 @@ function checkConcreteStep(where, step) {
   if (GRADED_TYPES.has(step.type) && step.mode !== 'predict' && !step.explain && step.type !== 'match') {
     warn(where, 'has no "explain" — every answer deserves a short why');
   }
-  if (step.review && !step.explain) warn(where, 'is a review step without "explain"');
+  if (step.review && (!step.text.trim() || !step.explain.trim())) err(where, 'a review question needs a prompt and an explanation');
+  if (step.review && /\b(as (we|you) (just )?saw|shown above|earlier in this lesson|previous (screen|step|question)|you (have )?just (seen|practised)|in lesson \d+)\b/i.test(step.text)) {
+    warn(where, 'check that the review prompt stands alone without earlier screens');
+  }
   return photos;
 }
 
@@ -327,6 +330,7 @@ async function checkLesson(course, meta) {
   lesson.steps.forEach((raw, index) => {
     const sw = `${where} › ${raw.id}`;
     const isGen = typeof raw.gen === 'function';
+    if (mod.default.steps[index].review && !raw.review) err(sw, 'review requires a graded question');
     if (isGen) generated++;
     const runs = isGen ? SEEDS : 1;
     const seen = new Set();
@@ -337,6 +341,9 @@ async function checkLesson(course, meta) {
         break;
       }
       const before = errors;
+      if (step.review !== raw.review || (step.review && (step.id !== raw.id || step.type !== raw.type))) {
+        err(sw, 'a generator must keep the review flag, id and question type stable');
+      }
       for (const id of checkConcreteStep(sw, step) || []) lessonPhotos.add(id);
       if (errors > before) break; // one bad variant is enough noise
       // Variety can sit in the wording, the answer, the options, the blanks, or the figure and widget.
@@ -352,7 +359,7 @@ async function checkLesson(course, meta) {
       }
     }
     if (isGen && seen.size < 3 && runs >= 10) warn(sw, `gen() produced only ${seen.size} distinct variant(s) in ${runs} tries — add more variety`);
-    if (raw.review && !isGen && ['numeric', 'expr'].includes(raw.type)) warn(sw, 'review step with a fixed answer — consider gen() so learners practise the skill, not the number');
+    if (raw.review && !isGen && ['numeric', 'expr'].includes(raw.type)) err(sw, 'use gen() to vary the values in calculation reviews');
     if (!isGen && raw.type === 'numeric' && raw.wrong) {
       const list = Array.isArray(raw.wrong) ? raw.wrong : Object.entries(raw.wrong);
       for (const [v] of list) if (Number(v) === Number(raw.answer)) err(sw, `"wrong" lists the correct answer (${v}) as a mistake`);
@@ -377,8 +384,13 @@ async function checkLesson(course, meta) {
   const isPoll = (st) => st.mode === 'predict' && Array.isArray(st.options) && !st.options.some((o) => o.correct);
   const predictions = met.filter((st, i) => roles[i] === 'predict' && !isPoll(st)).length;
   if (predictions > 2) warn(where, `${predictions} predictions — a guess before teaching works once or twice a lesson, not as the main way of introducing ideas`);
-  if (reviewCount < 2) warn(where, `only ${reviewCount} step(s) marked review: true — aim for 2–4 so the lesson is remembered`);
-  if (reviewCount > 6) warn(where, `${reviewCount} review steps — keep it to the 2–4 most important ideas`);
+  const reviews = met.filter((st) => st.review);
+  if (reviewCount < 3 || reviewCount > 5) err(where, `${reviewCount} review steps — choose 3–5 core questions`);
+  if (!reviews.some((st) => st.gen)) err(where, 'include a generated review that varies the example');
+  if (!reviews.some((st) => !['choice', 'multi'].includes(st.type))) err(where, 'include a review that goes beyond picking options');
+  if (met.some((st) => st.type === 'code' && st.graded) && !reviews.some((st) => st.type === 'code')) {
+    err(where, 'include a short program to write or repair in review');
+  }
   if (!lesson.recap.length) warn(where, 'has no "recap" bullets');
   if (lessonPhotos.size > 6) warn(where, `uses ${lessonPhotos.size} different photos — aim for about four, each one something a question or an explanation refers to`);
   lesson.recap.forEach((text, i) => checkText(where, `recap[${i}]`, text));

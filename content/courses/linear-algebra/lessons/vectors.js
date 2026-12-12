@@ -500,6 +500,7 @@ export default {
     {
       id: 'find-combo',
       type: 'fill',
+      review: true,
       stretch: true,
       gen: (rng) => {
         const a = rng.int(1, 6);
@@ -509,7 +510,7 @@ export default {
         return {
           title: 'Working backwards',
           text: r`
-            This time the destination is known and the numbers are not.
+            Two vectors and a destination are given.
 
             **Find $a$ and $b$.**
             $$ a\,${vec(1, 1)} + b\,${vec(1, -1)} = ${vec(p, q)} $$

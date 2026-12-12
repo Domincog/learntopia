@@ -419,6 +419,7 @@ export default {
     {
       id: 'follow-cotton',
       type: 'match',
+      review: true,
       tone: 'sober',
       title: 'Follow the cotton',
       text: `

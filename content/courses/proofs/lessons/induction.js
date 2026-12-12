@@ -322,6 +322,7 @@ export default {
     {
       id: 'which-part',
       type: 'bucket',
+      review: true,
       text: 'Which part of an induction proof is each sentence? Two of them do not belong in a proof at all.',
       buckets: ['Base case', 'Induction step', 'Neither'],
       items: [

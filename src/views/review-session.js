@@ -7,12 +7,11 @@
  *   #/review/session?course=algebra   only items from one course
  */
 import { h, mount, toTop } from '../core/dom.js';
-import { href, navigate } from '../core/router.js';
+import { href, navigate, reviewHref } from '../core/router.js';
 import { store } from '../core/store.js';
 import { clock, relativeDays } from '../core/dates.js';
-import { getCourses, loadCardStep } from '../core/content.js';
-import { dueCardIds, weakestCardIds, applyReview, dueCount, reviewForecast } from '../core/progress.js';
-import { recallNow, interleave } from '../core/srs.js';
+import { getCourse, getCourses, loadReviewItems } from '../core/content.js';
+import { reviewCandidates, applyReview, dueCount, reviewForecast } from '../core/progress.js';
 import { checkAchievements } from '../core/achievements.js';
 import { createPlayer } from '../player/player.js';
 import { reviewSummary } from '../player/summary.js';
@@ -20,48 +19,37 @@ import { mascot } from '../ui/mascot.js';
 import { icon } from '../ui/icon.js';
 import { loadingBlock } from '../ui/components.js';
 
-async function buildQueue({ practice, courseId }) {
+function emptyScreen({ practice, courseId, unavailable }) {
   const state = store.state;
   const now = clock.now();
-  const size = state.settings.reviewSize || 10;
-  let ids = practice ? weakestCardIds(state, now, size * 3) : dueCardIds(state, now);
-  if (courseId) ids = ids.filter((id) => id.startsWith(`${courseId}/`));
-  const picked = [];
-  const orphans = [];
-  // Load a few more than needed in case some cards point at content that has since changed.
-  for (const id of ids) {
-    if (picked.length >= size) break;
-    const found = await loadCardStep(id);
-    if (found) picked.push(found);
-    else orphans.push(id);
+  const course = getCourse(courseId);
+  const saved = Object.keys(state.cards).some((id) => !courseId || id.startsWith(`${courseId}/`));
+  const fc = reviewForecast(state, now, 366, courseId);
+  const next = fc.findIndex((n, i) => i > 0 && n > 0);
+  let title = 'Nothing to review yet';
+  let message = 'Finish a lesson to save its key ideas for review.';
+  let action = null;
+  if (unavailable) {
+    title = 'Questions could not load';
+    message = 'Your schedule is safe. Check your connection and try again.';
+    action = h('button.btn', { type: 'button', onclick: () => window.location.reload() }, 'Try again');
+  } else if (practice && fc[0]) {
+    title = 'Ready for review';
+    message = 'All your saved questions are due.';
+    action = h('a.btn', { href: reviewHref(courseId) }, 'Start review');
+  } else if (saved && !practice) {
+    title = 'All caught up';
+    message = next > 0 ? `Your next review is ${relativeDays(next)}.` : 'No reviews are scheduled soon.';
+    action = h('a.btn', { href: reviewHref(courseId, { practice: true }) }, icon('dumbbell', 18), 'Practise anyway');
   }
-  if (orphans.length) {
-    store.update((s) => { for (const id of orphans) delete s.cards[id]; }, { silent: true });
-  }
-  const ordered = interleave(picked.map((p) => ({
-    id: p.cardId,
-    group: `${p.course.id}/${p.lesson.id}`,
-    r: recallNow(state.cards[p.cardId], now),
-    item: p,
-  })));
-  return ordered.map((o) => o.item);
-}
-
-function emptyScreen({ practice }) {
-  const state = store.state;
-  const now = clock.now();
-  const total = Object.keys(state.cards).length;
-  const fc = reviewForecast(state, now, 60);
-  const nextIdx = fc.findIndex((n, i) => i > 0 && n > 0);
   return h('div.page.page-narrow', h('div.empty',
-    mascot(total ? 'proud' : 'happy', { size: 160 }),
-    h('h1', total ? (practice ? 'Nothing to practise yet' : 'All caught up') : 'Nothing to review yet'),
-    h('p', total
-      ? (nextIdx > 0 ? `Your next review is ${relativeDays(nextIdx)}. Until then, your memory is doing fine on its own.` : 'No reviews are scheduled soon.')
-      : 'Finish a lesson and its key ideas will show up here, timed to arrive just before you would forget them.'),
+    mascot(saved ? 'proud' : 'happy', { size: 160 }),
+    course ? h('div.eyebrow', course.title) : null,
+    h('h1', title),
+    h('p', message),
     h('div.row.row-wrap', { style: { justifyContent: 'center' } },
-      total && !practice ? h('a.btn', { href: href('/review/session?mode=practice') }, icon('dumbbell', 18), 'Practise anyway') : null,
-      h('a.btn.btn-primary', { href: href('/courses') }, 'Learn something new', icon('arrow-right', 18)),
+      action,
+      h('a.btn.btn-primary', { href: href(course ? `/course/${course.id}` : '/courses') }, course ? 'Back to course' : 'Learn something new', icon('arrow-right', 18)),
     ),
   ));
 }
@@ -76,10 +64,14 @@ export default {
     let player = null;
     ctx.d(() => { if (player) player.destroy(); });
 
-    const queue = await buildQueue({ practice, courseId });
-    if (!queue.length) {
+    const ids = reviewCandidates(store.state, clock.now(), { practice, courseId });
+    const { items, retired, unavailable } = await loadReviewItems(ids, store.state.settings.reviewSize || 10);
+    if (retired.length) {
+      store.update((s) => { for (const id of retired) delete s.cards[id]; }, { silent: true });
+    }
+    if (!items.length) {
       document.body.classList.remove('mode-focus');
-      return emptyScreen({ practice });
+      return emptyScreen({ practice, courseId, unavailable });
     }
 
     const reviewed = [];
@@ -87,17 +79,14 @@ export default {
       mode: 'review',
       label: 'Review',
       confidence: store.state.settings.confidence !== false,
-      items: queue.map((q) => ({
-        step: q.step,
-        context: { cardId: q.cardId, courseId: q.course.id, courseTitle: q.course.title, lessonId: q.lesson.id, lessonTitle: q.lesson.title },
-      })),
+      items,
       onResult: (item, result) => {
         if (!result.graded || !item.context) return null;
         const out = store.update((s) => applyReview(s, clock.now(), item.context.cardId, {
           correct: result.firstTry, confidence: result.confidence, hints: result.hints,
         }));
         if (!out) return null;
-        reviewed.push({ correct: result.firstTry, ivl: out.ivl, changed: out.changed });
+        reviewed.push({ ...item.context, correct: result.firstTry });
         if (!out.changed) return { note: 'Not due yet — schedule unchanged' };
         return { note: result.firstTry ? `Next check-in ${relativeDays(out.ivl)}` : 'Back tomorrow' };
       },
@@ -107,8 +96,8 @@ export default {
         const earned = store.update((s) => checkAchievements(s, now, getCourses()));
         if (player) { player.destroy(); player = null; }
         mount(root, h('div.player.is-summary', reviewSummary({
-          summary, reviewed, earned, practice,
-          remaining: practice ? 0 : dueCount(store.state, now),
+          summary, reviewed, earned, practice, courseId,
+          remaining: practice ? 0 : dueCount(store.state, now, courseId),
         })));
         toTop();
       },

@@ -250,6 +250,7 @@ export default {
     {
       id: 'key-boxes',
       type: 'bucket',
+      review: true,
       title: 'Certain, possible, impossible',
       text: `
         A key is hidden in exactly one of three boxes: red, green or blue.

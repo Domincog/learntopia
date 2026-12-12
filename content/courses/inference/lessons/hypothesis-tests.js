@@ -347,6 +347,7 @@ export default {
     {
       id: 'test-order',
       type: 'order',
+      review: true,
       text: 'Put the steps of a hypothesis test in order.',
       items: [
         'State the boring explanation: the null hypothesis',

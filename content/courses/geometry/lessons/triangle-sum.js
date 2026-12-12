@@ -350,6 +350,7 @@ export default {
     {
       id: 'exterior',
       type: 'numeric',
+      review: true,
       stretch: true,
       unit: '°',
       gen: (rng) => {

@@ -143,6 +143,7 @@ export default {
     {
       id: 'tokens-order',
       type: 'order',
+      review: true,
       title: 'From counting to writing',
       text: `
         Many scholars think writing grew, step by step, out of a much older way

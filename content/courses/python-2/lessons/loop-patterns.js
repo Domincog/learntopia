@@ -420,10 +420,11 @@ export default {
     {
       id: 'code-first-long',
       type: 'code',
+      review: true,
       title: 'A search that returns',
       text: [
         'Write `first_long(words, n)`. It returns the **first** word in the list that has **more than** `n` letters. If no word is that long, it returns `""`.',
-        'It is a search like the one you have just seen: a `return` in the loop ends it and hands back the answer in one go.',
+        'For example, `first_long(["to", "boldly", "go", "where"], 4)` returns `"boldly"`.',
       ].join('\n\n'),
       starter: py`
         def first_long(words, n):

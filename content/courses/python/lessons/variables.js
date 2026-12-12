@@ -336,6 +336,7 @@ export default {
     {
       id: 'code-swap',
       type: 'code',
+      review: true,
       stretch: true,
       title: 'Fix the swap',
       text: [

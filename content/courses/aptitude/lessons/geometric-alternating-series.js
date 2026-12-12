@@ -235,7 +235,7 @@ export default {
           const signTxt = offset > 0 ? `+ ${offset}` : `− ${Math.abs(offset)}`;
           const texSign = offset > 0 ? `+ ${offset}` : `- ${Math.abs(offset)}`;
           return {
-            text: `Compare these numbers with the list of **squares** you just practised. What comes next?\n\n${seqText([...terms, null])}`,
+            text: `Each term is the same distance from a consecutive square. What comes next?\n\n${seqText([...terms, null])}`,
             answer: ans,
             wrong: cleanWrong(ans, [
               [nextBase * nextBase, `That is ${nextBase}² = ${nextBase * nextBase}, before applying the ${signTxt} shift!`],
@@ -275,7 +275,7 @@ export default {
         const signTxt = shift > 0 ? `+ ${shift}` : `− ${Math.abs(shift)}`;
         const texSign = shift > 0 ? `+ ${shift}` : `- ${Math.abs(shift)}`;
         return {
-          text: `Compare these fast-growing numbers with the **cubes** you just practised. What comes next?\n\n${seqText([...terms, null])}`,
+          text: `Each term is the same distance from a consecutive cube. What comes next?\n\n${seqText([...terms, null])}`,
           answer: ans,
           wrong: cleanWrong(ans, [
             [baseCube, `${baseCube} is ${nextN}³ before applying the ${signTxt} shift.`],

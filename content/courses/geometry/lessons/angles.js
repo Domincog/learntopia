@@ -555,7 +555,7 @@ export default {
           text: rng.pick([
             'Four rules, mixed up. Match each description with the size of the angle.',
             'Which rule fits which angle? Match each description with its size.',
-            'Use everything from this lesson: match each description with the size of the angle.',
+            'Match each angle to its size. Decide which rule applies to each description.',
           ]),
           pairs: [
             [`The neighbour of ${a}° on a straight line`, `${180 - a}°`],

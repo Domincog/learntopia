@@ -284,6 +284,7 @@ export default {
     {
       id: 'code-rows',
       type: 'code',
+      review: true,
       title: 'Give every row its own list',
       text: [
         'This program should build a grid of zeros with `rows` rows and `cols` columns, and then put a single 5 in the top-left corner.',

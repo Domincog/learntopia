@@ -389,6 +389,7 @@ export default {
     {
       id: 'recipe',
       type: 'order',
+      review: true,
       stretch: true,
       title: 'Write it down for a machine',
       text: 'Here is binary search as a list of steps for a sorted list. **Put the steps in order.**',

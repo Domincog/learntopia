@@ -121,6 +121,7 @@ export default {
     {
       id: 'product-service',
       type: 'bucket',
+      review: true,
       text: r`**Sort these offers.** Is the customer buying a thing, or work done for them?`,
       buckets: ['Product', 'Service'],
       items: [

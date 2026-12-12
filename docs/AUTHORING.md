@@ -530,15 +530,14 @@ Vary contexts as well as numbers when you can (`rng.pick` among several stories)
 
 ## Review steps
 
-Mark **2–4 steps per lesson** with `review: true`. After the lesson they join the learner's review schedule and come back days, then weeks, later, mixed with steps from other lessons.
+Mark **3–5 steps per lesson** with `review: true`. Start with the takeaways. What should a learner be able to do a month from now? Choose short questions that cover distinct skills, including deciding when to use a method or spotting a common mistake.
 
-A good review step:
+- Make every question **stand alone**. Include the facts and any figure needed to answer. Keep the method or answer out of the title and put optional cues in hints.
+- Include at least one question that goes beyond `choice` and `multi`. Ask learners to calculate, construct, classify, sequence or manipulate something. If the lesson teaches programming with graded code, include a short program to write or repair.
+- Vary the example with `gen(rng)` on at least one review question and on every `numeric` or `expr` review. Change meaningful inputs, cases or contexts. Keep the same skill, step type and review flag across variants.
+- Give every review step a stable explicit `id` and an `explain` that walks through the reasoning. Aim for under a minute per question.
 
-- tests the **core idea** of the lesson, not a detail;
-- **stands alone**: it will be shown out of context, months later, so it must not say "as we just saw" or depend on an earlier step's figure (it can have its own `figure`);
-- has an explicit `id` (required) and an `explain`;
-- is generated (`gen`) whenever it is numeric, so it cannot be answered from memory of the number;
-- takes under a minute.
+Run `node tools/gen-precache.mjs` after changing review flags. This updates the index that lets existing learners receive new questions for finished lessons. Run `node tools/review-smoke.mjs <course-id>` to exercise the questions outside the lesson.
 
 `predict`, `reflect`, `info` and `graded: false` steps cannot be review steps.
 
@@ -582,7 +581,7 @@ By hand, in the preview (`#/dev/lesson?course=…&lesson=…`):
 - [ ] No more than two `info` steps in a row; at least four graded steps.
 - [ ] Every graded step has `explain`; misconception options have `why`; hard steps have `hints`.
 - [ ] Numeric practice uses `gen`.
-- [ ] 2–4 `review: true` steps that stand alone.
+- [ ] 3–5 standalone reviews covering the takeaways, including a varied example and a task beyond picking options.
 - [ ] Every figure has `alt`. Photos were added with `tools/fetch-image.mjs`, and their alt text says what can be seen ([IMAGES.md](IMAGES.md)).
 - [ ] Facts are true; numbers are realistic; units are given. Dates, names and records have a source you checked.
 - [ ] The course test re-solves every generated step of the new lesson, and someone other than the author has worked through it.

@@ -323,6 +323,7 @@ export default {
     {
       id: 'trapezium',
       type: 'numeric',
+      review: true,
       stretch: true,
       gen: (rng) => {
         const top = rng.int(2, 4);

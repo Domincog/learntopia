@@ -199,6 +199,7 @@ export default {
     {
       id: 'build-plan',
       type: 'fill',
+      review: true,
       text: `
         Mateo wants to drink a glass of water with his breakfast and keeps forgetting. **Build him an if-then plan** by choosing the best piece for each gap.
       `,

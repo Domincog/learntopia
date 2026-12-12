@@ -290,6 +290,7 @@ export default {
     {
       id: 'air-per-minute',
       type: 'numeric',
+      review: true,
       gen: (rng) => {
         const [name] = rng.pick(PEOPLE);
         const [rate, ml] = rng.pick([[12, 500], [14, 500], [16, 500], [18, 500], [20, 400], [15, 400], [15, 600], [12, 600], [20, 500]]);

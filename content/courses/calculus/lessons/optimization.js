@@ -399,6 +399,7 @@ export default {
     {
       id: 'edges',
       type: 'choice',
+      review: true,
       title: 'Check the edges',
       text: r`
         Sometimes only part of a curve is allowed. Take $f(x) = x^2 - 2x$, but only for $x$

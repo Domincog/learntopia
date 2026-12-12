@@ -315,6 +315,7 @@ export default {
     {
       id: 'worst-case',
       type: 'numeric',
+      review: true,
       stretch: true,
       gen: (rng) => {
         const n = rng.int(4, 8);

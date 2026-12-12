@@ -423,6 +423,7 @@ export default {
     {
       id: 'how-far',
       type: 'numeric',
+      review: true,
       stretch: true,
       gen: (rng) => {
         const t = rng.pick([1, 3, 4]);          // not 2 s: there the speed and the distance happen to share a number

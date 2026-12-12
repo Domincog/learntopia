@@ -238,6 +238,7 @@ export default {
     {
       id: 'mixed-rates-word',
       type: 'numeric',
+      review: true,
       plain: true,
       title: 'Mixed #2 · Word problem & rate reasoning',
       gen: (rng) => {

@@ -432,6 +432,7 @@ export default {
     {
       id: 'spring',
       type: 'choice',
+      review: true,
       title: 'The signature of a swing',
       text: r`
         A weight bobs up and down on a spring. In suitable units its position is $\sin t$, so

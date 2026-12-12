@@ -444,6 +444,7 @@ export default {
     {
       id: 'code-compose',
       type: 'code',
+      review: true,
       stretch: true,
       title: 'Build a bigger function from small ones',
       text: [

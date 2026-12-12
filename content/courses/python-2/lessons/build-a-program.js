@@ -189,6 +189,7 @@ export default {
     {
       id: 'code-biggest',
       type: 'code',
+      review: true,
       title: 'Which claim fails?',
       text: [
         'Lines 8 and 9 are asserts: each of them states something that **must be true** of `biggest`. Press **Run** and see which claim fails.',

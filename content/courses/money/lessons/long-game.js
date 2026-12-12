@@ -307,6 +307,7 @@ export default {
     {
       id: 'rebalance',
       type: 'numeric',
+      review: true,
       gen: (rng) => {
         const name = rng.pick(PEOPLE);
         const total = rng.pick([10000, 20000, 50000]);

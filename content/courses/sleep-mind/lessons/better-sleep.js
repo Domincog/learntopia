@@ -315,6 +315,7 @@ export default {
     {
       id: 'habits',
       type: 'bucket',
+      review: true,
       title: 'What helps?',
       text: 'Advice about sleep is everywhere. **Sort these by what the evidence says.**',
       buckets: ['Helps sleep', 'Harms sleep', 'Little or mixed evidence'],

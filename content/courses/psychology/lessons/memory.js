@@ -134,6 +134,7 @@ export default {
     {
       id: 'stages',
       type: 'match',
+      review: true,
       title: 'Three things can go wrong',
       text: 'Someone learns the way to a friend\'s new flat. **Match each term with its part in the story.**',
       pairs: [

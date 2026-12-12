@@ -1484,8 +1484,9 @@ test('every lesson: shape, one right answer per choice, no broken text, no "wron
   for (const id of LESSONS) {
     const lesson = lessons[id];
     assert.ok(lesson.steps.length >= 12 && lesson.steps.length <= 18, `${id}: ${lesson.steps.length} steps`);
-    const reviews = lesson.steps.filter((s) => s.review).length;
-    assert.ok(reviews >= 2 && reviews <= 4, `${id}: ${reviews} review steps`);
+    const reviews = lesson.steps.filter((s) => s.review);
+    assert.equal(reviews.length, id === 'right-triangle-ratios' ? 5 : 4, `${id}: review coverage`);
+    if (id === 'right-triangle-ratios') assert.ok(reviews.some((s) => s.id === 'label-sides'));
     assert.ok(lesson.steps.filter((s) => s.type === 'interact').length >= 2, `${id}: at least two hands-on steps`);
     assert.ok(lesson.recap.length >= 3 && lesson.recap.length <= 4, `${id}: recap`);
     for (const raw of lesson.steps) {

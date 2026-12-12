@@ -416,6 +416,7 @@ export default {
     {
       id: 'other-world',
       type: 'numeric',
+      review: true,
       stretch: true,
       gen: (rng) => {
         const T = rng.pick([1.2, 2, 2.4, 3]);

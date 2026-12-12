@@ -231,10 +231,8 @@ export default {
       type: 'choice',
       review: true,
       text: `
-        In lesson 4 you wrote a plan that named a time and a place. Plans of the form
-        **"When X happens, I will do Y"** reliably make people more likely to follow through.
-
-        **Which of these is such a plan?**
+        A student keeps forgetting to review. **Which plan gives them a clear cue
+        and a specific action to take when it happens?**
       `,
       options: [
         { text: 'When I have finished breakfast, I will do one review session at the kitchen table', correct: true },

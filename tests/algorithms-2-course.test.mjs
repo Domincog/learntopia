@@ -272,7 +272,8 @@ test('the course has its six lessons, each 13 to 18 steps with reviews, hands-on
   for (const [id, lesson] of Object.entries(lessons)) {
     assert.ok(lesson.steps.length >= 13 && lesson.steps.length <= 18, `${id}: ${lesson.steps.length} steps`);
     const reviews = lesson.steps.filter((s) => s.review);
-    assert.ok(reviews.length >= 2 && reviews.length <= 4, `${id}: ${reviews.length} review steps`);
+    assert.equal(reviews.length, id === 'hashing' ? 5 : 4, `${id}: review coverage`);
+    if (id === 'hashing') assert.ok(reviews.some((s) => s.id === 'pigeonhole'));
     for (const s of reviews) assert.ok(s.explain || s.gen, `${id}/${s.id}: a review step explains itself`);
     assert.ok(lesson.steps.filter((s) => s.type === 'interact').length >= 2, `${id}: at least two hands-on steps`);
     assert.ok(lesson.recap.length >= 3 && lesson.recap.length <= 4, `${id}: recap`);

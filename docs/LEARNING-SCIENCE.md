@@ -32,24 +32,21 @@ Two cautions up front. First, the size of every effect below depends on the lear
 
 **The finding.** Recalling information strengthens memory more than studying it again — the *testing effect*. In a classic experiment, students who read a passage once and then recalled it three times remembered far more a week later than students who read it four times, although the re-readers did slightly better on an immediate test and felt more confident (Roediger & Karpicke, 2006). Retrieval practice has also beaten elaborate study techniques such as concept mapping (Karpicke & Blunt, 2011), and meta-analyses confirm the effect across materials and ages (Rowland, 2014; Dunlosky et al., 2013).
 
-**In Learntopia.** Questions are how a lesson makes what it has just taught stick; they are not an assessment bolted on at the end, and they are not a substitute for teaching. Every lesson marks two to four key steps for later review; those reviews require the learner to produce an answer, never just to re-read. Lessons also re-ask earlier ideas a few screens later. And when a learner opens a lesson while earlier ideas from the same course are due, up to two of them come first as a short **warm-up**: cumulative retrieval that reactivates the prerequisites for what follows (it can be switched off in Settings).
+**In Learntopia.** Each finished lesson contributes three to five questions to later reviews. Each set includes a task that goes beyond selecting an option. For example, a learner might place a pin using coordinates, write a loop, or put the steps of a plan in order. When questions from earlier lessons in the course are due, up to two come first as a short **warm-up**. Learners can switch this off in Settings.
 
 ## 3. Spacing
 
 **The finding.** Practice spread over time produces much more durable learning than the same practice massed together — one of the oldest and most reliable results in psychology (Ebbinghaus, 1885; Cepeda et al., 2006). The best gap grows with how long you want to remember (Cepeda et al., 2008), and each successful recall lets the next gap be longer.
 
-**In Learntopia.** Each saved review item carries a small memory model: a *stability* (how slowly it is fading) and a *difficulty*. After every review both are updated, and the item is scheduled for the moment its predicted probability of recall falls to the learner's target (90% by default, adjustable in Settings). The model is a compact implementation of the open **FSRS** algorithm (Ye, Su & Cao, 2022; see `src/core/srs.js`). Two consequences worth knowing:
+**In Learntopia.** The open **FSRS** model (Ye, Su & Cao, 2022, see `src/core/srs.js`) estimates stability and difficulty for each saved question. It schedules reviews around the learner’s target recall probability, set to 90% by default. The percentages on the course page are estimates. They cannot establish how well a learner will apply a skill outside the app.
 
-- reviewing something *before* it is due adds almost nothing, so the app says so instead of encouraging extra review for its own sake;
-- an item answered correctly but with a hint, or flagged as a guess, is scheduled sooner than one answered confidently.
-
-The course page shows the predicted memory strength of each finished lesson, which makes forgetting visible rather than a surprise.
+The first attempt determines the schedule. Missed questions return at the end of the session and the next day. A due question answered correctly with a hint or marked as a guess also returns tomorrow for an unaided check. Getting a question right in early practice leaves its date unchanged.
 
 ## 4. Interleaving and variation
 
 **The finding.** Mixing different kinds of problem during practice improves later performance compared with practising one kind at a time, even though mixed practice feels harder and produces more errors while it is happening (Rohrer & Taylor, 2007; Rohrer, Dedrick & Stershic, 2015). Interleaving forces the learner to decide *which* idea applies, and learners reliably misjudge it as less effective than blocking (Kornell & Bjork, 2008).
 
-**In Learntopia.** Review sessions draw items from every course and order them so that neighbouring items come from different lessons where possible (`interleave()` in `src/core/srs.js`). Numeric and symbolic practice is produced by small generators (`gen(rng)`), so a returning question has new numbers and often a new context: the learner practises the method, not the memory of a particular answer.
+**In Learntopia.** Mixed reviews rotate through courses and, within them, through lessons before applying the session limit (`interleave()` in `src/core/srs.js`). Learners can also focus on one course. The lesson name appears with the explanation so it cannot give away the method before the attempt. Every lesson includes at least one review with varying inputs or examples, and calculations use generators throughout review.
 
 ## 5. Guess before you are told
 

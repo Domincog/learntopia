@@ -198,6 +198,7 @@ export default {
     {
       id: 'interact-build-seq',
       type: 'interact',
+      review: true,
       title: 'Build the missing tile yourself',
       text: `
         Here **two** attributes change at once:

@@ -158,6 +158,7 @@ export default {
     {
       id: 'second-border',
       type: 'interact',
+      review: true,
       attempts: 6,
       title: 'Two neurons, two borders',
       text: `

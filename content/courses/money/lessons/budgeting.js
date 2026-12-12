@@ -288,6 +288,7 @@ export default {
     {
       id: 'unit-price',
       type: 'choice',
+      review: true,
       gen: (rng) => {
         const good = rng.pick(GOODS);
         const [u1, u2] = rng.sample([30, 35, 40, 45, 50, 55, 60], 2);

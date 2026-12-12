@@ -320,6 +320,7 @@ export default {
     {
       id: 'code-ticket',
       type: 'code',
+      review: true,
       stretch: true,
       title: 'A function that decides',
       text: [

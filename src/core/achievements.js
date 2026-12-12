@@ -199,7 +199,7 @@ export const ACHIEVEMENTS = [
     prefix: 'review-',
     value: (c) => c.t.reviews,
     step: 500,
-    desc: (n) => (n === 1 ? 'Recall your first review item.' : `Recall ${fmt(n)} review items.`),
+    desc: (n) => (n === 1 ? 'Finish your first review question.' : `Finish ${fmt(n)} review questions.`),
     base: [
       { at: 1, title: 'Memory Lane', icon: 'review', hue: 'violet' },
       { at: 50, title: 'Gardener', icon: 'leaf', hue: 'green' },

@@ -128,6 +128,7 @@ export default {
     {
       id: 'rewrite',
       type: 'fill',
+      review: true,
       title: 'Turn it towards what you can do',
       text: `
         Behind a wish for a feeling or an outcome there is often a value. Finding it means turning the sentence towards something the person can **do**.

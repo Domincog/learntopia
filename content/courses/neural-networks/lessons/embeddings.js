@@ -325,6 +325,7 @@ export default {
     {
       id: 'analogy-by-hand',
       type: 'fill',
+      review: true,
       title: 'Directions that mean something',
       text: r`
         Positions are not the whole story. The **step** from one word to another is a vector too:

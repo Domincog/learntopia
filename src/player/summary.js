@@ -1,6 +1,6 @@
 /** End-of-session screens for lessons and reviews. */
 import { h, cx, announce } from '../core/dom.js';
-import { href } from '../core/router.js';
+import { href, reviewHref } from '../core/router.js';
 import { store } from '../core/store.js';
 import { clock, relativeDays, formatMinutes } from '../core/dates.js';
 import { todayRecord, streakStatus } from '../core/progress.js';
@@ -179,22 +179,24 @@ function suggestEdit(course, lesson) {
 /**
  * Returns the two parts of the end-of-review screen: the page and the bar under it.
  * @param {object} p
- * @param p.summary (from player), p.reviewed [{ ivl, correct }], p.earned, p.remaining (due count left)
+ * @param p.summary (from player), p.reviewed (lesson details and correctness), p.earned, p.remaining (due count left)
  */
-export function reviewSummary({ summary, reviewed, earned, remaining, practice }) {
-  const recalled = summary.firstTry;
+export function reviewSummary({ summary, reviewed, earned, remaining, practice, courseId }) {
+  const assisted = summary.results.filter((r) => r.graded && r.firstTry && (r.hints || r.confidence === 'guess')).length;
+  const recalled = summary.firstTry - assisted;
   const total = summary.graded;
-  const title = total === 0 ? 'All done' : recalled === total ? 'Everything recalled!' : recalled / total >= 0.7 ? 'Review complete' : 'Tough round — well done for doing it';
-  const soonest = reviewed.filter((r) => r.ivl).map((r) => r.ivl).sort((a, b) => a - b);
-  const longest = soonest.length ? soonest[soonest.length - 1] : null;
+  const title = total && recalled === total ? 'Everything recalled!' : 'Review complete';
+  const missed = new Map();
+  for (const r of reviewed) if (!r.correct) missed.set(`/course/${r.courseId}/${r.lessonId}`, r);
 
   setTimeout(() => { play('complete'); if (total && recalled / total >= 0.7) confetti({ count: 90 }); }, 250);
 
   const sub = practice
-    ? 'Extra practice done. Items that were not due yet keep their schedule.'
-    : 'Each recall just pushed these ideas further into long-term memory.';
+    ? 'Correct early answers keep their schedule. Missed questions return tomorrow.'
+    : assisted ? 'Questions you got right with a hint or a guess will return tomorrow for another try.'
+      : 'Your next review dates are based on your first attempt at each question.';
   const forward = remaining > 0
-    ? h('a.btn.btn-violet.btn-lg', { href: href('/review/session') + `?t=${Date.now()}` }, `Keep going (${remaining} more)`, icon('arrow-right', 20))
+    ? h('a.btn.btn-violet.btn-lg', { href: reviewHref(courseId, { more: true }) }, `Keep going (${remaining} more)`, icon('arrow-right', 20))
     : h('a.btn.btn-primary.btn-lg', { href: href('/') }, 'Done', icon('check', 20));
 
   const page = h('div.summary.rise-in',
@@ -204,14 +206,16 @@ export function reviewSummary({ summary, reviewed, earned, remaining, practice }
       h('p.muted', sub),
     ),
     h('div.summary-stats',
-      statBox(`${recalled}/${total}`, 'recalled', 'review', 'violet'),
+      statBox(`${recalled}/${total}`, 'recalled unaided', 'review', 'violet'),
+      statBox(String(assisted), 'with hints or guesses', 'lightbulb', 'blue'),
       statBox(`+${summary.xp}`, 'XP earned', 'zap', 'yellow'),
-      statBox(longest ? relativeDays(longest).replace(/^in /, '') : '—', 'longest gap ahead', 'calendar', 'blue'),
     ),
     goalRow(),
-    total > 0 && recalled < total ? h('div.summary-card',
-      h('div.eyebrow', 'About the ones you missed'),
-      h('p.small.muted', 'They will come back tomorrow. Forgetting is not failure — it is the signal the schedule uses to give an idea more attention.'),
+    missed.size ? h('div.summary-card',
+      h('div.eyebrow', 'Back tomorrow'),
+      h('p.small.muted', 'You can revisit these lessons before the missed questions come back.'),
+      h('ul.summary-recap', Array.from(missed, ([path, r]) => h('li',
+        icon('courses', 18), h('a', { href: href(path) }, `${r.courseTitle} · ${r.lessonTitle}`)))),
     ) : null,
     achievementRows(earned),
     h('div.summary-actions',

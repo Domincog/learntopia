@@ -332,6 +332,7 @@ export default {
     {
       id: 'find-largest',
       type: 'order',
+      review: true,
       code: 'pseudo',
       stretch: true,
       title: 'A first real algorithm',

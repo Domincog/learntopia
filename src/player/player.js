@@ -117,7 +117,7 @@ export function createPlayer(opts) {
   const verdict = h('div.verdict', { hidden: true });
   const confidenceRow = h('div.confidence', { hidden: true });
   const hintBtn = h('button.btn.btn-ghost.hint-btn', { type: 'button' });
-  const revealBtn = h('button.btn.btn-ghost.reveal-btn', { type: 'button' }, 'Show answer');
+  const revealBtn = h('button.btn.btn-ghost.reveal-btn', { type: 'button' }, mode === 'review' ? 'I don’t know' : 'Show answer');
   const primaryBtn = h('button.btn.btn-primary.btn-lg.player-primary', { type: 'button' }, 'Continue');
   const bottom = h('footer.player-bottom', { dataset: { state: 'info' } },
     h('div.player-bottom-inner',
@@ -213,8 +213,8 @@ export function createPlayer(opts) {
   hintBtn.addEventListener('click', () => showHint());
   revealBtn.addEventListener('click', () => {
     if (!current || current.state !== 'idle') return;
-    current.renderer.reveal();
-    resolve({ kind: 'revealed', asked: true });
+    current.confidence = null;
+    reveal({ kind: 'revealed', asked: true });
   });
 
   /* ------------------------------------------------------------- helpers */
@@ -259,7 +259,7 @@ export function createPlayer(opts) {
     const hintsLeft = step.hints.length - current.hints;
     hintBtn.hidden = hintsLeft <= 0;
     mount(hintBtn, icon('lightbulb', 18), current.hints === 0 ? 'Hint' : `Another hint (${hintsLeft})`);
-    revealBtn.hidden = !(current.attempts > 0 && mode !== 'review' && step.mode !== 'predict');
+    revealBtn.hidden = mode === 'review' ? !step.graded : current.attempts === 0 || step.mode === 'predict';
     primaryBtn.disabled = !current.ready;
     confidenceRow.hidden = !(confidence && current.ready && step.graded);
   }
@@ -458,6 +458,10 @@ export function createPlayer(opts) {
       return;
     }
     mine.renderer = renderer;
+    if (renderer.widget?.ok === false || widgets.some((w) => !w.ok)) {
+      showBroken(item, new Error('An interactive part of this question could not load.'));
+      return;
+    }
     if (mode === 'lesson') {
       // On a second look, keep the same boundary as on the original question.
       lookBackBtn.hidden = !ideas.some((entry) => entry.origin < item.origin);
@@ -465,7 +469,8 @@ export function createPlayer(opts) {
     }
 
     const badges = [];
-    if (item.context && mode === 'review') badges.push(chip(`${item.context.courseTitle} · ${item.context.lessonTitle}`, { icon: 'courses' }));
+    // A lesson title can give away the method (for example, Pythagoras).
+    if (item.context && mode === 'review') badges.push(chip(item.context.courseTitle, { icon: 'courses' }));
     if (item.pass > 1) badges.push(chip('Second look', { hue: 'violet', icon: 'repeat' }));
     if (step.mode === 'predict') {
       // A choice with no right option is an opinion poll, not a prediction that will be checked.
@@ -593,8 +598,8 @@ export function createPlayer(opts) {
 
   function showBroken(item, err) {
     console.error('[player] step failed to render', item && item.step && item.step.id, err);
-    current = null;
-    screenSpeech = null;
+    cleanupCurrent();
+    hintBtn.hidden = revealBtn.hidden = confidenceRow.hidden = verdict.hidden = true;
     refreshSpeakUI();
     setWide(false);
     watchSide(null);
@@ -631,6 +636,14 @@ export function createPlayer(opts) {
   }
 
   /* -------------------------------------------------------------- check */
+  function reveal(outcome) {
+    // Setting a widget's solution can itself fire an auto-submit.
+    current.state = 'revealing';
+    try { current.renderer.reveal(); }
+    catch (err) { showBroken(current.item, err); return; }
+    resolve(outcome);
+  }
+
   function doCheck() {
     if (!current || current.state !== 'idle' || !current.ready) return;
     const { renderer, step } = current;
@@ -638,8 +651,8 @@ export function createPlayer(opts) {
     try {
       res = renderer.check() || { correct: false };
     } catch (err) {
-      console.error('[player] check() threw', err);
-      res = { correct: true };
+      showBroken(current.item, err);
+      return;
     }
     if (res.invalid) {
       // Unreadable input (or the right idea in the wrong form): no attempt is used.
@@ -655,15 +668,13 @@ export function createPlayer(opts) {
 
     current.attempts += 1;
     if (step.mode === 'predict') {
-      renderer.reveal();
-      resolve({ kind: 'predict', correct: !!res.correct, message: res.message });
+      reveal({ kind: 'predict', correct: !!res.correct, message: res.message });
       return;
     }
     if (res.correct) { resolve({ kind: 'correct', message: res.message }); return; }
 
     if (current.attempts >= current.maxAttempts) {
-      renderer.reveal();
-      resolve({ kind: 'revealed', message: res.message });
+      reveal({ kind: 'revealed', message: res.message });
       return;
     }
 
@@ -809,7 +820,7 @@ export function createPlayer(opts) {
       mount(mine.explainEl, h('div.explain-card.rise-in',
         h('div.explain-head',
           icon('message', 16),
-          outcome.kind === 'predict' ? 'What is going on' : 'Why',
+          mode === 'review' && item.context ? item.context.lessonTitle : outcome.kind === 'predict' ? 'What is going on' : 'Why',
           makeMiniSpeak('player-explain', () => markdownToSpoken(step.explain), 'Read explanation aloud'),
         ),
         explainBody,

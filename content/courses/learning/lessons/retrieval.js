@@ -162,6 +162,7 @@ export default {
     {
       id: 'errors',
       type: 'choice',
+      review: true,
       text: `
         You cover your notes and try to name the three causes listed on the page. You get one of
         them **wrong**, then uncover the notes and see the correct one.

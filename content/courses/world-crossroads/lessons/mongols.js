@@ -323,6 +323,7 @@ export default {
     {
       id: 'plague-effects',
       type: 'multi',
+      review: true,
       tone: 'sober',          // mass death and the murder of Jews
       title: 'Afterwards',
       text: `

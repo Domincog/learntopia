@@ -318,6 +318,7 @@ export default {
     {
       id: 'check-digit',
       type: 'numeric',
+      review: true,
       gen: (rng) => {
         const digits = [rng.int(1, 9), rng.int(0, 9), rng.int(0, 9), rng.int(0, 9)];
         const sum = digits.reduce((t, d) => t + d, 0);

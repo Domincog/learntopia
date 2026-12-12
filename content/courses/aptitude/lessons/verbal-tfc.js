@@ -70,6 +70,7 @@ export default {
     {
       id: 'prac-bucket-verdicts',
       type: 'bucket',
+      review: true,
       title: 'Sort the verdicts',
       text: `
         Suppose a passage says ONLY: **"All senior engineers at Apex Lab hold a safety badge. No interns hold a safety badge."**

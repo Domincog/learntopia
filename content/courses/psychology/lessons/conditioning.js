@@ -311,6 +311,7 @@ export default {
     {
       id: 'schedule-match',
       type: 'match',
+      review: true,
       title: 'Four rules for paying out',
       gen: (rng) => {
         const ids = rng.shuffle(Object.keys(SCHEDULES));

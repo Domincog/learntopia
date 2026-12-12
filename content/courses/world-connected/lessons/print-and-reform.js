@@ -401,6 +401,7 @@ export default {
     {
       id: 'order',
       type: 'order',
+      review: true,
       title: 'From type to treaty',
       text: '**Put these in order, earliest first.**',
       items: [

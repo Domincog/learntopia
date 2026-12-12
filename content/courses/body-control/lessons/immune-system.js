@@ -425,6 +425,7 @@ export default {
     {
       id: 'boosting',
       type: 'bucket',
+      review: true,
       title: '"Boosts your immune system!"',
       gen: (rng) => {
         const items = rng.shuffle([...rng.sample(IMMUNE_CLAIMS.filter((c) => c[1]), 3), ...rng.sample(IMMUNE_CLAIMS.filter((c) => !c[1]), 3)]);

@@ -188,7 +188,8 @@ test('the course has six lessons in two chapters, shaped as the brief asks', () 
     assert.ok(lesson.next.length > 20, `${id}: next`);
     assert.equal(steps[0].mode, 'predict', `${id} opens with a prediction`);
     const review = steps.filter((s) => s.review);
-    assert.ok(review.length >= 2 && review.length <= 4, `${id}: ${review.length} review steps`);
+    assert.ok(review.length >= 4 && review.length <= 5, `${id}: ${review.length} review steps`);
+    assert.equal(review.filter((s) => s.type === 'code').length, 1, `${id}: one program to write or repair`);
     const handsOn = steps.filter((s) => s.type === 'interact');
     assert.ok(handsOn.length >= 2, `${id}: ${handsOn.length} hands-on steps`);
     assert.ok(new Set(steps.map((s) => s.type)).size >= 6, `${id}: variety of step types`);

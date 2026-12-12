@@ -253,6 +253,7 @@ export default {
     {
       id: 'order-work',
       type: 'order',
+      review: true,
       title: 'One mixer, two orders',
       text: `
         A small bakery has one mixer and one set of trays, last used yesterday for a walnut cake. Today it bakes almond biscuits, and also plain oat biscuits for a customer with a nut allergy.
@@ -357,13 +358,16 @@ export default {
       type: 'match',
       review: true,
       text: '**Match each ingredient name with the allergen it comes from.**',
-      pairs: [
-        ['Whey powder', 'Milk'],
-        ['Tahini', 'Sesame'],
-        ['Albumen', 'Egg'],
-        ['Semolina', 'Wheat'],
-      ],
-      explain: 'Whey is the liquid left when milk is made into cheese. Tahini is a paste of ground sesame seeds. Albumen is egg white. Semolina is coarsely milled wheat. Labelling laws make packs name the listed allergens in plain words because these names give so little away.',
+      gen: (rng) => {
+        // Whey and casein both come from milk. Only one can appear in a matching set.
+        const milk = rng.pick([hidden('Whey'), hidden('Casein')]);
+        const ingredients = rng.sample([milk, hidden('Tahini'), hidden('Albumen'), hidden('Semolina')], 3);
+        return {
+          pairs: ingredients.map(({ name, from }) => [name, from]),
+          hints: ['Think of what each ingredient is made from. Two different ingredients can come from the same food.'],
+          explain: ingredients.map(({ name, note, from }) => `**${name}** is ${note}. It comes from **${from.toLowerCase()}**.`).join(' '),
+        };
+      },
     },
     {
       id: 'duty',

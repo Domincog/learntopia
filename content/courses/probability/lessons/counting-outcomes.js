@@ -373,6 +373,7 @@ export default {
     {
       id: 'difference',
       type: 'choice',
+      review: true,
       stretch: true,
       title: 'Mind the gap',
       text: `

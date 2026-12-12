@@ -12,6 +12,7 @@
  *   const off = store.subscribe((state) => rerender());
  */
 import { readRotation } from './rotation.js';
+import { addMissingReviews } from './progress.js';
 import { config } from '../config.js';
 import { clock } from './dates.js';
 
@@ -93,6 +94,16 @@ export function migrate(raw, now = clock.now()) {
   return out;
 }
 
+// Reconcile only on this device, after any merge. An incoming old snapshot
+// must never overwrite a real review with a newly initialised card.
+function restore(raw) {
+  const now = clock.now();
+  const state = migrate(raw, now);
+  state.cards = { ...state.cards };
+  addMissingReviews(state, now);
+  return state;
+}
+
 function storageAvailable() {
   try {
     const k = '__lemma_probe__';
@@ -147,7 +158,7 @@ function createStore() {
       if (persistent) {
         try {
           const raw = localStorage.getItem(key);
-          state = migrate(raw ? JSON.parse(raw) : null);
+          state = restore(raw ? JSON.parse(raw) : null);
         } catch (err) {
           console.warn('[store] corrupt save data, starting fresh', err);
           state = defaultState();
@@ -155,7 +166,7 @@ function createStore() {
         // keep several open tabs in sync (last writer wins)
         window.addEventListener('storage', (ev) => {
           if (ev.key !== key || !ev.newValue) return;
-          try { state = migrate(JSON.parse(ev.newValue)); notify(); } catch { /* ignore */ }
+          try { state = restore(JSON.parse(ev.newValue)); notify(); } catch { /* ignore */ }
         });
         window.addEventListener('pagehide', saveNow);
         document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
@@ -193,14 +204,14 @@ function createStore() {
       if (!data || typeof data !== 'object' || !('xp' in data) || !('lessons' in data)) {
         throw new Error('That file does not look like a progress backup.');
       }
-      state = migrate(data);
+      state = restore(data);
       saveNow();
       notify();
     },
 
     /** Put a whole state document in place of the current one (a merge, or the undo of one). */
     replace(next) {
-      state = migrate(next);
+      state = restore(next);
       saveNow();
       notify();
     },

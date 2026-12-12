@@ -295,6 +295,7 @@ export default {
     {
       id: 'contrib',
       type: 'numeric',
+      review: true,
       gen: (rng) => {
         const name = rng.pick(PEOPLE);
         const pay = rng.pick([500, 1000, 2000]);

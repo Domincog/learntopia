@@ -286,6 +286,7 @@ export default {
     {
       id: 'code-pass',
       type: 'code',
+      review: true,
       title: 'Your turn: add the other branch',
       text: [
         'A test is passed with a score of **50 or more**. Right now the program says nothing when the score is too low.',

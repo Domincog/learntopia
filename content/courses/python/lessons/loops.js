@@ -298,6 +298,7 @@ export default {
     {
       id: 'code-sum',
       type: 'code',
+      review: true,
       title: 'Your turn: add them all up',
       text: [
         'Complete the program so that it adds up all the whole numbers from 1 to `n`. With `n = 100` the answer is 5050.',

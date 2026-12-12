@@ -324,6 +324,7 @@ export default {
     {
       id: 'weights',
       type: 'choice',
+      review: true,
       title: 'What BFS does not know',
       text: `
         Two ways to drive from town A to town B. BFS counts **edges**, so it picks the single long road.

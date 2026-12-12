@@ -174,6 +174,7 @@ export default {
     {
       id: 'pigeonhole',
       type: 'numeric',
+      review: true,
       gen: (rng) => {
         const m = rng.pick([7, 10, 12, 31, 50, 100, 365, 1000]);
         return {

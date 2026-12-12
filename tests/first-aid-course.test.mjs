@@ -1649,7 +1649,7 @@ test('teach before you ask, lesson 4: choking signs and steps, where the hands g
   const along = (site.outer.y - FRONT_HIP_Y) / (FRONT_KNEE_Y - FRONT_HIP_Y);
   assert.ok(along > 1 / 3 && along < 2 / 3, `the graded point lies in the middle third between hip and knee (${along.toFixed(2)})`);
   assert.ok(Math.abs(site.outer.x - FRONT_MIDLINE) > Math.abs(site.inner.x - FRONT_MIDLINE), 'and on the outer half of the thigh');
-  assert.match(flat(one('choking-breathing', 'injector-site').text), /The drawing of the thigh muscles showed the place/, 'the step points back at the published diagram');
+  assert.match(flat(one('choking-breathing', 'injector-site').text), /calling the emergency number.*skeleton.*front/, 'the review question includes emergency help and orients the reader without the earlier diagram');
   const asthma = taught('choking-breathing', 'teach-asthma', 'asthma', 'which');
   needs(asthma, [/reliever inhaler/, /Upright, reliever, calm, and a low threshold for calling/, /Lying flat makes breathing harder/, /spacer/, /Call at once if the person has no inhaler/], 'asthma');
   // the airways: a published before-and-after drawing shows the three changes the screen names

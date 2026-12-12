@@ -1,5 +1,5 @@
 {
- "version": "ccde33449f1c",
+ "version": "a3c5f3ff60dc",
  "files": [
   "./",
   "assets/body/back.js",
@@ -500,6 +500,7 @@
   "src/core/mathtex.js",
   "src/core/progress.js",
   "src/core/pronunciation.js",
+  "src/core/review-steps.js",
   "src/core/rng.js",
   "src/core/rotation.js",
   "src/core/router.js",

@@ -90,6 +90,7 @@ ${FIRST_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
   {
     id: 'danger',
     type: 'bucket',
+    review: true,
     title: 'Stop and look',
     text: `
       Whatever hurt the person on the ground may still be there. A rescuer who is hurt

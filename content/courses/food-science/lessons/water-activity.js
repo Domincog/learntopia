@@ -301,6 +301,7 @@ export default {
     {
       id: 'does-not',
       type: 'bucket',
+      review: true,
       title: 'What low water activity does',
       text: 'A food has been brought below a water activity of 0.60 and is kept dry. **Which of these does that achieve, and which does it not?**',
       buckets: ['It does this', 'It does not do this'],

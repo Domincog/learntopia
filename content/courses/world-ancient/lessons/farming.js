@@ -283,8 +283,9 @@ export default {
     {
       id: 'chain',
       type: 'order',
+      review: true,
       title: 'What farming set going',
-      text: '**Put the links of the chain in order**, from cause to effect.',
+      text: '**How could farming lead to the rise of rulers?** Put these links in order from cause to effect.',
       items: [
         'Farmers grow more food than they eat',
         'The surplus is stored',

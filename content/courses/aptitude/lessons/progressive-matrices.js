@@ -252,6 +252,7 @@ export default {
     {
       id: 'interact-xor-build',
       type: 'interact',
+      review: true,
       title: 'Build the XOR result yourself!',
       text: `
         Check **Row 1** and **Row 2** below: **Col 3** keeps every line that appears in **ONLY ONE** of Col 1 or Col 2, and **erases** any line that appears in BOTH!

@@ -107,9 +107,11 @@ A widget module default-exports `create(spec, env) → { el, getState, setState,
 
 ## Spaced review
 
-When a lesson is finished, each `review: true` step becomes a *card*: `{ s, d, last, due, reps, lapses }` (stability, difficulty, timestamps). The first grade comes from how the step went in the lesson. `progress.dueCardIds()` lists cards whose `due` time has passed, weakest predicted recall first; `views/review-session.js` loads the corresponding steps, interleaves them by lesson, and runs them in the player. Each answer is converted to a grade (`gradeFrom`: Again / Hard / Good / Easy from correctness, hints and stated confidence) and passed to `schedule()`.
+On completion, each graded `review: true` question gets a schedule keyed by course, lesson and step id. The first grade comes from performance in the lesson. `tools/gen-precache.mjs` writes these ids to `src/core/review-steps.js`. When opening, importing or replacing a save, the store uses this index to add missing cards for dated, completed lessons. Existing cards keep their history. Overdue additions are spread across days in batches of the learner's session size.
 
-Cards practised before they are due are left untouched unless missed, so extra practice cannot inflate the schedule.
+`progress.reviewCandidates()` selects due items or early practice within the requested course or across the catalog. `srs.interleave()` rotates through courses and lessons, starting with the weakest predicted recall in each group. `content.loadReviewItems()` fills the session from this list. A failed download leaves the schedule intact. A warm-up uses the same selection logic for up to two due questions from other lessons in the course.
+
+Only the first pass updates the schedule. A miss, including “I don’t know”, leads to a second look and another check tomorrow. A correct answer with a hint or a guess on a due item also returns tomorrow, without increasing stability. A correct early answer leaves the schedule unchanged. Due dates use local calendar days.
 
 Use `#/dev/time` to move the app clock forward and watch reviews come due.
 

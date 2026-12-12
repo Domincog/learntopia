@@ -321,9 +321,11 @@ export default {
     {
       id: 'double-lie',
       type: 'fill',
+      review: true,
       text: `
-        Check the liar’s side of that. Suppose the **left** road really does lead to the village,
-        and the islander is a **liar**.
+        The **left** road leads to the village. An islander always lies.
+        You ask her, “If I asked you whether the left road leads to the village,
+        would you say yes?” **Work out her reply.**
       `,
       template: `
         Asked “Does the left road lead to the village?”, she would say [[yes|*no]].

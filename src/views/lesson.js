@@ -3,8 +3,8 @@ import { h, mount, toTop } from '../core/dom.js';
 import { href, navigate } from '../core/router.js';
 import { store } from '../core/store.js';
 import { clock, DAY_MS, relativeDays } from '../core/dates.js';
-import { getCourse, getCourses, lessonMeta, loadLesson, nextLessonAfter, nextCourseAfter, nextAfterStarter, lessonsOf, loadCardStep } from '../core/content.js';
-import { courseProgress, lessonRecord, saveResume, clearResume, finishLesson, XP, dueCardIds, applyReview } from '../core/progress.js';
+import { getCourse, getCourses, lessonMeta, loadLesson, nextLessonAfter, nextCourseAfter, nextAfterStarter, lessonsOf, loadReviewItems } from '../core/content.js';
+import { courseProgress, lessonRecord, saveResume, clearResume, finishLesson, XP, reviewCandidates, applyReview } from '../core/progress.js';
 import { nextActiveCourse } from '../core/rotation.js';
 import { checkAchievements } from '../core/achievements.js';
 import { createPlayer } from '../player/player.js';
@@ -58,16 +58,8 @@ function warmupCard(count, onSkip) {
 /** Up to two due review items from earlier lessons of the same course. */
 async function warmupItems(courseId, lessonId) {
   if (store.state.settings.warmup === false) return [];
-  const prefix = `${courseId}/`;
-  const own = `${courseId}/${lessonId}/`;
-  const ids = dueCardIds(store.state, clock.now()).filter((id) => id.startsWith(prefix) && !id.startsWith(own));
-  const out = [];
-  for (const id of ids) {
-    if (out.length >= 2) break;
-    const found = await loadCardStep(id);
-    if (found) out.push(found);
-  }
-  return out;
+  const ids = reviewCandidates(store.state, clock.now(), { courseId, excludeLesson: lessonId });
+  return (await loadReviewItems(ids, 2)).items;
 }
 
 export default {
@@ -107,7 +99,10 @@ export default {
         s.profile.onboarded = true;
         return finishLesson(s, at, {
           courseId, lessonId, accuracy: summary.accuracy, bonusXp,
-          stepResults: summary.results.filter((r) => r.graded),
+          // A saved, unfinished lesson may predate the current review flags.
+          stepResults: summary.results.filter((r) => r.graded).map((r) => ({
+            ...r, review: lesson.steps.some((step) => step.id === r.id && step.review),
+          })),
         });
       });
       const earned = store.update((s) => checkAchievements(s, at, getCourses()));
@@ -171,10 +166,7 @@ export default {
       player = createPlayer({
         mode: 'review',
         label: 'Warm-up',
-        items: items.map((q) => ({
-          step: q.step,
-          context: { cardId: q.cardId, courseId: q.course.id, courseTitle: q.course.title, lessonId: q.lesson.id, lessonTitle: q.lesson.title },
-        })),
+        items,
         intro: warmupCard(items.length, after),
         onResult: (item, result) => {
           if (!result.graded || !item.context) return null;

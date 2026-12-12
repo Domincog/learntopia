@@ -1,9 +1,9 @@
 /** Review hub: what is due, what is coming, and how strong each course's memories are. */
 import { h, cx } from '../core/dom.js';
-import { href } from '../core/router.js';
+import { href, reviewHref } from '../core/router.js';
 import { store } from '../core/store.js';
 import { clock, relativeDays, addDays, today, weekdayShort } from '../core/dates.js';
-import { getCourses } from '../core/content.js';
+import { getCourses, countLessons } from '../core/content.js';
 import { dueCount, reviewForecast, strengthLabel } from '../core/progress.js';
 import { recallNow, isDue, maturity } from '../core/srs.js';
 import { icon } from '../ui/icon.js';
@@ -36,9 +36,11 @@ function courseRows(state, now) {
     let n = 0;
     let due = 0;
     let sum = 0;
+    const savedLessons = new Set();
     for (const id in state.cards) {
       if (!id.startsWith(prefix)) continue;
       n++;
+      savedLessons.add(id.split('/')[1]);
       sum += recallNow(state.cards[id], now);
       if (isDue(state.cards[id], now)) due++;
     }
@@ -49,9 +51,9 @@ function courseRows(state, now) {
       h('div.grow',
         h('div.row.spread', h('a.memory-title', { href: href(`/course/${course.id}`) }, course.title), h('span.small.muted.nowrap', `${pct(strength)} · ${sl.label}`)),
         h('div', { style: { marginTop: '6px' } }, bar(strength, { thin: true, hue: STRENGTH_HUE[sl.key], label: `${course.title} memory strength` })),
-        h('div.tiny.faint', { style: { marginTop: '4px' } }, `${plural(n, 'idea')} saved${due ? ` · ${due} due` : ''}`),
+        h('div.tiny.faint', { style: { marginTop: '4px' } }, `${plural(n, 'idea')} from ${savedLessons.size} of ${countLessons(course)} lessons${due ? ` · ${due} due` : ''}`),
       ),
-      h('a.btn.btn-sm', { href: href(`/review/session?course=${course.id}${due ? '' : '&mode=practice'}`) }, due ? 'Review' : 'Practise'),
+      h('a.btn.btn-sm', { href: reviewHref(course.id, { practice: !due }) }, due ? 'Review' : 'Practise'),
     ));
   }
   return rows;
@@ -126,7 +128,7 @@ export default {
           statTile({ value: String(total), label: 'ideas saved', icon: 'layers', hue: 'blue' }),
           statTile({ value: String(due), label: 'due now', icon: 'clock', hue: due ? 'violet' : 'green' }),
           statTile({ value: pct(total ? recallSum / total : 0), label: 'average recall', icon: 'review', hue: 'teal', sub: 'predicted right now' }),
-          statTile({ value: String(longTerm), label: 'in long-term memory', icon: 'mountain', hue: 'orange', sub: 'lasting a month or more' }),
+          statTile({ value: String(longTerm), label: 'long-term ideas', icon: 'mountain', hue: 'orange', sub: 'predicted to last a month' }),
         ),
       ) : null,
       total ? h('section.section',

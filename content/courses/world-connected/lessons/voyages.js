@@ -128,6 +128,7 @@ export default {
     {
       id: 'spice',
       type: 'order',
+      review: true,
       title: 'Why Europeans wanted in',
       text: `
         Cloves grew on a few small islands, the **Moluccas**, and nowhere else.

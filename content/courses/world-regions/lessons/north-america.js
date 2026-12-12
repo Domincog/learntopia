@@ -132,6 +132,7 @@ export default {
     {
       id: 'find-country',
       type: 'interact',
+      review: true,
       title: 'Four neighbours',
       gen: (rng) => findCountry(rng, FIND.northAmerica, PICKABLE.northAmerica),
     },

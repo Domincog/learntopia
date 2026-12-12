@@ -385,6 +385,7 @@ export default {
     {
       id: 'only-if',
       type: 'multi',
+      review: true,
       stretch: true,
       title: '“If” and “only if”',
       text: `

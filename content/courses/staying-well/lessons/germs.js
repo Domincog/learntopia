@@ -137,6 +137,7 @@ export default {
     {
       id: 'routes',
       type: 'match',
+      review: true,
       title: 'How germs travel',
       text: '**Match each infection with the way it mainly spreads.**',
       pairs: [

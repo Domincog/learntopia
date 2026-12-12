@@ -125,12 +125,13 @@ export default {
     {
       id: 'do-it',
       type: 'fill',
+      review: true,
       title: 'Your turn to count',
       gen: (rng) => {
         const c = crowd(rng.pick(RATES));
         return {
           text: `
-            A different illness, a different test. **${c.base}%** of people have
+            In a screening example, **${c.base}%** of people have
             the illness. The test is positive for **${c.sens}%** of the people
             who are ill, and for **${c.fpr}%** of the people who are healthy.
 

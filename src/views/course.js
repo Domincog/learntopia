@@ -1,11 +1,11 @@
 /** Course page: overview, outcomes and the lesson path. */
 import { h, cx } from '../core/dom.js';
-import { href } from '../core/router.js';
+import { href, reviewHref } from '../core/router.js';
 import { store } from '../core/store.js';
 import { clock, formatMinutes } from '../core/dates.js';
 import { getCourse, getCategory, lessonsOf, countLessons, courseMinutes, pathOf, prerequisitesOf } from '../core/content.js';
 import { courseStatus, canRemoveCourse, DEFAULT_PRIORITY } from '../core/rotation.js';
-import { courseProgress, lessonRecord, lessonStrength, strengthLabel } from '../core/progress.js';
+import { courseProgress, lessonRecord, lessonStrength, strengthLabel, dueCount } from '../core/progress.js';
 import { icon } from '../ui/icon.js';
 import { cover } from '../ui/covers.js';
 import { bar, chip, plural, pct } from '../ui/components.js';
@@ -96,8 +96,11 @@ export default {
       `If those ideas are new to you, take ${missing.length > 1 ? 'them' : 'it'} first. Nothing is locked, so you can also start here.`,
     ) : null;
 
+    const due = dueCount(state, now, course.id);
+    const reviewLink = reviewHref(course.id, { practice: !due });
+    const reviewLabel = due ? `Review this course (${due})` : 'Practise this course';
     const cta = progress.complete
-      ? h('a.btn.btn-lg', { href: href('/review') }, icon('review', 20), 'Review this course')
+      ? h('a.btn.btn-lg', { href: reviewLink }, icon('review', 20), reviewLabel)
       : h('a.btn.btn-primary.btn-lg', { href: href(`/learn/${course.id}/${next.id}`) },
         progress.started ? 'Continue' : 'Start course', icon('arrow-right', 20));
 
@@ -144,6 +147,8 @@ export default {
           h('div.course-hero-actions',
             cta,
             previewLink || canAdd || canRemove ? h('div.course-hero-links',
+              !progress.complete && progress.strength != null
+                ? h('a.link-btn', { href: reviewLink }, icon('review', 16), reviewLabel) : null,
               previewLink,
               canAdd ? h('button.link-btn', { type: 'button', onclick: () => {
                 store.update(s => {

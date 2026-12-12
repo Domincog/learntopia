@@ -383,6 +383,7 @@ export default {
     {
       id: 'code-initials',
       type: 'code',
+      review: true,
       title: 'Your turn: initials',
       text: [
         'Write `initials(name)`. It **returns** the first letter of every word, as capitals, joined into one string: `initials("ada lovelace")` gives `"AL"`.',

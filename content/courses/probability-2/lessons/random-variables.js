@@ -484,8 +484,9 @@ export default {
     {
       id: 'root-n',
       type: 'numeric',
+      review: true,
       stretch: true,
-      title: 'Back to bet B',
+      title: 'The spread of a payout',
       gen: (rng) => {
         const n = rng.pick([16, 36, 64, 100, 144, 400]);
         const answer = Math.sqrt(n) / 2;
@@ -511,7 +512,7 @@ export default {
             Variances add for independent flips: $${n} \times \frac{1}{4} = ${n / 4}$. The SD is
             $\sqrt{${n / 4}} = ${num(answer)}$ coins.
 
-            That is why bet B at the start of the lesson was so safe. With 100 flips the SD is only 5
+            Compare that with bet A, a single fair flip paying 100 coins for heads and zero for tails. With 100 flips the SD is only 5
             coins, so a payout below 40 is two whole SDs under the expected 50. Bet A, with one big
             flip, has an SD of 50 coins.
           `,

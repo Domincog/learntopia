@@ -205,7 +205,8 @@ test('course shape: six lessons of 12 to 18 steps, each with review steps, hands
   for (const [id, lesson] of Object.entries(lessons)) {
     assert.ok(lesson.steps.length >= 12 && lesson.steps.length <= 18, `${id}: ${lesson.steps.length} steps`);
     const reviews = lesson.steps.filter((s) => s.review);
-    assert.ok(reviews.length >= 2 && reviews.length <= 4, `${id}: ${reviews.length} review steps`);
+    assert.equal(reviews.length, id === 'oscillations' ? 5 : 4, `${id}: review coverage`);
+    if (id === 'oscillations') assert.ok(reviews.some((s) => s.id === 'other-world'));
     for (const s of reviews) if (s.type === 'numeric') assert.equal(typeof s.gen, 'function', `${id}/${s.id}: numeric review steps are generated`);
     const handsOn = lesson.steps.filter((s) => {
       if (s.type === 'interact') return true;

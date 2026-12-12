@@ -198,7 +198,8 @@ test('course shape: seven lessons of 14 to 20 steps, each with a prediction, han
   for (const [id, lesson] of Object.entries(lessons)) {
     assert.ok(lesson.steps.length >= 14 && lesson.steps.length <= 20, `${id}: ${lesson.steps.length} steps`);
     const reviews = lesson.steps.filter((s) => s.review);
-    assert.ok(reviews.length >= 2 && reviews.length <= 4, `${id}: ${reviews.length} review steps`);
+    assert.equal(reviews.length, id === 'breathing' ? 5 : 4, `${id}: review coverage`);
+    if (id === 'breathing') assert.ok(reviews.some((s) => s.id === 'air-per-minute'));
     for (const s of reviews) {
       assert.ok(s.explain || s.gen, `${id}/${s.id}: a review step explains itself`);
       if (s.type === 'numeric') assert.equal(typeof s.gen, 'function', `${id}/${s.id}: numeric review steps are generated`);

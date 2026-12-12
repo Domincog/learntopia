@@ -1236,7 +1236,8 @@ test('forking-paths/at-least-one: one minus the chance that every test stays qui
     slipsAreWrong(step);
     assert.equal(step.wrong.some(([v]) => v === 5 * k), k >= 4, 'adding 5% per test is flagged only where it is clearly off');
     assert.ok(step.explain.includes(`\\approx ${Math.round(step.answer)}\\%`));
-    assert.ok(step.text.includes('(#/learn/probability/and-or)'));
+    assert.ok(step.hints[0].includes('(#/learn/probability/and-or)'));
+    assert.doesNotMatch(step.text, /1 minus|chance of none/i);
   });
 });
 

@@ -386,6 +386,7 @@ export default {
     {
       id: 'solve-system',
       type: 'fill',
+      review: true,
       stretch: true,
       gen: (rng) => {
         const m = unitMatrix(rng);

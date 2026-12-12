@@ -59,12 +59,13 @@ export default {
     {
       id: 'interact-wason',
       type: 'interact',
+      review: true,
       title: 'Catch a rule-breaker (the four-card test)',
       text: `
         Every visitor pass below has a **colour** (RED or BLUE) on one side and a **role** (STAFF or GUEST) on the other. An office enforces this rule:
         **"If a pass is RED on one side, it must say STAFF on the other."**
 
-        **Select ONLY the passes you MUST flip over** to guarantee no pass breaks the rule. (Hint: test **P** and **not Q**!)
+        **Select ONLY the passes you MUST flip over** to guarantee no pass breaks the rule.
       `,
       widget: {
         type: 'wason-cards',

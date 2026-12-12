@@ -405,6 +405,7 @@ export default {
     {
       id: 'garden',
       type: 'numeric',
+      review: true,
       stretch: true,
       gen: (rng) => {
         const w = rng.int(3, 9);

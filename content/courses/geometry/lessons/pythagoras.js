@@ -336,6 +336,7 @@ export default {
     {
       id: 'in-the-world',
       type: 'numeric',
+      review: true,
       title: 'Out in the world',
       gen: (rng) => {
         if (rng.bool()) {
