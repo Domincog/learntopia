@@ -115,6 +115,10 @@ Only the first pass updates the schedule. A miss, including “I don’t know”
 
 Use `#/dev/time` to move the app clock forward and watch reviews come due.
 
+## My World
+
+The lazy `#/world` view projects the existing progress document onto a map. `src/world/model.js` turns first completions, repeat visits, puzzles and current FSRS cards into islands and gardens. The player passes the ids of cards that moved from due to scheduled into one optional summary link. Only the map view loads the Canvas renderer. [My World](MY-WORLD.md) covers layout stability, the garden rules, artwork and browser checks.
+
 ## Offline
 
 `sw.js` serves same-origin requests network-first with a cache fallback (so deployments are never stuck behind a stale cache), fonts and vendored libraries cache-first, and on install downloads everything listed in `precache.json`. Regenerate that list with `node tools/gen-precache.mjs` (the same command rewrites the preload list in `index.html` and the widget gallery index; a unit test fails when the preload list is stale). Two kinds of file are deliberately left out of that list and cached the first time they are used instead: the photographs under `content/media/` (cache-first, with the content hash in the address; opening a lesson also fetches the small copies of its pictures so that it works offline afterwards) and the detailed map layers in `assets/geo/` that the `world-map` widget imports on demand. The service worker is not registered on `localhost` unless you set `localStorage['lemma:sw'] = '1'`, to keep development free of caching surprises.

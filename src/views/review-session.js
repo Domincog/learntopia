@@ -5,6 +5,7 @@
  *   #/review/session                  due items (up to the session size)
  *   #/review/session?mode=practice    nothing due? practise the weakest items anyway
  *   #/review/session?course=algebra   only items from one course
+ *   #/review/session?course=algebra&lesson=lines   one landmark
  */
 import { h, mount, toTop } from '../core/dom.js';
 import { href, navigate, reviewHref } from '../core/router.js';
@@ -60,11 +61,12 @@ export default {
   async render(ctx) {
     const practice = ctx.query.mode === 'practice';
     const courseId = ctx.query.course || null;
+    const lessonId = courseId && ctx.query.lesson || null;
     const root = h('div.lesson-root', loadingBlock('Gathering what is due…'));
     let player = null;
     ctx.d(() => { if (player) player.destroy(); });
 
-    const ids = reviewCandidates(store.state, clock.now(), { practice, courseId });
+    const ids = reviewCandidates(store.state, clock.now(), { practice, courseId, lessonId });
     const { items, retired, unavailable } = await loadReviewItems(ids, store.state.settings.reviewSize || 10);
     if (retired.length) {
       store.update((s) => { for (const id of retired) delete s.cards[id]; }, { silent: true });
@@ -86,7 +88,7 @@ export default {
           correct: result.firstTry, confidence: result.confidence, hints: result.hints,
         }));
         if (!out) return null;
-        reviewed.push({ ...item.context, correct: result.firstTry });
+        reviewed.push({ ...item.context, correct: result.firstTry, repaired: out.restored ? item.context.cardId : null });
         if (!out.changed) return { note: 'Not due yet — schedule unchanged' };
         return { note: result.firstTry ? `Next check-in ${relativeDays(out.ivl)}` : 'Back tomorrow' };
       },
@@ -96,8 +98,8 @@ export default {
         const earned = store.update((s) => checkAchievements(s, now, getCourses()));
         if (player) { player.destroy(); player = null; }
         mount(root, h('div.player.is-summary', reviewSummary({
-          summary, reviewed, earned, practice, courseId,
-          remaining: practice ? 0 : dueCount(store.state, now, courseId),
+          summary, reviewed, earned, practice, courseId, lessonId,
+          remaining: practice ? 0 : dueCount(store.state, now, courseId, lessonId),
         })));
         toTop();
       },

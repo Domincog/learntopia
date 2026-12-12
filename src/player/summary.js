@@ -20,6 +20,19 @@ function statBox(value, label, ic, hue) {
   );
 }
 
+function worldUpdate({ lesson, first, repaired, quiet }) {
+  const settings = store.state.settings;
+  if (settings.world === false || (lesson ? settings.worldLessons : settings.worldReviews) === false) return null;
+  if (!lesson && !repaired.length) return null;
+  const link = h('a.summary-card.world-postcard', {
+    href: href('/world'), 'data-world-update': lesson ? 'worldLessons' : 'worldReviews',
+  }, icon('globe'), 'My World');
+  import('../world/postcard.js').then(({ fillPostcard }) => {
+    fillPostcard(link, { lesson, first, repaired, quiet });
+  }).catch(() => link.remove());
+  return link;
+}
+
 function achievementRows(earned) {
   if (!earned || !earned.length) return null;
   return h('div.summary-card',
@@ -49,22 +62,20 @@ function goalRow() {
 }
 
 /**
- * The way forward, kept at the foot of the screen where the lesson's own button
- * was: the page above it is long. It arrives a moment after the page, so that a
- * second tap (or a held Enter) on "Finish" cannot land on it, and then takes the
- * keyboard focus: Enter carries on, as it does all through a lesson.
+ * The main action is available on the very first frame, independent of
+ * effects, art and dynamic imports. Ignore a held Enter or double click.
  */
 function actionBar(primary, heading) {
   const bar = h('footer.summary-bar', h('div.summary-bar-inner', primary));
   primary.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.repeat) ev.preventDefault(); });
+  primary.addEventListener('click', (ev) => { if (ev.detail > 1) ev.preventDefault(); });
   announce(heading);
-  setTimeout(() => {
+  requestAnimationFrame(() => {
     if (!bar.isConnected) return;
-    bar.classList.add('is-in');
     // unless the reader has already moved on to a link or a button of the page
     const active = document.activeElement;
     if (!active || !active.matches('a, button, input, textarea, select, summary')) primary.focus({ preventScroll: true });
-  }, 700);
+  });
   return bar;
 }
 
@@ -75,7 +86,7 @@ function actionBar(primary, heading) {
  *        p.outcome (from finishLesson), p.bonusXp, p.earned (achievements), p.next (lesson meta|null),
  *        p.nextCourse (the course that follows in the learning path, offered after the last lesson)
  */
-export function lessonSummary({ course, lesson, lessonData, summary, outcome, bonusXp, earned, next, nextCourse = null, rotation = null, onReplay }) {
+export function lessonSummary({ course, lesson, lessonData, summary, outcome, bonusXp, earned, next, nextCourse = null, rotation = null, onReplay, warmupRepairs = [] }) {
   const totalXp = summary.xp + bonusXp;
   // Lessons marked tone: 'sober' (war, slavery, genocide) end quietly: no cheering, no confetti, no mascot.
   const sober = lessonData.tone === 'sober';
@@ -85,7 +96,11 @@ export function lessonSummary({ course, lesson, lessonData, summary, outcome, bo
     : summary.accuracy >= 0.65 ? 'Strong work. The ideas you wrestled with are the ones that will stick.'
       : 'That one fought back — which is exactly when the most learning happens.';
 
-  setTimeout(() => { if (sober) play('step'); else { play('complete'); confetti({ count: summary.perfect ? 180 : 110 }); } }, 250);
+  setTimeout(() => {
+    if (!page.isConnected) return;
+    if (sober) play('step');
+    else { play('complete'); confetti({ count: summary.perfect ? 180 : 110 }); }
+  }, 250);
 
   const recap = lessonData.recap && lessonData.recap.length
     ? h('div.summary-card',
@@ -123,6 +138,10 @@ export function lessonSummary({ course, lesson, lessonData, summary, outcome, bo
       statBox(summary.graded ? pct(summary.accuracy) : '—', 'right first time', 'target', 'green'),
       statBox(formatMinutes(Math.max(1, summary.ms / 60000)), 'focused', 'clock', 'blue'),
     ),
+    worldUpdate({
+      lesson: course.id + '/' + lesson.id, first: outcome.firstTime, quiet: sober,
+      repaired: [...warmupRepairs, ...(outcome.restored || [])],
+    }),
     goalRow(),
     recap,
     memory,
@@ -181,7 +200,7 @@ function suggestEdit(course, lesson) {
  * @param {object} p
  * @param p.summary (from player), p.reviewed (lesson details and correctness), p.earned, p.remaining (due count left)
  */
-export function reviewSummary({ summary, reviewed, earned, remaining, practice, courseId }) {
+export function reviewSummary({ summary, reviewed, earned, remaining, practice, courseId, lessonId }) {
   const assisted = summary.results.filter((r) => r.graded && r.firstTry && (r.hints || r.confidence === 'guess')).length;
   const recalled = summary.firstTry - assisted;
   const total = summary.graded;
@@ -189,14 +208,18 @@ export function reviewSummary({ summary, reviewed, earned, remaining, practice, 
   const missed = new Map();
   for (const r of reviewed) if (!r.correct) missed.set(`/course/${r.courseId}/${r.lessonId}`, r);
 
-  setTimeout(() => { play('complete'); if (total && recalled / total >= 0.7) confetti({ count: 90 }); }, 250);
+  setTimeout(() => {
+    if (!page.isConnected) return;
+    play('complete');
+    if (total && recalled / total >= 0.7) confetti({ count: 90 });
+  }, 250);
 
   const sub = practice
     ? 'Correct early answers keep their schedule. Missed questions return tomorrow.'
     : assisted ? 'Questions you got right with a hint or a guess will return tomorrow for another try.'
       : 'Your next review dates are based on your first attempt at each question.';
   const forward = remaining > 0
-    ? h('a.btn.btn-violet.btn-lg', { href: reviewHref(courseId, { more: true }) }, `Keep going (${remaining} more)`, icon('arrow-right', 20))
+    ? h('a.btn.btn-violet.btn-lg', { href: reviewHref(courseId, { more: true, lessonId }) }, `Keep going (${remaining} more)`, icon('arrow-right', 20))
     : h('a.btn.btn-primary.btn-lg', { href: href('/') }, 'Done', icon('check', 20));
 
   const page = h('div.summary.rise-in',
@@ -210,6 +233,7 @@ export function reviewSummary({ summary, reviewed, earned, remaining, practice, 
       statBox(String(assisted), 'with hints or guesses', 'lightbulb', 'blue'),
       statBox(`+${summary.xp}`, 'XP earned', 'zap', 'yellow'),
     ),
+    worldUpdate({ repaired: reviewed.map(r => r.repaired).filter(Boolean) }),
     goalRow(),
     missed.size ? h('div.summary-card',
       h('div.eyebrow', 'Back tomorrow'),
