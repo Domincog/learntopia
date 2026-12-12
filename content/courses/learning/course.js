@@ -7,9 +7,9 @@ export default {
   color: 'orange',
   cover: 'memory',
   description:
-    'Most of us were never taught how to learn. Decades of research point to a handful of ' +
-    'simple habits that beat re-reading and cramming by a wide margin. In this course you run ' +
-    'the experiments on yourself, feel each habit work, and finish with a study system of your own.',
+    'What do you remember a week after studying? Compare re-reading with testing yourself, ' +
+    'try a memory experiment and measure what happens when you switch tasks. ' +
+    'Use the results to plan your own study routine.',
   outcomes: [
     'Explain why forgetting is normal — and how spacing turns it to your advantage',
     'Use retrieval practice instead of re-reading',
@@ -33,7 +33,7 @@ export default {
       title: 'Understanding, attention and habit',
       lessons: [
         { id: 'ask-why', title: 'Ask Why', summary: 'Facts stick when they connect. Build the connections on purpose.', minutes: 9 },
-        { id: 'narrow-doorway', title: 'The Narrow Doorway', summary: 'Test the limits of your working memory, then learn the trick that beats them.', minutes: 10 },
+        { id: 'narrow-doorway', title: 'The Narrow Doorway', summary: 'Try remembering a row of digits, then see how grouping them changes the task.', minutes: 10 },
         { id: 'one-thing', title: 'One Thing at a Time', summary: 'Measure what switching tasks costs you, and why rest is part of the work.', minutes: 8 },
         { id: 'build-your-system', title: 'Build Your System', summary: 'Bust the myths, pick the right tool, and plan a habit that lasts.', minutes: 11 },
       ],

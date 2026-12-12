@@ -34,7 +34,7 @@ export default {
     {
       title: 'Reading studies',
       lessons: [
-        { id: 'experiments', title: 'Which Version Wins?', summary: 'Why tossing a coin to form the groups is the most powerful idea in science.', minutes: 12 },
+        { id: 'experiments', title: 'Which Version Wins?', summary: 'How assigning people to groups by chance helps test cause and effect.', minutes: 12 },
         { id: 'forking-paths', title: 'How to Find Something in Nothing', summary: 'Test enough things and something will look real. P-hacking, and how to defend against it.', minutes: 13 },
       ],
     },

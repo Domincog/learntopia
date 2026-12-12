@@ -41,7 +41,7 @@ export default {
       explain: `
         **Cannot Say.** Even when a statement sounds completely true in real life, verbal reasoning tests obey one strict rule: **only the words on the page count**.
 
-        In this lesson you will learn the exact boundaries of **True**, **False**, and **Cannot Say**, plus the three traps test writers build into every passage.
+        The difference between **False** and **Cannot Say** comes down to one question. Does the passage actually rule the statement out?
       `,
     },
     {
@@ -190,7 +190,7 @@ export default {
       type: 'info',
       title: 'Traps #2 & #3: Outside knowledge and "After does NOT mean Because"',
       text: `
-        Two more classic traps show up in almost every verbal reasoning passage:
+        Watch for two more traps when you read a passage.
 
         1. **The Outside-Knowledge Trap:** The test drops a statement that is *true in the real world* (like *"Paris is the capital of France"* or *"Green tea contains caffeine"*)—but never written in the passage. Verdict: **Cannot Say**!
         2. **The Causal Leap ("After does NOT mean Because"):** A passage says *"After the new app launched, ticket sales rose 15%."* A statement claims *"The new app **caused** ticket sales to rise 15%."*

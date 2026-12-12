@@ -36,7 +36,7 @@ export default {
     {
       title: 'Every quadratic',
       lessons: [
-        { id: 'quadratic-formula', title: 'The Formula for Any Quadratic', summary: 'Complete the square with a picture, then once with letters, and never be stuck on a quadratic again.', minutes: 13 },
+        { id: 'quadratic-formula', title: 'The Formula for Any Quadratic', summary: 'Complete the square with a picture, then use letters to derive the quadratic formula.', minutes: 13 },
       ],
     },
   ],

@@ -56,9 +56,9 @@ export default {
       ],
       explain: `
         Ben’s pet has no legs, so it is the fish. Ana cannot have the cat, and the fish
-        is taken, so she has the dog. Only Cy is left for the cat.
+        is taken, so she has the dog. That leaves Cy with the cat.
 
-        Nobody told you who owns the cat. You found out by **ruling out everyone else**.
+        The clues pin down the answer by **ruling out everyone else**.
         Sherlock Holmes worked the same way:
 
         > When you have eliminated the impossible, whatever remains, however improbable, must be the truth.

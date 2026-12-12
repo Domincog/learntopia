@@ -43,8 +43,8 @@ export default {
       explain: r`
         6 metres: three turns of the wheel, at 2 metres each.
 
-        The pedals drive the wheel and the wheel drives the bike. That is a chain with two links,
-        and you just **multiplied** the rates of the links: $3 \times 2$. This lesson is about
+        The pedals drive the wheel and the wheel drives the bike. To get metres per
+        pedal turn, **multiply** the two rates ($3 \times 2$). This lesson is about
         rates of change along a chain, and it ends with a rule that lets you differentiate
         functions the power rule cannot reach.
       `,

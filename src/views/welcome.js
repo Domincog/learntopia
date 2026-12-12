@@ -46,7 +46,7 @@ function setupWizard(root, { onClose }) {
       return {
         mood: 'happy',
         title: `Hi! I’m ${config.mascot}. What should I call you?`,
-        note: 'This stays on your device. There is no account and nothing to sign up for.',
+        note: 'You can skip this. Your name is saved with your progress, including in sync links and backups.',
         body: input,
       };
     },
@@ -154,10 +154,10 @@ function setupWizard(root, { onClose }) {
 }
 
 const FEATURES = [
-  { icon: 'hand', hue: 'orange', title: 'Shown, then tried', text: 'Each idea is explained on one short screen, then you use it straight away: drag, build, solve. Ideas you have used are the ones that stay.' },
-  { icon: 'review', hue: 'violet', title: 'Remember for good', text: 'Key ideas return just before you would forget them. A memory model schedules each review, so a few minutes go a long way.' },
-  { icon: 'lightbulb', hue: 'yellow', title: 'Stuck is welcome', text: 'Hints when you want them, explanations for every answer, and no lives to lose. Mistakes are part of the method.' },
-  { icon: 'shield', hue: 'green', title: 'Free, open, private', text: 'No ads, no account, no tracking. Your progress lives on your device and the whole thing is open source.' },
+  { icon: 'hand', hue: 'orange', title: 'Try an example', text: 'Balance a scale to solve an equation, roll dice to test a prediction or run a Python program line by line.' },
+  { icon: 'review', hue: 'violet', title: 'Spaced review', text: 'Key questions come back after a break. Your answers help set the date of the next review.' },
+  { icon: 'lightbulb', hue: 'yellow', title: 'Hints and explanations', text: 'Ask for a hint or read the explanation. Questions you miss come back at the end of the lesson.' },
+  { icon: 'shield', hue: 'green', title: 'Your progress', text: 'No ads, accounts or tracking. Progress stays in this browser unless you choose to sync or export it.' },
 ];
 
 export default {
@@ -176,8 +176,8 @@ export default {
     const hero = h('div.welcome-hero',
       h('div.welcome-copy',
         h('div.wordmark.welcome-wordmark', brandMark(40), h('span', config.name, h('span.wordmark-dot', '.'))),
-        h('h1.welcome-title', 'Small steps', h('br'), 'to ', h('span.squiggle', 'big ideas'), '.'),
-        h('p.welcome-lead', 'Interactive lessons in math, logic, computer science, science, history, geography, health, psychology and money — built on what research says actually makes learning stick.'),
+        h('h1.welcome-title', 'Interactive ', h('br'), h('span.squiggle', 'lessons')),
+        h('p.welcome-lead', 'Choose from math, logic, science, history, geography, computer science, health, psychology and money. Start with a short tour or pick a course.'),
         h('div.welcome-cta',
           startBtn,
           h('a.btn.btn-ghost', { href: href('/courses') }, 'Browse courses first'),
@@ -202,7 +202,7 @@ export default {
     );
 
     const shelf = h('section.welcome-shelf',
-      h('h2.center', 'Pick a path'),
+      h('h2.center', 'Explore courses'),
       h('div.shelf-row', courses.slice(0, 8).map((c) => h('a', {
         class: cx('shelf-item', `hue-${c.color}`),
         href: href(`/course/${c.id}`),

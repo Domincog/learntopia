@@ -16,7 +16,7 @@ export default {
       id: 'hook',
       type: 'choice',
       mode: 'predict',
-      title: 'An obvious question',
+      title: 'A tap and a bath',
       text: `
         A tap is filling a bath. At this moment, water is flowing in at
         **12 litres per minute**.
@@ -31,12 +31,9 @@ export default {
         { text: 'There is no way to tell without a formula' },
       ],
       explain: `
-        12 litres per minute. It sounds too obvious to be worth saying.
-
-        But look at what you used. The water in the bath is a **running
-        total**, and the rate at which a running total grows is simply
-        whatever is being added to it right now. That one idea ties this
-        whole course together. Time to see it in a picture.
+        12 litres per minute. The water in the bath is a **running total**.
+        While the plug is in, that total grows at the rate water flows from the tap.
+        Watch what happens to the total when the tap is turned down.
       `,
     },
     {

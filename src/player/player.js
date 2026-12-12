@@ -34,15 +34,15 @@ import { clock, today } from '../core/dates.js';
 import { addActivity, todayRecord, XP } from '../core/progress.js';
 import { toast } from '../ui/toast.js';
 
-const PRAISE = ['Nice work!', 'Exactly right.', 'You got it!', 'Spot on.', 'Well reasoned!', 'That’s it!', 'Yes — nicely done.', 'Correct!'];
-const PRAISE_RETRY = ['Got there!', 'Persistence pays off.', 'That’s the one.', 'Nice recovery!', 'There it is.'];
+const PRAISE = ['Nice work!', 'Exactly right.', 'You got it!', 'Spot on.', 'That’s it!', 'Yes — nicely done.', 'Correct!'];
+const PRAISE_RETRY = ['Got there!', 'That’s the one.', 'Nice recovery!', 'There it is.'];
 // An ungraded activity (an exploration, a demonstration run on the learner) has no right answer to praise.
 const DONE = ['Done.', 'Nicely explored.', 'Good. Here is what it shows.'];
 // Plain wording for steps marked tone: 'sober' (war, slavery, genocide): no cheering, no mascot.
 const SOBER = { right: 'That is right.', retry: 'That is right.', predictRight: 'Yes. That matches what is known.', predictWrong: 'Here is what is known.' };
-const NUDGE = ['Not quite — take another look.', 'Not yet. What else could it be?', 'Close, but not there yet.', 'Good try. Have another go.'];
-const PREDICT_RIGHT = ['Your instinct was right!', 'Good call — that is what happens.'];
-const PREDICT_WRONG = ['Surprising, isn’t it? Most people guess that.', 'A natural guess — and a great setup for what comes next.', 'Good guess. Here is what actually happens.'];
+const NUDGE = ['Not quite — take another look.', 'Not yet. What else could it be?', 'Good try. Have another go.'];
+const PREDICT_RIGHT = ['Your prediction was right!', 'That matches your prediction.'];
+const PREDICT_WRONG = ['Here’s the result.', 'Let’s check that prediction.'];
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 /** Step types whose answer area is big enough to deserve its own column on a wide screen. */
 const SIDE_INPUT = new Set(['interact', 'code', 'bucket', 'match', 'order']);
@@ -578,8 +578,8 @@ export function createPlayer(opts) {
     const remaining = queue.slice(pos + 1).filter((q) => !q.interstitial).length;
     const title = remaining === 1 ? 'One to look at again' : `${remaining} to look at again`;
     const body = mode === 'review'
-      ? 'A couple slipped away — completely normal. Seeing them once more now makes the next recall much easier.'
-      : 'Let’s revisit what tripped you up. Getting it right after a short gap is far more powerful than getting it right the first time.';
+      ? 'Try answering from memory again, then check the explanation.'
+      : 'Try again. This time, look for the step that changed the answer.';
     setWide(false);
     watchSide(null);
     mount(stage, h('article.step.step-interstitial.rise-in', { tabindex: '-1' },
@@ -785,7 +785,7 @@ export function createPlayer(opts) {
     } else if (outcome.kind === 'done') {
       play('step');
       bottom.dataset.state = 'predict';
-      showVerdict('done', 'Compare with the model answer', 'Putting an idea into your own words is one of the strongest ways to learn it.', extras, sober);
+      showVerdict('done', 'Compare with the model answer', null, extras, sober);
     } else {
       play(outcome.asked ? 'reveal' : 'wrong');
       bottom.dataset.state = 'revealed';

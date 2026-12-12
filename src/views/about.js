@@ -13,33 +13,33 @@ const PRINCIPLES = [
   },
   {
     icon: 'hand', hue: 'orange', title: 'You learn by doing',
-    text: 'An idea you have only read slips away. One you have used straight away, on a new case, starts to stick. Almost every screen gives you something to do: drag a point, run a simulation, solve a small problem.',
-    how: 'Every teaching screen is followed at once by a question or an interactive, and practice gets harder as support is taken away.',
+    text: 'Trying a new example can reveal a gap that was hard to spot while reading a solution.',
+    how: 'After an example you might drag a point, run a simulation or solve a similar problem with less help.',
   },
   {
     icon: 'telescope', hue: 'violet', title: 'One guess to start',
-    text: 'A guess before you are taught makes you curious about the answer and readier to remember it, even when the guess is wrong.',
+    text: 'Making a prediction gives you something to compare with the result.',
     how: 'Most lessons open with one “make a prediction” question. It can never be marked wrong, and the lesson then teaches what you need.',
   },
   {
     icon: 'message', hue: 'blue', title: 'Feedback that explains',
-    text: 'Being told “wrong” teaches little. Being told why, right away, teaches a lot.',
+    text: 'Compare your method with the worked answer to see which step made the difference.',
     how: 'Every question has an explanation, and common mistakes get their own specific feedback. Hints are there when you want them.',
   },
   {
-    icon: 'heart', hue: 'pink', title: 'Mistakes cost nothing',
-    text: 'Struggle is not a sign you are bad at this. It is what learning feels like from the inside.',
-    how: 'There are no lives, timers or penalties. Anything you miss simply comes back for a second look at the end of the lesson.',
+    icon: 'heart', hue: 'pink', title: 'A second look',
+    text: 'Trying again after a short gap gives you a chance to use the explanation while it’s still fresh.',
+    how: 'There are no lives to lose. Questions you miss on the first try come back at the end of the lesson.',
   },
   {
     icon: 'review', hue: 'teal', title: 'Remember, don’t re-read',
     text: 'Pulling an idea out of memory strengthens it much more than reading it again. Spreading those recalls out over time multiplies the effect.',
-    how: 'Each lesson saves a few key ideas. A memory model estimates when each one is about to fade and brings it back for review at that moment — days, then weeks, then months apart.',
+    how: 'Each lesson saves a few key ideas. A memory model uses your answers to estimate when to review each one. The gaps can grow from days to weeks to months.',
   },
   {
     icon: 'shuffle', hue: 'green', title: 'Mix it up',
     text: 'Practising one type of problem at a time feels smooth but teaches you less about when to use which idea.',
-    how: 'Review sessions mix questions from everything you have learned, and practice questions are regenerated with new numbers so you cannot just remember the answer.',
+    how: 'Review can mix questions from several courses. Some questions change the numbers each time so you can practise the method again.',
   },
   {
     icon: 'scale', hue: 'yellow', title: 'Know what you know',
@@ -48,8 +48,8 @@ const PRINCIPLES = [
   },
   {
     icon: 'coffee', hue: 'red', title: 'Little and often',
-    text: 'Ten minutes a day beats an hour once a week. And rest is part of learning: sleep is when memories are consolidated.',
-    how: 'Lessons take under ten minutes. Streaks count days you practised, and banked rest days mean an off day does not break them.',
+    text: 'Spreading practice over several days gives you time to forget a little before you try to recall an idea. Sleep also helps memories settle.',
+    how: 'Check the time estimate beside each lesson when planning your day. Streaks count days you practised, and banked rest days mean an off day does not break them.',
   },
 ];
 
@@ -60,8 +60,8 @@ export default {
       h('header.about-hero',
         h('div',
           h('div.eyebrow', `How ${config.name} works`),
-          h('h1', 'Built on what is known about learning'),
-          h('p.muted', `${config.name} is designed around a small number of findings that have held up across decades of research on memory and instruction. Here is what they are and how the app uses them.`),
+          h('h1', 'Lessons, practice and review'),
+          h('p.muted', `${config.name} pairs examples with questions. See what happens when you miss one and how the app decides when to ask again.`),
         ),
         mascot('proud', { size: 170 }),
       ),
@@ -88,7 +88,7 @@ export default {
           h('h2', 'Open source'),
           h('p', `${config.name} is free software. The app is released under the MIT license and the lessons under Creative Commons BY-SA 4.0, so anyone may use, study, translate, improve and share them.`),
           h('p', 'Lessons are plain text files, and there is a guide for writing new ones. Corrections and new courses are welcome.'),
-          h('p', 'There is no build step: the files your browser loaded are exactly the files the authors wrote, so you can read all of it with View Source.'),
+          h('p', 'You can read the lesson files in the content/courses folder of the source code.'),
           h('div.row.row-wrap', { style: { marginTop: 'var(--s3)' } },
             repoLink() ? h('a.btn.btn-primary', { href: repoLink(), target: '_blank', rel: 'noopener noreferrer' }, icon('code', 18), 'Source code') : null,
             h('a.btn', { href: href('/dev') }, icon('wand', 18), 'Author tools'),

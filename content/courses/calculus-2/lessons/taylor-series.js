@@ -555,5 +555,5 @@ export default {
     r`$e^x = 1 + x + \frac{x^2}{2!} + \dots$, $\;\sin x = x - \frac{x^3}{3!} + \dots$, $\;\cos x = 1 - \frac{x^2}{2!} + \dots$, for every $x$.`,
     r`A function need not equal its series everywhere: $\frac{1}{1-x} = 1 + x + x^2 + \dots$ only for $|x| < 1$.`,
   ],
-  next: 'That completes the toolkit: the chain and product rules, the calculus of waves, substitution, differential equations and Taylor polynomials. With these you can read most of the mathematics that science is written in.',
+  next: 'That completes the toolkit: the chain and product rules, the calculus of waves, substitution, differential equations and Taylor polynomials.',
 };

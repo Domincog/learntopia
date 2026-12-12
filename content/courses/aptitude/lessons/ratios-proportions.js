@@ -11,8 +11,6 @@ export default {
       title: 'More machines, more time—or less?',
       text: `
         **6 identical printers** finish a brochure run in **8 hours**. If only **4 printers** are working, how long will the same job take?
-
-        Take a guess—we will unpack the rule right after.
       `,
       shuffle: false,
       options: [
@@ -24,7 +22,7 @@ export default {
       explain: `
         The answer is **12 hours**. Six printers working 8 hours each represent **6 × 8 = 48 printer-hours** of work. Dividing those 48 printer-hours among 4 printers gives **48 ÷ 4 = 12 hours**.
 
-        This is **inverse proportion**—one of the highest-yield traps on numerical aptitude tests. In this lesson you will master ratios, scaling, and telling direct from inverse proportion on sight.
+        This is **inverse proportion**. With fewer printers, each printer has to run for longer to do the same job.
       `,
     },
     {

@@ -6,7 +6,7 @@ export default {
   level: 'Beginner',
   color: 'teal',
   cover: 'shapes',
-  description: 'Drag, tear, slide and roll shapes until the famous facts of geometry stop being formulas to memorise and start being obvious. Every rule in this course is something you watch happen before it is written down.',
+  description: 'Tear the corners off a triangle, rearrange pieces to find an area and roll a wheel along a ruler. See where the formulas come from before you use them.',
   outcomes: [
     'Work out unknown angles on lines, at crossings and in triangles',
     'Find areas by cutting shapes up and rearranging the pieces',
@@ -26,7 +26,7 @@ export default {
       title: 'Area and length',
       lessons: [
         { id: 'area-rearranged', title: 'Cut and Rearrange', summary: 'Every area formula is a rectangle in disguise.', minutes: 10 },
-        { id: 'pythagoras', title: 'Squares on the Sides', summary: 'The most useful theorem in geometry, discovered and then proved by sliding four triangles.', minutes: 10 },
+        { id: 'pythagoras', title: 'Squares on the Sides', summary: 'Slide four triangles into place to discover and prove Pythagoras’ theorem.', minutes: 10 },
       ],
     },
     {

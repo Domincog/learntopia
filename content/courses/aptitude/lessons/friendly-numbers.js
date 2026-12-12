@@ -86,7 +86,7 @@ export default {
       type: 'info',
       title: 'Two shortcuts: bridge to 10, or round and adjust',
       text: `
-        Numbers ending in **7, 8, or 9** are one, two, or three steps away from a **friendly ten** (like 30, 40, or 100). Two tricks turn them effortless:
+        Numbers ending in **7, 8, or 9** are one, two, or three steps away from a **friendly ten** (like 30, 40, or 100). Here are two ways to use that ten.
 
         - **Bridge to a friendly ten:** split the second number to land squarely on a ten first.
         - **Round and adjust (compensation):** add the nearby round ten, then subtract the extra bit you borrowed.
@@ -509,7 +509,7 @@ export default {
   recap: [
     'Add **left to right** (hundreds, then tens, then ones) so you hold only one running total.',
     '**Bridge to a friendly ten** or **round and adjust** whenever a number ends in 7, 8 or 9.',
-    'In subtraction, **count up** from the smaller number or **shift both numbers by the same amount** so you never have to borrow mentally.',
+    'In subtraction, **count up** from the smaller number or **shift both numbers by the same amount** to avoid borrowing mentally.',
     'When you round a number up to subtract it, you took away *too much*—always **add the extra back**.',
   ],
   next: 'Next: multiply and divide in your head using halving, doubling, area splits and fast divisibility checks.',

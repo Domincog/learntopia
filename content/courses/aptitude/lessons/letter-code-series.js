@@ -9,15 +9,13 @@ export default {
       id: 'hook',
       type: 'choice',
       mode: 'predict',
-      title: 'Stop singing the ABCs from A!',
+      title: 'A sequence of letters',
       text: `
         On a cognitive test you see:
 
         **C, F, I, L, O, ?**
 
         **Which letter comes next?**
-
-        Take a quick look—then we will learn the 5-letter shortcut that lets you convert ANY letter to a number at a glance.
       `,
       shuffle: false,
       options: [
@@ -29,7 +27,7 @@ export default {
       explain: `
         Turn the letters into positions: **C(3), F(6), I(9), L(12), O(15)**. Each step adds **+3**, so the next position is **18**, which is **R**!
 
-        Counting from A every time slows you down and invites off-by-one slips. Five anchor letters solve that forever.
+        Counting from A each time can put you one place out. Five anchor letters give you closer starting points.
       `,
     },
     {
@@ -414,5 +412,5 @@ export default {
     'For **letter–number hybrids**, always solve the letter track and number track separately.',
     'For **word codes**, line up plain and coded letters vertically (and watch encode vs decode!); for **symbol equations**, solve the single-symbol line first.',
   ],
-  next: 'Next chapter: master verbal reasoning and deduction—True/False/Cannot Say passages, analogies, circle-diagram syllogisms, rankings and if-then logic.',
+  next: 'Next chapter: verbal reasoning and deduction with True/False/Cannot Say passages, analogies, circle-diagram syllogisms, rankings and if-then logic.',
 };

@@ -11,13 +11,9 @@ export default {
       mode: 'predict',
       title: 'What comes next?',
       text: `
-        Number sequences appear on almost every cognitive ability test. Look at this one:
-
         **3, 6, 11, 18, 27, ?**
 
         **Which number belongs in place of the question mark?**
-
-        Take a guess—we will reveal the simple two-row table that unlocks it right after.
       `,
       shuffle: false,
       options: [
@@ -29,7 +25,7 @@ export default {
       explain: `
         The answer is **38**. Look at the gaps between neighbouring numbers: **+3, +5, +7, +9**. Each gap grows by **+2**, so the next gap is **+11**, and **27 + 11 = 38**!
 
-        When a sequence looks mysterious at first glance, writing down the **gaps** (differences) almost always exposes a simple hidden pattern.
+        Writing the **gaps** (differences) in a second row lets you look for a pattern in the gaps themselves.
       `,
     },
     {

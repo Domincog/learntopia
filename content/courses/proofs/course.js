@@ -28,7 +28,7 @@ export default {
     {
       title: 'Tools for the impossible',
       lessons: [
-        { id: 'pigeonhole', title: 'More Pigeons Than Holes', summary: 'An idea so simple it sounds useless, with consequences nobody expects.', minutes: 11 },
+        { id: 'pigeonhole', title: 'More Pigeons Than Holes', summary: 'How many socks must you pull from a drawer in the dark to be sure of a matching pair?', minutes: 11 },
         { id: 'invariants', title: 'What Never Changes', summary: 'To show that something cannot be done, find the quantity no move can change.', minutes: 13 },
         { id: 'infinity', title: 'Some Infinities Are Bigger', summary: 'A hotel that is full but never turns anyone away, and a list that can never be complete.', minutes: 14 },
       ],

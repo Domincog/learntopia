@@ -8,9 +8,9 @@ export default {
       id: 'hook',
       type: 'choice',
       mode: 'predict',
-      title: 'The iconic 3×3 intelligence test puzzle',
+      title: 'The missing tile in a 3×3 grid',
       text: `
-        **3×3 pattern matrices** (like Raven's Progressive Matrices) are the most famous puzzles in cognitive testing. Look across each **row** (and down each **column**) of the grid below.
+        This **3×3 pattern matrix** is like those in Raven's Progressive Matrices. Look across each **row** (and down each **column**) of the grid below.
 
         **Which tile completes the bottom-right corner?** Take a guess!
       `,
@@ -33,8 +33,6 @@ export default {
       ),
       explain: `
         **An unfilled (empty) square!** Every row contains all three shapes (**circle, square, triangle**) once AND all three shadings (**empty, soft, solid**) once. Row 3 already has triangle + circle and soft + solid, leaving **square + empty**!
-
-        Once you know the **four core matrix rules**, even "hard" 3×3 matrices stop feeling mysterious.
       `,
     },
     {
@@ -42,7 +40,7 @@ export default {
       type: 'info',
       title: 'How to scan any 3×3 matrix: the 4 core rules',
       text: `
-        Always scan a 3×3 matrix **across Row 1**, verify the exact same rule on **Row 2**, and then apply it to **Row 3** (checking the **columns** too as a bonus verification!). Almost every 3×3 matrix uses one of **four rules**:
+        Always scan a 3×3 matrix **across Row 1**, verify the exact same rule on **Row 2**, and then apply it to **Row 3** (checking the **columns** too as a bonus verification!). Here are **four rules** to check.
 
         1. **Distribution of Three (Latin Square):** Every row (and usually column) contains each of 3 values **once and only once** (just like Sudoku!). Simply spot what is *missing* in Row 3.
         2. **Row Progression:** Moving left → right adds 1 object, rotates 90°, or steps a dot forward.

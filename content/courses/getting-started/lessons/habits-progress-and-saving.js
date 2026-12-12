@@ -142,7 +142,7 @@ export default {
         ['Banked rest days', 'Keep your streak safe when you miss a busy day'],
       ],
       explain: `
-        Everything in Progress and Settings is designed to support a calm, lasting habit — never to nag or rush you.
+        Open **Progress** to see your achievements and confidence checks. To change how lessons look, open **Settings**.
       `,
     },
     {
@@ -273,15 +273,13 @@ export default {
       id: 'reflect',
       type: 'reflect',
       personal: true,
-      title: 'You are ready to begin',
+      title: 'After the tour',
       text: `
-        That is the whole tour!
-
         **How would you like to keep your progress safe (Dropbox sync, an occasional Export file, or just this device for now) — and which course are you opening next?**
       `,
       model: `
-        If you plan to learn on both a phone and a computer, connecting Dropbox under **Settings → Sync** takes about a minute and keeps everything backed up automatically.
-        If you prefer staying offline, tapping **Settings → Export** once in a while takes two seconds. Whenever you are ready, jump into your next course!
+        To keep a phone and a computer in sync, connect both to the same Dropbox account under **Settings → Sync**.
+        For an offline backup, choose **Settings → Export** and keep the downloaded file somewhere safe.
       `,
     },
   ],

@@ -18,10 +18,8 @@ export default {
       check: (s) => s.done || 'Play all four rounds to see your results.',
       solution: { done: true, results: [{ correct: true }, { correct: true }, { correct: false, right: 5 }, { correct: false, right: 4 }] },
       explain: `
-        Four digits: easy. Six: fine. Somewhere around **seven**, most adults begin to drop
-        digits, and ten is out of reach for almost everyone at the first attempt.
-
-        You have just found the edge of your **working memory**.
+        Holding the digits in order while you type them uses **working memory**.
+        Many adults start to miss digits around **seven**. Your result can vary from one try to the next.
       `,
     },
     {

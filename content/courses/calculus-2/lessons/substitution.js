@@ -143,7 +143,7 @@ export default {
         The extra factor $2x$ is the derivative of the inside, $x^2 + 1$. That is exactly the
         mark the chain rule leaves behind when it differentiates something. So this
         **integrand** (the function under the integral sign) is a derivative waiting to be
-        recognised. By the end of the lesson you will do it in your head.
+        recognised.
       `,
     },
     {

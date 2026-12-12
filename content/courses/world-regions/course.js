@@ -11,7 +11,7 @@ export default {
   color: 'green',
   cover: 'landmarks',
   requires: ['world-geography'],
-  description: 'Travel the world as it is now. In each of eight regions, learn to find the countries and great cities, recognise the landmarks, and understand what people speak, believe, eat and celebrate, and how geography and history made it so. By the end, a headline from anywhere will land on a map in your mind.',
+  description: 'Travel the world as it is now. In each of eight regions, learn to find the countries and great cities, recognise the landmarks, and understand what people speak, believe, eat and celebrate, and how geography and history made it so.',
   outcomes: [
     'Find the countries and major cities of each world region on a map',
     'Recognise famous landmarks and say where and what they are',

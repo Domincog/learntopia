@@ -50,9 +50,9 @@ export default {
         { text: '5' },
       ],
       explain: `
-        Three: A → B → F → H. You probably found it by looking.
+        Three: A → B → F → H. On a small map you can trace the chain by eye.
 
-        That stops working quickly. Among millions of people nobody can find the shortest chain by looking. This lesson builds a method that can.
+        How could you find the shortest chain in a network of millions of people?
       `,
     },
     {

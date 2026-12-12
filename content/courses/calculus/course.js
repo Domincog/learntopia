@@ -21,7 +21,7 @@ export default {
     {
       title: 'Rates of change',
       lessons: [
-        { id: 'average-vs-instant', title: 'How Fast, Right Now?', summary: 'Average speed is easy. Speed at a single instant needs a new idea.', minutes: 12 },
+        { id: 'average-vs-instant', title: 'How Fast, Right Now?', summary: 'How do you get from the average speed over a trip to the speed at a single instant?', minutes: 12 },
         { id: 'the-derivative', title: 'The Slope Machine', summary: 'Zoom in until a curve looks straight, then record its slope everywhere.', minutes: 13 },
         { id: 'derivative-rules', title: 'Spotting the Pattern', summary: 'Measure a few slopes and discover the power rule for yourself.', minutes: 14 },
       ],

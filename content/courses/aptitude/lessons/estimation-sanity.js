@@ -14,8 +14,6 @@ export default {
         A multiple-choice test asks for the exact value of **48 × 73**. Four answers appear below.
 
         **Can you spot the right answer at a glance without multiplying the full numbers?**
-
-        Take a guess—no trick has been taught yet.
       `,
       shuffle: false,
       options: [
@@ -76,7 +74,7 @@ export default {
       type: 'info',
       title: 'Counting zeros in multiplication and division',
       text: r`
-        Dropping or adding an extra zero (being off by a factor of 10) is one of the most common slips on aptitude tests. Keep the two rules side by side:
+        One missing or extra zero changes the result by a factor of 10. Keep the two rules side by side:
 
         - **Multiplying round numbers:** multiply the non-zero fronts, then **add** the counts of trailing zeros.
           - $400 \times 70$: $4 \times 7 = 28$, plus $2 + 1 = 3$ zeros → **28,000**.
@@ -235,7 +233,7 @@ export default {
             text: `To estimate **${fmt(top)} ÷ ${den}**, you divide by **${denR}** instead to get **${fmt(est)}**. How does the exact answer compare to **${fmt(est)}**?`,
             shuffle: false,
             options: [
-              { text: `Strictly less than ${fmt(est)}`, why: `Think carefully about division: dividing by a *smaller* number (${den} instead of ${denR}) fits *more* times, making the answer larger!` },
+              { text: `Strictly less than ${fmt(est)}`, why: `Dividing by a *smaller* number (${den} instead of ${denR}) fits *more* times, making the answer larger!` },
               { text: `Strictly greater than ${fmt(est)}`, correct: true },
               { text: `Exactly equal to ${fmt(est)}`, why: `${den} is not equal to ${denR}, so the quotients differ.` },
             ],
@@ -276,7 +274,7 @@ export default {
         - **148 + 279** ends in the last digit of **8 + 9 = 17** → **7**.
         - **314 − 129** ends in **14 − 9 = 5** → **5**.
 
-        Combine **estimate** (rules out wrong magnitude) + **last digit** (rules out close decoys), and most multiple-choice arithmetic questions crumble on sight.
+        Use an **estimate** to rule out answers of the wrong size. Then check the **last digit** to tell close answers apart.
       `,
     },
     {
@@ -442,5 +440,5 @@ export default {
     'The **last digit** of a whole-number product depends only on the last digits of the two factors.',
     'For awkward divisions, pick a **compatible pair** that divides cleanly (like 4,800 ÷ 80 for 4,782 ÷ 79).',
   ],
-  next: 'Next: benchmark fractions and mental percentage shortcuts—so 15%, 12.5%, 35% and percentage reversals become effortless.',
+  next: 'Next: mental shortcuts for 15%, 12.5% and 35%. Does a 20% cut undo a 20% rise?',
 };

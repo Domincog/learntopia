@@ -17,7 +17,7 @@ export default {
   level: 'Beginner',
   color: 'green',
   cover: 'motion',
-  description: 'Drive carts, drop balls, launch projectiles and crash things together in simulations you control. Each lesson asks for your prediction first, so that by the end the laws of motion feel like common sense.',
+  description: 'Drive carts, drop balls, launch projectiles and crash things together in simulations you control. Make a prediction first, then compare it with what happens on screen.',
   outcomes: [
     'Read velocity and acceleration from motion graphs',
     'Predict how forces change motion, using Newton\'s first and second laws',

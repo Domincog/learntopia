@@ -9,13 +9,11 @@ export default {
       id: 'hook',
       type: 'choice',
       mode: 'predict',
-      title: 'The most famous numerical-test headline trap',
+      title: 'A change in the error rate',
       text: `
         A table shows that a company's error rate rose from **2%** last year to **4%** this year.
 
         **By what percentage did the error rate increase?**
-
-        Take a guess—even experienced test-takers split down the middle on this one!
       `,
       shuffle: false,
       options: [
@@ -27,7 +25,7 @@ export default {
       explain: `
         The error rate doubled—an increase of **100%** (or **+2 percentage points**)!
 
-        Confusing **percentage points** with **percentage change** is the single favourite trap of data-interpretation tests (SHL, UCAT, Civil Service, graduate assessments). In this lesson you will learn how to read tables and charts systematically without missing a unit, footnote, or axis trick.
+        Subtract to find the gap in **percentage points** (4 − 2 = 2). For the **percentage change**, divide that gap by the starting rate (2 ÷ 2 = 1, or 100%).
       `,
     },
     {

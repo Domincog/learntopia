@@ -14,8 +14,6 @@ export default {
         A coat costs **\\$100**. A shop raises the price by **20%**, and a week later discounts the new price by **20%**.
 
         **What does the coat cost now?**
-
-        Make a quick prediction—this trap appears on almost every numerical aptitude test!
       `,
       shuffle: false,
       options: [
@@ -28,7 +26,7 @@ export default {
         - Up 20% from \\$100 adds \\$20 → **\\$120**.
         - Down 20% from \\$120 subtracts **20% of 120 = \\$24** → **\\$96**.
 
-        Percentages always act on the **current** base. In this lesson you will master fast mental percentages, benchmark fractions, and percentage changes so you never fall for this trap.
+        Percentages always act on the **current** base.
       `,
     },
     {
@@ -76,7 +74,7 @@ export default {
       type: 'info',
       title: 'The 10% – 5% – 1% building-block method',
       text: `
-        You never need a calculator for percentages like **15%**, **35%**, **12%**, or **95%**. Find **10%** (divide by 10), **5%** (half of 10%), and **1%** (divide by 100), then stack them!
+        You can build **15%**, **35%**, **12%** or **95%** from smaller parts. Find **10%** (divide by 10), **5%** (half of 10%), and **1%** (divide by 100), then stack them!
 
         :::example
         - **35% of 240:** **10%** = 24 → **30%** = 72; **5%** = half of 24 = 12 → **35% = 72 + 12 = 84**.

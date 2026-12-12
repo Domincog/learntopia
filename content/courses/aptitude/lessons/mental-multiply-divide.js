@@ -9,13 +9,11 @@ export default {
       id: 'hook',
       type: 'choice',
       mode: 'predict',
-      title: 'A clean mental product',
+      title: 'Multiplying 16 by 25',
       text: `
         On a numerical reasoning test you see **16 × 25**.
 
         **Without paper or a calculator, which breakdown is cleanest and easiest to hold in your head?**
-
-        Take a guess—we will unpack the trick right after.
       `,
       columns: 1,
       options: [
@@ -34,7 +32,7 @@ export default {
       type: 'info',
       title: 'Fast ×5 and ÷5 using 10',
       text: r`
-        Multiplying or dividing by **10** is effortless—just add or drop a zero. Because **5 is half of 10**, you can turn every **× 5** and **÷ 5** into a clean 10-step:
+        Because **5 is half of 10**, you can use 10 for both **× 5** and **÷ 5**. The table shows when to halve and when to double.
 
         | Shortcut | How it works | Worked example |
         |---|---|---|
@@ -499,5 +497,5 @@ export default {
     r`**Split one factor** into a round ten plus or minus a tiny leftover ($19 \times 16 = 20 \times 16 - 16$), or use **×15 = ×10 + half**.`,
     'Divide mentally by **peeling off friendly multiples**, and use **digit-sum (3, 9)** and **last-two-digit (4)** checks to eliminate wrong choices quickly.',
   ],
-  next: 'Next: when you do not even need the exact number—master estimation, trailing zeros, and last-digit elimination.',
+  next: 'Next: how to rule out answers using estimates, trailing zeros and the last digit.',
 };

@@ -27,7 +27,7 @@ export default {
       title: 'Numbers that depend on chance',
       lessons: [
         { id: 'random-variables', title: 'How Much Does It Wobble?', summary: 'Expected value gives the centre. Variance and standard deviation give the spread, and the risk.', minutes: 13 },
-        { id: 'normal-curve', title: 'Why the Bell Appears', summary: 'Add up enough small random effects and the same shape turns up every time, even with loaded dice.', minutes: 13 },
+        { id: 'normal-curve', title: 'Why the Bell Appears', summary: 'Roll a handful of loaded dice, add up the scores and see what shape the totals make.', minutes: 13 },
       ],
     },
     {

@@ -12,8 +12,6 @@ export default {
       title: 'The 1 hour 30 minutes trap',
       text: `
         A train travels at a steady **80 km/h** for **1 hour and 30 minutes**. How far does it travel?
-
-        Look closely—one of the wrong choices below is the #1 arithmetic slip on aptitude speed questions!
       `,
       shuffle: false,
       options: [
@@ -24,8 +22,6 @@ export default {
       ],
       explain: `
         **120 km.** An hour has **60 minutes**, not 100—so **30 minutes = 30/60 = 0.5 hours** (half an hour), NOT 0.3 hours! In 1 hour the train goes 80 km; in the extra half hour it goes 40 km: **80 + 40 = 120 km**.
-
-        In this lesson you will master speed and time conversions, relative speed, finding missing values from averages, and combined work rates.
       `,
     },
     {

@@ -16,18 +16,16 @@ export default {
         2. **Some Bleeps are Zaps.**
 
         **Does it logically follow that "Some Gloops are Zaps"?**
-
-        Take a guess—over half of first-time test takers get tripped up on this exact pattern!
       `,
       shuffle: false,
       options: [
-        { text: 'Yes — it MUST follow', why: 'That is the most common syllogism trap! Just because Zaps overlap *some* part of Bleeps does not force them to overlap the Gloops part.' },
+        { text: 'Yes — it MUST follow', why: 'Just because Zaps overlap *some* part of Bleeps does not force them to overlap the Gloops part.' },
         { text: 'No — it does NOT necessarily follow', correct: true },
       ],
       explain: `
         **No—it does NOT follow!** Picture a small circle (**Gloops**) sitting inside a big circle (**Bleeps**). Now draw a third circle (**Zaps**) overlapping the *empty right-hand edge* of Bleeps, without ever touching Gloops.
 
-        Both premises are 100% true, yet zero Gloops are Zaps! In this lesson you will master **circle diagrams** so every syllogism becomes a picture you can see.
+        Both premises are 100% true, yet zero Gloops are Zaps!
       `,
     },
     {
@@ -493,5 +491,5 @@ export default {
     '**No** and **Some** can be reversed safely; **All** and **Some … are not** can NEVER be reversed (though *All A are B* guarantees *Some B are A*).',
     'Ignore real-world familiarity (**belief bias**) and watch for the **Undistributed Middle** (*All A are B, All C are B* proves nothing about A and C).',
   ],
-  next: 'Next: conquer linear rankings, seating puzzles, deduction grids and If–Then conditional traps.',
+  next: 'Next: linear rankings, seating puzzles, deduction grids and If–Then conditional traps.',
 };

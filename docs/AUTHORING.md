@@ -97,6 +97,8 @@ Avoid: walls of text, three `info` steps in a row, graded questions about things
 
 ## Voice and style
 
+For the research, checklist and examples behind a wording review, see [Editing for the learner](EDITORIAL-REVIEW.md).
+
 - Talk to one person: "you", present tense, short sentences. Friendly, never cute.
 - Plain words. Introduce a technical term only when the learner already has the idea it names, and **bold** it once.
 - Step `text` is usually 1–3 short paragraphs. If it needs scrolling on a phone, cut it.

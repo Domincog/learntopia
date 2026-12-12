@@ -23,18 +23,16 @@ export default {
 
         On Question 11, you hit a tangled multi-step table that looks like it will take 2 full minutes, while 19 questions remain unread.
 
-        **What move gives the highest expected score on real aptitude tests?**
+        **If you can return to flagged questions, which move makes the best use of your time?**
       `,
       columns: 1,
       options: [
-        { text: 'Refuse to move on until Question 11 is solved—never leave a problem behind', why: 'Spending 2+ minutes on one stubborn question often costs you 3 or 4 quick 25-second wins waiting further down the test!' },
+        { text: 'Refuse to move on until Question 11 is solved—never leave a problem behind', why: 'Those two minutes could cover several shorter questions worth the same point each.' },
         { text: 'Eliminate any obvious decoys, put down your best guess, flag it to revisit if time remains, and keep harvesting quick wins', correct: true },
-        { text: 'Leave Question 11 completely blank so you do not lose points', why: 'With *no guessing penalty*, a blank scores **0** for certain, whereas even a narrowed guess gives you a 25%–50% chance at +1 point!' },
+        { text: 'Leave Question 11 completely blank so you do not lose points', why: 'With *no guessing penalty*, a blank scores **0** and a guess can still earn you a point.' },
       ],
       explain: `
-        **Triage and flag!** Almost every real cognitive assessment gives **equal points** to a 20-second question and a 3-minute monster. Banking every fast win first—and never leaving blanks when wrong answers cost 0—reliably raises scores without rushing or panicking.
-
-        In this capstone lesson you will learn the math of triage and elimination, then test yourself on a **genuinely interleaved mixed aptitude set** across every single skill you built in this course!
+        **Make your best guess and flag the question.** On this test, a question that takes 20 seconds earns the same point as one that takes two minutes. A wrong guess costs nothing, and you can come back if you have time.
       `,
     },
     {
@@ -42,7 +40,7 @@ export default {
       type: 'info',
       title: 'Two-Pass Triage and what cognitive tests actually measure',
       text: `
-        Most real aptitude batteries (SHL, CCAT, Wonderlic, UCAT, Civil Service, graduate assessments) are designed so **almost nobody finishes every single question comfortably**. That makes **triage** (*sorting questions by effort so you handle quick wins first instead of getting stuck*) just as important as raw skill:
+        If a timed test lets you return to questions, try **triage**. Sort the questions by how much time they need. Check the scoring rules before you decide whether to guess.
 
         1. **Pass 1 — Harvest fast wins:** Answer every question whose method jumps out within 10 seconds. If a question still looks foggy after 15–20 seconds (or clearly requires heavy multi-step calculation), **eliminate what you can, mark your best guess, flag it, and move on**.
         2. **Pass 2 — Return to flagged items:** Spend your leftover minutes cleanly on the flagged questions you narrowed down.
@@ -85,7 +83,7 @@ export default {
             wrongs: [
               ['Click 60 immediately because larger numbers are usually the final answer.', 'Test writers regularly ask for the *smaller* share or the *difference* specifically to catch autopilot clicks!'],
               ['Redo the entire arithmetic from scratch twice before reading the options.', 'A 2-second check of what the prompt actually asks catches far more avoidable errors than re-doing clean arithmetic.'],
-              ['Ignore the units and pick the first number that matches your scratchpad.', 'Units (thousands vs ones, minutes vs hours, share vs difference) are the #1 source of silly point loss.'],
+              ['Ignore the units and pick the first number that matches your scratchpad.', 'Check the units (thousands or ones, minutes or hours) and what the question asks for (a share or a difference).'],
             ],
             exp: 'Always glance at the **last five words** of the prompt right before clicking so you answer the exact quantity requested.',
           },
@@ -545,7 +543,7 @@ export default {
         'Shape in Row 3: triangle, circle → **square**.',
         'Shading in Row 3: soft, solid → **empty**. Dot: bottom-right → bottom-left → **top-left**.',
       ],
-      explain: 'All three independent rules lock onto **unfilled square with orange dot at top-left**—proving how cleanly decomposition conquers multi-rule matrices!',
+      explain: 'All three independent rules lock onto **unfilled square with orange dot at top-left**.',
     },
     {
       id: 'stretch-capstone-synthesis',
@@ -590,5 +588,5 @@ export default {
     'On mixed tests, pause two seconds to **name the question family** (mental shortcut, ratio/data, sequence, verbal/logic, matrix, or cube net) before touching the answer.',
     'Use **spaced review** on Learntopia to keep all five families interleaved and automatic over time.',
   ],
-  next: 'You have completed Aptitude & Cognitive Tests! To go even deeper into the foundations underneath, explore **Number Sense**, **Logic & Deduction**, **Data & Statistics**, or **How to Learn Anything**—and keep your review queue sharp.',
+  next: 'You have completed Aptitude & Cognitive Tests! For more practice, try **Number Sense**, **Logic & Deduction**, **Data & Statistics**, or **How to Learn Anything**.',
 };

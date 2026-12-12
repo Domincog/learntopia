@@ -47,7 +47,7 @@ export default {
       explain: r`
         9,279 m. From the shore you climb 430 m just to get up to sea level, and then another 8,849 m: $8{,}849 + 430 = 9{,}279.$
 
-        Heights below sea level are written with a minus sign: the shore is at $-430$ m. Finding a gap means subtracting, so this calculation was really $8{,}849 - (-430),$ and it turned into an addition. By the end of this lesson that will look natural. A calculator is fine for numbers of this size; what the signs mean is the part to learn.
+        Heights below sea level are written with a minus sign: the shore is at $-430$ m. Finding a gap means subtracting, so this calculation was really $8{,}849 - (-430),$ and it turned into an addition. A calculator is fine for numbers of this size; what the signs mean is the part to learn.
       `,
     },
     {

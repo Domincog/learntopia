@@ -50,8 +50,8 @@ export default {
         { text: 'Watching a long video from start to finish without pausing' },
       ],
       explain: `
-        Pulling an idea out of memory — spaced out over days and weeks — beats re-reading every time.
-        Learntopia builds that rhythm right into the app so you do not have to plan it yourself.
+        For a test a month away, try recalling the ideas several times, with days or weeks between attempts.
+        Learntopia schedules those reviews for you.
       `,
     },
     {
@@ -61,7 +61,7 @@ export default {
       text: `
         Every lesson here follows one simple loop: **a short explanation, then you try it straight away**.
 
-        - **Mistakes cost nothing.** There are no lives, no timers and no penalties. Anything you miss comes back gently at the end for a **second look**.
+        - **Try again.** There are no lives to lose. Questions you miss on your first try come back at the end for a **second look**.
         - Tap **Hint** for a nudge. From the next screen, **Look back** at the top lets you revisit an example without losing your answer.
         - **Audio help.** Tap the speaker button at the top right to hear a screen read aloud, or tap a dotted word like alveoli to hear how it is pronounced.
 
@@ -98,11 +98,11 @@ export default {
     {
       id: 'teach-review',
       type: 'info',
-      title: 'Spaced review does the remembering for you',
+      title: 'When to review',
       text: `
-        New memories fade quickly at first. Each time you **recall** an idea just before it slips away, it snaps back to full strength and fades much more slowly next time.
+        New memories can fade quickly. Trying to **recall** an idea after a gap can make it easier to remember later.
 
-        Every lesson saves a few key ideas for you. Learntopia tracks when each one is about to fade and brings it back in the **Review** tab — after a day, then days, then weeks.
+        Each lesson saves a few key ideas. Learntopia uses your answers to estimate when to bring each one back in **Review**. The gaps can grow from days to weeks.
 
         You may also see 1 or 2 quick **warm-up questions** from earlier lessons when you start a new lesson in the same course.
       `,
@@ -113,7 +113,7 @@ export default {
         editable: false,
         reviews: [3, 10],
         alt: 'A forgetting curve over 30 days lifted back to 100 percent by reviews on days 3 and 10, falling more slowly after each review.',
-        caption: 'Each well-timed review makes a memory last longer.',
+        caption: 'In this example, the curve falls more slowly after each review.',
       },
     },
     {
@@ -149,7 +149,7 @@ export default {
       ],
       explain: `
         A review on **day 3 or 4** catches the memory after it has faded a little — giving a big boost — without letting it drop below 60%.
-        The **Review** tab times every saved idea like this automatically.
+        In **Review**, Learntopia estimates the timing for each saved idea.
       `,
     },
     {
@@ -174,7 +174,7 @@ export default {
         };
       },
       explain: `
-        Spaced review brings back each idea right as it starts to fade, stretching the gap from days to weeks to months.
+        As you recall an idea successfully, the gap before the next review can grow from days to weeks to months.
       `,
     },
     {

@@ -9,10 +9,9 @@ export default {
   requires: [],
   description:
     'Aptitude and cognitive ability tests combine fast arithmetic, number patterns, strict reading, ' +
-    'visual matrices and 3D folding—and look forbidding until you see the small set of methods underneath. ' +
-    'This course starts from scratch: it teaches the mental math shortcuts, background concepts and ' +
-    'elimination rules first, then gives you varied hands-on practice across every major test family ' +
-    'with fresh permutations for spaced review. Nothing is assumed except basic reading and whole-number counting.',
+    'visual matrices and 3D folding. Learn mental math shortcuts and ways to rule out answers, ' +
+    'then practise on mixed questions with fresh examples in review. ' +
+    'All you need to start is basic reading and whole-number counting.',
   outcomes: [
     'Compute additions, subtractions, multiplications, divisions and percentages mentally using clean shortcuts and quick estimates',
     'Solve numerical reasoning questions involving ratios, rates, word problems, tables and charts without falling for trap options',
@@ -167,7 +166,7 @@ export default {
         {
           id: 'test-strategy-mixed',
           title: 'Test Strategy & Mixed Aptitude Practice',
-          summary: 'Use two-pass pacing (quick wins first, flag hard ones) and elimination arithmetic, then tackle an interleaved mixed set spanning every cognitive test family.',
+          summary: 'Use two-pass pacing (quick wins first, flag hard ones) and elimination arithmetic, then try a mix of numerical, verbal and spatial questions.',
           minutes: 14,
         },
       ],

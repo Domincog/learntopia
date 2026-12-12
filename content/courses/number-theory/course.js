@@ -1,12 +1,12 @@
 export default {
   id: 'number-theory',
   title: 'The Secret Life of Numbers',
-  tagline: 'Primes, remainders and unbreakable codes.',
+  tagline: 'Primes, remainders and secret codes.',
   category: 'math',
   level: 'Beginner',
   color: 'orange',
   cover: 'primes',
-  description: 'Whole numbers hide patterns that took thousands of years to find, and that now guard every message you send. Arrange dots, sieve out primes, cut up rectangles and turn a cipher wheel to discover them for yourself.',
+  description: 'Whole numbers hide patterns that took thousands of years to find, and that help keep messages private today. Arrange dots, sieve out primes, cut up rectangles and turn a cipher wheel to discover them for yourself.',
   outcomes: [
     'Tell at a glance whether a number is divisible by 2, 3, 5, 9 or 10, and explain why the tests work',
     'Break any number into its prime factors',

@@ -9,25 +9,23 @@ export default {
       id: 'hook',
       type: 'choice',
       mode: 'predict',
-      title: 'The most famous trap in cognitive testing',
+      title: 'A notebook and a pen',
       text: `
         Together, a notebook and a pen cost **\\$11**. The notebook costs **\\$10 more** than the pen.
 
         **How much does the pen cost?**
-
-        Go with your first instinct—we will check it immediately!
       `,
       shuffle: false,
       options: [
-        { text: '\\$1.00', why: 'Almost everyone guesses \\$1.00 first! Check it: if the pen is \\$1, then \\$10 more makes the notebook \\$11—and together they cost \\$12, not \\$11!' },
+        { text: '\\$1.00', why: 'Check the total. If the pen is \\$1, then \\$10 more makes the notebook \\$11—and together they cost \\$12, not \\$11!' },
         { text: '\\$0.50', correct: true },
         { text: '\\$1.50', why: 'If the pen is \\$1.50, the notebook is \\$11.50—already over \\$11 by itself.' },
         { text: '\\$2.00', why: 'If the pen is \\$2, the notebook is \\$12, totalling \\$14.' },
       ],
       explain: `
-        The pen costs **\\$0.50** (and the notebook costs **\\$10.50**): **\\$10.50 + \\$0.50 = \\$11.00**, and **\\$10.50 − \\$0.50 = \\$10.00**.
+        Take away the extra \\$10 for the notebook. The remaining dollar covers **two equal parts**. Each is worth the price of one pen.
 
-        Almost everyone's first reflex is to subtract 11 − 10 = 1. That happens because our brain skips checking the gap! Next, you will learn a simple two-step visual method that makes these puzzles impossible to get wrong.
+        The pen costs **\\$0.50** and the notebook **\\$10.50**. Check both clues. Together they cost \\$11, and the difference is \\$10.
       `,
     },
     {
@@ -203,7 +201,7 @@ export default {
       type: 'info',
       title: 'Age puzzles: constant gap, double sum growth',
       text: `
-        Two facts crack almost every age puzzle on aptitude tests:
+        Two facts help with age puzzles.
         1. **The age GAP never changes:** both people age by the exact same number of years.
         2. **The age SUM grows by 2 × years:** in 5 years, *two* people together add **2 × 5 = 10 years** (not 5!).
 
@@ -308,7 +306,7 @@ export default {
       type: 'info',
       title: 'Exchange rates: More-or-Fewer + benchmark fractions',
       text: r`
-        Numerical aptitude tests almost always include a currency rate like **1 USD = 0.80 EUR** or **1 EUR = 1.25 USD**. Prevent flipping multiply vs divide with a quick **More-or-Fewer check**, and use Lesson 4's benchmark fractions to compute mentally:
+        A currency question may give you a rate like **1 USD = 0.80 EUR** or **1 EUR = 1.25 USD**. Prevent flipping multiply vs divide with a quick **More-or-Fewer check**, and use Lesson 4's benchmark fractions to compute mentally:
 
         - **0.80 = $\frac{4}{5}$** (−20%) · **1.20 = $\frac{6}{5}$** (+20%) · **1.25 = $\frac{5}{4}$** (+25%) · **1.50 = $\frac{3}{2}$** (+50%)
 

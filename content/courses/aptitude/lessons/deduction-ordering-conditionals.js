@@ -9,7 +9,7 @@ export default {
       id: 'hook',
       type: 'choice',
       mode: 'predict',
-      title: 'The If–Then trap that fools 3 out of 4 adults',
+      title: 'A parcel shipped by freight',
       text: `
         Assume this warehouse rule is 100% true:
 
@@ -21,14 +21,12 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'Parcel #42 definitely weighs over 5 kg.', why: 'That is the #1 conditional trap (**converse error**)! Could a fragile 2 kg parcel *also* ship by freight? The rule never forbade lighter parcels from shipping by freight!' },
+        { text: 'Parcel #42 definitely weighs over 5 kg.', why: 'That reverses the rule (the **converse error**). Could a fragile 2 kg parcel *also* ship by freight?' },
         { text: 'Parcel #42 definitely weighs under 5 kg.', why: 'Nothing rules out weighing over 5 kg either.' },
         { text: 'We cannot be sure of its weight from this rule alone.', correct: true },
       ],
       explain: `
-        **We cannot be sure!** The rule works in **one direction**: *over 5 kg → freight*. It never says *only* heavy parcels ship by freight (maybe fragile or oversized light parcels ship by freight too!).
-
-        In this lesson you will master two staple deductive-reasoning formats: **If–Then conditional rules** and **ranking / seating puzzles**.
+        **We cannot be sure.** The rule works in **one direction** (*over 5 kg → freight*). It never says that *only* heavy parcels go by freight.
       `,
     },
     {

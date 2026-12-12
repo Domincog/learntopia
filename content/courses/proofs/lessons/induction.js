@@ -424,5 +424,5 @@ export default {
     'It works for formulas, such as $1 + 3 + \\cdots + (2n - 1) = n^2$, and for things without formulas, such as tilings.',
     'One step that fails, like 1 → 2 for the horses, leaves everything after it unproved.',
   ],
-  next: 'Next: an idea so obvious it sounds useless. If there are more pigeons than holes, two pigeons must share.',
+  next: 'Next: if there are more pigeons than holes, two pigeons must share. What does that tell us about finding matching socks in the dark?',
 };

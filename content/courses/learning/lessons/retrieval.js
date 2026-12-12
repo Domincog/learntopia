@@ -101,8 +101,8 @@ export default {
         ['fep', 'the smell of rain on warm ground'],
       ],
       explain: `
-        Notice how that felt: a small strain, a moment of searching. You have just done what
-        Group B did. The next screen gives it a name.
+        Which pairs came to mind straight away? Which took a moment?
+        The original list was hidden, so you had to look for each pair in your memory.
       `,
     },
     {
@@ -110,16 +110,16 @@ export default {
       type: 'info',
       title: 'Pull, don’t push',
       text: `
-        Pulling an answer out of your own memory is called **retrieval practice**. The strain
-        you felt is not a sign that learning failed. **It is the learning**: each time you pull
-        a memory out, you make it easier to find next time.
+        Pulling an answer out of your own memory is called **retrieval practice**.
+        It is the learning strategy Group B used each time they closed the book.
+        If you had to search for a word, that is normal. Recalling it can make it easier to find next time.
 
         | | What happens | Example |
         |---|---|---|
         | **Pull** | The answer is hidden and you produce it | Cover the page, say what was on it, then check |
         | **Push** | The answer goes past your eyes again | Read the page once more |
 
-        Pushing feels smoother. Pulling is what builds the memory.
+        Group A kept the answers in view. Which row describes their study sessions?
       `,
     },
     {
@@ -214,8 +214,8 @@ export default {
         { text: 'fep', why: '*Fep* was the smell of rain on warm ground.' },
       ],
       explain: `
-        That is your second retrieval of a word you read exactly once. You probably know *dax*
-        better right now than if you had read the list five times.
+        The verb *dax* meant “to sneeze very quietly”. This time the meaning was the clue,
+        and the word was what you had to recall.
       `,
     },
     {
@@ -226,7 +226,7 @@ export default {
         **Roughly what did the students who practised recalling remember?**
       `,
       min: 0, max: 100, step: 5, answer: 60, tolerance: 10, unit: '%', start: 0,
-      explain: 'About 60%. And you have just made that fact more memorable by recalling it instead of scrolling back.',
+      explain: 'About 60%. That is about 20 percentage points more than the re-readers remembered after the same week.',
     },
     {
       id: 'truths',

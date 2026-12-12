@@ -7,7 +7,7 @@ export default {
   level: 'Beginner',
   color: 'violet',
   cover: 'dice',
-  description: 'Chance is famously counter-intuitive, so this course never asks you to take it on trust. You predict, then flip, roll and simulate, then find out why. Along the way you learn to spot the traps that fool almost everyone.',
+  description: 'Predict what will happen, then flip coins, roll dice and run simulations. Find out when new information changes the odds and how to judge a bet.',
   outcomes: [
     'Find a probability by counting equally likely outcomes',
     'Combine events with and, or and not, and tell independent events from dependent ones',
@@ -34,7 +34,7 @@ export default {
         {
           id: 'the-long-run',
           title: 'The Long Run',
-          summary: 'Why 10 flips mislead, 10,000 flips tell the truth, and the coin has no memory.',
+          summary: 'Compare 10 flips with 10,000 and see what a streak tells you about the next flip.',
           minutes: 10,
         },
       ],
@@ -74,7 +74,7 @@ export default {
         {
           id: 'monty-hall',
           title: 'The Monty Hall Problem',
-          summary: 'Three doors, one car, and the puzzle that fools almost everyone. Play it and see.',
+          summary: 'Three doors, one car. When the host opens a door, should you switch? Play it and see.',
           minutes: 12,
         },
       ],

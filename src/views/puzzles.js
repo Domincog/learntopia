@@ -61,7 +61,7 @@ export default {
         h('div.tip-card',
           mascot('wink', { size: 74, variant: 'face' }),
           h('div', h('div.eyebrow', 'Why puzzles?'),
-            h('p', 'Puzzles train you to stay with a problem when the next step is not obvious. That patience is the single most transferable skill in mathematics and science.')),
+            h('p', 'Puzzles give you practice deciding what to try next. If you get stuck, look for a move you can rule out and ask yourself why.')),
         ),
       ),
     );

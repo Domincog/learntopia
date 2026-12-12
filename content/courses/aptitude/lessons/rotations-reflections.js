@@ -339,7 +339,7 @@ export default {
       id: 'reflect-rotation',
       type: 'reflect',
       text: 'Describe the **Landmark-Walk Method** in two sentences, and explain why it separates a true rotation from a mirror flip much more reliably than trying to spin the whole picture in your head.',
-      model: 'Pick one distinctive landmark on the shape, walk along its spine, and note whether the branch turns to your left or right. True rotations keep that left/right turn identical at every angle, whereas mirror flips always reverse it—so you never need to hold a rotating 2D image in working memory.',
+      model: 'Pick one distinctive landmark on the shape, walk along its spine, and note whether the branch turns to your left or right. True rotations keep that left/right turn identical at every angle, whereas mirror flips always reverse it. That gives you a way to check the shape without rotating it in your head.',
     },
   ],
   recap: [
@@ -348,5 +348,5 @@ export default {
     'In **paper folding**, each halving fold **doubles** the layers ($2, 4, 8\\dots$), and unfolding mirrors holes cleanly across each crease in reverse order.',
     'A snip right on a crease merges across the crease into one larger symmetric cutout instead of separate holes.',
   ],
-  next: 'Next: step into 3D—conquer cube-folding nets with the skip-one opposite rule, the Z-rule, and 3D corner order.',
+  next: 'Next: which faces meet when you fold a flat net into a cube? Try the skip-one rule, the Z-rule and 3D corner order.',
 };

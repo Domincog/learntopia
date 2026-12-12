@@ -32,7 +32,7 @@ export default {
 
         **SCALPEL : SURGEON**  ::  **? : ?**
 
-        **Which pair matches best?** Take a guess—notice two deliberate traps lurking in the choices!
+        **Which pair matches best?**
       `,
       options: [
         { text: '**TROWEL : MASON**', correct: true },
@@ -41,11 +41,9 @@ export default {
         { text: '**WOOD : CARPENTER**', why: 'Wood is the *material* a carpenter shapes, not the tool the carpenter uses.' },
       ],
       explain: `
-        The answer is **TROWEL : MASON**!
+        A surgeon uses a scalpel. A mason uses a trowel. Both pairs put the tool first, so the match is **TROWEL : MASON**.
         - **HOSPITAL : DOCTOR** is the *topic trap* (shares the medical theme, wrong relationship).
         - **PAINTER : BRUSH** is the *direction trap* (right relationship, backwards order).
-
-        In this lesson you will learn the **Bridge-Sentence Method** and the **eight core relationship families** so analogies become crisp and predictable.
       `,
     },
     {
@@ -81,7 +79,7 @@ export default {
     {
       id: 'teach-eight-families',
       type: 'info',
-      title: 'The 8 relationship families behind almost every analogy',
+      title: 'Eight common relationships in analogies',
       text: `
         Nearly every verbal analogy on aptitude tests comes from one of **eight classic families**:
 
@@ -145,7 +143,7 @@ export default {
       },
       solution: { marks: { '0,2': 'yes', '1,0': 'yes', '2,1': 'yes' } },
       hints: ['FRUIT : MANGO is Category : Example → Direction reversed.', 'SILVER and GOLD are both metals → Two items in same group.'],
-      explain: 'Eliminating **direction reversals** (FRUIT : MANGO), **same-topic decoys** (WIRE : ELECTRICITY), and **peer-to-peer pairs** (SILVER : GOLD) clears away almost every wrong option on analogy tests.',
+      explain: 'Check for **direction reversals** (FRUIT : MANGO), **same-topic decoys** (WIRE : ELECTRICITY) and **peer-to-peer pairs** (SILVER : GOLD).',
     },
     {
       id: 'rev-analogy-tools-parts',

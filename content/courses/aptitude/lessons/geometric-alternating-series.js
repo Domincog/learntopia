@@ -30,7 +30,7 @@ export default {
         - **Odd positions (#1, #3, #5, #7):** **4, 7, 10, ?** (+3 each time) → **10 + 3 = 13**!
         - **Even positions (#2, #4, #6):** **20, 17, 14** (−3 each time).
 
-        Splitting an up-and-down sequence into **odd and even strands** makes chaotic-looking aptitude puzzles instantly transparent.
+        When a sequence keeps switching direction, try reading the **odd and even positions** separately.
       `,
     },
     {

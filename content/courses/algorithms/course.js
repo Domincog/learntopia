@@ -26,7 +26,7 @@ export default {
       title: 'Sort',
       lessons: [
         { id: 'sorting', title: 'Putting Things in Order', summary: 'Sort the way a machine must: compare two, swap two, count the cost.', minutes: 11 },
-        { id: 'divide-and-conquer', title: 'Divide and Conquer', summary: 'Split the problem, solve the halves, merge. Sorting gets fifty times cheaper.', minutes: 11 },
+        { id: 'divide-and-conquer', title: 'Divide and Conquer', summary: 'Split the problem, solve the halves, merge. Compare the work with bubble sort on 1,000 numbers.', minutes: 11 },
       ],
     },
     {

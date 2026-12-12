@@ -12,7 +12,7 @@ export default {
       text: `
         Look at the four visual tiles below. **Two things** are changing from left to right.
 
-        **Which tile belongs in the "?" box?** Take a guess—then we will learn the five-item checklist that breaks any abstract pattern open!
+        **Which tile belongs in the "?" box?**
       `,
       figure: {
         type: 'pattern-matrix',
@@ -36,8 +36,6 @@ export default {
         Track one piece at a time!
         1. **Arrow:** turns **90° clockwise** each step (up → right → down → **left**).
         2. **Orange dot:** hops clockwise around the four corners (top-left → top-right → bottom-right → **bottom-left**).
-
-        Trying to stare at the whole picture at once overwhelms working memory. Separating the puzzle into **one attribute at a time** makes it effortless!
       `,
     },
     {
@@ -54,7 +52,7 @@ export default {
         5. **Count:** Does the number of objects climb (**1, 2, 3, 4**) or drop (**4, 3, 2, 1**)?
 
         :::tip Elimination super-power
-        When TWO attributes change at once, solve **just the easiest attribute first**—that instantly eliminates two of the four options!
+        When two attributes change at once, start with **one attribute**. Rule out any options that fail that check, then test the others against the second rule.
         :::
       `,
     },
@@ -437,7 +435,7 @@ export default {
     'Scan abstract patterns one attribute at a time: **Shape · Position · Rotation · Shading · Count**.',
     'Know **90°** (quarter-turn), **45°** (eighth-turn), and **180°** (half-turn), in both clockwise (**CW**) and **anticlockwise** (**ACW**) directions.',
     'Track moving dots around the **8 perimeter slots** (2 slots = corner to corner).',
-    'When two or three rules run at once, solve the **easiest attribute first** to eliminate half the options immediately.',
+    'When two or three rules run at once, check the **easiest attribute first** and rule out options that fail it.',
   ],
   next: 'Next: scale from 1-row sequences up to full 3×3 Raven-style progressive matrices—including missing-piece distributions, visual addition and overlapping-line cancellation.',
 };

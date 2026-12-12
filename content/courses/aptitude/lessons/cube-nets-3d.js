@@ -17,8 +17,6 @@ export default {
         Cube-folding questions show a flat **net** of 6 squares and ask which 3D cube can (or cannot) be folded from it.
 
         Look at the cross net below, with face **A** highlighted in orange. **When the net folds into a closed cube, which face lands on the EXACT OPPOSITE side from A?**
-
-        Take a guess—there is a simple visual rule that spots it without folding anything!
       `,
       figure: {
         type: 'cube-net', mode: 'net', net: 'cross', faces: CUBE_FACE_SETS[0], highlight: 0, static: true,
@@ -38,7 +36,7 @@ export default {
         - **B ↔ D** (one square C between them)
         - **C ↔ F** (one square E between them)
 
-        Notice that **opposite faces can NEVER be seen together** on a 3D view of a cube—that single fact eliminates 2 or 3 wrong choices on almost every spatial test!
+        Notice that **opposite faces can NEVER be seen together** on a 3D view of a cube. Rule out any option that shows both faces of an opposite pair.
       `,
     },
     {

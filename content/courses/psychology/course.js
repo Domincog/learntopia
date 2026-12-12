@@ -11,7 +11,7 @@ export default {
   color: 'violet',
   cover: 'mind',
   requires: [],
-  description: 'Everyone is an amateur psychologist, and most of what "everyone knows" about the mind is wrong. This course treats psychology as what it is, a science that tests its guesses. You will take part in classic experiments yourself: miss something in plain sight, remember a word that was never shown, be pulled by an anchor you know is irrelevant. Along the way you will learn how conditioning shapes habits, how children build a mind, why ordinary people conform and obey, what personality and intelligence tests can and cannot tell you, and which famous findings fell apart when someone ran them again.',
+  description: 'Try classic experiments in attention, memory and judgement. What did you notice in a picture? Which words were on the list? Did a number you saw earlier influence your estimate? Along the way you will learn how conditioning shapes habits, how children build a mind, why ordinary people conform and obey, what personality and intelligence tests can and cannot tell you, and which famous findings fell apart when someone ran them again.',
   outcomes: [
     'Explain how psychologists test ideas, and why some famous findings failed to replicate',
     'Explain why perception is an active guess, and what attention lets through',
@@ -32,7 +32,7 @@ export default {
     {
       title: 'Taking in the world',
       lessons: [
-        { id: 'perception', title: 'Seeing Is Guessing', summary: 'Illusions, expectations and the gorilla nobody saw: your brain builds the world it shows you.', minutes: 13 },
+        { id: 'perception', title: 'Seeing Is Guessing', summary: 'Illusions, expectations and a gorilla in a basketball game: your brain builds the world it shows you.', minutes: 13 },
         { id: 'conditioning', title: 'Bells, Levers and Slot Machines', summary: 'How associations and consequences shape what animals and people do, and why some habits are so hard to break.', minutes: 14 },
         { id: 'memory', title: 'Memory Is Not a Recording', summary: 'Every memory is rebuilt when you use it. That is why confident witnesses can be wrong.', minutes: 14 },
       ],

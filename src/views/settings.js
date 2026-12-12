@@ -155,7 +155,7 @@ export default {
       h('header.page-head', h('h1', 'Settings')),
 
       group('You',
-        row('Name', 'Used only to greet you. It never leaves this device.', name),
+        row('Name', 'Used to greet you. Included when you sync or export your progress.', name),
         row('Daily goal', 'A small target you can hit every day beats a big one you hit sometimes.', goalPicker),
       ),
 

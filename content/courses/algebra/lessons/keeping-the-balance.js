@@ -24,7 +24,7 @@ export default {
       explain: r`
         The box and 2 kg together balance 7 kg, so the box must be $7 - 2 = 5$ kg.
 
-        You just solved an equation. The rest of this lesson is about *why* that worked.
+        That calculation solves an equation. The rest of this lesson is about *why* it works.
       `,
     },
     {

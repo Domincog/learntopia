@@ -24,7 +24,7 @@ function introCard(course, lesson, number, total, done) {
       done ? chip('Completed', { hue: 'green', icon: 'circle-check' }) : null,
       chip(`about ${lesson.minutes || 8} min`, { icon: 'clock' }),
       done ? null : chip('Hints when you want them', { icon: 'lightbulb' }),
-      done ? null : chip('Mistakes cost nothing', { icon: 'heart' }),
+      done ? null : chip('Try missed questions again', { icon: 'heart' }),
     ),
     h('div', h('a.link-btn.small', { href: href(`/course/${course.id}/${lesson.id}`) },
       done ? 'Or look through this lesson' : 'Or preview this lesson')),

@@ -17,15 +17,15 @@ import { dailyPuzzleInfo } from '../puzzles/registry.js';
 
 const TIPS = [
   'Short and often beats long and rare. Ten focused minutes a day really adds up.',
-  'Getting stuck is not failing. The struggle is where the learning happens.',
-  'Try to answer before you open a hint. Even a wrong guess primes your memory for the right one.',
-  'Reviews feel harder than re-reading. That effort is exactly what makes them work.',
-  'Sleep is when your brain files today’s lessons. Let it do its job.',
+  'Stuck on a question? Open one hint and see how far it gets you.',
+  'Before you check an answer, try saying why you chose it.',
+  'Before looking back at a lesson, jot down what you remember. Then check what you missed.',
+  'Sleep helps memories settle. Try recalling one idea from today’s lesson tomorrow morning.',
   'Explain an idea out loud as if teaching a friend. The gaps show up fast.',
   'Mixing topics feels messy, but it trains you to pick the right tool for a problem.',
-  'Feeling certain and being right are different things. Check yourself often.',
-  'A mistake you understand is worth more than a lucky right answer.',
-  'Coming back after a break? Forgetting a little first makes the re-learning stick better.',
+  'How good are your hunches? Rate your confidence in Review, then compare it with your results in Progress.',
+  'When you miss a question, compare your steps with the explanation. Where did they first differ?',
+  'Coming back after a break? Open Review to see which questions are due.',
 ];
 
 /**

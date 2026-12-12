@@ -79,11 +79,11 @@ export function lessonSummary({ course, lesson, lessonData, summary, outcome, bo
   const totalXp = summary.xp + bonusXp;
   // Lessons marked tone: 'sober' (war, slavery, genocide) end quietly: no cheering, no confetti, no mascot.
   const sober = lessonData.tone === 'sober';
-  const title = sober ? 'Lesson complete' : summary.perfect ? 'Flawless!' : summary.accuracy >= 0.65 ? 'Lesson complete!' : 'You made it through!';
+  const title = sober ? 'Lesson complete' : summary.perfect ? 'Flawless!' : 'Lesson complete!';
   const sub = sober ? 'Thank you for giving this your full attention.' : summary.perfect
-    ? 'Every answer right first time.'
-    : summary.accuracy >= 0.65 ? 'Strong work. The ideas you wrestled with are the ones that will stick.'
-      : 'That one fought back — which is exactly when the most learning happens.';
+    ? 'Every scored answer right on the first try.'
+    : summary.accuracy >= 0.65 ? 'Before you move on, try explaining one idea from this lesson in your own words.'
+      : 'Pick one question you found tricky. What would you try first next time?';
 
   setTimeout(() => { if (sober) play('step'); else { play('complete'); confetti({ count: summary.perfect ? 180 : 110 }); } }, 250);
 
@@ -98,7 +98,7 @@ export function lessonSummary({ course, lesson, lessonData, summary, outcome, bo
       h('div.summary-memory-icon', icon('review', 24)),
       h('div',
         h('div.summary-goal-title', `${plural(outcome.scheduled, 'key idea')} saved for review`),
-        h('div.small.muted', `First check-in ${relativeDays(outcome.nextDueDays || 1)}. Recalling an idea just as it starts to fade is what moves it into long-term memory.`),
+        h('div.small.muted', `First check-in ${relativeDays(outcome.nextDueDays || 1)}. Your answers help set the next review dates.`),
       ),
     ) : null;
 

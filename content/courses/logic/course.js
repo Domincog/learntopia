@@ -33,7 +33,7 @@ export default {
         {
           id: 'if-then',
           title: 'If… Then…',
-          summary: 'Four cards that fool nearly everyone, and the most misunderstood sentence in logic.',
+          summary: 'Which of four cards do you need to turn over to test an “if … then” rule?',
           minutes: 10,
         },
       ],
