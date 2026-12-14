@@ -7,7 +7,7 @@ export default {
   color: 'orange',
   cover: 'proof',
   requires: ['logic', 'algebra'],
-  description: 'Mathematics is the one place where "it has always worked so far" is not good enough. See patterns that hold a dozen times and then break, and learn the handful of argument shapes that settle a question for ever: direct proof, contradiction, induction, the pigeonhole principle and invariants. The last lesson uses them to compare infinities.',
+  description: 'How can a formula work for the first forty inputs and fail on the next? Find a counterexample, spot a gap in a convincing argument and write proofs of your own. Then use the same reasoning to compare infinite sets.',
   outcomes: [
     'Tell evidence from proof, and write a short direct proof',
     'Prove a statement by assuming the opposite and reaching a contradiction',
@@ -22,7 +22,7 @@ export default {
       lessons: [
         { id: 'evidence-is-not-proof', title: 'Evidence Is Not Proof', summary: 'Patterns that hold again and again, then fail. What it takes to be sure.', minutes: 17 },
         { id: 'contradiction', title: 'Suppose It Were False', summary: 'Assume the opposite, follow the logic, and watch it collapse.', minutes: 19 },
-        { id: 'induction', title: 'Dominoes', summary: 'Prove the first case, prove that each case knocks over the next, and all of them fall.', minutes: 20 },
+        { id: 'induction', title: 'Dominoes', summary: 'Prove the first case, prove that each case knocks over the next, and all of them fall.', minutes: 21 },
       ],
     },
     {
@@ -30,7 +30,7 @@ export default {
       lessons: [
         { id: 'pigeonhole', title: 'More Pigeons Than Holes', summary: 'How many socks must you pull from a drawer in the dark to be sure of a matching pair?', minutes: 15 },
         { id: 'invariants', title: 'What Never Changes', summary: 'To show that something cannot be done, find the quantity no move can change.', minutes: 18 },
-        { id: 'infinity', title: 'Some Infinities Are Bigger', summary: 'A hotel that is full but never turns anyone away, and a list that can never be complete.', minutes: 17 },
+        { id: 'infinity', title: 'Some Infinities Are Bigger', summary: 'A hotel that is full but never turns anyone away, and a list that can never be complete.', minutes: 18 },
       ],
     },
   ],

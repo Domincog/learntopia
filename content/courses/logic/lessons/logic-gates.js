@@ -5,13 +5,13 @@ import {
 } from '../helpers.js';
 
 const GATE_CLUES = [
-  { gate: 'AND', text: 'Its output is 1 only when **both** inputs are 1.' },
-  { gate: 'AND', text: 'A microwave oven runs only when the door is shut **and** the start button has been pressed.' },
-  { gate: 'OR', text: 'Its output is 0 only when **both** inputs are 0.' },
-  { gate: 'OR', text: 'A doorbell rings when the front button or the back button is pressed, or both.' },
+  { gate: 'AND', text: 'Its output is 1 exactly when **both** inputs are 1.' },
+  { gate: 'AND', text: 'A model microwave runs exactly when the door is shut **and** the start button has been pressed.' },
+  { gate: 'OR', text: 'Its output is 0 exactly when **both** inputs are 0.' },
+  { gate: 'OR', text: 'A doorbell rings exactly when the front button or the back button is pressed, or both.' },
   { gate: 'NOT', text: 'It has one input, and its output is always the opposite.' },
   { gate: 'NOT', text: 'A night light switches on exactly when its sensor reports that there is **no** daylight.' },
-  { gate: 'XOR', text: 'Its output is 1 when **exactly one** of its inputs is 1.' },
+  { gate: 'XOR', text: 'Its output is 1 for **one** input on, 0 for both on or both off.' },
   { gate: 'XOR', text: 'A stairway lamp has a switch at the top and one at the bottom. Flipping either one changes the lamp: it is lit when exactly one switch is up.' },
 ];
 const GATE_WHY = {
@@ -30,17 +30,17 @@ export default {
       mode: 'predict',
       title: 'What is inside a calculator?',
       text: `
-        A pocket calculator can add any two numbers you type in. Yet inside its chip there are no numbers at all,
-        only tiny parts called **gates**, each switching an electric current on or off.
+        A calculator represents numbers with electrical signals.
+        Tiny circuits called **gates** combine those signals.
 
-        **How many different kinds of gate does it take to build a machine that adds?**
+        **What is the smallest number of gate types on this list that would be enough to build an adder?**
       `,
       shuffle: false,
       columns: 1,
       options: [
-        { text: 'Three kinds are plenty', correct: true },
-        { text: 'About ten: one for each digit from 0 to 9' },
-        { text: 'Hundreds of specialised kinds' },
+        { text: 'Three kinds', correct: true },
+        { text: 'Ten kinds' },
+        { text: 'A hundred kinds' },
       ],
       explain: `
         Three is plenty: **AND**, **OR** and **NOT**, the same three ideas you met in the last lesson.
@@ -145,13 +145,14 @@ export default {
         const t = traceTask(rng);
         return {
           text: `
-            A gate sends out a 1 or a 0. **AND**: 1 only if both inputs are 1. **OR**: 1 if at least one input is 1. **NOT**: the opposite of its input.
-
             Here the switches are set to **${t.settings}**. Is the lamp on or off?
           `,
           figure: t.figure,
           options: [{ text: 'On', correct: t.lamp === 1 }, { text: 'Off', correct: t.lamp === 0 }],
-          hints: ['Start at the switches and work towards the lamp, one gate at a time.'],
+          hints: [
+            'Start at the switches and work towards the lamp, one gate at a time.',
+            'AND needs both inputs to be 1. OR accepts either or both. NOT flips its input.',
+          ],
           explain: t.explain,
         };
       },

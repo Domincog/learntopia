@@ -75,7 +75,8 @@ export default function choice(step, env) {
       role: multi ? 'checkbox' : 'radio',
       'aria-checked': 'false',
       // Math is typeset with markup screen readers handle unevenly, so give a spoken name.
-      'aria-label': /\$/.test(opt.text) || !opt.text ? (mdText(opt.text) || (opt.figure && opt.figure.alt) || `Option ${LETTERS[pos]}`) : null,
+      'aria-label': opt.spoken || (/\$/.test(opt.text) || !opt.text
+        ? mdText(opt.text) || opt.figure?.alt || `Option ${LETTERS[pos]}` : null),
       onclick: () => toggle(idx),
     },
       h('span.option-key', { 'aria-hidden': 'true' }, LETTERS[pos] || String(pos + 1)),
@@ -189,7 +190,7 @@ export default function choice(step, env) {
       return true;
     },
     picked: () => Array.from(selected),
-    optionTexts: () => order.map((idx) => step.options[idx].text),
+    optionTexts: () => order.map((idx) => step.options[idx].spoken || step.options[idx].text),
     solve() { // used by automated tests
       selected.clear();
       step.options.forEach((o, i) => { if (o.correct) selected.add(i); });

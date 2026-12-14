@@ -173,6 +173,7 @@ export default {
     {
       id: 'from-table',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         let f; let g; let df; let dg; let answer;
@@ -256,7 +257,7 @@ export default {
           const fTyped = n === 1 ? 'x' : `x^${n}`;
           const dTyped = n === 1 ? '1' : `${n}*x^${n - 1}`;
           return {
-            text: r`Differentiate with the product rule: $$ y = ${fTex}\,e^x $$` + `\n\n${typing}`,
+            text: r`Find the derivative of $$ y = ${fTex}\,e^x $$` + `\n\n${typing}`,
             prefix: r`$\dfrac{dy}{dx} =$`,
             answer: `${dTyped}*e^x + ${fTyped}*e^x`,
             display: n === 1 ? 'e^x + x*e^x' : `${n === 2 ? '2x' : `${n}x^${n - 1}`}*e^x + x^${n}*e^x`,
@@ -281,7 +282,7 @@ export default {
         const b = rng.nonzero(-6, 6);
         const fTex = lin(a, b);
         return {
-          text: r`Differentiate with the product rule: $$ y = (${fTex})\,e^x $$` + `\n\n${typing}`,
+          text: r`Find the derivative of $$ y = (${fTex})\,e^x $$` + `\n\n${typing}`,
           prefix: r`$\dfrac{dy}{dx} =$`,
           answer: `${a}*e^x + (${a}*x + ${b})*e^x`,
           display: `${a}*e^x + (${fTex})*e^x`,
@@ -423,7 +424,7 @@ export default {
         const at = p < 0 ? `(${p})` : `${p}`;
         return {
           text: r`
-            Use the quotient rule to find the slope of
+            Find the slope of
 
             $$ y = \frac{${top}}{x + ${a}} $$
 
@@ -454,13 +455,8 @@ export default {
       type: 'bucket',
       review: true,
       title: 'Which tool?',
-      text: `
-        Before differentiating, look at how the function is built. A function *inside* a function
-        calls for the chain rule. Two functions of $x$ *multiplied* call for the product rule.
-        Terms that are only added, or a number in front, need neither.
-
-        **Which rule does each of these call for?**
-      `,
+      text: 'Choose a rule for differentiating each expression as written. You can leave powers and products unexpanded.',
+      hints: ['Look for two factors that both change with $x$, or one function inside another.'],
       buckets: ['Chain rule', 'Product rule', 'Neither: term by term'],
       items: [
         { text: r`$(x^2 + 1)^5$`, bucket: 0, why: r`A function inside a function: $x^2 + 1$ inside a fifth power.` },
@@ -477,13 +473,13 @@ export default {
       id: 'both-rules',
       type: 'expr',
       stretch: true,
-      title: 'Both rules at once',
+      review: true,
       gen: (rng) => {
         if (rng.bool(0.5)) {
           const k = rng.pick([2, 3, 4, -1, -2]);
           const up = cx(k);
           return {
-            text: r`This one needs the product rule, and the chain rule inside it. Differentiate: $$ y = x\,e^{${up}} $$` + `\n\nType the exponent in brackets, like ${code('e^(2x)')}.`,
+            text: r`Find the derivative of $$ y = x\,e^{${up}} $$` + `\n\nType the exponent in brackets, like ${code('e^(2x)')}.`,
             prefix: r`$\dfrac{dy}{dx} =$`,
             answer: `e^(${k}*x) + ${k}*x*e^(${k}*x)`,
             display: `e^(${up}) ${k < 0 ? '-' : '+'} ${cx(Math.abs(k))}*e^(${up})`,
@@ -512,7 +508,7 @@ export default {
         const inside = `${a}x + ${b}`;
         const low = n - 1 === 1 ? '' : `^{${n - 1}}`;
         return {
-          text: r`This one needs the product rule, and the chain rule inside it. Differentiate: $$ y = x\,(${inside})^{${n}} $$` + '\n\nYou do not need to multiply anything out.',
+          text: r`Find the derivative of $$ y = x\,(${inside})^{${n}} $$` + '\n\nYou do not need to multiply anything out.',
           prefix: r`$\dfrac{dy}{dx} =$`,
           answer: `(${a}*x + ${b})^${n} + ${n * a}*x*(${a}*x + ${b})^${n - 1}`,
           display: `(${inside})^${n} + ${n * a}x(${inside})^${n - 1}`,

@@ -114,6 +114,7 @@ export default {
     {
       id: 'list-fill',
       type: 'fill',
+      keyboard: 'full',
       gen: (rng) => {
         const st = rng.pick(LISTS);
         const [n, cost] = rng.pick(st.packs);
@@ -214,6 +215,7 @@ export default {
     {
       id: 'good-unit',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const b = rng.pick(BATCHES);

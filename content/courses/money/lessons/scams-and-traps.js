@@ -101,6 +101,7 @@ export default {
     {
       id: 'ponzi-photo',
       type: 'numeric',
+      keyboard: 'full',
       tone: 'sober',
       gen: (rng) => {
         const periods = rng.pick([2, 3, 4]);
@@ -379,6 +380,7 @@ export default {
     {
       id: 'lottery-ev',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       tone: 'sober',
       gen: (rng) => {

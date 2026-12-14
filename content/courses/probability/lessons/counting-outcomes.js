@@ -156,8 +156,8 @@ export default {
       id: 'one-and-two',
       type: 'choice',
       text: `
-        You roll the two dice once. Which is more likely:
-        **"a 1 and a 2"** (either way round) or **"two 1s"**?
+        Roll a blue die and an orange die, both fair and independent.
+        Compare getting a 1 and a 2 in either order with getting two 1s.
       `,
       figure: {
         type: 'dice-grid', show: 'pair', counter: false, cell: 44,
@@ -165,9 +165,9 @@ export default {
         caption: 'Tap cells to mark them if it helps you count.',
       },
       options: [
-        { text: '"A 1 and a 2": it is twice as likely', correct: true },
-        { text: '"Two 1s"', why: 'Two 1s can only happen one way: blue 1 with orange 1.' },
-        { text: 'They are equally likely', why: 'Count cells. "A 1 and a 2" covers two of them: blue 1 with orange 2, and blue 2 with orange 1. "Two 1s" covers only one.' },
+        { text: 'A 1 and a 2 is twice as likely', correct: true },
+        { text: 'Two 1s is twice as likely', why: 'With two 1s, swapping the dice gives the same pair. There is just one cell for it.' },
+        { text: 'Both results have the same chance', why: 'Mark the cells for a 1 and a 2. Either die can show the 1, so there are two cells.' },
       ],
       explain: r`
         "A 1 and a 2" covers **two** cells, (1, 2) and (2, 1), so its probability

@@ -379,6 +379,7 @@ export default {
     {
       id: 'points',
       type: 'fill',
+      review: true,
       gen: (rng) => {
         const [a, b] = rng.pick([[20, 25], [10, 15], [40, 50], [5, 10], [20, 30], [50, 60], [8, 10], [25, 30], [2, 3], [10, 12], [30, 36], [40, 60]]);
         const stories = [`The share of a town's homes with solar panels goes up from **${a}%** to **${b}%**.`];

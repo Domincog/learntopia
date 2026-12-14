@@ -520,6 +520,7 @@ export default {
     {
       id: 'gap',
       type: 'numeric',
+      keyboard: 'full',
       stretch: true,
       gen: (rng) => {
         const T = rng.pick([4, 5, 6, 8, 10]);

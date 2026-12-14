@@ -14,7 +14,7 @@ export default {
     'Differentiate sums of powers of x, such as x³ − 4x + 1, with the power rule',
     'Read an integral as accumulated area, and estimate it with rectangles',
     'Explain why slopes and areas undo each other, and use that to find exact areas',
-    'Find the best value of something by looking where its slope is zero',
+    'Find a maximum or minimum by checking where the slope is zero and comparing the permitted endpoints',
     'Recognise growth in proportion to size, and say what makes the number e special',
   ],
   chapters: [
@@ -22,21 +22,21 @@ export default {
       title: 'Rates of change',
       lessons: [
         { id: 'average-vs-instant', title: 'How Fast, Right Now?', summary: 'How do you get from the average speed over a trip to the speed at a single instant?', minutes: 14 },
-        { id: 'the-derivative', title: 'The Slope Machine', summary: 'Zoom in until a curve looks straight, then record its slope everywhere.', minutes: 15 },
-        { id: 'derivative-rules', title: 'Spotting the Pattern', summary: 'Measure a few slopes and discover the power rule for yourself.', minutes: 14 },
+        { id: 'the-derivative', title: 'The Slope Machine', summary: 'Zoom in until a curve looks straight, then record its slope everywhere.', minutes: 16 },
+        { id: 'derivative-rules', title: 'Spotting the Pattern', summary: 'Measure a few slopes and discover the power rule for yourself.', minutes: 15 },
       ],
     },
     {
       title: 'Accumulation',
       lessons: [
         { id: 'area-under-curves', title: 'Adding Up Slices', summary: 'Distance is area under a speed graph. Trap it between rectangles.', minutes: 16 },
-        { id: 'fundamental-theorem', title: 'The Big Connection', summary: 'Why finding areas is finding slopes, run backwards.', minutes: 15 },
+        { id: 'fundamental-theorem', title: 'The Big Connection', summary: 'Why finding areas is finding slopes, run backwards.', minutes: 16 },
       ],
     },
     {
       title: 'Calculus at work',
       lessons: [
-        { id: 'optimization', title: 'Finding the Best', summary: 'The biggest pen, the best price, the largest box: look where the slope is zero.', minutes: 17 },
+        { id: 'optimization', title: 'Finding the Best', summary: 'The biggest pen, the best price, the largest box: look where the slope is zero.', minutes: 18 },
         { id: 'own-slope', title: 'The Curve That Is Its Own Slope', summary: 'Growth in proportion to size, the number e, and why 3% a year is not small.', minutes: 16 },
       ],
     },

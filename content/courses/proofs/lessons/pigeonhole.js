@@ -111,8 +111,7 @@ export default {
       type: 'fill',
       title: 'The same number of hairs',
       text: r`
-        A human head has roughly 100,000 hairs, and nobody has anywhere near a million.
-        Take a city of 2 million people.
+        In a city of 2 million people, suppose each person has fewer than a million hairs on their head at the same instant.
 
         **Are there two people in it with exactly the same number of hairs on their heads?**
       `,
@@ -327,6 +326,7 @@ export default {
     {
       id: 'three-alike',
       type: 'numeric',
+      review: true,
       stretch: true,
       gen: (rng) => {
         const c = rng.int(3, 7);
@@ -392,7 +392,7 @@ export default {
         const m = Math.ceil(students / 12);
         return {
           text: `
-            A class has **${students} students**. Sort them by the month of their birthday: 12 holes, ${students} pigeons.
+            A class has **${students} students**. Consider their birth months.
 
             **Which of these is certain?**
           `,
@@ -411,20 +411,19 @@ export default {
     {
       id: 'reflect',
       type: 'reflect',
-      text: r`
-        The pigeonhole principle proves that two people in a big city have exactly the same number
-        of hairs, without saying who they are.
-
-        **Is that a real proof? Why?**
+      text: `
+        In a city of two million people, suppose each person has fewer
+        than a million hairs on their head. Can we prove two people have
+        the same count without identifying them? What does the proof assume?
       `,
-      model: r`
-        Yes. A proof has to make the claim certain, and this one does: with two million people
-        and at most a million possible hair counts, it is impossible for everybody to be different.
+      model: `
+        Yes. The possible counts start at zero and end at 999,999, giving
+        a million possibilities. If no two counts matched, we could have
+        at most a million people. The city has twice that many.
 
-        It does not find the two people, and it does not need to, because the claim was only that
-        they exist. That is typical of the pigeonhole principle: it guarantees a coincidence
-        without locating it. Finding the pair would take months of counting. Knowing that there
-        is one takes two lines.
+        This proves a pair exists given the limit on hair counts.
+        Whether the limit holds in a particular population is a separate
+        question about the world.
       `,
     },
   ],

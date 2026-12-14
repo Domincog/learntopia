@@ -681,6 +681,10 @@ test('circle: fixed facts', () => {
   near(sind(150), 0.5, 1e-12); near(sind(30), 0.5, 1e-12); near(cosd(150), -cosd(30), 1e-12); near(round(cosd(150), 3), -0.866);
   assert.match(correctOption(fixed(L3, 'hook')).text, /^0\.5 m/);
   near(round(sind(35), 3), 0.574); near(round(cosd(35), 3), 0.819);
+  const coords = fixed(L3, 'coords');
+  assert.doesNotMatch(coords.text, /0\.574/);
+  assert.match(coords.hints[0], /0\.574/);
+  assert.match(correctOption(coords).text, /\$y\$-coordinate/);
   const axis = fixed(L3, 'axis');
   assert.deepEqual(axis.blanks.map((b) => b.numbers[0]), [sind(90), cosd(90), cosd(180), sind(270)].map((v) => Math.round(v)));
   const sq = fixed(L3, 'half-square');
@@ -788,6 +792,8 @@ test('radians: radians to degrees', () => {
 
 test('radians: arc length is radius × angle', () => {
   eachVariant(L4, 'arc-length', (step) => {
+    assert.doesNotMatch(step.text, /radius × angle|s = r/);
+    assert.match(step.hints.join(' '), /s = r\\theta/);
     const [first, second] = bolds(step.text);
     const r = firstNumber(first);
     const unit = /([a-z]+)$/.exec(first)[1];
@@ -808,6 +814,7 @@ test('radians: arc length is radius × angle', () => {
 
 test('radians: arc length when the angle is given in degrees', () => {
   eachVariant(L4, 'arc-degrees', (step) => {
+    assert.ok(step.review, 'the change of units also comes back');
     const [first, second] = bolds(step.text);
     const r = firstNumber(first);
     const deg = Number(/^(\d+)°$/.exec(second)[1]);
@@ -1207,6 +1214,8 @@ test('triangles: the third side by the law of cosines is the third side of the d
 test('triangles: an angle from three sides', () => {
   const found = new Set();
   eachVariant(L6, 'cos-angle', (step) => {
+    assert.doesNotMatch(step.text, /law of cosines|\\cos C =/);
+    assert.match(step.hints[0], /\\cos C =/);
     const [a, b, c] = /\$a = (\d+)\$, \$b = (\d+)\$ and \$c = (\d+)\$/.exec(step.text).slice(1).map(Number);
     assert.ok(a + b > c && a + c > b && b + c > a, 'a real triangle');
     // build it: C at the origin, B along the x-axis, A where the two circles (radius b about C, radius c about B) meet
@@ -1225,7 +1234,8 @@ test('triangles: an angle from three sides', () => {
     assert.equal(step.wrong.length, step.answer === 90 ? 0 : 1);
     near(cosd(60), 0.5, 1e-12); near(cosd(90), 0, 1e-12); near(cosd(120), -0.5, 1e-12);
     assert.ok(step.explain.includes(`= ${cosd(step.answer) === 0 ? 0 : tidy4(cosd(step.answer))}$, so $C = ${step.answer}^\\circ$`), step.explain);
-    assert.ok(step.hints[1].includes(`\\dfrac{${a * a + b * b - c * c}}{${2 * a * b}}`));
+    assert.ok(step.hints[1].includes(`\\dfrac{${a}^2 + ${b}^2 - ${c}^2}`));
+    assert.ok(step.hints[2].includes(`\\dfrac{${a * a + b * b - c * c}}{${2 * a * b}}`));
   });
   assert.equal(found.size, 3);
 });
@@ -1485,7 +1495,7 @@ test('every lesson: shape, one right answer per choice, no broken text, no "wron
     const lesson = lessons[id];
     assert.ok(lesson.steps.length >= 12 && lesson.steps.length <= 18, `${id}: ${lesson.steps.length} steps`);
     const reviews = lesson.steps.filter((s) => s.review);
-    assert.equal(reviews.length, id === 'right-triangle-ratios' ? 5 : 4, `${id}: review coverage`);
+    assert.equal(reviews.length, ['right-triangle-ratios', 'radians'].includes(id) ? 5 : 4, `${id}: review coverage`);
     if (id === 'right-triangle-ratios') assert.ok(reviews.some((s) => s.id === 'label-sides'));
     assert.ok(lesson.steps.filter((s) => s.type === 'interact').length >= 2, `${id}: at least two hands-on steps`);
     assert.ok(lesson.recap.length >= 3 && lesson.recap.length <= 4, `${id}: recap`);

@@ -261,6 +261,7 @@ export default {
     {
       id: 'percent',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const n = rng.pick([4, 5, 8, 10, 20, 25, 50]);
@@ -291,22 +292,26 @@ export default {
     {
       id: 'not-equal',
       type: 'choice',
-      title: 'When counting goes wrong',
-      text: r`
-        This spinner has three sections: red, blue and green.
-
-        **Is the probability of landing on red $\frac{1}{3}$?**
+      review: true,
+      title: 'A three-colour spinner',
+      text: `
+        You spin the wheel. Every angle is equally likely.
+        What is the probability of landing on **red or green**?
       `,
       figure: UNEVEN_SPINNER,
       options: [
-        { text: 'Yes: red is 1 of the 3 sections', why: 'Counting sections only works when they are all the same size. The red one is twice as big as each of the others.' },
-        { text: r`No: it is $\frac{1}{2}$`, correct: true },
-        { text: r`No: it is $\frac{2}{3}$`, why: 'Red is the biggest section, but look how much of the circle it covers: half, not two thirds.' },
+        { text: '$\\frac{1}{4}$', why: 'That covers green alone. Include red too.' },
+        { text: '$\\frac{1}{2}$', why: 'The red region takes up half the wheel. Green adds another quarter.' },
+        { text: '$\\frac{2}{3}$', why: 'Two of the three colours would win, but the regions have different sizes. Compare their angles.' },
+        { text: '$\\frac{3}{4}$', correct: true },
       ],
       explain: r`
-        "Outcomes you want ÷ all outcomes" only works when the outcomes you
-        count are **equally likely**. So cut the circle into four equal
-        quarters: red covers 2 of the 4, and $P(\text{red}) = \frac{2}{4} = \frac{1}{2}$.
+        Divide the circle into four **equally likely** quarters.
+        Red takes two quarters and green takes one. The chance is
+        $\frac{2}{4} + \frac{1}{4} = \frac{3}{4}$.
+
+        Counting colour names would give blue the same chance as red
+        even though its angle is half as large.
       `,
     },
     {

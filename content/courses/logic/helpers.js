@@ -543,6 +543,13 @@ export function traceTask(rng) {
   const c = TRACE_CIRCUITS[index];
   const bits = c.inputs.map(() => rng.int(0, 1));
   const lamp = c.f(...bits);
+  const source = (id) => {
+    const i = c.gates.findIndex(g => g.id === id);
+    return i < 0 ? `switch ${id}` : `gate ${i + 1}`;
+  };
+  const wiring = c.gates.map((g, i) =>
+    `Gate ${i + 1} (${g.type}) takes ${g.in.map(source).join(' and ')}.`);
+  wiring.push(`Gate ${c.gates.findIndex(g => g.id === c.from) + 1} feeds the lamp.`);
   return {
     index,
     bits,
@@ -553,7 +560,7 @@ export function traceTask(rng) {
       inputs: c.inputs.map((id, i) => ({ id, value: bits[i], locked: true })),
       gates: c.gates,
       outputs: [{ id: 'lamp', from: c.from, label: 'Lamp' }],
-      alt: `A circuit with switches ${c.inputs.map((id, i) => `${id} = ${bits[i]}`).join(', ')}, feeding ${c.gates.map((g) => `${g.type === 'NOT' ? 'a NOT' : `an ${g.type}`} gate`).join(', then ')} and a lamp.`,
+      alt: wiring.join(' '),
     },
     explain: `${c.walk(...bits)}, so the lamp gets **${lamp}**: it is ${lamp ? 'on' : 'off'}.`,
   };

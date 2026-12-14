@@ -42,7 +42,7 @@ export function defaultState(now = clock.now()) {
       reviewSize: 10,    // max items per review session
       retention: 0.9,    // target recall probability for the scheduler
       confidence: true,  // ask "how sure are you?" during reviews
-      warmup: true,      // start lessons with a couple of due review questions from the same course
+      warmup: true,      // offer up to two due questions, including a related skill from another course
       supportNote: true, // show a short note about supporting the project when a course is finished
     },
     xp: 0,

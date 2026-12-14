@@ -34,7 +34,7 @@ export default {
           id: 'if-then',
           title: 'If… Then…',
           summary: 'Which of four cards do you need to turn over to test an “if … then” rule?',
-          minutes: 13,
+          minutes: 14,
         },
       ],
     },

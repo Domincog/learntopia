@@ -417,16 +417,11 @@ export default {
       gen: (rng) => {
         const item = rng.pick(SHORT);
         return {
-          text: r`
-            Often the derivative of the inside is there only up to a constant factor. That is
-            no obstacle: a number can be supplied and paid back.
-
-            Here $u = ${item.uTex}$ has $du = ${item.du}\,dx$. The integrand only offers $${item.have ? `${item.have}\\,` : ''}dx$, which is $${item.part}\,du$.
-          `,
+          text: 'Find the missing divisor that makes this antiderivative correct.',
           template: r`$\displaystyle\int ${item.fTex}\,dx \;=\; ${item.top} \;\div$ [[${item.den}]] $\;+\;C$`,
           hints: [
-            r`In terms of $u$ the integral is $\displaystyle\int ${item.inU}\,du$.`,
-            'Whatever number you choose, you can test it: differentiate your answer and see whether the integrand comes back.',
+            r`Here $u = ${item.uTex}$ has $du = ${item.du}\,dx$. The integrand only offers $${item.have ? `${item.have}\\,` : ''}dx$, which is $${item.part}\,du$.`,
+            r`In terms of $u$ the integral is $\displaystyle\int ${item.inU}\,du$. Check the result by differentiating.`,
           ],
           explain: r`
             $\displaystyle\int ${item.fTex}\,dx = \int ${item.inU}\,du = ${item.mid} + C = \dfrac{${item.top}}{${item.den}} + C$.
@@ -498,6 +493,7 @@ export default {
     {
       id: 'definite',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const q = rng.pick(DEFINITE);
@@ -505,7 +501,7 @@ export default {
         const uPower = q.n === 1 ? 'u' : `u^{${q.n}}`;
         return {
           text: r`
-            Use the substitution $u = ${q.gTex}$ to work out
+            Evaluate the definite integral
 
             $$ \int_{${q.a}}^{${q.b}} ${q.dTex}\,(${q.gTex})${power}\,dx $$
           `,
@@ -515,7 +511,7 @@ export default {
             [q.topOnly, r`That is the value at the upper limit only. Subtract the value at the lower limit, $u = ${q.lo}$.`],
           ],
           hints: [
-            r`$du = ${q.dTex}\,dx$, so the integral is $\displaystyle\int ${uPower}\,du$. What are the limits for $u$?`,
+            r`Try the substitution $u = ${q.gTex}$. Then $du = ${q.dTex}\,dx$, so the integral is $\displaystyle\int ${uPower}\,du$. What are the limits for $u$?`,
             r`$u$ runs from ${q.lo} to ${q.hi}, and an antiderivative of $${uPower}$ is $\dfrac{u^{${q.n + 1}}}{${q.n + 1}}$.`,
           ],
           explain: r`

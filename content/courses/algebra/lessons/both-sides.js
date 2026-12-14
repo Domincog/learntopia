@@ -259,17 +259,23 @@ export default {
       type: 'info',
       title: 'When every x cancels',
       text: r`
-        That scale had the **same number of boxes** on both pans. Subtracting $2x$ from both sides removes every $x{:}$
+        The scale had two boxes on each pan. Removing both pairs leaves
+        3 weights against 5. No choice of box weight can make those equal.
 
         $$ 2x + 3 = 2x + 5 \;\longrightarrow\; 3 = 5 $$
 
-        $3 = 5$ is never true, so no value of $x$ works. The equation has **no solution**.
+        Now put the **same** loose weights on both pans. The pans balance
+        whether a box weighs 1 kg, 4 kg or anything else.
+
+        $$ 2x + 3 = 3 + 2x \;\longrightarrow\; 3 = 3 $$
 
         :::key
-        The same number of $x\text{'s}$ on both sides, with different numbers left over: **no solution**. Different numbers of $x\text{'s}{:}$ **exactly one solution**.
+        If every $x$ cancels, read what remains. A false statement means
+        **no solution**. A true one means **every value works**.
         :::
 
-        That one solution may be zero:
+        If a nonzero multiple of $x$ remains, there is **exactly one solution**.
+        That solution can be zero. Here we take away $2x$ from each side.
 
         $$ 6x = 2x \;\longrightarrow\; 4x = 0 \;\longrightarrow\; x = 0 $$
       `,
@@ -279,21 +285,21 @@ export default {
       type: 'bucket',
       stretch: true,
       review: true,
-      text: r`Subtract the $x\text{'s}$ from both sides in your head, then sort. **Does each equation have a solution?**`,
-      buckets: ['Exactly one solution', 'No solution'],
+      text: r`How many values of $x$ make each equation true?`,
+      buckets: ['Exactly one solution', 'No solution', 'Every value works'],
       items: [
-        { text: r`$5x = 3x + 8$`, bucket: 0, why: r`Look again at $5x = 3x + 8.$ Subtract $3x$ and you get $2x = 8,$ so $x = 4$ works.` },
-        { text: r`$2x = 2x + 6$`, bucket: 1, why: r`Look again at $2x = 2x + 6.$ Subtract $2x$ and you get $0 = 6,$ which is never true.` },
-        { text: r`$3x = x$`, bucket: 0, why: r`Look again at $3x = x.$ Subtract $x$ and you get $2x = 0,$ so $x = 0.$ Zero is a perfectly good solution.` },
-        { text: r`$x + 7 = x$`, bucket: 1, why: r`Look again at $x + 7 = x.$ Subtract $x$ and you get $7 = 0,$ which is never true.` },
-        { text: r`$4x = x + 9$`, bucket: 0, why: r`Look again at $4x = x + 9.$ Subtract $x$ and you get $3x = 9,$ so $x = 3$ works.` },
-        { text: r`$3x + 1 = 3x$`, bucket: 1, why: r`Look again at $3x + 1 = 3x.$ Subtract $3x$ and you get $1 = 0,$ which is never true.` },
+        { text: r`$5x = 3x + 8$`, bucket: 0, why: r`Subtract $3x$. That leaves $2x = 8$, so only $x = 4$ works.` },
+        { text: r`$2x = 2x + 6$`, bucket: 1, why: r`Subtract $2x$. No value of $x$ can make $0 = 6$ true.` },
+        { text: r`$3x = x$`, bucket: 0, why: r`Subtract $x$. In $2x = 0$ there is still an $x$ to find. Its value is zero.` },
+        { text: r`$x + 7 = 7 + x$`, bucket: 2, why: r`Removing $x$ from both sides leaves $7 = 7$. Changing $x$ cannot spoil that equality.` },
+        { text: r`$4x + 3 = 2x + 2x + 3$`, bucket: 2, why: r`Two lots of $2x$ make $4x$. Both sides say $4x + 3$ whatever $x$ is.` },
+        { text: r`$3x + 1 = 3x$`, bucket: 1, why: r`The left side has one more than the right for every $x$.` },
       ],
       hints: [
-        r`For each equation, compare the piles: how many $x\text{'s}$ are on the left, and how many on the right?`,
-        r`If the piles are equal, the $x\text{'s}$ cancel completely. Is the statement that is left true or false?`,
+        r`Count the boxes on each side. Remove matching pairs.`,
+        r`If all the boxes go, are the weights left behind equal?`,
       ],
-      explain: r`If both sides have the **same number of $x\text{'s}$** but different numbers left over, the $x\text{'s}$ cancel and leave something false, such as $0 = 6.$ If the piles of $x\text{'s}$ differ, there is exactly one solution, and it may well be 0.`,
+      explain: r`In $2x = 0$, only zero works. In $0 = 0$, the equation is already true for every $x$. In $0 = 6$, nothing you put in for $x$ can fix the mismatch.`,
     },
     {
       id: 'reflect',
@@ -310,7 +316,7 @@ export default {
     'An $x$ can be taken away from both sides, just like a weight.',
     r`Clear the smaller pile of $x\text{'s},$ then solve the two-step equation that is left.`,
     'Check by working out both sides with your answer: they must match.',
-    r`If the $x\text{'s}$ cancel and leave something false, such as $3 = 5,$ there is no solution.`,
+    r`If all the $x$ terms cancel, a true statement means every value works. A false one means none does.`,
   ],
   next: 'Next: where do expressions like $2n + 1$ come from? From patterns that grow.',
 };

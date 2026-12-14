@@ -218,10 +218,15 @@ test('what-are-the-chances: fixed steps', () => {
     assert.ok(Math.abs(value * 100 - Number(right.replace('%', ''))) < 1e-9, `${left} = ${right}`);
   }
 
-  // the uneven spinner: red covers half of the circle (two of four equal quarters)
+  // Add the angles of the two unequal sectors. Counting colour names gives a different result.
   const spinner = fixed('what-are-the-chances', 'not-equal');
   assert.match(spinner.figures[0].alt, /red section covers half .* blue and the green section cover a quarter each/);
-  assert.match(spinner.options.find((o) => o.correct).text, /\\frac\{1\}\{2\}/);
+  assert.ok(spinner.review);
+  assert.match(spinner.text, /red or green/);
+  for (const option of spinner.options) {
+    const [, a, b] = must(/\\frac\{(\d+)\}\{(\d+)\}/, option.text);
+    assert.equal(!!option.correct, Number(a) / Number(b) === (180 + 90) / 360);
+  }
 
   const truths = fixed('what-are-the-chances', 'truths');
   assert.deepEqual(truths.options.filter((o) => o.correct).map((o) => o.text.slice(0, 22)), ['A probability of 0.25,', 'A probability can neve']);
@@ -1019,6 +1024,33 @@ test('monty-hall: staying, switching and the blind host, by exact enumeration', 
   assert.deepEqual(rules.options.map((o) => !!o.correct), [true, true, true, false, false]);
 });
 
+test('expected value: a lower maximum can cost more on average', () => {
+  const step = fixed('expected-value', 'insurance');
+  const [, n, repair, premium] = must(/1 in (\d+) chance of a ([\d,]+)-coin repair.*costs (\d+) coins/, plain(step.text)).map(int);
+  const costs = Array.from({ length: n }, (_, i) => i === 0 ? repair : 0);
+  assert.equal(costs.reduce((sum, x) => sum + x, 0) / n, 100);
+  assert.ok(premium > 100 && premium < Math.max(...costs));
+  assert.equal(step.options.find((o) => o.correct).text, 'Higher average cost, lower worst-case cost');
+  const draw = fixed('expected-value', 'lottery');
+  assert.match(plain(draw.text), /100 equally priced tickets at 2 coins each and awards 100 coins/);
+  assert.match(draw.options.find((o) => o.correct).text, /loss of 1 coin/);
+});
+
+test('monty-hall: compare actual wins to the recorded, non-void rounds', () => {
+  const signs = new Set();
+  for (const step of variants('monty-hall', 'host-record')) {
+    const [, n, first, voids] = must(/(\d+) rounds\. The first pick was right (\d+) times\. The host revealed the prize (\d+) times/, plain(step.text)).map(Number);
+    const outcomes = Array.from({ length: n }, (_, i) => i < first ? 'stay' : i < first + voids ? 'void' : 'switch');
+    const played = outcomes.filter((v) => v !== 'void');
+    const won = played.filter((v) => v === 'switch').length;
+    assert.ok(won > 0 && won < played.length);
+    assert.deepEqual(step.blanks.map((b) => b.numbers[0]), [played.length, won, won / played.length]);
+    assert.equal(step.review, true);
+    signs.add(Math.sign(won / played.length - 0.5));
+  }
+  assert.deepEqual(signs, new Set([-1, 1]));
+});
+
 test('monty-hall: switching with n doors', () => {
   const sizes = new Set();
   for (const s of variants('monty-hall', 'n-doors')) {
@@ -1103,6 +1135,7 @@ const SERVES = [
   ['monty-hall', 'teach-host', 'why-stay', ['knows where the car is', 'goat', 'offers you the switch']],
   ['monty-hall', 'teach-two-doors', 'not-fifty', ['first pick was right', 'picked blindly', '\\frac{2}{3}']],
   ['monty-hall', 'example-many-doors', 'n-doors', ['first pick', '\\frac{7}{8}', ':::example']],
+  ['monty-hall', 'teach-rules', 'host-record', ['rounds in which a switch is offered', 'void rounds']],
   ['monty-hall', 'teach-rules', 'rules', ['knows where the car is', 'always shows a goat', 'always offers the switch', 'blindly', 'only when you have picked the car']],
 ];
 
@@ -1149,8 +1182,13 @@ test('teach before you ask: each teaching screen comes before the step it serves
   }
   // terms that a later step uses are explained where they first appear
   assert.match(plain(raw('counting-outcomes', 'at-least-one-six').text), /or the orange die shows 6, or both do/);
-  assert.match(plain(raw('the-long-run', 'sort').text), /gambler's fallacy is the belief that a result is "due"/);
-  assert.match(plain(raw('bayes', 'second-test').text), /new crowd is the 98 people who tested positive once: 9 ill and 89 healthy/);
+  assert.match(plain(raw('the-long-run', 'sort').hints[0]), /gambler's fallacy is the belief that a result is "due"/);
+  const retest = fixed('bayes', 'second-test');
+  assert.match(plain(retest.text), /98 people tested positive once\. Of these, 9 have the illness and 89 do not/);
+  assert.match(plain(retest.text), /rates still apply within each group/);
+  assert.equal(retest.review, true);
+  assert.equal(Math.round(100 * 9 * 0.9 / (9 * 0.9 + 89 * 0.09)), 50);
+  assert.equal(Math.round(100 * 9 / 98), 9, 'copying the first result leaves the first fraction unchanged');
 });
 
 test('teach before you ask: the worked examples are right, and are not questions the practice steps can ask', () => {

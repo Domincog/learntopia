@@ -88,30 +88,38 @@ export default {
       solution: { weights: LOADED, n: 30 },
       hints: ['Tap a bar in the small "one die" chart to change that face\'s weight. Then move the slider to 30.'],
       explain: `
-        A bell again. Its centre and its width depend on how you loaded the die. Its *shape* does not.
+        Compare the spread of the bars with the orange curve. With a very
+        lopsided die, 30 rolls may still leave a long tail.
 
-        With few dice your loading still shows through, and a very lopsided die needs more dice before
-        the bars hug the orange line. But they get there.
+        Try leaving only 1 and 6 possible. Each 6 adds five to the total
+        you would get from all ones. The bars are five apart, even when
+        their overall outline begins to look like a bell.
       `,
     },
     {
       id: 'clt',
       type: 'info',
       title: 'The central limit theorem',
-      text: `
-        What you just saw is one of the most remarkable facts in mathematics.
+      text: r`
+        A loaded die may show mostly ones. Add 30 independent rolls and
+        very different sequences can give the same middle total. Extreme
+        totals have fewer ways to occur.
 
         :::key
-        Add up many **independent** random quantities, none of which dominates the rest, and the total
-        follows, very nearly, a bell-shaped curve: the **normal curve**. The shape of the individual pieces hardly matters.
+        For **independent** draws from the same distribution with a finite,
+        positive variance, the sum, measured in standard deviations from
+        its mean, approaches a **normal curve** as the number of draws grows.
+        This is one form of the **central limit theorem**.
         :::
 
-        This is the **central limit theorem**. Its proof is beyond this course, so the charts are your
-        evidence. It explains why bells turn up everywhere. A person's height, the error in a careful
-        measurement, the number of heads in 1000 flips: each is, at least roughly, the sum of many small, separate effects.
+        The normal curve is the smooth bell in the plots. Its mean fixes
+        the centre and its standard deviation sets the width. The plots
+        illustrate the theorem. They cannot prove it for all distributions.
 
-        A normal curve is fixed by two numbers: its mean and its standard deviation. So the next question
-        is how those two behave when you add things up.
+        **How many draws are enough?** Imagine 100 independent tickets,
+        each with a 1 in 1,000 chance of a prize. The chance of no prize
+        is $0.999^{100}$, about 90%. The count piles up at zero. Even 100
+        draws can be too few when a success is rare.
       `,
     },
     {
@@ -121,7 +129,7 @@ export default {
       text: `
         One fair die has a standard deviation of **1.71**. Adding dice makes the total wobble more.
 
-        **How many dice does it take for the total to have exactly twice that SD: 3.42?**
+        **How many independent dice give twice that SD, about 3.42?**
       `,
       widget: {
         type: 'dice-sum-lab', n: 1, nRange: [1, 12], die: false, readouts: ['sd'],
@@ -248,11 +256,12 @@ export default {
       id: 'four-times',
       type: 'numeric',
       stretch: true,
+      review: true,
       gen: (rng) => {
         const f = rng.pick([2, 3, 4, 5, 10]);
         const scene = rng.pick([
-          { n0: rng.pick([100, 400, 500]), text: (n0) => `A poll asks **${n0} people**, chosen at random and independently of each other. Its result wobbles from one poll to the next, and the pollster wants the standard deviation of the result to be **${f} times smaller**.\n\n**How many people must be asked?**`, unit: 'people' },
-          { n0: rng.pick([6, 8, 12]), text: (n0) => `A lab reports the average of **${n0} independent measurements**. It wants the standard deviation of that average to be **${f} times smaller**.\n\n**How many measurements must it average?**`, unit: 'measurements' },
+          { n0: rng.pick([100, 400, 500]), text: (n0) => `A poll asks **${n0} people**, chosen at random and independently of each other. The pollster wants to divide the standard deviation of the sample proportion by **${f}**, keeping the question and population the same.\n\n**How many people must be asked?**`, unit: 'people' },
+          { n0: rng.pick([6, 8, 12]), text: (n0) => `A lab reports the average of **${n0} independent measurements**. It wants to divide the standard deviation of that average by **${f}**, keeping the same measurement process.\n\n**How many measurements must it average?**`, unit: 'measurements' },
         ]);
         const n0 = scene.n0;
         const answer = n0 * f * f;
@@ -268,7 +277,7 @@ export default {
             'The SD of an average shrinks like 1 divided by the square root of the number of pieces.',
             `To divide the SD by ${f}, the square root of the number must grow ${f} times. So the number itself must grow ${f} × ${f} times.`,
           ],
-          explain: r`The SD of an average is the SD of one piece divided by $\sqrt{n}$, where $n$ is the number of pieces. To make it ${f} times smaller, $\sqrt{n}$ must be ${f} times larger, so $n$ must be $${f}^2 = ${f * f}$ times larger: $${n0} \times ${f * f} = ${commas(answer)}$ ${scene.unit}.`,
+          explain: r`The SD of an average is the SD of one piece divided by $\sqrt{n}$, where $n$ is the number of pieces. To divide it by ${f}, $\sqrt{n}$ must be ${f} times larger, so $n$ must be $${f}^2 = ${f * f}$ times larger: $${n0} \times ${f * f} = ${commas(answer)}$ ${scene.unit}.`,
         };
       },
     },
@@ -425,30 +434,33 @@ export default {
       type: 'bucket',
       review: true,
       text: `
-        The central limit theorem needs **many** pieces that are **independent**, with **no single piece dominating**.
-
-        **Where should you expect a bell-shaped distribution?**
+        For which of these would a normal curve be a reasonable
+        approximation? Watch for outcomes that move together or events
+        that are still rare in a sample of this size.
       `,
       buckets: ['Expect a bell', 'Do not count on one'],
       items: [
-        { text: 'The total of 50 rolls of a die', bucket: 0, why: 'Fifty independent pieces of similar size: just what the theorem needs.' },
-        { text: 'The number of heads in 400 flips of a coin', bucket: 0, why: 'A sum of 400 independent flips, each worth 0 or 1.' },
-        { text: 'The average of 30 independent weighings of the same object', bucket: 0, why: 'An average is a total divided by a fixed number, so it has the same shape as the total.' },
-        { text: 'The total prize money won by 1,000 lottery players', bucket: 1, why: 'One jackpot can outweigh all the other prizes put together. A single piece dominates.' },
-        { text: 'The total flood damage to 1,000 houses on the same river', bucket: 1, why: 'The houses flood together or not at all: the pieces are far from independent.' },
+        { text: 'The total of 50 rolls of a fair die, rolled independently', bucket: 0, why: 'Fifty independent pieces of similar size: just what the theorem needs.' },
+        { text: 'The number of heads in 400 flips of a fair coin, flipped independently', bucket: 0, why: 'A sum of 400 independent flips, each worth 0 or 1.' },
+        { text: 'The average of 30 independent weighings with small, roughly symmetric errors', bucket: 0, why: 'An average is a total divided by a fixed number, so it has the same shape as the total.' },
+        { text: 'The total prize for 1,000 lottery players when the only prize pays once in a million plays on average', bucket: 1, why: 'Almost every such group wins nothing. A single jackpot changes the total sharply.' },
+        { text: 'The number of wins in 400 independent draws, each with a 1 in 2,000 chance of winning', bucket: 1, why: 'Even after 400 draws there is about an 82% chance of zero wins. The count is still lopsided.' },
+        { text: 'The total flood damage to 1,000 houses on the same river', bucket: 1, why: 'One flood can damage hundreds of houses, so the losses are linked.' },
         { text: 'The result of one roll of one die', bucket: 1, why: 'Nothing has been added up. One die is flat, not bell-shaped.' },
       ],
       explain: `
-        Many pieces, independent of each other, none of them dominant: then a bell. Take away any one
-        of the three conditions and the theorem makes no promise.
+        For fair rolls and flips, large independent samples give a good
+        approximation near the centre. A rare event can still leave
+        most counts at zero. One storm can affect many houses together.
+        The number of observations alone cannot settle the question.
       `,
     },
   ],
   recap: [
-    'Add up many independent random quantities, none dominating, and the total follows a **normal curve**: the central limit theorem.',
+    'For independent draws from one distribution with finite, positive variance, a **normal curve** can approximate a sum or average as the sample grows.',
     'The SD of a total grows like $\\sqrt{n}$. The SD of an average shrinks like $1/\\sqrt{n}$.',
     'A **z-score** counts SDs from the mean. About 68%, 95% and 99.7% of a normal curve lie within 1, 2 and 3 SDs.',
-    'Dependent pieces, or one piece that dominates, break the theorem. Check before you trust the bell.',
+    'Check for linked observations, extreme skew or rare events before using the approximation.',
   ],
   next: 'Next: stop counting successes and start counting the wait. How long until the first six, the full set, the shared birthday?',
 };

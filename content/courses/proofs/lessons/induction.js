@@ -63,10 +63,10 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'Domino 1 falls; and whenever a domino falls, the next one falls too', correct: true },
-        { text: 'Whenever a domino falls, the next one falls too', why: 'Not enough alone: if nothing knocks over domino 1, the chain never starts.' },
-        { text: 'Dominoes 1, 2, 3, … up to 1000 all fall', why: 'That says nothing about domino 1001. A thousand cases are evidence, not proof.' },
-        { text: 'Domino 1 falls, and domino 2 falls', why: 'Then nothing is known about domino 3.' },
+        { text: 'The first falls and each falling domino tips the next', correct: true },
+        { text: 'Each falling domino tips the next, starting anywhere', why: 'This gives the link. What guarantees that the first falls?' },
+        { text: 'The first thousand fall and the next ten follow them', why: 'That leaves domino 1,011 unaccounted for.' },
+        { text: 'The first falls and each falling domino tips the one two places ahead', why: 'That can leave all the even-numbered dominoes standing.' },
       ],
       explain: r`
         The first fact starts the chain and the second keeps it going. Domino 1 falls, so 2
@@ -244,6 +244,44 @@ export default {
       },
     },
     {
+      id: 'next-term',
+      type: 'expr',
+      review: true,
+      gen: (rng) => {
+        const step = rng.int(2, 8);
+        const first = rng.intExcept(1, 9, [step]);
+        const list = [0, 1, 2, 3].map(i => first + step * i);
+        const last = step + 'n' + (first > step ? '+' : '') + (first - step);
+        return {
+          text: r`
+            You are proving a formula for the sum of the first $n$ terms of
+            $${list.join(', ')}, \ldots$ The jump between terms stays the same.
+
+            Assume the formula works for $n$ terms. What **expression in $n$**
+            do you add to that sum to get the sum of the first $n + 1$ terms?
+          `,
+          answer: `${step}n + ${first}`,
+          vars: ['n'],
+          wrong: [
+            [last, 'That is the last term already in the sum. Take one more jump.'],
+            ['n+1', 'That is the position of the new term. What is the value there?'],
+            [String(step), 'That is the jump between terms. You are adding a whole new term to the sum.'],
+          ],
+          hints: [
+            'For two terms, the next term is the third one. Check your expression at n = 2.',
+            `Start at ${first}. How many jumps of ${step} get you to term number n + 1?`,
+          ],
+          explain: r`
+            The first term is ${first}. Term $n + 1$ is $n$ jumps of
+            ${step} later. Add **$${step}n + ${first}$** to the sum.
+
+            Check at $n = 2$. Add ${list[2]} to $${list[0]} + ${list[1]}$.
+            That gives the sum of the first three terms, ${list[0] + list[1] + list[2]}.
+          `,
+        };
+      },
+    },
+    {
       id: 'tromino-try',
       type: 'interact',
       title: 'Not only for sums',
@@ -402,19 +440,31 @@ export default {
       id: 'reflect',
       type: 'reflect',
       text: r`
-        An induction proof has two parts.
+        Prove by induction that for every positive whole number $n$,
 
-        **What goes wrong if you leave out the base case?** Give an example if you can.
+        $$ 2 + 4 + \cdots + 2n = n(n + 1). $$
+
+        Write your own proof. Explain why the step alone would leave a gap.
       `,
       model: r`
-        Without a base case nothing starts the chain. The induction step only says "if the claim
-        is true for $n$, then it is true for $n + 1$", and that can be perfectly correct for a
-        claim that is never true.
+        At $n = 1$ both sides are 2.
 
-        An example is the claim "$n = n + 1$". If it were true for some $n$, adding 1 to both
-        sides would make it true for $n + 1$, so the induction step works. But there is no first
-        case, and the claim is false for every $n$. Dominoes that stand close together still
-        stay up until somebody pushes the first one.
+        Suppose the sum of the first $k$ positive even numbers is $k(k + 1)$.
+        The next term is $2(k + 1)$. Adding it gives
+
+        $$ k(k + 1) + 2(k + 1). $$
+
+        Both terms contain $k + 1$. Taking it out leaves $k + 2$,
+        so the sum is $(k + 1)(k + 2)$.
+
+        That is the proposed formula with $k + 1$ in place of $k$.
+        The first case and this step prove the result for every positive
+        whole number.
+
+        The step alone says what follows **if** a case holds. It cannot
+        supply that first case. For instance, $k = k + 1$ would imply
+        $k + 1 = k + 2$ by adding 1 to both sides. The link is valid,
+        but the starting equation is false for every $k$.
       `,
     },
   ],

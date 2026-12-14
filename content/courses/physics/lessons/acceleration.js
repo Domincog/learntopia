@@ -175,6 +175,7 @@ export default {
     {
       id: 'read-vt',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const slowing = rng.bool(0.5);
@@ -252,6 +253,7 @@ export default {
     {
       id: 'v-equals-at',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const c = rng.pick([

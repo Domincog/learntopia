@@ -177,9 +177,11 @@ export default {
         |:--|--:|--:|--:|--:|--:|--:|
         | value | $8$ | $4$ | $2$ | $1$ | $\tfrac12$ | $\tfrac14$ |
 
-        A negative exponent does not make anything negative. It says "divide by":
+        The minus sign in the exponent tells you to take the reciprocal. The base still matters.
 
         $$ 4^{-3} = \dfrac{1}{4^3} = \dfrac{1}{64} $$
+
+        Change the base to $-4$. Now $(-4)^3 = -64$, so $(-4)^{-3} = -\dfrac{1}{64}$.
       `,
     },
     {
@@ -251,6 +253,7 @@ export default {
     {
       id: 'simplify',
       type: 'fill',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const kind = rng.pick(['times-over', 'power-over', 'power-times']);
@@ -352,18 +355,21 @@ export default {
     },
     {
       id: 'half-power',
-      type: 'choice',
+      type: 'numeric',
+      plain: true,
+      review: true,
       gen: (rng) => {
         const n = rng.int(3, 12);
         const sq = n * n;
         return {
           text: r`What is $${sq}^{1/2}$?`,
-          options: [
-            { text: `$${n}$`, correct: true },
-            { text: `$${num(sq / 2)}$`, why: `That is half of ${sq}. The exponent one half does not halve the number: it asks for the number whose square is ${sq}.` },
-            { text: r`$\dfrac{1}{${sq}}$`, why: r`That is $${sq}^{-1}$. A negative exponent means "one divided by"; the exponent $\frac12$ means "square root".` },
-            { text: `$-${n}$`, why: r`$(-${n})^2$ is ${sq} too, but the power $\frac12$, like the root sign, means the root that is not negative.` },
+          answer: n,
+          wrong: [
+            [sq / 2, `That halves ${sq}. Try squaring your result. Does it give ${sq}?`],
+            [1 / sq, r`That is $${sq}^{-1}$. What power undoes squaring?`],
+            [-n, r`$(-${n})^2$ is $${sq}$ too. The exponent $1/2$ asks for the nonnegative square root.`],
           ],
+          hints: [r`Square $x^{1/2}$ and its exponent becomes $2 \times \frac12 = 1$. Which positive number squares to $${sq}$?`],
           explain: r`$${sq}^{1/2} = \sqrt{${sq}} = ${n}$, because $${n}^2 = ${sq}$.`,
         };
       },

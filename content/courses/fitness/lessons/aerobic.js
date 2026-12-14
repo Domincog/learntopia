@@ -127,6 +127,7 @@ export default {
     {
       id: 'output',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const who = rng.pick(NAMES);

@@ -81,6 +81,7 @@ export default {
     {
       id: 'find-momentum',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const c = rng.pick([

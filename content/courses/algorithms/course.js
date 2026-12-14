@@ -32,7 +32,7 @@ export default {
     {
       title: 'Scale',
       lessons: [
-        { id: 'big-o', title: 'How Work Grows', summary: 'Why doubling the input can double the work, quadruple it, or barely change it.', minutes: 14 },
+        { id: 'big-o', title: 'How Work Grows', summary: 'Why doubling the input can double the work, quadruple it, or barely change it.', minutes: 15 },
         { id: 'graphs-bfs', title: 'Maps and Shortest Paths', summary: 'Explore a network layer by layer to find the route with the fewest steps.', minutes: 14 },
       ],
     },

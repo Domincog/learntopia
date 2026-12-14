@@ -268,6 +268,7 @@ export default {
     {
       id: 'dilute',
       type: 'numeric',
+      keyboard: 'full',
       title: 'Where does a lucky streak go?',
       gen: (rng) => {
         const h0 = rng.pick([8, 9, 10]);
@@ -311,12 +312,12 @@ export default {
       review: true,
       stretch: true,
       text: `
-        A large hospital has about **45 births a day**, a small one about
-        **15**. Roughly half of all babies are boys, but the share varies
-        from day to day.
+        Use a simplified model. Each birth independently has a 50% chance
+        of being a boy. A large hospital records exactly **45 births a day**
+        and a small one **15 births a day**.
 
-        Over a year, **which hospital records more days on which over 60% of
-        the babies born are boys?**
+        Which hospital should **expect** more days per year when over
+        60% of the babies born are boys?
       `,
       options: [
         { text: 'The small hospital', correct: true },
@@ -337,9 +338,10 @@ export default {
       type: 'bucket',
       review: true,
       text: `
-        The **gambler's fallacy** is the belief that a result is "due" after
-        a streak. Sound reasoning, or the fallacy? **Sort each statement.**
+        A run of good or bad luck can be tempting to read as a signal.
+        Sort each claim as sound reasoning or the gambler's fallacy.
       `,
+      hints: ['The gambler\'s fallacy is the belief that a result is "due" after a streak of independent trials.'],
       buckets: ['Sound', 'Fallacy'],
       items: [
         { text: '"Red has come up eight times running on this roulette wheel, so black is due."', bucket: 1, why: 'The wheel has no memory: black is exactly as likely as on any other spin.' },

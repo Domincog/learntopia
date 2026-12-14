@@ -14,7 +14,7 @@ export default {
     'Solve inequalities and show the answers on a number line',
     'Use the rules of exponents, including zero, negative and fractional powers',
     'Model growth and decay with exponential functions, and undo a power with a logarithm',
-    'Solve any quadratic equation by completing the square or with the quadratic formula',
+    'Find the real solutions of a quadratic equation and recognise when there are none',
   ],
   chapters: [
     {
@@ -28,15 +28,15 @@ export default {
     {
       title: 'Powers and growth',
       lessons: [
-        { id: 'exponents', title: 'The Rules of Powers', summary: 'Why x to the zero is 1, what a negative power means, and how a power can be a root.', minutes: 16 },
-        { id: 'exponential-growth', title: 'Doubling and Halving', summary: 'Growth that multiplies: slow at first, but in the end it overtakes any straight line.', minutes: 15 },
+        { id: 'exponents', title: 'The Rules of Powers', summary: 'Why a nonzero number to the power zero is 1, and how powers can express reciprocals and roots.', minutes: 16 },
+        { id: 'exponential-growth', title: 'Doubling and Halving', summary: 'Compare equal additions with equal growth factors, then use a half-life to predict how much remains.', minutes: 15 },
         { id: 'logarithms', title: 'Undoing a Power', summary: 'A logarithm answers one question: which power? It turns multiplying into adding.', minutes: 16 },
       ],
     },
     {
       title: 'Every quadratic',
       lessons: [
-        { id: 'quadratic-formula', title: 'The Formula for Any Quadratic', summary: 'Complete the square with a picture, then use letters to derive the quadratic formula.', minutes: 18 },
+        { id: 'quadratic-formula', title: 'The Formula for Any Quadratic', summary: 'Complete the square with a picture, then use letters to derive the quadratic formula.', minutes: 19 },
       ],
     },
   ],

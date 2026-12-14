@@ -15,6 +15,7 @@
 import katex from '../../vendor/katex/katex.min.js';
 import { escapeHtml } from './dom.js';
 import { codeBlock } from './highlight.js';
+import { texToSpoken } from './speech-text.js';
 
 export const TEXT_COLORS = ['blue', 'red', 'green', 'orange', 'violet', 'teal', 'pink', 'yellow', 'gray'];
 
@@ -316,38 +317,11 @@ export function mathError(tex, display = false) {
 /** Inline-only rendering (for option labels, chips, table cells…). */
 export const mdInline = (src) => md(src, { inline: true });
 
-const SPOKEN = {
-  times: 'times', cdot: 'times', div: 'divided by', pm: 'plus or minus',
-  le: 'is at most', leq: 'is at most', ge: 'is at least', geq: 'is at least',
-  ne: 'is not equal to', neq: 'is not equal to', approx: 'is about',
-  pi: 'pi', theta: 'theta', alpha: 'alpha', beta: 'beta', Delta: 'delta', infty: 'infinity',
-  to: 'to', rightarrow: 'to', longrightarrow: 'gives', Rightarrow: 'so',
-  angle: 'angle', triangle: 'triangle', sum: 'sum', int: 'integral',
-  ldots: 'and so on', dots: 'and so on', cdots: 'and so on', quad: ' ', qquad: ' ',
-};
-
-/**
- * A rough spoken version of a TeX formula, for accessible names:
- * "\frac{3}{4}x^2" -> "3 over 4 x squared". Best effort, not a full parser.
- */
+// Keep numeric fractions in labels (3 over 4), but use the same operations
+// and grouping as Read aloud. Losing a function name can make two options
+// indistinguishable.
 export function texToSpeech(tex) {
-  let t = String(tex);
-  t = t.replace(/\\(?:blue|red|green|orange|violet|teal|pink|yellow|gray|text|mathrm|mathbf|textbf|operatorname|mathbb)\{([^{}]*)\}/g, '$1');
-  for (let pass = 0; pass < 4; pass++) {
-    t = t.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, ' $1 over $2 ');
-    t = t.replace(/\\sqrt\{([^{}]*)\}/g, ' the square root of $1 ');
-  }
-  t = t.replace(/\^\{?\\circ\}?/g, ' degrees');
-  t = t.replace(/\^\{?2\}?(?!\d)/g, ' squared').replace(/\^\{?3\}?(?!\d)/g, ' cubed');
-  t = t.replace(/\^\{([^{}]*)\}/g, ' to the power $1').replace(/\^(\w)/g, ' to the power $1');
-  t = t.replace(/_\{([^{}]*)\}/g, ' sub $1').replace(/_(\w)/g, ' sub $1');
-  t = t.replace(/\\%/g, ' percent').replace(/\\\$/g, ' dollars ').replace(/\\[,;:! ]/g, ' ');
-  t = t.replace(/\\([a-zA-Z]+)/g, (_, word) => (SPOKEN[word] !== undefined ? ` ${SPOKEN[word]} ` : ' '));
-  t = t.replace(/[{}\\]/g, ' ');
-  t = t.replace(/</g, ' is less than ').replace(/>/g, ' is greater than ').replace(/=/g, ' equals ').replace(/\+/g, ' plus ');
-  t = t.replace(/^\s*-\s*/, 'minus ').replace(/([(=,])\s*-\s*/g, '$1 minus ').replace(/\s*-\s*/g, ' minus ');
-  t = t.replace(/\//g, ' over ');
-  return t.replace(/\s+/g, ' ').trim();
+  return texToSpoken(tex, { numericFractions: true });
 }
 
 /** Plain-text version of lesson markdown (for aria-labels and search). Math is turned into rough speech. */

@@ -144,11 +144,14 @@ export default {
         probabilities of where to go next.
 
         :::key
-        In a Markov chain, the next state depends **only on the current state**, not on how you got there.
-        It has a memory of exactly one step.
+        Once you know the current state, knowing the earlier path gives
+        no extra information about the next state. The current state can
+        be as simple as today's weather in this model.
         :::
 
-        Shares that no longer change from one step to the next are called a **steady state**.
+        A **steady state** is a distribution of shares that the rule
+        leaves unchanged. Whether the shares approach it from a
+        different start is a separate question.
 
         :::fun
         Andrey Markov introduced these chains in 1906. In 1913 he tried them out on poetry: he sorted the
@@ -199,7 +202,7 @@ export default {
         switching, yet the totals stand still.
 
         :::key
-        In a steady state of two states, the **flows balance**: as many move one way as the other.
+        In a steady state of two states the expected **flows balance**. The expected number moving one way equals the expected number moving back.
         :::
 
         :::example
@@ -329,6 +332,41 @@ export default {
             After one ${scene.step}: ${a1} ${scene.A}, ${b1} ${scene.B}. After two:
             $${(100 - a) / 100} \times ${a1} + ${b / 100} \times ${b1} = ${stay} + ${back} = ${answer}$.
             Stepping a crowd forward is just this, again and again.
+          `,
+        };
+      },
+    },
+    {
+      id: 'shuttles',
+      type: 'fill',
+      review: true,
+      title: 'Two terminals',
+      gen: (rng) => {
+        const total = 2 * rng.int(8, 30);
+        const start = rng.intExcept(1, total - 1, [total / 2]);
+        const other = total - start;
+        return {
+          text: `
+            A fleet of **${total} shuttles** runs between terminals A and B.
+            Every ten minutes all shuttles switch terminals. At noon
+            **${start}** are at A and the rest at B.
+
+            Follow the rule for two trips. Then find a starting split
+            that would keep the counts steady.
+          `,
+          template: `At A after one trip [[${other}]]\n\nAt A after two trips [[${start}]]\n\nAt A in a steady split [[${total / 2}]]`,
+          hints: [
+            'Count the shuttles at B now. Those will be the shuttles at A ten minutes later.',
+            'Steady counts require the number arriving to match the number leaving.',
+          ],
+          explain: `
+            The ${other} shuttles from B arrive at A. Ten minutes later
+            they return to B and the original ${start} are back at A.
+            These counts keep alternating.
+
+            Starting with ${total / 2} at each terminal keeps both totals
+            steady even though every shuttle moves. A steady split exists.
+            The noon split never reaches it.
           `,
         };
       },
@@ -471,24 +509,27 @@ export default {
       text: 'Which of these statements about Markov chains are **true**?',
       options: [
         { text: 'The next state depends only on the current state, not on the path that led there', correct: true },
-        { text: 'In a steady state of two states, as many move from the first to the second as move back', correct: true },
+        { text: 'In a two-state steady distribution, on average as many move from the first to the second as move back', correct: true },
         { text: 'An absorbing state is one that can never be left', correct: true },
         { text: 'In a steady state, nobody changes state any more', why: 'Towns went on changing their weather every day. The flows in the two directions cancel, so the totals stay the same.' },
         { text: 'Every Markov chain ends up with the same shares, whatever its start', why: "The gambler's chain does not: with absorbing states, the start decides where the crowd is trapped." },
       ],
       explain: `
-        States, one step of memory, flows that balance. The same idea ranks web pages: a surfer who
-        clicks links at random settles into a steady state, and the pages with the biggest share come
-        out on top. It also writes text one word at a time, as in
-        [Guess the Next Word](#/learn/ai/predicting-words), where each word depends on the one before.
+        A steady distribution can have traffic in both directions. An
+        absorbing state has no traffic out. If several states can trap
+        a walker, the starting point can affect where the walker ends up.
+
+        In [Guess the Next Word](#/learn/ai/predicting-words), look at
+        the model that uses just the last word. What would have to change
+        in the state if you wanted to use the last two words?
       `,
     },
   ],
   recap: [
     'A **Markov chain** has states and step probabilities. The next state depends only on the current one.',
-    'Follow a crowd instead of one walker: the shares settle into a **steady state**, where the flows balance.',
+    'A **steady state** is a distribution the rule leaves unchanged. Some chains keep alternating from other starting points.',
     'For two states, set flow out equal to flow in and solve. Chains like the weather forget where they started.',
-    '**Absorbing states** cannot be left. A fair game from $k$ coins reaches $N$ coins with probability $k/N$.',
+    '**Absorbing states** cannot be left. In the fair one-coin walk that stops at 0 or $N$, the chance of reaching $N$ from $k$ is $k/N$.',
   ],
-  next: 'That completes Probability II. You can now count without listing, measure how much a random quantity wobbles, explain where the bell curve comes from, and follow chance as it unfolds over time. The last course on the path, Statistical Inference, turns these tools on real data. It builds on Data & Statistics and on Probability & Chance.',
+  next: 'In Statistical Inference, you will use a sample to reason about a larger group. How much could the result change if you drew a fresh sample?',
 };

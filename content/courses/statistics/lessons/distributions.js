@@ -350,6 +350,7 @@ export default {
     {
       id: 'tail',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       stretch: true,
       gen: (rng) => {

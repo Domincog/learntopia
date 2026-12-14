@@ -243,6 +243,7 @@ export default {
     {
       id: 'sleep-need',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const who = rng.pick(SLEEPERS);

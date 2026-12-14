@@ -100,6 +100,7 @@ export default {
     {
       id: 'evaluate',
       type: 'numeric',
+      keyboard: 'full',
       plain: true,
       review: true,
       gen: (rng) => {
@@ -134,7 +135,9 @@ export default {
       type: 'fill',
       title: 'Each undoes the other',
       text: r`
-        "Raise 2 to the power" and "take $\log_2$" are opposite machines. Send a number through both and it comes back unchanged.
+        Start with any real number $x$. Raising 2 to that power and then taking
+        $\log_2$ gives back $x$. Try this in both orders, using a positive input
+        whenever you start with the logarithm.
       `,
       figure: UNDO,
       template: r`
@@ -148,24 +151,24 @@ export default {
       explain: r`
         $\log_2(2^9)$ asks "2 to what power gives $2^9$?", and the answer is 9. In the last line, $\log_{10} 500$ is the power that turns 10 into 500, so raising 10 to it gives 500.
 
-        Subtracting undoes adding, dividing undoes multiplying, and a logarithm undoes a power.
+        Look at the middle line. Even a negative exponent gives a positive result,
+        $10^{-4} = 0.0001$. Every point on the curve $y = 10^x$ is above the
+        horizontal axis. The same holds for base 2.
       `,
     },
     {
       id: 'impossible',
       type: 'choice',
-      title: 'Not every number has one',
-      text: r`
-        The curve $y = 2^x$ stays above the axis: a power of 2 is positive, whatever the exponent.
-
-        **Which of these has no value** among the numbers on the number line?
-      `,
+      review: true,
+      title: 'Where does the inverse work?',
+      text: 'Which expression has **no value on the real number line**?',
       options: [
         { text: r`$\log_2 (-4)$`, correct: true },
-        { text: r`$\log_2 \frac14$`, why: r`That is $-2$, because $2^{-2} = \frac14$. A negative **answer** is fine.` },
-        { text: r`$\log_2 1$`, why: r`That is 0, because $2^0 = 1$.` },
-        { text: r`$\log_2 2$`, why: r`That is 1, because $2^1 = 2$.` },
+        { text: r`$\log_2 (2^{-2})$`, why: r`That is $-2$, because $2^{-2} = \frac14$. A negative **answer** is fine.` },
+        { text: r`$\log_2 (1)$`, why: r`That is 0, because $2^0 = 1$.` },
+        { text: r`$\log_2 (2)$`, why: r`That is 1, because $2^1 = 2$.` },
       ],
+      hints: [r`Ask whether $2^x$ can equal each of the numbers in brackets. Try negative exponents too.`],
       explain: r`
         Powers of 2 are always positive: $2^3 = 8$, $\;2^0 = 1$, $\;2^{-3} = \frac18$. No exponent makes $2^x$ equal to $-4$, or to 0.
 
@@ -225,24 +228,21 @@ export default {
     {
       id: 'product-rule',
       type: 'numeric',
+      keyboard: 'full',
       plain: true,
       review: true,
       gen: (rng) => {
-        const rule = r`The logarithm of a product is the **sum** of the logarithms: $\;\log_b (x \cdot y) = \log_b x + \log_b y$.`;
         if (rng.bool()) {
           const m = rng.int(2, 6);
           const n = rng.intExcept(2, 6, [m]);
           const [x, y] = [2 ** m, 2 ** n];
           return {
-            title: 'Multiplying becomes adding',
             text: r`
-              ${rule}
-
               You are told that $\log_2 ${x} = ${m}$ and $\log_2 ${y} = ${n}$. **What is $\log_2 (${x} \times ${y})$?**
             `,
             answer: m + n,
             wrong: [[m * n, r`The logarithms are **added**, not multiplied: ${m} + ${n}.`]],
-            hints: ['Add the two logarithms you were given.'],
+            hints: ['Write both factors as powers of 2. What happens to the exponents when the powers multiply?'],
             explain: r`$\log_2 (${x} \times ${y}) = ${m} + ${n} = ${m + n}$. Check: $${x} \times ${y} = ${texCommas(x * y)} = 2^{${m + n}}$. It is the rule $2^m \cdot 2^n = 2^{m+n}$ read backwards.`,
           };
         }
@@ -250,10 +250,7 @@ export default {
         const k = rng.int(1, 4);
         const big = d * 10 ** k;
         return {
-          title: 'Multiplying becomes adding',
           text: r`
-            ${rule}
-
             You are told that $\log_{10} ${d} \approx ${L}$. **What is $\log_{10} ${texCommas(big)}$, to three decimal places?**
           `,
           answer: k + L,

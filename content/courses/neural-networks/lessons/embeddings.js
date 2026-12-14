@@ -160,6 +160,7 @@ export default {
     {
       id: 'cosine-gen',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const a = rng.pick(LENGTH_FIVE);

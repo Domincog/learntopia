@@ -233,6 +233,7 @@ export default {
     {
       id: 'missing-side',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const [a, b] = rng.pick([[3, 2], [4, 3], [5, 2], [5, 3], [6, 4], [4, 5], [3, 4]]);

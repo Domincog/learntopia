@@ -293,6 +293,7 @@ export default {
     {
       id: 'filter-day',
       type: 'numeric',
+      keyboard: 'full',
       gen: (rng) => {
         const rate = rng.pick([100, 110, 120, 125]);
         const answer = (rate * 1440) / 1000;
@@ -378,6 +379,7 @@ export default {
     {
       id: 'taken-back',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const filtered = rng.pick([150, 160, 170, 180]);

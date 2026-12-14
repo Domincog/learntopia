@@ -44,7 +44,7 @@ export default {
         { id: 'percentages', title: 'Per Cent', summary: 'Out of a hundred: turn fractions and decimals into percentages and find a percentage of anything.', minutes: 13 },
         { id: 'percentage-change', title: 'Up and Down by Per Cent', summary: 'Rises, cuts, multipliers, and why 10% up then 10% down does not bring you back.', minutes: 14 },
         { id: 'ratios-rates', title: 'Ratios and Rates', summary: 'Share in a ratio, scale a recipe, and compare anything "per" anything.', minutes: 14 },
-        { id: 'powers-roots', title: 'Powers and Roots', summary: 'Squares, doubling, powers of ten and square roots: short ways to write long multiplications.', minutes: 17 },
+        { id: 'powers-roots', title: 'Powers and Roots', summary: 'Squares, doubling, powers of ten and square roots: short ways to write long multiplications.', minutes: 16 },
       ],
     },
   ],

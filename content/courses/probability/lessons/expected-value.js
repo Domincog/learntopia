@@ -98,6 +98,7 @@ export default {
     {
       id: 'table-ev',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         if (rng.bool()) {
@@ -355,25 +356,22 @@ export default {
       id: 'lottery',
       type: 'choice',
       text: `
-        Many lotteries pay out only about **half** of the money from ticket
-        sales as prizes. The rest goes to the organiser.
+        A draw sells 100 equally priced tickets at 2 coins each and awards
+        100 coins in prizes. Every ticket has the same chance at each prize.
 
-        What does that tell you about the expected value of a ticket that costs 2 coins?
+        What is the **expected net gain** per ticket, after its cost?
       `,
       options: [
-        { text: 'It is about −1 coin: on average, half the price is lost', correct: true },
-        { text: 'It is about +1 coin', why: 'The buyers as a group get back less than they pay in, so the average ticket cannot be a gain.' },
-        { text: 'It is zero: a lottery is a fair game', why: 'A fair game would have to pay out *all* of the ticket money as prizes.' },
-        { text: 'Nothing, without the odds of every prize', why: 'You do not need them. If half of all the ticket money comes back as prizes, the average ticket gets half its price back.' },
+        { text: 'A loss of 1 coin', correct: true },
+        { text: 'A gain of 1 coin', why: 'One coin is the average prize. The ticket cost 2 coins.' },
+        { text: 'Neither gain nor loss', why: 'Breaking even would require 200 coins in prizes, the full price of the tickets.' },
+        { text: 'A loss of 2 coins', why: 'That is the loss on a ticket that wins nothing. The average includes the winners.' },
       ],
       explain: `
-        If half of the money comes back, the average ticket returns 1 coin
-        for the 2 it cost: an expected value of about **−1 coin**. Somebody
-        wins the jackpot, but the *average* buyer loses half the stake at
-        every draw.
-
-        As a way to make money, a lottery ticket is a dependable loss.
-        Whether a daydream is worth 1 coin is a different question.
+        The 100 tickets cost 200 coins in all. They return 100 coins,
+        or 1 coin per ticket on average. Subtract the 2-coin price for
+        a net gain of **−1 coin**. You can work out the mean without
+        knowing how the prizes are split.
       `,
     },
     {
@@ -401,26 +399,27 @@ export default {
       type: 'choice',
       review: true,
       text: `
-        Insuring a home against fire costs more per year than the expected
-        loss from fire: otherwise the insurer would go broke. So for the
-        buyer, the expected value of the insurance is **negative**.
+        A theatre faces a 1 in 100 chance of a 10,000-coin repair this year.
+        An insurance policy costs 140 coins and pays the whole repair bill
+        if it arises. Assume no other costs.
 
-        Why do sensible people buy it anyway?
+        Compared with going without insurance, what changes for the theatre?
       `,
+      columns: 1,
       options: [
-        { text: 'A small, certain cost is worth paying to avoid a rare loss that would ruin you', correct: true },
-        { text: 'The expected value is really positive for the buyer', why: 'It cannot be positive for both sides. The insurer sets the price above the expected payout.' },
-        { text: 'A fire becomes more likely the longer you go without one', why: "That is the gambler's fallacy. Next year's risk does not depend on your luck so far." },
-        { text: 'Insurers lose money on most of their customers', why: 'It is the other way round: most customers pay in more than they ever get back.' },
+        { text: 'Higher average cost, lower worst-case cost', correct: true },
+        { text: 'Lower average cost, lower worst-case cost', why: 'Cover removes the large repair bill. Compare the premium with 1% of 10,000, the expected cost without cover.' },
+        { text: 'Higher average cost, same worst-case cost', why: 'If repairs are needed the insurer pays the bill. The theatre pays only the 140 coins.' },
+        { text: 'Same average cost, lower worst-case cost', why: 'The costs would match on average at a premium of 100 coins. This policy costs 140.' },
       ],
       explain: `
-        Expected value is the right guide when you can repeat a bet many
-        times and shrug off any single loss. The insurer, with thousands of
-        customers, is in exactly that position. You are not: you have one home.
+        Without cover, the expected repair cost is 1% of 10,000, or
+        **100 coins**. The worst case costs **10,000**.
 
-        Paying a small, certain amount to remove a small chance of ruin can
-        be a good trade, even at a negative expected value. For losses you
-        could easily absorb, the same reasoning says: skip the insurance.
+        With cover the theatre pays **140 coins** either way. Paying an extra
+        40 coins on average replaces a possible 10,000-coin bill with a
+        cost the theatre can plan for. Whether the theatre could pay that
+        large bill matters to the decision.
       `,
     },
     {
@@ -506,7 +505,7 @@ export default {
   recap: [
     '**Expected value** = each result × its probability, added up. It is the long-run average per play.',
     'A **fair game** has expected value zero: the price equals the expected prize.',
-    'Lotteries and casino games have a negative expected value for the player. That is how they earn money.',
+    'When equally priced, equally likely tickets pay back less in prizes than they cost in total, the expected net gain is negative.',
     'A negative expected value can still be worth it when it protects you from a loss you could not bear: insurance.',
   ],
   next: 'Next: the most argued-about puzzle in probability. Three doors, one car, and a host who knows too much.',

@@ -1,5 +1,5 @@
 {
- "version": "b6ab72f95e48",
+ "version": "1ab07cd0ba31",
  "files": [
   "./",
   "assets/body/back.js",
@@ -481,6 +481,7 @@
   "content/media/world-geography/index.js",
   "content/media/world-modern/index.js",
   "content/media/world-regions/index.js",
+  "content/warmups.js",
   "index.html",
   "manifest.webmanifest",
   "src/app.js",

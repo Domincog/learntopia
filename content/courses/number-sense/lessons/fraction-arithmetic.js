@@ -1,6 +1,6 @@
 // Number Sense · Lesson 5 · Fractions at Work
 import { r } from '../../../kit.js';
-import { genAddSame, genAddDifferent, genFractionOf, genMultiply, genDivideUnit, genDivide, genCancel } from '../helpers-fractions.js';
+import { genAddSame, genAddDifferent, genFractionOf, genMultiply, genDivideUnit, genDivide, genCancel, genWhichMethod } from '../helpers-fractions.js';
 
 export default {
   id: 'fraction-arithmetic',
@@ -202,8 +202,11 @@ export default {
         $$2 \div \frac{1}{4} = 2 \times 4 = 8$$
         Dividing by $\frac{1}{4}$ is the same as multiplying by 4.
 
-        Notice that the answer, 8, is **bigger** than the 2 you started with.
-        Dividing by a number below 1 asks how many small things fit, and many do.
+        The answer is bigger than 2 because there are several glasses to a litre.
+
+        Now keep **half the water**. That leaves 1 litre, enough for 4 glasses.
+        Pour out **half a litre** instead and you have $1\frac{1}{2}$ litres left, enough
+        for 6 glasses. The word after “half” changes the calculation.
       `,
       figure: {
         type: 'fraction-bar', parts: 4, wholes: 2, filled: 8, partLabel: ['1', '2', '3', '4', '5', '6', '7', '8'], name: 'Two litres, in quarter-litre glasses', label: '8 glasses',
@@ -249,6 +252,7 @@ export default {
     {
       id: 'divide',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: genDivide,
     },
@@ -281,23 +285,9 @@ export default {
     },
     {
       id: 'which-method',
-      type: 'bucket',
-      title: 'Which rule when?',
-      text: 'No working needed. **Which of these calculations need a common bottom number first?**',
-      buckets: ['Common bottom number first', 'No common bottom needed'],
-      items: [
-        { text: r`$\frac{2}{3} + \frac{1}{4}$`, bucket: 0, why: 'Adding counts parts, and parts can only be counted together when they are the same size.' },
-        { text: r`$\frac{5}{6} - \frac{1}{2}$`, bucket: 0, why: 'Subtracting also counts parts, so the parts must be the same size first.' },
-        { text: r`$\frac{2}{3} \times \frac{1}{4}$`, bucket: 1, why: 'Multiplying is a part of a part: tops times tops, bottoms times bottoms.' },
-        { text: r`$\frac{5}{6} \div \frac{1}{2}$`, bucket: 1, why: 'Dividing asks how many fit: flip the second fraction and multiply.' },
-        { text: r`$\frac{3}{5}$ of 20`, bucket: 1, why: '"Of" means multiply: divide 20 by 5, then take 3 of the parts.' },
-        { text: r`$\frac{3}{8} + \frac{1}{2}$`, bucket: 0, why: 'Eighths and halves are different sizes: rename the half as four eighths first.' },
-      ],
-      explain: `
-        Only adding and subtracting count parts, so only they need the parts to
-        be the same size. Multiplying is a part of a part, and dividing is "how
-        many fit": neither needs a common bottom number.
-      `,
+      type: 'numeric',
+      review: true,
+      gen: genWhichMethod,
     },
     {
       id: 'reflect',

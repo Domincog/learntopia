@@ -26,7 +26,7 @@ const LESSONS = ['fractions', 'fraction-arithmetic', 'decimals'];
 /** Every generated step of the three lessons. Each is re-derived by a test below; a test near the end keeps this list complete. */
 const GENERATED = {
   fractions: ['mixed-convert', 'equivalent', 'simplify-practice', 'which-bigger'],
-  'fraction-arithmetic': ['add-same', 'add-different', 'fraction-of', 'multiply', 'divide-unit', 'divide', 'cancel-practice'],
+  'fraction-arithmetic': ['add-same', 'add-different', 'fraction-of', 'multiply', 'divide-unit', 'divide', 'cancel-practice', 'which-method'],
   decimals: ['decimal-to-fraction', 'fraction-to-decimal', 'order-decimals', 'add-sub', 'tens-practice', 'multiply-practice', 'round-practice'],
 };
 const lessons = {};
@@ -115,8 +115,13 @@ test('the three lessons have the shape the brief asks for', () => {
     assert.equal(new Set(steps.map((s) => s.id)).size, steps.length, `${id}: step ids are unique`);
     assert.ok(recap.length >= 3 && recap.length <= 5, `${id}: recap has 3 to 5 lines`);
     assert.ok(typeof next === 'string' && next.length > 20, `${id}: has a "next" line`);
-    const reviews = steps.filter((s) => s.review).length;
-    assert.ok(reviews >= 2 && reviews <= 4, `${id}: ${reviews} review steps is within 2 to 4`);
+    const reviews = steps.filter((s) => s.review).map((s) => s.id);
+    const expected = {
+      fractions: ['mixed-convert', 'equivalent', 'simplify-practice', 'which-bigger'],
+      'fraction-arithmetic': ['add-different', 'fraction-of', 'multiply', 'divide', 'which-method'],
+      decimals: ['decimal-to-fraction', 'order-decimals', 'add-sub', 'tens-practice', 'multiply-practice'],
+    };
+    assert.deepEqual(reviews, expected[id], `${id}: skills to recall again`);
     assert.ok(steps.filter((s) => typeof s.gen === 'function').length >= 4, `${id}: has generated practice`);
     for (let i = 2; i < steps.length; i++) {
       assert.ok(!(steps[i].type === 'info' && steps[i - 1].type === 'info' && steps[i - 2].type === 'info'), `${id}: never three info steps in a row (at ${steps[i].id})`);
@@ -232,7 +237,7 @@ test('fractions/which-bigger: the keyed option is the larger fraction, or "the s
     assert.equal(step.options.length, 3);
     assert.deepEqual(fracs(step.options[0].text), [[a, b]], 'the first option is the first fraction');
     assert.deepEqual(fracs(step.options[1].text), [[c, d]], 'the second option is the second fraction');
-    assert.equal(step.options[2].text, 'They are the same amount');
+    assert.equal(step.options[2].text, 'Equal portions');
     const want = a * d > c * b ? 0 : a * d < c * b ? 1 : 2;
     assert.deepEqual(step.options.map((o) => !!o.correct), [0, 1, 2].map((i) => i === want));
     if (want === 2) same++;
@@ -381,6 +386,30 @@ test('fraction-arithmetic/cancel-practice: both diagonals cancel, and only the s
   for (const [a, b, c, d] of helpers.CANCEL_POOL.map((p) => (Array.isArray(p) ? p : [p.a, p.b, p.c, p.d]))) {
     assert.ok(!(a === 4 && b === 9 && c === 3 && d === 8), 'the worked example itself is not asked');
   }
+});
+
+test('the jug problem requires choosing between an amount and a share, then counting cups', () => {
+  const stories = new Map();
+  eachVariant('fraction-arithmetic', 'which-method', (s) => {
+    const [[a, b], [c, d], [e, f]] = fracs(s.text);
+    const start = a / b;
+    const amount = c / d;
+    const cup = e / f;
+    const action = /Keep|Add|Pour out/.exec(s.text)[0];
+    const share = s.text.includes('of the water');
+    assert.equal(share, action === 'Keep');
+    const litres = share ? start * amount : action === 'Add' ? start + amount : start - amount;
+    near(s.answer * cup, litres);
+    assert.ok(Number.isInteger(s.answer) && s.answer > 0);
+    assert.equal(s.unit, 'cups');
+    assert.ok(s.explain.includes(`= ${s.answer}$ cups`));
+    for (const [v] of s.wrong) assert.ok(!accepts(s, String(v)), 'another operation gives a different result');
+    const key = JSON.stringify(fracs(s.text));
+    if (!stories.has(key)) stories.set(key, new Set());
+    stories.get(key).add(s.answer);
+  });
+  assert.ok(stories.size >= 8);
+  for (const answers of stories.values()) assert.equal(answers.size, 3, 'the same quantities must allow three different answers');
 });
 
 /* ------------------------------------------------------------- lesson 6 */
@@ -566,14 +595,6 @@ test('fraction-arithmetic: the fixed questions are keyed correctly', () => {
   const [[n, d]] = fracs(right[0].text);
   assert.equal(n * 6, d * 5, 'a half and a third make five sixths');
   assert.ok(hook.options.some((o) => !o.correct && fracs(o.text)[0].join('/') === '2/5'), 'the tempting 2/5 is offered');
-  const bucket = stepOf('fraction-arithmetic', 'which-method');
-  assert.equal(bucket.buckets.length, 2);
-  for (const item of bucket.items) {
-    const needsCommon = /[+-]/.test(item.text.replace(/\\frac/g, ''));
-    assert.equal(item.bucket, needsCommon ? 0 : 1, `${item.text} is in the right group`);
-    if (needsCommon) { const f = fracs(item.text); assert.notEqual(f[0][1], f[1][1], 'the sums really have different bottoms'); }
-  }
-  assert.equal(bucket.items.filter((i) => i.bucket === 0).length, 3);
   assert.equal(stepOf('fraction-arithmetic', 'reflect').type, 'reflect');
 });
 

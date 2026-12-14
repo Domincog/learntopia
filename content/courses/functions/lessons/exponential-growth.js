@@ -136,6 +136,7 @@ export default {
     {
       id: 'write-rule',
       type: 'fill',
+      review: true,
       gen: (rng) => {
         const b = rng.pick([2, 3]);
         const word = b === 2 ? 'doubles' : 'triples';
@@ -152,7 +153,7 @@ export default {
           text: `
             ${story.lead}
 
-            **Write the rule, then use it.**
+            **Find the starting amount and the growth factor. Then predict the total.**
           `,
           template: r`
             After $t$ ${story.unit}, ${story.N} is $\;N = a \cdot b^{\,t}\;$ with $a =$ [[${a}]] and $b =$ [[${b}]].
@@ -351,6 +352,7 @@ export default {
     {
       id: 'find-factor',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const [b, starts] = rng.pick([

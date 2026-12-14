@@ -86,6 +86,7 @@ export default {
     {
       id: 'scale-recipe',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: scaleQuestion,
     },

@@ -42,21 +42,21 @@ export default {
       shuffle: false,
       columns: 1,
       text: `
-        Jump to the end of a game. It is **your turn**, and **4 stones** are left.
+        Each player takes 1, 2 or 3 stones per turn. Taking the last one wins.
+        It is your turn with **4 stones** left.
 
-        **What is your best move?**
+        **Which move guarantees you a win?**
       `,
       options: [
         { text: 'Take 1', why: 'That leaves 3, and your opponent takes all three.' },
         { text: 'Take 2', why: 'That leaves 2, and your opponent takes both.' },
         { text: 'Take 3', why: 'That leaves 1, and your opponent takes it.' },
-        { text: 'It makes no difference: every move loses', correct: true },
+        { text: 'None', correct: true },
       ],
       explain: `
-        Whatever you take, your opponent takes the rest. Facing 4 stones, you have **already lost**,
-        as long as the other player is paying attention.
-
-        Which makes 4 exactly the pile you would like to hand to your opponent.
+        Each move leaves 1, 2 or 3 stones. Your opponent can take
+        the rest immediately. That makes four a good number to leave
+        for **them** on an earlier turn.
       `,
     },
     {

@@ -144,7 +144,7 @@ export default {
         **differential equation**. Solving it means finding a *function*, not a number: a curve
         that follows the slope field everywhere.
 
-        - A differential equation has a whole family of solutions.
+        - This slope rule has a whole family of solutions.
         - A starting value, such as $y(0) = 1$, picks out one of them.
 
         :::key
@@ -296,6 +296,7 @@ export default {
     {
       id: 'euler-hand',
       type: 'fill',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const rule = rng.pick(HAND_RULES);
@@ -334,15 +335,16 @@ export default {
     {
       id: 'cooling',
       type: 'choice',
-      title: 'Back to the coffee',
+      title: 'Two drinks in the same room',
       text: r`
-        Newton's law of cooling turns the coffee into a differential equation. With $T$ in °C and $t$ in minutes,
+        A cup of coffee starts at 90 °C and a cold drink at 5 °C.
+        The room stays at 20 °C. Newton's law of cooling gives the
+        temperature $T$ of each drink after $t$ minutes through its rate of change.
 
         $$ \frac{dT}{dt} = -0.05\,(T - 20) $$
 
-        The rate of cooling is in proportion to the gap between the drink and the room.
-
-        **Drag the start: try hot coffee, then a drink from the fridge at 5 °C. What do all the solutions do?**
+        Predict what happens to **these two drinks**. Drag the start
+        point to try each temperature.
       `,
       figure: {
         ...COOLING, start: { t: 0, y: 90 }, snap: [0, 5],
@@ -350,22 +352,25 @@ export default {
       },
       columns: 1,
       options: [
-        { text: 'They all close in on 20 °C, from above or from below', correct: true },
-        { text: 'They all fall, whatever the start', why: r`Start below 20 °C. There $T - 20$ is negative, so the slope $-0.05(T - 20)$ is positive: a cold drink warms up.` },
-        { text: 'They reach 20 °C and carry on past it', why: 'The closer a solution gets to 20 °C, the smaller its slope. It creeps towards the line and never crosses it.' },
+        { text: 'Both close in on 20 °C', correct: true },
+        { text: 'Both keep getting colder', why: 'At 5 °C the gap $T - 20$ is negative. Multiplying by $-0.05$ gives a positive slope, so the cold drink warms up.' },
+        { text: 'Both cross the 20 °C line', why: 'As each gap shrinks the slope flattens. Try starting at 20 °C. The slope stays at zero.' },
+        { text: 'The cold drink stays at 5 °C', why: 'Try $T = 5$. The initial rate is $-0.05 \\times (-15) = 0.75$ °C per minute.' },
       ],
       explain: r`
-        At $T = 20$ the slope is zero: a drink at room temperature stays there. Above the line the
-        slopes point down, below it they point up, so every solution is funnelled towards 20 °C.
-        A level solution like this is called an **equilibrium**.
+        Above 20 °C the slope is negative. Below it the slope is positive.
+        At exactly 20 °C the slope is zero and the temperature stays put.
+        That constant solution is an **equilibrium**.
 
-        The curve from 90 °C is $T = 20 + 70e^{-0.05t}$: the 70° gap decays like any quantity that
-        shrinks in proportion to its size. You can check it by substituting it in.
+        The hot drink follows $T = 20 + 70e^{-0.05t}$ and the cold one
+        $T = 20 - 15e^{-0.05t}$. The exponential shrinks but stays positive,
+        so each approaches 20 °C from its own side.
       `,
     },
     {
       id: 'cooling-rate',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const hot = rng.bool(0.7);
@@ -395,6 +400,49 @@ export default {
             r`$T - ${room} = ${gap}$. Now multiply by $-${k}$.`,
           ],
           explain: r`$\dfrac{dT}{dt} = -${k} \times (${T} - ${room}) = -${k} \times ${bracketNeg(gap)} = ${num(answer)}$ °C per minute. ${hot ? 'As it cools, the gap shrinks, and so does this rate.' : 'It is below room temperature, so it warms up, more and more slowly as the gap closes.'}`,
+        };
+      },
+    },
+    {
+      id: 'field-signs',
+      type: 'fill',
+      keyboard: 'full',
+      review: true,
+      title: 'Sketching a slope field',
+      gen: (rng) => {
+        const level = rng.int(4, 9);
+        const k = rng.pick([-0.5, 0.5, -2, 2]);
+        const lo = level - rng.int(1, 3);
+        const hi = level + rng.int(1, 3);
+        const lower = k * (lo - level);
+        const upper = k * (hi - level);
+        const towards = k < 0;
+        return {
+          text: r`
+            You are sketching the little dashes of a slope field for
+
+            $$ \frac{dy}{dt} = ${k}(y - ${level}) $$
+
+            Find the two slopes and predict where the curves go as time increases.
+          `,
+          template: r`
+            At $y = ${lo}$ the slope is [[${lower}]].
+
+            At $y = ${hi}$ the slope is [[${upper}]].
+
+            The two curves move [[${towards ? '*towards|away from' : 'towards|*away from'}]] the line $y = ${level}$.
+          `,
+          hints: [
+            'Put each height into the right-hand side. A positive slope points uphill as time advances.',
+            r`At $y = ${level}$ the slope is zero. Check which way the dashes lean above and below that line.`,
+          ],
+          explain: r`
+            Below the line the slope is $${k}(${lo} - ${level}) = ${lower}$.
+            Above it the slope is $${k}(${hi} - ${level}) = ${upper}$.
+
+            ${towards ? 'The lower curve rises and the upper one falls. Both get closer to the line.' : 'The lower curve falls and the upper one rises. Both get further from the line.'}
+            A curve starting exactly at $y = ${level}$ stays there.
+          `,
         };
       },
     },
@@ -435,16 +483,18 @@ export default {
       type: 'info',
       title: 'Reading an equation as a sentence',
       text: r`
-        A differential equation is a sentence about change. You have now met the main kinds.
-        Here they are side by side, with $t$ in years.
+        Read the right-hand side as a rate **at this instant**. Here $t$ is in years.
+        For example, when $y = 100$, the rule $y' = -0.2y$ gives a slope of
+        $-20$ units per year. As $y$ falls, the loss slows down. A year later
+        $100e^{-0.2} \approx 81.9$ units remain.
 
         | $\dfrac{dy}{dt}$ equals | what it says |
         |:--|:--|
         | $5$ | a steady rate: 5 more every year |
-        | $0.2\,y$ | growth in proportion to size: 20% of $y$ a year |
-        | $-0.2\,y$ | decay: it loses 20% of itself a year |
+        | $0.2\,y$ | growth in proportion to size at a continuous rate of 20% per year |
+        | $-0.2\,y$ | decay at a continuous rate of 20% per year |
         | $\mathord{-0.2\,(y - 15)}$ | the gap from 15 closes, as in cooling |
-        | $\mathord{0.2\,y\left(1 - \frac{y}{80}\right)}$ | growth that levels off at 80 |
+        | $\mathord{0.2\,y\left(1 - \frac{y}{80}\right)}$ | from a value between 0 and 80, growth levels off at 80 |
 
         Look for three things: is there a $y$ on the right at all, what is its sign, and is
         there a bracket that shrinks to zero at some level?
@@ -454,10 +504,10 @@ export default {
       id: 'match',
       type: 'match',
       review: true,
-      text: 'A differential equation is a sentence about change. **Match each situation with its equation.**',
+      text: 'Match each situation with its rate of change. Use the time unit in each description.',
       pairs: [
-        ['Savings that earn 3% interest a year', r`$\dfrac{dy}{dt} = 0.03\,y$`],
-        ['A radioactive sample that loses 3% of its atoms each year', r`$\dfrac{dy}{dt} = -0.03\,y$`],
+        ['Savings at 3% per year compounded continuously', r`$\dfrac{dy}{dt} = 0.03\,y$`],
+        ['A radioactive sample with a continuous decay rate of 3% per year', r`$\dfrac{dy}{dt} = -0.03\,y$`],
         ['A tank filling at a steady 3 litres a minute', r`$\dfrac{dy}{dt} = 3$`],
         ['Soup cooling in a room at 20 °C', r`$\dfrac{dy}{dt} = -0.3\,(y - 20)$`],
         ['Fish in a lake that can feed at most 300', r`$\dfrac{dy}{dt} = 0.3\,y\left(1 - \dfrac{y}{300}\right)$`],
@@ -499,7 +549,7 @@ export default {
   ],
   recap: [
     'A **differential equation** gives the slope of an unknown function. Its solutions are curves that follow the slope field.',
-    r`There is a family of solutions, and a starting value picks one. For $\dfrac{dy}{dt} = ky$ the family is $y = Ce^{kt}$.`,
+    r`For $\dfrac{dy}{dt} = ky$ the solutions are $y = Ce^{kt}$. The starting value $y(0)$ fixes $C$.`,
     r`**Euler's method:** new $y$ = old $y$ + $h$ × slope, again and again. Smaller steps follow the true curve more closely.`,
     'To check a proposed solution, substitute it in: differentiate it and compare the two sides.',
   ],

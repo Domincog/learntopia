@@ -149,6 +149,7 @@ export default {
     {
       id: 'contribution',
       type: 'numeric',
+      keyboard: 'full',
       gen: (rng) => {
         const c = rng.pick(CONTRIBUTION_CASES);
         const price = rng.pick(c.prices);
@@ -247,6 +248,7 @@ export default {
     {
       id: 'convert',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const seller = rng.pick(CONVERT_SELLERS);

@@ -155,6 +155,7 @@ export default {
     {
       id: 'read-crossing',
       type: 'fill',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const x0 = rng.int(-3, 3);
@@ -246,7 +247,7 @@ export default {
           ? r`Subtract $${term(m2)}$ from both sides: $\;x + ${b1} = ${b2},$ so $x = ${x}.$`
           : r`Subtract $${term(m2)}$ from both sides: $\;${k}x + ${b1} = ${b2},$ so $${k}x = ${k * x}$ and $x = ${x}.$`;
         return {
-          text: r`Solve this system by setting the two expressions equal. $$ \begin{aligned} y &= ${linear(m1, b1)} \\ y &= ${linear(m2, b2)} \end{aligned} $$`,
+          text: r`Find the pair of values that makes both equations true. $$ \begin{aligned} y &= ${linear(m1, b1)} \\ y &= ${linear(m2, b2)} \end{aligned} $$`,
           template: r`$x =$ [[${x}]] and $y =$ [[${y}]]`,
           hints: [
             r`Both right-hand sides are equal to $y,$ so they are equal to each other: $\;${linear(m1, b1)} = ${linear(m2, b2)}.$`,
@@ -340,14 +341,16 @@ export default {
     {
       id: 'teach-parallel',
       type: 'info',
-      title: 'Same slope, no crossing',
+      title: 'What if the slopes match?',
       text: r`
-        Lines with the same slope are **parallel**: they climb at the same rate, so the gap between them, here 5, never closes. The system has **no solution**.
+        These lines climb at the same rate from different heights. The gap of 5 never closes. They are **parallel**, so the system has **no solution**.
 
         The algebra agrees. Setting the expressions equal gives $\mathord{2x + 2 = 2x - 3}.$ Subtract $2x$ from both sides and you are left with $2 = -3,$ which is never true. You met that once before, on a scale that would not balance.
 
         :::key
-        **Different slopes:** the lines cross exactly once. **The same slope, different intercepts:** parallel lines, no solution.
+        **Different slopes** give one crossing. Equal slopes with different intercepts give none.
+
+        What if the intercepts match too? $y = 2x + 2$ and $y = 2 + 2x$ draw the same line. Every point on it solves both equations, just as both pans with identical weights balance for any box weight.
         :::
 
         The slope is the number multiplying $x.$ In $y = x$ it is 1, and in $y = 4$ it is 0.
@@ -366,16 +369,17 @@ export default {
       id: 'never-cross',
       type: 'multi',
       review: true,
-      text: 'No graph this time. **Which of these pairs of lines never meet?**',
+      text: 'Which pairs of equations have **no point in common**?',
       options: [
         { text: r`$y = 2x + 1\;$ and $\;y = 2x + 5$`, correct: true },
         { text: r`$y = 3x\;$ and $\;y = x + 4$`, why: r`The slopes are 3 and 1. Different slopes always cross somewhere: here at $(2, 6).$` },
         { text: r`$y = -x + 6\;$ and $\;y = x$`, why: r`The slopes are $-1$ and 1. They are different, so the lines cross: at $(3, 3).$` },
         { text: r`$y = 5x - 1\;$ and $\;y = 5x + 1$`, correct: true },
         { text: r`$y = 4\;$ and $\;y = x$`, why: r`A flat line (slope 0) and a climbing line (slope 1) have different slopes. They cross at $(4, 4).$` },
+        { text: r`$y = 3x + 1\;$ and $\;y = 1 + 3x$`, why: r`Reordering the sum gives exactly the same rule. The two graphs share every point.` },
       ],
-      hints: ['Compare the slopes: the numbers that multiply $x.$'],
-      explain: 'Different slopes: the lines must cross, exactly once. The same slope with different intercepts: parallel lines, and a system with no solution.',
+      hints: ['Compare the slopes. If they match, check where each line crosses the $y$-axis.'],
+      explain: 'Only equal slopes with different intercepts keep the lines apart. With matching slopes and intercepts, the equations describe the same line.',
     },
     {
       id: 'reflect',

@@ -119,6 +119,7 @@ export default {
     {
       id: 'decimal-to-fraction',
       type: 'fill',
+      review: true,
       gen: genDecimalToFraction,
     },
     {
@@ -238,6 +239,7 @@ export default {
     {
       id: 'tens-practice',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: genTens,
     },
@@ -298,6 +300,7 @@ export default {
     {
       id: 'round-practice',
       type: 'numeric',
+      keyboard: 'full',
       gen: genRound,
     },
     {

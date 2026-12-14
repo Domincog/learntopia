@@ -269,7 +269,7 @@ export default {
           const c = rng.int(1, 6);
           const inside = `x^2 + ${c}`;
           return {
-            text: r`Differentiate with the chain rule: $$ y = (${inside})^{${n}} $$`,
+            text: r`Find the derivative of $$ y = (${inside})^{${n}} $$`,
             prefix: r`$\dfrac{dy}{dx} =$`,
             answer: `${2 * n}*x*(${inside})^${n - 1}`,
             display: `${2 * n}x(${inside})^${n - 1}`,
@@ -294,7 +294,7 @@ export default {
         const b = a < 0 ? rng.int(1, 7) : rng.nonzero(-7, 7);
         const inside = lin(a, b);
         return {
-          text: r`Differentiate with the chain rule: $$ y = (${inside})^{${n}} $$`,
+          text: r`Find the derivative of $$ y = (${inside})^{${n}} $$`,
           prefix: r`$\dfrac{dy}{dx} =$`,
           answer: `${n * a}*(${inside})^${n - 1}`,
           display: `${n * a}(${inside})^${n - 1}`,
@@ -424,6 +424,7 @@ export default {
     {
       id: 'root',
       type: 'fill',
+      keyboard: 'full',
       title: 'A slope under a root',
       gen: (rng) => {
         const [size, c, root] = rng.pick(TRIPLES);

@@ -204,6 +204,7 @@ export default {
     {
       id: 'fund-share',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const n = rng.pick([50, 100, 200, 500, 1000]);
@@ -353,6 +354,7 @@ export default {
     {
       id: 'crash',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       title: 'A crash, calmly',
       gen: (rng) => {

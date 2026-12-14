@@ -130,7 +130,7 @@ export default {
         on its own line:
         $$ A\mathbf{v} = \lambda\,\mathbf{v} $$
         The number $\lambda$ (the Greek letter lambda) is its **eigenvalue**: the factor by which
-        the arrow is stretched.
+        the arrow is stretched. An eigenvalue of zero sends the arrow to the origin.
         :::
 
         For $A = ${mat(A)}$ the arrow $${vec(1, 1)}$ is an eigenvector with eigenvalue 3. Any other
@@ -195,6 +195,7 @@ export default {
     {
       id: 'eigen-check',
       type: 'fill',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const { M, vectors, values } = eigenMatrix(rng);
@@ -300,7 +301,7 @@ export default {
         { text: 'Every direction', why: 'Then the green arrow would always lie on the dashed line. Here it is always at a right angle to it.' },
       ],
       explain: r`
-        A quarter turn sends every arrow to one at right angles to it, so no arrow stays on its
+        A quarter turn sends every non-zero arrow to one at right angles to it, so none stays on its
         own line. $T$ has no eigenvectors in the plane.
 
         Not every matrix has them. (With a wider kind of number, the complex numbers, even a
@@ -395,6 +396,7 @@ export default {
     {
       id: 'steady-state',
       type: 'numeric',
+      review: true,
       stretch: true,
       gen: (rng) => {
         const place = rng.pick(PLACES);
@@ -466,7 +468,7 @@ export default {
     },
   ],
   recap: [
-    r`An eigenvector of $A$ is an arrow that $A$ keeps on its own line: $A\mathbf{v} = \lambda\mathbf{v}$. The eigenvalue $\lambda$ is the stretch factor.`,
+    r`An eigenvector of $A$ is a non-zero arrow that $A$ keeps on its own line: $A\mathbf{v} = \lambda\mathbf{v}$. The eigenvalue $\lambda$ is the stretch factor.`,
     'A diagonal matrix has the basis arrows as eigenvectors and its diagonal entries as eigenvalues. A quarter turn has no eigenvectors in the plane.',
     'Applied again and again, a matrix with two eigen-directions pulls almost every arrow towards the one whose eigenvalue is largest in size.',
     'A state that a matrix leaves unchanged is an eigenvector with eigenvalue 1: the settled numbers of bikes, or the ranking of web pages.',

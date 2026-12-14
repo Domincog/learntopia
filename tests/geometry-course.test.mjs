@@ -31,12 +31,12 @@ const sideLabels = (fig) => fig.shapes.filter((sh) => sh.kind === 'segment' && s
 const sum = (list) => list.reduce((t, v) => t + v, 0);
 const close = (a, b, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol, `${a} is not ${b}`);
 
-test('every lesson has 12–18 steps, 2–4 review steps and a hands-on step', () => {
+test('every lesson has 12–18 steps, 3–5 review steps and a hands-on step', () => {
   for (const [id, lesson] of Object.entries(lessons)) {
     assert.equal(lesson.id, id);
     assert.ok(lesson.steps.length >= 12 && lesson.steps.length <= 18, `${id}: ${lesson.steps.length} steps`);
     const reviews = lesson.steps.filter((s) => s.review).length;
-    assert.ok(reviews >= 2 && reviews <= 4, `${id}: ${reviews} review steps`);
+    assert.ok(reviews >= 3 && reviews <= 5, `${id}: ${reviews} review steps`);
     assert.ok(lesson.steps.some((s) => s.type === 'interact'), `${id}: no interact step`);
     assert.ok(lesson.recap.length >= 3 && lesson.recap.length <= 4, `${id}: recap`);
   }
@@ -138,6 +138,26 @@ test('area: answers match the measurements written on the figure', () => {
   }
 });
 
+test('later geometry work tests a rule, its justification and the choice of length', () => {
+  for (const [lesson, id] of [['pythagoras', 'proof-logic'], ['pythagoras', 'converse'], ['circles-pi', 'from-radius']]) {
+    const s = lessons[lesson].steps.find((s) => s.id === id);
+    assert.ok(s.review, id);
+  }
+  const proof = lessons.pythagoras.steps.find((s) => s.id === 'proof-logic');
+  assert.match(proof.options.find((o) => o.correct).text, /overlap/);
+  assert.ok(proof.options.filter((o) => !o.correct).every((o) => o.why));
+  assert.equal(12 ** 2 + 16 ** 2, 20 ** 2);
+  assert.notEqual(12 ** 2 + 16 ** 2, 21 ** 2);
+  for (const s of variants('pythagoras', 'converse')) {
+    assert.doesNotMatch(s.text, /squar|\^2/);
+    assert.match(s.hints.join(' '), /square of the longest/i);
+  }
+  for (const s of variants('circles-pi', 'from-radius')) {
+    assert.doesNotMatch(s.text, /diameter/);
+    assert.match(s.hints.join(' '), /diameter/);
+  }
+});
+
 test('pythagoras: sides on the figure satisfy the theorem', () => {
   for (const id of ['hypotenuse', 'leg']) {
     for (const step of variants('pythagoras', id)) {
@@ -167,7 +187,7 @@ test('circles: circumference and area', () => {
     assert.ok(Math.abs(3 * d - step.answer) > step.tolerance, 'but "three diameters" is not');
   }
   for (const step of variants('circles-pi', 'from-radius')) {
-    const r = numberIn(step.text.split('half the diameter.')[1]);
+    const r = numberIn(step.text);
     assert.ok(Math.abs(step.answer - 2 * Math.PI * r) <= step.tolerance);
     assert.ok(Math.abs(Math.PI * r - step.answer) > step.tolerance, 'π × radius is rejected');
   }
@@ -463,7 +483,7 @@ test('circles: answers from 3.14 and from the π key are both accepted, however 
   const kinds = [
     // step, how to read the given length, what multiplies π, tempting wrong answers
     ['circumference', (t) => numberIn(t), (d) => d, (d) => [3 * d, 2 * Math.PI * d, (Math.PI * d) / 2]],
-    ['from-radius', (t) => numberIn(t.split('half the diameter.')[1]), (r) => 2 * r, (r) => [Math.PI * r, Math.PI * r * r, 6 * r]],
+    ['from-radius', (t) => numberIn(t), (r) => 2 * r, (r) => [Math.PI * r, Math.PI * r * r, 6 * r]],
     ['area', (t) => numberIn(t), (r) => r * r, (r) => [2 * Math.PI * r, 3 * r * r, 4 * Math.PI * r * r]],
   ];
   for (const [id, read, times, slips] of kinds) {
@@ -580,7 +600,7 @@ const TEACHING = {
   angles: ['teach-degrees', 'teach-opposite', 'teach-around-point', 'teach-corresponding'],
   'triangle-sum': ['example-missing', 'teach-isosceles'],
   'area-rearranged': ['example-parallelogram', 'teach-triangle-area'],
-  pythagoras: ['example-hypotenuse', 'example-leg'],
+  pythagoras: ['example-hypotenuse', 'example-leg', 'check-a-corner'],
   'circles-pi': ['teach-circle-parts', 'teach-radius', 'teach-circle-area'],
   similarity: ['teach-scale-rule', 'teach-similar', 'teach-same-shape', 'teach-volume'],
 };
@@ -601,6 +621,7 @@ const SERVES = [
   ['pythagoras', 'theorem', 'hypotenuse', ['hypotenuse', 'a^2 + b^2 = c^2', 'squared']],
   ['pythagoras', 'example-hypotenuse', 'hypotenuse', ['square root', '\\sqrt', ':::example']],
   ['pythagoras', 'example-leg', 'leg', ['hypotenuse', 'subtract', ':::example']],
+  ['pythagoras', 'check-a-corner', 'converse', ['right triangle', '\\sqrt{12^2 + 16^2}', 'Three side lengths', '21 cm']],
   ['circles-pi', 'teach-circle-parts', 'roll', ['centre', 'radius', 'diameter', 'circumference', 'twice the radius']],
   ['circles-pi', 'pi', 'order', ['circumference', 'diameter', '3.14', ':::example']],
   ['circles-pi', 'teach-radius', 'from-radius', ['radius', 'Double', 'diameter', ':::example']],
@@ -678,7 +699,7 @@ test('teach before you ask: worked examples use numbers their practice step cann
   never('pythagoras', 'hypotenuse', (s) => sideLabels(figureOf(s)).includes(30) || sideLabels(figureOf(s)).includes(40));
   never('pythagoras', 'leg', (s) => sideLabels(figureOf(s)).includes(41) || sideLabels(figureOf(s)).includes(40));
   never('circles-pi', 'circumference', (s) => numberIn(s.text) === 9);
-  never('circles-pi', 'from-radius', (s) => numberIn(s.text.split('half the diameter.')[1]) === 20);
+  never('circles-pi', 'from-radius', (s) => numberIn(s.text) === 20);
   never('circles-pi', 'area', (s) => numberIn(s.text) === 30);
   never('similarity', 'area-scaling', (s) => { const [w, , bigW] = s.text.match(/\d+/g).map(Number); return bigW / w === 6; });
   never('similarity', 'missing-side', (s) => /> ?7 (cm|mm|m)</.test(figureOf(s).content) || />21 (cm|mm|m)</.test(figureOf(s).content));

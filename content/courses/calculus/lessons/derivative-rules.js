@@ -369,6 +369,7 @@ export default {
     {
       id: 'slope-at',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const cubic = rng.bool(0.4);
@@ -434,6 +435,7 @@ export default {
     {
       id: 'zero-slope',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       stretch: true,
       gen: (rng) => {
@@ -477,8 +479,7 @@ export default {
           text: r`
             The curve $y = ${polyTex(terms)}$ is ${valley ? 'a valley' : 'a hill'}.
 
-            **At what $x$ is its ${valley ? 'lowest' : 'highest'} point?** (At the
-            ${valley ? 'bottom of a valley' : 'top of a hill'}, the slope is zero.)
+            **At what $x$ is its ${valley ? 'lowest' : 'highest'} point?**
           `,
           answer: p,
           prefix: '$x =$',

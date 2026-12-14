@@ -183,12 +183,15 @@ export default {
     {
       id: 'proof',
       type: 'interact',
-      title: 'Why it can never fail',
+      title: 'Two ways to fill one square',
       text: r`
-        Checking examples is not the same as knowing *why*. Here is why.
+        Four copies of a right-angled triangle sit in a square frame.
+        Each edge of the tilted gap is a hypotenuse of length $c$.
 
-        Four copies of one right-angled triangle sit in a square frame.
-        The part they leave uncovered is a tilted square on the hypotenuse: area $c^2$.
+        Why is that gap a square? Where two triangles touch, their sharp
+        angles add to $90^\circ$. The rest of the straight angle is another
+        $90^\circ$, the corner of the gap. So all four corners are right
+        angles and the gap has area $c^2$.
 
         **Drag the slider** to slide three of the triangles, and watch the uncovered part.
       `,
@@ -199,7 +202,7 @@ export default {
       check: (s) => s.done || (s.t > 0 ? 'Keep sliding until all three triangles have moved.' : 'Drag the slider to start moving the triangles.'),
       solution: { t: 1 },
       explain: r`
-        The frame did not change. The four triangles did not change. So the uncovered area cannot have changed either.
+        Subtract the area of the four triangles from the area of the frame. Moving the pieces leaves both of those areas unchanged.
 
         Before, it was one square: $c^2$. Afterwards, it is two squares: $a^2$ and $b^2$.
 
@@ -209,17 +212,19 @@ export default {
     {
       id: 'proof-logic',
       type: 'choice',
-      text: 'That sliding picture used a triangle with sides 3, 4 and 5. **Why does it settle the question for every right-angled triangle?**',
+      review: true,
+      text: 'Four identical right triangles sit inside a square frame without overlapping. You rearrange them inside the frame. Which change would **alter the total area left uncovered**?',
       options: [
-        { text: 'The same slide works for any two short sides: the frame and the triangles never change, so the uncovered area cannot change', correct: true },
-        { text: 'Because 9 + 16 = 25', why: 'That checks one triangle. A check is not a reason, and it says nothing about a triangle with sides 2 and 7.' },
-        { text: 'The triangles shrink a little as they slide, making room for the two squares', why: 'Nothing is resized. They are the same four triangles, only moved.' },
-        { text: 'It does not: you would have to test every triangle separately', why: 'Nothing in the argument depends on the numbers 3 and 4. Any two lengths would slide the same way.' },
+        { text: 'Two triangles now overlap along a strip.', correct: true },
+        { text: 'The two new squares differ in size.', why: 'The calculation compares their combined area. One gap may be much larger than the other.' },
+        { text: 'A triangle turns to face the other way.', why: 'Turning a piece leaves its area unchanged.' },
+        { text: 'The total perimeter of the gaps changes.', why: 'The perimeter counts edges. The area counts the surface left uncovered. Cutting a square in half can change the total perimeter without changing the area.' },
       ],
       columns: 1,
-      explain: r`
-        Nothing in the argument used the numbers. For any short sides $a$ and $b$, four triangles fit
-        a frame of side $a + b$, and the uncovered area is $c^2$ in one arrangement and $a^2 + b^2$ in the other.
+      explain: `
+        An overlap covers the same strip twice. The triangles cover less of the frame, so they leave more area uncovered.
+
+        Without overlaps, subtract the area of the same four triangles from the same frame. That is why one square gap with side $c$ can turn into two square gaps with sides $a$ and $b$. Their areas obey $c^2 = a^2 + b^2$.
       `,
     },
     {
@@ -336,6 +341,7 @@ export default {
     {
       id: 'in-the-world',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       title: 'Out in the world',
       gen: (rng) => {
@@ -386,6 +392,24 @@ export default {
       },
     },
     {
+      id: 'check-a-corner',
+      type: 'info',
+      title: 'Can three lengths tell you the angle?',
+      text: r`
+        A triangular frame has sides 12, 16 and 20 cm. Is the corner between the two shorter sides square?
+
+        Build a right triangle with legs of 12 and 16 cm. Its longest side measures $\sqrt{12^2 + 16^2} = \sqrt{400} = 20$ cm. That matches the third side of the frame.
+
+        Three side lengths fix the shape of a triangle, even if you turn it over. So the frame has a right angle too.
+
+        Try a third side of **21 cm**. The other sides could still join up, but the corner would have to open wider. To check a corner, compare the square of the longest side with the sum of the other two squares.
+      `,
+      figure: rightTriangleFigure({
+        a: 16, b: 12, labels: ['16 cm', '12 cm', '20 cm'], height: 230,
+        alt: 'A right triangle built with sides 16 cm and 12 cm meeting at the right angle. Its longest side measures 20 cm.',
+      }),
+    },
+    {
       id: 'converse',
       type: 'bucket',
       stretch: true,
@@ -404,19 +428,18 @@ export default {
           'A surveyor writes down the side lengths of six triangular plots.',
         ]);
         return {
-          text: `
-            The theorem also works backwards. If $a^2 + b^2 = c^2$ for the three sides of a triangle
-            ($c$ being the longest), the triangle **must** have a right angle. If not, it cannot.
-
-            ${story} **Which have a right angle?**
-          `,
+          text: `${story} **Which have a right angle?**`,
+          hints: [
+            'In a right triangle, which side faces the right angle?',
+            'Square the two shorter lengths and add. Compare that sum with the square of the longest length.',
+          ],
           items: [...rng.sample(RIGHT_SETS, 3).map((set) => item(set, 0)), ...rng.sample(NOT_RIGHT_SETS, 3).map((set) => item(set, 1))],
         };
       },
       buckets: ['Has a right angle', 'No right angle'],
       explain: r`
         Square the two shorter sides, add, and compare with the square of the longest side.
-        Equal means a right angle; anything else means there is none.
+        A match shows the angle is 90°. If the numbers differ, the corner cannot be square.
 
         Builders use this to make corners square: measure 3 along one edge, 4 along the other, and adjust until the diagonal is exactly 5.
       `,

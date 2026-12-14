@@ -592,10 +592,10 @@ test('review: the sentence nobody can say, and the fork questions, by listing ev
   for (const o of imp.options) assert.equal(fitting(says[o.text]).length === 0, !!o.correct, o.text);
   const hear = (knight, truth) => (knight ? truth : !truth);
   const questions = {
-    '“Does the left road lead to the village?”': (k, left) => hear(k, left),
-    '“Are you a knight?”': (k) => hear(k, k),
-    '“If I asked you whether the left road leads to the village, would you say yes?”': (k, left) => hear(k, hear(k, left)),
-    '“Would a liar say that the left road leads to the village?”': (k, left) => hear(k, hear(false, left)),
+    '“If asked directly, would a knight say it is true?”': (k, left) => hear(k, hear(true, left)),
+    '“If asked your kind, would you say you’re a knight?”': (k) => hear(k, hear(k, k)),
+    '“If asked directly, would you say the claim is true?”': (k, left) => hear(k, hear(k, left)),
+    '“If asked directly, would a liar say it is true?”': (k, left) => hear(k, hear(false, left)),
   };
   const fork = resolveStep(rawStep('truth-tellers-liars', 'fork'), makeRng(1), 'fork');
   for (const o of fork.options) {
@@ -604,9 +604,16 @@ test('review: the sentence nobody can say, and the fork questions, by listing ev
     for (const k of [true, false]) for (const left of [true, false]) (questions[o.text](k, left) ? yes : no).add(left);
     assert.equal(yes.size === 1 && no.size === 1, !!o.correct, o.text);
   }
-  const lie = resolveStep(rawStep('truth-tellers-liars', 'double-lie'), makeRng(1), 'double-lie');
-  const direct = hear(false, true);
-  assert.deepEqual(lie.blanks.map((b) => b.answer), [direct, direct, hear(false, direct)].map((v) => (v ? 'yes' : 'no')));
+  const cases = new Set();
+  for (const lie of variants('truth-tellers-liars', 'double-lie')) {
+    const left = lie.text.includes('**left**');
+    const knight = lie.text.includes('always tells the truth');
+    cases.add(`${left}/${knight}`);
+    const direct = hear(knight, left);
+    assert.deepEqual(lie.blanks.map((b) => b.answer), [direct, direct, hear(knight, direct)].map((v) => (v ? 'yes' : 'no')));
+    assert.ok(lie.explain.includes(`hear **“${left ? 'yes' : 'no'}”**`));
+  }
+  assert.equal(cases.size, 4);
 });
 
 /* ---------------------------------------------------------------- lesson 3 */
@@ -823,6 +830,7 @@ test('review: table sizes (all seeds), "every window", and the connectives', () 
     'At least one window is open': (w) => w.some((c) => !c),
     'Every window is open': (w) => w.every((c) => !c),
     'No window is closed': (w) => !w.some(Boolean),
+    'Exactly one window is open': (w) => w.filter(v => !v).length === 1,
     'At least one window is closed': (w) => w.some(Boolean),
   };
   const every = resolveStep(rawStep('and-or-not', 'everyone'), makeRng(1), 'everyone');
@@ -863,6 +871,16 @@ test('review: tracing questions — the lamp and every sentence of the working, 
   const cases = new Set();
   for (const s of variants('logic-gates', 'trace')) {
     const fig = s.figures[0];
+    // Listening to the diagram should reveal each connection, without revealing the signals.
+    for (const [i, g] of fig.gates.entries()) {
+      const inputs = g.in.map(id => {
+        const prev = fig.gates.findIndex(node => node.id === id);
+        return prev === -1 ? `switch ${id}` : `gate ${prev + 1}`;
+      });
+      assert.ok(fig.alt.includes(`Gate ${i + 1} (${g.type}) takes ${inputs.join(' and ')}`));
+    }
+    assert.ok(fig.alt.includes(`Gate ${fig.gates.findIndex(g => g.id === fig.outputs[0].from) + 1} feeds the lamp`));
+    assert.doesNotMatch(fig.alt, /lamp (?:gets|is)/);
     const settings = /set to \*\*([^*]+)\*\*/.exec(s.text)[1].split(', ').map((p) => p.split(/ = /));
     assert.deepEqual(fig.inputs.map((i) => [i.id, String(i.value)]), settings, 'the figure shows the switches named in the text');
     const inputs = {};
@@ -885,13 +903,13 @@ test('review: "which gate fits" — each description matches exactly one of the 
   const column = (f) => [[0, 0], [0, 1], [1, 0], [1, 1]].map(([a, b]) => f(a, b)).join('');
   const two = { AND: column(MY_GATES.AND), OR: column(MY_GATES.OR), XOR: column(MY_GATES.XOR) };
   const described = {
-    'Its output is 1 only when both inputs are 1.': column((a, b) => (a === 1 && b === 1 ? 1 : 0)),
-    'A microwave oven runs only when the door is shut and the start button has been pressed.': column((shut, pressed) => (shut && pressed ? 1 : 0)),
-    'Its output is 0 only when both inputs are 0.': column((a, b) => (a === 0 && b === 0 ? 0 : 1)),
-    'A doorbell rings when the front button or the back button is pressed, or both.': column((front, back) => (front || back ? 1 : 0)),
+    'Its output is 1 exactly when both inputs are 1.': column((a, b) => (a === 1 && b === 1 ? 1 : 0)),
+    'A model microwave runs exactly when the door is shut and the start button has been pressed.': column((shut, pressed) => (shut && pressed ? 1 : 0)),
+    'Its output is 0 exactly when both inputs are 0.': column((a, b) => (a === 0 && b === 0 ? 0 : 1)),
+    'A doorbell rings exactly when the front button or the back button is pressed, or both.': column((front, back) => (front || back ? 1 : 0)),
     'It has one input, and its output is always the opposite.': 'one input',
     'A night light switches on exactly when its sensor reports that there is no daylight.': 'one input',
-    'Its output is 1 when exactly one of its inputs is 1.': column((a, b) => (a + b === 1 ? 1 : 0)),
+    'Its output is 1 for one input on, 0 for both on or both off.': column((a, b) => (a + b === 1 ? 1 : 0)),
     'A stairway lamp has a switch at the top and one at the bottom. Flipping either one changes the lamp: it is lit when exactly one switch is up.': column((a, b) => (a + b === 1 ? 1 : 0)),
   };
   const seen = new Set();
@@ -1118,7 +1136,8 @@ test('review: "is this statement true?" — parsed with a small parser; every cl
     seen.add(`${formula}|${P}|${Q}`);
     assert.deepEqual(s.options.map((o) => [o.text, !!o.correct]), [['True', value], ['False', !value]], `${formula} with P=${P}, Q=${Q}`);
     assert.ok(s.explain.endsWith(`So the whole statement is **${value}**.`), s.explain);
-    assert.equal(/in logic “or” means/.test(s.text), /\bor\b/.test(formula));
+    assert.doesNotMatch(s.text, /in logic “or” means/);
+    assert.equal(s.hints.some(h => /“or” allows both/.test(h)), /\bor\b/.test(formula));
     for (const c of s.explain.matchAll(/“([^”]+)” is (true|false)/g)) {
       assert.equal(parse(c[1].replace(/^Not /, 'not '))(P, Q), c[2] === 'true', `${c[0]} — ${s.explain}`);
       claims++;
@@ -1171,6 +1190,7 @@ const SERVES = [
   ['deduction-warmup', 'teach-order-clues', ['race'], ['again after every tick']],
   ['truth-tellers-liars', 'method', ['both-liars', 'argument'], ['**Assume**', '**contradiction**']],
   ['truth-tellers-liars', 'teach-cases', ['accuse', 'pairs'], ['**every** surviving world', 'either way round']],
+  ['if-then', 'teach-only-if', ['only-if'], ['**if**', '**only if**', 'necessary']],
   ['truth-tellers-liars', 'teach-questions', ['fork', 'double-lie'], ['**opposite**', 'same answer from both kinds']],
   ['if-then', 'teach-rule-breaker', ['party'], ['hidden side break the rule']],
   ['if-then', 'name-it', ['same-puzzle', 'breaks'], ['“if” part', '“then” part', '**broken**']],
@@ -1220,8 +1240,9 @@ test('teach before you ask: each teaching screen comes before the steps it serve
     }
     for (const term of terms) assert.ok(flat(screen.text).includes(term), `${les}/${teach} should mention "${term}" (needed by ${asks.join(', ')})`);
   }
-  // one sentence in the prompt where one sentence was all that was missing
-  assert.match(flat(rawOf('if-then', 'only-if').text), /cannot be on \*without\* the switch being up/);
+  // The worked case explains necessity. Don't translate the new rule in its own question.
+  assert.match(flat(rawOf('if-then', 'only-if').text), /lamp is on \*\*only if\*\* the switch is up/);
+  assert.doesNotMatch(flat(rawOf('if-then', 'only-if').text), /cannot be on/);
   for (const s of variants('and-or-not', 'rows', 40)) assert.match(flat(s.text), /\*\*doubles\*\* the table: 1 statement takes 2 rows, and 2 statements take 4\./);
   assert.match(flat(rawOf('strategy-games', 'mark-losing').text), /1, 2 and 3 are winning, and 4 is losing/);
   // a rule is stated on the teaching screen that follows a discovery, not first in that step's explanation

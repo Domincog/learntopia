@@ -135,20 +135,19 @@ export default {
         This circle has radius 1. The [radius]{.violet} to the point is the hypotenuse of a
         right-angled triangle with a [blue]{.blue} and an [orange]{.orange} side.
 
-        From the last lesson: $\sin 35^\circ \approx 0.574$ and $\cos 35^\circ \approx 0.819$.
-
-        **Set the angle to 35°. Where does $\sin 35^\circ$ show up?**
+        Set the angle to **35°**. Which measurement gives $\sin 35^\circ$?
       `,
       figure: {
         type: 'unit-circle', deg: 20, min: 0, max: 90, step: 5, names: 'xy',
         alt: 'A circle of radius 1. A point can be moved along the first quarter of the circle, and its x and y coordinates are shown.',
       },
       options: [
-        { text: r`It is the point's $y$-coordinate: its height`, correct: true },
-        { text: r`It is the point's $x$-coordinate`, why: r`At 35° the $x$-coordinate is 0.819. That is the cosine: the adjacent side over a hypotenuse of 1.` },
-        { text: 'It is the length of the radius', why: 'The radius is 1 at every angle. It is the hypotenuse.' },
+        { text: r`The point’s $y$-coordinate`, correct: true },
+        { text: r`The point’s $x$-coordinate`, why: r`At 35° the $x$-coordinate is 0.819. That is the cosine: the adjacent side over a hypotenuse of 1.` },
+        { text: 'The length of the radius', why: 'The radius is 1 at every angle. It is the hypotenuse.' },
       ],
       columns: 1,
+      hints: [r`At $35^\circ$ the sine is about 0.574 and the cosine about 0.819. Which reading matches the sine?`],
       explain: r`
         The hypotenuse is 1, so opposite ÷ hypotenuse is just the opposite side:
         $\sin\theta = \dfrac{y}{1} = y$. In the same way $\cos\theta = \dfrac{x}{1} = x$.

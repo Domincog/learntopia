@@ -6,7 +6,14 @@ Start with the job the course promises. For example, suppose a learner can calcu
 
 ## Reading the course records
 
-[Getting started and studying](quality/start.md) covers the tour and How to Learn Anything.
+- [Getting started and studying](quality/start.md) covers the tour and How to Learn Anything.
+- [Quantities, equations and shapes](quality/quantities.md) covers number sense, algebra and geometry.
+- [Functions and change](quality/curves.md) covers functions, trigonometry and both calculus courses.
+- [Chance and random variables](quality/chance.md) covers both probability courses.
+- [Numbers and transformations](quality/structures.md) covers number theory and linear algebra.
+- [Logic and proof](quality/arguments.md) covers deduction and mathematical proofs.
+
+Run `node tools/course-audit.mjs` after editing a course or its record. It checks that goals, lessons and step IDs still match, and that questions in the review column can still appear in Review. Follow the links to judge the teaching itself.
 
 Each record links the course and its lessons to the specific cases a reviewer should try. Count goals from 1 in the course’s `outcomes`. **Teaching**, **Attempt** and **Later review** give step IDs to inspect in the linked file. An attempt can also be a review item. Read it again without the earlier screens. The final column gives a test or counterexample for the reviewer. It can use a different case from the one in the lesson.
 
@@ -41,6 +48,10 @@ Typed input is useful when it elicits the intended work. A map placement may tes
 2. Cover the alternatives and read the stem. Check the title, adjacent figure, captions, code colouring, read-aloud and the last screen. If the prompt gives away the method, put the cue in the first hint. Keep any data needed to solve it.
 3. For each distractor, name the mistake that produces it. A wrong base, reversed cause, misplaced decimal or confused definition makes a useful comparison. An absurd claim usually leaves less to think about. Keep safety advice plain even if that makes a safe choice easy.
 4. Run the problem with another seed. If the only change is a name, look for a number, piece of evidence or constraint that changes the reasoning. Rehearse both directions where the course promises both.
+
+Try `node tools/course-audit.mjs --cues logic proofs`, or leave off the course IDs to scan everything. Add `--reviews` for scheduled items alone. The report tests a naive strategy of picking the longest answer, splitting ties equally. It counts characters in the text rendering, which includes words for symbols. It samples 12 seeds per generator, averages within each item and uses one vote per graded single-choice question with text for all answers and no pictures in the choices.
+
+The printed IDs have keys at least 12 characters and 25% longer than the nearest alternative on at least half the variants sampled. These are editing leads. Length can be entirely appropriate. Look for missing reasons, implausible alternatives and content that belongs in the explanation. Padding wrong answers would hide the signal without fixing the question. The uniform-guess comparison adjusts for different numbers of options. Neither percentage measures learning.
 
 ### Decide how much to schedule
 

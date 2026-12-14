@@ -317,7 +317,6 @@ export default {
       title: 'A knight on a small board',
       text: r`
         A chess knight jumps in an L: two squares one way and one square sideways.
-        **Every jump takes it to a square of the opposite colour.**
 
         On a $5 \times 5$ board, a knight is to visit all 25 squares, each exactly once, and
         then jump back to where it started: 25 jumps in all. **Can that be done?**
@@ -325,14 +324,14 @@ export default {
       figure: KNIGHT_BOARD,
       columns: 1,
       options: [
-        { text: 'No: after 25 jumps the knight is on the opposite colour from its starting square', correct: true },
-        { text: 'Yes: with enough patience a route can be found', why: 'Patience cannot help. The colour changes with every jump, and 25 is an odd number.' },
-        { text: 'No: a knight can never visit every square of a board', why: 'It can: routes that visit all 25 squares exist. The trouble is only the jump back to the start.' },
-        { text: 'It depends on the starting square', why: 'The colour argument works the same way from every starting square.' },
+        { text: 'No. After 25 jumps the colour has changed', correct: true },
+        { text: 'Yes. Visiting all squares also closes the loop', why: 'Patience cannot help. The colour changes with every jump, and 25 is an odd number.' },
+        { text: 'No. Some squares cannot be visited at all', why: 'It can: routes that visit all 25 squares exist. The trouble is only the jump back to the start.' },
+        { text: 'Yes, if it starts on the more common colour', why: 'The colour argument works the same way from every starting square.' },
       ],
       hints: ['What colour is the knight on after 1 jump? After 2? After 3?'],
       explain: r`
-        The colour flips with every jump: opposite colour after 1 jump, the original colour after
+        Two steps in one direction keep the colour. One sideways step flips it. So a knight is on the opposite colour after 1 jump, the original colour after
         2, and so on. After an **odd** number of jumps the knight is on the opposite colour, so
         after 25 jumps it cannot be back where it began.
 

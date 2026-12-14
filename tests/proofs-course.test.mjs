@@ -18,6 +18,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { normalizeLesson, resolveStep } from '../src/player/normalize.js';
+import { compile } from '../src/core/mathexpr.js';
 import { makeRng } from '../src/core/rng.js';
 import { layoutPoints, regionCount, regionsOf } from '../src/widgets/chord-regions.js';
 import { PRESETS } from '../src/widgets/conjecture-test.js';
@@ -32,7 +33,7 @@ const LESSONS = ['evidence-is-not-proof', 'contradiction', 'induction', 'pigeonh
 const GENERATED = {
   'evidence-is-not-proof': ['parity-proof', 'counterexample', 'built-to-fail'],
   contradiction: ['assume-what'],
-  induction: ['use-formula', 'skip-step'],
+  induction: ['use-formula', 'next-term', 'skip-step'],
   pigeonhole: ['socks', 'difference', 'three-alike', 'guaranteed'],
   invariants: ['coins-can', 'erase-game'],
   infinity: ['list-integers', 'fraction-position', 'diagonal-pick'],
@@ -940,6 +941,46 @@ test('invariants: the last number on the board', () => {
   });
 });
 
+test('new proofs ask for the argument before displaying any lines of it', () => {
+  const prompts = [
+    ['evidence-is-not-proof', 'reflect', /4m \+ 6k = 2\(2m \+ 3k\)/],
+    ['contradiction', 'reflect', /N \+ 2 = 2\(k \+ 1\)/],
+    ['induction', 'reflect', /k\(k \+ 1\) \+ 2\(k \+ 1\).*Taking it out leaves \$k \+ 2\$.*\(k \+ 1\)\(k \+ 2\)/s],
+  ];
+  for (const [id, key, line] of prompts) {
+    const s = fixed(id, key);
+    assert.equal(s.type, 'reflect');
+    assert.doesNotMatch(s.text, line);
+    assert.match(s.model, line);
+    assert.equal(s.graded, false);
+  }
+});
+
+test('induction: the next term takes the running total to the new sum', () => {
+  const cases = new Set();
+  eachVariant('induction', 'next-term', (step) => {
+    const [, ...values] = /\$(\d+), (\d+), (\d+), (\d+), \\ldots/.exec(step.text);
+    const [a, b, c, d] = values.map(Number);
+    assert.equal(d - c, b - a);
+    assert.equal(c - b, b - a);
+    const evaluate = expr => compile(expr, { vars: ['n'] });
+    const added = evaluate(step.answer);
+    const wrong = step.wrong.map(([exp]) => evaluate(exp));
+    assert.ok(step.review);
+    assert.deepEqual(step.vars, ['n']);
+    const sequence = [a, b, c, d];
+    for (let i = 4; i < 30; i++) sequence.push(2 * sequence[i - 1] - sequence[i - 2]);
+    let total = a;
+    for (let n = 1; n < sequence.length; n++) {
+      total += added({ n });
+      assert.equal(total, sequence.slice(0, n + 1).reduce((x, y) => x + y, 0));
+    }
+    for (const mistake of wrong) assert.ok([1, 2, 3].some(n => mistake({ n }) !== sequence[n]));
+    cases.add(values.join(','));
+  });
+  assert.ok(cases.size >= 50);
+});
+
 test('invariants: the knight', () => {
   const jumps = [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]];
   const next = (i) => jumps.map(([dr, dc]) => [Math.floor(i / 5) + dr, (i % 5) + dc]).filter(([r, c]) => r >= 0 && r < 5 && c >= 0 && c < 5).map(([r, c]) => r * 5 + c);
@@ -957,7 +998,7 @@ test('invariants: the knight', () => {
   assert.ok(open, 'the knight can visit all 25 squares');
   // … but none of them ends a knight's jump away from its start (every route from the corner and from the centre was tried)
   assert.ok(!closed, 'no route returns to its starting square');
-  assert.match(correctOption(fixed('invariants', 'knight')).text, /^No: after 25 jumps/);
+  assert.match(correctOption(fixed('invariants', 'knight')).text, /^No\. After 25 jumps/);
   // the claims of the matching step are true, and each tool named fits its claim
   const tools = fixed('invariants', 'choose-tool');
   assert.deepEqual(tools.pairs.map((pair) => /^(\w+):/.exec(pair[1])[1]), ['Contradiction', 'Induction', 'Pigeonhole', 'Invariant', 'Counterexample']);
@@ -1122,19 +1163,17 @@ test('infinity: the diagonal', () => {
   eachVariant('infinity', 'diagonal-pick', (step) => {
     const lines = step.text.split('\n').filter((l) => /^\| (1st|2nd|3rd|4th) \|/.test(l));
     assert.equal(lines.length, 4);
-    const marked = [];
-    const entries = lines.map((line, i) => {
-      const cell = /\| 0\.([\d*]+)… \|$/.exec(line)[1];
-      const bold = /\*\*(\d)\*\*/.exec(cell);
-      assert.equal(cell.indexOf('**'), i, `in entry ${i + 1} the marked digit is digit ${i + 1}`);
-      marked.push(Number(bold[1]));
-      return cell.replace(/\*/g, '');
+    const entries = lines.map((line) => {
+      const cell = /\| 0\.(\d{4})… \|$/.exec(line);
+      assert.ok(cell, 'review requires finding the diagonal without highlighting');
+      return cell[1];
     });
+    const marked = entries.map((s, i) => Number(s[i]));
     entries.forEach((e, i) => { assert.equal(e.length, 4); assert.equal(Number(e[i]), marked[i]); });
     for (const o of step.options) {
       const d = /^0\.(\d{4})…$/.exec(o.text)[1].split('').map(Number);
       const escapes = d.every((v, i) => v !== marked[i]);
-      assert.equal(escapes, !!o.correct, `${o.text} against the marked digits ${marked}`);
+      assert.equal(escapes, !!o.correct, `${o.text} against the diagonal digits ${marked}`);
       assert.ok(d.every((v) => v >= 1 && v <= 8), 'only the digits 1 to 8');
       if (o.correct) { for (const e of entries) assert.notEqual(e, d.join('')); continue; }
       const at = d.findIndex((v, i) => v === marked[i]);
@@ -1142,7 +1181,7 @@ test('infinity: the diagonal', () => {
       assert.ok(o.why.includes(`Its ${word} digit is ${marked[at]}`) && o.why.includes(`${word} entry`), o.why);
       assert.equal(d.filter((v, i) => v === marked[i]).length, 1, 'it clashes in exactly one place');
     }
-    assert.ok(step.explain.includes(`The marked digits are ${marked.join(', ')}.`));
+    assert.ok(step.explain.includes(`The diagonal digits are ${marked.join(', ')}.`));
     assert.ok(step.explain.includes(correctOption(step).text));
   });
   const sizes = fixed('infinity', 'sizes');
@@ -1357,7 +1396,7 @@ test('every lesson: shape, one right answer per choice, no repeated options, no 
     assert.ok(lesson.recap.length >= 3 && lesson.recap.length <= 4, `${id}: recap`);
     assert.ok(lesson.next, `${id}: next`);
     const reviews = lesson.steps.filter((s) => s.review).length;
-    assert.ok(reviews >= 2 && reviews <= 4, `${id}: ${reviews} review steps`);
+    assert.ok(reviews >= 3 && reviews <= 5, `${id}: ${reviews} review steps`);
     assert.ok(lesson.steps.filter((s) => s.type === 'reflect').length <= 1, `${id}: at most one reflect`);
     const handsOn = lesson.steps.filter((s) => s.type === 'interact' || (s.figure && !Array.isArray(s.figure) && s.figure.type !== 'svg' && !s.figure.static)).length;
     assert.ok(handsOn >= 2, `${id}: ${handsOn} hands-on steps`);
@@ -1418,7 +1457,7 @@ const SERVES = [
   ['contradiction', 'teach-opposite', ['assume-what'], ['**exact opposite**', '**no**', '**Every**', '**some**', 'Too strong', 'agrees with the claim', 'the claim itself']],
   ['induction', 'teach-chain', ['two-facts', 'name-induction'], ['**The first domino falls.**', '**Every domino knocks over the next one.**']],
   ['induction', 'name-induction', ['step-algebra', 'sum-order', 'which-part', 'horses'], ['**Base case.**', '**Induction step.**', 'stands for any whole number']],
-  ['induction', 'example-induction', ['step-algebra', 'sum-order', 'use-formula', 'which-part'], ['**Base case.**', '**Induction step.**', '$2n + 1$', '$(n + 1)^2$', 'together prove']],
+  ['induction', 'example-induction', ['step-algebra', 'sum-order', 'use-formula', 'next-term', 'which-part'], ['**Base case.**', '**Induction step.**', '$2n + 1$', '$(n + 1)^2$', 'together prove']],
   ['induction', 'teach-tromino-proof', ['which-part'], ['**Base case.**', '**Induction step.**', '$2^n \\times 2^n$', 'twice the side', 'Golomb', '1954']],
   ['pigeonhole', 'name-it', ['socks', 'hairs', 'pick-holes'], ['**pigeonhole principle**', '**at least two**', 'are the pigeons', 'are the holes', 'Dirichlet']],
   ['pigeonhole', 'teach-remainders', ['difference', 'pick-holes'], ['same remainder', 'differ by a multiple of', '$n + 1$ whole numbers']],

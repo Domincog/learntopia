@@ -271,6 +271,7 @@ export default {
     {
       id: 'load-factor',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const slots = rng.pick([8, 16, 20, 40, 100, 200, 1000]);

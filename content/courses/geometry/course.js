@@ -26,7 +26,7 @@ export default {
       title: 'Area and length',
       lessons: [
         { id: 'area-rearranged', title: 'Cut and Rearrange', summary: 'Every area formula is a rectangle in disguise.', minutes: 12 },
-        { id: 'pythagoras', title: 'Squares on the Sides', summary: 'Slide four triangles into place to discover and prove Pythagoras’ theorem.', minutes: 12 },
+        { id: 'pythagoras', title: 'Squares on the Sides', summary: 'Slide four triangles into place to discover and prove Pythagoras’ theorem.', minutes: 13 },
       ],
     },
     {

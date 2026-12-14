@@ -102,17 +102,27 @@ export default {
     {
       id: 'why-stop',
       type: 'choice',
-      text: 'To sieve the numbers up to 100, the primes 2, 3, 5 and 7 were enough. **Why did 11 have nothing left to do?**',
+      text: `
+        Suppose you extend the sieve past 100. You have already crossed
+        out the composite multiples of 2, 3, 5 and 7.
+
+        Which is the first composite number that **11** still needs to
+        cross out?
+      `,
+      hints: ['A composite number has factors other than 1 and itself. List the multiples of 11 starting with 22.'],
       options: [
-        { text: r`Every multiple of 11 up to 100 had a smaller prime factor too. The first one that does not is $11 \times 11 = 121$`, correct: true },
-        { text: '11 has no multiples below 100', why: '22, 33, 44 … are all below 100. They had simply been crossed out already, by 2 or 3.' },
-        { text: 'Primes bigger than 10 do not have multiples', why: 'Every number has multiples: 11, 22, 33 … The question is why those were already gone.' },
-        { text: 'A sieve only ever needs one-digit primes', why: 'On a board up to 200 you would need 11 and 13 as well. The cut-off depends on where the board ends.' },
+        { text: '121', correct: true },
+        { text: '22', why: 'The sieve has already crossed out every even number above 2, including 22.' },
+        { text: '99', why: '99 is 9 × 11. It was crossed out as a multiple of 3.' },
+        { text: '110', why: '110 is the first multiple of 11 above 100, but it is also a multiple of 2 and 5.' },
       ],
       explain: r`
-        A composite number is a **product** of two smaller numbers: what you get by multiplying them. They cannot *both* be bigger than 10, or the product would be more than $10 \times 10 = 100$.
+        In $11 \times 2$ through $11 \times 10$, the other factor
+        already has a divisor of 2, 3, 5 or 7. The first new crossing
+        is $11 \times 11 = 121$.
 
-        So every composite number up to 100 has a factor of 10 or less, and therefore one of the prime factors 2, 3, 5 or 7.
+        This is why a sieve through 100 can stop after 7. If both factors
+        were bigger than 10, their product would be bigger than 100.
       `,
     },
     {
@@ -131,7 +141,7 @@ export default {
         - **7?** No: $103 = 7 \times 14 + 5$.
         - **11?** No need: $11 \times 11 = 121$ is more than 103.
 
-        No prime divides it, so **103 is prime**.
+        No prime we need to test divides it, so **103 is prime**.
         :::
 
         Most composites are caught early: 69 has digit sum 15, so $69 = 3 \times 23$.
@@ -364,10 +374,10 @@ export default {
       text: r`
         Yet 31 must have a prime factor. Every whole number greater than 1 does: it is prime itself, or it splits into primes. That prime factor is not on the friend's list, so the list was not complete. (Here the missing prime is 31 itself.)
 
-        The same trick defeats **any** list of primes. Multiply them all together and add 1. Every prime on the list leaves remainder 1, so none of them divides the new number, and its prime factors must be new ones.
+        The same argument works for **any finite** list of primes. Multiply them all together and add 1. Every prime on the list leaves remainder 1, so none of them divides the new number, and its prime factors must be new ones.
 
         :::key
-        Whatever list of primes you start from, at least one prime is missing. So the primes never end.
+        Whatever finite list of primes you start from, at least one prime is missing. So the primes never end.
         :::
       `,
     },
@@ -375,27 +385,28 @@ export default {
       id: 'euclid-conclusion',
       type: 'choice',
       review: true,
-      text: r`
-        Take a list of primes, multiply them all together and add 1:
+      text: `
+        A friend claims to have listed every prime. You multiply all the
+        primes on the list and add 1 to get $N$. Dividing $N$ by any of
+        the listed primes leaves remainder 1.
 
-        $$ N = 2 \times 3 \times 5 \times 7 + 1 = 211 $$
-
-        Dividing $N$ by any prime on the list leaves remainder 1. **What does that prove?**
+        What **must** follow, whatever finite list you started with?
       `,
+      columns: 1,
       options: [
-        { text: r`$N$ is either prime itself or has a prime factor that is missing from the list. Either way, the list is incomplete`, correct: true },
-        { text: r`$N$ must be prime`, why: r`Not necessarily. $2 \times 3 \times 5 \times 7 \times 11 \times 13 + 1 = 30031 = 59 \times 509$ is not prime. Its prime factors, though, are missing from the list.` },
-        { text: r`$N$ has no prime factors at all`, why: r`Every whole number greater than 1 is prime or splits into primes. $N$ has prime factors; they are just not on the list.` },
-        { text: r`The list contains every prime below $N$`, why: 'The opposite: the argument shows that at least one prime is missing from the list.' },
+        { text: 'A prime factor of $N$ is missing from the list.', correct: true },
+        { text: '$N$ itself must be the very next prime.', why: 'Start with 2 and 3. The rule gives 7, skipping 5. A longer list can even give a composite number.' },
+        { text: '$N$ is always the product of two new primes.', why: 'With the list 2, 3, 5 you get 31, which is prime on its own.' },
+        { text: 'Adding 1 always produces a prime number.', why: 'You ruled out the listed factors only. An unlisted prime can still divide the new number.' },
       ],
       hints: ['Every whole number greater than 1 has at least one prime factor. Can any prime factor of $N$ be on the list?'],
       explain: r`
-        Every number greater than 1 has a prime factor. The prime factors of $N$ cannot be on the list, because everything on the list leaves remainder 1.
-        So some prime is missing.
+        Every whole number above 1 has a prime factor. None of the listed
+        primes divides $N$, so there must be a prime outside the list.
 
-        This works for **any** list of primes that comes to an end, so no such list can ever be complete: the primes go on forever.
-
-        Notice what the argument does *not* say: $N$ need not be prime. Here $211$ happens to be, but $2 \times 3 \times 5 \times 7 \times 11 \times 13 + 1 = 30031 = 59 \times 509$.
+        For 2, 3, 5 and 7 the result is 211, a prime. Include 11 and 13 too
+        and you get $30{,}031 = 59 \times 509$. Both factors are new.
+        The argument works either way.
       `,
     },
   ],

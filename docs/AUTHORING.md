@@ -343,6 +343,7 @@ Keep these short, and never put three in a row.
 
 - Mark the right option with `correct: true`, or give `answer: <index>` on the step and write options as plain strings.
 - `why` is the feedback shown when *that* option is chosen. Write one for every wrong option that reflects a real misconception.
+- Check the spoken alternatives too. If the difference is capitalisation or the number of punctuation marks in sample output, give each option an unambiguous plain-text `spoken` label, such as “Hello, capital H only”. This supplies the accessible name and the Read aloud wording for that option. Keep it equivalent to what is visible.
 - Options are shuffled unless `shuffle: false` (use that for ordered options such as numbers in sequence, or True/False).
 - Short options are laid out in two columns automatically; force with `columns: 1`.
 - An option may have a `figure` (a small read-only widget) instead of, or as well as, `text`. With picture options leave `text` empty or set `shuffle: false`, because the letters A–D are assigned after shuffling. Photographs as options (`figure: photo(MEDIA[…], { alt })`) are laid out as a grid of cards; see [IMAGES.md](IMAGES.md#as-answer-options).
@@ -439,6 +440,7 @@ Left items stay in place; right items are shuffled. 3–5 pairs. Left items must
 - `[[13]]` is a typed blank. Numbers are compared as numbers (`13.0` is fine); text ignores case. `[[colour;color]]` accepts either.
 - `[[a|*b|c]]` is a dropdown; the starred option is correct.
 - Typed blanks accept simple arithmetic, like `numeric` steps. Add `plain: true` to the step when a blank must hold a finished number (so that `2^-3` is not an answer to "what is $2^{-3}$?").
+- Use `keyboard: 'full'` for `numeric` or `fill` questions where a sign or fraction is possible. Set it on the step so keyboard choice stays consistent across variants, including ones with whole-number answers.
 - Blanks work inside code blocks, which is ideal for "complete the program" steps. They cannot go *inside* `$…$`; close the math, place the blank, reopen it.
 
 ### `slider` — estimate
@@ -539,6 +541,8 @@ Mark **3–5 steps per lesson** with `review: true`. Start with the takeaways. W
 - Include at least one question that goes beyond `choice` and `multi`. Ask learners to calculate, construct, classify, sequence or manipulate something. If the lesson teaches programming with graded code, include a short program to write or repair.
 - Vary the example with `gen(rng)` on at least one review question and on every `numeric` or `expr` review. Change meaningful inputs, cases or contexts. Keep the same skill, step type and review flag across variants.
 - Give every review step a stable explicit `id` and an `explain` that walks through the reasoning. Allow enough time to work through the question. Check how the [time estimate](LESSON-TIME.md) handles the task.
+
+When a new lesson uses a specific skill from another course, consider [a warm-up link](../content/warmups.js). Try the old question before the new task. It should rehearse one needed decision without disclosing the solution. Omit the link when the overlap is only topical. Teach any prerequisite the course does not already assume. The warm-up is optional and will often have no due match.
 
 Run `node tools/gen-precache.mjs` after editing review questions. This updates the time estimates and the index that lets existing learners receive new questions for finished lessons. Run `node tools/review-smoke.mjs <course-id>` to exercise the questions outside the lesson.
 

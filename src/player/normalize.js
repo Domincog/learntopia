@@ -14,6 +14,15 @@ export const STEP_TYPES = [
 /** Step types that have a right answer (as opposed to info / reflect). */
 export const GRADED_TYPES = new Set(['choice', 'multi', 'numeric', 'short', 'expr', 'order', 'match', 'bucket', 'fill', 'slider', 'interact', 'code']);
 
+/** A digits-only keyboard lacks the sign and fraction keys on some phones.
+ * Use the same full keyboard across variants when either sign can be right. */
+export function answerInputMode(step, blank = null) {
+  const digits = (n) => Number.isInteger(n) && n >= 0;
+  if (step.keyboard === 'full') return 'text';
+  if (blank) return blank.numeric && blank.numbers.every(digits) ? 'numeric' : 'text';
+  return digits(step.answer) ? 'numeric' : 'text';
+}
+
 export class ContentError extends Error {
   constructor(message, where) {
     super(where ? `${where}: ${message}` : message);
@@ -43,6 +52,9 @@ function normOptions(step, where, multi) {
   const options = step.options.map((opt, i) => {
     const o = typeof opt === 'string' || typeof opt === 'number' ? { text: String(opt) } : { ...opt };
     if (o.text == null && !o.figure) throw new ContentError(`option ${i + 1} needs "text" or "figure"`, where);
+    if (o.spoken != null && (typeof o.spoken !== 'string' || !o.spoken.trim())) {
+      throw new ContentError(`option ${i + 1} needs a nonempty spoken label if supplied`, where);
+    }
     o.text = o.text == null ? '' : String(o.text);
     o.correct = !!o.correct || answerIdx.has(i) || (!multi && typeof step.answer === 'string' && step.answer === o.text);
     return o;

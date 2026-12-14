@@ -161,17 +161,23 @@ test('function-machines: exactly one of the three machines gives two outputs for
     const lines = Array.from(step.text.matchAll(/\*\*Machine ([ABC]):\*\* ([^\n]+)/g), (m) => [m[1], Array.from(m[2].matchAll(/(-?\d+) → (-?\d+)/g), (p) => [Number(p[1]), Number(p[2])])]);
     assert.equal(lines.length, 3);
     const broken = [];
+    let repeated = 0;
     for (const [letter, pairs] of lines) {
       assert.equal(pairs.length, 4);
       const seen = new Map();
       let isFunction = true;
       for (const [x, y] of pairs) { if (seen.has(x) && seen.get(x) !== y) isFunction = false; seen.set(x, y); }
+      if (seen.size < 4) repeated++;
+      assert.equal(new Set(pairs.map(([, y]) => y)).size, 3, 'every machine repeats an output');
       if (!isFunction) broken.push(letter);
       const option = step.options.find((o) => o.text === `Machine ${letter}`);
       assert.equal(!!option.correct, !isFunction, `Machine ${letter}`);
       if (isFunction) {
-        const outputs = pairs.map((p) => p[1]);
-        const shares = new Set(outputs).size < outputs.length;
+        const shares = pairs.some(([x, y]) => pairs.some(([u, v]) => u !== x && v === y));
+        if (!shares) {
+          const [input, output] = ints(option.why);
+          assert.equal(pairs.filter(([x, y]) => x === input && y === output).length, 2);
+        }
         assert.equal(/share an output/.test(option.why), shares, `what is said about Machine ${letter}`);
         if (shares) { const [u, v, w] = ints(option.why); assert.ok(pairs.some((p) => p[0] === u && p[1] === w) && pairs.some((p) => p[0] === v && p[1] === w) && u !== v, 'the two inputs named really share that output'); }
       } else {
@@ -180,6 +186,7 @@ test('function-machines: exactly one of the three machines gives two outputs for
       }
     }
     assert.equal(broken.length, 1);
+    assert.equal(repeated, 2, 'an input may repeat without a contradiction');
   });
 });
 
@@ -702,14 +709,10 @@ test('exponents: the power one half', () => {
     const sq = Number(/\$(\d+)\^\{1\/2\}\$/.exec(step.text)[1]);
     const root = range(0, 20).find((n) => n * n === sq);
     assert.ok(root > 0);
-    const values = step.options.map((o) => value(mathIn(o.text)));
-    assert.equal(new Set(values.map((v) => v.toFixed(9))).size, values.length);
-    step.options.forEach((o, i) => {
-      assert.equal(!!o.correct, values[i] === root, o.text);
-      if (/half of/.test(o.why || '')) assert.equal(values[i], sq / 2);
-      if (/negative exponent/.test(o.why || '')) near(values[i], 1 / sq);
-      if (/not negative\.$/.test(o.why || '')) assert.equal(values[i], -root);
-    });
+    assert.equal(step.answer, root);
+    assert.ok(step.review && step.plain);
+    assert.deepEqual(step.wrong.map(([n]) => n), [sq / 2, 1 / sq, -root]);
+    assert.ok(step.wrong.every(([n, why]) => n !== root && why.length > 20));
   });
 });
 
@@ -982,6 +985,7 @@ test('logarithms: a logarithm is the exponent that works', () => {
 test('logarithms: the logarithm of a product', () => {
   let whole = 0;
   eachVariant('logarithms', 'product-rule', (step) => {
+    assert.doesNotMatch(`${step.title || ''} ${step.text}`, /sum|adding|add the/i);
     const given = Array.from(step.text.matchAll(/\\log_\{?(\d+)\}? (\d+) (=|\\approx) ([\d.]+)\$/g), (m) => ({ base: Number(m[1]), x: Number(m[2]), exact: m[3] === '=', log: Number(m[4]) }));
     assert.ok(given.length === 1 || given.length === 2);
     for (const g of given) near(Math.log(g.x) / Math.log(g.base), g.log, 'what the learner is told is true', g.exact ? 1e-12 : 0.0005 / g.log);
@@ -1121,7 +1125,10 @@ test('logarithms: fixed facts', () => {
   near(Math.log2(8) + Math.log2(16), 7); near(Math.log2(8 ** 4), 12);
   const undo = fixed('logarithms', 'undo');
   assert.deepEqual(undo.blanks.map((b) => b.numbers[0]), [Math.log2(2 ** 9), Math.round(Math.log10(10 ** -4)), Math.round(10 ** Math.log10(500))]);
-  for (const o of fixed('logarithms', 'impossible').options) {
+  const domain = fixed('logarithms', 'impossible');
+  assert.ok(domain.review, 'revisit negative input vs negative exponent');
+  assert.ok(domain.options.some(o => o.text.includes('2^{-2}')));
+  for (const o of domain.options) {
     const v = Math.log2(value(/\\log_2 \(?([^)]+?)\)?\$$/.exec(o.text)[1]));
     assert.equal(!!o.correct, Number.isNaN(v), o.text);
     if (!o.correct) assert.ok(o.why.includes(`That is $${v}$`) || o.why.includes(`That is ${v},`), o.why);
@@ -1628,12 +1635,12 @@ test('every lesson: teach before you ask', () => {
   }
 });
 
-test('every lesson: 12 to 18 steps, two to four review steps, at least two hands-on steps', () => {
+test('every lesson: 12 to 18 steps, four or five review steps, at least two hands-on steps', () => {
   for (const id of LESSONS) {
     const steps = lessons[id].steps;
     assert.ok(steps.length >= 12 && steps.length <= 18, `${id}: ${steps.length} steps`);
     const review = steps.filter((s) => s.review);
-    assert.ok(review.length >= 2 && review.length <= 4, `${id}: ${review.length} review steps`);
+    assert.equal(review.length, ['exponential-growth', 'exponents', 'logarithms'].includes(id) ? 5 : 4, `${id}: ${review.length} review steps`);
     for (const s of review) assert.ok(!/as we just saw|above|previous step|last step/i.test(fixed(id, s.id).text), `${id}/${s.id} stands alone`);
     const handsOn = steps.filter((s) => s.type === 'interact');
     assert.ok(handsOn.length >= 2, `${id}: ${handsOn.length} interactive steps`);

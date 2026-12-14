@@ -280,6 +280,7 @@ test('order-of-operations: every generated sum, evaluated from its TeX', () => {
   for (const id of ['times-first', 'ltr-check', 'split-practice', 'mixed']) {
     eachVariant('order-of-operations', id, (step) => {
       const sum = displayMath(step.text);
+      if (id === 'mixed') assert.doesNotMatch(step.text, /brackets|multiply first/i);
       assert.equal(step.answer, valueOf(sum), sum);
       assert.ok(step.answer >= 0, 'nothing below zero before lesson 3');
       assert.ok(step.plain);
@@ -490,7 +491,8 @@ test('powers-roots/roots: an exact root, and a root trapped between two whole nu
     assert.ok(low * low < other && other < high * high, `${other} lies strictly between ${low}² and ${high}²`);
     assert.ok(!SQUARES.includes(other));
     assert.ok(high <= 10, 'both neighbours are in the list the learner was given');
-    assert.ok(step.text.includes(SQUARES.join(', ')));
+    assert.ok(!step.text.includes(SQUARES.join(', ')));
+    assert.ok(step.hints.some((h) => h.includes(SQUARES.join(', '))), 'the list is optional help');
     assert.ok(step.template.includes('smaller one first'));
   });
 });
@@ -498,6 +500,7 @@ test('powers-roots/roots: an exact root, and a root trapped between two whole nu
 test('powers-roots/power-order: every sum, evaluated from its TeX', () => {
   const shapes = new Set();
   eachVariant('powers-roots', 'power-order', (step) => {
+    assert.doesNotMatch(step.text, /brackets|powers and roots/i);
     const sum = displayMath(step.text);
     assert.equal(step.answer, valueOf(sum), sum);
     for (const m of step.explain.matchAll(/\$([^$=]+)=([^$=]+?)[.,]?\$/g)) assert.equal(valueOf(m[1]), valueOf(m[2]), `explanation: ${m[0]}`);

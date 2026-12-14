@@ -198,6 +198,7 @@ export default {
     {
       id: 'add-vectors',
       type: 'fill',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const a = rng.nonzero(-6, 6);
@@ -275,6 +276,7 @@ export default {
     {
       id: 'scale-vector',
       type: 'fill',
+      keyboard: 'full',
       gen: (rng) => {
         const k = rng.pick([-4, -3, -2, 2, 3, 4, 5]);
         const x = rng.nonzero(-5, 5);
@@ -380,6 +382,7 @@ export default {
     {
       id: 'combine',
       type: 'fill',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const a = rng.int(2, 4);
@@ -392,10 +395,10 @@ export default {
         // a subtraction that meets a negative entry: say what taking away a negative does
         const signNote = b < 0 && (v.x < 0 || v.y < 0) ? 'Mind the signs: taking away a negative number adds, as in $8 - (-3) = 8 + 3 = 11$.' : '';
         return {
-          text: r`**Work out this combination.** $$ ${a}\,${vec(u.x, u.y)} ${sign} ${Math.abs(b)}\,${vec(v.x, v.y)} $$ ${signNote}`,
+          text: r`**Work out this combination.** $$ ${a}\,${vec(u.x, u.y)} ${sign} ${Math.abs(b)}\,${vec(v.x, v.y)} $$`,
           template: vecBlanks(top, bottom),
           hints: [
-            'Scale each vector first. Then combine the results row by row.',
+            `Scale each vector first. Then combine the results row by row. ${signNote}`.trim(),
             r`$${a}\,${vec(u.x, u.y)} = ${vec(a * u.x, a * u.y)}$ and $${Math.abs(b)}\,${vec(v.x, v.y)} = ${vec(Math.abs(b) * v.x, Math.abs(b) * v.y)}$.`,
           ],
           explain: r`
@@ -449,10 +452,7 @@ export default {
         return {
           title: 'How long is an arrow?',
           text: r`
-            The arrow $\mathbf{v} = ${vec(x, y)}$ is the long side of a right-angled triangle. Its two short
-            sides are the move across and the move up or down.
-
-            **How long is the arrow?**
+            **How long is the arrow** $\mathbf{v} = ${vec(x, y)}$?
           `,
           figure: {
             type: 'vector-plane', x: window(x), y: window(y), static: true, line: false, ticks: false,
@@ -500,6 +500,7 @@ export default {
     {
       id: 'find-combo',
       type: 'fill',
+      keyboard: 'full',
       review: true,
       stretch: true,
       gen: (rng) => {

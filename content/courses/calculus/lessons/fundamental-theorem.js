@@ -271,10 +271,11 @@ export default {
       title: 'Areas from antiderivatives',
       text: r`
         That area started at 0. Between any two edges $a$ and $b$, take the
-        area up to $b$ and remove the part before $a$.
+        area up to $b$ and remove the part before $a$. Count area above the axis
+        as positive and area below it as negative.
 
         :::key
-        If $F$ is any antiderivative of $f$, the area under $f$ from $a$ to $b$ is
+        If $F$ is any antiderivative of $f$, the **signed area** from $a$ to $b$ is
 
         $$ \int_a^b f(x)\,dx = F(b) - F(a) $$
         :::
@@ -390,14 +391,10 @@ export default {
     {
       id: 'distance',
       type: 'numeric',
-      title: 'Close the loop',
-      text: r`
-        In Lesson 1 a car's distance was $d = 2t^2$ metres, and you teased
-        its speed out one tiny stretch at a time. The power rule does it in
-        one step: its speed is $v = 4t$ m/s.
-
-        Now run it backwards. Knowing only the speed, $v = 4t$, **how far does
-        the car travel between $t = 0$ and $t = 5$ s?**
+      title: 'From the speedometer to the odometer',
+      text: `
+        A car starts from rest. Its speed after $t$ seconds is $v = 4t$ m/s.
+        How many metres does the car travel in the first 5 seconds?
       `,
       figure: {
         type: 'plot', x: [0, 6.8], y: [0, 26], xStep: 1, yStep: 5, xLabel: 'time (s)', yLabel: 'speed (m/s)',
@@ -420,47 +417,80 @@ export default {
         An antiderivative of $4t$ is $2t^2$, so the distance is
         $2 \times 5^2 - 0 = 50$ m. (The triangle agrees: $\tfrac12 \times 5 \times 20 = 50$.)
 
-        And $2t^2$ is exactly the distance formula the car started with.
+        This recovers the distance formula $2t^2$ from the first lesson.
         **Differentiate distance and you get speed. Integrate speed and you
         get distance back.**
       `,
     },
     {
-      id: 'reversing',
-      type: 'choice',
-      stretch: true,
-      title: 'Below the axis',
+      id: 'signed-area',
+      type: 'info',
+      title: 'Back to the starting line',
       text: r`
-        A car rolls forward, slowing down. After 3 seconds it stops, and
-        then it **reverses**: its velocity (speed with a direction) turns
-        negative, and the graph dips below the axis.
+        A car moves forward, stops and reverses. **Velocity** includes the
+        direction. We take forward as positive. Moving backwards at 3 m/s
+        gives a velocity of $-3$ m/s and a speed of $3$ m/s.
 
-        The theorem has not changed: the slope of the running total still
-        equals the height of the curve. **So what must the lower graph do
-        after the 3-second mark?** Decide first, then drag to check.
+        Drag the line to 3 s. The triangle above the axis gives
+        $\tfrac12 \times 3 \times 3 = 4.5$ m forward. Continue to 6 s.
+        The triangle below the axis gives 4.5 m backwards. The lower
+        graph slopes down because its slope is the velocity.
+
+        - **Displacement** is the change in position. The signed areas give
+          $4.5 - 4.5 = 0$ m. The car is back at the line.
+        - **Distance travelled** counts both parts of the trip. The car's
+          wheels have covered $4.5 + 4.5 = 9$ m.
       `,
       figure: {
         type: 'area-accumulator', fn: '3 - x', x: [0, 6], y: [-3, 3], xStep: 1, yStep: 1, ay: [0, 5], ayStep: 1, start: 1,
-        labels: { f: 'velocity (m/s)', A: 'running total of area (m)' },
-        words: { area: 'area so far', height: 'velocity now', slope: 'slope of the total', heightTag: 'velocity', slopeTag: 'slope' },
-        alt: 'Top: a velocity line falling from 3 metres per second, through zero at 3 seconds, to minus 3 at 6 seconds, with a movable edge. Bottom: a graph of the running total of area.',
+        labels: { f: 'velocity (m/s)', A: 'change in position (m)' },
+        words: { area: 'displacement', height: 'velocity now', slope: 'slope of the total', heightTag: 'velocity', slopeTag: 'slope' },
+        alt: 'Top: a velocity line falling from 3 metres per second, through zero at 3 seconds, to minus 3 at 6 seconds, with a movable edge. The bottom graph tracks the change in position, starting at 0 m, reaching 4.5 m and ending at 0 m.',
       },
-      columns: 1,
-      options: [
-        { text: 'It turns round and heads downhill', correct: true },
-        { text: 'It keeps climbing, but more slowly', why: r`That is what it does *before* $t = 3$, while the velocity is positive but shrinking. After $t = 3$ the height of the curve is negative.` },
-        { text: 'It stays level', why: r`Level means a slope of zero. That happens only at the instant $t = 3$, when the velocity is exactly zero.` },
-        { text: 'It drops straight to zero', why: 'The slope is negative, but not a cliff: the total falls at exactly the rate the velocity graph shows.' },
-      ],
-      explain: r`
-        After $t = 3$ the curve's height is negative, so the slope of the
-        total is negative: it runs downhill. **Area below the axis counts
-        as negative.**
+    },
+    {
+      id: 'reversing',
+      type: 'fill',
+      keyboard: 'full',
+      stretch: true,
+      review: true,
+      title: 'A change of direction',
+      gen: (rng) => {
+        const a = rng.int(2, 5);
+        const b = a === 3 ? rng.pick([2, 4, 5]) : rng.int(2, 5);
+        const end = a + b;
+        const forward = a * a / 2;
+        const back = b * b / 2;
+        const change = forward - back;
+        const distance = forward + back;
+        return {
+          text: r`
+            A car moves along a straight road. Its velocity is $v(t) = ${a} - t$
+            metres per second, with forward positive. Find both totals for
+            the trip from 0 to ${end} seconds.
+          `,
+          figure: {
+            type: 'plot', x: [-1, end + 1], y: [-b - 1, a + 1], xStep: 1, yStep: 1,
+            xLabel: 'time (s)', yLabel: 'velocity (m/s)',
+            fns: [{ expr: `${a} - x`, from: 0, to: end, color: 'blue' }],
+            alt: `Velocity falls in a straight line from ${a} m/s at the start through zero at ${a} s to minus ${b} m/s at ${end} s.`,
+          },
+          template: `Displacement (m) [[${change}]]\n\nDistance travelled (m) [[${distance}]]`,
+          hints: [
+            `The car turns at ${a} s. Find the area of each triangle on either side of that time.`,
+            r`It moves $\tfrac12 \times ${a} \times ${a}$ m forward and $\tfrac12 \times ${b} \times ${b}$ m backwards. Which total uses the sign of the velocity?`,
+          ],
+          explain: r`
+            The car moves $\tfrac12 \times ${a} \times ${a} = ${forward}$ m
+            forward. It then spends $${end} - ${a} = ${b}$ seconds reversing
+            and covers $\tfrac12 \times ${b} \times ${b} = ${back}$ m.
 
-        For the car that makes perfect sense. The total is its distance
-        from the start, and reversing undoes distance. By $t = 6$ s the area
-        above the axis and the area below cancel: the car is back where it began.
-      `,
+            Its displacement is $${forward} - ${back} = ${change}$ m.
+            It finishes ${change === 0 ? 'where it started' : `${Math.abs(change)} m ${change > 0 ? 'ahead of' : 'behind'} the start`}.
+            The whole trip measures $${forward} + ${back} = ${distance}$ m.
+          `,
+        };
+      },
     },
     {
       id: 'reflect',
@@ -484,10 +514,10 @@ export default {
     },
   ],
   recap: [
-    'Let $A(x)$ be the area under $f$ up to $x$. Then $A\'(x) = f(x)$: area piles up at a rate equal to the height of the curve.',
+    'Let $A(x)$ be the signed area under $f$ up to $x$. Then $A\'(x) = f(x)$: area piles up at a rate equal to the height of the curve.',
     'An **antiderivative** of $f$ is a function $F$ with $F\' = f$. For powers: raise the power by one, then divide by the new power.',
-    'The area under $f$ from $a$ to $b$ is $F(b) - F(a)$: exact, with no rectangles.',
-    'Differentiation and integration undo each other: distance ⇄ speed, running total ⇄ rate.',
+    'The signed area under $f$ from $a$ to $b$ is $F(b) - F(a)$.',
+    'Integrating velocity gives displacement. Integrating speed gives the total distance travelled.',
   ],
   next: 'That is the heart of calculus: slopes, areas, and the bridge between them. Next: two places where it earns its keep.',
 };

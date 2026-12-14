@@ -22,9 +22,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { categories, courses, paths } from '../content/index.js';
 import { config as siteConfig } from '../src/config.js';
 import { checkCodeStep } from '../src/lang/check-code-step.js';
-import { normalizeLesson, resolveStep, GRADED_TYPES } from '../src/player/normalize.js';
+import { normalizeLesson, resolveStep, answerInputMode, GRADED_TYPES } from '../src/player/normalize.js';
 import { makeRng } from '../src/core/rng.js';
-import { extractMath, mathError } from '../src/core/markdown.js';
+import { extractMath, mathError, mdText } from '../src/core/markdown.js';
+import { markdownToSpoken } from '../src/core/speech-text.js';
 import { equivalent } from '../src/core/mathexpr.js';
 import { coverKeys } from '../src/ui/covers.js';
 import { ICONS } from '../src/ui/icons.js';
@@ -48,7 +49,7 @@ const warn = (where, msg) => { warnings++; report.push({ level: 'warn', where, m
 /* ------------------------------------------------------------ text checks */
 
 const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/;
-const BARE_TEX = /(^|[^\\A-Za-z])(frac|dfrac|tfrac|sqrt|text|binom|mathbb|mathrm|overline|times|cdot|approx|infty|neq|leq|geq|alpha|beta|theta|Delta|quad)(?![A-Za-z])/;
+const BARE_TEX = /(^|[^\\A-Za-z])(frac|dfrac|tfrac|sqrt|sin|cos|tan|log|ln|text|binom|mathbb|mathrm|overline|times|cdot|approx|infty|neq|leq|geq|alpha|beta|theta|Delta|quad)(?![A-Za-z])/;
 
 function checkText(where, field, value) {
   if (typeof value !== 'string' || !value) return;
@@ -250,6 +251,17 @@ function checkConcreteStep(where, step) {
     case 'multi': {
       const texts = step.options.map((o) => o.text.trim());
       if (new Set(texts).size !== texts.length && !step.options.some((o) => o.figure)) err(where, `duplicate option text: ${JSON.stringify(texts)}`);
+      if (!step.options.some((o) => o.figure)) {
+        // Native voices often ignore case and punctuation. Catch equivalent
+        // wording before the player adds A, B, C or shuffles the choices.
+        const norm = (s) => s.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.?!]$/, '');
+        const spoken = step.options.map((o) => norm(markdownToSpoken(o.spoken || o.text)));
+        const labels = step.options.map((o) => norm(o.spoken || (o.text.includes('$') ? mdText(o.text) : o.text)));
+        for (const [kind, names] of [['Read aloud', spoken], ['accessible name', labels]]) {
+          const i = names.findIndex((s, i) => !s || names.indexOf(s) < i);
+          if (i !== -1) err(where, `option ${i + 1} has an empty or repeated ${kind} (“${names[i]}”)`);
+        }
+      }
       for (const o of step.options) if (o.figure && !widgetExists(o.figure.type)) err(where, `option figure uses unknown widget "${o.figure.type}"`);
       if (step.type === 'choice' && step.options.length > 6) warn(where, `${step.options.length} options is a lot for one question`);
       break;
@@ -324,6 +336,7 @@ async function checkLesson(course, meta) {
     if (isGen) generated++;
     const runs = isGen ? SEEDS : 1;
     const seen = new Set();
+    const keyboards = new Map();
     for (let k = 0; k < runs; k++) {
       let step;
       try { step = resolveStep(raw, makeRng(1000 + k * 7919 + index), raw.id); } catch (e) {
@@ -333,6 +346,18 @@ async function checkLesson(course, meta) {
       const before = errors;
       if (step.review !== raw.review || (step.review && (step.id !== raw.id || step.type !== raw.type))) {
         err(sw, 'a generator must keep the review flag, id and question type stable');
+      }
+      // A change of keyboard between variants can disclose the sign or
+      // fractional part. Compare the same typed blank, ignoring dropdowns.
+      const blanks = step.type === 'numeric' ? [null] : (step.blanks || []).filter((b) => b.kind === 'input');
+      for (const blank of blanks) {
+        const i = blank?.index ?? 0;
+        const mode = answerInputMode(step, blank);
+        if (keyboards.has(i) && keyboards.get(i) !== mode) {
+          err(sw, "answer keyboard varies with the key — set keyboard: 'full' on the step");
+          break;
+        }
+        keyboards.set(i, mode);
       }
       for (const id of checkConcreteStep(sw, step) || []) lessonPhotos.add(id);
       if (errors > before) break; // one bad variant is enough noise

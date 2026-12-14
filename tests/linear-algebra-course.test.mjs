@@ -24,7 +24,7 @@ const GENERATED = {
   'dot-product': ['angle-kind', 'dot-compute', 'make-perpendicular', 'most-similar'],
   'matrices-transform': ['read-matrix', 'apply-matrix'],
   'matrix-multiplication': ['multiply', 'which-order', 'which-product', 'powers'],
-  'determinants-inverses': ['determinant', 'what-it-does', 'inverse', 'solve-system'],
+  'determinants-inverses': ['determinant', 'what-it-does', 'inverse', 'solve-system', 'solution-count'],
   eigenvectors: ['eigen-check', 'spot-eigenvector', 'steady-state'],
 };
 const lessons = {};
@@ -849,6 +849,25 @@ test('determinants-inverses: a system solved by its inverse', () => {
   });
 });
 
+test('determinants-inverses: distinguish a missing inverse from an unreachable target', () => {
+  const seen = new Set();
+  eachVariant('determinants-inverses', 'solution-count', (step) => {
+    const [[a, b, p], [c, d, q]] = Array.from(step.text.matchAll(/(\d*)x \+ (\d+)y &= (-?\d+)/g),
+      m => [Number(m[1] || 1), Number(m[2]), Number(m[3])]);
+    const A = [[a, b], [c, d]];
+    const det = determinant(A);
+    const target = { x: p, y: q };
+    const onLine = cross({ x: a, y: c }, target) === 0;
+    const expected = det ? 'Exactly one solution' : onLine ? 'Infinitely many solutions' : 'No solution';
+    assert.equal(correctOption(step).text, expected);
+    assert.equal(step.review, true);
+    assert.ok(step.explain.includes(`${a * c}x + ${b * c}y = ${p * c}`));
+    assert.ok(step.explain.includes(expected));
+    seen.add(expected);
+  });
+  assert.equal(seen.size, 3);
+});
+
 test('determinants-inverses: fixed facts', () => {
   const hook = fixed('determinants-inverses', 'hook');
   assert.equal(determinant(hook.figures[0].matrix), hook.answer);
@@ -869,7 +888,10 @@ test('determinants-inverses: fixed facts', () => {
   assert.deepEqual(act(P, { x: 1, y: 0 }), { x: 1, y: 2 });
   assert.notEqual(cross({ x: 1, y: 2 }, par.figures[0].target), 0, 'the star is off the line that everything lands on');
   for (const v of gridPoints(par.figures[0])) assert.equal(cross({ x: 1, y: 2 }, act(P, v)), 0, 'every arrow lands on that line');
-  assert.match(correctOption(par).text, /squashes the plane onto a line/);
+  assert.match(correctOption(par).text, /off the line of outputs/);
+  // Same singular matrix, attainable target, two different preimages.
+  for (const v of [{ x: 4, y: 0 }, { x: 2, y: 1 }]) assert.deepEqual(act(P, v), { x: 4, y: 8 });
+  assert.match(par.explain, /4, 8/);
   // the sorting step
   for (const item of fixed('determinants-inverses', 'sort').items) {
     const [m] = matricesIn(item.text);
@@ -1135,7 +1157,7 @@ test('every step: no stray text, one correct option, no duplicate options, tidy 
     const n = lessons[id].steps.length;
     assert.ok(n >= 12 && n <= 20, `${id} has ${n} steps`);
     const reviews = lessons[id].steps.filter((s) => s.review).length;
-    assert.ok(reviews >= 2 && reviews <= 4, `${id} has ${reviews} review steps`);
+    assert.ok(reviews >= 3 && reviews <= 5, `${id} has ${reviews} review steps`);
     assert.ok(lessons[id].recap.length >= 3 && lessons[id].recap.length <= 4);
     assert.ok(lessons[id].steps.filter((s) => s.type === 'interact' || (s.figure && !s.figure.static && ['vector-plane', 'matrix-grid', 'eigen-spin'].includes(s.figure.type))).length >= 2, `${id} has hands-on steps`);
   }
@@ -1621,7 +1643,7 @@ test('review: numbers quoted in sentences, where no formula states them', () => 
   assert.deepEqual([e1, e2], [t1, t2], 'the explanation is about the two arrows the question suggests');
   assert.deepEqual([act(A, e1), act(A, e2)], [landing, landing]);
   assert.notDeepEqual(e1, e2);
-  const back = pointsIn(noUndo.options.find((o) => /stretches the line back out/.test(o.text)).why);
+  const back = pointsIn(noUndo.options.find((o) => /stretch the line back out/.test(o.text)).why);
   assert.deepEqual(back, [landing, e1, e2]);
   const para = fixed('determinants-inverses', 'parallel');
   const P = para.figures[0].matrix;

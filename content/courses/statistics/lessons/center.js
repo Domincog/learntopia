@@ -213,6 +213,7 @@ export default {
     {
       id: 'median-calc',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const n = rng.pick([5, 6, 7]);

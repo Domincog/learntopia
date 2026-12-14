@@ -157,6 +157,7 @@ export default {
     {
       id: 'read-matrix',
       type: 'fill',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         let m;
@@ -313,6 +314,7 @@ export default {
     {
       id: 'apply-matrix',
       type: 'fill',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         let m;
@@ -361,9 +363,8 @@ export default {
       type: 'choice',
       review: true,
       text: r`
-        A $2 \times 2$ matrix moves every point of the plane.
-
-        **Which of these moves can no $2 \times 2$ matrix make?**
+        You multiply each point’s column of coordinates by the same
+        $2 \times 2$ matrix. **Which move is impossible?**
       `,
       options: [
         { text: 'Slide every point 2 to the right', correct: true },

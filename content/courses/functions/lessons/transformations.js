@@ -181,6 +181,7 @@ export default {
     {
       id: 'special-point',
       type: 'fill',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const shape = rng.pick(SHAPES);
@@ -403,6 +404,7 @@ export default {
     {
       id: 'point-moves',
       type: 'fill',
+      keyboard: 'full',
       review: true,
       stretch: true,
       gen: (rng) => {

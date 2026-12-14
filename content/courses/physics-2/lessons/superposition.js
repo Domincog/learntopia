@@ -85,6 +85,7 @@ export default {
     {
       id: 'add-heights',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const a = rng.int(2, 12) * 2;
@@ -243,6 +244,7 @@ export default {
     {
       id: 'harmonic-wavelength',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const n = rng.int(1, 4);

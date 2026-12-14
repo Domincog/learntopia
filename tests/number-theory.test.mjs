@@ -406,10 +406,15 @@ test('facts: power-cycles lesson', () => {
   assert.deepEqual([9 % 7, (2 * 2) % 7, (4 * 4) % 7, (2 * 2) % 7], [2, 4, 2, 4]); // each line squares the line before
   assert.equal(16 - 1, 15); // multiplications needed one step at a time
   // squarings from a to a^1024, and the cost of a 1000-digit exponent
-  const squarings = fixed(cycles, 'count-squarings');
-  assert.equal(2 ** squarings.answer, 1024);
-  assert.equal(squarings.answer, 10);
-  assert.ok(squarings.wrong.some(([v]) => v === 1024 - 1));
+  eachVariant(cycles, 'count-squarings', (step) => {
+    const [, start, target] = /have \$a(?:\^\{(\d+)\})?\$.*give \$a\^\{(\d+)\}/.exec(step.text);
+    const path = [Number(start || 1)];
+    while (path.at(-1) < Number(target)) path.push(2 * path.at(-1));
+    assert.equal(path.at(-1), Number(target));
+    assert.equal(step.answer, path.length - 1);
+    assert.equal(step.review, true);
+    assert.ok(step.explain.includes(path.join(' \\to ')));
+  });
   const bits = (10n ** 1000n - 1n).toString(2).length; // the largest exponent with a thousand digits
   assert.ok(bits > 3000 && 2 * bits < 7000, `square-and-multiply needs at most ${2 * bits} steps`);
 
@@ -503,6 +508,21 @@ test('generated: power-cycles', () => {
 });
 
 test('generated: public-keys', () => {
+  const messages = new Set();
+  eachVariant(keys, 'recover', (step) => {
+    const c = Number(step.text.match(/locked number \*\*(\d+)\*\*/)[1]);
+    messages.add(c);
+    assert.ok(c > 0 && c < 33 && c !== 29 && c !== 19);
+    assert.equal(step.review, true);
+    assert.equal(step.answer, bigPowMod(c, 7, 33));
+    assert.equal(bigPowMod(step.answer, 3, 33), c);
+    assert.deepEqual(step.wrong.map(([v]) => v), [bigPowMod(c, 3, 33), c]);
+    for (const [v] of step.wrong) assert.notEqual(v, step.answer);
+    const [square, fourth, x, y, sixth, z, a, answer, original, , cube, q, n, check] = ints(step.explain).slice(3);
+    assert.deepEqual([square, fourth, x, y, sixth, z, a], [2, 4, 4, 2, 6, 6, 1].map(k => bigPowMod(c, k, 33)));
+    assert.deepEqual([answer, original, cube, q * n + check, n, check], [step.answer, step.answer, step.answer ** 3, cube, 33, c]);
+  });
+  assert.equal(messages.size, 16);
   eachVariant(keys, 'lock', (step) => {
     const m = Number(step.text.match(/the number \*\*(\d+)\*\*/)[1]);
     const [base, e, N] = step.text.match(/(\d+)\^(\d+) \\bmod (\d+)/).slice(1).map(Number);
@@ -534,7 +554,7 @@ test('toy RSA, end to end', () => {
   for (let m = 0; m < 33; m++) {
     const locked = bigPowMod(m, 3, 33);
     assert.equal(bigPowMod(locked, 7, 33), m, `lock then unlock ${m}`);
-    assert.equal(bigPowMod(bigPowMod(m, 7, 33), 3, 33), m, `sign then verify ${m}`); // "either order"
+    assert.equal(bigPowMod(bigPowMod(m, 7, 33), 3, 33), m, `reverse order for ${m}`); // raw powers, without signature encoding
     assert.equal(bigPowMod(m, 21, 33), m, `${m}^21`);
     // "the power 20 brings a number back to 1, as long as it shares no factor with 33": exactly then
     assert.equal(bigPowMod(m, 20, 33) === 1, gcd(m, 33) === 1, `${m}^20`);
@@ -654,7 +674,8 @@ const TEACHING = {
   'public-keys': [
     ['recipe', 'lock', [/\*\*public key\*\*/, /\*\*private key\*\*/, /m\^3 \\bmod 33/, /power 7/]],
     ['example-lock', 'lock', [/:::example/, /13\^3 = 13 \\times 13 \\times 13 = 2197/, /2197 = 66 \\times 33 \+ 19/]],
-    ['teach-key-rule', 'find-d', [/\(p - 1\) \\times \(q - 1\)/, /\*\*remainder 1\*\*/, /:::example/, /21, 41, 61/, /d = 7/, /without the two primes/]],
+    ['teach-key-rule', 'find-d', [/\(p - 1\) \\times \(q - 1\)/, /\*\*remainder 1\*\*/, /:::example/, /21, 41, 61/, /d = 7/, /two different odd primes/]],
+    ['signature', 'sign', [/\*\*digital signature\*\*/, /public key/, /before/, /fingerprint/]],
     ['real', 'truths', [/\*\*RSA\*\*/, /\*\*Padding\.\*\*/]],
   ],
 };
@@ -666,7 +687,7 @@ const ADDED = {
   'clock-arithmetic': ['teach-reduce-first', 'teach-check-digit'],
   'secret-codes': ['teach-caesar'],
   'power-cycles': ['teach-powers', 'example-fermat'],
-  'public-keys': ['example-lock', 'teach-key-rule'],
+  'public-keys': ['example-lock', 'teach-key-rule', 'signature'],
 };
 
 test('every lesson: teach before you ask', () => {

@@ -75,7 +75,7 @@ export default {
           id: 'monty-hall',
           title: 'The Monty Hall Problem',
           summary: 'Three doors, one car. When the host opens a door, should you switch? Play it and see.',
-          minutes: 16,
+          minutes: 17,
         },
       ],
     },

@@ -206,6 +206,7 @@ export default {
     {
       id: 'se-calc',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const scene = rng.pick(SE_SCENES);
@@ -350,6 +351,7 @@ export default {
     {
       id: 'band-95',
       type: 'fill',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const scene = rng.pick(BAND_SCENES);

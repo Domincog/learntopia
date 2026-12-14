@@ -256,6 +256,7 @@ export default {
     {
       id: 'marginal-average',
       type: 'fill',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const name = rng.pick(PEOPLE);

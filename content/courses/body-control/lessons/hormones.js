@@ -345,6 +345,7 @@ export default {
     {
       id: 'units',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       title: 'Two sets of units',
       gen: (rng) => {

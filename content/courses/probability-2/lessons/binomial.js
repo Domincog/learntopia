@@ -227,7 +227,8 @@ export default {
         :::
 
         :::key
-        In $n$ independent **trials**, each a **success** with the same probability $p$:
+        Fix the number $n$ of independent **trials**. Count each outcome as either a **success**
+        or a failure. The chance $p$ of success must be the same each time.
         $$ P(k \text{ successes}) = \binom{n}{k} \, p^k \, (1-p)^{n-k} $$
         Side by side means multiplied: the number of orders, times $p$ for each of the $k$ successes,
         times $1 - p$ for each of the $n - k$ failures. This is the **binomial distribution**.
@@ -425,26 +426,31 @@ export default {
       id: 'fits',
       type: 'bucket',
       review: true,
-      title: 'When the model does not fit',
-      text: `
-        The binomial formula needs four things: a **fixed number** of trials, **two outcomes** per trial,
-        the **same probability** every time, and trials that are **independent**.
-
-        **Does the binomial model fit the number described?**
-      `,
+      title: 'Choosing a model',
+      text: 'Which counts are well modelled by a binomial distribution? Assume fair coins and dice are used independently.',
+      hints: [
+        'Do you know the number of tries in advance? Decide what counts as success on each try.',
+        'Check that each try is independent and has the same chance of success.',
+      ],
       buckets: ['Binomial fits', 'It does not fit'],
       items: [
         { text: 'Heads in 20 flips of a fair coin', bucket: 0, why: 'Twenty independent flips, each heads with probability one half.' },
         { text: 'Sixes in 12 rolls of a fair die', bucket: 0, why: 'Twelve independent rolls, each a six with probability one sixth.' },
         { text: 'Aces in a 5-card hand dealt from one deck', bucket: 1, why: 'The cards are not put back, so every ace dealt makes the next ace less likely. The trials are not independent.' },
-        { text: 'Red marbles in 8 draws from a bag, putting the marble back each time', bucket: 0, why: 'Putting the marble back keeps the chance of red the same for every draw, and the draws independent.' },
+        { text: 'Red marbles in 8 random draws, putting the marble back and mixing each time', bucket: 0, why: 'After each draw, replacing the marble and mixing restores the same chance of red regardless of the previous result.' },
         { text: 'Rolls needed to get the first six', bucket: 1, why: 'There is no fixed number of trials here: the rolling stops when the six comes. That is a waiting time, a different distribution.' },
-        { text: 'Rainy days next week', bucket: 1, why: 'Weather on one day affects the next, and the chance of rain is not the same every day.' },
+        { text: 'Rainy days next week during a slow-moving storm', bucket: 1, why: 'One storm can last several days. Knowing whether it is raining today changes what you would predict for tomorrow.' },
         { text: 'Baskets in 10 shots by a player who tires, so that each shot is less likely to go in', bucket: 1, why: 'The probability changes from shot to shot.' },
       ],
       explain: `
-        Dealing without replacement, weather and tiring players all break the model: the chance changes,
-        or one trial influences the next. Before using the formula, check the four conditions.
+        A binomial count uses a fixed number of independent trials. On
+        each trial we count a success or a failure, with the same chance
+        of success throughout.
+
+        A die has six faces, but for a count of sixes each roll still has
+        two categories, a six or something else. Drawing cards without
+        replacement changes the next chance. Waiting for the first six
+        changes how many times you roll.
       `,
     },
     {

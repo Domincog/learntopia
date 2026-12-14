@@ -133,7 +133,7 @@ export default {
         $$ \det\begin{pmatrix} \blue{a} & \orange{b} \\ \blue{c} & \orange{d} \end{pmatrix} = \blue{a}\orange{d} - \orange{b}\blue{c} $$
 
         :::key
-        The determinant is the factor by which the matrix multiplies **every** area.
+        The absolute value of the determinant is the factor by which the matrix multiplies **every** area.
         Negative: shapes are mirrored as well. Zero: the plane is squashed onto a line (or, for the matrix of all zeros, onto a single point).
         :::
 
@@ -166,6 +166,7 @@ export default {
     {
       id: 'determinant',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         let m;
@@ -256,20 +257,20 @@ export default {
     {
       id: 'no-undo',
       type: 'choice',
-      title: 'No way back',
+      title: 'Where did the arrow start?',
       text: r`
-        This matrix has determinant 0, so it squashes the plane onto a line:
+        Consider the matrix
         $$ A = ${mat([[1, 2], [1, 2]])} $$
 
         Drag $\violet{\mathbf{v}}$ around and watch where it is sent. Try $${vec(2, 0)}$ and $${vec(0, 1)}.$
 
-        **Could any matrix undo this move?**
+        **Could a second matrix recover every starting arrow?**
       `,
       figure: probe({ matrix: [[1, 2], [1, 2]], x: [-6, 6], y: [-6, 6], v: { x: 1, y: 0 }, trace: true }),
       options: [
-        { text: 'No: different arrows land on the same spot, and nothing can send that spot back to both', correct: true },
-        { text: 'Yes: a matrix that stretches the line back out into the plane', why: r`A matrix sends each point to **one** point. The point $(2, 2)$ would have to go back to $(2, 0)$ and to $(0, 1)$ at once.` },
-        { text: 'Yes: applying the same matrix a second time', why: 'A second go keeps everything on the same line. Nothing comes back.' },
+        { text: 'No. Two inputs give the same output', correct: true },
+        { text: 'Yes. A matrix can stretch the line back out', why: r`A matrix sends each point to **one** point. The point $(2, 2)$ would have to go back to $(2, 0)$ and to $(0, 1)$ at once.` },
+        { text: 'Yes. Use the same matrix a second time', why: 'After a second application both test arrows land at (6, 6). Neither gets back to its starting point.' },
       ],
       explain: r`
         $${vec(2, 0)}$ and $${vec(0, 1)}$ both land on $${vec(2, 2)}$. Once two arrows have been merged,
@@ -319,6 +320,7 @@ export default {
     {
       id: 'inverse',
       type: 'fill',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const m = unitMatrix(rng);
@@ -386,6 +388,7 @@ export default {
     {
       id: 'solve-system',
       type: 'fill',
+      keyboard: 'full',
       review: true,
       stretch: true,
       gen: (rng) => {
@@ -421,28 +424,69 @@ export default {
     {
       id: 'parallel',
       type: 'choice',
-      title: 'Parallel lines, seen again',
+      title: 'Reaching a target',
       text: r`
-        In Algebra, a system whose two lines were parallel had no solution. Here is one:
+        Can an input give the output $(4, 3)$ for this matrix?
 
         $$ \begin{aligned} x + 2y &= 4 \\ 2x + 4y &= 3 \end{aligned} \qquad A = ${mat([[1, 2], [2, 4]])} $$
 
         Drag $\violet{\mathbf{v}}$ and try to make $\green{A\mathbf{v}}$ reach the star.
 
-        **Why is there no solution?**
+        **What explains what you see?**
       `,
       figure: probe({ matrix: [[1, 2], [2, 4]], x: [-6, 6], y: [-6, 6], v: { x: 1, y: 0 }, target: { x: 4, y: 3 }, trace: true }),
       options: [
-        { text: 'The matrix squashes the plane onto a line, and the star is not on that line', correct: true },
+        { text: 'The star lies off the line of outputs', correct: true },
         { text: 'The matrix sends every arrow to the origin', why: r`Not every arrow: $${vec(1, 0)}$ is sent to $${vec(1, 2)}$. Everything lands on one line, but not on one point.` },
-        { text: 'The star could only be reached with fractions', why: r`Fractions would not help: every arrow at all lands on the line through $${vec(1, 2)}$, and the star is off that line.` },
+        { text: 'The input must contain fractions', why: r`Fractions would not help: every arrow at all lands on the line through $${vec(1, 2)}$, and the star is off that line.` },
       ],
       explain: r`
         $\det A = 1 \times 4 - 2 \times 2 = 0$. Every arrow lands on the line through $${vec(1, 2)}$,
         and the target $${vec(4, 3)}$ is not on it. So no arrow is sent there.
 
-        Parallel lines in Algebra and a determinant of zero here are two pictures of the same fact.
+        Double the first equation. The left side becomes the left side of
+        the second, but the right side becomes 8. It cannot equal 3 as well.
+
+        Move the star to $(4, 8)$ instead. Now the second equation just
+        repeats the first. Every point on $x + 2y = 4$ works. There are
+        infinitely many, including $(4, 0)$ and $(2, 1)$.
+
+        With determinant zero, a target can have **no solution** or
+        **infinitely many**. With a non-zero determinant, each target has one.
       `,
+    },
+    {
+      id: 'solution-count',
+      type: 'choice',
+      review: true,
+      gen: (rng) => {
+        const b = rng.int(2, 5);
+        const c = rng.int(2, 4);
+        const p = rng.int(2, 8);
+        const kind = rng.int(0, 2); // inconsistent, unique, dependent
+        const d = b * c + (kind === 1 ? rng.sign() : 0);
+        const q = p * c + (kind === 2 ? 0 : rng.nonzero(-3, 3));
+        const result = [
+          `The same expression would have to equal both ${c * p} and ${q}. The lines are parallel and distinct.`,
+          r`The coefficients of $y$ differ. Subtracting the equations fixes $y$ and then $x$. The determinant is $${d} - ${c * b} = ${d - b * c}$.`,
+          `Both sides match. The equations describe the same line, so every point on it works.`,
+        ];
+        const choices = ['No solution', 'Exactly one solution', 'Infinitely many solutions'];
+        return {
+          text: r`
+            How many solutions does this system have?
+            $$ \begin{aligned} x + ${b}y &= ${p} \\ ${c}x + ${d}y &= ${q} \end{aligned} $$
+          `,
+          options: choices.map((text, i) => ({ text, correct: i === kind })),
+          hints: [`Multiply the first equation by ${c}. Compare both sides with the second equation.`],
+          explain: r`
+            Multiply the first equation by ${c}. That gives
+            $${c}x + ${c * b}y = ${c * p}$.
+
+            ${result[kind]} **${choices[kind]}.**
+          `,
+        };
+      },
     },
     {
       id: 'sort',
@@ -462,10 +506,10 @@ export default {
     },
   ],
   recap: [
-    r`The determinant $ad - bc$ is the factor by which a matrix multiplies every area.`,
+    r`The determinant is $ad - bc$. Its absolute value tells you the factor by which every area changes.`,
     'A negative determinant means shapes come out mirrored. A determinant of zero means the plane is squashed flat: onto a line, or even a point.',
     r`A matrix has an inverse exactly when its determinant is not zero: swap $a$ and $d$, change the signs of $b$ and $c$, divide by the determinant.`,
-    r`Solving a system means finding the arrow that a matrix sends to a target: $\mathbf{v} = A^{-1}\mathbf{t}$.`,
+    r`When an inverse exists, it gives the unique solution for a target: $\mathbf{v} = A^{-1}\mathbf{t}$.`,
   ],
   next: 'Next: the few special arrows that a matrix cannot knock off course.',
 };

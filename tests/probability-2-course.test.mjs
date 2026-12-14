@@ -175,7 +175,7 @@ test('course shape: six lessons of 13 to 18 steps, each with review steps, a rec
   for (const [id, lesson] of Object.entries(lessons)) {
     assert.ok(lesson.steps.length >= 13 && lesson.steps.length <= 18, `${id}: ${lesson.steps.length} steps`);
     const reviews = lesson.steps.filter((s) => s.review);
-    assert.equal(reviews.length, id === 'random-variables' ? 5 : 4, `${id}: review coverage`);
+    assert.equal(reviews.length, ['binomial', 'waiting-times'].includes(id) ? 4 : 5, `${id}: review coverage`);
     if (id === 'random-variables') assert.ok(reviews.some((s) => s.id === 'root-n'));
     for (const s of reviews) {
       if (s.type === 'numeric') assert.equal(typeof s.gen, 'function', `${id}/${s.id}: numeric review steps are generated`);
@@ -484,6 +484,7 @@ test('lesson 1: drawing marbles without replacement', () => {
     const all = groups(red + blue, k);
     const redMask = (1 << red) - 1;                               // marbles 0 … red − 1 are the red ones
     const good = all.filter((mask) => (mask & ~redMask) === 0).length;
+    assert.ok(s.review);
     checkProbability(s, good, all.length, `all-red ${red}/${blue}/${k}`);
     // cross-check with the chain rule for draws without replacement
     let chain = 1;
@@ -941,6 +942,16 @@ test('lesson 3: true and false statements', () => {
   assert.equal(verdict(/standard deviation of 0 always takes the same value/), true);
   assert.equal(verdict(/same expected value carry the same risk/), false);
   assert.equal(verdict(/variance of a sum is always the sum/), false);
+  // Both scores depend on one roll. Opposite scores have constant sum.
+  const linked = fairDie.map(([v, p]) => [v + (7 - v), p]);
+  near(moments(linked).variance, 0, 1e-9);
+  assert.match(flat(truths.explain), /sum is always 7/);
+  // Independence suffices but is not necessary. For equally likely
+  // X = -1, 0, 1, Y = X² is determined by X, yet the variances add.
+  const variance = (f) => moments([-1, 0, 1].map((x) => [f(x), 1 / 3])).variance;
+  near(variance((x) => x + x * x), variance((x) => x) + variance((x) => x * x), 1e-9);
+  assert.doesNotMatch([one('random-variables', 'teach-variances-add').text, truths.explain,
+    ...truths.options.map((o) => o.why), ...lessons['random-variables'].recap].join(' '), /only (for independent|when the parts are independent)/i);
   // "a die added to itself has four times the variance of one die"
   near(moments(fairDie.map(([v, p]) => [2 * v, p])).variance, 4 * moments(fairDie).variance, 1e-9);
 });
@@ -984,7 +995,8 @@ test('lesson 4: the lab steps accept exactly what the instructions ask for', () 
   const dbl = one('normal-curve', 'double-sd');
   const one1 = diceState([1, 1, 1, 1, 1, 1], 1).sd;
   assert.match(flat(dbl.text), /standard deviation of \*\*1\.71\*\*/);
-  assert.match(flat(dbl.text), /exactly twice that SD: 3\.42/);
+  assert.match(flat(dbl.text), /twice that SD, about 3\.42/);
+  assert.equal((2 * one1).toFixed(2), '3.42');
   for (let n = dbl.widget.nRange[0]; n <= dbl.widget.nRange[1]; n++) {
     const state = diceState([1, 1, 1, 1, 1, 1], n);
     const res = dbl.check(state);
@@ -1149,7 +1161,8 @@ test('lesson 4: making an average calmer, and where to expect a bell', () => {
   for (const s of variants('normal-curve', 'four-times')) {
     const text = plain(s.text);
     const n0 = Number(grab(/asks (\d+) people|average of (\d+) independent measurements/, text).find(Boolean));
-    const f = Number(grab(/to be (\d+) times smaller/, text)[0]);
+    const f = Number(grab(/divide the standard deviation .* by (\d+)/, text)[0]);
+    assert.ok(s.review);
     // SD of an average is proportional to 1/√n: the new n must make that f times smaller
     near((1 / Math.sqrt(s.answer)) * f, 1 / Math.sqrt(n0), 1e-12, `${n0} → ${s.answer}`);
     assert.ok(s.explain.includes(`= ${commas(s.answer)}$`));
@@ -1163,6 +1176,12 @@ test('lesson 4: making an average calmer, and where to expect a bell', () => {
   assert.equal(bucket(/average of 30 independent weighings/), 0);
   assert.equal(bucket(/lottery players/), 1);
   assert.equal(bucket(/flood damage/), 1);
+  assert.equal(bucket(/400 independent draws/), 1);
+  assert.equal(Math.round(100 * (1 - 1 / 2000) ** 400), 82);
+  const clt = one('normal-curve', 'clt');
+  assert.match(flat(clt.text), /finite, positive variance/);
+  assert.match(flat(clt.text), /about 90%/);
+  assert.equal(Math.round(100 * 0.999 ** 100), 90);
   assert.equal(bucket(/one roll of one die/), 1);
 });
 
@@ -1533,6 +1552,23 @@ test("lesson 6: the gambler's chain", () => {
   }
 });
 
+test('lesson 6: a steady split can exist without being reached', () => {
+  for (const step of variants('markov-chains', 'shuttles')) {
+    assert.equal(step.review, true);
+    const [, n, a] = /fleet of (\d+) shuttles.*noon (\d+) are at A/.exec(plain(step.text)).map(Number);
+    let state = Array.from({ length: n }, (_, k) => k < a);
+    const [one, two, fixed] = step.blanks.map((b) => b.numbers[0]);
+    for (let trip = 1; trip <= 10; trip++) {
+      state = state.map((atA) => !atA);
+      assert.equal(state.filter(Boolean).length, trip % 2 ? one : two);
+    }
+    assert.notEqual(one, two);
+    assert.equal(fixed, n - fixed);
+    assert.notEqual(fixed, one);
+    assert.notEqual(fixed, two);
+  }
+});
+
 test('lesson 6: true and false statements, and the facts in the margins', () => {
   const truths = one('markov-chains', 'truths');
   const verdict = (re) => { const o = truths.options.find((x) => re.test(x.text)); assert.ok(o, String(re)); return !!o.correct; };
@@ -1841,7 +1877,7 @@ const TAUGHT = [
   ['random-variables', 'recipe', 'sd-table', [/\*\*variance\*\*/, /\*\*standard deviation\*\*/, /\*\*square\*\*/]],
   ['random-variables', 'example-sd', 'sd-table', [/Expected value:/, /Variance:/, /Standard deviation: \$\\sqrt\{16\} = 4\$/], 'added'],
   ['random-variables', 'linearity', 'add-means', [/E\(X \+ Y\) = E\(X\) \+ E\(Y\)/, /3\.5 \+ 3\.5 = 7/, /60 \\times \\frac\{1\}\{6\} = 10/]],
-  ['random-variables', 'teach-variances-add', 'root-n', [/\*variances\* that add/, /\*\*only for independent\*\*/, /take the square root/], 'added'],
+  ['random-variables', 'teach-variances-add', 'root-n', [/\*variances\* that add/, /\*\*Independence guarantees\*\*/, /four times as large/, /take the square root/], 'added'],
   ['normal-curve', 'teach-root-n', 'sd-total', [/\\sqrt\{n\} \\times \\text\{SD of one\}/, /\\sqrt\{36\} \\times 4 = 24/, /256 \\times \\frac\{1\}\{4\} = 64/], 'added'],
   ['normal-curve', 'teach-average', 'four-times', [/\\frac\{\\text\{SD of one\}\}\{\\sqrt\{n\}\}/, /\*\*four times\*\*/], 'added'],
   ['normal-curve', 'teach-z', 'z-score', [/\*\*z-score\*\*/, /\\frac\{\\text\{value\} - \\text\{mean\}\}\{\\text\{SD\}\}/, /\\frac\{32\.5 - 40\}\{5\} = -1\.5/], 'added'],
@@ -1850,6 +1886,7 @@ const TAUGHT = [
   ['waiting-times', 'example-match', 'same-pick', [/all are different/, /Subtract it from 1/, /\\dfrac\{24\}\{64\} = \\dfrac\{3\}\{8\}/], 'added'],
   ['markov-chains', 'teach-crowd', 'crowd', [/1000 towns/, /0\.1 \\times 1000 = 100/, /900 sunny, 100 rainy/], 'added'],
   ['markov-chains', 'name', 'balance', [/\*\*Markov chain\*\*/, /\*\*states\*\*/, /\*\*steady state\*\*/]],
+  ['markov-chains', 'teach-balance', 'shuttles', [/flows balance/]],
   ['markov-chains', 'teach-balance', 'balance-weather', [/\*\*flows balance\*\*/, /20% of the shelf books must equal 60% of the books on loan/, /60 \\div 80 = 0\.75/, /\*\*75%\*\*/], 'added'],
   ['markov-chains', 'example-two-steps', 'two-steps', [/0\.8 \\times 1000 = 800/, /0\.8 \\times 800 \+ 0\.6 \\times 200 = 760/], 'added'],
   ['markov-chains', 'teach-absorbing', 'ruin-chance', [/\*\*absorbing\*\*/, /average fortune/, /7 \\times P = 2/], 'added'],
@@ -1983,7 +2020,7 @@ test('teach before you ask: no worked example is one of the questions that the n
 test('every generated step of the course has been re-solved above', () => {
   const generated = [];
   for (const [id, lesson] of Object.entries(lessons)) for (const step of lesson.steps) if (typeof step.gen === 'function') generated.push(`${id}/${step.id}`);
-  assert.equal(generated.length, 22);
+  assert.equal(generated.length, 23);
   const missing = generated.filter((key) => !covered.has(key));
   assert.deepEqual(missing, [], `generated steps without an independent test: ${missing.join(', ')}`);
   // and every hands-on step has had its check exercised by name in this file

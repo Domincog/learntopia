@@ -202,6 +202,7 @@ export default {
     {
       id: 'period',
       type: 'fill',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const A = rng.pick([2, 3, 4, 5, 0.5, 1.5]);
@@ -316,6 +317,7 @@ export default {
     {
       id: 'from-extremes',
       type: 'fill',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const story = rng.pick(SWINGS);

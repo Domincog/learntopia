@@ -273,6 +273,7 @@ export default {
     {
       id: 'ci-calc',
       type: 'fill',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const c = sampleOf(rng);
@@ -319,6 +320,7 @@ export default {
     {
       id: 'poll-margin',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       title: 'Polls',
       gen: (rng) => {

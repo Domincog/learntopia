@@ -290,6 +290,7 @@ export default {
     {
       id: 'air-per-minute',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const [name] = rng.pick(PEOPLE);

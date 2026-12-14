@@ -212,6 +212,7 @@ export default {
     {
       id: 'units',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       title: 'How much alcohol is in a drink?',
       gen: (rng) => {

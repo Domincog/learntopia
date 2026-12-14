@@ -245,7 +245,7 @@ export default {
           const base = (180 - top) / 2;
           return {
             text: r`
-              Two sides of this triangle are equal, so the two angles at the bottom are equal too.
+              The two sloping sides have the same length.
 
               **Find $x$.**
             `,
@@ -266,7 +266,7 @@ export default {
         const base = rng.intExcept(25, 80, [60]);
         const top = 180 - 2 * base;
         return {
-          text: 'Two sides of this triangle are equal, so the two angles at the bottom are equal too. **Find the angle marked ?**',
+          text: 'The two sloping sides have the same length. **Find the angle marked ?**',
           figure: triangleFigure({
             angles: [base, base, top], labels: [`${base}°`, null, '?'], colors: ['orange', 'orange', 'green'], sides: [null, side, side],
             alt: `An isosceles triangle with two equal sides of ${side}. One base angle is ${base} degrees. The angle between the equal sides is marked with a question mark.`,
@@ -360,7 +360,6 @@ export default {
         return {
           text: `
             Side BC has been extended past C to a point D, so B, C and D lie on one straight line.
-            Remember: angles on a straight line add up to 180°.
 
             **Find the outside angle marked ?**
           `,
@@ -376,7 +375,7 @@ export default {
           ],
           hints: [
             'First find the angle inside the triangle at C.',
-            'That inside angle and the ? sit side by side on the straight line BCD.',
+            'The inside angle and its neighbour on the straight line BCD add up to 180°.',
           ],
           explain: r`
             Inside angle at C: $${deg(180)} - ${deg(a)} - ${deg(b)} = ${deg(c)}$.

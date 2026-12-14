@@ -419,6 +419,7 @@ export default {
     {
       id: 'drink-sugar',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const per = rng.pick([4.5, 6, 8, 9, 10.6, 11, 12]);

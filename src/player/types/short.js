@@ -3,7 +3,6 @@ import { h } from '../../core/dom.js';
 import { mdSpan, matchesAny } from '../ui.js';
 
 export default function short(step, env) {
-  const longest = step.answers.reduce((n, a) => Math.max(n, a instanceof RegExp ? 8 : String(a).length), 6);
   const input = h('input.answer-input.is-text', {
     type: 'text',
     autocomplete: 'off',
@@ -13,7 +12,7 @@ export default function short(step, env) {
     enterkeyhint: 'done',
     placeholder: step.placeholder || 'Type your answer',
     'aria-label': step.label || 'Your answer',
-    size: Math.min(28, longest + 4),
+    size: 18,
   });
   const row = h('div.answer-row',
     step.prefix ? mdSpan(step.prefix, 'answer-affix') : null,

@@ -28,6 +28,8 @@ test('count what the learner reads, including feedback and choices, excluding hi
     hints: ['Will not be shown on a clean pass.'],
   };
   assert.equal(timing(question).words, 11);
+  assert.equal(timing({ type: 'info', text: String.raw`$(4 + 6) \times 5$` }).words, 5);
+  assert.equal(timing({ type: 'info', text: String.raw`$\sin x + \cos x$` }).words, 5);
   assert.equal(timing({ type: 'fill', text: 'Fill in', template: 'One [[answer;also]] and [[*two|three]]' }).words, 6);
   assert.equal(timing({ type: 'match', text: 'Pair', pairs: [['hot', 'warm'], ['cold', 'cool']] }).words, 5);
   assert.ok(timing({ ...question, figure: { type: 'plot' } }).seconds > timing(question).seconds);

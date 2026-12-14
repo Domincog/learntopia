@@ -23,7 +23,7 @@ export default function expr(step, env) {
     enterkeyhint: 'done',
     placeholder: step.placeholder || `expression in ${vars.join(', ')}`,
     'aria-label': step.label || 'Your expression',
-    size: Math.min(30, Math.max(12, step.answer.length + 6)),
+    size: 24,
   });
   const preview = h('div.expr-preview', { 'aria-live': 'polite' });
   const row = h('div.answer-row',

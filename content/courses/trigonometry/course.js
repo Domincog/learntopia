@@ -19,7 +19,7 @@ export default {
     {
       title: 'Triangles',
       lessons: [
-        { id: 'right-triangle-ratios', title: 'The Ratio That Never Changes', summary: 'Same angle, same ratio: where sine, cosine and tangent come from.', minutes: 14 },
+        { id: 'right-triangle-ratios', title: 'The Ratio That Never Changes', summary: 'Same angle, same ratio: where sine, cosine and tangent come from.', minutes: 15 },
         { id: 'finding-sides-angles', title: 'Heights You Cannot Climb', summary: 'Measure a tree from the ground, and run the ratios backwards to find an angle.', minutes: 15 },
       ],
     },

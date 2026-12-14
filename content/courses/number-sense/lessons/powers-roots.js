@@ -80,7 +80,7 @@ export default {
         const wrong = [[b * e, r`That is $${b} \times ${e}.$ The small number says how many ${b}s to multiply together, not what to multiply by.`]];
         if (e ** b !== value && e ** b !== b * e) wrong.push([e ** b, `The base, ${b}, is the number that gets multiplied. The power, ${e}, says how many copies of it there are.`]);
         return {
-          text: r`Write it out as a multiplication, then work it out. $$ ${b}^{${e}} $$`,
+          text: r`What is the value of this power? $$ ${b}^{${e}} $$`,
           answer: value,
           wrong: wrong.filter(([v]) => v !== value),
           hints: [`It is ${e} copies of ${b}, multiplied together.`, r`$${written(b, e)}$`],
@@ -291,7 +291,7 @@ export default {
         const a = rng.int(2, 9);
         const N = rng.int(a * a + 1, (a + 1) * (a + 1) - 1);
         return {
-          text: `Use the perfect squares: ${SQUARES.join(', ')}.`,
+          text: 'Find the first square root exactly. Estimate the second one without a calculator.',
           template: r`
             $\sqrt{${n * n}} =$ [[${n}]]
 
@@ -299,7 +299,7 @@ export default {
           `,
           hints: [
             `Which number, multiplied by itself, gives ${n * n}?`,
-            `Find the two perfect squares on either side of ${N}: ${a * a} and ${(a + 1) * (a + 1)}.`,
+            `Here are the first ten square numbers. Which two sit on either side of ${N}?\n\n${SQUARES.join(', ')}.`,
           ],
           explain: r`$${n} \times ${n} = ${n * n},$ so $\sqrt{${n * n}} = ${n}.$ And ${N} lies between $${a}^2 = ${a * a}$ and $${a + 1}^2 = ${(a + 1) * (a + 1)},$ so $\sqrt{${N}}$ lies between ${a} and ${a + 1}.`,
         };
@@ -337,7 +337,7 @@ export default {
       plain: true,
       gen: (rng) => {
         const kind = rng.pick(['times-square', 'plus-square', 'bracket-square', 'times-ten', 'root-plus-square']);
-        const lead = 'Brackets, then powers and roots, then × and ÷, then + and −.';
+        const lead = 'Work out the value.';
         if (kind === 'times-square') {
           const a = rng.int(2, 5);
           const b = rng.int(2, 5);

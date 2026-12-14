@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { PRONUNCIATIONS, lookupPronunciation, findPronunciations, applyPronunciations } from '../src/core/pronunciation.js';
 import { texToSpoken, markdownToSpoken, chunkSpeech, stepToSpeechChunks } from '../src/core/speech-text.js';
 import { rankVoice, listEnglishVoices, pickBestVoice } from '../src/core/speech.js';
+import { mdText } from '../src/core/markdown.js';
+import { loadLesson } from '../src/core/content.js';
 import { migrate } from '../src/core/store.js';
 
 test('pronunciation lexicon entries are well-formed and unique', () => {
@@ -58,7 +60,7 @@ test('applyPronunciations overrides tricky spellings while keeping standard Engl
 test('texToSpoken turns formulas into natural spoken English', () => {
   assert.equal(texToSpoken(String.raw`\frac{3}{4}x^2 + 1`), 'three quarters x squared plus 1');
   assert.equal(texToSpoken(String.raw`\frac{1}{2}`), 'one half');
-  assert.equal(texToSpoken(String.raw`\frac{x + 1}{2}`), 'x plus 1 over 2');
+  assert.equal(texToSpoken(String.raw`\frac{x + 1}{2}`), 'open bracket x plus 1 close bracket over 2');
   assert.equal(texToSpoken(String.raw`\sqrt{16}`), 'the square root of 16');
   assert.equal(texToSpoken(String.raw`\sqrt[3]{27}`), 'the cube root of 27');
   assert.equal(texToSpoken(String.raw`\binom{n}{k}`), 'n choose k');
@@ -66,6 +68,39 @@ test('texToSpoken turns formulas into natural spoken English', () => {
   assert.equal(texToSpoken(String.raw`\sin(\theta) \approx 0.5`), 'sine theta is approximately 0.5');
   assert.equal(texToSpoken(String.raw`\text{CO}_2 + \text{H}_2\text{O}`), 'C O 2 plus H 2 O');
   assert.equal(texToSpoken(String.raw`f'(x)`), 'f prime of x');
+});
+
+test('different operations, groupings and function names remain distinct when spoken', () => {
+  const r = String.raw;
+  const alternatives = [
+    [r`(4 + 6) \times 5 - 3`, r`4 + 6 \times (5 - 3)`, r`4 + (6 \times 5) - 3`, r`(4 + 6 \times 5) - 3`],
+    [r`\sqrt{x - 3} + 2`, r`\sqrt{x} - 3 + 2`],
+    [r`\dfrac{9 \pm \sqrt{93}}{6}`, r`9 \pm \dfrac{\sqrt{93}}{6}`],
+    [r`\cos 55^\circ`, r`\sin 55^\circ`, r`\tan 55^\circ`],
+    [r`x^{2x}`, r`x^2 x`],
+    [r`P(A\mid B)`, r`P(B\mid A)`, r`P(AB)`],
+  ];
+  for (const read of [mdText, markdownToSpoken]) {
+    for (const list of alternatives) {
+      const names = list.map((tex) => read('$' + tex + '$').trim().toLowerCase());
+      assert.equal(new Set(names).size, names.length, names.join(' / '));
+    }
+  }
+  assert.equal(texToSpoken(r`\tfrac12`), 'one half');
+  assert.equal(texToSpoken(r`\sqrt5`), 'the square root of 5');
+  assert.equal(texToSpoken(r`\log_{10}(100)`), 'log base 10 of 100');
+  assert.equal(texToSpoken(r`P(A\mid B)`), 'P of A given B');
+});
+
+test('Read aloud can distinguish capitalisation and punctuation in code outputs', async () => {
+  const lesson = await loadLesson('python-2', 'strings');
+  const step = lesson.steps.find((s) => s.id === 'method-trap');
+  const spoken = stepToSpeechChunks(step).join(' ');
+  assert.match(spoken, /all lowercase/);
+  assert.match(spoken, /all capitals/);
+  assert.match(spoken, /capital H only/);
+  const keywords = (await loadLesson('python-2', 'functions-in-depth')).steps.find((s) => s.id === 'keywords');
+  assert.match(stepToSpeechChunks(keywords).join(' '), /two asterisks/);
 });
 
 test('markdownToSpoken cleans markdown, code fences, wrapped lists, units and pronunciations', () => {

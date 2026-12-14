@@ -10,16 +10,16 @@
  * question asks for a decimal ("write 107% as a decimal"): without it "107%" is
  * read as 1.07 and would count.
  */
+import { answerInputMode } from '../normalize.js';
 import { h } from '../../core/dom.js';
 import { parseNumber, formatNumber, withoutLeadIn } from '../../core/mathexpr.js';
 import { mdText } from '../../core/markdown.js';
 import { mdSpan, numbersMatch, commaAlternative, dotThousandsAlternative, isPlainNumber } from '../ui.js';
 
 export default function numeric(step, env) {
-  const needsFullKeyboard = step.answer < 0 || !Number.isInteger(step.answer) || step.keyboard === 'full';
   const input = h('input.answer-input', {
     type: 'text',
-    inputmode: needsFullKeyboard ? 'text' : 'numeric',
+    inputmode: answerInputMode(step),
     autocomplete: 'off',
     autocapitalize: 'off',
     autocorrect: 'off',
@@ -27,7 +27,7 @@ export default function numeric(step, env) {
     enterkeyhint: 'done',
     placeholder: step.placeholder || '?',
     'aria-label': step.label || 'Your answer',
-    size: Math.max(4, String(step.display || formatNumber(step.answer, 6)).length + 2),
+    size: 10,
   });
   const row = h('div.answer-row',
     step.prefix ? mdSpan(step.prefix, 'answer-affix') : null,

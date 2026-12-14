@@ -176,18 +176,24 @@ export default {
       id: 'why-weak',
       type: 'choice',
       review: true,
-      text: 'A spy intercepts a message written in a Caesar cipher. **What is the main reason it is so easy to break?**',
+      text: `
+        On a 26-letter clock, a Caesar cipher moves every letter forward
+        by the same number of places. The message grows from one word to
+        a whole page. What happens to the number of distinct shifts that
+        change the text?
+      `,
       options: [
-        { text: 'There are only 25 possible keys, so every one of them can be tried', correct: true },
-        { text: 'The alphabet has too few letters', why: 'Modern codes scramble just two symbols, 0 and 1. What matters is the number of *keys*, not the number of symbols.' },
-        { text: 'Adding is too simple an operation to hide anything', why: 'Modern ciphers are built from simple operations too. The trouble here is how few keys there are to try.' },
-        { text: 'It only works for short messages', why: 'The other way round: the longer a message is, the more clearly its letter pattern shows.' },
+        { text: 'It stays at 25.', correct: true },
+        { text: 'It grows by 25 per word.', why: 'The same shift applies to every word. Adding a word adds no new choice.' },
+        { text: 'It stays at 26.', why: 'One of the 26 shifts moves each letter back to itself.' },
+        { text: 'It doubles with each letter.', why: 'There is one shift for the whole page. The letters do not get separate choices.' },
       ],
-      explain: r`
-        With 25 keys an attacker just tries them all. That is called a **brute-force attack**.
+      explain: `
+        Shifts 1 to 25 each change the text. A shift of 26 brings every
+        letter back to its start. Larger shifts repeat the same possibilities.
 
-        A good cipher needs so many possible keys that trying them all is hopeless, and no shortcut like letter counting either.
-        One widely used modern cipher, AES, has more keys than a 1 followed by 38 zeros.
+        Even a very long message has only 25 possible nonzero shifts.
+        That small number of keys is a weakness of this cipher.
       `,
     },
     {
@@ -237,49 +243,55 @@ export default {
     {
       id: 'scale',
       type: 'choice',
-      title: 'It gets worse. Much worse.',
+      title: 'How many primes to check?',
       text: `
-        Here is the most work that method can take: the number of primes you might have to try before you find a factor.
+        Suppose you check for prime factors by trial division, stopping
+        at the square root. The table gives the upper limit on the number
+        of candidate primes for each length.
 
-        | Digits in the number | Primes to try |
-        |:--------------------:|--------------:|
+        | Digits | Candidate primes |
+        |---:|---:|
         | 4 | 25 |
         | 8 | 1,229 |
         | 16 | 5,761,455 |
 
-        **What happens to the work each time the number of digits doubles?**
+        Compare the two jumps. Which has the larger **multiplication factor**?
       `,
       options: [
-        { text: 'It explodes: it is multiplied by a bigger factor every time', correct: true },
-        { text: 'It roughly doubles', why: 'From 25 to 1,229 is about fifty times as much, not twice.' },
-        { text: 'It goes up by about the same amount each time', why: 'The first jump is about 1,200. The second is more than five million.' },
-        { text: 'It starts to level off', why: 'Compare the jumps: about 1,200, then more than five million. The growth is speeding up.' },
+        { text: 'The jump from 8 to 16 digits', correct: true },
+        { text: 'The jump from 4 to 8 digits', why: 'Divide 1,229 by 25, then divide 5,761,455 by 1,229. The second ratio is much larger.' },
+        { text: 'Both have the same factor', why: 'The digit count doubles each time. The candidate count grows by a different factor.' },
       ],
       explain: `
-        From 4 to 8 digits the work grows about 50-fold; from 8 to 16 digits, almost 5,000-fold. Every two extra digits make this search around eight times longer.
+        From 4 to 8 digits the limit grows by about 49 times.
+        From 8 to 16 it grows by about 4,688 times.
 
-        The numbers used in real cryptography have more than **600 digits**. There are far cleverer methods than trying primes one by one, but they run out of steam too:
-        in 2020 a 250-digit number of this kind was factored, a record at the time, and it took the equivalent of about 2,700 years of work for a single processor.
+        These figures describe one method. A number with a small factor
+        needs far fewer checks, and faster factoring methods exist. The
+        table cannot prove how long every method must take.
       `,
     },
     {
       id: 'rsa',
       type: 'info',
-      title: 'A padlock anyone can close',
-      text: r`
-        Here is how that one-way street protects you.
+      title: 'What can be public?',
+      text: `
+        Imagine an **open padlock** anyone can close. The owner keeps the
+        key that opens it. In **public-key cryptography**, the public part
+        can be shared even with people you have never met.
 
-        A website picks two huge secret primes and multiplies them. The product, $N$, is published for the whole world to see. It works like an **open padlock**:
+        One example is **RSA**. In the two-prime version the owner multiplies
+        two huge secret primes to get a public number $N$. A second public
+        number gives a power to use on that clock. The owner uses the
+        factors to work out a private power.
 
-        - **Anyone** can use $N$ to scramble a message for the site. The scrambling is clock arithmetic, on a clock with $N$ places.
-        - **Unscrambling** takes a key made from the two secret primes. Nobody has found a practical way to do it without them.
+        Knowing the factors of $N$ would let someone work out the private
+        power too. For carefully chosen large primes, no practical way to
+        recover the factors is known on ordinary computers.
 
-        This idea is called **public-key cryptography**. The version built on multiplying primes is **RSA**, named after Rivest, Shamir and Adleman, who described it in 1977.
-        Methods like it are at work whenever your browser shows a padlock.
-
-        :::note The honest small print
-        Nobody has *proved* that factoring must be slow. It is just that a very long search has turned up no fast method for ordinary computers.
-        A large enough quantum computer could do it, which is why newer codes, built on other one-way streets, are now being introduced.
+        :::note
+        Nobody has *proved* that factoring must be slow. And a hard
+        factoring problem by itself cannot make a complete system safe.
         :::
       `,
     },
@@ -287,39 +299,37 @@ export default {
       id: 'truths',
       type: 'multi',
       review: true,
-      text: 'Which of these statements are **true**?',
+      text: 'Which statements about a Caesar shift and two-prime RSA are true?',
       options: [
-        { text: 'A Caesar cipher is addition on a clock with 26 places', correct: true },
-        { text: 'Multiplying two large primes is quick, but getting them back from the product is extremely slow with every method known for ordinary computers', correct: true },
-        { text: 'In RSA the product of the two primes can be made public; only the primes themselves must stay secret', correct: true },
-        { text: 'It has been proved that no fast way to factor large numbers can exist', why: 'That is still an open question. The security rests on the fact that nobody has found one, despite a very long search.' },
-        { text: 'A Caesar cipher is safe as long as the key is kept secret', why: 'With only 25 keys an attacker can simply try them all, and counting letters is quicker still.' },
+        { text: 'A Caesar shift uses addition modulo 26.', correct: true },
+        { text: 'A 29-place shift has the same effect as a 3-place shift.', correct: true },
+        { text: 'The RSA product can be public while its factors stay secret.', correct: true },
+        { text: 'Trial division sets a speed limit for every factoring method.', why: 'It gives a cost for one method. Other methods can use fewer operations.' },
+        { text: 'A longer Caesar message requires more possible shifts.', why: 'Each new letter uses the same shift. The number of possible shifts stays fixed.' },
       ],
       explain: `
-        Old codes relied on keeping the *method* secret. Modern ones publish the method, and even part of the key,
-        and rely instead on a problem that is easy in one direction and hard in the other.
+        On the letter clock a complete turn adds 26, so 29 and 3
+        have the same effect. In two-prime RSA the product is public.
+        Its size and the way the primes are chosen matter because
+        recovering the factors would expose the private key.
       `,
     },
     {
       id: 'reflect',
       type: 'reflect',
-      text: `
-        One thing to put in your own words before going on:
-
-        **How can a website publish a number for everyone to see, and still keep its messages secret?**
-      `,
+      text: 'A friend thinks a public key is a contradiction. Which information in two-prime RSA can be public, and which information must stay private?',
       model: `
-        The published number is the product of two huge secret primes. Multiplying them was easy for the website,
-        but nobody else can split the product back into its primes in any reasonable time. The product is enough to
-        *lock* a message. Unlocking needs the primes, and those never leave the website.
+        The product of the primes and a power used in the calculation
+        can be public. The factors and the private power must stay secret.
+        Recovering the factors from a properly chosen large product is
+        believed to be hard. The next lessons show why the powers matter.
       `,
     },
   ],
   recap: [
-    'A Caesar cipher adds a key to every letter, mod 26. With only 25 keys it falls to brute force, or to counting letters.',
-    'A good cipher needs so many keys that trying them all is hopeless.',
-    'Multiplying two primes is easy; finding them again from the product is hard. That one-way street is the heart of RSA.',
-    'Divisibility, primes, gcds and clock arithmetic: the ideas of this course guard the messages you send every day.',
+    'A Caesar shift adds one number to every letter modulo 26. There are 25 shifts that change the letters.',
+    'Trial division tests possible prime factors up to the square root. A table for this method cannot rule out a faster one.',
+    'Two-prime RSA publishes a product and a power. The two factors stay private. With well-chosen large keys, finding them from their product is believed to be hard.',
   ],
-  next: 'Next: what is actually inside that padlock. It starts with a strange fact about powers.',
+  next: 'How can you find the last digit of a huge power without writing the number out?',
 };

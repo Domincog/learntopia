@@ -1,0 +1,83 @@
+/**
+ * Which earlier questions practise a skill the next lesson actually uses?
+ * Keys are destination lessons. Values are existing review card IDs. An
+ * empty match is fine. These are optional links, never course requirements.
+ */
+export const warmupLinks = {
+  // Arithmetic that the new problem will leave implicit.
+  'algebra/keeping-the-balance': ['number-sense/order-of-operations/mixed'],
+  'algebra/undoing-operations': ['number-sense/order-of-operations/ltr-check'],
+  'algebra/both-sides': ['number-sense/below-zero/two-signs', 'number-sense/below-zero/sign-rule'],
+  'algebra/rate-of-change': ['number-sense/ratios-rates/unit-rate', 'number-sense/ratios-rates/convert'],
+  'algebra/lines': ['number-sense/ratios-rates/unit-rate'],
+  'algebra/parabolas': ['number-sense/powers-roots/roots', 'number-sense/powers-roots/power-order'],
+  'algebra/factoring': ['number-sense/below-zero/sign-rule', 'number-sense/order-of-operations/split-practice'],
+  'geometry/area-rearranged': ['number-sense/fraction-arithmetic/fraction-of'],
+  'geometry/pythagoras': ['number-sense/powers-roots/roots', 'number-sense/powers-roots/power-value'],
+  'geometry/circles-pi': ['number-sense/powers-roots/power-value'],
+  'geometry/similarity': ['number-sense/ratios-rates/scale', 'number-sense/powers-roots/power-value'],
+
+  // Translating a rule to a graph, and a triangle to a ratio.
+  'functions/function-machines': ['algebra/lines/story-equation', 'algebra/growing-patterns/use-rule'],
+  'functions/transformations': ['algebra/lines/read-line', 'algebra/parabolas/lowest'],
+  'functions/inequalities': ['algebra/undoing-operations/solve-two-step', 'algebra/both-sides/solve-minus'],
+  'functions/exponents': ['number-sense/powers-roots/roots', 'number-sense/powers-roots/power-value'],
+  'functions/exponential-growth': ['number-sense/percentage-change/multiplier', 'number-sense/percentage-change/percent-change'],
+  'functions/logarithms': ['number-sense/powers-roots/power-value'],
+  'functions/quadratic-formula': ['algebra/factoring/solve', 'algebra/parabolas/two-solutions'],
+  'trigonometry/right-triangle-ratios': ['geometry/similarity/missing-side', 'geometry/similarity/similar-or-not'],
+  'trigonometry/finding-sides-angles': ['geometry/pythagoras/leg', 'algebra/undoing-operations/solve-divided'],
+  'trigonometry/unit-circle': ['geometry/pythagoras/leg', 'number-sense/below-zero/sign-rule'],
+  'trigonometry/radians': ['geometry/circles-pi/circumference', 'geometry/angles/around-point'],
+  'trigonometry/sine-waves': ['functions/transformations/point-moves', 'functions/transformations/write-formula'],
+  'trigonometry/any-triangle': ['geometry/pythagoras/hypotenuse', 'geometry/triangle-sum/missing'],
+
+  // Rates, accumulation and the functions being differentiated.
+  'calculus/average-vs-instant': ['algebra/rate-of-change/two-points', 'number-sense/ratios-rates/unit-rate'],
+  'calculus/the-derivative': ['algebra/rate-of-change/sign-sort', 'algebra/rate-of-change/read-slope'],
+  'calculus/derivative-rules': ['number-sense/powers-roots/power-value', 'algebra/undoing-operations/solve-two-step'],
+  'calculus/area-under-curves': ['geometry/area-rearranged/triangle-area', 'geometry/area-rearranged/trapezium'],
+  'calculus/fundamental-theorem': ['algebra/lines/read-line', 'geometry/area-rearranged/triangle-area'],
+  'calculus/optimization': ['algebra/parabolas/lowest', 'algebra/parabolas/which-way'],
+  'calculus/own-slope': ['functions/exponential-growth/find-factor', 'number-sense/percentage-change/multiplier'],
+  'calculus-2/chain-rule': ['calculus/derivative-rules/differentiate', 'functions/function-machines/plug-expression'],
+  'calculus-2/product-rule': ['calculus/derivative-rules/slope-at', 'calculus/own-slope/slope-of-e'],
+  'calculus-2/trig-derivatives': ['trigonometry/unit-circle/signs', 'trigonometry/radians/deg-to-rad'],
+  'calculus-2/substitution': ['calculus/fundamental-theorem/antiderivative', 'calculus/fundamental-theorem/exact-area'],
+  'calculus-2/differential-equations': ['calculus/the-derivative/read-slope', 'calculus/own-slope/sort'],
+  'calculus-2/taylor-series': ['calculus/own-slope/slope-of-e', 'trigonometry/unit-circle/exact'],
+  // A probability question often changes which total to divide by.
+  'probability/what-are-the-chances': ['number-sense/fractions/equivalent', 'number-sense/percentages/one-in-n'],
+  'probability/counting-outcomes': ['number-sense/fractions/simplify-practice'],
+  'probability/the-long-run': ['number-sense/percentages/percent-of'],
+  'probability/and-or': ['number-sense/fraction-arithmetic/multiply', 'number-sense/fraction-arithmetic/add-different'],
+  'probability/conditional': ['number-sense/percentages/what-percent', 'number-sense/fraction-arithmetic/multiply'],
+  'probability/bayes': ['number-sense/percentages/percent-of', 'number-sense/percentages/what-percent'],
+  'probability/expected-value': ['number-sense/ratios-rates/mean', 'number-sense/fraction-arithmetic/fraction-of'],
+  'probability/monty-hall': ['number-sense/fractions/which-bigger'],
+  'probability-2/counting-arrangements': ['probability/counting-outcomes/event-prob', 'probability/conditional/no-replace'],
+  'probability-2/binomial': ['probability/and-or/and-practice', 'probability/counting-outcomes/two-coins'],
+  'probability-2/random-variables': ['probability/expected-value/table-ev', 'number-sense/powers-roots/roots'],
+  'probability-2/normal-curve': ['probability/the-long-run/hospital', 'probability/the-long-run/expected-count'],
+  'probability-2/waiting-times': ['probability/the-long-run/no-memory', 'probability/and-or/at-least-one'],
+  'probability-2/markov-chains': ['probability/conditional/table', 'probability/and-or/and-practice'],
+
+  // Operations used in proofs, powers and transformations.
+  'number-theory/primes': ['number-sense/powers-roots/roots'],
+  'number-theory/gcd-euclid': ['number-sense/fractions/simplify-practice'],
+  'number-theory/power-cycles': ['number-sense/powers-roots/power-value', 'functions/exponents/multiply'],
+  'number-theory/public-keys': ['number-sense/powers-roots/power-value'],
+  'linear-algebra/vectors': ['geometry/pythagoras/hypotenuse', 'number-sense/below-zero/sign-rule'],
+  'linear-algebra/dot-product': ['number-sense/below-zero/two-signs', 'trigonometry/unit-circle/signs'],
+  'linear-algebra/matrices-transform': ['functions/transformations/point-moves'],
+  'linear-algebra/matrix-multiplication': ['number-sense/order-of-operations/mixed'],
+  'linear-algebra/determinants-inverses': ['algebra/systems/solve-system', 'algebra/systems/never-cross'],
+  'linear-algebra/eigenvectors': ['number-sense/ratios-rates/share', 'probability-2/markov-chains/steady'],
+  'logic/strategy-games': ['number-theory/clock-arithmetic/mod-practice'],
+  'proofs/evidence-is-not-proof': ['logic/if-then/breaks', 'algebra/factoring/expand'],
+  'proofs/contradiction': ['logic/and-or-not/negate', 'number-theory/primes/euclid-conclusion'],
+  'proofs/induction': ['algebra/growing-patterns/which-step', 'algebra/factoring/expand'],
+  'proofs/pigeonhole': ['number-theory/clock-arithmetic/same-place'],
+  'proofs/invariants': ['logic/if-then/contra', 'number-theory/clock-arithmetic/mod-practice'],
+  'proofs/infinity': ['number-sense/fractions/equivalent', 'algebra/growing-patterns/which-step'],
+};

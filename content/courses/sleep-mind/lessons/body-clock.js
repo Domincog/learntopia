@@ -79,6 +79,7 @@ export default {
     {
       id: 'drift',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const who = rng.pick(['Sana', 'Jonas', 'Mirembe', 'Tariq', 'Aiko']);

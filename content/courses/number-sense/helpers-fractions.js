@@ -176,11 +176,11 @@ export function genWhichBigger(rng) {
     : r`${Math.max(A, C)} is more than ${Math.min(A, C)}, so $${A > C ? tf(a, b) : tf(c, d)}$ is the larger.`;
   const smaller = `Its parts are not the same size as the other fraction's, so the tops cannot be compared directly. Give both the bottom number ${L} first.`;
   return {
-    text: r`Which is the larger amount, $${tf(a, b)}$ or $${tf(c, d)}$? Give both fractions the same bottom number, then compare the tops.`,
+    text: r`Two loaves are the same size. One bag holds $${tf(a, b)}$ of a loaf and another holds $${tf(c, d)}$ of a loaf. Which portion is larger?`,
     options: [
       { text: r`$${tf(a, b)}$`, correct: A > C, why: A > C ? undefined : smaller },
       { text: r`$${tf(c, d)}$`, correct: C > A, why: C > A ? undefined : smaller },
-      { text: 'They are the same amount', correct: A === C, why: A === C ? undefined : `With the bottom number ${L} the tops are ${A} and ${C}: not the same.` },
+      { text: 'Equal portions', correct: A === C, why: A === C ? undefined : `With the bottom number ${L} the tops are ${A} and ${C}: not the same.` },
     ],
     shuffle: false,
     columns: 1,
@@ -415,6 +415,56 @@ export function genCancel(rng) {
       `And ${c} (a top) and ${b} (a bottom) both divide by ${g2}. Multiply what is left.`,
     ],
     explain: r`${a} and ${d} both divide by ${g1}, leaving ${a2} and ${d2}. ${c} and ${b} both divide by ${g2}, leaving ${c2} and ${b2}. What is left is $${tf(a2, b2)} \times ${tf(c2, d2)} = ${tf(P, Q)}$. Multiplying first gives $${tf(a * c, b * d)}$, which simplifies to the same fraction.`,
+  };
+}
+
+// Keep the same three fractions across the stories. The middle one
+// sometimes measures litres, sometimes a share of the water already there.
+export function genWhichMethod(rng) {
+  const [a, b, c, d] = rng.pick([
+    [3, 4, 1, 2], [2, 3, 1, 2], [5, 6, 1, 3], [3, 4, 1, 3],
+    [4, 5, 1, 2], [3, 5, 1, 2], [5, 6, 2, 3], [4, 5, 2, 3],
+  ]);
+  const kind = rng.pick(['add', 'remove', 'share']);
+  const n = b * d;
+  const start = a * d;
+  const other = b * c;
+  const amounts = { add: start + other, remove: start - other, share: a * c };
+  const answer = amounts[kind];
+  const first = tf(a, b);
+  const change = tf(c, d);
+  const cup = tf(1, n);
+  const share = kind === 'share';
+  const action = {
+    add: r`Add $${change}$ of a litre to the jug.`,
+    remove: r`Pour out $${change}$ of a litre.`,
+    share: r`Keep $${change}$ of the water in the jug and pour the rest away.`,
+  }[kind];
+  const sign = kind === 'add' ? '+' : '-';
+  const method = share
+    ? r`The second fraction describes a share of the starting water. You keep $${change} \times ${first} = ${tf(answer, n)}$ of a litre.`
+    : r`Both amounts are in litres. In pieces the size of one cup, $${first} ${sign} ${change} = ${tf(start, n)} ${sign} ${tf(other, n)} = ${tf(answer, n)}$ litres.`;
+  const wrong = [
+    [amounts.add, 'That would fit if you added the second amount to the jug. What happens to the water here?'],
+    [amounts.remove, share
+      ? 'That subtracts a fixed number of litres. The fraction tells you what share of the starting water to keep.'
+      : 'That would leave less than you started with. Check whether water went in or out.'],
+    [amounts.share, 'That takes a share of the starting water. The second amount here is measured in litres.'],
+  ].filter(([v]) => v !== answer);
+  return {
+    text: r`A jug contains $${first}$ of a litre of water. ${action}
+
+Each cup holds $${cup}$ of a litre. **How many cups can you fill now?**`,
+    answer,
+    unit: 'cups',
+    wrong,
+    hints: [
+      'What does the second fraction measure? Look at the words immediately after it.',
+      share
+        ? 'Find the share you keep by multiplying. Then count how many cupfuls fit in that amount.'
+        : `Write both amounts in parts of size 1/${n} of a litre. Each part fills a cup.`,
+    ],
+    explain: r`${method} Each cup holds $${cup}$ of a litre, so $${tf(answer, n)} \div ${cup} = ${answer}$ cups.`,
   };
 }
 

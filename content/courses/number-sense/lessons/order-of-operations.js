@@ -409,7 +409,7 @@ export default {
       plain: true,
       gen: (rng) => {
         const kind = rng.pick(['add-times-bracket', 'bracket-times-minus', 'minus-bracket-divide', 'times-minus-times', 'two-brackets']);
-        const lead = 'Brackets, then × and ÷, then + and −. Work it out:';
+        const lead = 'Work out the value.';
         if (kind === 'add-times-bracket') {
           const a = rng.int(2, 9);
           const b = rng.int(2, 6);

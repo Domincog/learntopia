@@ -226,6 +226,7 @@ export default {
     {
       id: 'abc',
       type: 'fill',
+      keyboard: 'full',
       gen: (rng) => {
         const a = rng.pick([1, 2, 3, 4, 5, -1, -2]);
         const b = rng.nonzero(-9, 9);
@@ -274,6 +275,7 @@ export default {
     {
       id: 'use-formula',
       type: 'fill',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const a = rng.pick([2, 3, 4, 5]);

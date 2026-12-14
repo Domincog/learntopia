@@ -359,24 +359,28 @@ export default {
     {
       id: 'objection',
       type: 'choice',
-      text: r`
-        "Fine," says the owner of the list. "I will add your number at the top. *Now* my list is complete."
+      text: `
+        A new decimal differs from entry number $n$ in digit number $n$,
+        for every $n$. The list owner adds it at the top and shifts
+        the old entries down by one.
 
-        **What is wrong with that?**
+        **What happens if you repeat the construction?**
       `,
       columns: 1,
       options: [
-        { text: 'The same construction, applied to the new list, produces yet another number that is missing', correct: true },
-        { text: 'Nothing: now every decimal is on the list', why: 'Run the diagonal construction on the new list. Out comes a number that differs from every entry, the added one included.' },
-        { text: 'Nothing can be added to a list that is already infinite', why: 'It can: Hilbert\'s hotel always has room for one more. That is not the problem.' },
-        { text: 'The new number was not really a decimal between 0 and 1', why: 'It was. All its digits are between 1 and 8, so it lies between 0.111… and 0.888….' },
+        { text: 'It finds another missing decimal', correct: true },
+        { text: 'It produces the same decimal again', why: 'The added decimal is now first. The new first digit must differ from its first digit.' },
+        { text: 'It fails because the list has no last row', why: 'The rule chooses digit number n from row n. It never needs a last row.' },
+        { text: 'It moves a missing number to the end', why: 'An endless list indexed by the positive whole numbers has no last position.' },
       ],
-      explain: r`
-        The construction works against *any* list, the patched one included. So no list of
-        decimals can ever be complete.
+      explain: `
+        The first digit must differ from the new first entry.
+        The second differs from the new second entry, and so on.
+        Use digits from 1 to 8 throughout to avoid two ways of writing
+        the same number.
 
-        This is not a matter of nobody being clever enough to make the list. It is a proof that
-        the list cannot exist.
+        Whatever list you start with, even an amended one,
+        the rule produces a decimal missing from it.
       `,
     },
     {
@@ -422,15 +426,15 @@ export default {
           { text: `0.${right.join('')}…`, correct: true },
           ...clashAt.map((j) => {
             const digits = diagonal.map((d, i) => (i === j ? d : other(d)));
-            return { text: `0.${digits.join('')}…`, why: `Its ${ORDINALS[j]} digit is ${diagonal[j]}, the same as the ${ORDINALS[j]} digit of the ${ORDINALS[j]} entry. Nothing shows that it is not that entry.` };
+            return { text: `0.${digits.join('')}…`, why: `Its ${ORDINALS[j]} digit is ${diagonal[j]}, the same as the ${ORDINALS[j]} digit of the ${ORDINALS[j]} entry. It may differ elsewhere, but the diagonal rule requires a difference at this position.` };
           }),
         ];
-        const table = rows.map((row, i) => `| ${ORDINALS[i]} | 0.${row.map((d, j) => (i === j ? `**${d}**` : d)).join('')}… |`).join('\n');
+        const table = rows.map((row, i) => `| ${ORDINALS[i]} | 0.${row.join('')}… |`).join('\n');
         return {
-          text: `Someone claims that this list contains every decimal between 0 and 1. Its first four entries:\n\n| Entry | Decimal |\n|---|---|\n${table}\n\n**Which of these could be the start of a number built by the diagonal construction, a number that is certainly not on the list?**`,
+          text: `Someone claims that this list contains every decimal between 0 and 1. Its first four entries:\n\n| Entry | Decimal |\n|---|---|\n${table}\n\n**Which start follows the diagonal construction for all four rows?**`,
           options,
-          hints: ['Go along the marked digits. Your 1st digit must differ from the 1st marked digit, your 2nd from the 2nd, and so on.'],
-          explain: `The marked digits are ${diagonal.join(', ')}. A number that starts 0.${right.join('')}… differs from the 1st entry in its 1st digit, from the 2nd entry in its 2nd digit, and so on. Each of the other three agrees with one entry at that entry's marked digit.`,
+          hints: ['Compare your first digit with the first digit of row 1, your second with the second digit of row 2, and so on. Each must differ.'],
+          explain: `The diagonal digits are ${diagonal.join(', ')}. A number that starts 0.${right.join('')}… differs from the 1st entry in its 1st digit, from the 2nd entry in its 2nd digit, and so on. Continue this way for every later row, choosing only digits 1 to 8. That avoids two ways of writing a number (like 0.5000… and 0.4999…). Four digits alone give no guarantee about the rest of the list.`,
         };
       },
     },

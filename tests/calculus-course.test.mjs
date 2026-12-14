@@ -67,12 +67,12 @@ test('helpers: derive, antiderive, evalPoly, rectSum, table', () => {
 
 /* ------------------------------------------------------------ course shape */
 
-// docs/AUTHORING.md asks for 12–18 steps; three lessons have 17.
-test('every lesson has 12–18 steps, 2–4 review steps and a hands-on step', () => {
+// docs/AUTHORING.md asks for 12–18 steps.
+test('every lesson has 12–18 steps, four review steps and a hands-on step', () => {
   for (const [id, lesson] of Object.entries(lessons)) {
     assert.ok(lesson.steps.length >= 12 && lesson.steps.length <= 18, `${id}: ${lesson.steps.length} steps`);
     const reviews = lesson.steps.filter((s) => s.review).length;
-    assert.ok(reviews >= 2 && reviews <= 4, `${id}: ${reviews} review steps`);
+    assert.equal(reviews, 4, `${id}: ${reviews} review steps`);
     assert.ok(lesson.steps.some((s) => s.type === 'interact'), `${id}: has an interact step`);
     assert.ok(lesson.recap.length >= 3, `${id}: recap`);
   }
@@ -326,6 +326,54 @@ test('lesson 5: the bath fills fastest when the flow rate peaks', () => {
   near(integral((t) => t * t, 0, 3), 9);
   near(integral((t) => 4 * t, 0, 5), 50);
   near(integral((x) => 3 - x, 0, 6), 0);
+});
+
+test('lesson 5: velocity and speed give different totals, including journeys ending behind the start', () => {
+  const lesson = 'fundamental-theorem';
+  const example = fixed(lesson, 'signed-area');
+  const velocity = fn(example.figures[0].fn);
+  near(integral(velocity, 0, 6), 0);
+  near(integral((t) => Math.abs(velocity(t)), 0, 6), 9);
+  assert.match(example.text, /4\.5 \+ 4\.5 = 9/);
+  const signs = new Set();
+  for (const step of variants(lesson, 'reversing')) {
+    const line = step.figures[0].fns[0];
+    const v = fn(line.expr);
+    const [, a, end] = /v\(t\) = (\d+) - t[\s\S]*from 0 to (\d+) seconds/.exec(step.text).map(Number);
+    assert.equal(line.from, 0);
+    assert.equal(line.to, end);
+    assert.equal(v(0), a);
+    assert.equal(v(a), 0);
+    assert.ok(v(end) < 0);
+    assert.ok(a !== 3 || end !== 6, 'different from the worked example');
+    assert.equal(step.review, true);
+    assert.equal(step.keyboard, 'full');
+    const [change, distance] = step.blanks.map((b) => b.numbers[0]);
+    signs.add(Math.sign(change));
+    const speed = (t) => Math.abs(v(t));
+    near(change, integral(v, 0, end));
+    near(distance, integral(speed, 0, a) + integral(speed, a, end));
+    assert.ok(distance > Math.abs(change));
+  }
+  assert.deepEqual(signs, new Set([-1, 0, 1]));
+});
+
+test('lesson 6: compare the restricted garden with every quarter-metre width including the ends', () => {
+  const locations = new Set();
+  for (const step of variants('optimization', 'restricted')) {
+    const [, length, lo, hi] = /have (\d+) m of edging[\s\S]*from \*\*(\d+) m to (\d+) m/.exec(step.text).map(Number);
+    const f = fn(/A\(x\) = ([^$]+)/.exec(step.text)[1]);
+    assert.equal(step.review, true);
+    assert.ok(step.answer >= lo && step.answer <= hi);
+    locations.add(step.answer === lo ? 'left' : step.answer === hi ? 'right' : 'inside');
+    for (let x = lo; x <= hi; x += 0.25) {
+      const area = x * (length / 2 - x);
+      near(f(x), area);
+      if (x !== step.answer) assert.ok(area < f(step.answer));
+    }
+    if (lo < step.answer && step.answer < hi) near(slope(f, step.answer), 0);
+  }
+  assert.deepEqual(locations, new Set(['left', 'inside', 'right']));
 });
 
 /* ------------------------------------------------ lessons 6 and 7: helpers */
@@ -730,7 +778,8 @@ test('lesson 7: the rule of 70 against the exact doubling time', () => {
   for (const step of variants('own-slope', 'doubling', 200)) {
     const rate = Number(/by \*\*(\d+)% a year\*\*/.exec(step.text)[1]);
     rates.add(rate);
-    assert.match(step.text, /divide 70 by the percentage/);
+    assert.doesNotMatch(step.text, /divide 70 by the percentage/i);
+    assert.match(step.hints[0], /Divide 70 by the percentage/);
     assert.equal(step.answer, 70 / rate);
     assert.ok(Number.isInteger(step.answer));
     // from first principles: compound year by year for as long as the amount stays under double…
@@ -758,7 +807,7 @@ test('lesson 7: the rule of 70 against the exact doubling time', () => {
     }
     assert.deepEqual(/\$70 \\div (\d+) = (\d+)\$ years/.exec(step.explain).slice(1).map(Number), [rate, step.answer]);
     assert.ok(step.explain.includes(`kt \\approx ${ln2.toFixed(2)}`));
-    assert.deepEqual(step.hints, [`70 ÷ ${rate}`]);
+    assert.deepEqual(step.hints, [`Divide 70 by the percentage. Here that gives 70 ÷ ${rate}.`]);
   }
   assert.deepEqual([...rates].sort((a, b) => a - b), [2, 5, 7, 10, 14]);
 });
@@ -865,6 +914,7 @@ const SERVES = {
   'fundamental-theorem': [
     ['why', 'fastest-growth', [/A'\(x\) = f\(x\)/, /rate at which area piles up/]],
     ['why', 'triangle-check', [/fundamental theorem/]],
+    ['signed-area', 'reversing', [/Displacement/, /Distance travelled/, /velocity/]],
     ['reverse-rule', 'one-line', [/antiderivative/, /raise the power by one, then divide by the new power/, /:::example/, /constant/]],
     ['teach-area-formula', 'exact-area', [/F\(b\) - F\(a\)/, /\\int_a\^b/, /:::example/]],
     ['reverse-rule', 'antiderivative', [/:::example/]],
@@ -874,6 +924,7 @@ const SERVES = {
     ['recipe', 'solve-pen', [/slope is zero/, /Differentiate/, /Set the derivative to zero/, /optimisation/]],
     ['example-recipe', 'solve-pen', [/:::example/, /Differentiate/, /Set to zero/]],
     ['example-recipe', 'best-value', [/:::example/]],
+    ['teach-full-check', 'restricted', [/ends/]],
     ['teach-full-check', 'truths', [/hilltop/, /valley/, /ends/]],
   ],
   'own-slope': [

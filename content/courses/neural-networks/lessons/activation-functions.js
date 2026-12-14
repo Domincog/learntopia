@@ -230,6 +230,7 @@ export default {
     {
       id: 'relu-neuron',
       type: 'fill',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const wantOn = rng.bool();
@@ -332,6 +333,7 @@ export default {
     {
       id: 'hinge-sum',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const k1 = rng.int(0, 2);

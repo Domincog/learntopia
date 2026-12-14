@@ -115,6 +115,7 @@ export default {
     {
       id: 'wait',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         if (rng.bool(0.55)) {
@@ -267,6 +268,7 @@ export default {
     {
       id: 'next-new',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const n = rng.pick([10, 12, 20, 24, 30, 50, 100]);
@@ -431,10 +433,10 @@ export default {
     },
   ],
   recap: [
-    'Waiting for a first success with chance $p$ per try: the chance of still waiting after $k$ tries is $(1-p)^k$.',
+    'On independent tries with fixed success chance $p > 0$, the chance of still waiting after $k$ tries is $(1-p)^k$.',
     'The expected wait is $\\dfrac{1}{p}$. The wait is **memoryless**: past misses do not shorten it.',
-    'Collecting a full set is a sum of waits. The last few items take the longest.',
-    'For "at least one match", find the chance that all are different and subtract it from 1. With birthdays, 23 people are enough for an even chance.',
+    'Collecting a full set is a sum of waits. With equally likely items, the last few take longest on average.',
+    'For "at least one match", find the chance that all are different and subtract it from 1. With independent birthdays equally likely on 365 days, 23 people give just over an even chance.',
   ],
-  next: 'Next: chance with a memory of exactly one step. Follow a whole crowd through a chain of states and watch it settle.',
+  next: 'Next, what happens when the chance of rain tomorrow depends on the weather today?',
 };

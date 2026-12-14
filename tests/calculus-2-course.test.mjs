@@ -28,7 +28,7 @@ const GENERATED = {
   'product-rule': ['from-table', 'product-expr', 'peak', 'quotient-use', 'both-rules'],
   'trig-derivatives': ['values', 'chain', 'product'],
   substitution: ['choose-u', 'antiderivative', 'factor', 'definite', 'trig-definite'],
-  'differential-equations': ['which-solution', 'euler-hand', 'cooling-rate'],
+  'differential-equations': ['which-solution', 'euler-hand', 'cooling-rate', 'field-signs'],
   'taylor-series': ['estimate-exp', 'sin-estimate'],
 };
 const tested = new Set();
@@ -744,16 +744,16 @@ test('substitution: supplying a missing constant', () => {
     const xs = [-1.1, -0.5, 0.4, 0.9, 1.2];
     assertSameFn(D((x) => top(x) / den), f, 'the derivative of the answer is the integrand', xs, 1e-6);
     near(integrate(f, 0.2, 1.1), (top(1.1) - top(0.2)) / den, 'the area from 0.2 to 1.1', 1e-7);
-    // the bookkeeping in the question
-    const u = texFn(match1(/Here \$u = (.+?)\$ has \$du = (.+?)\\,dx\$/, step.text, 'u')[1]);
-    const du = texFn(/Here \$u = (.+?)\$ has \$du = (.+?)\\,dx\$/.exec(step.text)[2]);
+    // the bookkeeping in the first hint
+    const u = texFn(match1(/Here \$u = (.+?)\$ has \$du = (.+?)\\,dx\$/, step.hints[0], 'u')[1]);
+    const du = texFn(/Here \$u = (.+?)\$ has \$du = (.+?)\\,dx\$/.exec(step.hints[0])[2]);
     assertSameFn(du, D(u), 'du/dx', xs);
-    const offer = match1(/only offers \$(.*?)dx\$, which is \$(.+?)\\,du\$/, step.text, 'what the integrand offers');
+    const offer = match1(/only offers \$(.*?)dx\$, which is \$(.+?)\\,du\$/, step.hints[0], 'what the integrand offers');
     const have = offer[1] ? texFn(offer[1].replace(/\\,$/, '')) : () => 1;
     const part = fnOf(tex2expr(offer[2]))(0);
     for (const x of xs) near(have(x), part * du(x), 'the part of du that is there');
-    // the hint, and the working in the explanation
-    const inU = texFn(match1(/\\int (.+?)\\,du/, step.hints[0], 'the integral in u')[1], 'u');
+    // the second hint, and the working in the explanation
+    const inU = texFn(match1(/\\int (.+?)\\,du/, step.hints[1], 'the integral in u')[1], 'u');
     assertSameFn((x) => inU(u(x)) * D(u)(x), f, 'the integrand in u', xs);
     const check = sides(match1(/Check by differentiating: \$\\;(.+?)\$\./, step.explain, 'the check')[1]);
     for (const piece of check) assertSameFn(texFn(piece), f, `the check "${piece}"`, xs);
@@ -770,7 +770,7 @@ test('substitution: definite integrals', () => {
     const f = texFn(m[3]);
     near(step.answer, integrate(f, a, b), 'the integral, by Simpson\'s rule', 1e-8);
     assert.ok(Number.isInteger(step.answer * 4), 'a tidy answer');
-    const u = texFn(match1(/substitution \$u = (.+?)\$/, step.text, 'the substitution')[1]);
+    const u = texFn(match1(/substitution \$u = (.+?)\$/, step.hints[0], 'the substitution')[1]);
     const [lo, hi] = [u(a), u(b)];
     const told = match1(/\$u\$ runs from (-?\d+) to (-?\d+)\./, step.wrong[0][1], 'the new limits');
     assert.deepEqual([Number(told[1]), Number(told[2])], [lo, hi]);
@@ -966,6 +966,26 @@ test('differential equations: two Euler steps by hand', () => {
     for (const [a, hh, slope, b] of lines) { near(a + hh * slope, b, 'a line of the working', 1e-9); assert.equal(hh, h); }
     near(lines[1][3], walk[3]);
   }, 25);
+});
+
+test('differential equations: the two field slopes predict approach and departure', () => {
+  const directions = new Set();
+  eachVariant('differential-equations', 'field-signs', (step) => {
+    const f = texFn(display(step.text).replace(/^\\frac\{dy\}\{dt\} = /, ''), 'y');
+    const [lo, hi, level] = Array.from(step.template.matchAll(/y = (\d+)/g), (m) => Number(m[1]));
+    assert.ok(lo < level && level < hi);
+    near(f(level), 0);
+    assert.equal(step.review, true);
+    assert.equal(step.keyboard, 'full');
+    for (const [i, start] of [lo, hi].entries()) {
+      near(blankNumber(step, i), f(start));
+      const later = solveTo((t, y) => f(y), 0, start, 1);
+      const direction = Math.abs(later - level) < Math.abs(start - level) ? 'towards' : 'away from';
+      directions.add(direction);
+      assert.equal(blankChoice(step, 2), direction);
+    }
+  }, 40);
+  assert.equal(directions.size, 2);
 });
 
 test('differential equations: the rate of cooling right now', () => {
@@ -1176,7 +1196,7 @@ test('Taylor series: estimating e^x with a few terms', () => {
 
 test('Taylor series: estimating sin x with two terms', () => {
   eachVariant('taylor-series', 'sin-estimate', (step) => {
-    const poly = texFn(match1(/\\sin x \\approx (.+?)\$ \(with/, step.text, 'the approximation')[1]);
+    const poly = texFn(match1(/\\sin x \\approx (.+?)\$ \(with/, step.hints[0], 'the approximation')[1]);
     assertSameFn(poly, (v) => sinSum(3, v), 'the approximation is the Taylor polynomial of degree 3', [-0.8, -0.2, 0.4, 1.1]);
     const x = Number(match1(/estimate \$\\sin ([\d.]+)\$/, step.text, 'the angle')[1]);
     const value = poly(x);
@@ -1218,10 +1238,11 @@ test('Taylor series: fixed facts', () => {
 
   // the sine series
   const sine = fixed('taylor-series', 'sine-coeffs');
+  assert.match(sine.text, /\\sin x/);
   const derivs = [Math.sin, Math.cos, (x) => -Math.sin(x), (x) => -Math.cos(x)];
   derivs.slice(1).forEach((f, i) => assertSameFn(f, D(derivs[i]), `derivative ${i + 1} of sine`));
   assert.deepEqual([0, 1, 2, 3].map((i) => blankNumber(sine, i)), derivs.map((f) => round(f(0))));
-  assert.equal(blankNumber(sine, 4), fact(3));
+  near(blankNumber(sine, 4), derivs[3](0) / fact(3), 'coefficient including the sign');
 
   // cosine for free
   const cos = fixed('taylor-series', 'cos-series');
@@ -1817,8 +1838,11 @@ test('plot figures as the learner reads them: equal areas for every b, the measu
   const measure = mountWidget(Plot, fixed('chain-rule', 'measure').figures[0]);
   measure.setState({ P: { x: 1 } });
   assert.deepEqual(measure.readouts().map(Number), [1, 8]);
-  // degrees: the readout says 0.0175
-  assert.deepEqual(mountWidget(Plot, fixed('trig-derivatives', 'degrees').figures[0]).readouts().map(Number), [0.0175]);
+  // The tangent is visible, but its slope is for the learner to work out.
+  const degrees = fixed('trig-derivatives', 'degrees');
+  assert.doesNotMatch(degrees.text + degrees.figures[0].alt, /0\.017/);
+  assert.deepEqual(mountWidget(Plot, degrees.figures[0]).readouts(), []);
+  assert.equal(round(D(fnOf(degrees.figures[0].fns[0].expr))(0), 4), 0.0175);
   // the four readings of the slope of sine
   const rec = mountWidget(Plot, fixed('trig-derivatives', 'recognise').figures[0]);
   assert.deepEqual([0, 1, 2, 3].map((q) => { rec.setState({ P: { x: (q * Math.PI) / 2 } }); return rec.readouts(); }), [['0', '1'], ['π/2', '0'], ['π', '-1'], ['3π/2', '0']]);
@@ -1905,6 +1929,7 @@ const SERVES = {
     ['name', 'verify', [/\*\*differential equation\*\*/, /starting value/]],
     ['name', 'which-solution', [/y = C\\,e\^\{kt\}/]],
     ['example-euler', 'euler-hand', [/:::example/, /new \$y\$ = old \$y\$ \+ \$h\$ × slope/, /\*new\* point/]],
+    ['teach-slope-rule', 'field-signs', [/slope/]],
     ['teach-reading-equations', 'match', [/steady rate/, /in proportion to size/, /decay/, /gap/, /levels off/]],
   ],
   'taylor-series': [
@@ -2017,7 +2042,10 @@ test('teach before you ask: no worked example is a question its generator can as
   for (const text of pool('trig-derivatives', 'values')) assert.ok(!/\\sin x\\;\$ at \$\\;x = \\frac\{\\pi\}\{6\}\$|\\cos x\\;\$ at \$\\;x = \\frac\{\\pi\}\{4\}\$/.test(text), 'sine at π/6 and cosine at π/4 are the worked examples');
   near(D(Math.sin)(Math.PI / 6), 0.87, 'the slope quoted for sine at π/6', 6e-3); near(D(Math.cos)(Math.PI / 4), -0.71, 'the slope quoted for cosine at π/4', 6e-3);
   for (const text of pool('taylor-series', 'estimate-exp')) assert.ok(!/estimate \$e\^\{0\.2\}\$/.test(text), 'e^0.2 is the worked example');
-  for (const text of pool('taylor-series', 'sin-estimate')) { assert.ok(!/estimate \$\\sin 0\.7\$/.test(text), 'sin 0.7 is the worked line'); assert.match(text, /For example, \$\\sin 0\.7 \\approx \\mathord\{0\.7 - \\dfrac\{0\.343\}\{6\}\}\$, which is about \$0\.6428\$/); }
+  for (const text of pool('taylor-series', 'sin-estimate')) {
+    assert.doesNotMatch(text, /0\.7|\\dfrac|\\approx/, 'the attempt supplies neither formula nor worked values');
+  }
+  assert.match(fixed('taylor-series', 'sine-coeffs').explain, /\$\\sin 0\.7 \\approx \\mathord\{0\.7 - \\dfrac\{0\.343\}\{6\}\}\$, about \$0\.6428\$/);
 
   // the worked examples themselves, re-derived
   const xs = [-0.9, -0.4, 0.3, 0.7, 1.2];
@@ -2058,6 +2086,10 @@ test('teach before you ask: no worked example is a question its generator can as
   const rhs = kinds.map((l) => compile(tex2expr(inline(l)[0].replace(/^\\mathord\{(.+)\}$/, '$1')), { vars: ['y'] }));      // the first cell is the right-hand side of dy/dt = …
   near(rhs[0]({ y: 3 }), 5); near(rhs[0]({ y: 300 }), 5);                                  // steady
   near(rhs[1]({ y: 50 }) / 50, 0.2); near(rhs[2]({ y: 50 }) / 50, -0.2);                    // 20% of itself, gained or lost
+  const reading = fixed('differential-equations', 'teach-reading-equations').text;
+  const oneYear = solveTo((t, y) => rhs[2]({ y }), 0, 100, 1);
+  assert.match(reading, /81\.9/);
+  assert.equal(round(oneYear, 1), 81.9);
   near(rhs[3]({ y: 15 }), 0); assert.ok(rhs[3]({ y: 40 }) < 0 && rhs[3]({ y: 5 }) > 0);       // the gap from 15 closes
   near(rhs[4]({ y: 80 }), 0); assert.ok(rhs[4]({ y: 20 }) > 0 && rhs[4]({ y: 100 }) < 0);     // levels off at 80
 
@@ -2095,7 +2127,7 @@ test('every lesson: shape, one right answer per choice, no broken text, no "wron
     const lesson = lessons[id];
     assert.ok(lesson.steps.length >= 12 && lesson.steps.length <= 18, `${id}: ${lesson.steps.length} steps`);
     const reviews = lesson.steps.filter((s) => s.review).length;
-    assert.ok(reviews >= 2 && reviews <= 4, `${id}: ${reviews} review steps`);
+    assert.equal(reviews, ['product-rule', 'differential-equations', 'taylor-series'].includes(id) ? 5 : 4, `${id}: ${reviews} review steps`);
     assert.ok(lesson.recap.length >= 3 && lesson.recap.length <= 4, `${id}: recap`);
     assert.ok(lesson.next, `${id}: a teaser for what comes next`);
     const handsOn = lesson.steps.filter((s) => s.type === 'interact' || (s.figure && [].concat(s.figure).some((f) => !f.static && (f.params || f.points?.some((p) => p.drag) || ['rate-chain', 'product-rect', 'circle-velocity', 'slope-field', 'slope-tracer'].includes(f.type))))).length;

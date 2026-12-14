@@ -405,7 +405,7 @@ export default {
         { text: 'Fifty triangles were measured, and the angles added up to 180° every time.', bucket: 0, why: 'Fifty measured triangles say nothing certain about the next one.' },
         { text: 'With six points on the circle there are 31 regions, not 32.', bucket: 2, why: 'One counterexample: the doubling claim is false.' },
       ],
-      explain: 'Cases that fit can only ever support a claim about all cases. Proving it takes an argument that covers every case; disproving it takes one counterexample.',
+      explain: 'Checking some cases leaves the rest open. A proof covers every case. If there are only finitely many, checking every one can itself be a proof. One counterexample disproves a universal claim.',
     },
     {
       id: 'what-it-takes',
@@ -459,20 +459,25 @@ export default {
     {
       id: 'reflect',
       type: 'reflect',
+      title: 'Write the argument',
       text: r`
-        A friend tests a formula on the numbers 1 to 100, and it works every time.
-        "That proves it," they say.
+        **Prove that adding a multiple of 4 to a multiple of 6
+        always gives an even number.**
 
-        **What would you tell them?**
+        Write a short proof for any two such whole numbers. You can
+        use ordinary words or letters.
       `,
       model: r`
-        A hundred cases that fit are evidence, not proof. The claim is about infinitely many
-        numbers, and all but a hundred of them are still unchecked. Euler's formula passed forty
-        tests and failed the next one; another famous claim first fails beyond 900 million.
+        Write the numbers as $4m$ and $6k$ for whole numbers $m$ and $k$.
+        The two multipliers can be different.
 
-        To be sure, they need an argument that covers every case at once, the way
-        $2m + 2k = 2(m + k)$ covers every pair of even numbers. And if the formula is false, a
-        single counterexample would show it.
+        $$ 4m + 6k = 2(2m + 3k) $$
+
+        Since $2m + 3k$ is a whole number, the sum is even.
+
+        You could also show that each number is even and use the
+        earlier proof about two evens. Did your argument allow,
+        for example, both $8 + 6$ and $4 + 18$?
       `,
     },
   ],

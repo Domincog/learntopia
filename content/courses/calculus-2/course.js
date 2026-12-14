@@ -28,8 +28,8 @@ export default {
     {
       title: 'Running it backwards',
       lessons: [
-        { id: 'substitution', title: 'Undoing the Chain Rule', summary: 'Integration by substitution: spot the inside function and change variable.', minutes: 19 },
-        { id: 'differential-equations', title: 'Equations About Change', summary: 'When a rule gives the slope instead of the value: slope fields and small steps.', minutes: 20 },
+        { id: 'substitution', title: 'Undoing the Chain Rule', summary: 'Integration by substitution: spot the inside function and change variable.', minutes: 20 },
+        { id: 'differential-equations', title: 'Equations About Change', summary: 'When a rule gives the slope instead of the value: slope fields and small steps.', minutes: 22 },
       ],
     },
     {

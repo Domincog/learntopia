@@ -350,6 +350,7 @@ export default {
     {
       id: 'listen-calc',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const db = rng.pick([88, 91, 94, 97, 100, 103]);

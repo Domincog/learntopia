@@ -50,13 +50,15 @@ function resumeCard(course, lesson, number, total, stepNumber, stepTotal, onRest
   );
 }
 
-function warmupCard(items, onSkip) {
+function warmupCard(items, courseId, onSkip) {
+  const related = items.find((item) => item.context.courseId !== courseId);
   const ids = items.map((item) => item.context.cardId);
   return h('article.step.lesson-intro.rise-in',
     mascot('think', { size: 130 }),
     h('div.eyebrow', 'Warm-up'),
     h('h2.intro-title', ids.length === 1 ? 'One question before the lesson' : `${ids.length} questions before the lesson`),
     chip(reviewEstimate(ids), { icon: 'clock' }),
+    related ? h('p.md', `This lesson uses a skill you practised in ${related.context.courseTitle}.`) : null,
     h('p.md', 'This practice is due now. You can skip it here and come back to it in Review.'),
     h('div', h('button.link-btn', { type: 'button', onclick: onSkip }, 'Skip the warm-up')),
   );
@@ -171,7 +173,7 @@ export default {
         label: 'Warm-up',
         confidence: store.state.settings.confidence !== false,
         items,
-        intro: warmupCard(items, after),
+        intro: warmupCard(items, courseId, after),
         onResult: (item, result) => {
           if (!result.graded || !item.context) return null;
           const out = store.update((st) => applyReview(st, clock.now(), item.context.cardId, {

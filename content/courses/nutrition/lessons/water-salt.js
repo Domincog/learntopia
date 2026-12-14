@@ -251,6 +251,7 @@ export default {
     {
       id: 'sodium-salt',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const mg = rng.pick(SODIUM_LABELS);

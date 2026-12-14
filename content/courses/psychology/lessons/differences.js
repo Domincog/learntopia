@@ -277,6 +277,7 @@ export default {
     {
       id: 'iq-calc',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const sc = rng.pick(SCALES);

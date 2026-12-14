@@ -334,6 +334,7 @@ export default {
     {
       id: 'find-side',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => sideQuestion(rng, MULTIPLY, false),
     },
@@ -364,8 +365,8 @@ export default {
     {
       id: 'find-hyp',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
-      title: 'When the unknown is underneath',
       gen: (rng) => sideQuestion(rng, DIVIDE, true),
     },
     {
@@ -468,6 +469,7 @@ export default {
     {
       id: 'eye-height',
       type: 'numeric',
+      keyboard: 'full',
       stretch: true,
       title: 'Do not forget where you stand',
       gen: (rng) => {

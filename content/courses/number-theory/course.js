@@ -9,12 +9,12 @@ export default {
   description: 'Whole numbers hide patterns that took thousands of years to find, and that help keep messages private today. Arrange dots, sieve out primes, cut up rectangles and turn a cipher wheel to discover them for yourself.',
   outcomes: [
     'Tell at a glance whether a number is divisible by 2, 3, 5, 9 or 10, and explain why the tests work',
-    'Break any number into its prime factors',
+    'Break a whole number greater than one into prime factors',
     'Find greatest common divisors with Euclid\'s algorithm',
     'Do arithmetic on a clock (modular arithmetic)',
-    'Explain how multiplying primes makes modern secret codes possible',
+    'Explain why factoring large products matters in RSA',
     'Work out enormous powers on a clock, and use Fermat\'s little theorem',
-    'Lock and unlock a message with a public key, and say what keeps it safe',
+    'Use a toy public and private key pair and explain what the example leaves out',
   ],
   chapters: [
     {
@@ -53,7 +53,7 @@ export default {
           id: 'secret-codes',
           title: 'Secret Codes',
           summary: 'From Caesar\'s shifted alphabet to the one-way street behind modern encryption.',
-          minutes: 13,
+          minutes: 12,
         },
       ],
     },
@@ -69,8 +69,8 @@ export default {
         {
           id: 'public-keys',
           title: 'Build a Public Key',
-          summary: 'Lock and unlock messages by hand with a toy version of the code that guards the internet.',
-          minutes: 13,
+          summary: 'Use a toy RSA key pair to recover a number. Compare encryption with signing.',
+          minutes: 15,
         },
       ],
     },

@@ -28,23 +28,19 @@ export default {
       mode: 'predict',
       title: 'A positive test',
       text: `
-        An illness affects **1%** of people. There is a test for it:
+        In a made-up screening example, **1%** of the group have an illness.
 
-        - If you are ill, the test is positive **90%** of the time.
-        - If you are healthy, the test is still positive, wrongly, **9%** of the time.
+        - Among people with the illness, **90%** test positive.
+        - Among people without it, **9%** test positive.
 
-        You take the test, and it comes back **positive**.
-        **How likely is it that you really are ill?**
+        Pick a person at random from those who tested **positive**.
+        What is the chance they have the illness?
       `,
       min: 0, max: 100, step: 1, answer: 9, tolerance: 3, unit: '%', start: 50,
       explain: `
-        About **9%**. Even with a positive result in your hand, you are far
-        more likely to be healthy than ill.
-
-        If you guessed something near 90%, you are in good company: when
-        researchers have put questions like this one to doctors, most of
-        them have answered 80% or 90% as well. The next step lets you *see*
-        where the 9% comes from.
+        About **9%**. The 90% figure starts with the people who have the
+        illness. The question starts with everyone who tested positive.
+        Count who gets into that second group.
       `,
     },
     {
@@ -77,22 +73,22 @@ export default {
       id: 'why-so-many',
       type: 'choice',
       text: `
-        The test goes wrong for a healthy person only 9% of the time.
-        **So why do the false alarms outnumber the real cases ten to one?**
+        Of 1,000 people, 10 have the illness. The test picks up 90% of those
+        cases and wrongly flags 9% of the other 990 people.
+
+        Why are there roughly ten false alarms for each true positive?
       `,
       options: [
-        { text: 'Because there are so many healthy people: 9% of 990 is far more than 90% of 10', correct: true },
-        { text: 'Because the test misses most of the people who are ill', why: 'It catches 9 of the 10 ill people. Missed cases are not the problem here.' },
-        { text: 'Because 9% is a much bigger number than 1%', why: 'Those are shares of different groups: 1% of *everyone* is ill, 9% of the *healthy* get a false alarm. Count people instead of comparing percentages.' },
-        { text: 'Because the test is useless', why: 'It is not: a positive result has raised the chance of illness from 1% to about 9%, nine times as high. It just has not raised it to 90%.' },
+        { text: 'The 9% applies to a much larger group.', correct: true },
+        { text: 'The test misses nine cases out of ten.', why: 'It detects nine cases out of ten. The one missed case has a negative result.' },
+        { text: 'The 9% is a share of all positive tests.', why: 'It is a share of the 990 people without the illness. The proportion among positive tests is what we need to find.' },
+        { text: 'Every positive has a 90% chance of being right.', why: 'The 90% counts positive results among people with the illness. Start with all the positives and the fraction changes.' },
       ],
       explain: `
-        Healthy people outnumber ill people 99 to 1. A small share of a huge
-        group (9% of 990 is about 89) easily beats a large share of a tiny
-        group (90% of 10 is 9).
-
-        Forgetting how rare the illness was to begin with is the trap this
-        lesson is named after.
+        The two percentages have different denominators. Among the 10 with
+        the illness, 90% gives 9 true positives. Among the other 990,
+        9% gives about 89 false positives. The smaller percentage accounts
+        for most of the positive results.
       `,
     },
     {
@@ -242,9 +238,13 @@ export default {
         | 1 in 100 | 9 of 98: about 9% |
         | 1 in 10 | 90 of 171: about 53% |
 
-        This is why the very same test can be weak evidence when *everyone*
-        is screened, yet strong evidence for a patient who already has
-        symptoms: among people with symptoms, the base rate is far higher.
+        The test flags a person with the illness ten times as often as a
+        person without it in **both** groups. What changed was the
+        starting mix. The **base rate** is the share with the illness
+        before the test.
+
+        A second result can help if it gives fresh information.
+        Reading the same report twice tells us nothing new.
 
         :::key
         Evidence does not replace what you knew before. It **moves** the
@@ -262,39 +262,39 @@ export default {
       id: 'second-test',
       type: 'choice',
       stretch: true,
+      review: true,
       title: 'Test again',
       text: `
-        Back to the first illness, with its base rate of 1%. Your first test
-        was positive, so your chance of being ill is about 9%.
+        In a model, 98 people tested positive once. Of these, 9 have the
+        illness and 89 do not.
 
-        You take the test **a second time**, and it is positive again. Treat
-        the two results as independent. Your new crowd is the 98 people who
-        tested positive once: 9 ill and 89 healthy. Test them all again.
+        A second test is positive for 90% of people with the illness and
+        9% of people without it. Assume these rates still apply **within
+        each group** after the first positive.
 
-        **Roughly how likely is it now that you are ill?**
+        Of the people who test positive twice, roughly what percentage
+        have the illness?
       `,
       shuffle: false,
       options: [
-        { text: 'About 9%: a second test adds nothing', why: 'A second positive result is new evidence, and it does count.' },
-        { text: 'About 18%', why: 'Evidence does not simply add up. Run the count again, starting from the people who tested positive once.' },
+        { text: 'About 9%', why: 'That is the share after one positive. It would stay there if the second result just copied the first.' },
+        { text: 'About 18%', why: 'Adding the percentages treats two pieces of evidence like two separate groups of people. Recount the positives.' },
         { text: 'About 50%', correct: true },
-        { text: 'About 99%', why: 'Much closer than after one test, but a false alarm can happen twice.' },
+        { text: 'About 99%', why: 'Two false alarms for one person are rare, but 89 of the 98 people could have a second false alarm.' },
       ],
       hints: [
-        'Your starting point is no longer 1%. After one positive result it is about 9%: that is your new base rate.',
-        'The test is positive for 90% of the 9 ill people and for 9% of the 89 healthy people. Roughly how many is each?',
+        'Start with the 98 first positives. How many people in each group would test positive again?',
+        'Take 90% of 9 and 9% of 89. Add the two counts to find the number of second positives.',
       ],
       explain: `
-        Start with the 98 people who tested positive once: 9 ill, 89 healthy.
-        Test them again. About 90% of the 9 ill people are positive: **8**.
-        About 9% of the 89 healthy people are positive too: **8**.
+        About 8 of the 9 people with the illness test positive again.
+        So do about 8 of the other 89. That puts the share near **8 out
+        of 16**, or **50%**.
 
-        So of roughly 16 people with two positive results, about 8 are ill:
-        **around 50%**. Each piece of evidence moves the chance on from
-        where the last one left it. That is why a positive screening result
-        leads to more tests rather than to a verdict. (In real life a second
-        test of the same kind may repeat the same mistake, so a different
-        kind of test is preferred.)
+        The assumption about the second test matters. The model treats the
+        two tests as independent **once we know which group a person is in**.
+        If the same fault always causes the same false alarms, using 9%
+        again could badly undercount them.
       `,
     },
     {
@@ -386,7 +386,7 @@ export default {
     'A test tells you P(positive | ill). You want P(ill | positive). These can be far apart.',
     'When a condition is rare, false alarms from the many healthy people can swamp the real cases.',
     'To get it right, **count people**: imagine 1000, split them by the base rate, test each group, compare.',
-    'The higher the base rate, the more a positive result means.',
+    'At fixed test rates, a higher base rate means a larger share of positive results are true positives.',
   ],
   next: 'Next: is a bet worth taking? A single number, the expected value, helps you decide.',
 };

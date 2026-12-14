@@ -218,6 +218,7 @@ export default {
     {
       id: 'mix-gen',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const weights = rng.shuffle(rng.pick([[0.5, 0.25, 0.25], [0.6, 0.2, 0.2], [0.1, 0.2, 0.7], [0.5, 0.3, 0.2], [0.1, 0.3, 0.6]]));

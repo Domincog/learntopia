@@ -116,6 +116,7 @@ export default {
     {
       id: 'month-interest',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const name = rng.pick(PEOPLE);

@@ -137,6 +137,7 @@ export default {
     {
       id: 'pendulum-ratio',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const T = rng.pick([1.2, 1.6, 2, 2.4, 3]);
@@ -381,6 +382,7 @@ export default {
     {
       id: 'read-graph',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const what = rng.pick(['pendulum', 'mass on a spring', 'child on a swing', 'buoy bobbing on a lake']);
@@ -416,6 +418,7 @@ export default {
     {
       id: 'other-world',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       stretch: true,
       gen: (rng) => {

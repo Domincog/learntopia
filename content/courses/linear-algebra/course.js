@@ -13,7 +13,7 @@ export default {
     'Use the dot product to measure angle and similarity',
     'Read a matrix as a transformation of the plane, and multiply matrices in the right order',
     'Use the determinant to tell whether a transformation can be undone, and undo it',
-    'Find the directions a matrix only stretches: its eigenvectors',
+    'Find eigenvectors, explain the effect of a negative eigenvalue and work out a steady distribution',
   ],
   chapters: [
     {
@@ -26,15 +26,15 @@ export default {
     {
       title: 'Matrices',
       lessons: [
-        { id: 'matrices-transform', title: 'Machines That Move Space', summary: 'A matrix is a rule for moving every point. Watch where the grid goes.', minutes: 16 },
-        { id: 'matrix-multiplication', title: 'One Move After Another', summary: 'Multiplying matrices means doing one transformation, then another. Order matters.', minutes: 17 },
+        { id: 'matrices-transform', title: 'Machines That Move Space', summary: 'A matrix is a rule for moving every point. Watch where the grid goes.', minutes: 15 },
+        { id: 'matrix-multiplication', title: 'One Move After Another', summary: 'Multiplying matrices means doing one transformation, then another. Order matters.', minutes: 16 },
       ],
     },
     {
       title: 'What a matrix does',
       lessons: [
         { id: 'determinants-inverses', title: 'Squash, Flip, Undo', summary: 'The determinant measures how area changes, and tells you when there is no way back.', minutes: 17 },
-        { id: 'eigenvectors', title: 'The Directions That Stay Put', summary: 'Most arrows get knocked off course. A few only stretch, and they explain the matrix.', minutes: 17 },
+        { id: 'eigenvectors', title: 'The Directions That Stay Put', summary: 'Which arrows stay on their line? Use the answer to explain a steady split of bikes between stations.', minutes: 16 },
       ],
     },
   ],

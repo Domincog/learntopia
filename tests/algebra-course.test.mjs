@@ -23,7 +23,7 @@ const GENERATED = {
   'both-sides': ['subtract-x', 'solve-both', 'check-both', 'solve-minus'],
   'growing-patterns': ['use-rule', 'table-rule', 'picture-rule', 'which-step'],
   'rate-of-change': ['per-one', 'two-points', 'read-slope', 'predict-y'],
-  lines: ['read-line', 'story-equation', 'story-backwards', 'through-two-points'],
+  lines: ['read-line', 'story-equation', 'story-backwards', 'draw-line', 'through-two-points'],
   systems: ['read-crossing', 'solve-system', 'meeting-point'],
   parabolas: ['lowest', 'two-solutions', 'ball'],
   factoring: ['expand', 'expand-signs', 'factor', 'factor-signs', 'solve', 'garden'],
@@ -198,13 +198,16 @@ test('both-sides: the "check both sides" blanks match the equation', () => {
 
 test('both-sides: the sorting step is right about every equation', () => {
   const step = lessons['both-sides'].steps.find((s) => s.id === 'how-many-solutions');
+  const kinds = new Set();
   for (const item of step.items) {
     const g = gap(mathIn(item.text));
     const slope = g(1) - g(0);
-    const hasOne = Math.abs(slope) > 1e-9;          // a non-constant difference crosses zero exactly once
-    if (!hasOne) assert.ok(Math.abs(g(0)) > 1e-9, `${item.text} is not an identity`);
-    assert.equal(item.bucket, hasOne ? 0 : 1, item.text);
+    const key = Math.abs(slope) > 1e-9 ? 0 : Math.abs(g(0)) > 1e-9 ? 1 : 2;
+    kinds.add(key);
+    assert.equal(item.bucket, key, item.text);
+    if (key === 2) for (const x of [-7, 0, 0.25, 3]) near(g(x), 0);
   }
+  assert.deepEqual([...kinds].sort(), [0, 1, 2]);
 });
 
 /* ------------------------------------------------ lesson 4: growing patterns */
@@ -329,13 +332,34 @@ test('lines: the line through two points', () => {
 
 test('lines: the interactive checks', () => {
   const byId = (id) => lessons.lines.steps.find((s) => s.id === id);
-  const draw = byId('draw-line');
-  assert.equal(draw.check({ P: { x: 0, y: 4 }, Q: { x: 2, y: 0 } }), true);
-  assert.equal(draw.check({ P: { x: 0, y: 4 }, Q: { x: -1, y: 6 } }), true);
-  assert.match(draw.check({ P: { x: 0, y: 3 }, Q: { x: 2, y: 0 } }), /intercept/);
-  assert.match(draw.check({ P: { x: 0, y: 4 }, Q: { x: 2, y: 6 } }), /climbs/);
-  assert.match(draw.check({ P: { x: 0, y: 4 }, Q: { x: 1, y: 0 } }), /too steep/);
-  assert.match(draw.check({ P: { x: 0, y: 4 }, Q: { x: 0, y: 2 } }), /off the/);
+  const equations = new Set();
+  eachVariant('lines', 'draw-line', (draw) => {
+    const eq = /\$y = ([^$]+)\$/.exec(draw.text)[1];
+    equations.add(eq);
+    const y = fn(eq);
+    assert.ok(draw.review);
+    const { P, Q } = draw.solution;
+    assert.equal(P.x, 0);
+    near(P.y, y(0));
+    near(Q.y, y(Q.x));
+    assert.ok(Q.x !== P.x);
+    assert.match(draw.check({ P, Q: { x: 0, y: 2 } }), /off the/);
+    assert.match(draw.check({ P: { x: 0, y: 1 }, Q }), /intercept/);
+    const slope = y(1) - y(0);
+    const checkSlope = (m) => draw.check({ P, Q: { x: 1, y: P.y + m } });
+    assert.match(checkSlope(-slope), /climbs|falls/);
+    assert.match(checkSlope(2 * slope), /too steep/);
+    assert.match(checkSlope(0), /flat/);
+    assert.match(checkSlope(0.5 * slope), /too shallow/);
+    const [low, high] = draw.widget.y;
+    for (const x of [-1, 1]) assert.ok(y(x) >= low && y(x) <= high);
+    for (let x = draw.widget.x[0]; x <= draw.widget.x[1]; x++) {
+      for (let h = low; h <= high; h++) {
+        assert.equal(draw.check({ P, Q: { x, y: h } }) === true, x !== 0 && h === y(x), eq);
+      }
+    }
+  });
+  assert.equal(equations.size, 16);
   const target = byId('match-line');
   assert.equal(target.check({ m: -0.5, b: 3 }), true);
   assert.equal(typeof target.check({ m: 0.5, b: 3 }), 'string');
@@ -376,12 +400,15 @@ test('systems: fixed facts', () => {
   const b = (x) => 4 * x;
   assert.equal(a(5), 20); assert.equal(b(5), 20); assert.equal(a(1), 12); assert.equal(b(10), 40); assert.equal(a(10), 30);
   const step = lessons.systems.steps.find((s) => s.id === 'never-cross');
+  const cases = new Set();
   for (const o of step.options) {
     const [f, g] = Array.from(o.text.matchAll(/y = ([^$\\]+)/g), (m) => fn(m[1]));
-    const parallel = Math.abs((f(1) - f(0)) - (g(1) - g(0))) < 1e-9;
-    assert.equal(parallel, !!o.correct, o.text);
-    if (parallel) assert.ok(Math.abs(f(0) - g(0)) > 1e-9, 'parallel lines are not the same line');
+    const sameSlope = Math.abs((f(1) - f(0)) - (g(1) - g(0))) < 1e-9;
+    const sameIntercept = Math.abs(f(0) - g(0)) < 1e-9;
+    cases.add(!sameSlope ? 'cross' : sameIntercept ? 'same line' : 'parallel');
+    assert.equal(sameSlope && !sameIntercept, !!o.correct, o.text);
   }
+  assert.equal(cases.size, 3);
   const pick = lessons.systems.steps.find((s) => s.id === 'on-both');
   for (const o of pick.options) {
     const [p] = points(o.text);

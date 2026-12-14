@@ -271,6 +271,7 @@ export default {
     {
       id: 'lowest',
       type: 'fill',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const h = rng.intExcept(-6, 6, [0]);
@@ -417,6 +418,7 @@ export default {
     {
       id: 'ball',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       stretch: true,
       gen: (rng) => {

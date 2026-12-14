@@ -34,23 +34,24 @@ const base = `http://127.0.0.1:${server.address().port}/`;
 const browser = await chromium.launch();
 
 // Use an actual due question, with the rest of the lesson still ahead.
-async function checkWarmup(page) {
-  const key = 'learning/forgetting-curve';
-  const id = key + '/doubling';
+async function checkWarmup(page, { key, step: target, lesson, sourceTitle }) {
+  const id = key + '/' + target;
   const snapshot = defaultState();
   snapshot.profile.onboarded = true;
   snapshot.settings.sound = false;
   snapshot.lessons[key] = { done: 1, first: last, last, best: 1 };
   for (const step of REVIEW_STEPS[key]) {
-    snapshot.cards[key + '/' + step] = schedule(null, Grade.Good, step === 'doubling' ? last : Date.now());
+    snapshot.cards[key + '/' + step] = schedule(null, Grade.Good, step === target ? last : Date.now());
   }
   const go = async (confidence) => {
     snapshot.settings.confidence = confidence;
-    await page.goto(base + '#/course/learning');
+    await page.goto(base + '#/course/' + lesson.split('/')[0]);
     await page.evaluate(async (data) => (await import('/src/core/store.js')).store.replace(data), snapshot);
-    await page.goto(base + '#/learn/learning/retrieval');
+    await page.goto(base + '#/learn/' + lesson);
     await page.locator('.player[data-mode="review"] .lesson-intro').waitFor();
-    assert.match(await page.locator('.lesson-intro').innerText(), /About \d+ min/);
+    const intro = await page.locator('.lesson-intro').innerText();
+    assert.match(intro, /About \d+ min/);
+    if (sourceTitle) assert.ok(intro.includes(sourceTitle), intro);
   };
   const read = () => page.evaluate(async () => (await import('/src/core/store.js')).store.exportData().data);
   await go(true);
@@ -71,6 +72,7 @@ async function checkWarmup(page) {
     const { cards, calib } = await read();
     assert.deepEqual(calib.guess, confidence ? [1, 1] : [0, 0]);
     assert.equal(cards[id].reps, 2);
+    assert.deepEqual(Object.keys(cards).sort(), Object.keys(snapshot.cards).sort());
     if (confidence) assert.equal(cards[id].due, dueAfter(cards[id].last, 1));
     else assert.ok(cards[id].ivl > 1);
   }
@@ -175,7 +177,12 @@ try {
       console.log(`${viewport.width}px · ${course.id} passed`);
     }
     assert.equal(remaining.size, 0);
-    if (state.lessons['learning/forgetting-curve']) await checkWarmup(page);
+    if (state.lessons['learning/forgetting-curve']) await checkWarmup(page, {
+      key: 'learning/forgetting-curve', step: 'doubling', lesson: 'learning/retrieval',
+    });
+    if (state.lessons['calculus/average-vs-instant']) await checkWarmup(page, {
+      key: 'algebra/rate-of-change', step: 'two-points', lesson: 'calculus/average-vs-instant', sourceTitle: 'Algebra Foundations',
+    });
     if (state.lessons['python/loops']) await checkUpgrade(page);
     assert.deepEqual(errors, []);
     await page.close();

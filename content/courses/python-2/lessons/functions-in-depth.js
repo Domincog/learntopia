@@ -230,8 +230,8 @@ export default {
       text: 'A call can also pass an argument **by name**. That lets it skip a default it is happy with. **What does this program print?**',
       figure: listing(framing),
       options: [
-        { text: '`*hi*`', correct: true },
-        { text: '`**hi**`', why: '`width=1` replaces the default width of 2, so there is one star on each side.' },
+        { text: '`*hi*`', spoken: 'asterisk hi asterisk', correct: true },
+        { text: '`**hi**`', spoken: 'two asterisks, hi, two asterisks', why: '`width=1` replaces the default width of 2, so there is one star on each side.' },
         { text: '`1hi1`', why: '`width=1` names the parameter `width`. The parameter `edge` keeps its default, `"*"`.' },
         { text: 'An error', why: 'Naming a parameter in a call is allowed. It is called a keyword argument.' },
       ],

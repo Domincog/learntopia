@@ -224,6 +224,7 @@ export default {
     {
       id: 'bookkeeping',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const total = rng.pick([80, 100, 120, 150, 200, 240]);

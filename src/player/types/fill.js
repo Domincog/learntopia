@@ -5,6 +5,7 @@
  * [[a|*b|c]] is a dropdown with the starred option correct.
  * `plain: true` on the step: numeric blanks take a finished number only ("1/8", not "2^-3").
  */
+import { answerInputMode } from '../normalize.js';
 import { h } from '../../core/dom.js';
 import { md } from '../../core/markdown.js';
 import { parseNumber } from '../../core/mathexpr.js';
@@ -47,15 +48,21 @@ export default function fill(step, env) {
         lock: () => { select.disabled = true; },
       };
     } else {
-      const longest = blank.answers.reduce((n, a) => Math.max(n, a.length), 1);
       const input = h('input.blank-input', {
         type: 'text',
-        inputmode: blank.numeric && blank.numbers.every((v) => Number.isInteger(v) && v >= 0) ? 'numeric' : 'text',
+        inputmode: answerInputMode(step, blank),
         autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: false,
         'aria-label': `Blank ${blank.index + 1}`,
-        style: { width: `${Math.max(3, longest + 2)}ch` },
+        style: { width: '6ch' },
       });
-      input.addEventListener('input', () => { span.classList.remove('is-right', 'is-wrong'); refresh(); });
+      // Fit what the learner actually typed. Sizing an empty blank to the key
+      // can give away the sign, number of digits or even the missing word.
+      const fit = () => { input.style.width = `${Math.max(6, input.value.length + 2)}ch`; };
+      input.addEventListener('input', () => {
+        fit();
+        span.classList.remove('is-right', 'is-wrong');
+        refresh();
+      });
       ctrl = {
         el: input,
         value: () => input.value.trim(),
@@ -66,7 +73,7 @@ export default function fill(step, env) {
           : matchesAny(input.value, blank.answers, step.caseSensitive)),
         // with `plain: true` on the step, a numeric blank must hold a finished number, not a sum to be worked out
         unfinished: () => !!step.plain && blank.numeric && input.value.trim() !== '' && !isPlainNumber(input.value),
-        show: () => { input.value = blank.answers[0]; },
+        show: () => { input.value = blank.answers[0]; fit(); },
         lock: () => { input.readOnly = true; },
       };
     }

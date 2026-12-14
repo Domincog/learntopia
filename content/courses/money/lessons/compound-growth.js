@@ -116,6 +116,7 @@ export default {
     {
       id: 'calc',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const name = rng.pick(PEOPLE);
@@ -295,6 +296,7 @@ export default {
     {
       id: 'contrib',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const name = rng.pick(PEOPLE);

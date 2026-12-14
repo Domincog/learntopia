@@ -28,8 +28,8 @@ const GENERATED = {
 /** The steps that come back in spaced review. */
 const REVIEW = {
   percentages: ['decimal-to-percent', 'one-in-n', 'percent-of', 'what-percent'],
-  'percentage-change': ['multiplier', 'percent-change', 'undo', 'headline'],
-  'ratios-rates': ['share', 'scale', 'unit-rate', 'mean'],
+  'percentage-change': ['multiplier', 'percent-change', 'undo', 'points', 'headline'],
+  'ratios-rates': ['share', 'scale', 'unit-rate', 'convert', 'mean'],
 };
 const lessons = {};
 const sources = {};

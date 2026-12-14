@@ -383,19 +383,32 @@ export default {
       },
     },
     {
+      id: 'teach-only-if',
+      type: 'info',
+      title: 'Which way does the rule run?',
+      text: `
+        “You get a seat **if** you book” promises a seat to each person
+        with a booking. Someone who walks in might still get a seat.
+
+        “You get a seat **only if** you book” makes booking necessary.
+        If you got a seat, you booked. A booking on its own might still
+        leave you on a waiting list.
+
+        A walk-in who gets a seat breaks the second rule.
+        A customer with a booking and no seat breaks the first.
+      `,
+    },
+    {
       id: 'only-if',
       type: 'multi',
       review: true,
       stretch: true,
-      title: '“If” and “only if”',
+      title: 'Testing a lamp',
       text: `
-        One small word changes the direction of a promise. Compare:
+        A lamp is either on or off. Its switch is either up or down.
+        The manual says “The lamp is on **only if** the switch is up.”
 
-        - The lamp is on **if** the switch is up.
-        - The lamp is on **only if** the switch is up.
-
-        “Only if” says the lamp cannot be on *without* the switch being up.
-        Suppose that second sentence is true. **Which of these must then be true?**
+        Suppose the manual is right. **Which statements must be true?**
       `,
       options: [
         { text: 'If the lamp is on, then the switch is up.', correct: true },
@@ -409,7 +422,7 @@ export default {
       ],
       explain: `
         “P **only if** Q” says P cannot happen without Q. That is **if P, then Q**: a lit lamp guarantees the switch is up.
-        Its contrapositive comes free: switch down, lamp off.
+        The combination it rules out is a lit lamp with the switch down. So if the switch is down, the lamp must be off.
 
         Plain “P **if** Q” runs the other way: if Q, then P. When both hold together, people say “P **if and only if** Q”.
       `,

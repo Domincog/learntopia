@@ -110,6 +110,7 @@ export default {
     {
       id: 'evaluate',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const name = rng.pick(['f', 'g', 'h']);
@@ -225,6 +226,8 @@ export default {
         |---|---|---|---|---|---|
         | Output $f(x)$ | $4$ | $1$ | $0$ | $1$ | $4$ |
 
+        Both $-2$ and $2$ give 4. Different inputs can share an output. If you test $2$ again it must still give 4. Recording $2 \to 4$ twice is fine, but $2 \to 4$ and $2 \to 5$ would contradict each other.
+
         A **graph** turns each pair into a point: the input says how far across, the output says how high.
 
         To read a graph, go the same way: for $f(-2)$, go across to $-2$, then up to the curve. It is at height 4, so $f(-2) = 4$. **Drag the point** to read other inputs.
@@ -278,6 +281,7 @@ export default {
     {
       id: 'read-graph',
       type: 'numeric',
+      keyboard: 'full',
       gen: (rng) => {
         const curve = rng.pick([
           { expr: 'x^2/2 - 3', f: (x) => x * x / 2 - 3, xs: [-2, 0, 2] },
@@ -319,31 +323,32 @@ export default {
         const ins = [base, base + 1, base + 2, base + 3];
         const add = rng.int(2, 6);
         const same = rng.int(3, 9);
-        // three machines: one honest, one that repeats an output, one that gives two outputs for one input
-        const honest = ins.map((x) => [x, x + add]);
-        const repeats = ins.map((x, i) => [x, i === 1 || i === 2 ? same : same + (i === 0 ? -2 : 3)]);
+        // Two logs repeat an input. Only one contradicts itself. All three
+        // repeat an output, so looking for a duplicate alone cannot decide it.
         const twice = ins[rng.int(1, 2)];
-        const broken = [[ins[0], ins[0] * 2], [twice, twice * 2], [twice, twice * 2 + 1], [ins[3], ins[3] * 2]];
+        const repeated = [twice, twice + add];
+        const consistent = [[ins[0], ins[0] + add], repeated, repeated, [ins[3], ins[3] + add]];
+        const repeats = ins.map((x, i) => [x, i === 1 || i === 2 ? same : same + (i === 0 ? -2 : 3)]);
+        const broken = [[ins[0], ins[0] * 2], [twice, twice * 2], [twice, twice * 2 + 1], [ins[3], twice * 2]];
         const kinds = rng.shuffle([
-          { rows: honest, why: 'Every input appears once, with one output. That is a function.' },
+          { rows: consistent, why: `Both trials with input ${twice} gave ${twice + add}. A repeat with the same result fits the rule.` },
           { rows: repeats, why: `Two different inputs may share an output: both ${ins[1]} and ${ins[2]} give ${same} here. The rule is only that one input never gets two outputs.` },
           { rows: broken, correct: true },
         ]);
-        const list = (rows) => rows.map(([x, y]) => `${x} → ${y}`).join(', ');
+        const list = (rows) => rng.shuffle(rows).map(([x, y]) => `${x} → ${y}`).join(', ');
         return {
-          title: 'Not every machine is a function',
           text: `
-            A function never gives two different outputs for the same input. Each line shows what went into a machine and what came out.
+            A technician recorded four trials on each machine. The arrow runs from input to output.
 
             - **Machine A:** ${list(kinds[0].rows)}
             - **Machine B:** ${list(kinds[1].rows)}
             - **Machine C:** ${list(kinds[2].rows)}
 
-            **Which machine is not a function?**
+            **Which record rules out a function?**
           `,
           shuffle: false,
           options: kinds.map((kind, i) => ({ text: `Machine ${'ABC'[i]}`, correct: !!kind.correct, why: kind.why })),
-          hints: ['Look for an input that appears twice.'],
+          hints: ['Check each machine separately. When an input repeats, do its outputs agree?'],
           explain: `The input ${twice} went in twice and came out once as ${twice * 2} and once as ${twice * 2 + 1}. One input with two different outputs: that machine is not a function. Sharing an output between inputs is allowed.`,
         };
       },
@@ -405,8 +410,7 @@ export default {
       id: 'graphs',
       type: 'multi',
       review: true,
-      title: 'Use the test',
-      text: 'Imagine a vertical line sweeping across each graph. **Select every graph that is a function.**',
+      text: 'Which graphs give a function of the horizontal coordinate? Select all that do.',
       shuffle: false,
       options: [
         { text: '', figure: mini([{ expr: 'x^2 - 2' }], 'A U-shaped parabola'), correct: true },
@@ -414,8 +418,8 @@ export default {
         { text: '', figure: mini([{ expr: 'x^3/4 - x' }], 'A curve that rises, dips and rises again from left to right'), correct: true },
         { text: '', figure: mini([{ expr: 'x', from: 0 }, { expr: '-x', from: 0 }], 'A V lying on its side, with its corner at the origin and opening to the right'), why: 'This V lies on its side. Any vertical line to the right of the corner meets both arms.' },
       ],
-      hints: ['A graph may go up and down as much as it likes. What it may not do is pass twice over the same input.'],
-      explain: 'The parabola and the wavy curve are functions: every vertical line meets them once. The circle and the sideways V are not: lines through them meet the graph twice.',
+      hints: ['Imagine sweeping a vertical line across the graph. Count the intersections.', 'A graph may go up and down as much as it likes. What it may not do is pass twice over the same input.'],
+      explain: 'On the upright parabola and the wavy curve, any vertical line meets the graph at most once. On the circle and sideways V, some vertical lines meet it twice. One input would have two outputs.',
     },
     {
       id: 'domain',
@@ -469,6 +473,7 @@ export default {
     {
       id: 'twice',
       type: 'numeric',
+      keyboard: 'full',
       stretch: true,
       gen: (rng) => {
         const a = rng.int(2, 4);

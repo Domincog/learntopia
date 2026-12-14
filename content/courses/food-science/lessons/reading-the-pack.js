@@ -221,12 +221,14 @@ export default {
     {
       id: 'per-pack',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: perPackQuestion,
     },
     {
       id: 'per-100',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: per100Question,
     },

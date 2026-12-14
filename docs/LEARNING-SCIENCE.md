@@ -16,6 +16,8 @@ Students who read a passage once and recalled it three times remembered more of 
 
 Each finished lesson contributes three to five questions to later reviews. That limit keeps a workload manageable. Each set includes a task beyond selecting an option, such as placing a pin, writing a loop or ordering a plan. A new lesson can start with up to two due questions. Learners can skip this warm-up or switch it off in Settings.
 
+A learner might be ready for instantaneous speed and due to revisit the slope between two points. In that case the first calculus lesson can offer the algebra exercise. [The links](../content/warmups.js) name individual questions, so having a whole course in common is insufficient. At most one linked question can join a warm-up. It must already be due, from a completed lesson in a course the learner has not paused. If several qualify, the app picks the one with the lowest estimated recall. Finishing or skipping it has exactly the same effect as in Review. This is a design choice to practise using an earlier skill again. Whether these particular links improve transfer needs testing with learners.
+
 ## 3. Spacing
 
 Spreading practice out generally improves delayed retention compared with doing it all at once (Cepeda et al., 2006). The useful gap depends in part on when the skill will be needed (Cepeda et al., 2008). In a meta-analysis of retrieval practice, the overall difference between growing and equal gaps was inconclusive (Latimier, Peyre & Ramus, 2021).

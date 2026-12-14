@@ -335,6 +335,7 @@ export default {
     {
       id: 'add-means',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const kind = rng.pick(['dice', 'quiz', 'aces', 'letters', 'birthdays']);
@@ -472,8 +473,10 @@ export default {
         :::
 
         :::warn
-        Expected values always add. Variances add **only for independent** variables. A doubled die
-        is one die counted twice, not two independent ones, and its spread is larger.
+        Expected values add even when two results are linked. **Independence guarantees**
+        that variances add. With linked results, check how they move together.
+        Counting one die twice doubles every deviation and makes the variance
+        four times as large.
         :::
       `,
       figure: {
@@ -529,12 +532,15 @@ export default {
         { text: 'The standard deviation is measured in the same unit as the random variable', correct: true },
         { text: 'A random variable with a standard deviation of 0 always takes the same value', correct: true },
         { text: 'Two bets with the same expected value carry the same risk', why: 'A sure 10 coins and a 1-in-100 chance of 1,000 coins have the same expected value. Their standard deviations are 0 and about 99.5.' },
-        { text: 'The variance of a sum is always the sum of the variances', why: 'Only for independent variables. A die added to itself has four times the variance of one die, not twice.' },
+        { text: 'The variance of a sum is always the sum of the variances', why: 'A die added to itself has four times the variance of one die. Two independent dice have twice the variance.' },
       ],
       explain: `
-        Expected value tells you the centre, and it adds up no matter what. Standard deviation tells
-        you the typical distance from the centre. Its square, the variance, adds up only when the
-        parts are independent.
+        Suppose the first score is the roll of a die, and the second is 7 minus
+        that roll. The two scores each average 3.5. Their sum is always 7, so
+        the means add but the variance of the total is zero.
+
+        For independent rolls the variances add. When scores are linked,
+        knowing their individual spreads can leave the spread of the total undecided.
       `,
     },
   ],
@@ -542,7 +548,7 @@ export default {
     'A **random variable** is a number that depends on chance. Its distribution lists its values and their probabilities.',
     '**Variance** is the expected squared distance from the expected value. Its square root, the **standard deviation**, is the typical distance.',
     'Expected values always add: $E(X + Y) = E(X) + E(Y)$, independent or not.',
-    'Variances add only for **independent** variables. Standard deviations do not simply add.',
+    'For **independent** variables, add the variances and take the square root to get the SD of the total.',
   ],
   next: 'Next: add up enough small random effects and one shape appears every time. Find out why the bell curve is everywhere.',
 };

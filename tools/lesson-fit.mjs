@@ -134,6 +134,33 @@ try {
   await page.locator('.md-table-wrap:not([tabindex])').first().waitFor();
   await page.setViewportSize(phone);
 
+  // At high zoom a whole unfinished line can sit beyond the visible code.
+  await openStep('python-2', 'recursion', 'nested');
+  const code = page.locator('.fill pre.code[tabindex="0"]');
+  await code.waitFor();
+  assert.match(await code.evaluate((el) => getComputedStyle(el, '::before').content), /Scroll sideways/);
+  await code.press('Tab');
+  await page.waitForFunction(() => {
+    const field = document.querySelector('.fill pre.code select');
+    return field && document.activeElement === field && field.getBoundingClientRect().right <= innerWidth;
+  });
+  await solve();
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.locator('.fill pre.code:not([tabindex])').waitFor();
+  await page.setViewportSize(phone);
+
+  // Long expressions can pan in the editor. The typeset result must still fit.
+  await openStep('calculus-2', 'product-rule', 'both-rules');
+  await solve();
+  await fits('.expr-preview');
+
+  // Comparison can reveal maths wider than the original writing prompt.
+  await openStep('proofs', 'induction', 'reflect');
+  await solve('done');
+  await fits('.reflect');
+  await fits('.reflect-model');
+  await fits('.reflect-rating');
+
   // An image with a very wide aspect ratio has no room for captions above or below its marks.
   await openStep('first-aid', 'choking-breathing', 'ana-what');
   await page.locator('.ph-key').waitFor();
@@ -160,6 +187,7 @@ try {
   await solve();
   const formula = page.locator('.step-explain .math-display');
   await page.locator('.step-explain .math-display[tabindex="0"]').waitFor();
+  assert.match(await formula.evaluate((el) => getComputedStyle(el, '::before').content), /Scroll sideways/);
   await page.locator('.player-primary').focus();
   await page.keyboard.press('Shift+Tab');
   assert.ok(await formula.evaluate((el) => document.activeElement === el));

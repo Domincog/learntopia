@@ -276,7 +276,9 @@ export default {
         | A liar says | no | yes |
 
         A “yes” can mean either case, so this question tells you nothing.
-        A useful question gets the **same answer from both kinds**.
+        A useful question gets the **same answer from both kinds** when the chest
+        is full and the other answer when it is empty. Asking “Are you a knight?”
+        fails the second test. Both say yes however much is in the chest.
       `,
     },
     {
@@ -286,28 +288,19 @@ export default {
       columns: 1,
       title: 'The fork in the road',
       text: `
-        You come to a fork. One road leads to the village, the other into a swamp.
-        An islander is standing there, and you do not know whether she is a knight or a liar.
+        One road leads to the village, the other to a swamp. An islander
+        is either a knight who tells the truth or a liar who always lies.
 
-        You may ask **one** yes-or-no question. Which question finds the village for certain?
+        Here is the claim you need to test. **The left road leads to the village.**
+
+        Which single question lets you decide whether the claim is true,
+        whichever kind of islander answers?
       `,
       options: [
-        {
-          text: '“Does the left road lead to the village?”',
-          why: 'A knight says yes when it does. A liar says yes when it does not. You cannot tell which answer you were given.',
-        },
-        {
-          text: '“Are you a knight?”',
-          why: 'Both kinds answer yes. And it says nothing about the road.',
-        },
-        {
-          text: '“If I asked you whether the left road leads to the village, would you say yes?”',
-          correct: true,
-        },
-        {
-          text: '“Would a liar say that the left road leads to the village?”',
-          why: 'A knight would honestly report a liar’s false answer. A liar would lie about it, and land on the truth. The two give opposite answers, so you are stuck again.',
-        },
+        { text: '“If asked directly, would a knight say it is true?”', why: 'A knight reports the truth. A liar reports the opposite of what the knight would say.' },
+        { text: '“If asked your kind, would you say you’re a knight?”', why: 'Each would call herself a knight. Her report about that answer can tell you her kind, but nothing about the road.' },
+        { text: '“If asked directly, would you say the claim is true?”', correct: true },
+        { text: '“If asked directly, would a liar say it is true?”', why: 'A knight reports the opposite of the truth about the road. A liar reverses that. Their answers differ for the same road.' },
       ],
       hints: [
         'A plain question fails because you do not know whether to believe the answer. Could you make a liar lie *twice*?',
@@ -322,22 +315,33 @@ export default {
       id: 'double-lie',
       type: 'fill',
       review: true,
-      text: `
-        The **left** road leads to the village. An islander always lies.
-        You ask her, “If I asked you whether the left road leads to the village,
-        would you say yes?” **Work out her reply.**
-      `,
-      template: `
-        Asked “Does the left road lead to the village?”, she would say [[yes|*no]].
+      gen: (rng) => {
+        const left = rng.bool();
+        const knight = rng.bool();
+        const direct = knight === left;
+        const pick = (v) => (v ? '[[*yes|no]]' : '[[yes|*no]]');
+        const word = (v) => (v ? 'yes' : 'no');
+        return {
+          text: `
+            Of the two roads, only the **${left ? 'left' : 'right'}** one leads to the village.
+            The islander **always ${knight ? 'tells the truth' : 'lies'}**.
+            You ask, “If I asked whether the left road leads to the village, would you say yes?”
+          `,
+          template: `
+            Her answer to the direct question “Does the left road lead to the village?” would be ${pick(direct)}.
 
-        So the true answer to “Would you say yes?” is [[yes|*no]].
+            The true answer to “Would you say yes?” is ${pick(direct)}.
 
-        She is a liar, so what you actually hear is [[*yes|no]].
-      `,
-      explain: `
-        She would lie about the road (“no”), and then she lies about that (“yes”).
-        You hear “yes”, the truth about the road, from someone who has not said one true thing.
-      `,
+            Her spoken reply to that second question is ${pick(left)}.
+          `,
+          explain: `
+            The left road ${left ? 'does' : 'does not'} lead to the village.
+            She would answer “${word(direct)}” to the direct question.
+            ${knight ? 'She reports that answer truthfully.' : 'She now lies about the answer she would have given.'}
+            You hear **“${word(left)}”**.
+          `,
+        };
+      },
     },
     {
       id: 'reflect',

@@ -241,6 +241,7 @@ export default {
     {
       id: 'multiply',
       type: 'fill',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         let A;
@@ -377,6 +378,7 @@ export default {
     {
       id: 'which-product',
       type: 'choice',
+      review: true,
       gen: (rng) => {
         const had = (A, B) => A.map((row, i) => row.map((v, j) => v * B[i][j]));
         const add = (A, B) => A.map((row, i) => row.map((v, j) => v + B[i][j]));

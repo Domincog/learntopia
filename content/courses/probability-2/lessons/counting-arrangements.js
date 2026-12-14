@@ -442,6 +442,7 @@ export default {
       id: 'all-red',
       type: 'numeric',
       stretch: true,
+      review: true,
       gen: (rng) => {
         const red = rng.int(4, 6);
         const blue = rng.int(2, 5);

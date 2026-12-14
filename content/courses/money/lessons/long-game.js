@@ -105,6 +105,7 @@ export default {
     {
       id: 'fee-calc',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const name = rng.pick(PEOPLE);
@@ -229,6 +230,7 @@ export default {
     {
       id: 'regular',
       type: 'numeric',
+      keyboard: 'full',
       gen: (rng) => {
         const name = rng.pick(PEOPLE);
         const prices = rng.pick([[10, 5, 10], [20, 10, 20], [8, 4, 8], [4, 2, 4], [20, 5, 20], [40, 10, 40], [50, 25, 50]]);

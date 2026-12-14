@@ -153,7 +153,7 @@ export default {
       type: 'info',
       title: 'A measure of agreement',
       text: r`
-        The dot product compares directions.
+        For two non-zero arrows, the sign of the dot product tells us about the angle between them.
 
         | The two arrows | Angle | $\mathbf{u} \cdot \mathbf{v}$ |
         |---|---|---|
@@ -201,8 +201,6 @@ export default {
         const means = ['a positive dot product means less than 90°', 'a dot product of zero means exactly 90°', 'a negative dot product means more than 90°'][want];
         return {
           text: r`
-            No drawing needed: let the dot product decide.
-
             **What kind of angle is there between** $\;${vec(u.x, u.y)}\;$ **and** $\;${vec(v.x, v.y)}\,$**?**
           `,
           shuffle: false,
@@ -284,6 +282,7 @@ export default {
     {
       id: 'dot-compute',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const u = { x: rng.nonzero(-6, 6), y: rng.nonzero(-6, 6) };
@@ -330,6 +329,7 @@ export default {
     {
       id: 'make-perpendicular',
       type: 'numeric',
+      keyboard: 'full',
       gen: (rng) => {
         const p = rng.nonzero(-4, 4);
         const q = rng.pick([-3, -2, -1, 1, 2, 3]);
@@ -410,8 +410,9 @@ export default {
         It is called the **cosine similarity**: 1 when two arrows point the same way, 0 at a
         right angle, $-1$ when they point opposite ways.
 
-        Drag your arrow along one direction, in and out. The dot product changes. The
-        similarity does not.
+        Try dragging along the same direction. The dot product changes.
+        The similarity stays the same until you reach the origin. A zero
+        arrow has no direction, and dividing by its length would divide by zero.
       `,
       figure: {
         type: 'vector-plane', x: [-3.6, 3.6], y: [-3.6, 3.6], xLabel: 'action', yLabel: 'romance',
@@ -426,12 +427,10 @@ export default {
     {
       id: 'direction-only',
       type: 'choice',
+      review: true,
       title: 'Same direction?',
       text: r`
-        The cosine similarity of two tastes is their dot product divided by both lengths. It
-        measures direction only.
-
-        Ana's taste is $${vec(3, 1)}.$
+        Ana rated two films. Her ratings form the vector $${vec(3, 1)}.$
 
         **Whose taste has cosine similarity exactly 1 with Ana's?**
       `,
@@ -446,8 +445,10 @@ export default {
         Cy's arrow is Ana's doubled: the same direction, so the angle is 0 and the cosine is 1.
         Cy just rates everything twice as strongly.
 
-        Language models store each word as a vector with hundreds or thousands of numbers, and compare words
-        in this way. Words used in similar ways get arrows that point in similar directions.
+        To compare three films, include the third pair of ratings in the sum.
+        For example, the dot product of $3, -1, 2$ and $1, 3, 3$ is
+        $3 \times 1 + (-1) \times 3 + 2 \times 3 = 6$. This score includes
+        the strength of the ratings. Cosine similarity divides by both lengths.
       `,
     },
     {
@@ -476,9 +477,6 @@ export default {
         return {
           title: 'Three numbers each',
           text: r`
-            Nothing changes with longer vectors: multiply matching entries and add. The lists
-            $3, -1, 2$ and $1, 3, 3$ give $\;3 \times 1 + (-1) \times 3 + 2 \times 3 = 6$.
-
             Here four people have rated **three** films from $-2$ to 2.
 
             | | Film 1 | Film 2 | Film 3 |
@@ -507,7 +505,7 @@ export default {
       id: 'truths',
       type: 'multi',
       review: true,
-      text: 'Which of these are **true** of the dot product?',
+      text: 'For two non-zero vectors, which of these are **true** of the dot product?',
       options: [
         { text: 'If two vectors are perpendicular, their dot product is 0', correct: true },
         { text: 'The dot product of two vectors is a single number, not a vector', correct: true },
@@ -520,9 +518,9 @@ export default {
   ],
   recap: [
     r`The dot product multiplies matching entries and adds: $\begin{pmatrix} a \\ b \end{pmatrix} \cdot \begin{pmatrix} c \\ d \end{pmatrix} = ac + bd$. The result is a number.`,
-    'Positive: the arrows lean the same way. Zero: they are perpendicular. Negative: they lean against each other.',
+    'For non-zero arrows, a positive dot product means an angle below 90°, zero means 90° and negative means above 90°.',
     r`It equals the length of one arrow times the shadow of the other on it: $\mathbf{u} \cdot \mathbf{v} = |\mathbf{u}|\,|\mathbf{v}| \cos\theta$.`,
-    'With longer vectors it measures how similar two lists of numbers are: two tastes, or two words.',
+    'For two lists of ratings, the dot product takes strength into account. Divide by both lengths to compare direction alone. A list of all zeros has no direction, so this comparison breaks down.',
   ],
   next: 'Next: a grid of four numbers that moves every point of the plane at once.',
 };

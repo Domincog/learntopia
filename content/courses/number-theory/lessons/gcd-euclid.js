@@ -261,8 +261,6 @@ export default {
         const { steps } = euclid(d, n);
         return {
           text: r`
-            Dividing the top and bottom of a fraction by their gcd simplifies it completely, in one move.
-
             Simplify $\dfrac{${n}}{${d}}$.
           `,
           template: r`

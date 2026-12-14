@@ -271,6 +271,7 @@ export default {
     {
       id: 'read-slope',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const flip = rng.bool();

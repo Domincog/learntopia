@@ -227,6 +227,7 @@ export default {
     {
       id: 'avg-from-graph',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const scene = rng.pick([
@@ -302,28 +303,28 @@ export default {
     {
       id: 'puzzle',
       type: 'choice',
-      title: 'Now the hard question',
-      text: r`
-        Back to the car, $d = 2t^2$ metres after $t$ seconds. How fast is it
-        going at **exactly** $t = 5$ s?
+      title: 'Two readings at the same instant',
+      text: `
+        The car has travelled $d = 2t^2$ metres after $t$ seconds. You take
+        two readings, both at exactly 5 s.
 
-        Try the average-speed recipe on the "stretch" that starts at 5 s and
-        ends at 5 s. What comes out?
+        Which division would the average-speed calculation give?
       `,
       figure: { ...TRIP, markers: false, static: true, time: 5, alt: 'The distance–time graph of the car, frozen at 5 seconds: the car is 50 metres along the road.' },
       columns: 1,
       options: [
-        { text: r`$0 \div 0$, which has no value`, correct: true },
-        { text: '0 m/s', why: r`The car covers 0 m, but in 0 s. $0 \div 0$ is not 0: dividing by zero gives no answer at all.` },
-        { text: '10 m/s', why: 'That is 50 m ÷ 5 s: the average over the first five seconds, most of which the car spent going slower.' },
-        { text: '50 m/s', why: '50 m is how far the car has gone by then, not how fast it is going.' },
+        { text: '$0 \\div 0$', correct: true },
+        { text: '$50 \\div 5$', why: 'That uses a first reading at 0 s. Both readings were at 5 s.' },
+        { text: '$0 \\div 5$', why: 'The positions agree. Check the elapsed time too. The clock reads 5 s both times.' },
+        { text: '$50 \\div 0$', why: '50 m is the reading on each occasion. You need the difference between them.' },
       ],
-      explain: `
-        One instant has no distance and no duration, so the recipe has nothing
-        to work with.
+      explain: r`
+        Both readings say 50 m at 5 s. The differences give
+        $(50 - 50) \div (5 - 5) = 0 \div 0$, which is undefined. That tells us
+        nothing about whether the car is moving.
 
-        The way out is to sneak up on it: use a short stretch that starts at
-        5 s, and then make it shorter, and shorter.
+        Keep the first reading at 5 s and take the second a little later.
+        How does the answer change as you shorten that interval?
       `,
     },
     {

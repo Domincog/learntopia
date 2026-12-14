@@ -29,11 +29,12 @@ export default {
         { text: 'Yes', correct: true },
       ],
       explain: `
-        Yes, and for thousands of years nobody suspected it. The answer was found in the 1970s,
-        and it is the reason you can type a card number into a website you have never visited
-        before.
+        Yes, if the listener can only listen. A sender can use the recipient’s
+        public key to lock a message. The recipient keeps a different key
+        for opening it.
 
-        In this lesson you will build a small one yourself.
+        We’ll use tiny numbers so you can follow both calculations on paper.
+        Anyone can work out the private key in this example.
       `,
     },
     {
@@ -41,15 +42,15 @@ export default {
       type: 'info',
       title: 'A lock with two numbers',
       text: r`
-        Here is a complete toy version. It is built on a clock with $N = 33$ places.
+        Here is a toy version. It is built on a clock with $N = 33$ places.
 
-        | | | who knows it |
+        | part | value | who should know it |
         |:--|:--|:--|
         | the clock size | $N = 33$ | **everyone** |
         | the locking power | $e = 3$ | **everyone** |
         | the unlocking power | $d = 7$ | only the owner |
 
-        A message is a number $m$ smaller than 33.
+        A message is a whole number $m$ from 0 to 32.
 
         - **To lock it**, anyone works out $\;m^3 \bmod 33$.
         - **To unlock it**, the owner raises the result to the power 7, again mod 33.
@@ -73,7 +74,7 @@ export default {
         The locked message is **19**. That is what gets sent.
         :::
 
-        Anyone can do this, because 33 and 3 are public. Turning 19 back into 13 takes the private power 7, and only the owner has that.
+        Anyone can do this because 33 and 3 are public. The receiver can use the private power 7 to turn 19 back into 13.
       `,
     },
     {
@@ -114,11 +115,56 @@ export default {
       check: (s) => s.n === D || 'The private key is the power 7. Slide the power all the way up to 7.',
       solution: { n: D },
       explain: r`
-        The marker lands on **17**: that was the message. Check it by locking 17 again:
-        $17^3 = 4913 = 148 \times 33 + 29$. Locking gives 29, unlocking gives back 17.
+        The marker lands on **17**. Here’s a way to check it on paper.
+        Keep only the remainder mod 33 after each multiplication.
 
-        The sender never knew the number 7, and never needed it.
+        - Squaring 29 gives 841, with remainder 16.
+        - Squaring 16 gives 256, with remainder 25.
+        - Since $7 = 4 + 2 + 1$, multiply the results for those powers.
+          $25 \times 16 = 400$ leaves 4. Then $4 \times 29 = 116$ leaves 17.
+
+        Check in the other direction. $17^3 = 4913 = 148 \times 33 + 29$.
+        That gives back the number we received.
       `,
+    },
+    {
+      id: 'recover',
+      type: 'numeric',
+      review: true,
+      gen: (rng) => {
+        // Avoid the worked pairs, fixed points and messages where either power works.
+        const c = rng.pick([3, 4, 5, 6, 7, 8, 9, 13, 14, 15, 16, 18, 20, 24, 25, 26]);
+        const square = (c * c) % N;
+        const fourth = (square * square) % N;
+        const sixth = (fourth * square) % N;
+        const answer = powMod(c, D, N);
+        return {
+          text: `
+            Your public key in the toy code has clock size 33 and power 3.
+            Your private power is 7. You receive the locked number **${c}**.
+
+            What was the **original message**?
+          `,
+          answer,
+          wrong: [
+            [powMod(c, E, N), 'That locks the number a second time. Which power undoes the first lock?'],
+            [c, 'That is what was sent. Locking that number again would change it.'],
+          ],
+          hints: [
+            r`Find $${c}^7 \bmod 33$. Start with the square and the fourth power.`,
+            r`On this clock the square gives ${square} and the fourth power gives ${fourth}. Use $7 = 4 + 2 + 1$.`,
+          ],
+          explain: r`
+            Unlock with power 7. On the 33-clock, squaring ${c} gives ${square}
+            and squaring again gives ${fourth}.
+
+            Multiply the fourth and second powers. $${fourth} \times ${square}$ leaves ${sixth}.
+            One more factor gives $${sixth} \times ${c}$, with remainder **${answer}**.
+
+            Lock it to check. $${answer}^3 = ${answer ** 3} = ${Math.floor(answer ** 3 / N)} \times 33 + ${c}$.
+          `,
+        };
+      },
     },
     {
       id: 'why',
@@ -136,14 +182,18 @@ export default {
         And 21 leaves remainder [[1]] when divided by 20.
       `,
       explain: r`
-        On the 33-clock, raising to the power **20** brings a number back to 1, as long as it
-        shares no factor with 33. That is Fermat's little theorem from the last lesson, working
-        on both primes at once.
+        We want $m^{21}$ to land on $m$ on the 33-clock.
+        Check the two prime clocks separately.
 
-        So the power 21 is "back to 1, then one more step". Twenty of the 21 copies of the
-        message multiply to 1 on this clock, and 1 times the message is the message.
-        The message comes back. (It comes back for the multiples of 3 and 11 as well, by a
-        slightly longer argument.)
+        - On the 3-clock, if $m$ is a multiple of 3, both give 0.
+          Otherwise Fermat’s little theorem gives 1 after 2 powers.
+          Ten such groups and one extra copy give $m$ again.
+        - On the 11-clock the same reasoning works. For multiples of
+          11 both give 0. Otherwise use two groups of 10 and one extra copy.
+
+        The difference $m^{21} - m$ is divisible by both 3 and 11.
+        They are different primes, so the difference is divisible by 33.
+        That means the remainders match for every message.
       `,
     },
     {
@@ -151,9 +201,9 @@ export default {
       type: 'info',
       title: 'How a key pair is made',
       text: r`
-        The three lines you just filled in are the recipe for any lock of this kind.
+        Here is one rule that makes the two powers undo each other.
 
-        1. Pick two primes and call them $p$ and $q$. The clock size is $N = p \times q$.
+        1. Pick **two different odd primes** and call them $p$ and $q$. The clock size is $N = p \times q$.
         2. Work out $(p - 1) \times (q - 1)$.
         3. Choose the powers $e$ and $d$ so that $e \times d$ leaves **remainder 1** when divided by that number.
 
@@ -163,7 +213,7 @@ export default {
         The first multiple of 3 among them is $21 = 3 \times 7$, so $d = 7$.
         :::
 
-        Step 2 cannot be done without the two primes. $N$ and $e$ go public; the primes and $d$ stay with the owner.
+        Publish $N$ and $e$. Keep the primes and $d$ private. For the next example, the public power has already been chosen to work with the primes.
       `,
     },
     {
@@ -195,129 +245,139 @@ export default {
       explain: r`
         $3 \times 15 = 45 = 1 \times 44 + 1$, so $d = 15$.
 
-        To find it you needed the number 44, and for that you needed the two primes. The owner
-        of a lock knows them. Nobody else does.
+        The old private power 7 would have given 21. Changing the clock size
+        can change which private power works, even with the same public power.
       `,
     },
     {
       id: 'attacker',
       type: 'choice',
-      text: r`
-        An eavesdropper knows the public key, $N$ and $e$, and has seen the locked message.
-        **What would they need in order to work out the unlocking power $d$?**
-      `,
+      text: 'In the second example the primes are 3 and 23. The clock has 69 places, the locking power is 3 and the unlocking power is 15. Which pair should appear in a public directory?',
       options: [
-        { text: r`The two primes that were multiplied to make $N$`, correct: true },
-        { text: 'A copy of the original message', why: 'If they had the message they would not need to unlock anything.' },
-        { text: r`Nothing more: $d$ can be worked out from $e$ alone`, why: r`You needed $(p - 1)(q - 1)$ to find $d$, and that needs the primes. The power $e$ on its own is not enough.` },
-        { text: r`A larger value of $e$`, why: r`The size of $e$ does not matter. What matters is the pair of primes hidden inside $N$.` },
+        { text: 'Clock 69 and power 3', correct: true },
+        { text: 'Clock 69 and power 15', why: 'Power 15 undoes the lock on this clock. The receiver should keep that power private.' },
+        { text: 'Primes 3 and 23', why: 'The product goes in the directory. The factors are meant to stay private.' },
+        { text: 'Powers 3 and 15', why: 'A sender needs the clock size and the public power. This pair includes the private power instead of the clock size.' },
       ],
-      explain: r`
-        They need the primes. For $N = 33$ a child can find them. Real keys use an $N$ with more
-        than 600 digits. Splitting one with 250 digits took a huge computing effort, finished in
-        2020, and nobody has publicly split a number of this kind anywhere near the size of a
-        real key.
+      explain: `
+        A sender needs the clock size 69 to take remainders and
+        the power 3 to lock the message.
 
-        The whole system rests on the one-way street you met two lessons ago: multiplying
-        is easy, un-multiplying is not.
+        The toy code has a problem here. The same 3 appears as a prime
+        factor and as a public power. Even the directory gives away a factor.
+        Working arithmetic is only one requirement for a secure code.
+      `,
+    },
+    {
+      id: 'signature',
+      type: 'info',
+      title: 'What can a signature tell you?',
+      text: `
+        A map publisher offers a free download. Anyone can read the map.
+        How could you tell if a town had been erased after publication?
+
+        The publisher can use a private key to make a **digital signature**
+        for the file. You check the signature against the downloaded file
+        using a public key you already trust belongs to the publisher.
+
+        If someone edits the file, the old signature should fail the check.
+        An error in the map **before** signing would pass unnoticed.
+
+        Real RSA signatures use a short fingerprint computed from the file
+        and a precise rule for encoding it. Reversing our toy calculation
+        on a bare number cannot give that protection.
       `,
     },
     {
       id: 'sign',
       type: 'choice',
-      title: 'The lock, run backwards',
-      text: r`
-        The two powers undo each other in either order. So the owner can also do it backwards:
-        take a message, raise it to the **private** power, and publish the result.
-
-        Anyone can undo that with the public power and read the message. **So what is the point?**
+      review: true,
+      title: 'Checking a newsletter',
+      text: `
+        A town publishes a signed newsletter. You check the signature using
+        the town’s trusted public key. It passes. Assuming the private key
+        has stayed secure, which conclusion is supported?
       `,
       options: [
-        { text: 'It proves that the message came from the owner of the private key', correct: true },
-        { text: 'It keeps the message secret from everyone else', why: 'It cannot: anyone can undo it with the public key.' },
-        { text: 'It makes the message shorter', why: 'The result is about the same size as the message.' },
-        { text: 'There is none: it is a mistake', why: 'It is one of the most used ideas in computing.' },
+        { text: 'The file matches the one the town signed', correct: true },
+        { text: 'All dates in the newsletter are accurate', why: 'A wrong date may already have appeared in the signed copy.' },
+        { text: 'Only local residents can read the file', why: 'Checking a signature places no restriction on who can read the file.' },
+        { text: 'The mayor personally approved the text', why: 'Other staff could have signed it for the town.' },
       ],
       explain: `
-        Only the holder of the private key could have produced something that the public key
-        turns back into a sensible message. That is a **digital signature**.
-
-        Signatures are how your phone knows that an update really comes from its maker, and
-        how your browser knows that a website is the one it claims to be.
+        The check connects this copy with the signing key.
+        Even a newsletter that passes could list Monday’s meeting
+        on the wrong day. Check the calendar separately.
       `,
     },
     {
       id: 'roles',
       type: 'match',
       review: true,
-      text: 'Match each part of the system with what it is.',
+      text: 'In the two-prime toy code, which part plays each role?',
       pairs: [
         [r`$N$`, 'Public: the product of two primes'],
         [r`$e$`, 'Public: the power that locks'],
         [r`$d$`, 'Private: the power that unlocks'],
-        [r`The two primes`, 'Secret: needed to work out the unlocking power'],
+        [r`The two primes`, 'Private factors of the clock size'],
       ],
-      explain: 'Two numbers go out to the world, and the rest stays at home. Publishing the lock gives nothing away about the key.',
+      explain: 'The sender gets $N$ and $e$. The receiver keeps $d$ and the primes private. With tiny numbers like 33, someone could easily work out the primes.',
     },
     {
       id: 'real',
       type: 'info',
-      title: 'From toy to real',
-      text: r`
-        What you built is **RSA**, published in 1977 by Rivest, Shamir and Adleman. (Clifford
-        Cocks had found the same idea at a British intelligence agency in 1973, but that stayed
-        secret for more than twenty years.)
+      title: 'Where the toy code falls short',
+      text: `
+        Our arithmetic is part of **RSA**, named after Rivest, Shamir and
+        Adleman. Suppose two people send the same number 13 with our public
+        key. Everyone watching sees 19 both times.
 
-        A real system differs from the toy in three ways:
-
-        - **Size.** The primes have hundreds of digits each. Powers that large are still quick,
-          thanks to repeated squaring.
-        - **Padding.** Random filler is mixed into every message before locking. Without it, the
-          same message would always lock to the same number, and short messages could be guessed.
-        - **Division of labour.** Public-key methods are slow, so they are used only to agree
-          on a fresh key for a fast everyday cipher, which then does the bulk of the work.
-
-        The mathematics, though, is the mathematics of this course: primes, remainders,
-        and powers on a clock.
+        - **Size.** A 2,048-bit clock has 617 decimal digits. That makes
+          the prime factors much harder to find when they are well chosen.
+          A bigger clock alone would still reveal repeats.
+        - **Padding.** RSA encryption can first turn the message into a
+          carefully formatted block with fresh random bits. The same message
+          can then produce different results.
+        - **Trust.** If someone hands you a public key, how do you know
+          whose it is? The arithmetic cannot tell you that.
       `,
     },
     {
       id: 'truths',
       type: 'multi',
       review: true,
-      text: 'Which of these are **true**?',
+      text: 'Which statements hold for the two-prime public-key scheme in this lesson?',
       options: [
-        { text: 'Anyone who knows the public key can lock a message', correct: true },
-        { text: 'Unlocking takes a power that only the owner knows', correct: true },
-        { text: r`Whoever can split $N$ into its two primes can work out the private key`, correct: true },
-        { text: 'The public key has to be kept away from eavesdroppers', why: 'It is meant to be seen by everyone. Only the private key is secret.' },
-        { text: 'Two people must meet in private before they can use it', why: 'That is exactly what public keys make unnecessary.' },
+        { text: 'Anyone with the public key can lock a message', correct: true },
+        { text: 'The receiver should keep the unlocking power private', correct: true },
+        { text: 'Knowing the public key and both factors gives enough information to find an unlocking power', correct: true },
+        { text: 'A larger clock alone hides repeated messages in the toy code', why: 'The same input still gives the same remainder every time.' },
+        { text: 'Both people need to arrange a private meeting to exchange keys', why: 'The sender can use a public key from a trusted source.' },
       ],
-      explain: 'A public key lets strangers talk in private, and its safety rests on how hard it is to split a product of two large primes.',
+      explain: `
+        Senders need the public clock size and locking power.
+        Knowing both prime factors as well would let someone apply the
+        recipe for an unlocking power. In real use, even a large clock
+        needs additional safeguards such as randomized padding for encryption.
+      `,
     },
     {
       id: 'reflect',
       type: 'reflect',
-      text: `
-        Suppose someone announced a **fast way to split large numbers into their prime factors**.
-
-        **Why would that be front-page news, and not only for mathematicians?**
-      `,
+      text: 'Suppose finding the two prime factors of a large RSA clock became as easy as multiplying them. Which step in our argument for privacy would fail?',
       model: `
-        Because every lock built this way would stop working overnight. Anyone could take a
-        public key, split its clock size into the two primes, work out the private power, and
-        read messages or forge signatures.
-
-        The safety of the system is not a secret hidden inside it. It is the difficulty of one
-        arithmetic problem, and it lasts exactly as long as that problem stays hard.
+        The public clock size would give away both factors. Those are the
+        ingredients for the number we used to choose an unlocking power.
+        The two powers would still undo each other, but anyone could now
+        work out a power that undoes the lock.
       `,
     },
   ],
   recap: [
-    'A public key is two numbers anyone may know: a clock size $N$ and a locking power $e$.',
-    'The private key is an unlocking power $d$, chosen so that $e \\times d$ leaves remainder 1 on division by $(p-1) \\times (q-1)$, where $p$ and $q$ are the two secret primes.',
-    'Finding $d$ needs the two primes inside $N$. That is why factoring is the attack, and why it must stay hard.',
-    'Run backwards, the same lock makes digital signatures.',
+    'Senders get the clock size $N$ and the locking power $e$. The receiver keeps the unlocking power $d$ and the two prime factors private.',
+    'For distinct odd primes $p$ and $q$, one rule that works is to choose $e$ and $d$ so that $e \\times d$ leaves remainder 1 on division by $(p-1) \\times (q-1)$.',
+    'The toy code gives the same result for repeated messages. Real RSA encryption uses additional steps such as randomized padding.',
+    'A valid digital signature links the file to a key. You still need to know whose key it is and whether the contents are true.',
   ],
-  next: 'That is the end of this course. The reviews will keep its ideas fresh, a few minutes at a time. Twice here you met an argument that settles a question for good: why the digit-sum test works, and why the primes never end. The next course on this path, Proofs: How to Be Certain, is about arguments of that kind. It writes them with letters standing for numbers, so take Algebra Foundations first if that is new to you.',
+  next: 'Why must there be a prime missing from any finite list of primes? Try the argument again without looking back. Proofs: How to Be Certain takes up arguments like this. It uses letters for numbers, as in Algebra Foundations.',
 };

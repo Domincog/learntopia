@@ -223,25 +223,26 @@ export default {
       type: 'choice',
       review: true,
       text: `
-        In the Monty Hall game, the host has opened a goat door and two doors
-        are still shut: yours, and one other. Someone says: *"Two doors, one
-        car, so it is 50–50."*
+        A prize is hidden at random behind one of three doors. You pick a
+        door. The host knows where the prize is, always opens a different,
+        empty door and always offers a switch.
 
-        **What is wrong with that?**
+        In which rounds would **switching** win?
       `,
+      columns: 1,
       options: [
-        { text: 'Two possibilities are only 50–50 if they are equally likely, and these two are not', correct: true },
-        { text: 'Nothing: with one door open it really is 50–50', why: 'Played over many rounds, switching wins about twice as often as staying. The two doors are not equally good.' },
-        { text: 'The host may be lying about the goat', why: 'The open door really does show a goat. The host never lies in this game: he simply knows more than you do.' },
-        { text: 'The car may be moved after you have picked', why: 'Nothing is moved. The car stays where it was at the start.' },
+        { text: 'Every time the first pick missed', correct: true },
+        { text: 'Every time the first pick won', why: 'Switching would give up the prize. Both doors you passed over were empty.' },
+        { text: 'Half the times the first pick missed', why: 'If you missed, the host has just one empty door available. The other door holds the prize.' },
+        { text: 'Half the rounds, whatever the pick', why: 'Only the first pick was a blind guess. The host must leave the prize behind a closed door.' },
       ],
       explain: `
-        Counting possibilities only gives a probability when they are
-        **equally likely**. The two shut doors got there in different ways:
-        yours was picked blindly, one out of three. The other was left shut
-        by someone who knows where the car is and was not allowed to open it.
+        The first pick misses in two rounds out of three on average.
+        In each of those rounds the host must open the only other empty door.
+        Switching wins them all.
 
-        Your door keeps its 1 in 3. The other door carries the remaining 2 in 3.
+        Two doors remain, but their chances differ. Staying wins on the
+        one kind of round where switching loses, the correct first pick.
       `,
     },
     {
@@ -373,8 +374,9 @@ export default {
       type: 'info',
       title: 'Change the rules, change the answer',
       text: `
-        The 2-in-3 answer belongs to one precise game. Change what the host
-        knows or does, and the answer changes with it.
+        Start with a random pick among three doors. Keep a tally of
+        **rounds in which a switch is offered**. Divide the number of
+        switching wins by that tally. Leave out any void rounds.
 
         | The host… | Switching wins |
         |:---|:---:|
@@ -387,14 +389,52 @@ export default {
       `,
     },
     {
+      id: 'host-record',
+      type: 'fill',
+      review: true,
+      keyboard: 'full',
+      title: 'A game show log',
+      gen: (rng) => {
+        const right = rng.int(8, 30);
+        const total = 3 * right;
+        const voids = right + rng.pick([-3, -1, 1, 3]);
+        const counted = total - voids;
+        const wins = counted - right;
+        return {
+          text: `
+            In a three-door game, a player picks one door. The host opens
+            one of the other two at random. Revealing the prize voids the
+            round. Otherwise the player switches.
+
+            A log shows **${total} rounds**. The first pick was right
+            **${right} times**. The host revealed the prize **${voids} times**.
+            Find the observed results for the rounds that counted.
+          `,
+          template: `Rounds counted [[${counted}]]\n\nWins by switching [[${wins}]]\n\nShare won (as a fraction) [[${wins}/${counted}]]`,
+          hints: [
+            'Remove the void rounds. Could the host have revealed the prize on any round where the first pick was right?',
+            `All ${right} correct first picks count. The player loses each of those after switching.`,
+          ],
+          explain: r`
+            $${total} - ${voids} = ${counted}$ rounds count. The host could
+            never open the player's own door, so all ${right} correct first
+            picks are in that group. Switching loses exactly those rounds.
+
+            Switching won $${counted} - ${right} = ${wins}$ times, a share
+            of $\frac{${wins}}{${counted}}$. The long-run chance with this
+            host is one half. A short run can land on either side of it.
+          `,
+        };
+      },
+    },
+    {
       id: 'rules',
       type: 'multi',
       review: true,
       text: `
-        In the Monty Hall game, "switching wins 2 times in 3" is true only
-        because of the way the host behaves.
-
-        **Which of these does that answer depend on?**
+        In the standard three-door Monty Hall game, the prize is placed at
+        random and the first pick is blind. **Which rules about the host
+        are part of the usual argument for switching?**
       `,
       options: [
         { text: 'The host knows where the car is', correct: true },
@@ -408,8 +448,8 @@ export default {
         where the car is, **always** opens a goat door, and **always** offers
         the switch.
 
-        Change the rules and the answer changes. A host who opens a door
-        blindly gives you 50–50. A host who offered the switch *only* when
+        Other rules can change the answer. If the host opens an unchosen
+        door at random, switching wins half the rounds that show a goat. A host who offered the switch *only* when
         you had picked the car would make switching a certain loss.
       `,
     },
@@ -437,7 +477,7 @@ export default {
     'Staying wins only if your first pick was right: 1 time in 3.',
     'Switching wins whenever your first pick was wrong: 2 times in 3. The host is then forced to leave the car door shut.',
     'Two possibilities are not automatically 50–50. They have to be equally likely.',
-    'The answer depends on what the host knows and must do. Change his rules, and the probabilities change.',
+    'If the host opens a door at random and voids any round that reveals the car, switching wins half the rounds that count.',
   ],
-  next: 'That was the last lesson of this course. You can now find a probability by counting, combine chances with and, or and not, update them when evidence arrives, and judge a bet by its expected value. Next on the path is Data & Statistics, which starts fresh from real data. Probability II: Random Variables then continues from here. Your review cards will bring the key ideas back just before you would forget them.',
+  next: 'Next on this path, Data & Statistics asks how much you can infer from a sample. When you see a percentage, check who or what made it into the count.',
 };

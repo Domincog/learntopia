@@ -245,6 +245,7 @@ export default {
     {
       id: 'solve',
       type: 'fill',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const a = (rng.bool(0.65) ? -1 : 1) * rng.int(2, 6);
@@ -349,6 +350,7 @@ export default {
     {
       id: 'solve-compound',
       type: 'fill',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const a = rng.int(2, 5);
@@ -361,7 +363,7 @@ export default {
         const move = `${b > 0 ? 'Subtract' : 'Add'} ${Math.abs(b)}`;
         return {
           text: r`
-            A double inequality is solved by doing the same thing to **all three parts**.
+            Find the range of $x$ that satisfies both comparisons.
 
             $$ ${num(a * lo + b)} ${t1} ${linear(a, b)} ${t2} ${num(a * hi + b)} $$
           `,

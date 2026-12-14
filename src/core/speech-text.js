@@ -46,6 +46,9 @@ const TEX_WORDS = {
   arcsin: 'inverse sine', arccos: 'inverse cosine', arctan: 'inverse tangent',
   log: 'log', ln: 'natural log', exp: 'exp', lim: 'limit', det: 'determinant',
   max: 'max', min: 'min', mod: 'mod', bmod: 'mod', pmod: 'mod',
+  mid: 'given', gcd: 'greatest common divisor', leftrightarrow: 'in both directions',
+  Longleftrightarrow: 'if and only if', xrightarrow: 'gives', square: 'blank',
+  lvert: 'absolute value of', rvert: 'end absolute value',
   angle: 'angle', triangle: 'triangle', perp: 'is perpendicular to', parallel: 'is parallel to',
   sum: 'sum', prod: 'product', int: 'integral', partial: 'partial',
   ldots: 'and so on', dots: 'and so on', cdots: 'and so on',
@@ -53,13 +56,26 @@ const TEX_WORDS = {
   displaystyle: ' ', textstyle: ' ',
 };
 
+// Keep the boundary audible when it changes which terms an operation acts on.
+// A voice that drops punctuation otherwise reads √(x−3) and √x−3 identically.
+function groupTerms(text) {
+  const s = text.trim();
+  return /[-+=]|\\(?:pm|mp|times|div|cdot)\b|\bover\b/.test(s)
+    ? `open bracket ${s} close bracket` : s;
+}
+
 /**
  * Natural spoken version of a TeX formula, tuned for speech synthesis.
  * Example: "\frac{3}{4}x^2 + 1" -> "three quarters x squared plus 1".
  */
-export function texToSpoken(tex) {
+export function texToSpoken(tex, { numericFractions = false } = {}) {
   let t = String(tex == null ? '' : tex);
   t = t.replace(/\\unit\{([^{}]*)\}/g, ' $1 ');
+  t = t.replace(/\\(?:begin|end)\{(?:aligned|array|matrix|pmatrix|bmatrix|cases)\}/g, ' ')
+    .replace(/\\\\/g, ', ').replace(/&/g, ' ');
+  // TeX also accepts single-character arguments without braces.
+  t = t.replace(/\\([dt]?frac)\s*(\d)\s*([a-zA-Z0-9])/g, '\\$1{$2}{$3}')
+    .replace(/\\sqrt\s*(\d)/g, '\\sqrt{$1}');
   for (let pass = 0; pass < 3; pass++) {
     t = t.replace(/\\(?:blue|red|green|orange|violet|teal|pink|yellow|gray|text|mathrm|mathbf|textbf|operatorname|mathbb|mathcal|mathsf)\{([^{}]*)\}/g, '$1');
   }
@@ -71,21 +87,29 @@ export function texToSpoken(tex) {
     t = t.replace(/\\binom\{([^{}]*)\}\{([^{}]*)\}/g, ' $1 choose $2 ');
     t = t.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, (_, a, b) => {
       const key = `${a.trim()}/${b.trim()}`;
-      return SIMPLE_FRACTIONS[key] ? ` ${SIMPLE_FRACTIONS[key]} ` : ` ${a} over ${b} `;
+      if (!numericFractions && SIMPLE_FRACTIONS[key]) return ` ${SIMPLE_FRACTIONS[key]} `;
+      return ` ${groupTerms(a)} over ${groupTerms(b)} `;
     });
-    t = t.replace(/\\sqrt\[3\]\{([^{}]*)\}/g, ' the cube root of $1 ');
-    t = t.replace(/\\sqrt\[([^{}]*)\]\{([^{}]*)\}/g, ' the $1 root of $2 ');
-    t = t.replace(/\\sqrt\{([^{}]*)\}/g, ' the square root of $1 ');
+    t = t.replace(/\\sqrt(?:\[([^{}]*)\])?\{([^{}]*)\}/g, (_, n, body) => {
+      const root = n === '3' ? 'cube' : n || 'square';
+      return ` the ${root} root of ${groupTerms(body)} `;
+    });
   }
   t = t.replace(/\^\{?\\circ\}?/g, ' degrees');
   t = t.replace(/''/g, ' double prime ').replace(/'/g, ' prime ');
-  t = t.replace(/\^\{?2\}?(?!\d)/g, ' squared').replace(/\^\{?3\}?(?!\d)/g, ' cubed');
-  t = t.replace(/\^\{([^{}]*)\}/g, ' to the power $1').replace(/\^(\w)/g, ' to the power $1');
+  t = t.replace(/\^(?:\{2\}|2(?!\d))/g, ' squared ').replace(/\^(?:\{3\}|3(?!\d))/g, ' cubed ');
+  t = t.replace(/\^\{([^{}]*)\}/g, (_, power) => ` to the power ${groupTerms(power)} `).replace(/\^(\w)/g, ' to the power $1');
+  t = t.replace(/\\log_\{([^{}]+)\}/g, ' log base $1 of ').replace(/\\log_(\w)/g, ' log base $1 of ');
   // Chemical subscripts like CO_2, H_2O, O_2 read as "C O 2", "H 2 O", "O 2".
   t = t.replace(/\b(CO|NO|SO|NH|CH)_\{?(\d+)\}?/g, (_, el, n) => ` ${el.split('').join(' ')} ${n} `);
   t = t.replace(/\b([HON])_\{?(\d+)\}?([A-Z]?)/g, (_, el, n, rest) => ` ${el} ${n}${rest ? ` ${rest}` : ''} `);
   t = t.replace(/_\{([^{}]*)\}/g, ' sub $1').replace(/_(\w)/g, ' sub $1');
   t = t.replace(/\\%/g, ' percent').replace(/\\\$/g, ' dollars ').replace(/\\[,;:! ]/g, ' ');
+  // Say explicit grouping before replacing operations with their names.
+  t = t.replace(/\(([^()]+)\)/g, (match, body) => {
+    const grouped = groupTerms(body);
+    return grouped === body.trim() ? match : ` ${grouped} `;
+  });
   t = t.replace(/\\([a-zA-Z]+)/g, (_, word) => (TEX_WORDS[word] !== undefined ? ` ${TEX_WORDS[word]} ` : ' '));
   t = t.replace(/\|([^|]+)\|/g, ' the absolute value of $1 ');
   t = t.replace(/[{}\\]/g, ' ');
@@ -328,7 +352,7 @@ export function stepToSpeechChunks(step, opts = {}) {
   if (step.type === 'choice' || step.type === 'multi') {
     const rawOptions = Array.isArray(opts.optionTexts)
       ? opts.optionTexts
-      : (Array.isArray(step.options) ? step.options.map((o) => o && o.text) : []);
+      : (Array.isArray(step.options) ? step.options.map((o) => o?.spoken || o?.text) : []);
     rawOptions.forEach((optText, i) => {
       if (!optText || !String(optText).trim()) return;
       const spokenOpt = markdownToSpoken(optText);

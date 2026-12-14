@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { allLessons, getCourses, loadLesson, loadReviewItems } from '../src/core/content.js';
 import { defaultState, store } from '../src/core/store.js';
 import { estimateReviewSeconds } from '../tools/lesson-time.mjs';
+import { warmupLinks } from '../content/warmups.js';
 import { warmupCandidates } from '../src/core/warmup.js';
 import { REVIEW_STEPS, REVIEW_SECONDS } from '../src/core/review-steps.js';
 import { normalizeLesson, resolveStep } from '../src/player/normalize.js';
@@ -263,4 +264,81 @@ test('a warm-up offers due work from completed, earlier lessons even after study
   assert.deepEqual(state, snapshot);
   state.settings.warmup = false;
   assert.deepEqual(warmupCandidates(state, now, course, 'c'), []);
+});
+test('every cross-course warm-up link resolves to a review in a different, completed lesson', async () => {
+  const lessons = new Map(allLessons().map(({ course, lesson }) => [course.id + '/' + lesson.id, course]));
+  for (const [key, sources] of Object.entries(warmupLinks)) {
+    const course = lessons.get(key);
+    assert.ok(course, key);
+    const [, lessonId] = key.split('/');
+    assert.ok(sources.length && sources.length === new Set(sources).size, key);
+    const state = defaultState();
+    for (const id of sources) {
+      const [from, lesson, step] = id.split('/');
+      assert.notEqual(from, course.id, id);
+      assert.ok(REVIEW_STEPS[from + '/' + lesson]?.includes(step), id);
+      state.cards[id] = schedule(null, Grade.Good, last);
+      assert.deepEqual(warmupCandidates(state, now, course, lessonId), [], key + ' needs a completed source');
+      state.lessons[from + '/' + lesson] = done;
+      assert.deepEqual(warmupCandidates(state, now, course, lessonId), [id]);
+      const { items } = await loadReviewItems([id], 2);
+      assert.equal(items[0].context.cardId, id);
+      assert.equal(items[0].step.review, true);
+      delete state.cards[id];
+      delete state.lessons[from + '/' + lesson];
+    }
+  }
+});
+
+test('related work can precede the first lesson, with no early, paused or unrelated cards', () => {
+  const state = defaultState();
+  const calculus = getCourses().find((c) => c.id === 'calculus');
+  const get = () => warmupCandidates(state, now, calculus, 'average-vs-instant');
+  const a = 'algebra/rate-of-change/two-points';
+  const b = 'number-sense/ratios-rates/unit-rate';
+  for (const id of [a, b, 'algebra/lines/read-line', 'calculus/the-derivative/signs']) {
+    state.lessons[id.slice(0, id.lastIndexOf('/'))] = done;
+    state.cards[id] = schedule(null, Grade.Good, id === a ? now : last);
+  }
+  assert.deepEqual(get(), [b]);
+  state.cards[a] = schedule(null, Grade.Again, last);
+  const snapshot = structuredClone(state);
+  assert.deepEqual(get(), [a], 'weakest related card wins');
+  assert.deepEqual(state, snapshot, 'opening or skipping leaves the schedules alone');
+  state.rotation.paused.push('algebra');
+  assert.deepEqual(get(), [b]);
+  state.rotation.paused.push('number-sense');
+  assert.deepEqual(get(), []);
+  state.rotation.paused = [];
+  state.settings.warmup = false;
+  assert.deepEqual(get(), []);
+  state.settings.warmup = true;
+  applyReview(state, now, get()[0], { correct: false });
+  assert.equal(state.cards[a].due, dueAfter(now, 1));
+  assert.deepEqual(get(), [b]);
+  assert.deepEqual(Object.keys(state.cards), Object.keys(snapshot.cards));
+  assert.deepEqual(state.cards[b], snapshot.cards[b]);
+});
+
+test('a local question keeps its spot and another can fill in for an unavailable related card', async () => {
+  const state = defaultState();
+  const calculus = getCourses().find((c) => c.id === 'calculus');
+  const local = ['calculus/average-vs-instant/avg-from-graph', 'calculus/average-vs-instant/settle'];
+  const related = 'algebra/rate-of-change/read-slope';
+  for (const id of [...local, related]) {
+    state.lessons[id.slice(0, id.lastIndexOf('/'))] = done;
+    state.cards[id] = schedule(null, Grade.Good, last);
+  }
+  const ids = warmupCandidates(state, now, calculus, 'the-derivative');
+  assert.equal(ids.length, 3);
+  assert.ok(local.includes(ids[0]));
+  assert.equal(ids[1], related);
+  const { items } = await loadReviewItems(ids, 2);
+  assert.deepEqual(items.map((i) => i.context.cardId), ids.slice(0, 2));
+  const fallback = await loadReviewItems(ids, 2, async (id) => id === related ? null : {
+    course: calculus, lesson: { id: 'average-vs-instant' }, step: {},
+  });
+  assert.deepEqual(new Set(fallback.items.map((i) => i.context.cardId)), new Set(local));
+  assert.equal(fallback.unavailable, 1);
+  assert.deepEqual(fallback.retired, []);
 });

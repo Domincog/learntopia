@@ -271,6 +271,7 @@ export default {
     {
       id: 'unit-rate',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const kind = rng.pick(['speed', 'pay', 'price', 'fuel', 'use-pay', 'use-speed']);
@@ -349,11 +350,11 @@ export default {
         const p2 = (h2 * c2) / 100;
         const facts = `Per 100 ${u}: ${tag(p1)} ÷ ${h1} = ${tag(c1 / 100)} for the smaller pack, and ${tag(p2)} ÷ ${h2} = ${tag(c2 / 100)} for the larger one.`;
         return {
-          text: `A shop sells the same ${product} in two packs:\n\n- **${n(h1 * 100)} ${u}** for **${tag(p1)}**\n- **${n(h2 * 100)} ${u}** for **${tag(p2)}**\n\n**Which is the better buy?**`,
+          text: `A shop sells the same ${product} in two packs:\n\n- **${n(h1 * 100)} ${u}** for **${tag(p1)}**\n- **${n(h2 * 100)} ${u}** for **${tag(p2)}**\n\n**Which costs less per 100 ${u}?**`,
           options: [
             { text: `The ${n(h1 * 100)} ${u} pack`, correct: which === 'small', why: which === 'small' ? '' : `${facts} ${which === 'same' ? `Both cost the same per 100 ${u}.` : `The smaller pack costs more per 100 ${u}.`}` },
             { text: `The ${n(h2 * 100)} ${u} pack`, correct: which === 'large', why: which === 'large' ? '' : `${facts} ${which === 'same' ? `Both cost the same per 100 ${u}.` : `The larger pack costs more per 100 ${u}: bigger is not always cheaper.`}` },
-            { text: `Neither: they cost the same per 100 ${u}`, correct: which === 'same', why: which === 'same' ? '' : `${facts} The unit prices are different.` },
+            { text: `Equal unit prices`, correct: which === 'same', why: which === 'same' ? '' : `${facts} The unit prices are different.` },
           ],
           hints: [`Work out the price per 100 ${u} of each pack.`, `${n(h1 * 100)} ${u} is ${h1} hundreds: ${tag(p1)} ÷ ${h1}. ${n(h2 * 100)} ${u} is ${h2} hundreds: ${tag(p2)} ÷ ${h2}.`],
           explain: `${facts} ${which === 'same' ? 'The unit price is the same, so neither is the better buy.' : `The ${which === 'large' ? 'larger' : 'smaller'} pack has the lower unit price.`}`,
@@ -385,6 +386,8 @@ export default {
     {
       id: 'convert',
       type: 'numeric',
+      keyboard: 'full',
+      review: true,
       gen: (rng) => {
         const kind = rng.pick(['miles-km', 'km-miles', 'hours-min', 'min-hours', 'kg-lb', 'lb-kg']);
         const mixed = (v) => Math.floor(v) * 60 + Math.round((v % 1) * 100);          // 1.5 hours misread as 1 h 50 min
@@ -432,6 +435,7 @@ export default {
     {
       id: 'mean',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const [intro, unit, itemWord] = rng.pick([

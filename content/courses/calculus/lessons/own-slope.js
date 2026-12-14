@@ -165,6 +165,7 @@ export default {
     {
       id: 'slope-of-e',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const x = rng.pick([0, 1, 2, 3]);
@@ -359,9 +360,6 @@ export default {
         const answer = 70 / rate;
         return {
           text: r`
-            Anything that grows by a fixed percentage doubles again and again, always in the same
-            time. A handy rule: **divide 70 by the percentage** to get the doubling time.
-
             ${what.thing} ${what.verb} by **${rate}% a year**. About how many years does it take for
             ${what.noun} to double?
           `,
@@ -372,7 +370,7 @@ export default {
             [100 / rate, `That would be right if the growth were added once and never earned growth of its own. Because it compounds, doubling comes sooner: use 70, not 100.`],
             [rate, `That is the percentage itself. Divide 70 by it.`],
           ].filter(([v], i, all) => Math.abs(v - answer) > 0.7 && all.findIndex(([u]) => u === v) === i),
-          hints: [`70 ÷ ${rate}`],
+          hints: [`Divide 70 by the percentage. Here that gives 70 ÷ ${rate}.`],
           explain: r`$70 \div ${rate} = ${answer}$ years. The 70 comes from $e$: growth at a continuous rate $k$ doubles when $e^{kt} = 2$, which is when $kt \approx 0.69$.`,
         };
       },

@@ -141,6 +141,7 @@ export default {
     {
       id: 'one-step',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const rate = rng.pick([0.1, 0.2, 0.5]);

@@ -300,9 +300,9 @@ export default {
       text: 'A string has tools of its own, called **methods**. You call one with a dot: `shout.upper()` makes a capital-letter version. **What does this program print?**',
       figure: listing(shouting),
       options: [
-        { text: '`hello`', correct: true },
-        { text: '`HELLO`', why: 'Line 2 did make the string `HELLO`, but nothing kept it. `shout` still names the old string.' },
-        { text: '`Hello`', why: '`upper()` would capitalise every letter. But look at what line 3 prints: `shout`, which line 2 never changed.' },
+        { text: '`hello`', spoken: 'hello, all lowercase', correct: true },
+        { text: '`HELLO`', spoken: 'HELLO, all capitals', why: 'Line 2 did make the string `HELLO`, but nothing kept it. `shout` still names the old string.' },
+        { text: '`Hello`', spoken: 'Hello, capital H only', why: '`upper()` would capitalise every letter. But look at what line 3 prints: `shout`, which line 2 never changed.' },
         { text: 'An error', why: 'No error. Line 2 runs, makes a new string and throws it away.' },
       ],
       explain: [

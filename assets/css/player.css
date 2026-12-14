@@ -365,7 +365,7 @@
 .slider-q.is-revealed .slider-value { color: var(--blue-text); }
 
 /* ------------------------------------------------------------- reflect */
-.reflect { display: grid; gap: var(--s3); }
+.reflect { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
 .reflect-input { font-size: var(--fs-lg); }
 .reflect-model { padding: var(--s4); border: var(--bw) solid var(--violet); border-radius: var(--r-lg); background: var(--violet-soft); }
 .reflect-model .eyebrow { color: var(--violet-text); margin-bottom: var(--s2); }
@@ -501,12 +501,15 @@
 .xp-chip svg { color: var(--orange); }
 .combo-chip svg { color: var(--red); }
 
-.player .md-table-wrap[tabindex="0"]::before {
+.player :is(.md-table-wrap, .math-display, pre.code)[tabindex="0"]::before {
   content: '↔ Scroll sideways';
   display: block;
   position: sticky;
   left: 0;
+  font-family: var(--font-body);
   font-size: var(--fs-xs);
+  line-height: 1.5;
+  white-space: normal;
   font-weight: 650;
   color: var(--ink-2);
   text-align: center;

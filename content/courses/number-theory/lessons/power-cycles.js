@@ -106,8 +106,6 @@ export default {
         return {
           text: r`
             Work out $${a}^{${n}} \bmod ${m}$.
-
-            Go one step at a time, and throw away multiples of ${m} as you go.
           `,
           answer,
           wrong: [
@@ -179,8 +177,10 @@ export default {
         $$ a^{\,p-1} \bmod p = 1 $$
         :::
 
-        On the 7-clock, $p$ is 7 and the power $p - 1$ is 6. On the 11-clock every tenth power is 1.
-        On the 101-clock every hundredth power is 1.
+        With that condition on the base, use power 6 on the 7-clock,
+        10 on the 11-clock and 100 on the 101-clock. If the base is
+        itself a multiple of 7, every positive power gives remainder 0
+        on the 7-clock.
 
         Pierre de Fermat stated this in a letter in 1640, without giving a proof. It is called
         his *little* theorem to tell it apart from his famous "last" one, and it is the engine
@@ -192,7 +192,7 @@ export default {
       type: 'info',
       title: 'Worked example: skip the full laps',
       text: r`
-        The theorem turns a huge power into a small one. On a prime clock with $p$ places the powers are back on 1
+        When the base is not a multiple of the prime $p$, its powers on the $p$-clock are back on 1
         every $p - 1$ steps (every 6 steps on the 7-clock), so whole laps of $p - 1$ steps can be thrown away.
 
         :::example Find $5^{20} \bmod 7$
@@ -219,7 +219,7 @@ export default {
         const answer = powMod(a, extra, p);
         return {
           text: r`
-            Use Fermat's little theorem to find
+            Find the remainder
             $$ ${a}^{${power}} \bmod ${p} $$
           `,
           answer,
@@ -244,7 +244,7 @@ export default {
       type: 'choice',
       title: 'A test for primes',
       text: r`
-        The theorem promises a 1 whenever the clock size is prime. A computer works out
+        Here the base is 2 and the clock size is odd. A computer works out
         $$ 2^{90} \bmod 91 = 64 $$
 
         **What does that tell you about 91?**
@@ -259,9 +259,8 @@ export default {
         If 91 were prime the answer would have to be 1. It is not, so 91 cannot be prime
         (it is $7 \times 13$). Notice that the test proved this **without finding a factor**.
 
-        This is how computers check 300-digit numbers. An answer other than 1 settles it: not
-        prime. An answer of 1 is strong evidence of a prime but not proof, because a few
-        impostors slip through, so real tests use a slightly sharper version of the same idea.
+        The converse fails. For example, $2^{340} \bmod 341 = 1$, yet
+        $341 = 11 \times 31$. Getting 1 alone cannot establish primality.
       `,
     },
     {
@@ -293,25 +292,31 @@ export default {
     {
       id: 'count-squarings',
       type: 'numeric',
-      text: r`
-        Take any base and call it $a$. Squaring doubles the exponent each time: $a^2,\ a^4,\ a^8,\ a^{16} \ldots$
+      review: true,
+      gen: (rng) => {
+        const start = rng.pick([1, 2, 4]);
+        const count = rng.int(3, 8);
+        const end = start * 2 ** count;
+        const first = start === 1 ? 'a' : `a^{${start}}`;
+        return {
+          text: r`You have $${first}$. How many more squarings give $a^{${end}}$?`,
+          answer: count,
+          wrong: [
+            [end - start, 'That counts multiplications by the base. Squaring doubles the exponent.'],
+            [end / start, 'That is the factor by which the exponent grows. How many doublings produce it?'],
+          ],
+          hints: [
+            r`Start by squaring $${first}$ to get $a^{${2 * start}}$.`,
+            `Count how many times you must double ${start} to reach ${end}.`,
+          ],
+          explain: r`
+            The exponents are $${Array.from({ length: count + 1 }, (_, i) => start * 2 ** i).join(' \\to ')}$.
 
-        **How many squarings does it take to get from $a$ to $a^{1024}$?**
-      `,
-      answer: 10,
-      wrong: [
-        [1023, 'That is the number of multiplications if you go up one step at a time. Squaring doubles the exponent with each step.'],
-        [512, r`You halved 1024 once. Keep halving until you reach 1, and count the steps.`],
-        [1024, 'That would be one step per unit of the exponent. Each squaring doubles it.'],
-      ],
-      hints: [r`$2, 4, 8, 16, 32 \ldots$ Count the doublings up to 1024.`],
-      explain: r`
-        $1024 = 2^{10}$, so ten squarings. A power with a thousand digits in its exponent needs
-        only a few thousand steps, which a computer does in a blink.
-
-        Hold on to that: **huge powers on a clock are easy to work out.** The next lesson
-        depends on it.
-      `,
+            Each arrow is one squaring. The starting exponent is already there,
+            so that takes **${count} squarings**.
+          `,
+        };
+      },
     },
     {
       id: 'truths',
@@ -346,10 +351,10 @@ export default {
     },
   ],
   recap: [
-    'Powers on a clock go round in a cycle: multiply, reduce, repeat.',
+    'Powers on a clock eventually repeat. Multiply and keep the remainder at each step.',
     '**Fermat\'s little theorem:** if $p$ is prime and $a$ is not a multiple of $p$, then $a^{p-1} \\bmod p = 1$.',
-    'A number that fails that test is certainly not prime, even if no factor is known.',
+    'For odd $n > 1$, a remainder other than 1 for $2^{n-1}$ on the $n$-clock rules out a prime. A remainder of 1 can occur for a composite too.',
     'Repeated squaring makes enormous powers quick to compute.',
   ],
-  next: 'Next: use all of this to build a lock that anyone can close and only you can open.',
+  next: 'Next, use two different powers to make a toy code for the numbers from 0 to 32.',
 };

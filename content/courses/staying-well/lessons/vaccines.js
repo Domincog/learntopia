@@ -227,6 +227,7 @@ export default {
     {
       id: 'threshold-calc',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         // none of these is in the table on `threshold-name` (3, 5, 6, 12, 15), so the answer is worked out, not looked up
@@ -257,6 +258,7 @@ export default {
     {
       id: 'enough',
       type: 'fill',
+      keyboard: 'full',
       gen: (rng) => {
         const [r0, v] = rng.pick([[6, 50], [6, 90], [4, 60], [4, 80], [8, 75], [8, 90], [10, 80], [10, 95], [5, 70], [5, 90], [2, 40], [2, 60], [3, 50], [3, 70]]);
         const re = Math.round(r0 * (100 - v)) / 100;

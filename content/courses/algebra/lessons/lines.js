@@ -102,14 +102,14 @@ export default {
     {
       id: 'what-b-does',
       type: 'choice',
-      text: r`You change **only $b$**, from 1 to 4, and leave $m$ alone. What happens to the line?`,
+      text: 'Compare $y = 2x + 1$ with $y = 2x + 4$. At the same $x$, what changes?',
       options: [
-        { text: 'It slides up 3, keeping the same steepness', correct: true },
-        { text: 'It gets steeper', why: r`Steepness is the job of $m.$ Changing $b$ alone leaves the tilt exactly as it was.` },
-        { text: 'It slides 3 to the right', why: r`$b$ is added to $y,$ so every point moves **up**, not sideways.` },
-        { text: 'It turns to slope downwards', why: r`The direction comes from the sign of $m.$ $b$ only moves the line up or down.` },
+        { text: 'Each height increases by 3.', correct: true },
+        { text: 'Each height increases by 4.', why: 'The old line already starts at 1. Compare the two starting heights.' },
+        { text: 'Each height is multiplied by 4.', why: 'At $x = 1$ the heights are 3 and 6. Four times 3 would be 12.' },
+        { text: 'The rise per step increases by 3.', why: 'Each step still adds 2. Compare the heights at $x = 0$ and $x = 1$ on each line.' },
       ],
-      explain: r`Adding 3 to $b$ adds 3 to every $y$-value, so the whole line moves up 3. Its slope is untouched.`,
+      explain: 'Both lines add $2x$ to a starting height. The starting heights differ by 3, so $(2x+4)-(2x+1)=3$ at every $x$. The lines have the same slope.',
     },
     {
       id: 'equation',
@@ -339,14 +339,9 @@ export default {
     {
       id: 'draw-line',
       type: 'interact',
-      title: 'Draw it yourself',
-      text: r`
-        Draw the line $\;y = -2x + 4.$
-
-        Put point **P** where the line crosses the $y$-axis. Then use the slope to place **Q** somewhere else on the line.
-      `,
+      review: true,
       widget: {
-        type: 'plot', ...TALL,
+        type: 'plot', ...CENTRED,
         fns: [{ expr: 'Py + (Qy - Py)/(Qx - Px)*(x - Px)', color: 'blue' }],
         points: [
           // the starting line falls gently, which keeps both coordinate labels clear of it
@@ -354,24 +349,29 @@ export default {
           { id: 'Q', x: 4, y: 0, drag: 'xy', snap: 1, color: 'violet', label: 'Q', coords: true },
         ],
       },
-      check: (s) => {
-        const onLine = (p) => p.y === -2 * p.x + 4;
-        if (s.Q.x === 0) return 'Move Q off the $y$-axis, so that the two points pin down a line.';
-        if (onLine(s.P) && onLine(s.Q)) return true;
-        if (!onLine(s.P)) return 'P should mark the $y$-intercept: the value of $y$ when $x = 0.$';
-        const slope = (s.Q.y - s.P.y) / (s.Q.x - s.P.x);
-        if (slope > 0) return 'Your line climbs. A slope of $-2$ goes *down* 2 for each step to the right.';
-        if (slope === 0) return 'Your line is flat. A slope of $-2$ goes down 2 for each step to the right.';
-        return slope < -2
-          ? 'P is right, but the line is too steep. It should go down just 2 for each step to the right.'
-          : 'P is right, but the line is not steep enough. It should go down 2 for each step to the right.';
+      gen: (rng) => {
+        const m = rng.pick([-2, -1, 1, 2]);
+        const b = rng.pick([-2, -1, 0, 2]);
+        const rise = upDown(m);
+        return {
+          text: r`Draw $y = ${linear(m, b)}$. Put **P** where the line crosses the $y$-axis. Place **Q** anywhere else on the line.`,
+          solution: { P: { x: 0, y: b }, Q: { x: 1, y: m + b } },
+          check: ({ P, Q }) => {
+            if (Q.x === 0) return 'Move Q off the $y$-axis. Two distinct points are needed.';
+            if (P.x !== 0 || P.y !== b) return 'P marks the intercept. What is $y$ when $x = 0$?';
+            if (Q.y === m * Q.x + b) return true;
+            const slope = (Q.y - P.y) / Q.x;
+            if (slope === 0) return `Your line is flat. For each step right, go ${rise}.`;
+            if (slope * m < 0) return `Your line ${slope > 0 ? 'climbs' : 'falls'}. For each step right, go ${rise}.`;
+            return `P is right. The line is ${Math.abs(slope) > Math.abs(m) ? 'too steep' : 'too shallow'}. For each step right, go ${rise}.`;
+          },
+          hints: [
+            r`The value of $y$ when $x = 0$ is $${b}$. Place P at $${point(0, b)}$.`,
+            `From P, go one step right and ${rise}.`,
+          ],
+          explain: r`The intercept gives $${point(0, b)}$. One step right and ${rise} gives $${point(1, m + b)}$. Stepping the other way gives $${point(-1, b - m)}$. Either second point fixes the same line.`,
+        };
       },
-      solution: { P: { x: 0, y: 4 }, Q: { x: 2, y: 0 } },
-      hints: [
-        r`When $x = 0,$ $y = -2 \times 0 + 4 = 4.$ So P belongs at $(0, 4).$`,
-        r`From $(0, 4)$ go 1 step right and 2 steps down, to $(1, 2).$ Any point you reach by repeating that move will do.`,
-      ],
-      explain: r`Start at the intercept, $(0, 4).$ The slope $-2$ says "1 across, 2 down", which leads to $(1, 2),$ then $(2, 0),$ then $(3, -2).$ Two points are enough to fix a straight line.`,
     },
     {
       id: 'minus-a-negative',

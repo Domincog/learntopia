@@ -272,6 +272,7 @@ export default {
     {
       id: 'estimate-exp',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const x = rng.pick([1, 0.5, -1, 2]);
@@ -334,22 +335,34 @@ export default {
     {
       id: 'sine-coeffs',
       type: 'fill',
-      title: 'Now a wave',
+      review: true,
+      keyboard: 'full',
+      title: 'The cubic term',
       text: r`
-        Build the Taylor polynomial of $f(x) = \sin x$. You know its derivatives go round in a
-        cycle: $\;\sin x \to \cos x \to -\sin x \to -\cos x \to \sin x$.
+        Build the degree-three Taylor polynomial of $f(x) = \sin x$ around
+        $x = 0$. Give the last answer as a fraction.
       `,
       template: r`
-        At $x = 0$: $\;f(0) =$ [[0]], $\;f'(0) =$ [[1]], $\;f''(0) =$ [[0]], $\;f'''(0) =$ [[-1]].
+        $f(0) =$ [[0]]
 
-        So up to degree 3 the polynomial is $x\,-\,x^3$ divided by [[6]].
+        $f'(0) =$ [[1]]
+
+        $f''(0) =$ [[0]]
+
+        $f'''(0) =$ [[-1]]
+
+        The coefficient of $x^3$ is [[-1/6]].
       `,
-      hints: [r`$\sin 0 = 0$ and $\cos 0 = 1$.`, r`The coefficient of $x^3$ is $f'''(0)$ divided by $3!$.`],
+      hints: [r`$\sin x \to \cos x \to -\sin x \to -\cos x$. Evaluate each at zero.`, r`The coefficient of $x^3$ is $f'''(0)$ divided by $3!$.`],
       explain: r`
         $\sin 0 = 0$, $\cos 0 = 1$, $-\sin 0 = 0$, $-\cos 0 = -1$, and then the cycle repeats.
-        Only the odd powers survive, with alternating signs:
+        The cubic term has coefficient $-1/3! = -1/6$. Only the odd powers
+        survive, with alternating signs.
 
         $$ \sin x \approx x - \frac{x^3}{3!} + \frac{x^5}{5!} - \frac{x^7}{7!} + \dots $$
+
+        Using the first two terms at 0.7 radians gives
+        $\sin 0.7 \approx \mathord{0.7 - \dfrac{0.343}{6}}$, about $0.6428$.
 
         Its first term alone is the $\sin x \approx x$ you met in *Trigonometry*.
       `,
@@ -367,11 +380,8 @@ export default {
         const error = Math.abs(exact - answer) < 5e-7 ? Math.abs(exact - answer).toFixed(8) : num(Math.abs(exact - answer), 6);
         return {
           text: r`
-            Near 0, $\;\sin x \approx x - \dfrac{x^3}{6}$ (with $x$ in radians).
-
-            For example, $\sin 0.7 \approx \mathord{0.7 - \dfrac{0.343}{6}}$, which is about $0.6428$.
-
-            **Use this to estimate $\sin ${x}$.** Round to 4 decimal places.
+            Use the degree-three Taylor polynomial for sine around zero
+            to estimate $\sin ${x}$ (in radians). Round to 4 decimal places.
           `,
           answer: Math.round(answer * 1e4) / 1e4,
           tolerance: 0.00004,
@@ -381,7 +391,7 @@ export default {
             [Math.round((x + cube / 6) * 1e4) / 1e4, r`The $x^3$ term is subtracted: the signs in the sine series alternate.`],
           ],
           hints: [
-            r`$${x}^3 = ${num(cube, 6)}$.`,
+            r`$\sin x \approx x - \dfrac{x^3}{6}$ (with $x$ in radians). Here $${x}^3 = ${num(cube, 6)}$.`,
             r`$\dfrac{${num(cube, 6)}}{6} \approx ${num(cube / 6, 6)}$. Subtract that from ${x}.`,
           ],
           explain: r`

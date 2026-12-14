@@ -123,6 +123,7 @@ export default {
     {
       id: 'decimal-to-percent',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       unit: '%',
       gen: (rng) => {
@@ -242,6 +243,7 @@ export default {
     {
       id: 'one-in-n',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const story = rng.pick([
@@ -376,6 +378,7 @@ export default {
     {
       id: 'percent-of',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const small = rng.bool(0.4);

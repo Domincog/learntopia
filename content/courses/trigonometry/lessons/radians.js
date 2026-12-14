@@ -331,6 +331,7 @@ export default {
     {
       id: 'arc-length',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       title: 'Arc length',
       gen: (rng) => {
@@ -340,8 +341,6 @@ export default {
         const answer = roundTo(rad * angle, 4);
         return {
           text: r`
-            An angle in radians is arc ÷ radius, so the arc is radius × angle: $\;s = r\theta$.
-
             ${story.text(num(rad), angle)} **${story.ask}**
           `,
           answer,
@@ -351,16 +350,17 @@ export default {
             [angle / rad, 'That divides the angle by the radius. The arc is the radius **times** the angle.'],
             [rad / angle, 'That divides the radius by the angle. The arc is the radius **times** the angle.'],
           ],
-          hints: [r`$s = r\theta$ with $r = ${num(rad)}$ and $\theta = ${angle}$. The angle is already in radians.`],
-          explain: r`$s = r\theta = ${num(rad)} \times ${angle} = ${num(answer)}$ ${story.unit}. No $\pi$ and no 360 in sight: that is what measuring in radians buys you.`,
+          hints: ['One radian sweeps out an arc as long as the radius. How many radius lengths does this angle cover?', r`$s = r\theta$ with $r = ${num(rad)}$ and $\theta = ${angle}$. The angle is already in radians.`],
+          explain: r`$s = r\theta = ${num(rad)} \times ${angle} = ${num(answer)}$ ${story.unit}. The angle in radians counts how many radius lengths fit along the arc.`,
         };
       },
     },
     {
       id: 'arc-degrees',
       type: 'numeric',
+      keyboard: 'full',
       stretch: true,
-      title: 'When the angle comes in degrees',
+      review: true,
       gen: (rng) => {
         const story = rng.pick(SLICES);
         const rad = rng.pick(story.radii);

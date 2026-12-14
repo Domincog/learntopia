@@ -292,6 +292,7 @@ export default {
     {
       id: 'light-time',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const c = rng.pick([

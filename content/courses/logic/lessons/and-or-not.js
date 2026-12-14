@@ -202,8 +202,8 @@ export default {
           text: blocks(
             `Suppose **P is ${word(p)}** and **Q is ${word(q)}**. Is this statement true or false?`,
             `> ${form.text}`,
-            form.usesOr && 'Remember that in logic “or” means *at least one*, possibly both.',
           ),
+          hints: form.usesOr ? ['In logic “or” allows both statements to be true.'] : [],
           options: [{ text: 'True', correct: value }, { text: 'False', correct: !value }],
           explain: `${form.work(p, q)}. So the whole statement is **${word(value)}**.`,
         };
@@ -264,11 +264,14 @@ export default {
     {
       id: 'de-morgan',
       type: 'interact',
+      review: true,
       title: 'Find the twin',
       text: `
-        Here is that column again, highlighted. Fill in the two new columns.
+        Sam says “It is false that I own both a cat and a dog.”
+        The highlighted column shows when that sentence is true.
 
-        **One of them will match the highlighted column exactly.** Which?
+        **Fill both empty columns.** Look for a statement that agrees
+        with Sam’s in every row.
       `,
       widget: {
         type: 'truth-table', vars: ['C', 'D'], legend: CAT_DOG,
@@ -349,16 +352,12 @@ export default {
       stretch: true,
       columns: 1,
       title: 'More than two',
-      text: `
-        “**Every** window is closed” is one long *and*: window 1 is closed, **and** window 2 is closed, **and** so on.
-
-        Let De Morgan loose on it. **What is the negation of “every window is closed”?**
-      `,
+      text: 'Each window is either open or closed. **What is the negation of “every window is closed”?**',
       options: [
         { text: 'At least one window is open', correct: true },
-        { text: 'Every window is open', why: 'That is the opposite extreme, not the negation. With one window open and the rest closed, both “every window is closed” and “every window is open” are false.' },
-        { text: 'No window is closed', why: 'That is “every window is open” in other words: far more than is needed to make the original false.' },
-        { text: 'At least one window is closed', why: 'That can be true together with the original, so it cannot be its negation.' },
+        { text: 'Every window is open', why: 'One open window and two closed ones would already disprove the claim.' },
+        { text: 'Exactly one window is open', why: 'Two open windows would also disprove it.' },
+        { text: 'At least one window is closed', why: 'If all are closed, this statement and the original can both be true.' },
       ],
       hints: ['How many windows have to be open before “every window is closed” stops being true?'],
       explain: `

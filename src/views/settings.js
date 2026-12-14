@@ -215,7 +215,7 @@ export default {
           options: [{ value: 0.85, label: 'Relaxed 85%' }, { value: 0.9, label: 'Balanced 90%' }, { value: 0.95, label: 'Thorough 95%' }],
           onChange: (v) => set((st) => { st.settings.retention = v; }),
         })),
-        row('Warm-up questions', 'Start a lesson with one or two due review questions from earlier in the same course.', toggle({
+        row('Warm-up questions', 'Start a lesson with up to two due questions. One can come from another course if the lesson uses that skill.', toggle({
           checked: s.settings.warmup !== false, label: 'Warm-up questions', onChange: (v) => set((st) => { st.settings.warmup = v; }),
         })),
         supportLink() ? row('Support note', `Show one short note about supporting ${config.name} when you finish a course. It never appears during a lesson.`, toggle({

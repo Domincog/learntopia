@@ -231,6 +231,7 @@ export default {
     {
       id: 'wave-equation',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const scene = rng.pick([
@@ -372,6 +373,7 @@ export default {
     {
       id: 'thunder',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const kind = rng.pick(['thunder', 'echo', 'delay']);

@@ -160,6 +160,7 @@ export default {
     {
       id: 'moves-practice',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       plain: true,
       gen: (rng) => {
@@ -264,6 +265,7 @@ export default {
     {
       id: 'two-signs',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       plain: true,
       gen: (rng) => {
@@ -396,6 +398,7 @@ export default {
     {
       id: 'sign-rule',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       plain: true,
       gen: (rng) => {
@@ -434,6 +437,7 @@ export default {
     {
       id: 'cold-snap',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       stretch: true,
       plain: true,

@@ -167,11 +167,12 @@ export default {
     {
       id: 'cos-sign',
       type: 'choice',
-      title: 'Where the minus sign comes from',
+      title: 'Moving left or right',
       text: r`
-        The $x$-coordinate of the point is $\cos\theta$, and it changes at the rate $-\sin\theta$.
+        Move the point anticlockwise. Its horizontal coordinate is $\cos\theta$.
 
-        **Where on the circle is the $x$-coordinate getting smaller?** Walk the point round and watch the orange readout.
+        Where is the horizontal velocity negative? Leave out the two points on
+        the horizontal axis.
       `,
       figure: {
         type: 'circle-velocity', deg: 45, step: 15, readouts: ['angle', 'across', 'sideways'],
@@ -179,15 +180,16 @@ export default {
       },
       columns: 1,
       options: [
-        { text: r`All along the upper half, from $\theta = 0$ to $\theta = \pi$`, correct: true },
-        { text: 'All along the right-hand half', why: r`On the lower right the point is heading right again: its $x$-coordinate is growing there.` },
-        { text: r`Only in the first quarter, from $0$ to $\frac{\pi}{2}$`, why: r`It keeps moving left in the second quarter too, all the way to $\theta = \pi$.` },
-        { text: 'Everywhere on the circle', why: r`On the lower half the point travels from left to right, so its $x$-coordinate grows.` },
+        { text: 'On the upper half', correct: true },
+        { text: 'On the right-hand half', why: 'On the lower right the point moves right, so its $x$-coordinate increases.' },
+        { text: 'Only in the first quarter', why: 'Try an angle of 135°. The point is still moving left.' },
+        { text: 'Everywhere on the circle', why: 'Going round the lower half carries the point back to the right.' },
       ],
       explain: r`
-        A point walking counter-clockwise travels **right to left** across the top of the circle,
-        so its $x$-coordinate falls there. That is where $\sin\theta$ is positive, which makes
-        $-\sin\theta$ negative. Along the bottom it travels back to the right.
+        From 0 to $\pi$ radians the point moves left. In between those two
+        angles, $\sin\theta$ is positive and the horizontal velocity $-\sin\theta$
+        is negative. At the two ends the motion is vertical, so the horizontal
+        velocity is zero. On the lower half the point moves right.
       `,
     },
     {
@@ -224,6 +226,7 @@ export default {
     {
       id: 'values',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const sine = rng.bool();
@@ -291,38 +294,33 @@ export default {
     {
       id: 'degrees',
       type: 'choice',
-      title: 'Why calculus insists on radians',
+      title: 'A slope in degrees',
       text: r`
-        Suppose the angle were measured in **degrees**. One cycle now takes 360 units instead
-        of 6.28, and the tangent at 0 needs a run of about 57 to climb by 1: its slope is not 1 but about 0.0175.
-
-        In *Trigonometry*, 180° was $\pi$ radians. So $x$ degrees is $x$ times a fixed number
-        of radians, and this curve is a sine wave with something inside.
-
-        **Where does the number 0.0175 come from?**
+        A graph plots the sine of an angle against the angle in **degrees**.
+        The unit on the horizontal axis has changed. What is the exact slope
+        at 0°?
       `,
       figure: {
         type: 'plot', x: [-90, 450], y: [-1.5, 1.5], xStep: 90, yStep: 0.5, ...bottomAxis([0, 90, 180, 270, 360].map((d) => [d, `${d}°`]), -1.5),
         fns: [{ expr: 'sind(x)', color: 'blue' }],
         tangents: [{ fn: 0, at: 0, color: 'orange' }],
-        readouts: [{ label: 'slope at 0', expr: 'd0(0)', digits: 4, color: 'orange' }],
-        alt: 'The sine wave drawn against an angle in degrees, from minus 90 to 450. Its tangent at 0 is very shallow: the slope there is 0.0175.',
+        alt: 'The sine wave drawn against an angle in degrees, from minus 90 to 450. The tangent at 0 passes through the origin and rises about one unit over 57 degrees.',
       },
       columns: 1,
       options: [
-        { text: r`It is $\frac{\pi}{180}$: the size of one degree, in radians`, correct: true },
-        { text: r`It is $\frac{1}{360}$: one over a full turn`, why: r`$\frac{1}{360} \approx 0.0028$, which is much smaller than the readout.` },
-        { text: r`It is $\frac{1}{90}$: one over a quarter turn`, why: r`$\frac{1}{90} \approx 0.0111$. Close, but the readout says 0.0175.` },
+        { text: '$\\frac{\\pi}{180}$', correct: true },
+        { text: '$\\frac{1}{360}$', why: '$\\frac{1}{360} \\approx 0.0028$ turns make one degree. The derivative formula takes the angle in radians. One turn has $2\\pi$ radians.' },
+        { text: '$\\frac{1}{90}$', why: '$\\frac{1}{90} \\approx 0.0111$ gives the average slope from 0° to 90°. The tangent at 0° is steeper.' },
+        { text: '$\\frac{\\pi}{360}$', why: '$\\frac{\\pi}{360} \\approx 0.0087$ would make a full turn equal to $\\pi$ radians. A full turn is $2\\pi$.' },
       ],
-      hints: [r`$x$ degrees is $\frac{\pi}{180}x$ radians, so this curve is $\sin\!\left(\frac{\pi}{180}x\right)$. The chain rule multiplies the slope by the rate of the inside.`],
+      hints: [r`How many radians make a half turn? Convert one degree into radians.`, r`$x$ degrees is $\frac{\pi}{180}x$ radians, so this curve is $\sin\!\left(\frac{\pi}{180}x\right)$. The chain rule multiplies the slope by the rate of the inside.`],
       explain: r`
-        In degrees the curve is $\sin\!\left(\frac{\pi}{180}x\right)$, a chain with inside
-        $\frac{\pi}{180}x$. The chain rule gives its derivative: $\frac{\pi}{180}\cos\!\left(\frac{\pi}{180}x\right)$,
-        which at 0 is $\frac{\pi}{180} \approx 0.01745$.
+        A half turn is 180° or $\pi$ radians, so one degree is
+        $\frac{\pi}{180}$ radians. The curve is $y=\sin\!\left(\frac{\pi}{180}x\right)$.
 
-        In degrees, every derivative of a sine or cosine would drag that awkward factor along.
-        In radians the factor is exactly 1. That is the promise *Trigonometry* made: calculus
-        measures angles in radians, and from here on so do we.
+        By the chain rule the slope is $\frac{\pi}{180}\cos\!\left(\frac{\pi}{180}x\right)$.
+        At zero the cosine is 1. That leaves $\frac{\pi}{180} \approx 0.01745$
+        per degree, compared with 1 per radian.
       `,
     },
     {
@@ -433,15 +431,13 @@ export default {
       id: 'spring',
       type: 'choice',
       review: true,
-      title: 'The signature of a swing',
+      title: 'A weight on a spring',
       text: r`
-        A weight bobs up and down on a spring. In suitable units its position is $\sin t$, so
-        its acceleration, the second derivative, is $-\sin t$: always *minus the position*.
+        A weight bobs up and down. Its [position]{.blue} relative to the
+        middle is $y = \sin t$. The dashed line shows [acceleration]{.red}.
 
-        That is how a spring behaves: the further the weight is from the middle, the harder
-        it is pulled back. The graph shows its [position]{.blue} and its [acceleration]{.red}.
-
-        **When is the weight being pulled back hardest?**
+        When is the **magnitude** of the acceleration greatest? Count
+        upward and downward acceleration equally.
       `,
       figure: {
         type: 'plot', x: [0, 13], y: [-1.5, 1.5], xStep: PI, yStep: 0.5, xLabel: 't', ...piAxis([[1], [2], [3], [4]], -1.5),
@@ -453,16 +449,19 @@ export default {
       },
       columns: 1,
       options: [
-        { text: 'At the top and the bottom of its swing, where it is furthest from the middle', correct: true },
-        { text: 'As it passes through the middle', why: 'In the middle the position is 0, so the acceleration is 0 too. The weight is moving fastest there, but for that instant there is no net pull on it.' },
-        { text: 'The pull is the same the whole time', why: 'Drag the point: the acceleration swings between −1 and 1. It is always the position with its sign flipped.' },
+        { text: 'At the top and the bottom', correct: true },
+        { text: 'At both middle crossings', why: 'Speed peaks in the middle. Acceleration is zero there.' },
+        { text: 'Halfway from centre to either end', why: 'Halfway to either end the magnitude is 0.5. Follow the dashed curve to a turning point.' },
+        { text: 'Only at the lowest point', why: 'Acceleration is positive there. At the top it is equally strong and points down.' },
       ],
       explain: r`
-        The acceleration is largest where the position is largest, and it always points back
-        towards the middle. That pull overshoots, and (with no friction to stop it) the weight swings to and fro for ever.
+        Differentiate twice. Velocity is $\cos t$ and acceleration is
+        $-\sin t$. At the top the acceleration is $-1$. At the bottom it
+        is $+1$. Both have magnitude 1 and point back towards the middle.
 
-        $y'' = -y$ is the signature of oscillation. Whenever something is pulled back in proportion
-        to how far it has strayed, sines and cosines appear.
+        At either turning point the weight is briefly at rest, even though
+        its velocity is changing fastest. As it passes the middle it moves
+        fastest and its acceleration is zero.
       `,
     },
     {

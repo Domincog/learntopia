@@ -345,6 +345,7 @@ export default {
     {
       id: 'two-points',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const m = rng.pick([-4, -3, -2, -1, 1, 2, 3, 4, 5]);
@@ -376,6 +377,7 @@ export default {
     {
       id: 'read-slope',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const [rise, run] = rng.pick([[1, 2], [-1, 2], [3, 2], [-3, 2], [2, 1], [-2, 1], [1, 1], [-1, 1], [3, 1]]);

@@ -172,6 +172,7 @@ export default {
     {
       id: 'circumference',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const story = rng.pick(circumferenceStories);
@@ -219,15 +220,14 @@ export default {
     {
       id: 'from-radius',
       type: 'numeric',
-      title: 'From the centre out',
+      keyboard: 'full',
+      review: true,
       gen: (rng) => {
         const story = rng.pick(radiusStories);
         const rad = rng.pick(story.sizes);
         const answer = round(2 * PI * rad, 1);
         return {
           text: r`
-            The **radius** of a circle is the distance from its centre to its edge: half the diameter.
-
             ${story.setup(rad)} ${story.ask}
 
             Use $\pi \approx 3.14$, and round to 1 decimal place if you need to.
@@ -368,6 +368,7 @@ export default {
     {
       id: 'area',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const story = rng.pick(areaStories);

@@ -10,7 +10,10 @@ import { makeRng } from '../src/core/rng.js';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 
-const words = (parts) => (mdText(parts.filter(Boolean).join('\n')).match(/[\p{L}\p{N}]+(?:['’.,-][\p{L}\p{N}]+)*/gu) || []).length;
+// Count the terms being grouped. "Open bracket" and "close bracket" are
+// instructions for a voice, not four extra words of prose on the screen.
+const words = (parts) => (mdText(parts.filter(Boolean).join('\n'))
+  .replace(/\b(?:open|close) bracket\b/g, '').match(/[\p{L}\p{N}]+(?:['’.,-][\p{L}\p{N}]+)*/gu) || []).length;
 const lines = (code = '') => code.split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
 
 // The successful route through a step, including the explanation. Never

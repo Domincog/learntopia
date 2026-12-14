@@ -126,6 +126,7 @@ export default {
     {
       id: 'chain-gen',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const a = rng.int(2, 5);
@@ -484,6 +485,7 @@ export default {
       id: 'one-weight',
       stretch: true,
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const on = rng.bool(0.6);

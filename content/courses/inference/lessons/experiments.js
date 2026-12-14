@@ -336,6 +336,7 @@ export default {
     {
       id: 'ab-read',
       type: 'fill',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const t = rng.pick(AB_TESTS);

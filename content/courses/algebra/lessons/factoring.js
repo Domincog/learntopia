@@ -353,6 +353,7 @@ export default {
     {
       id: 'solve',
       type: 'fill',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const r1 = rng.intExcept(-7, 5, [0]);

@@ -263,6 +263,7 @@ export default {
     {
       id: 'cos-side',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         for (let attempt = 0; attempt < 60; attempt++) {
@@ -337,11 +338,9 @@ export default {
         const cosC = top / (2 * a * b);
         return {
           text: r`
-            Rearranged for the angle, the law of cosines reads $\;\cos C = \dfrac{a^2 + b^2 - c^2}{2ab}$.
-
             A triangle has sides $a = ${a}$, $b = ${b}$ and $c = ${c}$. **How big is the angle $C$, the one facing the side $c$?**
 
-            You know these: $\cos 60^\circ = 0.5$, $\;\cos 90^\circ = 0$, $\;\cos 120^\circ = -0.5$.
+            Useful values are $\cos 60^\circ = 0.5$, $\;\cos 90^\circ = 0$, $\;\cos 120^\circ = -0.5$.
           `,
           answer: C,
           prefix: '$C =$',
@@ -350,6 +349,7 @@ export default {
             ? r`$\cos C$ comes out as $+0.5$. A positive cosine means an angle below 90°.`
             : r`$\cos C$ comes out as $-0.5$. A negative cosine means an angle above 90°.`]].filter(([v]) => v !== C),
           hints: [
+            r`With all three sides known, use the law of cosines. For the angle facing $c$ it gives $\cos C = \dfrac{a^2 + b^2 - c^2}{2ab}$.`,
             r`$\cos C = \dfrac{${a}^2 + ${b}^2 - ${c}^2}{2 \times ${a} \times ${b}} = \dfrac{${a * a} + ${b * b} - ${c * c}}{${2 * a * b}}$`,
             r`That is $\dfrac{${top}}{${2 * a * b}} = ${num(cosC)}$. Which angle has that cosine?`,
           ],
@@ -506,6 +506,7 @@ export default {
     {
       id: 'sin-side',
       type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         for (let attempt = 0; attempt < 80; attempt++) {
@@ -551,6 +552,7 @@ export default {
     {
       id: 'ship-distance',
       type: 'numeric',
+      keyboard: 'full',
       stretch: true,
       gen: (rng) => {
         for (let attempt = 0; attempt < 80; attempt++) {

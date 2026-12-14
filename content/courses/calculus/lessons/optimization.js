@@ -400,7 +400,7 @@ export default {
       id: 'edges',
       type: 'choice',
       review: true,
-      title: 'Check the edges',
+      title: 'A restricted interval',
       text: r`
         Sometimes only part of a curve is allowed. Take $f(x) = x^2 - 2x$, but only for $x$
         from 0 to 4. Its derivative, $2x - 2$, is zero at $x = 1$.
@@ -412,7 +412,7 @@ export default {
         fns: [{ expr: 'x^2 - 2x', from: 0, to: 4, color: 'blue' }],
         points: [{ x: 0, on: 0, color: 'ink' }, { x: 1, on: 0, color: 'orange' }, { x: 4, on: 0, color: 'ink' }],
         vlines: [{ x: 0, dashed: true }, { x: 4, dashed: true }],
-        alt: 'A piece of a U-shaped curve from x = 0 to x = 4. It dips to its lowest point at x = 1 and is highest at the right-hand end, x = 4.',
+        alt: 'A U-shaped curve passes through (0, 0), (1, −1), (2, 0) and (4, 8).',
       },
       options: [
         { text: r`At $x = 4$, the right-hand edge`, correct: true },
@@ -459,6 +459,48 @@ export default {
           { x: 0, y: 0, text: 'an end', dx: -10, dy: -10, anchor: 'end' },
         ],
         alt: 'The piece of the U-shaped curve from x = 0 to x = 4 again. Its lowest point, at x = 1, has a level tangent and is labelled "slope 0: the lowest point". Its highest point is the right-hand end, at x = 4, labelled "largest: an end".',
+      },
+    },
+    {
+      id: 'restricted',
+      type: 'numeric',
+      review: true,
+      title: 'A limit on the width',
+      gen: (rng) => {
+        // For a fixed perimeter the square may be too wide or too narrow for the site.
+        const h = rng.int(4, 7);
+        const [lo, hi] = rng.pick([[h - 3, h - 1], [h - 2, h + 1], [h + 1, h + 3], [h - 1, h + 2]]);
+        const area = (x) => x * (2 * h - x);
+        const allowed = lo <= h && h <= hi;
+        const answer = Math.max(lo, Math.min(h, hi));
+        return {
+          text: r`
+            You have ${4 * h} m of edging for a rectangular garden.
+            Using it all gives area $A(x) = ${2 * h}x - x^2$ square metres
+            for a width of $x$ metres.
+
+            The site allows any width from **${lo} m to ${hi} m**, including
+            those two widths. Which width gives the largest area?
+          `,
+          prefix: '$x =$',
+          unit: 'm',
+          answer,
+          wrong: [
+            ...(!allowed ? [[h, 'That square would have the greatest area if it fitted. Check the permitted widths.']] : []),
+            [area(answer), 'That is the area in square metres. Which width gives that area?'],
+          ],
+          hints: [
+            'Find the width where the slope is zero. Is it allowed? The two ends of the interval are candidates too.',
+            r`$A'(x) = ${2 * h} - 2x$ is zero at $x = ${h}$. Compare the areas at all the permitted candidates.`,
+          ],
+          explain: r`
+            The derivative $${2 * h} - 2x$ changes from positive to negative
+            at $x = ${h}$. ${allowed ? `That width fits and gives ${area(h)} m².` : 'That width is outside the permitted range.'}
+
+            At the ends, $A(${lo}) = ${area(lo)}$ and $A(${hi}) = ${area(hi)}$.
+            The largest allowed area is **${area(answer)} m²** at a width of **${answer} m**.
+          `,
+        };
       },
     },
     {

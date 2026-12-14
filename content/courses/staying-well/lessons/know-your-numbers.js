@@ -286,6 +286,7 @@ export default {
     {
       id: 'bmi',
       type: 'numeric',
+      keyboard: 'full',
       title: 'A number for populations',
       gen: (rng) => {
         const [height, weight] = rng.pick(BODIES);

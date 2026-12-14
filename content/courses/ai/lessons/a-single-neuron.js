@@ -128,6 +128,7 @@ export default {
     {
       id: 'work-the-sum',
       type: 'fill',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         let w1; let w2; let b; let x1; let x2; let score;

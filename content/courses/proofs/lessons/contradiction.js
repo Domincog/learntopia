@@ -470,6 +470,7 @@ export default {
     {
       id: 'root-four',
       type: 'choice',
+      review: true,
       stretch: true,
       title: 'The same proof, for the wrong number',
       text: r`
@@ -493,8 +494,8 @@ export default {
       hints: [r`Is it true that a number whose square is divisible by 4 must itself be divisible by 4? Try $p = 2$.`],
       explain: r`
         Line 3. "$p^2$ is divisible by 4" does not force "$p$ is divisible by 4": for $p = 2$,
-        the square is 4 but 2 is not divisible by 4. (For divisibility by 2 the step *is* sound:
-        you proved it.)
+        the square is 4 but 2 is not divisible by 4. Divisibility by 2 works differently.
+        An odd number has an odd square, so an even square forces an even number.
 
         Done honestly, $p^2 = 4q^2$ only gives $p = 2q$, so $\frac{p}{q} = 2$. No contradiction, which is as it should be.
       `,
@@ -502,28 +503,25 @@ export default {
     {
       id: 'reflect',
       type: 'reflect',
-      text: r`
-        A proof by contradiction starts from something that turns out to be false.
-
-        **Why is that not cheating?**
+      text: `
+        Use contradiction to prove there is **no largest positive even
+        number**. Write your argument before comparing. Name the assumption
+        you make and show exactly where it leads to a clash.
       `,
       model: r`
-        Because the false statement is never claimed. It is only *supposed*, to see where it leads.
+        Suppose $N$ is the largest positive even number. It is twice some
+        positive whole number $k$. Then $N + 2 = 2(k + 1)$ is positive
+        and even too. It is larger than $N$, contradicting our assumption.
 
-        Sound steps cannot turn a truth into an impossibility. So if a supposition leads, by sound
-        steps, to something impossible, the supposition must be false and its opposite true. A
-        detective rules out a suspect the same way: "if she had done it, she would have been in
-        two places at once."
-
-        The one thing to watch is that every step in between really is sound. Otherwise the
-        contradiction may be your own mistake, as in the "proof" that 2 = 1.
+        A larger number alone would not do. The argument has to show
+        that the larger number is even. Adding 1 would lose that property.
       `,
     },
   ],
   recap: [
     'To prove a claim by contradiction: **suppose the opposite**, follow sound steps, and reach something impossible.',
     'No fraction squares to 2: a fraction in lowest terms that did would have an even top *and* an even bottom.',
-    'There is no smallest positive fraction (halve it) and no largest prime (multiply them all and add 1).',
+    'There is no smallest positive fraction (halve it) and no largest prime (multiply a proposed complete list and add 1 to force a missing prime factor).',
     'A contradiction only blames the supposition if every other step was sound. Dividing by zero is not.',
   ],
   next: 'Next: how two small arguments can prove infinitely many statements at once. Bring dominoes.',
