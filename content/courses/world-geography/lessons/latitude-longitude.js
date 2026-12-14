@@ -7,11 +7,21 @@ import { MEDIA } from '../../../media/world-geography/index.js';
 import { CITIES, CLOCKS, MEGACITIES, EVENTS, TILT, POLAR_CIRCLE, KM_PER_DEGREE, latText, lonText, coordText, howFarOff, countryName, theName } from '../helpers.js';
 
 const GRID = {
-  graticule: 30,
+  projection: 'equirectangular', aspect: 1.82, graticule: 30,
   parallels: ['equator', ...[60, 30, -30, -60].map((lat) => ({ lat, label: `${Math.abs(lat)}° ${lat > 0 ? 'N' : 'S'}`, dashed: true, color: 'gray' }))],
   meridians: ['prime', ...[-120, -60, 60, 120].map((lon) => ({ lon, label: `${Math.abs(lon)}° ${lon > 0 ? 'E' : 'W'}`, dashed: true, color: 'gray' }))],
 };
-const flip = (text, a, b) => (text.endsWith(a) ? text.replace(new RegExp(`${a}$`), b) : text.replace(new RegExp(`${b}$`), a));
+// The dot is about 18° across on the smallest supported screen. Accept whole-degree
+// estimates around its centre. The first answer is the value shown on reveal.
+function estimates(value, maximum) {
+  const n = Math.abs(Math.round(value));
+  const options = [n];
+  for (let d = 1; d <= 10; d++) {
+    if (n - d >= 0) options.push(n - d);
+    if (n + d <= maximum) options.push(n + d);
+  }
+  return options.join(';');
+}
 const clock = (h) => `${String(h).padStart(2, '0')}:00`;
 const eventAt = (key, extra = {}) => ({ year: EVENTS[key].year, label: EVENTS[key].label, ...extra });
 // The city of the worked example: not one of CITIES, so that no generated question can repeat it.
@@ -66,11 +76,11 @@ export default {
       type: 'info',
       title: 'Reading an address off a flat map',
       text: `
-        On a flat map the same grid looks like squared paper. The Equator and the prime meridian are drawn bold; here the other lines are 30° apart.
+        This map puts north at the top and draws a square grid. Start where the two bold lines cross. Each grid interval is 30°. Half a gap is about 15°.
 
         :::example Where is the red marker?
-        1. It is **below** the Equator, so its latitude is **S**. It lies a little short of the 30° S line: about ${latText(EXAMPLE_CITY.at[1])}.
-        2. It is **left** of the prime meridian, so its longitude is **W**. It lies between the 30° and 60° lines: about ${lonText(EXAMPLE_CITY.at[0])}.
+        1. It is **below** the Equator, so its latitude is **S**. A little short of the first line is roughly 25°. The city’s latitude is ${latText(EXAMPLE_CITY.at[1])}.
+        2. It is **left** of the prime meridian, so its longitude is **W**. Halfway between the 30° and 60° lines gives about 45°. The city’s longitude is ${lonText(EXAMPLE_CITY.at[0])}.
         3. Latitude first: **${coordText(EXAMPLE_CITY.at)}**. That is ${EXAMPLE_CITY.name}, in ${countryName(EXAMPLE_CITY.country)}.
         :::
       `,
@@ -82,28 +92,30 @@ export default {
     },
     {
       id: 'read-coords',
-      type: 'choice',
+      type: 'fill',
       review: true,
+      keyboard: 'full',
+      plain: true,
       gen: (rng) => {
         const city = rng.pick(CITIES);
-        const lat = latText(city.at[1]);
-        const lon = lonText(city.at[0]);
-        const ns = city.at[1] > 0 ? 'north' : 'south';
-        const ew = city.at[0] > 0 ? 'east' : 'west';
+        const [lon, lat] = city.at;
+        const ns = lat > 0 ? 'north' : 'south';
+        const ew = lon > 0 ? 'east' : 'west';
+        const steps = (degrees) => (Math.abs(degrees) / 30).toFixed(1);
         return {
-          text: 'The grid lines on this map are 30° apart, and some are labelled. The Equator and the prime meridian are drawn bold. **Which are the coordinates of the red marker?**',
+          text: 'Estimate the coordinates of the **centre** of the red dot. North is up. Each gap between grid lines is 30°. Enter whole degrees and choose the directions. Within 10° on each number counts.',
           figure: {
-            type: 'world-map', ...GRID, zoom: false,
+            type: 'world-map', ...GRID,
             markers: [{ at: city.at, color: 'red', size: 'l' }],
-            alt: `A world map with grid lines every 30 degrees. A red marker stands ${ns} of the Equator and ${ew} of the prime meridian.`,
+            alt: `From the crossing of the two bold zero lines, the centre of the dot is about ${steps(lat)} grid spaces ${lat > 0 ? 'up' : 'down'} and ${steps(lon)} spaces to the ${lon > 0 ? 'right' : 'left'}.`,
           },
-          options: [
-            { text: `${lat}, ${lon}`, correct: true },
-            { text: `${flip(lat, 'N', 'S')}, ${lon}`, why: `The marker is ${ns} of the Equator, so its latitude is ${ns === 'north' ? 'N' : 'S'}.` },
-            { text: `${lat}, ${flip(lon, 'E', 'W')}`, why: `The marker is ${ew} of the prime meridian, so its longitude is ${ew === 'east' ? 'E' : 'W'}.` },
-            { text: `${flip(lat, 'N', 'S')}, ${flip(lon, 'E', 'W')}`, why: 'That point is on the opposite side of both bold lines.' },
-          ],
-          explain: `The marker is ${ns} of the Equator and ${ew} of the prime meridian: **${lat}, ${lon}**. That is ${city.name}, ${countryName(city.country)}.`,
+          template: `
+            Latitude [[${estimates(lat, 90)}]]° [[${lat > 0 ? '*N|S' : 'N|*S'}]]
+
+            Longitude [[${estimates(lon, 180)}]]° [[${lon > 0 ? '*E|W' : 'E|*W'}]]
+          `,
+          hints: ['Start at the intersection of the bold lines. Count gaps up or down first, then left or right.', `The dot is roughly ${steps(lat)} grid spaces ${ns} and ${steps(lon)} spaces ${ew} of the crossing. Multiply each by 30.`],
+          explain: `Count about ${steps(lat)} gaps ${ns} of the Equator and ${steps(lon)} gaps ${ew} of the prime meridian. The dot marks **${city.name}**, ${countryName(city.country)}. Its position rounded to whole degrees is **${coordText(city.at)}**.`,
         };
       },
     },
@@ -118,7 +130,7 @@ export default {
         const [lon, lat] = city.at;
         return {
           text: `
-            The line under the map reports where the pin is, like the screen of a satellite navigator.
+            Find a spot on the grid first. Then use the numbers under the map to adjust your pin.
 
             **Move the pin to ${coordText(city.at)}** and see which city you have found. Within 1,000 km counts.
           `,
@@ -132,14 +144,14 @@ export default {
             if (s.km <= 1000) return true;
             if (s.pin[1] * lat < 0) return `Your pin is ${s.pin[1] > 0 ? 'north' : 'south'} of the Equator. ${lat > 0 ? 'N' : 'S'} means ${lat > 0 ? 'north' : 'south'} of it.`;
             if (s.pin[0] * lon < 0) return `Your pin is ${s.pin[0] > 0 ? 'east' : 'west'} of the prime meridian. ${lon > 0 ? 'E' : 'W'} means ${lon > 0 ? 'east' : 'west'} of it.`;
-            return `Right quarter of the map, but ${howFarOff(s.pin, city.at)}. Watch the numbers under the map as you move the pin.`;
+            return `Your pin is ${howFarOff(s.pin, city.at)}. Watch the numbers under the map as you move the pin.`;
           },
           solution: { pin: city.at },
           hints: [
             `${lat > 0 ? 'N' : 'S'} puts you ${lat > 0 ? 'above' : 'below'} the Equator; ${lon > 0 ? 'E' : 'W'} puts you to the ${lon > 0 ? 'right' : 'left'} of the prime meridian.`,
             `Find ${latText(lat)} between the labelled lines first, then slide along to ${lonText(lon)}.`,
           ],
-          explain: `${coordText(city.at)} is the address of **${city.name}**, ${countryName(city.country)}. Every place on Earth has one, and no two places share it.`,
+          explain: `${coordText(city.at)} puts you near **${city.name}**, ${countryName(city.country)}. Rounded coordinates cover a whole area. To find one building you’d need more digits.`,
         };
       },
     },
@@ -205,7 +217,7 @@ export default {
       type: 'info',
       title: 'Longitude is a difference in time',
       text: `
-        Nothing in the sky marks longitude. But the Earth spins: once round, 360°, every 24 hours. That is **15° every hour**. The Sun reaches places to the east first, so noon arrives one hour later for every 15° you go west.
+        For this model, imagine the Sun crossing 360° of longitude at a steady rate in 24 hours. That’s **15° every hour**. Local noon arrives one hour later for every 15° you go west. Real observations need small corrections because the Sun’s apparent motion varies through the year.
 
         :::example A ship's noon
         A ship's clock keeps Greenwich time. When the Sun is highest over the ship, the clock reads 22:00 on the 24-hour clock: ten at night.
@@ -234,13 +246,13 @@ export default {
         const reads = west ? 12 + hours : 12 - hours;
         return {
           text: `
-            Nothing in the sky marks longitude, because the Earth spins: it turns through 360° every 24 hours, which is **15° every hour**. But that gives another way in. Noon, when the Sun is highest, arrives one hour later for every 15° you go west.
+            Use a simple model in which the Sun crosses 360° of longitude at a steady rate in 24 hours.
 
             A ship carries a clock set to Greenwich time. At the ship's own noon, the clock reads **${clock(reads)}**.
           `,
           template: `The ship is [[${hours * 15}]]° [[${west ? 'east|*west' : '*east|west'}]] of Greenwich.`,
           hints: [`The clock and the Sun disagree by ${hours} ${hours === 1 ? 'hour' : 'hours'}. Each hour is 15°.`, west ? 'Greenwich had its noon first, so the ship is further along the Sun\'s westward path.' : 'It is not yet noon at Greenwich, so the Sun reached the ship first: the ship is to the east.'],
-          explain: `The clock shows ${hours} ${hours === 1 ? 'hour' : 'hours'} ${west ? 'after' : 'before'} noon at Greenwich, and $${hours} \\times 15 = ${hours * 15}$. The Sun reaches places to the east first, so the ship is at **${hours * 15}° ${west ? 'W' : 'E'}**. Know the time at Greenwich, and you know your longitude.`,
+          explain: `The clock shows ${hours} ${hours === 1 ? 'hour' : 'hours'} ${west ? 'after' : 'before'} noon at Greenwich, and $${hours} \\times 15 = ${hours * 15}$. The Sun reaches places to the east first, so the ship is at **${hours * 15}° ${west ? 'W' : 'E'}**. At the same instant places to the west are earlier in their solar day.`,
         };
       },
     },
@@ -249,7 +261,7 @@ export default {
       type: 'numeric',
       title: 'The catch',
       text: `
-        So longitude needs only a clock that keeps Greenwich time through a whole voyage. In ${EVENTS.longitudeAct.year} no such clock existed: pendulums go wild on a rolling ship. That year the British Parliament offered a fortune, 20,000 pounds, for a way to find longitude to within **half a degree** after sailing to the Caribbean.
+        A ship’s rolling motion can upset a pendulum clock. In ${EVENTS.longitudeAct.year} the British Parliament offered up to £20,000 for a method that could find longitude to within **half a degree** on a voyage to the Caribbean.
 
         The Earth turns 15° in an hour, so 1° in 4 minutes. **How many minutes may the clock be wrong, at most, for half a degree?**
       `,
@@ -257,7 +269,7 @@ export default {
       unit: 'minutes',
       wrong: [[8, 'That is the time for 2°. Half a degree takes half as long as one degree.'], [4, 'Four minutes is a whole degree. The prize asked for half of that.'], [30, 'Half a degree is 30 minutes of *arc*, a measure of angle. The question is about minutes of time.']],
       hints: ['One degree takes 4 minutes. Half a degree takes…'],
-      explain: 'Two minutes, after six weeks of heat, cold, damp and a pitching deck: about three seconds a day. The best clocks on land could not do that. Most experts expected the answer to come from astronomy instead.',
+      explain: 'Half of 4 minutes is **2 minutes**. On a six-week voyage that allows 120 ÷ 42, just under 3 seconds of error per day if the clock steadily gains or loses time.',
     },
     {
       id: 'harrison',
@@ -265,9 +277,9 @@ export default {
       mode: 'predict',
       title: 'The clockmaker',
       text: `
-        John Harrison, a carpenter's son from the north of England who had taught himself clockmaking, gave forty years of his life to that prize. Here are his first sea clock, finished in 1735, and the works of his fourth, finished in 1759: no longer a clock at all, but a large watch.
+        Look at two of John Harrison’s marine timekeepers. H1 used a pair of linked balances. H4 used the mechanism of a much smaller watch with a fast-moving balance.
 
-        **Which one do you think kept better time at sea?**
+        **Which kept time more accurately on its sea trial?**
       `,
       figure: [
         photo(MEDIA['harrison-h1'], { alt: 'A large machine of polished brass in a museum case: a heavy frame of plates, rods and wheels, with four separate dials set in an ornate oval face.', caption: 'H1: 34 kg, over 60 cm tall', maxWidth: 300 }),
@@ -279,9 +291,9 @@ export default {
         { text: 'The oversized watch, H4', correct: true },
       ],
       explain: `
-        The watch. Harrison spent decades taming big, slow machines before he saw that a small balance beating fast is hardly disturbed by a ship's motion. On a voyage to Jamaica in ${EVENTS.harrisonH4.year} and 1762, H4 lost about **five seconds in 81 days**.
+        H4, the watch. On a voyage to Jamaica in ${EVENTS.harrisonH4.year}–62 its error was about **five seconds** after more than two months. Compare that with the two minutes allowed for an error of half a degree.
 
-        The authorities were slow to believe a clockmaker had beaten the astronomers. Harrison was 80 when Parliament finally settled with him, in 1773. By then Captain Cook was carrying a copy of H4 round the world.
+        The trial tested the idea that you could carry a reference time across the ocean. Other navigators also calculated longitude by measuring the Moon’s position relative to other objects in the sky.
       `,
     },
     {
@@ -291,7 +303,7 @@ export default {
       text: `
         A clock tells you the time *somewhere*; many countries used their own capital as zero. As railways and telegraph cables tied the world together, that became a nuisance, and in ${EVENTS.greenwich.year} delegates from about 25 countries met to pick one line.
 
-        **Drag the two cards to their places.** Within 50 years counts.
+        **Drag the two cards to their places.** Within 25 years counts.
       `,
       widget: {
         type: 'timeline', from: 1450, to: 2000, step: 50, snap: 5,
@@ -309,12 +321,12 @@ export default {
       check: (s) => {
         if (!s.complete) return 'Place both cards on the line.';
         const { watch, greenwich } = s.placed;
-        if (Math.abs(watch - EVENTS.harrisonH4.year) > 50) {
+        if (Math.abs(watch - EVENTS.harrisonH4.year) > 25) {
           return watch < EVENTS.harrisonH4.year
             ? 'Harrison\'s watch is later than that. The prize it answered was offered in 1714.'
             : 'Harrison\'s watch is earlier than that: it sailed a generation before the French Revolution.';
         }
-        if (Math.abs(greenwich - EVENTS.greenwich.year) > 50) {
+        if (Math.abs(greenwich - EVENTS.greenwich.year) > 25) {
           return greenwich < EVENTS.greenwich.year
             ? 'The world agreed on Greenwich later than that: in the age of railways and the telegraph.'
             : 'Greenwich was chosen earlier than that: before aeroplanes, in the age of railways and the telegraph.';
@@ -323,24 +335,22 @@ export default {
       },
       solution: { placed: { watch: 1760, greenwich: 1885 } },
       hints: ['The watch sailed about a generation before the French Revolution. The meridian was agreed about a century after it.'],
-      explain: `
-        H4 crossed the Atlantic in ${EVENTS.harrisonH4.year}. The conference of ${EVENTS.greenwich.year}, held in Washington, chose Greenwich by 22 votes to 1, mostly because most of the world's sea charts already used it. France abstained, and kept Paris as its zero for decades.
-
-        The zero of longitude is a human agreement. The Equator is not: the planet's spin fixes it.
-      `,
+      explain: `H4 began its Atlantic trial in **${EVENTS.harrisonH4.year}**. Over a century later, delegates to a conference in Washington in **${EVENTS.greenwich.year}** recommended Greenwich as the common zero for longitude. Many sea charts already used it. Earth’s spin fixes the Equator. People had to agree where to put zero longitude.`,
     },
     {
       id: 'teach-zones',
       type: 'info',
-      title: 'Time zones',
+      title: 'A meeting across time zones',
       text: `
-        If every town kept its own Sun time, no two towns' clocks would agree. So since the late 1800s the world's clocks have been set by **time zones**: bands about 15° wide, each a whole number of hours from Greenwich time (mostly). East of Greenwich the clocks are **ahead**; west of it they are **behind**.
+        **Time zones** set local clocks relative to a shared reference called **UTC**. A plus sign means **ahead**, a minus sign **behind**. Use the offset for the date of your meeting. Some places change theirs in summer.
 
-        :::example
-        Two zones east of Greenwich the clocks are 2 hours ahead: when it is 09:00 in Greenwich, it is 11:00 there. Two zones west, it is 07:00.
+        :::example One call, different clocks
+        At 09:00 UTC it’s 11:00 at UTC+02:00 and 07:00 at UTC−02:00.
+
+        At 20:45 on Wednesday UTC, a friend at UTC+05:30 is 5 hours and 30 minutes ahead. Add 5 hours to reach 01:45 on Thursday, then 30 minutes to reach **02:15 Thursday**. Going backwards past midnight takes you to the previous day.
         :::
 
-        Zones follow borders and politics as much as the Sun. Russia has eleven. [China]{.orange}, wide enough for five, keeps a single one: the time of its capital, Beijing.
+        Longitude alone won’t tell you the offset. **China** spans about 60° of longitude and uses Beijing time as its official time nationwide.
       `,
       figure: {
         type: 'world-map', view: [66, 12, 146, 56], projection: 'mercator', zoom: false, legend: false, dots: false,
@@ -354,50 +364,47 @@ export default {
     },
     {
       id: 'clock-time',
-      type: 'choice',
+      type: 'fill',
       review: true,
-      title: 'Time zones',
+      keyboard: 'full',
+      plain: true,
+      title: 'Joining a call',
       gen: (rng) => {
         const city = rng.pick(CLOCKS);
-        const k = Math.abs(city.offset);
-        const ahead = city.offset > 0;
-        const utc = ahead ? rng.int(1, 23 - k) : rng.int(k + 1, 23);          // the answer stays on the same day, and is never midnight
-        const local = utc + city.offset;
-        const wrongWay = utc - city.offset;
-        const options = [
-          { text: clock(local), correct: true },
-          { text: clock(utc), why: 'That is Greenwich time itself. Only places near the prime meridian share it.' },
-        ];
-        if (wrongWay >= 0 && wrongWay <= 23) options.push({ text: clock(wrongWay), why: `That goes ${k} ${k === 1 ? 'hour' : 'hours'} the wrong way. ${city.name} is ${ahead ? 'east of Greenwich, so its day is further along' : 'west of Greenwich, so its day has not got as far'}.` });
-        for (const d of [1, -1, 2, -2]) {
-          const t = local + d;
-          if (options.length < 4 && t >= 0 && t <= 23 && !options.some((o) => o.text === clock(t))) options.push({ text: clock(t) });
-        }
+        // Keep the worked UTC+05:30 example out of the questions.
+        const utc = 60 * rng.pick([0, 23, rng.int(1, 22)]) + rng.pick(city.offset === 5.5 ? [0, 15, 30] : [0, 15, 30, 45]);
+        const shift = city.offset * 60;
+        const raw = utc + shift;
+        const day = raw < 0 ? 'Tuesday' : raw >= 1440 ? 'Thursday' : 'Wednesday';
+        const local = (raw + 1440) % 1440;
+        const pad = (v) => String(v).padStart(2, '0');
+        const time = (m) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+        const delta = `${Math.floor(Math.abs(city.offset))} h${shift % 60 ? ' ' + Math.abs(shift % 60) + ' min' : ''}`;
+        const midnight = raw < 0 ? ' Count back past midnight to Tuesday.' : raw >= 1440 ? ' Crossing midnight takes you to Thursday.' : ' The day stays Wednesday.';
         return {
           text: `
-            Since the late 1800s the world's clocks have come to be set by zones, each a whole number of hours from Greenwich time (mostly). Go east and the clocks are ahead; go west and they are behind.
+            You’re in **${city.name}**. A call starts on **Wednesday at ${time(utc)} UTC**. That day, the local clock uses **UTC${shift < 0 ? '−' : '+'}${time(Math.abs(shift))}**.
 
-            Clocks in **${city.name}** are **${k} ${k === 1 ? 'hour' : 'hours'} ${ahead ? 'ahead of' : 'behind'}** Greenwich. When it is **${clock(utc)}** in Greenwich, what time is it in ${city.name}?
+            **When should you join, in local time?** Use the 24-hour clock, with 00 for midnight.
           `,
-          figure: {
-            type: 'world-map', meridians: ['prime'], zoom: false,
-            areas: [{ lons: [city.offset * 15 - 7.5, city.offset * 15 + 7.5], color: 'orange', label: `Where the Sun is ${k} ${k === 1 ? 'hour' : 'hours'} ${ahead ? 'ahead' : 'behind'}` }],
-            markers: [{ at: city.at, label: city.name, color: 'red' }, { at: [-0.0, 51.48], label: 'Greenwich', color: 'blue', labelPos: 'left' }],
-            alt: `A world map with the prime meridian, Greenwich and ${city.name} marked. A band of longitude 15 degrees wide, ${k * 15} degrees ${ahead ? 'east' : 'west'} of Greenwich, is shaded.`,
-          },
-          options,
-          explain: `${clock(utc)} ${ahead ? 'plus' : 'minus'} ${k} ${k === 1 ? 'hour' : 'hours'} is **${clock(local)}**. ${city.name} lies about ${Math.abs(Math.round(city.at[0]))}° ${city.at[0] > 0 ? 'east' : 'west'} of Greenwich, and each 15° is worth an hour.`,
+          template: `
+            [[${['Tuesday', 'Wednesday', 'Thursday'].map((d) => (day === d ? '*' : '') + d).join('|')}]]
+
+            Hour [[${pad(Math.floor(local / 60))}]]   Minute [[${pad(local % 60)}]]
+          `,
+          hints: ['The offset is written as hours and minutes. Plus means add, minus means subtract.', `${shift > 0 ? 'Add' : 'Subtract'} ${delta}. If you pass midnight, remember to change the day.`],
+          explain: `${city.name} is ${delta} ${shift > 0 ? 'ahead of' : 'behind'} UTC. Start at ${time(utc)} on Wednesday.${midnight} The call starts at **${time(local)} on ${day}** in ${city.name}.`,
         };
       },
     },
     {
       id: 'one-zone',
       type: 'interact',
-      title: 'Bending the rules',
+      title: 'One official time',
       text: `
-        Remember the giant country that is wide enough for **five** zones, yet shows the time of its capital, far in the east, on every clock? In its western towns the Sun is highest at about three in the afternoon. Here is Asia without names.
+        This country spans about four hours of solar time. Its official clocks all use the time of its capital in the east, so in some western cities the Sun is highest around 15:00.
 
-        **Tap that country.**
+        **Find it on this map of Asia.**
       `,
       widget: { type: 'world-map', view: 'asia', mode: 'pick', answer: 'CN', alt: 'A map of Asia without names.' },
       check: (s) => s.picked === 'CN' || ({
@@ -408,20 +415,18 @@ export default {
       }[s.picked] || (s.picked ? `That is ${theName(s.name)}. Look for the widest country in the east of Asia.` : false)),
       solution: { picked: 'CN' },
       hints: ['Its capital is Beijing.'],
-      explain: `
-        **China** stretches across about 60° of longitude, yet since 1949 the whole country has kept Beijing time.
-
-        Others split the difference instead: India's clocks are 5½ hours ahead of Greenwich, and Nepal's 5¾. A time zone is a decision.
-      `,
+      explain: '**China** uses Beijing time officially. On the map, trace the distance from the far west to Beijing. The Sun takes roughly three hours to cross those longitudes. Some people in the west also use a local time in daily life.',
     },
     {
       id: 'date-line',
       type: 'choice',
       title: 'Where the day begins',
       text: `
-        Go east from Greenwich and clocks run ahead; go west and they run behind. Halfway round the world, at 180°, the two meet. Just west of that line, on the Asian side, clocks are twelve hours **ahead** of Greenwich; just east of it, on the American side, twelve hours **behind**: a whole day apart. That seam is the **International Date Line**.
+        The **International Date Line** runs through the Pacific, bending away from the 180° meridian in places. The line on this map marks 180°.
 
-        A ship sails **west** across it, from Hawaii towards Japan, on a Monday afternoon. **What day is it on the other side?**
+        Imagine a ship crossing a stretch where the two lines coincide. The ship uses UTC−12:00 just east of the line and UTC+12:00 just west of it.
+
+        **The ship crosses westwards from the Hawaii side on Monday afternoon. What does the new calendar show?**
       `,
       figure: {
         type: 'world-map', view: 'pacific', meridians: ['date-line'], zoom: false,
@@ -431,22 +436,22 @@ export default {
       },
       shuffle: false,
       options: [
-        { text: 'Sunday afternoon', why: 'That is what happens going the other way, eastwards: you live the same date twice.' },
-        { text: 'Still Monday afternoon', why: 'The time of day stays the same, but the date has to change somewhere, and this is the place.' },
+        { text: 'Sunday afternoon', why: 'That would subtract a day. Going west here moves from −12 to +12.' },
+        { text: 'Still Monday afternoon', why: 'The clock shows the same hour, but the two offsets differ by a whole day.' },
         { text: 'Tuesday afternoon', correct: true },
       ],
       explain: `
-        Crossing westwards, the calendar jumps forward a day. The line was put in the middle of the Pacific because so few people live there, and it zigzags to keep countries whole.
+        The change from UTC−12:00 to UTC+12:00 adds 24 hours. Monday afternoon becomes **Tuesday afternoon**. Crossing the same line eastwards subtracts a day.
 
-        Countries can even move it. Kiribati shifted the line in 1995 so that all its islands share one date, and Samoa hopped across at the end of 2011: that year it had no 30 December.
+        The actual offsets around the Pacific vary. Samoa changed sides in 2011. There, Thursday 29 December was followed by Saturday 31 December.
       `,
     },
   ],
   recap: [
     '**Latitude** counts degrees north or south of the Equator (0° to 90°); **longitude** counts degrees east or west of the prime meridian through Greenwich (0° to 180°). Latitude is given first.',
     `The Earth's ${TILT}° tilt fixes the tropics (${TILT}° N and S) and the polar circles (${POLAR_CIRCLE}° N and S).`,
-    'Latitude can be read from the Sun and stars. Longitude is a difference in time, 15° for every hour, and needed a clock that worked at sea: John Harrison\'s, in the 1760s.',
-    'Greenwich as zero (agreed in 1884), time zones and the date line are human agreements. Your phone still finds its position with clocks: the very precise ones aboard navigation satellites.',
+    'The difference in local solar time gives about 15° of longitude per hour. This is why a clock that kept time through an ocean crossing was so useful.',
+    'For a meeting, use the local offset from UTC on that date. Add or subtract the hours and minutes. Crossing midnight changes the day.',
   ],
   next: 'Next: the grid is empty. Time to fill it with mountains, rivers and deserts, and to see what builds them.',
 };

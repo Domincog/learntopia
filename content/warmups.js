@@ -161,4 +161,9 @@ export const warmupLinks = {
   'neural-networks/training-in-practice': ['ai/limits/final-test', 'ai/learning-by-descent/rate-symptoms'],
   'neural-networks/embeddings': ['linear-algebra/vectors/length', 'linear-algebra/dot-product/direction-only'],
   'neural-networks/attention': ['linear-algebra/dot-product/dot-compute', 'ai/predicting-words/tokens'],
+
+  // Percentage of a percentage, scale on a grid and changes across midnight.
+  'world-geography/continents-oceans': ['number-sense/percentages/percent-of'],
+  'world-geography/maps-lie': ['number-sense/ratios-rates/scale'],
+  'world-geography/latitude-longitude': ['number-sense/below-zero/moves-practice'],
 };

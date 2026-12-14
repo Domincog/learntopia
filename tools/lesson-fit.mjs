@@ -348,6 +348,38 @@ async function statisticalCharts() {
   assert.match(await page.locator('.widget-many-tests .w-readouts').innerText(), /2 of 20/);
 }
 
+async function nearbyMapMarkers() {
+  await page.setViewportSize(phone);
+  await openStep('world-ancient', 'writing', 'invented-where');
+  const keys = page.locator('.widget-world-map .wm-choices');
+  await keys.waitFor({ state: 'visible' });
+  await fits('.wm-choices button', 44);
+  for (const name of ['Hieroglyphs', 'Cuneiform', 'Maya glyphs']) {
+    const choice = keys.getByRole('button', { name });
+    await choice.tap();
+    assert.equal(await choice.getAttribute('aria-pressed'), 'true');
+    assert.equal(await keys.locator('[aria-pressed=true]').count(), 1);
+    assert.ok((await page.locator('.wm-status').innerText()).includes(name));
+  }
+  await page.locator('.player-primary').tap();
+  assert.equal(await page.locator('.player-bottom').getAttribute('data-state'), 'correct');
+  assert.ok(await keys.isHidden());
+
+  // Now use the same two nearby locations without showing their names.
+  await page.evaluate(async () => {
+    const { default: create } = await import('/src/widgets/world-map.js');
+    const spec = window.__lemmaPlayer.debug.current().step.widget;
+    const example = create({ ...spec, markerLabels: 'after' }, { announce() {}, onChange() {} });
+    example.el.classList.add('widget-world-map');
+    document.body.replaceChildren(example.el);
+  });
+  await keys.waitFor({ state: 'visible' });
+  assert.deepEqual(await keys.locator('button').allTextContents(), ['A', 'B', 'C', 'D']);
+  await keys.getByRole('button', { name: 'Marker B' }).tap();
+  assert.match(await page.locator('.wm-status').innerText(), /marker B/);
+  assert.doesNotMatch(await keys.innerText(), /Cuneiform|Hieroglyphs|Maya|Chinese/);
+}
+
 async function plotWithTouch() {
   await page.setViewportSize(phone);
   await openStep('statistics', 'correlation', 'plot-day');
@@ -625,6 +657,7 @@ try {
   await waveMeasurements();
   await plotWithTouch();
   await statisticalCharts();
+  await nearbyMapMarkers();
   assert.deepEqual(errors, []);
   console.log('Lesson controls fit at both font sizes. Rotation kept keyboard focus and selection.');
 } finally {

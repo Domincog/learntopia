@@ -470,7 +470,8 @@ On a laptop the map sits beside the text and is sized to fit a 1366 × 700 windo
 
 - The countries (or markers) are a single stop in the tab order, followed by the zoom buttons. With the focus on the map, the **arrow keys** move from country to country (or marker to marker) in the direction pressed, **Enter** or **Space** chooses, **Home/End** jump to the first and last, **+ / − / 0** zoom. In maps that show names, typing the first letters of a name jumps to it.
 - A screen reader hears the countries as a list of options. Where names are part of the question they are announced as positions instead ("Country near 17° south, 65° west"), and as names once the step is over.
-- The pin of `place` mode is a slider that speaks its position; arrow keys move it.
+- If two marker centres are closer than 32 CSS pixels at the original zoom, buttons below the map let someone select either one. The buttons use the same letters or names as the map. Names stay hidden when `markerLabels: 'after'` is set. Check that each letter and its position can still be read on the map.
+- The pin of `place` mode is a slider that speaks its position. Arrow keys move it.
 - Every change is announced (`env.announce`), and the sentence under the map states the selection in words, so nothing depends on colour.
 - `alt` becomes the description of the figure; the widget adds the labelled groups, markers, lines and areas to it.
 

@@ -52,15 +52,13 @@ export default {
     {
       id: 'how-many',
       type: 'info',
-      title: 'Five, six or seven?',
+      title: 'How many continents?',
       text: `
-        A **continent** is one of the great landmasses of the Earth. How many are there? That depends on where you went to school.
+        A **continent** is a large division of Earth’s land. A coast gives us one way to draw an edge. What if two continents share a landmass?
 
-        - **Seven** in most English-speaking countries, China, India and much of the world.
-        - **Six** in much of Latin America and southern Europe (one America), and in Russia and Japan (one Eurasia).
-        - **Five** on the Olympic flag: one ring for each inhabited part of the world.
+        Find Europe and Asia. This map puts them together as **Eurasia**, giving six continents. Another way to get six is to keep Europe and Asia separate and count the Americas as one.
 
-        None of these is a mistake. Nature made the land; **people** drew the lines. This course counts seven, and shows you where the seams are.
+        This course counts **seven**. The land stays put whichever convention we use.
       `,
       figure: {
         type: 'world-map', zoom: false, legend: false, maxWidth: 460,
@@ -75,13 +73,13 @@ export default {
     {
       id: 'seven',
       type: 'info',
-      title: 'Seven continents, by convention',
+      title: 'A country can cross the line',
       text: `
-        Here are the usual seven. Tap any country to see its name. (The speck of Europe's colour in South America is French Guiana, a part of France.)
+        Tap a country to see its name. Follow the dashed line down the **Ural Mountains** towards the Caspian Sea. On this map Europe lies to its west and Asia to its east. Russia spans both sides.
 
-        Look at the seams. **Europe** and **Asia** are one unbroken landmass, **Eurasia**: the dashed line along the Ural Mountains is a convention, not a coast (the habit of counting two continents goes back to the ancient Greeks), and Russia lies on both sides of it.
+        A country’s colour can mislead you. **French Guiana** belongs to France, but the coast it sits on is in South America. Egypt includes land in Africa and the Sinai Peninsula in Asia.
 
-        The seventh continent is Australia. With New Zealand, New Guinea and the Pacific islands, the wider region is called **Oceania**.
+        **Australia** is the smallest continent. We group it with New Zealand, New Guinea and the Pacific islands as **Oceania**. That includes Hawaii, a US state, and the western half of New Guinea, part of Indonesia.
       `,
       figure: { ...CONTINENT_MAP, alt: 'A world map with each continent in its own colour and its name printed on it: North America, South America, Europe, Africa, Asia, Oceania and Antarctica. Russia has a colour of its own, and a dashed line along the Ural Mountains divides Europe from Asia.' },
     },
@@ -93,18 +91,18 @@ export default {
       gen: (rng) => {
         const c = rng.pick(CONTINENTS);
         return {
-          text: `This map has no names and no borders: only the outlines of the land. **Place the pin anywhere on ${c.name}.** Drag it, or tap the map.`,
+          text: `This map has no names and no borders: only the outlines of the land. **Place the pin anywhere on ${c.name}.** Choose a spot well inside it. Drag the pin or tap the map.`,
           widget: {
             type: 'world-map', mode: 'place', borders: false, pin: { label: c.name, color: 'red' },
             alt: 'A world map without borders or names: only the outlines of the land',
           },
           check: (s) => {
             if (!s.placed) return 'Move the pin first: drag it, or tap the map.';
-            if (!s.country) return `That is in the sea. ${c.name} is to the ${compassOnPage(s.pin, c.pin)} of your pin.`;
+            if (!s.country) return `That is in the sea. Try a point to the ${compassOnPage(s.pin, c.pin)} on this map.`;
             const here = continentsAt(s.country, s.pin);
             if (here.includes(c.id)) return true;
-            const where = here.length ? ` (${continent(here[0]).name})` : '';
-            return `Your pin is in ${theCountry(s.country)}${where}. ${c.name} is to the ${compassOnPage(s.pin, c.pin)} of it.`;
+            const where = here.length ? ` (${here.map((id) => continent(id).name).join(' or ')})` : '';
+            return `Your pin is in ${theCountry(s.country)}${where}. Try a point to the ${compassOnPage(s.pin, c.pin)} on this map.`;
           },
           solution: { pin: c.pin },
           hints: [c.where],
@@ -148,29 +146,30 @@ export default {
     },
     {
       id: 'pacific',
-      type: 'choice',
-      title: 'The other side',
+      type: 'fill',
+      review: true,
+      keyboard: 'full',
+      title: 'How much of Earth is Pacific?',
       text: `
-        Here is the planet from another side. **Drag the globe** to turn it, then turn it back. This side is almost all one ocean, the **Pacific**.
+        Oceans cover ${100 - LAND_SHARE}% of Earth. Land covers ${LAND_SHARE}%. The Pacific accounts for about ${ocean('pacific').share}% of **ocean area**.
 
-        Work it out: ocean covers ${100 - LAND_SHARE}% of the planet and land ${LAND_SHARE}%, and the Pacific is nearly half (${ocean('pacific').share}%) of all the ocean. **How does the Pacific compare with all the land on Earth put together?**
+        **What share of the whole planet does the Pacific cover?** Use these figures and round to the nearest whole percent.
       `,
       figure: {
         type: 'world-map', projection: 'orthographic', center: [-160, 0], maxWidth: 400,
         labels: [{ at: [-150, 5], text: 'Pacific Ocean', style: 'water' }],
         alt: 'A globe turned so that the Pacific Ocean fills almost the whole visible side. Only the edges of Asia, Australia and the Americas show around the rim.',
       },
-      shuffle: false,
-      options: [
-        { text: 'It is about a third of the size of the land', why: `The Pacific is about a third of the whole *planet*, and the land is only ${LAND_SHARE}% of the planet.` },
-        { text: 'It is about half the size of the land', why: `It is nearly half of the *ocean*. The ocean is ${100 - LAND_SHARE}% of the planet, so that is about a third of the planet: more than the ${LAND_SHARE}% that is land.` },
-        { text: 'It is larger than all the land put together', correct: true },
-      ],
-      hints: [`Half of ${100 - LAND_SHARE}% would be about 35% of the planet. Is the Pacific's share more or less than the land's ${LAND_SHARE}%?`],
-      explain: `
-        The Pacific covers about ${ocean('pacific').area} million km², a third of the planet. All the land together is about ${LAND_AREA} million.
+      template: `
+        About [[33]]% of Earth.
 
-        Its name is Ferdinand Magellan's: in ${EVENTS.pacificNamed.year}, after a stormy passage round South America, he met calm water and called it *Mar Pacífico*, the peaceful sea. The peoples of the Pacific islands had been sailing it for thousands of years by then. You will meet them in *First Worlds*.
+        That is [[*more|less]] than all the land combined.
+      `,
+      hints: ['Imagine Earth’s surface as 100 equal tiles. How many of those tiles are ocean?', 'Take 46% of the 71 ocean tiles. Compare the result with 29 tiles of land.'],
+      explain: `
+        Out of 100 equal tiles, 71 are ocean. The Pacific takes 0.46 × 71 = 32.66 tiles. That rounds to **33% of Earth**, more than the 29% covered by land. Using 46% for the whole planet would count some land as ocean.
+
+        In area, that’s about ${ocean('pacific').area} million km² against ${LAND_AREA} million km² of land. Pacific islanders had been sailing between islands for thousands of years when Ferdinand Magellan called it *Mar Pacífico* in ${EVENTS.pacificNamed.year}.
       `,
     },
     {
@@ -184,7 +183,7 @@ export default {
         return {
           text: `Five markers, five oceans. **Tap the marker in the ${target.name}.**`,
           widget: {
-            type: 'world-map', mode: 'pickMarker', markerLabels: 'after', answer: target.id, markers,
+            type: 'world-map', mode: 'pickMarker', aspect: 1.7, markerLabels: 'after', answer: target.id, markers,
             alt: 'A world map without names. Five lettered markers stand in the sea, one in each ocean.',
           },
           check: (s) => s.picked === target.id || (s.picked ? `Marker ${letter(s.picked)} is in the ${ocean(s.picked).name}.` : false),
@@ -269,7 +268,7 @@ export default {
         Look at the land it shows. **Which of today's seven continents are missing altogether?**
       `,
       figure: photo(MEDIA.waldseemuller, {
-        alt: 'An old printed world map in twelve sheets. Europe, Africa and Asia fill the middle and the right, drawn in recognisable shapes. At the far left a long, thin strip of land runs from top to bottom. Nothing is drawn where Australia or Antarctica lie.',
+        alt: 'An old printed world map in twelve sheets. Europe, Africa and Asia fill the middle and the right, drawn in recognisable shapes. At the far left a long, thin strip of land runs from top to bottom. Below the islands south-east of Asia there is open water. No land stretches along the southern edge.',
         caption: 'Martin Waldseemüller, world map, 1507 (Library of Congress)',
         creditLabel: 'Map',
       }),
@@ -281,19 +280,19 @@ export default {
         { text: 'The Americas', why: 'They are there: the long thin strip at the far left.' },
       ],
       explain: `
-        No European had yet seen Australia or Antarctica, so the map leaves them out, although people had lived in Australia for more than 50,000 years.
+        The map omits Australia and Antarctica. People had lived in Australia for tens of thousands of years. They knew the land. Waldseemüller’s printed map gives us evidence of the information available to one mapmaker in Europe.
 
-        The thin strip on the left carries a new word. Waldseemüller named the land **America**, after the navigator Amerigo Vespucci, who had argued that it was not Asia but a "new world". The name stuck. A map shows what its makers knew, and whom they asked.
+        Look at the narrow strip on the left. He marked part of it **America**, after the navigator Amerigo Vespucci.
       `,
     },
     {
       id: 'when',
       type: 'interact',
-      title: 'The last continent',
+      title: 'Two dates on the same line',
       text: `
-        Two cards wait above the line. One is the first map with the name **America**: the map you have just looked at, printed fifteen years after Columbus's voyage. The other is the day a ship's crew first laid eyes on **Antarctica**, the only continent where nobody lived. That took more than three centuries longer (a century is 100 years).
+        Waldseemüller printed **America** on his map fifteen years after Columbus crossed the Atlantic in 1492. The first widely documented sightings of **Antarctica** took more than three centuries longer, in the early 1800s.
 
-        **Drag each card to its place.** Anywhere within 100 years counts.
+        **Place both cards.** Within 25 years counts. Keep the map after 1492.
       `,
       widget: {
         type: 'timeline', from: 1400, to: 2000, step: 100, snap: 10,
@@ -304,32 +303,28 @@ export default {
         ],
         place: [
           { id: 'america', label: '"America" on a map', answer: EVENTS.america.year, color: 'red' },
-          { id: 'antarctica', label: 'Antarctica first seen', answer: EVENTS.antarctica.year, color: 'teal' },
+          { id: 'antarctica', label: 'Antarctic sightings', answer: EVENTS.antarctica.year, color: 'teal' },
         ],
         alt: 'A timeline from 1400 to 2000 with three fixed events: Columbus crosses the Atlantic in 1492, a Dutch ship reaches Australia in 1606, and the Blue Marble photograph in 1972. Two cards are to be placed on it.',
       },
       check: (s) => {
         if (!s.complete) return 'Place both cards on the line.';
         const { america, antarctica } = s.placed;
-        if (Math.abs(america - EVENTS.america.year) > 100) {
+        if (america <= EVENTS.columbus.year || Math.abs(america - EVENTS.america.year) > 25) {
           return america < EVENTS.america.year
             ? 'The name "America" cannot be that old: it was coined only after Columbus crossed the Atlantic in 1492.'
             : 'The name "America" is older than that. It was printed within a few years of the first voyages.';
         }
-        if (Math.abs(antarctica - EVENTS.antarctica.year) > 100) {
+        if (Math.abs(antarctica - EVENTS.antarctica.year) > 25) {
           return antarctica < EVENTS.antarctica.year
-            ? 'Antarctica was seen much later than that: sailing ships had to push through pack ice to get near it.'
+            ? 'The sightings on this timeline come after 1800. Check the century marks.'
             : 'Antarctica was sighted earlier than that, in the age of sailing ships.';
         }
         return true;
       },
       solution: { placed: { america: 1510, antarctica: 1820 } },
-      hints: ['The name America was coined soon after Columbus. Antarctica stayed unseen for more than three centuries after that.'],
-      explain: `
-        The name America dates from **${EVENTS.america.year}**. Antarctica was first sighted only in **${EVENTS.antarctica.year}**, by a Russian naval expedition, and within days by a British one.
-
-        Every other continent had been home to people for many thousands of years. *First Worlds* tells how they got there.
-      `,
+      hints: ['Add 15 years to 1492. A century is 100 years. Count three more century marks from 1500.'],
+      explain: 'Waldseemüller’s map appeared in **1507**. Reports from two voyages put sightings of the Antarctic ice or coast in **1820**, 313 years later. They leave room for disagreement about what each crew could see.',
     },
     {
       id: 'which-continent',
@@ -342,7 +337,7 @@ export default {
         // The map marks the countries in question, so the step asks for what the lesson taught (where each continent is),
         // not for the whereabouts of sixty-odd countries nobody has shown yet.
         const marked = (codes) => ({
-          type: 'world-map', zoom: false, legend: false,
+          type: 'world-map', mainBodyOnly: true, legend: false,
           regions: [{ ids: codes, color: 'red' }],
           markers: codes.map((id) => ({ at: countryInfo(id).center, label: countryName(id), color: 'red', size: 's' })),
           alt: `A world map without the names of the continents. ${codes.length > 1 ? `Four countries are marked and named: ${listText(codes.map(countryName).sort())}` : `One country is marked and named: ${countryName(codes[0])}`}.`,
@@ -351,21 +346,21 @@ export default {
           const right = rng.pick(CONTINENT_COUNTRIES[home]);
           const wrong = others.map((id) => ({ code: rng.pick(CONTINENT_COUNTRIES[id]), id }));
           return {
-            text: `Four countries are marked on the map. Which of these countries is in **${continent(home).name}**?`,
+            text: `Look at the four marked points. Which country has its marker in **${continent(home).name}**?`,
             figure: marked(rng.shuffle([right, ...wrong.map((w) => w.code)])),
             options: [
               { text: countryName(right), correct: true },
-              ...wrong.map(({ code, id }) => ({ text: countryName(code), why: `${capital(theCountry(code))} is in ${continent(id).name}.` })),
+              ...wrong.map(({ code, id }) => ({ text: countryName(code), why: `The marker for ${theCountry(code)} is in ${continent(id).name}.` })),
             ],
-            explain: `${capital(theCountry(right))} is in ${continent(home).name}. ${continent(home).fact}`,
+            explain: `The marker for ${theCountry(right)} is in ${continent(home).name}. ${continent(home).fact}`,
           };
         }
         const code = rng.pick(CONTINENT_COUNTRIES[home]);
         return {
-          text: `Find the marked country on the map. On which continent is **${theCountry(code)}**?`,
+          text: `On which continent is the marker for **${theCountry(code)}**?`,
           figure: marked([code]),
           options: [{ text: continent(home).name, correct: true }, ...others.map((id) => ({ text: continent(id).name }))],
-          explain: `${capital(theCountry(code))} is in ${continent(home).name}. ${continent(home).fact}`,
+          explain: `The marker for ${theCountry(code)} is in ${continent(home).name}. ${continent(home).fact}`,
         };
       },
     },
@@ -373,8 +368,8 @@ export default {
   recap: [
     `Only about ${LAND_SHARE}% of the Earth's surface is land. One connected ocean covers the rest, and the Pacific alone is bigger than all the land together.`,
     'By the usual convention there are **seven continents** (from largest to smallest: Asia, Africa, North America, South America, Antarctica, Europe, Australia) and **five oceans** (Pacific, Atlantic, Indian, Southern, Arctic).',
-    'The lines are human choices. Europe and Asia are one landmass, and other traditions count five or six continents.',
+    'Follow the land as well as the country label. French Guiana is part of France in South America. Russia spans Europe and Asia.',
     'About two-thirds of the land, and nearly nine in ten people, are north of the Equator.',
   ],
-  next: 'Next: the world map in this lesson was chosen with care. On many others Greenland looks as large as Africa. Why does every flat map lie?',
+  next: 'Greenland can look about as large as Africa on a world map. How could you check which is bigger?',
 };

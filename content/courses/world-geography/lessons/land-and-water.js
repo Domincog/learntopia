@@ -11,9 +11,7 @@ import {
 const LETTERS = 'ABCDEFG';
 const SCHOOL_RANGES = ['himalaya', 'andes', 'rockies', 'alps', 'atlas'].map(range);
 const RANGE_LABEL_POS = { himalaya: 'bottom', andes: 'right', rockies: 'right', alps: 'top', atlas: 'left', urals: 'right', dividing: 'left' };
-// Where the names of the seas of the river table are printed on its map (a point in open water for each sea of RIVERS).
-const SEA_LABEL_AT = { 'Mediterranean Sea': [18, 34.5], 'Atlantic Ocean': [-32, 12], 'East China Sea': [126, 28], 'Gulf of Mexico': [-90, 25], 'Bay of Bengal': [89, 14], 'Black Sea': [34, 43.3] };
-const RIVER_SEAS = [...new Set(RIVERS.map((r) => r.into))].map((sea) => [sea, SEA_LABEL_AT[sea]]);
+// A second map separates the two river mouths whose names overlap at world scale.
 const WATER_LABEL_POS = { mediterranean: 'bottom', 'black-sea': 'top', 'red-sea': 'left', caspian: 'right', 'arabian-sea': 'bottom', bengal: 'top', 'south-china': 'bottom', caribbean: 'bottom', 'gulf-mexico': 'bottom', 'great-lakes': 'right', hudson: 'top', baikal: 'top', victoria: 'bottom' };
 /** Labelled markers for some of the seas (dots) and lakes (diamonds). */
 const waterMarkers = (ids) => ids.map(water).map((w) => ({ at: w.at, label: w.name.replace(/^(Mediterranean|Caribbean) Sea$/, '$1'), shape: w.kind === 'lake' ? 'diamond' : 'dot', color: w.kind === 'lake' ? 'teal' : 'blue', size: 's', labelPos: WATER_LABEL_POS[w.id] }));
@@ -27,9 +25,9 @@ export default {
       mode: 'predict',
       title: 'A river of light',
       text: `
-        Astronauts took this photograph at night, looking down on north-east Africa. Every speck of light is a town or a village. The bright fan is the **delta** of the **Nile**: the flat, fan-shaped land a river builds from its mud where it reaches the sea. The thin bright stem is the river's valley, winding away through the dark Sahara desert.
+        In this night photograph of Egypt, follow the ribbon of lights along the Nile. Near the Mediterranean it spreads into a fan. This is the **delta**, land built from sediment the river deposits near its mouth.
 
-        Egypt is a large country, about twice the size of France. **What share of its people do you think live in the valley and delta of the Nile?**
+        **Roughly what share of Egypt’s population lives in the Nile Valley and delta?** Give your estimate before you see the figure.
       `,
       figure: photo(MEDIA['nile-night'], {
         alt: 'A night view of the Earth from the window of a space station. A bright triangular fan of lights opens towards a dark sea at the top. From its tip a winding ribbon of light runs down across otherwise dark, empty land. A few scattered lights line the coasts in the distance.',
@@ -38,21 +36,21 @@ export default {
       min: 0, max: 100, step: 1, start: 50, unit: '%',
       answer: 95, tolerance: 6,
       explain: `
-        About **95%**, on about a twentieth of the land. Where the water stops, Egypt stops.
+        A common estimate is **about 95%**. In a dry region, water from the Nile supports farms and towns.
 
-        Mountains, rivers and deserts decide where people can live. This lesson is about where they are, and what puts them there.
+        The photograph shows where outdoor light reaches the camera. To estimate population you’d also need counts of people. A brightly lit road can have very few residents.
       `,
     },
     {
       id: 'fit',
       type: 'info',
-      title: 'A suspicious coastline',
+      title: 'What fits across the Atlantic?',
       text: `
-        A clue sat on every map for centuries. Look at the east coast of [South America]{.yellow} and the west coast of [Africa]{.orange}: they would fit together like two pieces of a puzzle.
+        Look at the coast of Brazil and the west coast of Africa. Parts of them fit together like two pieces of a puzzle. A resemblance on a map is a clue. What other evidence could test it?
 
-        In 1912 the German scientist Alfred Wegener argued that the continents had once been joined and had drifted apart. That single great landmass is now called **Pangaea**; it began to break apart about ${DEEP_TIME[0].ago / 1e6} million years ago. Most geologists (scientists who study rocks) scoffed: what could move a continent?
+        Alfred Wegener argued in 1912 that continents had moved. Fossils of the same land animals had been found on both sides of the Atlantic. The supercontinent **Pangaea** began breaking apart about ${DEEP_TIME[0].ago / 1e6} million years ago.
 
-        The answer lay under the sea. In the 1950s the American geologist **Marie Tharp**, mapping the Atlantic floor from ships' measurements of its depth, found a rift down the middle of it: the seam where the ocean is splitting and new sea floor is made. By the late 1960s the idea had won.
+        In the 1950s **Marie Tharp** used depth measurements from ships to map a valley running along the Atlantic sea floor. Today we can measure the plates moving apart there.
       `,
       figure: {
         type: 'world-map', view: [-95, -48, 45, 32], zoom: false, legend: false,
@@ -65,13 +63,13 @@ export default {
     {
       id: 'plates',
       type: 'info',
-      title: 'A cracked shell',
+      title: 'What happens at a plate edge?',
       text: `
-        The Earth's outer shell is broken into about a dozen large **plates**, which creep along at a few centimetres a year, about as fast as your fingernails grow. Most of the action is at their edges.
+        Earth’s rigid outer layer is divided into moving pieces called **plates**. Many move just a few centimetres a year. Compare three kinds of evidence.
 
-        - Where plates **pull apart**, the shell splits: the [Mid-Atlantic Ridge]{.blue}, the [Great Rift Valley]{.orange} of East Africa.
-        - Where an ocean plate **dives under** its neighbour, volcanoes rise and the ground shakes: the [Ring of Fire]{.red} around the Pacific has most of the world's volcanoes and about nine in ten of its earthquakes.
-        - Where two continents **collide**, the rock between them crumples upwards: [India]{.violet}, pushing north, met Asia about ${DEEP_TIME[2].ago / 1e6} million years ago and raised the Himalaya.
+        - **Spreading.** At the [Mid-Atlantic Ridge]{.blue} plates pull apart. Hot rock rises and cools to make new sea floor. The youngest rock is at the ridge. Older rock lies on both sides.
+        - **Subduction.** A plate carrying ocean floor bends down under another plate. A deep trench forms. Earthquakes trace the sinking plate and volcanoes can form above it, as along parts of the Pacific [Ring of Fire]{.red}.
+        - **Continental collision.** Two thick continental edges push together. Layers of rock fold and the crust thickens. [India]{.violet} met Asia about ${DEEP_TIME[2].ago / 1e6} million years ago. The Himalaya are still rising.
       `,
       figure: {
         type: 'world-map', zoom: false,
@@ -88,30 +86,26 @@ export default {
     {
       id: 'deep-time',
       type: 'order',
-      title: 'Slow, but not still',
+      title: 'How long does a mountain take?',
       text: `
-        A few centimetres a year adds up, given time. Two more dates to set beside the ones you have just read: the last dinosaurs died out ${DEEP_TIME[1].ago / 1e6} million years ago, and our own species is about ${(DEEP_TIME[3].ago).toLocaleString('en-US')} years old. The fifth card is recent: two climbers first reached the top of Everest, the highest peak of the Himalaya, in 1953.
+        About ${DEEP_TIME[1].ago / 1e6} million years ago, all dinosaurs except birds died out. Our species is about ${DEEP_TIME[3].ago.toLocaleString('en-US')} years old. The first confirmed ascent of Mount Everest was in 1953.
 
-        **Put these in order, earliest first.**
+        **Put the events in order, earliest first.** A larger number of years ago puts an event further in the past.
       `,
       items: DEEP_TIME.map((e) => e.label),
       labels: ['Earliest', 'Latest'],
-      hints: ['The continents had to separate before India could cross an ocean and hit Asia.', 'The dinosaurs never saw the Himalaya.'],
-      explain: `
-        Pangaea began to break up about 200 million years ago; the last dinosaurs died out 66 million years ago; India met Asia about 50 million years ago; our species is about 300,000 years old; Everest was first climbed in 1953.
-
-        The Himalaya are young as mountains go, and still growing by a few millimetres a year.
-      `,
+      hints: ['The continents had to separate before India could cross an ocean and hit Asia.', 'Which happened longer ago, the extinction at 66 million years or the collision at 50 million?'],
+      explain: 'Pangaea began breaking up about 200 million years ago. The extinction 66 million years ago came before India’s collision with Asia about 50 million years ago. Our species appeared about 300,000 years ago. Tenzing Norgay and Edmund Hillary reached the summit of Everest in 1953.',
     },
     {
       id: 'teach-ranges',
       type: 'info',
       title: 'Seven ranges to know',
       text: `
-        The great mountain ranges are long, narrow chains: the scars of plates meeting. Find each of these on the map.
+        A mountain range can survive long after the plates that built it have stopped pushing together. Trace these chains on the map.
 
         - The **Himalaya**, in Asia: India meeting Asia.
-        - The **Andes**, in South America, and the **Rocky Mountains**, in North America: the Pacific floor diving under the Americas.
+        - The **Andes**, in South America, rise above a sinking ocean plate. The **Rocky Mountains**, in North America, lie well inland from today’s plate edge.
         - The **Alps**, in Europe, and the **Atlas Mountains**, in Africa: Africa pressing north into Europe.
         - The **Ural Mountains**: the worn-down stump of a collision long ago, far from any plate edge. They are the conventional line between Europe and Asia.
         - The **Great Dividing Range**, along the east coast of Australia.
@@ -127,9 +121,9 @@ export default {
       id: 'ranges',
       type: 'match',
       title: 'The great ranges',
-      text: 'Five of the seven are worth knowing by heart. **Match each range with its continent.**',
+      text: 'Trace each chain in your mind. **Match it to its continent.**',
       pairs: SCHOOL_RANGES.map((r) => [r.name, continent(r.continent).name]),
-      explain: 'The **Himalaya** in Asia, the **Andes** in South America, the **Rockies** in North America, the **Alps** in Europe and the **Atlas** in Africa: each stands where plates meet.',
+      explain: 'The Andes lie along the west coast of South America. The Rockies run inland in North America. Across the Mediterranean, the Atlas in Africa face the Alps in Europe. The Himalaya lie further east in Asia.',
     },
     {
       id: 'find-range',
@@ -152,23 +146,54 @@ export default {
       },
     },
     {
+      id: 'field-notes',
+      type: 'bucket',
+      review: true,
+      title: 'Three survey teams',
+      text: `
+        Geologists send back notes from three different plate boundaries. **Which process best explains each observation?**
+
+        Use a process as often as the evidence calls for it.
+      `,
+      buckets: ['Spreading', 'Subduction', 'Continental collision'],
+      items: [
+        ['Sea-floor rock is 8 million years old at the centre and 25 million years old on both sides.', 0],
+        ['Quakes start just below a trench. Further inland they start hundreds of kilometres down.', 1],
+        ['Two continental edges have shortened into thick folds below a high plateau.', 2],
+        ['An offshore trench runs parallel to a chain of active coastal volcanoes.', 1],
+      ],
+      hints: ['New crust, a slab of rock going down and two thick edges crumpling together leave different traces.', 'Follow the depth of the earthquakes. What shape would those points outline in a slice through Earth?'],
+      explain: `
+        The youngest sea floor is in the middle because fresh rock forms there as the plates **spread**. The folded plateau records thickening in a **continental collision**.
+
+        Two notes fit **subduction**. The sloping line of earthquakes follows the sinking plate. A trench marks where it bends, with volcanoes further inland. A volcano alone would be a weaker clue because lava also erupts at spreading ridges.
+      `,
+    },
+    {
       id: 'rivers',
       type: 'info',
-      title: 'Water, soil and a highway',
+      title: 'Where does the water go?',
       text: `
-        Rain that falls on the mountains has to get back to the sea. On the way a river gives people **water** for drinking and for crops, fresh **soil** from its floods, and a **highway** for boats. That is why so many great cities stand on a river.
+        Some rainfall evaporates or soaks into the ground. The rest can drain into streams and rivers. Many rivers reach the sea. Others end in inland lakes or dry up.
 
-        Seven rivers to know. Zoom in to follow each to its sea.
+        Find the Nile in Africa on the first map. On the second, follow it north to the Mediterranean. The Danube flows into a different sea just to the north. Use the table to check their names.
 
         | River | Flows into | City on it |
         |---|---|---|
         ${RIVERS.map((r) => `| ${r.name} | ${r.into} | ${r.city} |`).join('\n        ')}
       `,
-      figure: {
-        type: 'world-map', rivers: RIVERS.map((r) => r.name),
-        labels: RIVER_SEAS.map(([text, at]) => ({ at, text, style: 'water' })),
-        alt: `A world map with seven great rivers drawn bold and named: ${RIVERS.map((r) => `the ${r.name} in ${continent(r.continent).name}, flowing into the ${r.into}`).join('; ')}.`,
-      },
+      figure: [
+        {
+          type: 'world-map', rivers: RIVERS.map((r) => r.name),
+          alt: `Seven rivers in bold. ${RIVERS.map((r) => `The ${r.name} in ${continent(r.continent).name} flows into the ${r.into}.`).join(' ')}`,
+        },
+        {
+          type: 'world-map', view: [4, 16, 48, 52], rivers: ['Nile', 'Danube'],
+          labels: [{ at: [18, 34.5], text: 'Mediterranean Sea', style: 'water' }, { at: [35, 43.3], text: 'Black Sea', style: 'water' }],
+          caption: 'From the Nile delta to the Danube delta',
+          alt: 'The Nile enters the Mediterranean Sea from the south. Further north the Danube enters the Black Sea from the west.',
+        },
+      ],
     },
     {
       id: 'river-facts',
@@ -181,14 +206,14 @@ export default {
           return {
             text: `Where does the **${r.name}** reach the sea?`,
             options: [{ text: r.into, correct: true }, ...rng.sample(pool, 3).map((sea) => ({ text: sea }))],
-            explain: `The ${r.name} flows into the ${r.into}. ${r.fact}`,
+            explain: `Follow the ${r.name} past ${r.city} towards the ${r.into}. ${r.fact}`,
           };
         }
         const others = rng.sample(['africa', 'asia', 'europe', 'north-america', 'south-america', 'oceania'].filter((id) => id !== r.continent), 3);
         return {
           text: `Through which continent does the **${r.name}** flow?`,
           options: [{ text: continent(r.continent).name, correct: true }, ...others.map((id) => ({ text: continent(id).name }))],
-          explain: `The ${r.name} is in ${continent(r.continent).name}. ${r.fact}`,
+          explain: `Find ${r.city} in ${continent(r.continent).name}. ${r.fact}`,
         };
       },
     },
@@ -251,7 +276,7 @@ export default {
             if (d.outside && d.outside[s.country]) return d.outside[s.country];
             if (s.km <= d.within) return s.country ? true : 'That is out at sea. Move the pin on to the land.';
             const nearest = d.cores[Number(String(s.nearest).replace('core', ''))] || d.cores[0];
-            return `Not quite: your pin is ${howFarOff(s.pin, nearest)}${s.country ? `, in ${theCountry(s.country)}` : ''}.`;
+            return `Your pin is ${howFarOff(s.pin, nearest)}${s.country ? `, in ${theCountry(s.country)}` : ''}.`;
           },
           solution: { pin: d.cores[0] },
           hints: [{
@@ -304,34 +329,29 @@ export default {
     {
       id: 'everest',
       type: 'choice',
-      title: 'Sea shells on the roof of the world',
+      title: 'Seashells on Everest',
       text: `
-        The highest peak in this view from an aeroplane is Mount Everest, 8,849 m high. Tibetans call it *Chomolungma* and Nepalis *Sagarmatha*; its English name honours a British surveyor who never saw it. An Indian mathematician, Radhanath Sikdar, is credited with working out in 1852 that it was the highest peak ever measured.
+        This photograph shows Mount Everest, called *Chomolungma* in Tibetan and *Sagarmatha* in Nepali. Its summit is about 8,849 m above sea level.
 
-        The rock of its very summit is limestone, and in it climbers have found the fossil shells of small sea creatures. **What is the best explanation?**
+        Near the summit, fossils of marine animals lie inside layers of limestone. The layers extend across the mountains. **Which explanation accounts for both the fossils and their altitude?**
       `,
       figure: photo(MEDIA.everest, {
         alt: 'A range of jagged, snow-covered mountains seen from the air, above a layer of cloud. One sharp peak in the middle of the picture stands higher than all the others, against a deep blue sky.',
         caption: 'Mount Everest, on the border of Nepal and China',
       }),
       options: [
-        { text: 'The rock formed on a sea floor and was pushed up when India met Asia', correct: true },
-        { text: 'The sea once stood nine kilometres higher than it does now', why: 'There is nowhere near enough water on Earth for that. The sea stayed put; the rock moved.' },
-        { text: 'Birds carried the shells up there', why: 'The fossils are inside solid rock, in layers hundreds of metres thick. They were buried in mud long before the mountain existed.' },
-        { text: 'The creatures lived in mountain lakes', why: 'They were ocean animals, and the same limestone runs through the range for hundreds of kilometres.' },
+        { text: 'Rock from a sea floor rose as two continents collided', correct: true },
+        { text: 'A mountain lake left the layers when its water dried up', why: 'A lake could leave layers of rock. The animals in these layers lived in the sea.' },
+        { text: 'Waves deposited shells on an already high mountain', why: 'The fossils are embedded in rock layers that formed under water. Waves cannot reach a summit nearly nine kilometres high.' },
       ],
-      explain: `
-        The top of the world was once the bottom of a sea. The limestone was laid down under water about 450 million years ago, and the collision of India with Asia has since lifted it almost nine kilometres into the sky.
-
-        Plates build the mountains; mountains catch the rain; rivers carry it down; and people gather where the water goes.
-      `,
+      explain: 'Shells were buried in sediment on a sea floor. The sediment hardened into limestone. Much later, the collision of India with Asia lifted and folded those layers. The fossils tell us where the rock formed. The plate movement explains how it got here.',
     },
   ],
   recap: [
-    'The Earth\'s shell is broken into plates that move a few centimetres a year. Mountains rise where they collide, volcanoes where one dives under another (the Pacific **Ring of Fire**), and rifts open where they pull apart.',
+    'New sea floor forms where plates separate. Deepening earthquakes can trace a sinking plate. Continent edges thicken and fold in a collision.',
     'Five great ranges: the **Himalaya** (Asia), **Andes** (South America), **Rockies** (North America), **Alps** (Europe) and **Atlas** (Africa).',
     'Rivers give water, soil and a highway, which is why great cities stand on them: the Nile, Amazon, Yangtze, Mississippi, Congo, Ganges and Danube.',
     'A desert is defined by dryness. The Sahara is the largest hot desert; the largest of all is Antarctica.',
   ],
-  next: 'Next: why is the Sahara dry and the Congo wet? Why is London mild and Moscow freezing, when both are equally far north? A handful of rules explains every climate on Earth.',
+  next: 'Edinburgh and Moscow are at almost the same latitude. Why are their winters so different?',
 };

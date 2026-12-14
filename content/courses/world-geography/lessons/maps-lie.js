@@ -1,6 +1,6 @@
-// The World at a Glance · Lesson 2 · Every Map Lies
+// The World at a Glance · Lesson 2 · Which Map Fits the Job?
 //
-// Driving question: why does Greenland look as big as Africa on so many maps, and can any flat map tell the truth?
+// Driving question: why does Greenland look as big as Africa on some maps, and what can a flat map preserve?
 import { photo } from '../../../media.js';
 import { MEDIA } from '../../../media/world-geography/index.js';
 import { countryInfo } from '../../../../src/widgets/world-map.js';
@@ -32,17 +32,17 @@ export default {
       mode: 'predict',
       title: 'A familiar map',
       text: `
-        You have seen this world map a thousand times: on classroom walls, in news reports, on your phone.
+        Compare [Greenland]{.blue} near the top with [Africa]{.orange} near the middle. On this map they look similar in area.
 
-        On it, [Greenland]{.blue} looks about as big as [Africa]{.orange}. In reality, **how many Greenlands would fit inside Africa?**
+        **How many times the area of Greenland is Africa on Earth?**
       `,
       figure: { type: 'world-map', projection: 'mercator', regions: PAIR, zoom: false, alt: 'A world map in the Mercator projection. Greenland, near the top, is drawn about as large as Africa.' },
       min: 1, max: 20, step: 1, start: 1,
       answer: TIMES, tolerance: 2,
       explain: `
-        About **${TIMES}**. Africa covers about 30.4 million km²; Greenland about 2.2 million.
+        About **${TIMES}**. Africa covers about 30.4 million km², Greenland about 2.2 million km².
 
-        Africa is big enough to hold the United States, China and India at the same time, with room to spare. This map is hiding that from you. The question is why.
+        The area of Africa exceeds the combined areas of the United States, China and India. Look again at Greenland. What has the map done to it?
       `,
     },
     {
@@ -51,9 +51,9 @@ export default {
       graded: false,          // an exploration: the point is to see Greenland's true size, and the rule is named on the next screen
       title: 'Ask a globe',
       text: `
-        A globe is the one honest map: a small copy of the real thing, with nothing stretched. [Africa]{.orange} is facing you.
+        [Africa]{.orange} faces you. Look at the countries close to the rim of the globe. They’re hard to see from this angle.
 
-        **Drag the globe round until you find Greenland, then tap it.**
+        **Turn the globe to face Greenland, then tap it.** Compare the area it covers with Africa’s when each faces you.
       `,
       widget: {
         type: 'world-map', projection: 'orthographic', center: [30, -12], mode: 'pick', maxWidth: 440,
@@ -64,9 +64,9 @@ export default {
       solution: { picked: 'GL' },
       hints: ['Drag downwards to bring the far north into view. Greenland lies between Canada and Iceland.'],
       explain: `
-        On the globe Greenland is a modest island, roughly the size of Saudi Arabia, and Africa is a giant.
+        Greenland is about the size of Saudi Arabia. To compare it with Africa, turn each place towards you. Even a globe on a screen squeezes things at the rim.
 
-        So the flat map stretched something. But a globe does not fit in a pocket or on a page, so we keep making flat maps.
+        Now think back to the flat map. Why did Greenland look so much bigger there?
       `,
     },
     {
@@ -74,11 +74,9 @@ export default {
       type: 'info',
       title: 'You cannot flatten a ball',
       text: `
-        Try to press the peel of an orange flat: it tears, or it has to stretch. In the 1820s the mathematician Carl Friedrich Gauss proved that there is no way round this. **Every flat map of a round world distorts something**: sizes, shapes, distances or directions.
+        Try pressing a whole orange peel flat. Part of it has to tear, fold or stretch. To draw Earth’s curved surface on a flat sheet we use a **map projection**. Every projection distorts something.
 
-        The recipe a mapmaker uses to get from the ball to the page is a **projection**.
-
-        Compare the grid lines. On the globe the north–south lines meet at the poles. This map draws them parallel, so the far north must be pulled wide.
+        Follow two north–south grid lines. On the globe they meet at the pole. On **Mercator’s projection** the gap between the same lines stays constant all the way up. That pulls the far north wide.
       `,
       figure: [
         { type: 'world-map', projection: 'orthographic', center: [-30, 35], graticule: 30, maxWidth: 250, zoom: false, caption: 'Globe: the lines meet at the pole', alt: 'A globe with grid lines every 30 degrees. The north–south lines come together at the North Pole.' },
@@ -90,18 +88,20 @@ export default {
       type: 'numeric',
       title: 'The stretch, in numbers',
       text: `
-        Take the east–west grid line two-thirds of the way from the Equator to the North Pole. It runs through Oslo, St Petersburg and the southern tip of Greenland, and is called **60° N** (the next lesson explains the numbers). On the globe, that circle is exactly **half** as long as the Equator.
+        On a round globe the circle at **60° N** goes halfway as far around as the Equator. It passes near Oslo. Mercator draws the two circles the same length.
 
-        Mercator's map draws it just as long as the Equator: everything there is stretched to **twice** its width. To keep shapes right, the map stretches it to twice its height as well.
+        So at 60° N a small square of land looks **twice as wide** as an equally wide square on the Equator. To keep the square’s shape, the map doubles its height too.
 
-        **How many times too large do areas at 60° N appear?**
+        **How many times the area of the equatorial square does the northern square cover on the map?**
       `,
       answer: 4,
-      unit: 'times too large',
+      unit: 'times',
       wrong: [[2, 'That is the stretch in one direction. Area is width times height, and both are doubled.']],
       hints: ['A square that becomes twice as wide and twice as tall covers how many of the original squares?'],
       explain: `
-        $2 \\times 2 = 4$. And it gets worse fast: in northern Greenland, at 75° N and so nearer still to the pole, areas are drawn about 15 times too large. At the poles the stretch would be infinite, which is why this kind of map never shows them.
+        A 1 cm by 1 cm square on the map becomes 2 cm by 2 cm. That’s **4 times** the area for the same patch of ground.
+
+        At 75° N, in northern Greenland, the factor is about 15 times. The scale keeps growing towards the poles. Mercator maps have to stop short of them.
       `,
     },
     {
@@ -131,11 +131,13 @@ export default {
     {
       id: 'teach-mercator',
       type: 'info',
-      title: 'What Mercator\'s map is good at',
+      title: 'One bearing all the way',
       text: `
-        A **compass bearing** is a direction read off a compass: north-west, say, held without change. On Mercator's map a course on one steady compass bearing is a **straight line**. A navigator rules a line from port to port, reads off the angle, and steers by it all the way. The map can do this because it keeps **angles and shapes** true at every point.
+        A **bearing** is an angle measured clockwise from north. For instance, west is 270°. Trace the line from Lisbon to Havana. It crosses each north–south line at the same angle.
 
-        The price is paid in **size**, and Mercator knew it: the further from the Equator, the more his map swells the land. For a sailor that did not matter. It began to matter when his sea chart became everybody's picture of the world.
+        On Mercator’s map a path with a constant bearing is a **straight line**. The projection preserves local **angles and shapes**. A street corner that forms a right angle still looks square.
+
+        The **size** of a kilometre on the page varies with latitude. A shorter line on this map can represent a longer trip on Earth.
       `,
       figure: {
         type: 'world-map', projection: 'mercator', view: [-100, 5, 10, 55], graticule: 15, zoom: false, legend: false, dots: false,
@@ -150,15 +152,15 @@ export default {
       type: 'choice',
       stretch: true,
       text: `
-        Two routes from ${ROUTE.from} to ${ROUTE.to}, drawn on a Mercator map. The [blue]{.blue} one is a straight line on this map: one compass bearing all the way. The [red]{.red} one curves up over Greenland. Remember what this map does to the far north.
+        Two routes run from ${ROUTE.from} to ${ROUTE.to}. On this Mercator map the [blue route]{.blue} is straight. The [red route]{.red} curves up over Greenland. Imagine pulling a string taut between the cities on a globe.
 
-        **Which is really the shorter way?**
+        **Which route follows the shorter path along the surface?**
       `,
       figure: {
         type: 'world-map', projection: 'mercator', view: [-135, 15, 15, 75],
         markers: [{ at: ROUTE.from, label: ROUTE.from, labelPos: 'right' }, { at: ROUTE.to, label: ROUTE.to, labelPos: 'bottom' }],
         lines: [
-          { points: [ROUTE.from, ROUTE.to], curve: 'rhumb', color: 'blue', label: 'One steady compass bearing' },
+          { points: [ROUTE.from, ROUTE.to], curve: 'rhumb', color: 'blue', label: 'Constant bearing' },
           { points: [ROUTE.from, ROUTE.to], curve: 'great-circle', color: 'red', label: 'The curved route' },
         ],
         alt: `A Mercator map of the North Atlantic and North America with two routes from ${ROUTE.from} to ${ROUTE.to}: a straight one across the ocean and the United States, and one that bends north over Greenland and Canada.`,
@@ -170,43 +172,40 @@ export default {
         { text: 'They are the same length', why: `They differ by about ${ROUTE.rhumb - ROUTE.greatCircle} km.` },
       ],
       explain: `
-        The red route is about ${ROUTE.greatCircle.toLocaleString('en-US')} km; the blue one about ${ROUTE.rhumb.toLocaleString('en-US')} km. Stretch a string between the two cities on a globe and it follows the red line. That is why airliners from Europe to California fly over Greenland.
+        On a spherical Earth, the red route is about ${ROUTE.greatCircle.toLocaleString('en-US')} km and the blue one about ${ROUTE.rhumb.toLocaleString('en-US')} km. A taut string on a globe follows the red route, part of a circle whose centre is Earth’s centre. This is a **great circle**.
 
-        Sailing ships took the longer way on purpose: one bearing is far easier to steer.
+        The straight blue line keeps one bearing. The red line passes further north where the map enlarges each kilometre. Actual planes may take a different route because of winds or airspace restrictions.
       `,
     },
     {
       id: 'recipes',
       type: 'match',
-      title: 'Other recipes',
+      title: 'Comparing outlines',
       text: `
-        Mercator's is one projection among hundreds. Here are two that keep **areas** true instead. Greenland and Africa are coloured as before.
+        Both maps preserve **relative area**. If a country has twice the area of another, it covers twice as much of the page. Compare the outline of Africa in the two views.
 
-        **Match each kind of map with what it does.**
+        **Match each view to a feature you can check.**
       `,
       figure: [
         { type: 'world-map', projection: 'gall-peters', regions: PAIR, legend: false, zoom: false, maxWidth: 230, caption: 'Gall–Peters', alt: 'A world map in the Gall–Peters projection. Africa is long and narrow and far larger than Greenland, which is squashed flat at the top.' },
         { type: 'world-map', projection: 'equal-earth', regions: PAIR, legend: false, zoom: false, maxWidth: 290, caption: 'Equal Earth', alt: 'A world map in the Equal Earth projection, with curved sides. Africa is far larger than Greenland and both keep natural-looking shapes.' },
       ],
       pairs: [
-        ['Mercator', 'Directions true, sizes wrong'],
-        ['Gall–Peters', 'Sizes true, shapes pulled tall'],
-        ['Equal Earth', 'Sizes true, shapes gentler'],
-        ['A globe', 'All true, but half is hidden'],
+        ['Mercator', 'A constant bearing plots as a straight line'],
+        ['Gall–Peters', 'Africa appears tall, with area ratios preserved'],
+        ['Equal Earth', 'Curved outer edges, with area ratios preserved'],
+        ['A globe', 'Turn it to see the far side'],
       ],
-      explain: 'On both of these maps Africa is plainly far larger than Greenland: they keep sizes honest and pay with shape. Mercator does the opposite, and only a globe gets everything right.',
+      explain: 'Africa takes up about fourteen Greenlands on both maps. Gall–Peters stretches Africa from north to south. Equal Earth spreads the distortion differently. On a globe, turn the place you want to inspect towards you.',
     },
     {
       id: 'teach-equal-area',
       type: 'info',
       title: 'Equal-area maps',
       text: `
-        A map that keeps sizes true is called an **equal-area** map. You have just seen two.
+        An **equal-area** projection keeps area ratios the same everywhere on the map. For instance, on a forest map where each square of a printed grid represents 5 km², three shaded squares mean 3 × 5 = **15 km²**. A second map might use a different scale. Check both keys before comparing two maps.
 
-        - **Gall–Peters**: James Gall presented it in ${EVENTS.gall.year}, and Arno Peters made it famous in the 1970s.
-        - **Equal Earth**: published in ${EVENTS.equalEarth.year}. Most world maps in this course use it.
-
-        No projection is "the right one". Each is a choice about what matters for the job in hand: true directions for steering, true sizes for comparing.
+        James Gall presented the projection now called **Gall–Peters** in ${EVENTS.gall.year}. **Equal Earth**, published in ${EVENTS.equalEarth.year}, is the projection used on most of our world maps.
       `,
       figure: {
         type: 'timeline', from: 1500, to: 2050, step: 100, showYears: true,
@@ -220,7 +219,7 @@ export default {
     },
     {
       id: 'true-size',
-      type: 'choice',
+      type: 'fill',
       review: true,
       gen: (rng) => {
         const [polar, tropical] = rng.pick(SIZE_PAIRS);
@@ -232,7 +231,7 @@ export default {
         const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
         const verb = (thing) => (thing.ids.length > 1 && thing.name.includes('together') ? 'are' : 'is');
         return {
-          text: `The first map is Mercator's, which swells everything far from the Equator. The second is Equal Earth, an equal-area map. **Which is really larger: [${a.name}]{.blue} or [${b.name}]{.orange}?**`,
+          text: `Compare the highlighted areas of [${a.name}]{.blue} and [${b.name}]{.orange}. **Which map would you use to judge area, and which region covers more ground?**`,
           // Two maps of the same pair: the learner has to know which one to trust for sizes, and read it.
           figure: [
             {
@@ -243,15 +242,15 @@ export default {
             {
               type: 'world-map', projection: 'equal-earth', zoom: false, maxWidth: 330, legend: false, caption: 'Equal Earth',
               regions: [{ ids: a.ids, color: 'blue', label: cap(a.name) }, { ids: b.ids, color: 'orange', label: cap(b.name) }],
-              alt: `An Equal Earth world map, which keeps sizes true, with ${a.name} highlighted in blue and ${b.name} in orange.`,
+              alt: `An Equal Earth world map with ${a.name} highlighted in blue and ${b.name} in orange.`,
             },
           ],
-          shuffle: false,
-          options: [
-            { text: cap(a.name), correct: bigger === a },
-            { text: cap(b.name), correct: bigger === b },
-            { text: 'They are about the same size', why: `Not close: ${bigger.name} ${verb(bigger)} ${times} as large.` },
-          ],
+          template: `
+            Map [[Mercator|*Equal Earth]]
+
+            Larger area [[${bigger === a ? '*' : ''}${cap(a.name)}|${bigger === b ? '*' : ''}${cap(b.name)}]]
+          `,
+          hints: ['On which map would two equal areas of forest take up the same space at different latitudes?', `Compare the measurements. The figure for ${a.name} is ${fmtArea(AREAS[polar])}. For ${b.name} it is ${fmtArea(AREAS[tropical])}.`],
           explain: bigger === b
             ? `${cap(b.name)} ${verb(b)} ${times} as large as ${a.name} (about ${fmtArea(AREAS[tropical])} against ${fmtArea(AREAS[polar])}). ${cap(a.name)} ${verb(a)} much further from the Equator, so Mercator's map inflates ${a.ids.length > 1 ? 'them' : 'it'} far more. The equal-area map shows the true sizes.`
             : `${cap(a.name)} really ${verb(a)} larger: ${times} the size of ${b.name} (about ${fmtArea(AREAS[polar])} against ${fmtArea(AREAS[tropical])}). Mercator's map exaggerates the difference, but it does not always turn the order round. The equal-area map shows the true sizes.`,
@@ -319,73 +318,92 @@ export default {
         { text: 'West', why: 'Then the Nile, which flows north, would run across the page from side to side.' },
       ],
       explain: `
-        The Nile flows north and down the page, so north is at the bottom and **south is at the top**, as on many maps made by Muslim scholars of that age. The land above the Mediterranean is Africa; Europe hangs below it. Turn the map upside down and everything falls into place.
+        The Nile flows north and down the page. North is at the bottom, so **south is at the top**. Africa is above the Mediterranean. Europe is below it.
 
-        European maps of the time often put **east** on top. The Latin for east is *oriens*, which is why we still "orient" ourselves. North-up is a habit, not a fact about the planet: in space there is no up.
+        Try turning the map halfway round. The countries swap positions on the screen. The direction the river flows on Earth stays the same.
       `,
     },
     {
       id: 'phone',
       type: 'fill',
       review: true,
-      title: 'The map in your pocket',
-      text: `Online maps adopted a version of Mercator's projection in ${EVENTS.webMercator.year}, and most still use it, for a good reason. **Complete the explanation.**`,
+      keyboard: 'full',
+      title: 'Two parks on one screen',
+      text: `
+        A version of Mercator’s projection appeared in online street maps in ${EVENTS.webMercator.year}. On a flat Mercator view, two square parks look identical. One is on the Equator, the other at **60° N**.
+
+        At the same zoom, a kilometre appears twice as long at 60° N. The park on the Equator covers **12 hectares**. A hectare measures area.
+
+        **How much ground does the northern park cover?**
+      `,
       template: `
-        Zoomed in on a town, a Mercator map keeps [[*shapes and directions|areas|distances between continents]] true, so a square building looks square and north is always up.
+        [[3]] hectares
 
-        Zoomed out to the whole world, it shows lands near the [[*poles|Equator]] far too [[*large|small]].
+        Rotating the phone map to put east at the top [[changes|*keeps]] this area ratio.
       `,
-      explain: `
-        Mercator's projection keeps angles true at every point, which is what you need to follow streets, as sailors needed it to follow a bearing. Zoomed out, the old flaw returns: Greenland swells.
-
-        Some map apps now switch to a globe when you zoom all the way out.
-      `,
+      hints: ['The parks have equal widths on screen. How do their widths compare on the ground?', 'At 60° N, halve the width on the ground and halve the height. What happens to the area?'],
+      explain: 'The northern park is half as wide and half as long on the ground. Its area is 12 ÷ 2 ÷ 2 = **3 hectares**. The map preserves the right angles at both parks. Rotating it changes which way is up and leaves their relative sizes alone.',
     },
     {
       id: 'order',
-      type: 'order',
-      title: 'Nine centuries of world maps',
-      text: `You have met all six of these moments. (The astronauts' photograph is the one that opened lesson 1, taken in ${EVENTS.blueMarble.year}.) Put them in order, **earliest first**.`,
-      items: [
-        EVENTS.idrisi.label,
-        EVENTS.mercator.label,
-        EVENTS.gall.label,
-        'Astronauts photograph the whole Earth',
-        EVENTS.webMercator.label,
-        EVENTS.equalEarth.label,
-      ],
-      labels: ['Earliest', 'Latest'],
-      hints: ['Mercator made his map for sailing ships. Equal-area maps were an answer to it.', 'The photograph from space came before online maps.'],
-      explain: `
-        Al-Idrisi ${EVENTS.idrisi.year}; Mercator ${EVENTS.mercator.year}; James Gall's equal-area map ${EVENTS.gall.year} (Arno Peters made it famous in the 1970s); the Apollo 17 photograph ${EVENTS.blueMarble.year}; online maps on a Mercator grid ${EVENTS.webMercator.year}; Equal Earth ${EVENTS.equalEarth.year}.
+      type: 'fill',
+      review: true,
+      keyboard: 'full',
+      title: 'Did the forest shrink?',
+      gen: (rng) => {
+        // Fewer shaded squares on the second sheet in every case. Area can move either way.
+        const n = rng.pick([4, 6, 8, 10, 12]);
+        const oldSquares = 2 * n;
+        const newSquares = n + rng.pick([-1, 0, 1]);
+        const oldArea = 3 * oldSquares;
+        const newArea = 6 * newSquares;
+        const change = newArea - oldArea;
+        const verdict = change > 0 ? 'grew' : change < 0 ? 'shrank' : 'stayed the same';
+        return {
+          text: `
+            Two surveys use the same definition of forest and cover the same district. Both maps use an equal-area projection.
 
-        A map made for sailors in the age of sail still shapes the picture of the world in most people's heads.
-      `,
+            - Ten years ago, **${oldSquares}** shaded squares at **3 km²** each.
+            - Today, **${newSquares}** shaded squares at **6 km²** each.
+
+            **A report says the district lost forest because fewer squares are shaded. Check the claim.**
+          `,
+          template: `
+            Then [[${oldArea}]] km²
+
+            Now [[${newArea}]] km²
+
+            The mapped forest area [[${['grew', 'stayed the same', 'shrank'].map((word) => (word === verdict ? '*' : '') + word).join('|')}]].
+          `,
+          hints: ['Check the key on each map. One square today covers as much ground as how many squares on the earlier sheet?'],
+          explain: `The earlier map shows ${oldSquares} × 3 = ${oldArea} km². Today’s map shows ${newSquares} × 6 = ${newArea} km². ${change ? `The mapped area ${verdict} by ${Math.abs(change)} km².` : 'The same area fits into half as many squares.'} ${change < 0 ? 'The reported loss is real. You needed both map keys to check it.' : 'The smaller count comes from the change of scale.'}`,
+        };
+      },
     },
     {
       id: 'choose',
       type: 'bucket',
       review: true,
-      text: 'Every projection is a choice. **Which kind of map suits each job?**',
-      buckets: ['Mercator: true directions', 'Equal-area: true sizes'],
+      text: 'You can print either a Mercator map or an equal-area map. **Pick the map that best serves each task.**',
+      buckets: ['Mercator', 'Equal-area'],
       items: [
         ['Steering a ship on one compass bearing', 0],
-        ['Following streets on a phone', 0],
+        ['Copying the angles where three streets meet', 0],
         ['Comparing the sizes of two countries', 1],
-        ['Showing how much of the world is desert', 1],
-        ['Mapping where the rainforests are shrinking', 1],
-        ['Reading the angle of a coastline at sea', 0],
+        ['Comparing the land covered by two deserts', 1],
+        ['Comparing forest loss in km² across latitudes', 1],
+        ['Reading the angle where a road meets the coast', 0],
       ],
-      explain: 'Use Mercator when angles and directions matter, close up or at sea. Use an equal-area map whenever the map is meant to show *how much* of something there is. And when you see a world map, ask what it was made for.',
+      explain: 'For angles at a point or a path with a constant bearing, use Mercator. For a comparison of areas, use an equal-area map and check the scale. For the shortest route between cities there’s a different question to ask. Where would a taut string lie on a globe?',
     },
   ],
   recap: [
-    'A round surface cannot be flattened without distortion: every flat map stretches sizes, shapes, distances or directions.',
-    `Mercator's projection (${EVENTS.mercator.year}) keeps compass directions true for sailors and swells everything far from the Equator: Greenland looks as big as Africa, which is really about ${TIMES} times larger.`,
-    'Equal-area maps keep sizes true and bend shapes instead. Only a globe gets everything right.',
-    'What is in the middle and which way is up are conventions too. Always ask what a map was made for.',
+    'Turn each place towards you on a globe. Places seen near the rim look compressed.',
+    `On a **Mercator** map, a constant bearing gives a straight line. At 60° N the scale doubles in both directions, so the same patch of ground takes up four times as much paper as at the Equator.`,
+    'On an **equal-area** map, compare the space two regions occupy. Between maps, check how much land a square represents on each.',
+    'Find north and check where the map edges meet. Neither the top nor the centre is fixed by nature.',
   ],
-  next: 'Next: how do you tell someone exactly where a place is? Two numbers will do. One of them was easy to find; the other took a clockmaker forty years.',
+  next: 'Two coordinates can describe the same place on any of these maps. How can you tell which number runs north and south?',
 };
 
 /** 2166 (thousand km²) → '2.2 million km²'; 587 → '590,000 km²'. */

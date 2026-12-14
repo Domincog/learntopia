@@ -17,6 +17,7 @@ Start with the job the course promises. For example, suppose a learner can calcu
 - [Physics](quality/mechanics.md) covers motion, forces, orbits and waves.
 - [Statistics and statistical inference](quality/statistics.md) covers reading data, building charts, checking study designs and judging claims under uncertainty.
 - [Machine learning](quality/machine-learning.md) covers predictions, training, validation, gradients and what a model can see when predicting a token.
+- [Geography](quality/where.md) covers seven lessons. The first four have been revised. The last three are pending review.
 
 Run `node tools/course-audit.mjs` after editing a course or its record. It checks that goals, lessons and step IDs still match, and that questions in the review column can still appear in Review. Follow the links to judge the teaching itself.
 

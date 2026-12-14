@@ -81,7 +81,7 @@ export const CONTINENTS = [
     fact: 'Asia is the largest continent: about 30% of all the land, and home to about six in every ten people.' },
   { id: 'africa', name: 'Africa', area: 30.4, pin: [20, 8], color: 'orange',
     where: 'It sits in the middle of the map, south of Europe, with the Equator running across it.',
-    fact: 'Africa is the second-largest continent, and the only one that reaches from the northern temperate zone, across the Equator, to the southern temperate zone.' },
+    fact: 'Africa crosses the Equator and the prime meridian. It has land in all four hemispheres.' },
   { id: 'north-america', name: 'North America', area: 24.7, pin: [-100, 45], color: 'red',
     where: 'It is the northern landmass on the left of the map, between the Pacific and the Atlantic.',
     fact: 'North America runs from the Arctic to the narrow Isthmus of Panama. Greenland, Central America and the Caribbean islands are counted with it.' },
@@ -92,7 +92,7 @@ export const CONTINENTS = [
     where: 'It surrounds the South Pole, so on this map it is stretched along the bottom edge.',
     fact: 'Antarctica surrounds the South Pole. It is larger than Europe, almost entirely covered by ice, and has no countries and no permanent residents.' },
   { id: 'europe', name: 'Europe', area: 10.2, pin: [15, 50], color: 'violet',
-    where: 'It is the ragged western end of the biggest landmass, north of Africa.',
+    where: 'Look for the western end of Eurasia, north of the Mediterranean Sea.',
     fact: 'Europe is the western end of the great landmass of Eurasia. It counts as a continent by a tradition that goes back to the ancient Greeks.' },
   { id: 'oceania', name: 'Oceania', area: 8.5, pin: [134, -25], color: 'pink',
     where: 'Australia is its largest land: the island continent in the lower right of the map.',
@@ -100,29 +100,51 @@ export const CONTINENTS = [
 ];
 export const continent = (id) => CONTINENTS.find((c) => c.id === id);
 
-/** Countries that lie on two continents, with the continents they touch (larger share first). */
+/** Countries where the exercise accepts two answers near a conventional divide. */
 export const STRADDLERS = {
   RU: ['asia', 'europe'], TR: ['asia', 'europe'], KZ: ['asia', 'europe'], AZ: ['asia', 'europe'], GE: ['asia', 'europe'],
   EG: ['africa', 'asia'], ID: ['asia', 'oceania'],
 };
 
 /**
- * The continent(s) a pin stands on, given the country the map reports and the pin itself.
- * Returns a list, because the lines between continents are conventions: a pin in a country that
- * straddles two of them counts for either, except in Russia, where the two halves are far apart
- * (west of 55° E is Europe, east of 65° E is Asia, the Urals in between count for both).
+ * A pin is a place, even when the map data bundles distant places under one flag.
+ * These broad bands follow the conventions of the teaching map at world scale.
+ * Near a divide give the learner the benefit of either answer. They are not survey boundaries.
  */
 export function continentsAt(code, pin) {
   if (!code) return [];
-  const [lon] = pin || [0, 0];
-  if (code === 'RU') return lon < 0 || lon > 65 ? ['asia'] : lon < 55 ? ['europe'] : ['asia', 'europe'];
-  if (code === 'FR' && lon < -40) return ['south-america'];          // French Guiana is drawn as part of France
-  if (STRADDLERS[code]) return STRADDLERS[code];
+  const [lon, lat] = pin || [0, 0];
+  if (code === 'FR' && lon < -40) return ['south-america'];  // French Guiana
+  if (code === 'US' && lon < -150 && lat < 30) return ['oceania'];  // Hawaii
+  if (code === 'ES' && lon < -12 && lat < 31) return ['africa'];  // Canary Islands
+  if (STRADDLERS[code]) {
+    const split = (d, margin, west, east) => d < -margin ? [west] : d > margin ? [east] : STRADDLERS[code].slice();
+    if (code === 'EG') {
+      // Suez Canal, then the Gulf of Suez down to the tip of Sinai.
+      if (lat < 27.6) return ['africa'];
+      const divide = 32.45 + Math.max(0, 29.95 - lat) * 0.65;
+      return split(lon - divide, 0.35, 'africa', 'asia');
+    }
+    if (code === 'ID') return split(lon - 130, 2, 'asia', 'oceania');  // western New Guinea
+    if (code === 'TR') {
+      // Turkish Straits. The European side is north of the straits and west of the Bosporus.
+      const line = 40 + Math.max(0, lon - 26) * 0.32;
+      return split(Math.max(lon - 29.1, line - lat), 0.25, 'europe', 'asia');
+    }
+    if (code === 'KZ') return split(lon - 51.7, 1.6, 'europe', 'asia');  // Ural River
+    if (code === 'RU') {
+      if (lon < 0) return ['asia'];  // across the date line
+      const divide = lat < 52 ? 55 : lat > 65 ? 60 + 1.8 * Math.min(4, lat - 65) : 60;
+      return split(lon - divide, 4, 'europe', 'asia');
+    }
+    // Several conventions in the Caucasus. Both count at this scale.
+    return STRADDLERS[code].slice();
+  }
   const info = countryInfo(code);
   return info && info.continent ? [info.continent] : [];
 }
 
-/** Well-known countries that lie wholly on one continent, for "which of these is in …?" questions. */
+/** Countries whose mainland on the map has an unambiguous answer for "which of these is in …?" questions. */
 export const CONTINENT_COUNTRIES = {
   africa: ['NG', 'ZA', 'KE', 'ET', 'MA', 'DZ', 'GH', 'TZ', 'CD', 'SN', 'MG', 'AO', 'SD', 'ML'],
   asia: ['CN', 'IN', 'JP', 'SA', 'IR', 'TH', 'VN', 'PK', 'MN', 'KR', 'PH', 'BD', 'IQ', 'UZ', 'NP'],
@@ -169,7 +191,7 @@ export const EVENTS = {
   america: { year: 1507, label: '"America" first printed on a map' },
   pacificNamed: { year: 1520, label: 'Magellan names the Pacific' },
   australia: { year: 1606, label: 'A Dutch ship reaches Australia' },
-  antarctica: { year: 1820, label: 'Antarctica first sighted' },
+  antarctica: { year: 1820, label: 'Recorded sightings of Antarctica' },
   blueMarble: { year: 1972, label: 'The "Blue Marble" photograph' },
   // lesson 2: maps
   idrisi: { year: 1154, label: 'Al-Idrisi draws a world map for King Roger of Sicily' },
@@ -208,7 +230,7 @@ export const areaThing = (key) => AREA_THINGS[key] || { ids: [key], name: countr
 /**
  * Pairs for "which is really larger?" on a Mercator map: [the one nearer a pole, the one nearer the Equator].
  * Only pairs whose true areas differ by a factor of 1.5 or more are listed (the test enforces it), so that
- * "about the same" is never a defensible answer. In some pairs the polar one really is larger: the map
+ * a learner can distinguish them on a small equal-area map. In some pairs the polar one really is larger: the map
  * exaggerates, but it does not always reverse the order.
  */
 export const SIZE_PAIRS = [
@@ -254,10 +276,12 @@ export const CITIES = [
 ];
 
 /**
- * Clock time in cities that keep the same time all year (no daylight-saving change) and whose clocks agree with
- * the Sun to within half an hour: offset is hours ahead of (+) or behind (−) Greenwich time (UTC).
+ * Sample UTC offsets on 4 March 2026. Values are in hours, e.g. 5.75 means 5 h 45 min.
+ * Use the stated civil offset, not a longitude band. Checked against time-zone data in tests.
  */
 export const CLOCKS = [
+  { name: 'Delhi', at: [77.23, 28.67], offset: 5.5 },
+  { name: 'Kathmandu', at: [85.32, 27.71], offset: 5.75 },
   { name: 'Tokyo', at: [139.75, 35.69], offset: 9 },
   { name: 'Beijing', at: [116.39, 39.93], offset: 8 },
   { name: 'Manila', at: [120.98, 14.61], offset: 8 },
@@ -406,7 +430,7 @@ export function spreadMarkers(rng, pool, target, { count = 5, gap = 26, at = (x)
 /** Deep time, in years before the present (rounded; the order step and its test use these). */
 export const DEEP_TIME = [
   { id: 'pangaea', ago: 200e6, label: 'The supercontinent Pangaea begins to break apart' },
-  { id: 'dinosaurs', ago: 66e6, label: 'The last dinosaurs die out' },
+  { id: 'dinosaurs', ago: 66e6, label: 'The last dinosaurs other than birds die out' },
   { id: 'india', ago: 50e6, label: 'India collides with Asia and the Himalaya begin to rise' },
   { id: 'sapiens', ago: 300e3, label: 'Our own species appears in Africa' },
   { id: 'everest', ago: 70, label: 'Tenzing Norgay and Edmund Hillary climb Everest' },

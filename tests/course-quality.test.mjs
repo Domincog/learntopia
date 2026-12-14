@@ -10,6 +10,7 @@ test('internal course records point to live teaching, practice and review steps 
     'number-theory', 'linear-algebra', 'logic', 'proofs', 'aptitude',
     'python', 'algorithms', 'python-2', 'algorithms-2',
     'physics', 'physics-2', 'statistics', 'inference', 'ai', 'neural-networks',
+    'world-geography',
   ]) assert.ok(courses.has(id), 'Missing course record for ' + id);
 });
 

@@ -11,9 +11,9 @@ export default {
   color: 'blue',
   cover: 'globe',
   requires: [],
-  description: 'Where is everything, and why is it there? Build a working map of the planet in your head: the continents and oceans, the mountains and rivers, the climates, the eight billion people and the lines they have drawn. Along the way, find out why every flat map lies and how a clockmaker solved the problem of longitude.',
+  description: 'Use a grid to locate a city, compare the area of two countries and follow a river to its mouth. Then look at how climate, water and borders shape where people live.',
   outcomes: [
-    'Place the continents, oceans and the main mountain ranges, rivers and deserts on a blank map',
+    'Locate continents, oceans, ranges and deserts, trace rivers and explain how plate movement shapes land',
     'Explain what a map projection distorts, and compare the true sizes of countries',
     'Read latitude and longitude, and explain time zones',
     'Explain the main causes of climate: latitude, height, winds and ocean currents',
@@ -24,15 +24,15 @@ export default {
     {
       title: 'The big picture',
       lessons: [
-        { id: 'continents-oceans', title: 'Seven Continents, Five Oceans', summary: 'Build the map in your head: where the land and the water are, and how big they really are.', minutes: 13 },
-        { id: 'maps-lie', title: 'Every Map Lies', summary: 'A round world cannot lie flat. See what each map stretches, and why Greenland is not the size of Africa.', minutes: 16 },
+        { id: 'continents-oceans', title: 'Seven Continents, Five Oceans', summary: 'Build the map in your head: where the land and the water are, and how big they really are.', minutes: 12 },
+        { id: 'maps-lie', title: 'Which Map Fits the Job?', summary: 'Compare Greenland and Africa, then check a claim about shrinking forests.', minutes: 16 },
         { id: 'latitude-longitude', title: 'An Address for Every Place', summary: 'Two numbers pin down any spot on Earth. One of them took a clockmaker to solve.', minutes: 17 },
       ],
     },
     {
       title: 'The living planet',
       lessons: [
-        { id: 'land-and-water', title: 'Mountains, Rivers and Deserts', summary: 'The great landforms, the moving plates that build them, and why cities cling to rivers.', minutes: 13 },
+        { id: 'land-and-water', title: 'Mountains, Rivers and Deserts', summary: 'The great landforms, the moving plates that build them, and why cities cling to rivers.', minutes: 14 },
         { id: 'climate', title: 'Why It Is Hot Here and Cold There', summary: 'Latitude, height, winds and ocean currents: a few rules behind every climate.', minutes: 17 },
       ],
     },

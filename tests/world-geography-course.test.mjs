@@ -95,6 +95,12 @@ const FACTS = {
     ['North America', [-87.7, 41.9]], ['North America', [-99.1, 19.4]], ['North America', [-40, 72]],
     ['South America', [-58.4, -34.6]], ['South America', [-65, -17]], ['South America', [-53, 4]],
     ['Europe', [2.3, 48.9]], ['Europe', [37.6, 55.8]], ['Oceania', [133, -25]], ['Oceania', [175.6, -38.7]],
+    // Pairs in the same country must be graded by location.
+    ['Africa', [31.25, 30.05]], ['Asia', [34, 28.8]], // Cairo and Sinai
+    ['Asia', [106.8, -6.2]], ['Oceania', [135, -4]], // Java and New Guinea
+    ['North America', [-105, 40]], ['Oceania', [-155.6, 19.6]], // Colorado and Hawaii
+    ['Asia', [76.92, 43.25]], ['Europe', [49.5, 48]], // two sides of the Ural River
+    ['Europe', [28.1, 41.3]], ['Asia', [33, 40]], // Thrace and Anatolia
     ['Antarctica', [0, -85]], [null, [-140, 0]], [null, [75, -30]],
   ],
   equatorAfrica: ['GA', 'CG', 'CD', 'UG', 'KE', 'SO'],          // mainland; São Tomé and Príncipe is clipped as well
@@ -113,10 +119,10 @@ const FACTS = {
     // megacities and clock cities not in the list above
     Shanghai: [31, 121, 'CN'], Jakarta: [-6, 107, 'ID'], Dhaka: [24, 90, 'BD'], Karachi: [25, 67, 'PK'], Manila: [15, 121, 'PH'], Lagos: [6, 3, 'NG'], Kinshasa: [-4, 15, 'CD'],
     'São Paulo': [-24, -47, 'BR'], Bangkok: [14, 101, 'TH'], Dubai: [25, 55, 'AE'], Baghdad: [33, 44, 'IQ'], Manaus: [-3, -60, 'BR'], 'Bogotá': [5, -74, 'CO'], 'Guatemala City': [15, -91, 'GT'],
-    Edinburgh: [56, -3, 'GB'],
+    Edinburgh: [56, -3, 'GB'], Kathmandu: [28, 85, 'NP'],
   },
   // Hours ahead of (+) or behind (−) Greenwich, in cities that keep one time all year.
-  clocks: { Tokyo: 9, Beijing: 8, Manila: 8, Bangkok: 7, Jakarta: 7, Dhaka: 6, Dubai: 4, Moscow: 3, Baghdad: 3, Johannesburg: 2, Kinshasa: 1, 'Rio de Janeiro': -3, Manaus: -4, Lima: -5, 'Bogotá': -5, 'Guatemala City': -6 },
+  clocks: { Delhi: 5.5, Kathmandu: 5.75, Tokyo: 9, Beijing: 8, Manila: 8, Bangkok: 7, Jakarta: 7, Dhaka: 6, Dubai: 4, Moscow: 3, Baghdad: 3, Johannesburg: 2, Kinshasa: 1, 'Rio de Janeiro': -3, Manaus: -4, Lima: -5, 'Bogotá': -5, 'Guatemala City': -6 },
   // Mountain ranges: continent, a point on the range, and countries it runs through.
   ranges: {
     Himalaya: ['Asia', [86.9, 28], ['NP', 'CN', 'IN', 'BT', 'PK']], Andes: ['South America', [-70, -22], ['CL', 'AR', 'BO', 'PE', 'EC', 'CO']],
@@ -252,7 +258,7 @@ test('course shape: seven lessons, each within the brief', () => {
     const n = lesson.steps.length;
     assert.ok(n >= 11 && n <= 20, `${id}: ${n} steps`);          // 14 at most before the lessons were given their teaching screens
     const reviews = lesson.steps.filter((s) => s.review);
-    assert.ok(reviews.length >= 2 && reviews.length <= 4, `${id}: ${reviews.length} review steps`);
+    assert.ok(reviews.length >= 3 && reviews.length <= 5, `${id}: ${reviews.length} review steps`);
     for (const s of reviews) assert.ok(!/^s\d+$/.test(s.id), `${id}/${s.id}: review steps have explicit ids`);
     assert.ok(lesson.steps.filter((s) => typeof s.gen === 'function').length >= 2, `${id}: at least two generated steps`);
     assert.ok(lesson.steps.filter((s) => s.type === 'choice').length <= 5, `${id}: no more than five choice steps`);
@@ -297,7 +303,7 @@ test('every choice has exactly one correct option and no duplicates; multi and b
   let seen = 0;
   for (const [id, lesson] of Object.entries(lessons)) {
     for (const step of lesson.steps) {
-      if (!['choice', 'multi', 'bucket', 'match', 'order'].includes(step.type)) continue;
+      if (!['choice', 'multi', 'bucket', 'match', 'order', 'fill'].includes(step.type)) continue;
       for (let k = 0; k < SEEDS; k++) {
         const s = resolveStep(step, makeRng(5 + k * 97), step.id);
         if (s.type === 'choice' || s.type === 'multi') {
@@ -306,6 +312,12 @@ test('every choice has exactly one correct option and no duplicates; multi and b
           if (s.type === 'choice' && !poll) assert.equal(right, 1, `${id}/${step.id} seed ${k}`);
           if (s.type === 'multi') assert.ok(right >= 1 && right < s.options.length, `${id}/${step.id} seed ${k}`);
           assert.equal(new Set(s.options.map((o) => flat(o.text))).size, s.options.length, `${id}/${step.id} seed ${k}: duplicate options`);
+        }
+        if (s.type === 'fill') for (const b of s.blanks) {
+          const alternatives = b.kind === 'select' ? b.options : b.answers;
+          assert.equal(new Set(alternatives).size, alternatives.length, `${id}/${step.id}: duplicate blank choices`);
+          if (b.kind === 'select') assert.ok(b.options.includes(b.answer));
+          if (b.numeric) assert.ok(b.numbers.every(Number.isFinite));
         }
         if (s.type === 'bucket') assert.equal(new Set(s.items.map((it) => it.text)).size, s.items.length, `${id}/${step.id}: duplicate items`);
         if (s.type === 'match') {
@@ -422,6 +434,8 @@ test('helpers agree with the test\'s own facts: countries and continents', () =>
   assert.deepEqual(H.continentsAt('RU', [-175, 66]), ['asia']);
   assert.deepEqual(H.continentsAt('RU', [60, 57]).sort(), ['asia', 'europe']);
   assert.deepEqual(H.continentsAt(null, [0, 0]), []);
+  assert.deepEqual(H.continentsAt('EG', [32.5, 30]).sort(), ['africa', 'asia']);
+  assert.deepEqual(H.continentsAt('TR', [29, 41]).sort(), ['asia', 'europe']);
 });
 
 test('helpers agree with the test\'s own facts: areas and the Mercator pairs', () => {
@@ -463,7 +477,7 @@ test('helpers agree with the test\'s own facts: cities, clocks and coordinates',
   assert.equal(new Set(H.CITIES.map((c) => `${Math.round(c.at[1])},${Math.round(c.at[0])}`)).size, H.CITIES.length, 'no two cities share rounded coordinates');
   // clocks
   assert.deepEqual(Object.fromEntries(H.CLOCKS.map((c) => [c.name, c.offset])), FACTS.clocks);
-  for (const c of H.CLOCKS) assert.ok(Math.abs(c.at[0] - 15 * c.offset) <= 7.5, `${c.name}: its clock agrees with the Sun to within half an hour`);
+  for (const c of H.CLOCKS) assert.ok(Number.isInteger(60 * c.offset), 'offsets resolve to whole minutes');
   // same latitude, sea and inland
   const { sea, inland, latitude } = H.SAME_LATITUDE;
   assert.ok(Math.abs(sea.at[1] - latitude) < 0.5 && Math.abs(inland.at[1] - latitude) < 0.5);
@@ -668,13 +682,13 @@ test('lesson 1: which continent is the country on', () => {
     const text = flat(step.text);
     const right = correctOf(step);
     let m;
-    if ((m = /Which of these countries is in \*\*(.+?)\*\*\?/.exec(text))) {
+    if ((m = /Which country has its marker in \*\*(.+?)\*\*\?/.exec(text))) {
       kinds.add('country');
       for (const o of step.options) assert.equal(FACTS.continentOf[codeByName(o.text)] === m[1], !!o.correct, `${o.text} and ${m[1]}`);
       for (const o of step.options.filter((x) => !x.correct)) assert.ok(o.why.includes(FACTS.continentOf[codeByName(o.text)]), `the feedback for ${o.text} names its continent`);
     } else {
       kinds.add('continent');
-      const country = grab(/On which continent is \*\*(.+?)\*\*\?/, text)[0];
+      const country = grab(/On which continent is the marker for \*\*(.+?)\*\*\?/, text)[0];
       assert.equal(right.text, FACTS.continentOf[codeByName(country)], `${country}`);
       for (const o of step.options) assert.ok(Object.values(CONTINENT_NAME).includes(o.text));
     }
@@ -708,7 +722,10 @@ test('lesson 1: fixed steps', () => {
   assert.ok(Math.abs(A.Africa + A.Europe - 40.6) < 1e-9);
   // the Pacific against the land
   const pacific = one('continents-oceans', 'pacific');
-  assert.match(correctOf(pacific).text, /larger than all the land/);
+  assert.ok(pacific.review);
+  assert.deepEqual(pacific.blanks[0].numbers, [Math.round(71 * 0.46)]);
+  assert.equal(pacific.blanks[1].answer, 71 * 0.46 > 29 ? 'more' : 'less');
+  assert.doesNotMatch(pacific.text, /33%|32\.66/);
   assert.ok(flat(pacific.explain).includes('169 million') && flat(pacific.explain).includes('149 million') && flat(pacific.explain).includes('1520'));
   const north = one('continents-oceans', 'north-heavy');
   assert.equal(north.answer, 68);
@@ -716,6 +733,7 @@ test('lesson 1: fixed steps', () => {
   // the old map: Australia and Antarctica are the ones missing
   const old = one('continents-oceans', 'old-map');
   assert.deepEqual(old.options.filter((o) => o.correct).map((o) => o.text).sort(), ['Antarctica', 'Australia']);
+  assert.doesNotMatch(old.figures[0].alt, /Australia|Antarctica/);
   assert.match(old.text, /1507/);
   assert.equal(1507 - 1492, 15);
   assert.match(old.text, /fifteen years after Columbus/);
@@ -743,7 +761,7 @@ test('lesson 1: the Equator in Africa', () => {
 /* ---------------------------------------------------------------- timelines */
 
 /** A timeline step with cards: the solution passes; each card moved outside the stated tolerance fails with a message. */
-function checkTimeline(lesson, id, cards, tolerance) {
+function checkTimeline(lesson, id, cards, tolerance, after = {}) {
   const step = one(lesson, id);
   const text = flat(step.text);
   assert.ok(new RegExp(`[Ww]ithin ${tolerance} years counts`).test(text), `${lesson}/${id}: the text states the tolerance of ${tolerance} years`);
@@ -757,7 +775,10 @@ function checkTimeline(lesson, id, cards, tolerance) {
   assert.equal(step.check(state({ ...cards })), true, 'the exact years pass');
   for (const key of Object.keys(cards)) {
     assert.ok(Math.abs(step.solution.placed[key] - cards[key]) <= tolerance / 2, `${lesson}/${id}: the solution for ${key} is close to the date`);
-    for (const d of [-tolerance, tolerance]) assert.equal(step.check(state({ ...cards, [key]: cards[key] + d })), true, `${key} at the edge of the tolerance (${d})`);
+    for (const d of [-tolerance, tolerance]) {
+      const year = cards[key] + d;
+      assert.equal(step.check(state({ ...cards, [key]: year })) === true, year > (after[key] ?? -Infinity), `${key} at ${year}`);
+    }
     for (const d of [-(tolerance + widget.snap), tolerance + widget.snap, -3 * tolerance, 3 * tolerance]) {
       const year = cards[key] + d;
       if (year < widget.from || year > widget.to) continue;
@@ -770,10 +791,14 @@ function checkTimeline(lesson, id, cards, tolerance) {
 }
 
 test('timelines: America and Antarctica; Harrison and Greenwich; four billion', () => {
-  const a = checkTimeline('continents-oceans', 'when', { america: FACTS.years.america, antarctica: FACTS.years.antarctica }, 100);
+  const a = checkTimeline('continents-oceans', 'when', { america: FACTS.years.america, antarctica: FACTS.years.antarctica }, 25, { america: 1492 });
+  for (let year = 1400; year <= 2000; year += 10) {
+    const test = a.check({ complete: true, placed: { america: year, antarctica: 1820 } });
+    assert.equal(test === true, year > 1492 && year <= 1532, `map at ${year}`);
+  }
   assert.deepEqual(a.widget.events.map((e) => e.year), [FACTS.years.columbus, FACTS.years.australia, FACTS.years.blueMarble]);
   assert.ok(flat(a.explain).includes('1507') && flat(a.explain).includes('1820'));
-  const b = checkTimeline('latitude-longitude', 'when', { watch: FACTS.years.harrisonH4, greenwich: FACTS.years.greenwich }, 50);
+  const b = checkTimeline('latitude-longitude', 'when', { watch: FACTS.years.harrisonH4, greenwich: FACTS.years.greenwich }, 25);
   assert.deepEqual(b.widget.events.map((e) => e.year), [FACTS.years.columbus, FACTS.years.frenchRevolution, FACTS.years.moonLanding]);
   assert.ok(flat(b.explain).includes('1761') && flat(b.explain).includes('1884') && flat(b.text).includes('1884'));
   const c = checkTimeline('where-people-live', 'when', { four: FACTS.billions[4] }, 25);
@@ -787,16 +812,14 @@ test('timelines: America and Antarctica; Harrison and Greenwich; four billion', 
 test('lesson 2: which is really larger', () => {
   const winners = { polar: 0, tropical: 0 };
   for (const step of covers('maps-lie', 'true-size')) {
-    const [a, b] = grab(/Which is really larger: \[(.+?)\]\{\.blue\} or \[(.+?)\]\{\.orange\}\?/, flat(step.text)).map(bare);
+    const [a, b] = grab(/areas of \[(.+?)\]\{\.blue\} and \[(.+?)\]\{\.orange\}/, flat(step.text)).map(bare);
     assert.ok(a in FACTS.areas && b in FACTS.areas, `${a}, ${b}`);
     const bigger = FACTS.areas[a] > FACTS.areas[b] ? a : b;
-    const right = correctOf(step);
-    assert.equal(bare(right.text).toLowerCase(), bigger.toLowerCase(), `${a} against ${b}`);
     const ratio = Math.max(FACTS.areas[a], FACTS.areas[b]) / Math.min(FACTS.areas[a], FACTS.areas[b]);
     assert.ok(ratio >= 1.5, `${a} and ${b} are not close in size`);
-    assert.equal(step.options.length, 3);
-    assert.match(step.options[2].text, /about the same size/);
-    assert.ok(!step.options[2].correct);
+    assert.equal(step.blanks[0].answer, 'Equal Earth');
+    assert.equal(bare(step.blanks[1].answer).toLowerCase(), bigger.toLowerCase(), `${a} against ${b}`);
+    assert.deepEqual(step.blanks[1].options.map((v) => bare(v).toLowerCase()), [a, b].map((v) => v.toLowerCase()));
     assert.equal(step.figures[0].projection, 'mercator');
     assert.deepEqual(step.figures[0].regions.map((g) => bare(g.label).toLowerCase()), [a.toLowerCase(), b.toLowerCase()]);
     // the wording of the ratio is honest
@@ -871,7 +894,7 @@ test('lesson 2: fixed steps', () => {
   const q = dPhi / (psi(to[1]) - psi(from[1]));
   const loxo = 6371 * Math.hypot(dPhi, q * (to[0] - from[0]) * rad);
   const ex = flat(rhumb.explain);
-  const [saidGc, saidLoxo] = grab(/red route is about ([\d,]+) km; the blue one about ([\d,]+) km/, ex).map((v) => Number(v.replace(/,/g, '')));
+  const [saidGc, saidLoxo] = grab(/red route is about ([\d,]+) km and the blue one about ([\d,]+) km/, ex).map((v) => Number(v.replace(/,/g, '')));
   assert.ok(Math.abs(saidGc - gc) < 60, `great circle ${gc.toFixed(0)} km, stated ${saidGc}`);
   assert.ok(Math.abs(saidLoxo - loxo) < 60, `rhumb line ${loxo.toFixed(0)} km, stated ${saidLoxo}`);
   assert.match(correctOf(rhumb).text, /curved red/);
@@ -880,25 +903,37 @@ test('lesson 2: fixed steps', () => {
   const recipes = one('maps-lie', 'recipes');
   assert.deepEqual(recipes.figures.map((f) => f.projection), ['gall-peters', 'equal-earth']);
   assert.deepEqual(Object.fromEntries(recipes.pairs), {
-    Mercator: 'Directions true, sizes wrong', 'Gall–Peters': 'Sizes true, shapes pulled tall', 'Equal Earth': 'Sizes true, shapes gentler', 'A globe': 'All true, but half is hidden',
+    Mercator: 'A constant bearing plots as a straight line',
+    'Gall–Peters': 'Africa appears tall, with area ratios preserved',
+    'Equal Earth': 'Curved outer edges, with area ratios preserved',
+    'A globe': 'Turn it to see the far side',
   });
   assert.match(correctOf(one('maps-lie', 'mercator-map')).text, /Sailors/);
   assert.equal(correctOf(one('maps-lie', 'which-way-up')).text, 'South');
-  // nine centuries, in order
-  const order = one('maps-lie', 'order');
-  const years = order.items.map((label) => {
-    if (/Astronauts photograph/.test(label)) return FACTS.years.blueMarble;
-    const key = Object.keys(H.EVENTS).find((k2) => H.EVENTS[k2].label === label);
-    assert.ok(key, `"${label}" is an event`);
-    return FACTS.years[key];
-  });
-  assert.deepEqual(years, [1154, 1569, 1855, 1972, 2005, 2018]);
-  for (let i = 1; i < years.length; i++) assert.ok(years[i] - years[i - 1] >= 10);
-  for (const y of years) assert.ok(flat(order.explain).includes(String(y)), `the explanation gives ${y}`);
   const phone = one('maps-lie', 'phone');
-  assert.deepEqual(phone.blanks.map((b) => b.answer), ['shapes and directions', 'poles', 'large']);
+  assert.match(phone.text, /12 hectares/);
+  assert.deepEqual(phone.blanks[0].numbers, [12 / Math.round(k * k)]);
+  assert.equal(phone.blanks[1].answer, 'keeps');
   const choose = one('maps-lie', 'choose');
-  for (const it of choose.items) assert.equal(it.bucket, /size|how much|shrinking|desert/i.test(it.text) ? 1 : 0, it.text);
+  assert.deepEqual(choose.buckets, ['Mercator', 'Equal-area']);
+  for (const it of choose.items) assert.equal(it.bucket, /sizes of|forest loss|deserts/i.test(it.text) ? 1 : 0, it.text);
+});
+
+test('lesson 2: a smaller patch on a printout can represent more, less or the same amount of forest', () => {
+  const seen = new Set();
+  for (const s of covers('maps-lie', 'order')) {
+    assert.ok(s.review);
+    const [q1, a1, q2, a2] = grab(/ago, \*\*(\d+)\*\* shaded squares at \*\*(\d+) km².*Today, \*\*(\d+)\*\* shaded squares at \*\*(\d+) km²/, flat(s.text)).map(Number);
+    assert.ok(q1 > q2);
+    const old = q1 * a1;
+    const current = q2 * a2;
+    const verdict = old > current ? 'shrank' : old === current ? 'stayed the same' : 'grew';
+    assert.deepEqual(s.blanks.slice(0, 2).map((b) => b.numbers[0]), [old, current]);
+    assert.equal(s.blanks[2].answer, verdict);
+    assert.match(s.explain, new RegExp(`= ${old} km².*= ${current} km²`));
+    seen.add(verdict);
+  }
+  assert.equal(seen.size, 3);
 });
 
 /* ============================================================================ lesson 3 */
@@ -910,12 +945,24 @@ test('lesson 3: read the coordinates of a marker', () => {
     const city = cityNear(at);
     seen.add(city);
     const want = degText(FACTS.cities[city]);
-    assert.equal(correctOf(step).text, want, city);
     const [lat, lon] = FACTS.cities[city];
-    assert.deepEqual(step.options.map((o) => o.text).sort(), [degText([lat, lon]), degText([-lat, lon]), degText([lat, -lon]), degText([-lat, -lon])].sort());
+    const [a, ns, b, ew] = step.blanks;
+    assert.equal(ns.answer, lat > 0 ? 'N' : 'S');
+    assert.equal(ew.answer, lon > 0 ? 'E' : 'W');
+    assert.equal(step.figures[0].projection, 'equirectangular');
+    for (const [field, n, max] of [[a, Math.abs(lat), 90], [b, Math.abs(lon), 180]]) {
+      assert.equal(field.numbers[0], n, 'show the measured coordinate on reveal');
+      for (let v = -1; v <= max + 10; v++) {
+        assert.equal(field.numbers.includes(v), Math.abs(v - n) <= 10 && v <= max, `${city} at ${v}°`);
+      }
+    }
+    assert.match(step.text, /Within 10°/);
+    const [x, y] = grab(/about ([.\d]+) grid spaces (?:up|down) and ([.\d]+) spaces/, step.figures[0].alt);
+    assert.ok(Math.abs(Number(x) * 30 - Math.abs(lat)) <= 2);
+    assert.ok(Math.abs(Number(y) * 30 - Math.abs(lon)) <= 2);
     assert.ok(step.figures[0].markers[0].label == null, 'the marker does not name the city');
     assert.ok(flat(step.explain).includes(city) && flat(step.explain).includes(want) && flat(step.explain).includes(countryName(FACTS.cities[city][2])));
-    assert.match(flat(step.explain), new RegExp(`${lat > 0 ? 'north' : 'south'} of the Equator and ${lon > 0 ? 'east' : 'west'} of the prime meridian`));
+    assert.match(flat(step.explain), new RegExp(`${lat > 0 ? 'north' : 'south'} of the Equator and [0-9.]+ gaps ${lon > 0 ? 'east' : 'west'} of the prime meridian`));
     assert.equal(step.figures[0].graticule, 30);
   }
   assert.ok(seen.size >= 20);
@@ -969,7 +1016,7 @@ test('lesson 3: latitude from the Pole Star, longitude from a clock', () => {
     assert.equal(side.answer, hours > 0 ? 'west' : 'east', `clock at ${reads}:00`);
     assert.deepEqual([...side.options].sort(), ['east', 'west']);
     assert.ok(flat(step.explain).includes(`**${Math.abs(hours) * 15}° ${hours > 0 ? 'W' : 'E'}**`));
-    assert.match(flat(step.text), /15° every hour/);
+    assert.match(flat(step.text), /360° of longitude at a steady rate in 24 hours/);
     both.add(side.answer);
   }
   assert.equal(both.size, 2);
@@ -978,27 +1025,39 @@ test('lesson 3: latitude from the Pole Star, longitude from a clock', () => {
   for (const [slip] of prize.wrong) assert.notEqual(slip, prize.answer);
 });
 
-test('lesson 3: clock time in another city', () => {
+test('lesson 3: a meeting time and day from UTC, including offsets in minutes', () => {
+  const zones = {
+    Delhi: 'Asia/Kolkata', Kathmandu: 'Asia/Kathmandu', Tokyo: 'Asia/Tokyo',
+    Beijing: 'Asia/Shanghai', Manila: 'Asia/Manila', Bangkok: 'Asia/Bangkok', Jakarta: 'Asia/Jakarta',
+    Dhaka: 'Asia/Dhaka', Dubai: 'Asia/Dubai', Moscow: 'Europe/Moscow', Baghdad: 'Asia/Baghdad',
+    Johannesburg: 'Africa/Johannesburg', Kinshasa: 'Africa/Kinshasa', 'Rio de Janeiro': 'America/Sao_Paulo',
+    Manaus: 'America/Manaus', Lima: 'America/Lima', 'Bogotá': 'America/Bogota', 'Guatemala City': 'America/Guatemala',
+  };
+  const formats = {};
   const seen = new Set();
+  const days = new Set();
   for (const step of covers('latitude-longitude', 'clock-time')) {
     const text = flat(step.text);
-    const [city, k, way] = grab(/Clocks in \*\*(.+?)\*\* are \*\*(\d+) hours? (ahead of|behind)\*\* Greenwich/, text);
-    const utc = Number(grab(/When it is \*\*(\d\d):00\*\* in Greenwich/, text)[0]);
-    assert.ok(city in FACTS.clocks, city);
-    assert.equal(Number(k) * (way === 'behind' ? -1 : 1), FACTS.clocks[city], `${city}`);
-    const local = utc + FACTS.clocks[city];
-    assert.ok(local >= 1 && local <= 23, 'the answer is on the same day');
-    assert.equal(correctOf(step).text, `${String(local).padStart(2, '0')}:00`);
-    assert.ok(step.options.length >= 3 && step.options.length <= 4);
-    for (const o of step.options) assert.match(o.text, /^([01]\d|2[0-3]):00$/);
-    assert.ok(flat(step.explain).includes(`**${String(local).padStart(2, '0')}:00**`));
-    const marker = step.figures[0].markers.find((mk) => mk.label === city);
-    assert.ok(marker && Math.abs(marker.at[0] - FACTS.cities[city][1]) <= 0.75);
-    const band = step.figures[0].areas[0].lons;
-    assert.ok(marker.at[0] >= band[0] && marker.at[0] <= band[1], `${city} lies inside the shaded band`);
+    const [city, hour, minute, sign, h, m] = grab(/You’re in \*\*(.+?)\*\*.*Wednesday at (\d\d):(\d\d) UTC.*UTC([+−])(\d\d):(\d\d)/, text);
+    const offset = (60 * Number(h) + Number(m)) * (sign === '−' ? -1 : 1);
+    assert.equal(offset, 60 * FACTS.clocks[city], city);
+    const instant = new Date(`2026-03-04T${hour}:${minute}:00Z`); // Wednesday
+    assert.ok(zones[city]);
+    formats[city] ??= new Intl.DateTimeFormat('en-GB', {
+      timeZone: zones[city], weekday: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+    });
+    const parts = Object.fromEntries(formats[city].formatToParts(instant).map((p) => [p.type, p.value]));
+    const [day, hh, mm] = step.blanks;
+    assert.equal(day.answer, parts.weekday, text);
+    assert.deepEqual(hh.numbers, [Number(parts.hour)]);
+    assert.deepEqual(mm.numbers, [Number(parts.minute)]);
+    assert.ok(step.explain.includes(`${parts.hour}:${parts.minute} on ${parts.weekday}`), step.explain);
+    assert.ok(!(city === 'Delhi' && hour === '20' && minute === '45'));
+    days.add(day.answer);
     seen.add(city);
   }
   assert.equal(seen.size, Object.keys(FACTS.clocks).length);
+  assert.deepEqual(days, new Set(['Tuesday', 'Wednesday', 'Thursday']));
 });
 
 test('lesson 3: fixed steps', () => {
@@ -1598,7 +1657,7 @@ test('teach before you ask, lesson 1: continents, sizes and oceans are shown bef
   for (const step of variants(L, 'which-continent')) {
     const fig = step.figures[0];
     assert.equal(fig.type, 'world-map');
-    const asked = /On which continent is \*\*(.+?)\*\*\?/.exec(flat(step.text));
+    const asked = /On which continent is the marker for \*\*(.+?)\*\*\?/.exec(flat(step.text));
     const want = asked ? [bare(asked[1])] : step.options.map((o) => o.text);
     sameSet(markerLabels(fig), want, 'the marked countries are the ones the question names');
     sameSet(fig.regions[0].ids, want.map(codeByName));
@@ -1617,19 +1676,17 @@ test('teach before you ask, lesson 2: projections, true sizes and the big countr
   before(L, 'teach-equal-area', 'true-size', 'order', 'choose');
   says(L, 'teach-equal-area', 'equal-area', String(FACTS.years.gall), String(FACTS.years.equalEarth), 'Gall–Peters', 'Equal Earth');
   assert.deepEqual(one(L, 'teach-equal-area').figures[0].events.map((e) => e.year), [FACTS.years.mercator, FACTS.years.gall, FACTS.years.equalEarth]);
-  // every date of the order step has been given before it
-  before(L, 'which-way-up', 'order');
-  before(L, 'phone', 'order');
   says(L, 'which-way-up', String(FACTS.years.idrisi));
   says(L, 'mercator-map', String(FACTS.years.mercator));
   says(L, 'phone', String(FACTS.years.webMercator));
-  says(L, 'order', String(FACTS.years.blueMarble));
+  says(L, 'teach-equal-area', '3 × 5 = **15 km²**', 'scale');
+  before(L, 'stretch', 'phone');
   // the size question shows the same pair on an equal-area map
   for (const step of variants(L, 'true-size', 60)) {
     assert.equal(step.figures.length, 2);
     assert.equal(step.figures[1].projection, 'equal-earth');
     assert.deepEqual(step.figures[1].regions.map((g) => g.ids), step.figures[0].regions.map((g) => g.ids));
-    assert.match(flat(step.text), /Equal Earth, an equal-area map/);
+    assert.doesNotMatch(flat(step.text), /equal-area map|which keeps sizes true/);
   }
   // every country the Pacific-centred map can ask for is named on the map before it, and in the table beside it
   before(L, 'teach-big-countries', 'recentred');
@@ -1657,11 +1714,12 @@ test('teach before you ask, lesson 3: worked examples come before the first prob
   before(L, 'harrison', 'when');
   assert.ok(flat(one(L, 'harrison').explain).includes(String(FACTS.years.harrisonH4)), 'the date of the watch is given before the timeline asks for it');
   before(L, 'teach-zones', 'clock-time', 'one-zone', 'date-line');
-  says(L, 'teach-zones', 'time zones', /\*\*ahead\*\*/, /\*\*behind\*\*/, 'China', 'Beijing', '09:00', '11:00', '07:00');
+  says(L, 'teach-zones', /time zones/i, /\*\*ahead\*\*/, /\*\*behind\*\*/, 'China', 'Beijing', '09:00', '11:00', '07:00');
   const zones = one(L, 'teach-zones').figures[0];
   assert.ok(zones.labels.includes('CN') && zones.regions[0].ids.includes('CN'), 'China is shown, named, before the map asks for it');
   assert.equal(zones.meridians.length, 5);
-  says(L, 'date-line', /Asian side, clocks are twelve hours \*\*ahead\*\*/, /American side, twelve hours \*\*behind\*\*/);
+  says(L, 'date-line', 'UTC−12:00', 'UTC+12:00');
+  says(L, 'teach-zones', '20:45', '02:15 Thursday', 'UTC+05:30', 'midnight');
 });
 
 test('teach before you ask, lesson 4: every range, river, desert and sea is on a labelled map first', () => {
@@ -1670,7 +1728,18 @@ test('teach before you ask, lesson 4: every range, river, desert and sea is on a
   says(L, 'fit', 'Pangaea', '200 million years ago', 'Wegener', 'Marie Tharp');
   says(L, 'plates', '50 million years ago');
   before(L, 'fit', 'deep-time');
-  before(L, 'plates', 'deep-time', 'everest');
+  before(L, 'plates', 'deep-time', 'field-notes', 'everest');
+  says(L, 'plates', 'youngest rock', 'sinking plate', 'crust thickens');
+  const field = one(L, 'field-notes');
+  assert.ok(field.review);
+  assert.deepEqual(field.buckets, ['Spreading', 'Subduction', 'Continental collision']);
+  const evidence = field.items.map(({ text, bucket }) => {
+    const match = text.includes('25 million') ? 'Spreading' : text.includes('folds') ? 'Continental collision'
+      : /trench/.test(text) ? 'Subduction' : null;
+    assert.equal(field.buckets[bucket], match, text);
+    return match;
+  });
+  assert.deepEqual(evidence.sort(), ['Continental collision', 'Spreading', 'Subduction', 'Subduction']);
   says(L, 'deep-time', '66 million years ago', '300,000 years old');
   // ranges: all seven of the table, drawn and named
   before(L, 'teach-ranges', 'ranges', 'find-range');
@@ -1680,13 +1749,15 @@ test('teach before you ask, lesson 4: every range, river, desert and sea is on a
   for (const name of Object.keys(FACTS.ranges)) says(L, 'teach-ranges', name);
   for (const [name, [continentName]] of Object.entries(FACTS.ranges)) if (name !== 'Ural Mountains' && name !== 'Great Dividing Range') says(L, 'teach-ranges', new RegExp(`${name}\\*\\*, in ${continentName}`));
   says(L, 'teach-ranges', /between Europe and Asia/, /east coast of Australia/);
-  // rivers: the sea and the city of each are in the table, and the seas are printed on the map
+  // rivers: the sea and the city of each are in the table, and the inset compares the two neighbouring seas
   before(L, 'rivers', 'river-facts', 'cities');
   const rivers = one(L, 'rivers');
   for (const [name, [, sea]] of Object.entries(FACTS.rivers)) says(L, 'rivers', new RegExp(`\\| ${name} \\| ${sea} \\| [^|]+ \\|`));
   for (const [city, river] of Object.entries(FACTS.cityRivers)) says(L, 'rivers', new RegExp(`\\| ${river} \\| [^|]+ \\| ${city} \\|`));
-  sameSet(rivers.figures[0].labels.map((l) => l.text), new Set(Object.values(FACTS.rivers).map((r) => r[1])));
-  for (const l of rivers.figures[0].labels) assert.equal(countryAt(l.at, 'low', 0), null, `"${l.text}" is printed on the water`);
+  const detail = rivers.figures[1];
+  assert.deepEqual(detail.rivers, ['Nile', 'Danube']);
+  sameSet(detail.labels.map((l) => l.text), detail.rivers.map((id) => FACTS.rivers[id][1]));
+  for (const l of detail.labels) assert.equal(countryAt(l.at, 'low', 0), null, `"${l.text}" is printed on the water`);
   // deserts: the six of the table are shaded and named on the map of the step before
   before(L, 'deserts', 'place-desert');
   const deserts = one(L, 'deserts').figures[0].areas;
@@ -1869,9 +1940,9 @@ test('directions in feedback are read off the flat map, never across its cut edg
   // lesson 1: a pin in Australia when North America is asked for, and a pin in Alaska when Asia is asked for
   for (const step of variants('continents-oceans', 'place-continent', 60)) {
     const name = grab(/Place the pin anywhere on (.+?)\.\*\*/, flat(step.text))[0];
-    if (name === 'North America') assert.match(step.check(placeState(step.widget, [134, -25])), /North America is to the (north-)?west of it/);
-    if (name === 'Asia') assert.match(step.check(placeState(step.widget, [-150, 64])), /Asia is to the (east|south-east) of it/);
-    if (name === 'Oceania') assert.match(step.check(placeState(step.widget, [-120, -10])), /in the sea\. Oceania is to the (east|south-east) of your pin/);
+    if (name === 'North America') assert.match(step.check(placeState(step.widget, [134, -25])), /Try a point to the (north-)?west on this map/);
+    if (name === 'Asia') assert.match(step.check(placeState(step.widget, [-150, 64])), /Try a point to the (east|south-east) on this map/);
+    if (name === 'Oceania') assert.match(step.check(placeState(step.widget, [-120, -10])), /in the sea\. Try a point to the (east|south-east) on this map/);
   }
 });
 

@@ -204,6 +204,10 @@ addStyles('world-map', `
   }
   .widget-world-map .wm-status { min-height: 1.5em; text-align: center; font-size: var(--fs-sm); font-weight: 700; color: var(--ink-2); }
   .widget-world-map .wm-status:empty { display: none; }
+  .widget-world-map .wm-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .widget-world-map .wm-choices[hidden] { display: none; }
+  .widget-world-map .wm-choices button { min-width: 44px; min-height: 44px; max-width: 100%; overflow-wrap: anywhere; white-space: normal; }
+  .widget-world-map .wm-choices button[aria-pressed=true] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
   .widget-world-map .w-legend-item i.is-line { height: 0; border-width: 3px 0 0; border-radius: 0; width: 18px; background: none; }
   .widget-world-map .w-legend-item i.is-area { border-color: var(--c); }
   .widget-world-map.is-readonly .wm-pin { pointer-events: none; }
@@ -2052,7 +2056,7 @@ export default function create(spec, env) {
       el.ans.setAttribute('r', f1(r + 7.5 * u)); el.ans.setAttribute('stroke-width', f1(2.6 * u)); el.ans.setAttribute('stroke-dasharray', `${f1(4 * u)} ${f1(3 * u)}`);
       // a letter (markers whose names are hidden) or the stop number (trace)
       const stop = mode === 'trace' ? route.indexOf(m.id) : -1;
-      const tag = stop >= 0 ? String(stop + 1) : pickable && hideMarkerLabels && !rev ? m.letter : '';
+      const tag = stop >= 0 ? String(stop + 1) : pickable && (!m.label || (hideMarkerLabels && !rev)) ? m.letter : '';
       el.badge.setAttribute('visibility', tag ? 'visible' : 'hidden');
       if (tag) {
         const br = 7.4 * u;
@@ -2377,6 +2381,7 @@ export default function create(spec, env) {
       cursorEl.setAttribute('cx', f1(cp[0])); cursorEl.setAttribute('cy', f1(cp[1]));
       cursorEl.setAttribute('r', f1(11 * u)); cursorEl.setAttribute('stroke-width', f1(3 * u));
     }
+    sizeMarkerChoices();
     placeTip();
   }
 
@@ -2404,6 +2409,34 @@ export default function create(spec, env) {
   const statusEl = h('div.wm-status');
   if (!isStatic && mode !== 'view') fr.el.insertBefore(statusEl, fr.readouts);
   const markerText = (id) => { const m = markerById.get(id); return m ? (m.label && (!hideMarkerLabels || revealed()) ? m.label : `marker ${m.letter}`) : id; };
+  // Two nearby marks can fall under one fingertip. Give them full-sized controls
+  // labelled just as on the map. Revealing a hidden place name would give away the quiz.
+  const markerChoices = pickableMarkers.length > 1
+    ? h('div.wm-choices', { role: 'group', 'aria-label': 'Map markers', hidden: true }) : null;
+  const controls = new Map();
+  if (markerChoices) {
+    const ordered = hideMarkerLabels ? pickableMarkers :
+      pickableMarkers.slice().sort((a, b) => (a.label || a.letter).localeCompare(b.label || b.letter, 'en'));
+    for (const m of ordered) {
+      const letter = !m.label || hideMarkerLabels;
+      const b = button(letter ? m.letter : m.label, () => choose({ kind: 'marker', id: m.id }));
+      if (letter) b.setAttribute('aria-label', `Marker ${m.letter}`);
+      controls.set(m.id, b);
+      markerChoices.appendChild(b);
+    }
+    fr.el.insertBefore(markerChoices, statusEl);
+  }
+  function sizeMarkerChoices() {
+    if (!markerChoices) return;
+    // Measure at the original zoom, so panning never moves the buttons below the map.
+    const pts = pickableMarkers.map((m) => P.project(m.at[0], m.at[1])).filter(Boolean);
+    const close = pts.some(([x, y], i) => pts.some(([a, b], j) => j < i && Math.hypot(x - a, y - b) < 32 * unit));
+    markerChoices.hidden = readOnly || !close;
+    if (!markerChoices.hidden) {
+      const selected = mode === 'trace' ? route : picked;
+      for (const [id, b] of controls) b.setAttribute('aria-pressed', String(selected.includes(id)));
+    }
+  }
   function status() {
     if (isStatic || mode === 'view') return;
     const rev = revealed();
