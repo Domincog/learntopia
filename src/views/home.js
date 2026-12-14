@@ -7,7 +7,7 @@ import { coursePace, lessonTime } from '../core/lesson-time.js';
 import { store } from '../core/store.js';
 import { clock, greeting, formatDay, today, relativeDays, diffDays, dayKey } from '../core/dates.js';
 import { getCourses, lessonsOf, nextCourseAfter, prerequisitesOf, missingPrerequisites, starterCourse } from '../core/content.js';
-import { courseProgress, streakStatus, weekStrip, todayRecord, dueCount, reviewForecast, levelInfo } from '../core/progress.js';
+import { courseProgress, streakStatus, weekStrip, todayRecord, reviewCandidates, reviewForecast, levelInfo } from '../core/progress.js';
 import { icon } from '../ui/icon.js';
 import { mascot } from '../ui/mascot.js';
 import { cover } from '../ui/covers.js';
@@ -172,7 +172,8 @@ function goalCard(state, now) {
 }
 
 function reviewCard(state, now) {
-  const due = dueCount(state, now);
+  const ids = reviewCandidates(state, now);
+  const due = ids.length;
   const total = Object.keys(state.cards).length;
   if (total === 0) {
     return h('div.panel.today-card',
@@ -197,7 +198,7 @@ function reviewCard(state, now) {
     h('div.today-icon.hue-violet', icon('review', 24)),
     h('div.eyebrow', 'Review'),
     h('div.today-title', `${plural(due, 'question')} due`),
-    h('p.small.muted', reviewEstimate(due, state.settings.reviewSize)),
+    h('p.small.muted', reviewEstimate(ids, state.settings.reviewSize)),
     h('div', h('a.btn.btn-violet', { href: href('/review/session') }, 'Start review', icon('arrow-right', 18))),
   );
 }

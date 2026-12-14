@@ -7,6 +7,7 @@ Thank you for wanting to help. Learntopia gets better every time someone fixes a
 | You want to… | Start here |
 |--------------|-----------|
 | Fix a typo, a wrong answer or an unclear explanation | Edit the lesson file under `content/courses/…` and open a pull request |
+| Check whether a beginner can learn and apply a skill | [How to review a course](docs/COURSE-QUALITY.md) |
 | Improve a lesson (better hints, feedback for a common mistake, a clearer figure) | [docs/AUTHORING.md](docs/AUTHORING.md) |
 | Write a new lesson or course | [docs/AUTHORING.md](docs/AUTHORING.md) |
 | Correct or write a health, money or psychology lesson | [docs/HEALTH.md](docs/HEALTH.md) first: sources, safety wording and review are stricter there |

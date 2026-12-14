@@ -23,12 +23,14 @@ function stepWords(s) {
     ...(s.pairs || []).flat(), ...(s.buckets || []),
     ...(s.parts || []).map((p) => p.text),
     ...(s.blanks || []).flatMap((b) => b.options || []),
+    ...(s.widget?.type === 'calibration' ? s.widget.items.flatMap((q) => [q.text, q.why]) : []),
     ...s.figures.map((f) => f.caption), s.widget?.caption, s.widget?.intro,
   ]);
 }
 
 function interactiveSeconds(w) {
   switch (w.type) {
+    case 'calibration': return 10 + 8 * w.items.length;
     case 'memory-span': {
       const rounds = w.rounds || (w.lengths || [4, 6, 8, 10]).map((n) => ({ seconds: Math.max(2, n * (w.perItem || 0.6)) }));
       return rounds.reduce((t, r) => t + (r.seconds || 5) + 8, 0);
@@ -76,10 +78,10 @@ export function stepTime(step) {
   return { words: count, seconds: 2 + inspect + work };
 }
 
-export function estimateLesson(lesson) {
-  let count = words(lesson.recap);
+function estimateSteps(steps, recap = []) {
+  let count = words(recap);
   let seconds = 0;
-  for (const raw of lesson.steps) {
+  for (const raw of steps) {
     const samples = raw.gen ? 12 : 1;
     for (let i = 0; i < samples; i++) {
       const s = resolveStep(raw, makeRng(1000 + 7919 * i));
@@ -89,6 +91,16 @@ export function estimateLesson(lesson) {
       seconds += t.seconds * (s.graded ? 1.1 : 1) / samples;
     }
   }
+  return { count, seconds };
+}
+
+export function estimateReviewSeconds(raw) {
+  const { count, seconds } = estimateSteps([raw]);
+  return Math.round(count * 60 / 185 + seconds);
+}
+
+export function estimateLesson(lesson) {
+  const { count, seconds } = estimateSteps(lesson.steps, lesson.recap);
   const minutes = Math.max(1, Math.round(count / 185 + seconds / 60));
   return { words: Math.round(count), seconds: Math.round(seconds), minutes };
 }

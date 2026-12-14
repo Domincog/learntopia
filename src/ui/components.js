@@ -2,6 +2,7 @@
  * Small presentational building blocks shared by the views.
  */
 import { h, s, cx } from '../core/dom.js';
+import { reviewMinutes } from '../core/lesson-time.js';
 import { icon } from './icon.js';
 
 /** Circular progress ring. `pct` is 0–1. `label` is any node shown in the middle. */
@@ -90,10 +91,11 @@ export function loadingBlock(text = 'Loading…') {
 export const pct = (v) => `${Math.round((v || 0) * 100)}%`;
 
 /** The time estimate covers one session, even when more questions are due. */
-export function reviewEstimate(due, reviewSize) {
-  const size = Math.min(due, reviewSize || 10);
-  const minutes = Math.max(1, Math.round(size * 0.6));
-  return size < due
+export function reviewEstimate(ids, reviewSize) {
+  const session = ids.slice(0, reviewSize || 10);
+  const size = session.length;
+  const minutes = reviewMinutes(session);
+  return size < ids.length
     ? `Next session · ${plural(size, 'question')} · about ${minutes} min`
     : `About ${minutes} min`;
 }

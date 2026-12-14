@@ -493,7 +493,7 @@ export default {
       },
       check: (s) => s.done,
       solution: { done: true },
-      explain: '"No pain, no gain" is half right: no *effort*, no gain. The rest of the list is simply false, and some of it has kept children, women and older people away from an activity that would have served them well.',
+      explain: 'One statement was true. People in their eighties can still build muscle and strength. The claim that a session has to hurt was false. Effort and pain are different. Sharp pain or pain in a joint is a signal to stop.',
     },
     {
       id: 'teach-technique',

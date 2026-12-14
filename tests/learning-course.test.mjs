@@ -29,10 +29,8 @@ const curveState = (reviews, days, threshold) => {
   return { reviews: reviews.slice().sort((a, b) => a - b), lowest: sim.lowest, final: sim.final, ok: sim.lowest >= threshold };
 };
 
-// Twelve steps each before the lessons were revised to teach before they ask; the
-// extra steps are the teaching screens listed in TEACHING below.
 const STEP_COUNTS = {
-  'forgetting-curve': 14, retrieval: 14, 'mix-it-up': 13, 'know-what-you-know': 15,
+  'forgetting-curve': 16, retrieval: 14, 'mix-it-up': 13, 'know-what-you-know': 15,
   'ask-why': 14, 'narrow-doorway': 15, 'one-thing': 13, 'build-your-system': 16,
 };
 
@@ -56,7 +54,7 @@ test('no generated text contains undefined, NaN or an empty slot', () => {
 });
 
 test('every choice has exactly one correct option, and polls have none', () => {
-  const polls = new Set(['know-what-you-know/zipper-before', 'know-what-you-know/zipper-after', 'ask-why/passage-rate', 'one-thing/hook']);
+  const polls = new Set(['forgetting-curve/hook', 'know-what-you-know/zipper-before', 'know-what-you-know/zipper-after', 'ask-why/passage-rate', 'one-thing/hook']);
   for (const [id, lesson] of Object.entries(lessons)) {
     for (const step of lesson.steps) {
       if (step.type !== 'choice') continue;
@@ -82,18 +80,40 @@ test('forgetting-curve: doubling question', () => {
   }
 });
 
-test('narrow-doorway: counting chunks', () => {
-  for (const s of variants('narrow-doorway', 'count-chunks')) {
-    const digits = /The number \*\*(\d+)\*\* has (\d+) digits/.exec(s.text);
-    const grouped = /in groups instead: \*\*([\d ]+)\*\*/.exec(s.text)[1].split(' ');
-    assert.equal(digits[1].length, Number(digits[2]), 'stated length matches the number');
-    assert.equal(grouped.join(''), digits[1], 'the groups spell the same number');
-    assert.equal(new Set(grouped.map((g) => g.length)).size, 1, 'groups are equal in size');
-    assert.equal(s.answer, grouped.length);
-    assert.ok(s.answer >= 2 && s.answer <= 5, 'a number of chunks that fits working memory');
-    for (const [value] of s.wrong) assert.notEqual(value, s.answer);
-    assert.ok(s.explain.includes(`${s.answer} chunks`));
+test('a retrieval cue must match the volunteer and no other row in the question', () => {
+  const keys = new Set();
+  for (const s of variants('forgetting-curve', 'distinctive-cue')) {
+    const target = /points to \*\*(\w+)\*\*/.exec(s.text)[1];
+    const rows = s.text.trim().split('\n').slice(-3).map((r) => r.split('|').slice(1, -1).map((x) => x.trim()));
+    assert.equal(new Set(rows.map(([name]) => name)).size, 3);
+    for (const o of s.options) {
+      const matches = rows.filter((r) => r.includes(o.text)).map(([name]) => name);
+      assert.ok(matches.includes(target));
+      assert.equal(o.correct, matches.length === 1);
+      if (o.correct) {
+        keys.add(o.text);
+        assert.ok(s.explain.includes('“' + o.text + '”'));
+      } else assert.ok(o.why.includes(matches.find((x) => x !== target)));
+    }
   }
+  assert.equal(keys.size, 3);
+});
+
+test('narrow-doorway: familiarity determines the item count, not the spaces', () => {
+  const sizes = new Set();
+  for (const s of variants('narrow-doorway', 'count-chunks', 80)) {
+    const [, codes, unfamiliar] = /reads \*\*([\d ]+)\*\*.*code \*\*(\d+)\*\* is new/.exec(s.text);
+    const groups = codes.split(' ');
+    assert.equal(new Set(groups).size, groups.length);
+    assert.equal(new Set(groups.map((g) => g.length)).size, 1);
+    assert.ok(groups.includes(unfamiliar));
+    sizes.add(unfamiliar.length);
+    assert.equal(s.answer, groups.reduce((n, code) => n + (code === unfamiliar ? code.length : 1), 0));
+    assert.ok(s.answer > groups.length);
+    for (const [value] of s.wrong) assert.notEqual(value, s.answer);
+    assert.ok(s.explain.includes(`${s.answer} items`));
+  }
+  assert.ok(sizes.size >= 3);
 });
 
 test('one-thing: minutes lost to refocusing', () => {
@@ -106,17 +126,62 @@ test('one-thing: minutes lost to refocusing', () => {
   }
 });
 
-test('build-your-system: weekly plans read correctly', () => {
+test('each weekly plan has the same time budget but only one checks recall across days', () => {
+  const hoursSeen = new Set();
   for (const s of variants('build-your-system', 'week', 60)) {
-    const total = /about \*\*(\w+ hours) a week\*\*/.exec(s.text)[1];
-    const texts = s.options.map((o) => o.text);
-    const daily = Number(/About (\d+) minutes on most days/.exec(texts.find((t) => t.startsWith('About')))[1]);
+    const total = /\*\*(\w+ hours) a week\*\*/.exec(s.text)[1];
     const hours = { two: 2, three: 3, four: 4 }[total.split(' ')[0]];
-    // "most days" means five to seven sessions: the daily figure must add up to roughly the weekly total
-    assert.ok(daily * 5 <= hours * 60 + 15 && daily * 7 >= hours * 60 - 5, `${daily} minutes a day for ${total}`);
-    assert.ok(texts.some((t) => t === `One ${total.replace(' hours', '-hour')} session every Sunday`));
-    assert.ok(texts.some((t) => /^[A-Z]\w+ hours every Sunday, re-reading/.test(t)));
+    hoursSeen.add(hours);
+    const spread = s.options.filter((o) => o.text.startsWith('Six days'));
+    assert.equal(spread.length, 3);
+    for (const o of spread) {
+      const minutes = Number(/Six days of (\d+) minutes/.exec(o.text)[1]);
+      assert.equal(minutes * 6, hours * 60);
+      assert.equal(o.correct, o.text.includes('closed-book attempt and check'));
+    }
+    const once = s.options.find((o) => o.text.startsWith('One '));
+    assert.ok(once.text.includes(total.replace(' hours', '-hour')));
+    assert.equal(once.correct, false);
   }
+  assert.equal(hoursSeen.size, 3);
+});
+
+test('mixing checks both execution and selection, with equal practice for each method', () => {
+  const keys = new Set();
+  for (const s of variants('mix-it-up', 'recall-number', 60)) {
+    const [labelled, mixed] = Array.from(s.text.matchAll(/(\d+) out of 10/g), (m) => Number(m[1]));
+    assert.ok(mixed <= 3);
+    const key = s.options.find((o) => o.correct).text;
+    assert.match(key, labelled >= 9 ? /tell which/ : /carry out/);
+    keys.add(key);
+  }
+  assert.equal(keys.size, 2);
+  const orders = new Set();
+  for (const s of variants('mix-it-up', 'schedule', 60)) {
+    for (const o of s.options) {
+      const letters = o.text.replaceAll(' ', '');
+      const equal = [...'ABC'].every((x) => [...letters].filter((l) => l === x).length === 4);
+      const rotation = letters === letters.slice(0, 3).repeat(4);
+      const blocks = /AAAA/.test(letters);
+      assert.equal(o.correct, equal && !rotation && !blocks);
+      if (o.correct) orders.add(letters);
+    }
+  }
+  assert.equal(orders.size, 3);
+});
+
+test('separate models and study rules, and ask for unaided recall after the word list', () => {
+  const lesson = 'forgetting-curve';
+  assert.match(raw(lesson, 'curve').text, /invented for the exercise/);
+  assert.match(raw(lesson, 'teach-spacing').text, /Equal gaps can work too/);
+  const gaps = raw(lesson, 'gaps');
+  assert.equal(gaps.options.find((o) => o.correct).text, 'Bring the two difficult terms back sooner');
+  assert.match(gaps.explain, /without clues/);
+  const word = raw('retrieval', 'recall-2');
+  assert.equal(word.type, 'short');
+  assert.ok(!word.text.includes('dax') && !word.options);
+  assert.ok(word.answers.includes('dax'));
+  assert.equal(raw('narrow-doorway', 'fit-together').review, true);
 });
 
 test('scheduling challenges: the given solutions pass and typical mistakes are caught', () => {
@@ -152,7 +217,7 @@ const resolved = (lessonId) => lessons[lessonId].steps.map((step) => resolveStep
 
 /** The teaching screens added in the teach-first revision. */
 const TEACHING = {
-  'forgetting-curve': ['teach-review', 'teach-spacing'],
+  'forgetting-curve': ['teach-cues', 'teach-review', 'teach-spacing'],
   retrieval: ['teach-pull', 'teach-errors'],
   'mix-it-up': ['teach-mixing'],
   'know-what-you-know': ['teach-depth', 'teach-percent', 'teach-sweet-spot'],
@@ -165,11 +230,12 @@ const TEACHING = {
 /** [lesson, teaching screen, the first step it serves, what the screen must say for that step]. */
 const SERVES = [
   ['forgetting-curve', 'curve', 'read-curve', ['Ebbinghaus']],
-  ['forgetting-curve', 'teach-review', 'timing', ['back to 100%', 'flatter', 'Relearning is much faster']],
-  ['forgetting-curve', 'teach-spacing', 'plan', ['fading memory', 'gaps grow', 'spacing']],
-  ['forgetting-curve', 'teach-spacing', 'gaps', ['next one can wait longer']],
+  ['forgetting-curve', 'teach-cues', 'distinctive-cue', ['retrieval cue', 'several people', 'only one']],
+  ['forgetting-curve', 'teach-review', 'timing', ['graph assumes', 'back to 100%', 'flatter', 'can take less work']],
+  ['forgetting-curve', 'teach-spacing', 'plan', ['Spacing', 'separate sessions', 'Equal gaps can work']],
+  ['forgetting-curve', 'teach-spacing', 'gaps', ['without a clue', 'shorten the next gap']],
   ['forgetting-curve', 'lemma', 'truths', ['Review']],
-  ['retrieval', 'twist', 'confidence', ['five minutes', 'slightly *ahead*']],
+  ['retrieval', 'twist', 'confidence', ['five minutes', '*ahead*', 'a week later']],
   ['retrieval', 'words', 'recall-2', ['dax', 'to sneeze very quietly']],
   ['retrieval', 'teach-pull', 'sort', ['retrieval practice', 'Pull', 'Push', 'hidden', 'It is the learning']],
   ['retrieval', 'teach-pull', 'plan', ['then check']],
@@ -178,13 +244,13 @@ const SERVES = [
   ['mix-it-up', 'teach-mixing', 'what-trains', ['Blocked', 'Mixed', 'decide what kind of problem', 'interleaving']],
   ['mix-it-up', 'teach-mixing', 'schedule', ['AAABBB', 'ABBABA']],
   ['mix-it-up', 'desirable', 'sort-difficulty', ['desirable difficulties', 'Not every difficulty is desirable']],
-  ['know-what-you-know', 'calibration', 'percent', ['well calibrated', 'overconfidence']],
+  ['know-what-you-know', 'calibration', 'percent', ['well calibrated', 'Overconfidence']],
   ['know-what-you-know', 'teach-depth', 'best-test', ['illusion of explanatory depth', 'Recognising', 'Producing', 'out of sight']],
   ['know-what-you-know', 'teach-depth', 'evidence', ['Only a feeling', 'Real evidence']],
   ['know-what-you-know', 'teach-percent', 'percent', ['24 \\div 40 = 0.6', '60%', 'overconfident']],
-  ['know-what-you-know', 'teach-sweet-spot', 'sweet-spot', ['most of the time, but not always', '85%', 'Too easy to teach you much']],
+  ['know-what-you-know', 'teach-sweet-spot', 'sweet-spot', ['worked example', 'unfamiliar case after a gap', 'No single score']],
   ['know-what-you-know', 'in-lemma', 'habits', ['how sure you are']],
-  ['ask-why', 'passage-title', 'baker', ['connecting it to what you already know']],
+  ['ask-why', 'passage-title', 'baker', ['Connecting a detail to a familiar routine', 'read the passage twice']],
   ['ask-why', 'elaboration', 'sort', ['elaboration', 'Why', 'example', 'worked solution']],
   ['ask-why', 'teach-self-explain', 'heart', ['self-explanation', 'adds something the text did not say', 'restates', 'explains']],
   ['ask-why', 'teach-self-explain', 'best-move', ['a reason']],
@@ -193,15 +259,15 @@ const SERVES = [
   ['narrow-doorway', 'teach-chunks', 'chess', ['chunk']],
   ['narrow-doorway', 'teach-chunks', 'count-chunks', ['chunk', '314 159', '2 chunks']],
   ['narrow-doorway', 'overload', 'swamped', ['cognitive overload', 'not a sign that you lack talent']],
-  ['narrow-doorway', 'teach-worked', 'fit-together', ['worked-example effect', 'beginners', 'fade', 'Kirschner', 'Kalyuga']],
+  ['narrow-doorway', 'teach-worked', 'fit-together', ['worked-example effect', 'beginner', 'fade', 'Kirschner', 'Kalyuga']],
   ['narrow-doorway', 'teach-load', 'load-sort', ['Shrink the step', 'Write things down', 'automatic', 'side by side', 'Song lyrics']],
-  ['one-thing', 'switching', 'mixing', ['switches', 'every switch has a price', 'never removes it']],
-  ['one-thing', 'teach-remove', 'protect', ['not willpower', 'another room', 'notifications off', 'Write it down', 'Choose one']],
+  ['one-thing', 'switching', 'mixing', ['switches', 'cost time or lead to errors', 'single pair of runs']],
+  ['one-thing', 'teach-remove', 'protect', ['interruptions you can remove', 'another room', 'notifications off', 'Write it down', 'Choose one']],
   ['one-thing', 'teach-remove', 'fixes', ['Finish the problem first']],
   ['one-thing', 'rest', 'night-before', ['sleep', 'break']],
   ['build-your-system', 'teach-myths', 'myths', ['left-brained or right-brained', 'Dunlosky', 'Re-reading, highlighting', 'Testing yourself, spreading practice out']],
   ['build-your-system', 'teach-toolkit', 'diagnose', ['Spaced reviews', 'Retrieval practice', 'Mixed practice', 'Asking why', 'Small steps and worked examples']],
-  ['build-your-system', 'teach-deadline', 'exam-plan', ['gaps grow', 'last review close to the day', '2, 7 and 17']],
+  ['build-your-system', 'teach-deadline', 'exam-plan', ['final check close to the tour', '2, 7 and 17', 'These percentages describe the **model**']],
   ['build-your-system', 'teach-habit', 'if-then', ['When X happens, I will do Y', 'if-then plans']],
   ['build-your-system', 'teach-habit', 'small', ['small target', 'worst day']],
 ];
@@ -272,7 +338,7 @@ test('teach before you ask: the sorting and matching steps only use what a scree
   // the attention fixes: three of the four are rows of the table, the fourth (a break) is on the "rest" screen
   const remove = plain(raw('one-thing', 'teach-remove').text);
   for (const key of ['another room', 'Write it down', 'Finish the problem first']) assert.ok(remove.includes(key), key);
-  assert.ok(plain(raw('one-thing', 'rest').text).includes('a break restores it'));
+  assert.ok(plain(raw('one-thing', 'rest').text).includes('try a short **break**'));
   // the four made-up words are shown before either recall step
   const words = plain(raw('retrieval', 'words').text);
   for (const [word, meaning] of raw('retrieval', 'recall-1').pairs) assert.ok(words.includes(word) && words.includes(meaning), word);
@@ -292,7 +358,7 @@ test('teach before you ask: the worked examples are right, and are not questions
   // lesson 8: the deadline example
   assert.deepEqual(figure('build-your-system', 'teach-deadline').reviews, [2, 7, 17]);
   assert.deepEqual(pct([2, 7, 17], 20), [78, 97]);
-  assert.match(plain(raw('build-your-system', 'teach-deadline').text), /never drops below 78%, and you walk in at 97%/);
+  assert.match(plain(raw('build-your-system', 'teach-deadline').text), /low point of about 78% and a final value near 97%/);
   assert.ok(pct([17, 18, 19], 20)[0] < 20, 'all three reviews in the last days: the memory is almost gone first');
   assert.notDeepEqual(figure('build-your-system', 'teach-deadline').reviews, raw('build-your-system', 'exam-plan').solution.reviews);
   // lesson 4: 24 right out of 40 "fairly sure" answers
@@ -302,11 +368,11 @@ test('teach before you ask: the worked examples are right, and are not questions
     assert.ok(!/\*\*40\*\* answers/.test(s.text), 'the practice step never repeats the worked example');
     const [, total, right] = /\*\*(\d+)\*\* answers[^]*?\*\*(\d+)\*\* of them were right/.exec(s.text).map(Number);
     assert.equal(s.answer, Math.round((right / total) * 100));
-    assert.ok(s.answer < 95, 'always below what "almost certain" should mean, as the explanation says');
+    assert.ok(s.answer < 95, 'below the prediction stated in the question');
   }
-  // lesson 6: six digits in two groups; the generator never uses six digits
-  assert.equal('314159'.length / 3, 2);
-  for (const s of variants('narrow-doorway', 'count-chunks')) assert.notEqual(/\*\*(\d+)\*\* has (\d+) digits/.exec(s.text)[2], '6');
+  // The worked example counts 314 as one item, with three unfamiliar digits.
+  assert.ok(raw('narrow-doorway', 'teach-chunks').text.includes('**four items**'));
+  for (const s of variants('narrow-doorway', 'count-chunks')) assert.ok(!s.text.includes('314 159'));
   // lesson 1: the worked line of the doubling step (5, 10, 20) starts from a number the generator cannot pick
   for (const s of variants('forgetting-curve', 'doubling')) {
     assert.match(plain(s.text), /starting from 5 days: 10 after one review, 20 after two/);
@@ -325,7 +391,7 @@ test('the course describes this site as it is: one guess, then each idea is taug
   const errors = plain(raw('retrieval', 'teach-errors').text);
   for (const key of ['Sinha & Kapur, 2021', 'little or no benefit', 'procedures', 'younger', '**one** guess', '"Learn" screen before you are asked']) assert.ok(errors.includes(key), `teach-errors: ${key}`);
   const worked = plain(raw('narrow-doorway', 'teach-worked').text);
-  for (const key of ['beginners learn new material best from clear explanation and worked examples', 'Kirschner, Sweller & Clark, 2006', 'Kalyuga and colleagues, 2003', '**fade**']) assert.ok(worked.includes(key), `teach-worked: ${key}`);
+  for (const key of ['A worked example lets a beginner', 'cost per person', 'entire calculation', 'Kirschner, Sweller & Clark, 2006', 'Kalyuga and colleagues, 2003', '**fade**']) assert.ok(worked.includes(key), `teach-worked: ${key}`);
   const features = raw('build-your-system', 'in-lemma').pairs.map((p) => p[0]).join(' | ');
   assert.match(features, /straight after each idea is shown/);
   assert.match(features, /"Learn" screens/);

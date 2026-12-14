@@ -115,6 +115,25 @@ try {
       els.every((el) => el.disabled && el.previousElementSibling.textContent === el.value)));
   }
 
+  // A phone at large type must keep digits and labels intact. Wider tables
+  // can scroll independently of the page and lose their tab stop on rotation.
+  await openStep('learning', 'forgetting-curve', 'distinctive-cue');
+  await fits('.md-table-wrap');
+  assert.ok(await page.locator('.md-table th').evaluateAll((cells) => cells.every((cell) => {
+    const range = document.createRange();
+    range.selectNodeContents(cell);
+    return range.getClientRects().length === 1;
+  })));
+  await openStep('number-sense', 'decimals', 'places');
+  const table = page.locator('.md-table-wrap').first();
+  await page.locator('.md-table-wrap[tabindex="0"]').first().waitFor();
+  assert.match(await table.evaluate((el) => getComputedStyle(el, '::before').content), /Scroll sideways/);
+  await table.press('ArrowRight');
+  await page.waitForFunction(() => document.querySelector('.md-table-wrap').scrollLeft > 0);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.locator('.md-table-wrap:not([tabindex])').first().waitFor();
+  await page.setViewportSize(phone);
+
   // An image with a very wide aspect ratio has no room for captions above or below its marks.
   await openStep('first-aid', 'choking-breathing', 'ana-what');
   await page.locator('.ph-key').waitFor();

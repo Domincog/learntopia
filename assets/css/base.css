@@ -148,6 +148,9 @@ span[class^='tc-'] { font-weight: 700; }
 }
 .md-table-wrap { overflow-x: auto; }
 .md-table {
+  /* The surrounding paragraph can wrap anywhere on a narrow screen.
+     A split decimal or place value can look like two different numbers. */
+  overflow-wrap: normal;
   border-collapse: collapse;
   font-size: var(--fs-md);
   margin: 0 auto;
@@ -159,7 +162,9 @@ span[class^='tc-'] { font-weight: 700; }
 /* On a phone a table has little room: smaller type, tighter cells, and headings that may wrap. */
 @media (max-width: 520px) {
   .md-table { font-size: var(--fs-sm); }
-  .md-table th, .md-table td { padding: 0.4em 0.5em; }
+  .md-table th, .md-table td { padding: 0.4em 0.32em; }
+  .md-table :is(th, td):first-child { padding-left: 0; }
+  .md-table :is(th, td):last-child { padding-right: 0; }
   .md-table th, .md-table thead td { white-space: normal; }
 }
 

@@ -764,6 +764,9 @@ test('lesson 3: bone, age, the muscle to tap and the folklore', () => {
     assert.ok(item.why.length > 40);
   }
   assert.equal(myths.widget.items.length, 6);
+  assert.equal(myths.widget.items.filter((item) => item.answer).length, 1);
+  assert.ok(myths.explain.includes(myths.widget.items.find((item) => item.answer).text));
+  assert.match(myths.explain, /Sharp pain or pain in a joint is a signal to stop/);
   assert.equal(myths.check({ done: true }), true); assert.equal(myths.check({ done: false }), false);
   const tech = one('strength', 'technique');
   for (const o of tech.options) assert.equal(!!o.correct, !/Push through|heaviest weight/.test(o.text), o.text);

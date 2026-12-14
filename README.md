@@ -1,6 +1,6 @@
 # Learntopia
 
-**Small steps to big ideas.** Learntopia is a free, open-source website for learning math, logic, computer science, science, history, geography, health, psychology and money *by doing*: short interactive lessons, instant explanations, and spaced review that brings each idea back just before you would forget it.
+Learntopia is a free, open-source website for studying mathematics, logic, computing, science, history, geography, health, psychology and money. Work through examples, solve problems and check the reasoning. Review brings selected questions back over time, with dates based on your answers.
 
 - **Lessons that teach, then ask** — each idea is shown on a short screen with a picture or a worked example, then used at once: drag points, balance scales, run simulations, order code
 - **Built on learning research** — retrieval practice, spacing, interleaving, explanatory feedback, calibration ([the evidence](docs/LEARNING-SCIENCE.md))
@@ -41,7 +41,7 @@ The mascot is Lem, a ring-tailed lemur who cheers when you get something right a
 | Course | Level | Lessons | |
 |--------|-------|:-------:|--|
 | Welcome to Learntopia | Beginner | 2 | Try a lesson, find reviews and keep a backup of your progress. |
-| How to Learn Anything | Beginner | 8 | The science of making knowledge stick. |
+| How to Learn Anything | Beginner | 8 | Try different ways to study and check what you remember. |
 | Number Sense | Beginner | 10 | Fractions, decimals, percentages and negative numbers, from the ground up. |
 | Algebra Foundations | Beginner | 9 | Find the unknown by keeping things balanced. |
 | Geometry: Shape & Space | Beginner | 6 | See why the rules of shape are true. |
@@ -185,6 +185,7 @@ Lessons are plain JavaScript objects. Here is a complete question:
 }
 ```
 
+- **[How to review a course](docs/COURSE-QUALITY.md)** covers what a beginner needs, the work a question demands and what to revisit after a delay.
 - **[docs/AUTHORING.md](docs/AUTHORING.md)** — the lesson recipe, all fourteen step types, formatting, generated problems, review steps
 - **[docs/WIDGETS.md](docs/WIDGETS.md)** — the built-in interactive figures and how to write your own
 - **[docs/CODE-STEPS.md](docs/CODE-STEPS.md)** — runnable code steps and the mini-Python interpreter
@@ -235,7 +236,7 @@ npm install --no-save playwright axe-core
 
 For a [focused check](CONTRIBUTING.md#set-up), pass `--course` or `--lesson` after npm's `--` separator. For example, `npm run validate -- --lesson algebra/lines` checks one lesson. The same filters work with `smoke` and `a11y`.
 
-Run the following command after editing, adding or removing cached files. The offline version depends on file contents as well as names. The command also updates the review step ids, widget gallery index and module preloads in `index.html`.
+Run the following command after editing, adding or removing cached files. The offline version depends on file contents as well as names. The command also updates the review step ids and time estimates, widget gallery index and module preloads in `index.html`.
 
 ```bash
 npm run precache

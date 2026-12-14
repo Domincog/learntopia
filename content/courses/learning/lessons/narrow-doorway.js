@@ -27,27 +27,18 @@ export default {
       type: 'info',
       title: 'A very small workspace',
       text: `
-        **Working memory** is the mental workspace that holds whatever you are thinking about
-        *right now*. It is astonishingly small.
+        **Working memory** holds information while you use it. When you add 8 and 7 and carry a 1 to the next column, what keeps that 1 available?
 
-        - It holds about **seven digits**, and only about **four** unrelated ideas at a time.
-        - It holds them for a few seconds, unless you keep repeating them.
-        - Training it directly does very little. People who get much better at tests like the one
-          you just did turn out to be using a trick, not a bigger workspace.
+        People can often repeat about seven spoken digits in order. In experiments that limit rehearsal and grouping, estimates are closer to **four** separate items (Cowan, 2001). A different task can give a different result.
 
-        Your long-term memory, by contrast, is enormous. But everything you learn has to pass
-        through working memory to get there.
-
-        :::key
-        Working memory is a narrow doorway into a very large house.
-        :::
+        You can write the 1 above the next column. You can also draw on knowledge you already have. Try the next two rows of letters.
       `,
     },
     {
       id: 'chunks',
       type: 'interact',
       graded: false,
-      title: 'The trick',
+      title: 'Two rows of letters',
       text: `
         Two more rounds. Each has **twelve letters**, and you get the same six seconds for both.
       `,
@@ -61,68 +52,47 @@ export default {
       },
       check: (s) => s.done || 'Play both rounds to see your results.',
       solution: { done: true, results: [{ correct: false, right: 4 }, { correct: true }] },
-      explain: `
-        Same number of letters, same six seconds, and a very different result. The next screen
-        explains why the second round was so much easier.
-      `,
+      explain: 'Did you remember the same number of letters both times? Compare the two rows. What did you recognise in the second one?',
     },
     {
       id: 'teach-chunks',
       type: 'info',
       title: 'Chunks',
       text: `
-        Twelve random letters are far beyond anybody's working memory. *TREE MOON FISH* is twelve
-        letters as well, but only **three things** to hold, because each word already lives in
-        your long-term memory as a single unit.
-
-        Such a unit is called a **chunk**. Working memory does not count letters or digits.
-        It counts chunks.
+        If you know the words *TREE MOON FISH*, you can remember three words and use their spelling to recover all twelve letters. A familiar unit like one of those words is a **chunk**.
 
         :::example
-        **314159** is six digits to hold.
-
-        Read as **314 159**, it is two groups: **2 chunks**.
+        Read **314 159**. If 314 and 159 are both familiar codes to you, that’s **2 chunks**. If you recognise only 314 and have to remember 1, 5 and 9 separately, that’s **four items**.
         :::
+
+        Spaces show where a group begins. Knowing the group as a unit is what can save work.
       `,
       figure: {
         type: 'svg', viewBox: '0 0 360 150', maxWidth: 400,
-        alt: 'Top row: the twelve letters Q X J Z K V W P R M T B, each in its own small box, twelve things to hold. Bottom row: three larger boxes holding the words TREE, MOON and FISH, three things to hold.',
+        alt: 'Top row: the twelve letters Q X J Z K V W P R M T B, each in its own small box, twelve separate letters. Bottom row: three larger boxes holding the words TREE, MOON and FISH, three familiar words.',
         content:
           'QXJZKVWPRMTB'.split('').map((c, i) =>
             `<rect class="fill-gray-soft stroke-ink" stroke-width="1.5" x="${6 + i * 29}" y="10" width="26" height="34" rx="6"/>` +
             `<text class="fig-label" x="${19 + i * 29}" y="33" text-anchor="middle">${c}</text>`).join('') +
-          '<text class="fig-label text-muted" x="180" y="64" text-anchor="middle">12 letters, 12 things to hold</text>' +
+          '<text class="fig-label text-muted" x="180" y="64" text-anchor="middle">12 separate letters</text>' +
           ['TREE', 'MOON', 'FISH'].map((w, i) =>
             `<rect class="fill-orange-soft stroke-ink" stroke-width="2.5" x="${22 + i * 110}" y="82" width="96" height="38" rx="10"/>` +
             `<text class="fig-label" x="${70 + i * 110}" y="107" text-anchor="middle">${w}</text>`).join('') +
-          '<text class="fig-label text-muted" x="180" y="142" text-anchor="middle">12 letters, 3 chunks</text>',
+          '<text class="fig-label text-muted" x="180" y="142" text-anchor="middle">12 letters, 3 familiar words</text>',
       },
     },
     {
       id: 'chess',
       type: 'choice',
       mode: 'predict',
-      text: `
-        Chess masters can look at a position from a real game for five seconds and then rebuild
-        almost the whole board from memory. Beginners manage only a few pieces.
-
-        Researchers repeated the test with the pieces placed **at random**.
-        **How did the masters do then?**
-      `,
+      text: 'In a memory study, an experienced chess player could reconstruct more of a position from a real game than a beginner could after a brief look. What would you expect if the pieces were placed **at random**?',
       shuffle: false,
       options: [
-        { text: 'Still far better than the beginners: masters have superior memories' },
-        { text: 'Barely better than the beginners', correct: true },
-        { text: 'About half as well as before, still well ahead' },
+        { text: 'The advantage stays about the same' },
+        { text: 'The advantage becomes much smaller', correct: true },
+        { text: 'The advantage grows with the disorder' },
       ],
-      explain: `
-        On random boards the masters' advantage all but vanished (Chase & Simon, 1973). Their
-        memory is no bigger than yours. What they have is thousands of familiar patterns, built
-        up over years of play, so a real position is a handful of chunks to them and two dozen
-        separate pieces to a beginner.
-
-        **Knowledge is what makes the doorway seem wider.**
-      `,
+      explain: 'The gap shrank on random boards (Chase & Simon, 1973). In a real position a player can recognise a pattern, like a king sheltered by a row of pawns. Scattering the pieces breaks up many of those patterns.',
     },
     {
       id: 'count-chunks',
@@ -130,26 +100,26 @@ export default {
       review: true,
       gen: (rng) => {
         const [n, size] = rng.pick([[8, 4], [9, 3], [10, 5], [12, 3], [12, 4], [10, 2]]);
-        let digits = String(rng.int(1, 9));
-        while (digits.length < n) digits += String(rng.int(0, 9));
-        const groups = [];
-        for (let i = 0; i < n; i += size) groups.push(digits.slice(i, i + size));
-        const answer = n / size;
+        // Distinct leading digits keep a code from appearing in both roles.
+        const groups = rng.shuffle([...'0123456789']).slice(0, n / size).map((first) => {
+          let code = first;
+          while (code.length < size) code += rng.int(0, 9);
+          return code;
+        });
+        const unfamiliar = rng.int(0, groups.length - 1);
+        const known = groups.length - 1;
+        const answer = known + size;
         return {
-          text: `
-            The number **${digits}** has ${n} digits: too many to hold comfortably.
-
-            So you read it in groups instead: **${groups.join(' ')}**.
-            How many chunks do you have to hold now?
-          `,
+          text: `A clerk reads **${groups.join(' ')}**. Each familiar code counts as one item. The code **${groups[unfamiliar]}** is new, so the clerk remembers each of its digits separately. All the others are familiar. How many items in total?`,
           answer,
-          unit: 'chunks',
+          unit: 'items',
           wrong: [
-            [n, 'That is the number of digits. Count the groups instead.'],
-            [size, 'That is how many digits are in each group. How many groups are there?'],
+            [n, 'That counts every digit separately. Which codes can the clerk recognise as a unit?'],
+            [groups.length, 'That counts the printed groups. The new code takes more than one item.'],
+            [size, 'That counts the unfamiliar digits. Add the familiar codes too.'],
           ],
-          hints: ['Count the groups that are separated by spaces.'],
-          explain: `${n} digits in groups of ${size} make **${answer} chunks**, which fits. It is why phone numbers and card numbers are printed in groups.`,
+          hints: ['Count the familiar codes first. Then count the digits in the new one.'],
+          explain: `The clerk recognises ${known} ${known === 1 ? 'code' : 'codes'} at a glance. For ${groups[unfamiliar]} the clerk needs ${size} separate digits. That makes ${known} + ${size} = **${answer} items**. Learning that last code could bring the count down to ${groups.length}.`,
         };
       },
     },
@@ -158,18 +128,9 @@ export default {
       type: 'info',
       title: 'Why new things feel overwhelming',
       text: `
-        When a subject is new, you have no chunks for it yet. Every symbol, every term and every
-        step takes a slot of its own, and four slots fill up fast. That swamped feeling has a
-        name: **cognitive overload**.
+        Imagine following the steps of a calculation. By the time you work out which number to divide by, you have forgotten the total. You can do each step on its own. Keeping track of all the steps at once is the problem.
 
-        It is not a sign that you lack talent. It is what a full doorway feels like.
-
-        And it passes. A skill you have practised until it takes no thought has become one
-        chunk, and the slots are free again for something new.
-
-        :::key
-        Overload means too much is new at once, not that you are not clever enough.
-        :::
+        That is one example of **cognitive overload**. It is not a sign that you lack talent. Writing the total down would free you to think about the next decision.
       `,
     },
     {
@@ -201,15 +162,11 @@ export default {
       type: 'info',
       title: 'Examples first, then let go',
       text: `
-        This is the **worked-example effect**. A beginner facing an unfamiliar problem has to
-        juggle the goal, the given numbers and a pile of half-tried ideas, so working memory is
-        full before any learning can happen. A worked solution carries that load. Attention is
-        free for what matters: *why each step follows*.
+        A worked example lets a beginner follow a method without having to invent each step. Studying examples can make the next problem easier to solve. This is the **worked-example effect** (Kirschner, Sweller & Clark, 2006).
 
-        So beginners learn new material best from clear explanation and worked examples
-        (Kirschner, Sweller & Clark, 2006). The help should then **fade** as you improve
-        (Kalyuga and colleagues, 2003): support that a beginner needs becomes dead weight once
-        you know the method.
+        For example, to split a bill of 36 among three people, first find the cost per person, 36 ÷ 3 = 12. Check that 3 × 12 gives 36 again.
+
+        Now **fade** the help. Ask for the check on a second bill, then for the entire calculation on a third. As you gain experience, solving the problem yourself becomes more useful (Kalyuga and colleagues, 2003).
       `,
       figure: {
         type: 'svg', viewBox: '0 0 360 150', maxWidth: 400,
@@ -226,26 +183,15 @@ export default {
     {
       id: 'fit-together',
       type: 'choice',
-      title: 'Hold on…',
-      text: `
-        Lesson 2 said *pull, don't push*: test yourself instead of reading. Now reading worked
-        solutions is supposed to be good.
-
-        **How do the two fit together?**
-      `,
+      review: true,
+      text: 'Mira can explain a three-step worked solution but freezes when all three lines are blank. What would gradually reduce the help?',
       options: [
-        { text: 'Worked solutions are for when a topic is brand new. Once you have the idea, switch to solving and recalling', correct: true },
-        { text: 'They do not fit: one of the two findings must be wrong', why: 'Both are well established. They apply at different stages of learning.' },
-        { text: 'Worked solutions are for maths, self-testing is for facts', why: 'Both work across subjects. What decides between them is how much you already know.' },
-        { text: 'Always study a worked solution first, even for things you know well', why: 'For someone who already knows the method, studying examples adds little. Solving and recalling do more.' },
+        { text: 'Leave the last step blank on a new problem', correct: true },
+        { text: 'Repeat the example with all the steps on display', why: 'That keeps the amount of support unchanged.' },
+        { text: 'Give a harder problem with an empty answer box', why: 'She already struggles when all the steps are missing.' },
+        { text: 'Time how fast she can copy the whole solution', why: 'Copying faster does not practise supplying a step.' },
       ],
-      explain: `
-        Both findings are sound. They belong to different stages: first study a complete
-        solution, then finish one with a step missing, then solve the whole thing yourself and
-        keep recalling it.
-
-        So: **examples to get started, retrieval to make it last.**
-      `,
+      explain: 'Mira still has the first two steps to guide her. Once she can finish a few examples, remove another step and eventually ask for the whole solution.',
     },
     {
       id: 'teach-load',
@@ -259,8 +205,8 @@ export default {
         |---|---|
         | Shrink the step | Only one new thing comes in at a time |
         | Write things down | Paper is spare working memory |
-        | Practise the basics until automatic | An automatic skill is a single chunk |
-        | Keep words and picture side by side | No slots are spent hunting for the other half |
+        | Practise the basics until automatic | Familiar steps need less attention |
+        | Keep words and picture side by side | You can check the label as you read |
         | Cut out competing words | Song lyrics fight the words you are reading |
       `,
     },
@@ -294,12 +240,12 @@ export default {
           'the past tenses in Spanish',
         ]);
         return {
-          text: `You are learning **${thing}** and feel completely swamped: you can no longer even follow the solutions. **What is the best next move?**`,
+          text: `You are learning **${thing}** and lose track at the same step in each example. **What would help you find the gap?**`,
           options: [
-            { text: 'Drop back to a smaller piece and go through one worked example slowly', correct: true },
-            { text: 'Keep attempting full-size problems: struggling is good for you', why: 'Struggle helps only when you can make *some* headway. With working memory overloaded, nothing is left over to learn with.' },
-            { text: 'Read the whole chapter again from the start', why: 'That overloads you again in the same places. Find the first step that loses you and work on that.' },
-            { text: 'Accept that you have no talent for it', why: 'Overload comes from how much is new at once, not from ability. Everyone is swamped when everything is unfamiliar.' },
+            { text: 'Try just that step alongside a worked example', correct: true },
+            { text: 'Do a longer set without looking at the solutions', why: 'You need a way to check what goes wrong at that step.' },
+            { text: 'Read the entire chapter again at the same pace', why: 'Try pausing where you first get stuck. What changed between those two lines?' },
+            { text: 'Learn the final answers for the examples by heart', why: 'You could remember the result without knowing how to reach it.' },
           ],
         };
       },
@@ -309,38 +255,26 @@ export default {
       id: 'truths',
       type: 'multi',
       review: true,
-      text: 'Which of these are **true**?',
+      text: 'An experienced musician remembers a familiar tune after hearing it once. When the same notes are shuffled, she remembers far fewer. Which explanations fit the difference?',
       options: [
-        { text: 'Working memory holds only a few items at a time', correct: true },
-        { text: 'Experts remember more in their own field because they see patterns, not because their memory is bigger', correct: true },
-        { text: 'Feeling overwhelmed by a new subject shows that you are not suited to it', why: 'It shows that a lot is new at once. Smaller steps fix that; talent has nothing to do with it.' },
-        { text: 'A complete beginner learns a method best by solving as many problems as possible without looking at any solutions', why: 'For beginners, studying worked solutions and then solving similar problems works better. Unaided solving comes into its own later.' },
+        { text: 'The tune contains patterns she already knows', correct: true },
+        { text: 'The shuffle makes her hold more separate items', correct: true },
+        { text: 'The shuffled tune contains a larger number of notes', why: 'Only the order changed. Count the notes before and after.' },
+        { text: 'The first performance increased her general memory capacity', why: 'A general increase would not explain why she does worse with the shuffled notes.' },
       ],
-      explain: 'The doorway stays narrow for everyone. What changes with learning is the size of the parcels you carry through it.',
+      explain: 'A familiar phrase can bring the next few notes to mind together. Shuffling breaks those phrases up. Her knowledge of the tune gives her fewer separate details to keep track of.',
     },
     {
       id: 'reflect',
       type: 'reflect',
-      text: `
-        Think of something you now do without thinking, although it once took all your
-        concentration: reading, typing, riding a bike, mental arithmetic.
-
-        **What does that tell you about a subject that overwhelms you today?**
-      `,
-      model: `
-        That overwhelm is temporary. Reading once meant sounding out single letters; now whole
-        words arrive at a glance, because years of practice packed the letters into chunks.
-
-        The same will happen with anything you practise in small enough steps. The subject does
-        not get simpler. You get bigger chunks.
-      `,
+      text: 'Find a task where you lose track halfway through. What would you write down or leave in view? Which decision would you still make yourself?',
+      model: 'When comparing prices per kilogram, I forget the first price while I work out the second one. I’ll write down both prices with their units, then decide which is lower.',
     },
   ],
   recap: [
-    'Working memory is tiny: about four unrelated things at once.',
-    'It counts chunks, not letters or digits. Knowledge packs many details into one chunk.',
-    'Overload means too much is new at once. Shrink the step, write things down, automate the basics.',
-    'Worked examples to get started, retrieval practice to make it last.',
+    'Working memory holds a few items at a time. What counts as one item depends on what you recognise.',
+    'If you lose track, write down intermediate results and work through the first step that caused trouble.',
+    'Study a worked solution, complete a missing step on a new problem, then try a whole one.',
   ],
   next: 'Next: what happens when you ask that small workspace to do two things at once.',
 };

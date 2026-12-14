@@ -8,23 +8,22 @@ export default {
       id: 'hook',
       type: 'choice',
       mode: 'predict',
-      title: 'Where does it all go?',
+      title: 'A week without practice',
       text: `
-        Tonight you study 20 new words until you can recite every one.
-        Then you never look at them again.
+        You can say 20 new words from memory tonight. You leave them alone for a week.
 
-        A week from now, how many will you probably still remember?
+        How many do you think you could still recall?
       `,
       shuffle: false,
       options: [
         { text: 'Nearly all 20' },
         { text: 'Around 15' },
-        { text: '10 or fewer', correct: true },
+        { text: '10 or fewer' },
       ],
       explain: `
-        For most people and most material: **half or less** — often much less.
-        That is not a flaw in *your* memory. It is how memory works, and once you
-        know the pattern you can turn it to your advantage.
+        A list of familiar words in a new language and a list of invented sounds could give very different results. To tell how much you remember, cover the list in a week and try.
+
+        For now, look at *when* the steepest drop happens.
       `,
     },
     {
@@ -32,65 +31,91 @@ export default {
       type: 'info',
       title: 'The forgetting curve',
       text: `
-        In the 1880s, Hermann Ebbinghaus memorised lists of nonsense syllables and
-        tested himself hours, days and weeks later. He was the first person to
-        *measure* forgetting.
+        In the 1880s, Hermann Ebbinghaus learnt lists of nonsense syllables. Hours or days later, he measured how much work he saved when he learnt the same list again. Forgetting was rapid at first and then slowed.
 
-        His result has been repeated ever since. Here is the shape he found:
+        This **model** shows a similar pattern using the chance of recall. Its numbers are invented for the exercise. Your own curve depends on the material and how you practise.
       `,
       figure: {
         type: 'memory-curve', days: 14, strength: 1, editable: false,
         alt: 'A curve that starts at 100 percent recall, drops steeply during the first days and then flattens out.',
-        caption: 'Chance of recalling something you learned on day 0 and never reviewed.',
+        caption: 'Estimated recall in the model, with no review after day 0.',
       },
     },
     {
       id: 'read-curve',
       type: 'choice',
-      text: 'Look at the curve again. **When is forgetting fastest?**',
-      figure: { type: 'memory-curve', days: 14, strength: 1, editable: false, alt: 'The same forgetting curve.' },
+      text: 'In this model, **when does the chance of recall fall fastest?**',
+      figure: { type: 'memory-curve', days: 14, strength: 1, editable: false, alt: 'A model of recall on days 0 to 14. Recall is 100% at the start, 73% on day 3, 48% on day 7 and 23% on day 14.' },
       options: [
         { text: 'Right after learning', correct: true, why: 'The curve is steepest at the very start.' },
         { text: 'After about a week', why: 'By then the curve has flattened: what is left fades slowly.' },
         { text: 'It is the same speed throughout', why: 'A constant speed would be a straight line. This curve bends.' },
       ],
-      explain: `
-        The steepest drop comes first. Most of what you will lose, you lose in the
-        first day or two. So a first review cannot wait for weeks. As the next screens show, it should not come too soon either.
+      explain: 'The steepest part is on the left. A day near the beginning costs more recall here than a day near the end. That is a reason to check a new idea early.',
+    },
+    {
+      id: 'teach-cues',
+      type: 'info',
+      title: 'Why a name can be hard to find',
+      text: `
+        At your first choir rehearsal you meet Ana, the only person in a red jumper. Next week you try to remember her name. “Red jumper” used to help. Now half the choir wears red.
+
+        A clue that helps you remember something is a **retrieval cue**. When several people fit the same clue, their names can compete. Try “the person who lent me a pencil” if Ana was the only one who did.
+
+        A failed attempt can mean the clue was too general. A different clue may still bring the name back (Lu & Goh, 2009).
       `,
+    },
+    {
+      id: 'distinctive-cue',
+      type: 'choice',
+      review: true,
+      gen: (rng) => {
+        const names = rng.shuffle(['Ari', 'Rae', 'Sam']);
+        const i = rng.int(0, 2);
+        const shifts = [
+          ['Monday', 'Front desk', 'Posters'],
+          ['Monday', 'Side desk', 'Tickets'],
+          ['Friday', 'Front desk', 'Tickets'],
+        ];
+        const options = shifts[i].map((text, k) => {
+          const other = shifts.findIndex((row, j) => j !== i && row[k] === text);
+          return other < 0 ? { text, correct: true } : { text, why: `${names[other]} also fits that clue. Check the other rows.` };
+        });
+        const clue = options.find((o) => o.correct).text;
+        return {
+          text: `
+            You’re trying to remember volunteers’ names. Which **single clue** points to **${names[i]}** without also bringing another volunteer to mind?
+
+            | Name | Day | Place | Job |
+            |---|---|---|---|
+            ${shifts.map((row, j) => `| ${names[j]} | ${row.join(' | ')} |`).join('\n            ')}
+          `,
+          options,
+          explain: `Only ${names[i]} matches “${clue}”. Each of the other clues could remind you of two people. When you mix names up, try to recall one detail that sets the person apart.`,
+        };
+      },
     },
     {
       id: 'try-review',
       type: 'interact',
       graded: false,
-      title: 'Now fight back',
-      text: `
-        Here are the next 30 days of a fresh memory.
-
-        **Tap the chart to add one review** — anywhere you like — and watch what
-        happens to the curve *after* it.
-      `,
+      title: 'Try one review',
+      text: '**Add a review** on any day. Compare the slope of the curve just after your review with the slope on day 0.',
       widget: { type: 'memory-curve', days: 30, strength: 1, budget: 1 },
       check: (s) => s.reviews.length === 1 || 'Tap somewhere on the chart to place a review.',
       solution: { reviews: [3] },
-      explain: `
-        Look at the curve on both sides of your review. Something changed, and it is
-        not only the height. The next screen spells it out.
-      `,
+      explain: 'Look at the jump on the day you chose, then follow the line for a few more days. The two parts of the graph tell you different things.',
     },
     {
       id: 'teach-review',
       type: 'info',
       title: 'What a review does',
       text: `
-        A **review** means recalling the thing again. It does two jobs at once:
+        For a **review**, put the list away and try to say the words. Check what you missed. Relearning a missing word can take less work than learning it the first time.
 
-        1. It lifts recall **back to 100%**.
-        2. It makes the curve that follows **flatter**: the memory now fades more
-           slowly than it did the first time.
+        The graph assumes a successful review brings recall **back to 100%**. The next part of the curve is **flatter**, so recall falls more slowly.
 
-        So forgetting does not mean the first effort was wasted. Relearning is much
-        faster than learning from scratch, and each relearning makes the memory last longer.
+        Real reviews can be partial. If you remember 12 words, the other eight deserve another try soon.
       `,
       figure: {
         type: 'memory-curve', days: 30, strength: 1, editable: false, reviews: [3],
@@ -101,13 +126,10 @@ export default {
     {
       id: 'timing',
       type: 'choice',
-      text: `
-        Both of these memories got exactly one review.
-        **Which one is in better shape on day 30?**
-      `,
+      text: 'In these two simulations you recall the word successfully once. **Which plan ends with a higher chance of recall on day 30?**',
       figure: [
-        { type: 'memory-curve', days: 30, strength: 1, editable: false, reviews: [1], caption: 'A: reviewed on day 1', alt: 'Curve with one review on day 1.' },
-        { type: 'memory-curve', days: 30, strength: 1, editable: false, reviews: [5], caption: 'B: reviewed on day 5', alt: 'Curve with one review on day 5.' },
+        { type: 'memory-curve', days: 30, strength: 1, editable: false, reviews: [1], caption: 'A. Reviewed on day 1', alt: 'One review on day 1. The curve reaches about 18% recall by day 30.' },
+        { type: 'memory-curve', days: 30, strength: 1, editable: false, reviews: [5], caption: 'B. Reviewed on day 5', alt: 'One review on day 5. The curve reaches about 38% recall by day 30.' },
       ],
       shuffle: false,
       options: [
@@ -116,23 +138,18 @@ export default {
         { text: 'They end up the same', why: 'Look closely at day 30: the curves end at different heights.' },
       ],
       hints: ['Read off the height of each curve at the far right, day 30.'],
-      explain: `
-        B wins. On day 1 there was almost nothing to rebuild, so the review added
-        little. By day 5 the memory had faded a lot, and the review had real work to do.
-      `,
+      explain: 'B ends higher in the model. It assumes you could still recall the word on day 5. If you couldn’t, you would need to check the answer and try it again sooner.',
     },
     {
       id: 'teach-spacing',
       type: 'info',
       title: 'Space it out',
       text: `
-        **Retrieving a fading memory is what strengthens it most.** Wait too long,
-        though, and there is nothing left to retrieve.
+        **Spacing** means returning to an idea in separate sessions. For a month of vocabulary practice, you might try a few words tomorrow, again at the weekend and again the following week.
 
-        So spread your reviews out, and let the **gaps grow**: after each review the
-        curve is flatter, so the next one can wait longer. This is called **spacing**.
+        **Equal gaps can work too.** If you can still recall a word without a clue, the next check can wait longer. If you miss it, check the answer and shorten the next gap.
 
-        Both plans shown here use three reviews in 20 days. Compare where they end.
+        Both graphs use three reviews. Which plan covers more of the 20 days?
       `,
       figure: [
         { type: 'memory-curve', days: 20, strength: 1, editable: false, reviews: [1, 2, 3], caption: 'Bunched: days 1, 2 and 3', alt: 'Curve with reviews on days 1, 2 and 3. After day 3 it falls steadily and ends day 20 at about 63 percent.' },
@@ -152,38 +169,34 @@ export default {
         ]);
         const total = rng.pick([12, 14, 16]);
         return {
-          text: `You have **${scene.what} in ${total} days** and time for exactly three ${scene.unit}. Which plan will leave you remembering the most on the day?`,
+          text: `You have **${scene.what} in ${total} days** and time for exactly three ${scene.unit}. Which plan gives you two chances to check what you still remember after several days?`,
           options: [
-            { text: 'All three today, back to back', why: 'Three reviews of a memory that has not faded add very little — and then it has two weeks to decay.' },
-            { text: 'Today, tomorrow and the day after', why: 'Better than cramming, but the gaps are too short to build much, and nothing protects the last stretch.' },
+            { text: 'All three today, back to back', why: 'There is no later check to find out what you forgot.' },
+            { text: 'Today, tomorrow and the day after', why: 'You do get a day between sessions, then more than a week without a check.' },
             { text: `Today, in 4 days, and on day ${total - 2}`, correct: true },
-            { text: `All three on day ${total - 1}, the night before`, why: 'Cramming can get you through tomorrow. A week later most of it is gone — and it is a miserable evening.' },
+            { text: `All three on day ${total - 1}, the night before`, why: 'This may help in the short term. There is no time to find and repair a gap a few days later.' },
           ],
         };
       },
-      explain: `
-        Spread the sessions out, with **gaps that grow**. Each session then catches
-        the memory after it has faded a little, which is when the boost is biggest.
-      `,
+      explain: 'After the first session, leave a gap and check what faded. A third session near the end lets you try those parts again.',
     },
     {
       id: 'keep-alive',
       type: 'interact',
       stretch: true,
       attempts: 8,
-      title: 'Keep it alive',
+      title: 'Keep the curve above the line',
       text: `
-        Your turn to schedule. You get **3 reviews**.
+        Place **three reviews** so this model stays at or above **70%** for 30 days.
 
-        Place them so that recall **never drops below 70%** during the whole 30 days.
-        The curve turns red when it dips under the line.
+        Check the lowest point as well as the final number. The curve turns red below the line.
       `,
       widget: { type: 'memory-curve', days: 30, strength: 1, budget: 3, threshold: 0.7 },
       check: (s) => {
         if (s.ok && s.reviews.length <= 3) return true;
         if (s.reviews.length < 3) return `You have ${plural(3 - s.reviews.length, 'review')} left to place.`;
         if (s.reviews[0] > 3) return 'The first review comes too late: recall has already fallen under 70% before it.';
-        if (s.reviews[2] - s.reviews[1] <= s.reviews[1] - s.reviews[0]) return 'Reviews bunched together add little. Let each gap be longer than the last.';
+        if (s.reviews[2] - s.reviews[1] <= s.reviews[1] - s.reviews[0]) return 'Check the long stretch after your last review. Try moving it later while keeping the curve above the line.';
         return 'Close. Somewhere the curve still dips under the line — stretch or shrink a gap.';
       },
       solution: { reviews: [3, 10, 28] },
@@ -192,23 +205,20 @@ export default {
         'After each review the curve falls more slowly, so the next gap can be longer than the one before.',
         'Try gaps that roughly triple: reviews around days 3, 10 and 28.',
       ],
-      explain: `
-        Every solution has the same shape: **short gap, longer gap, much longer gap**.
-        Three well-timed reviews protect a whole month. Thirty badly-timed ones would not be needed.
-      `,
+      explain: 'One solution uses days 3, 10 and 28. The lowest point is about 71%. The longer later gaps work here because each successful review slows the next drop in this model.',
     },
     {
       id: 'gaps',
       type: 'choice',
       review: true,
-      text: 'A memory was kept alive for a month with only three reviews. **What must have been true of the gaps between them?**',
+      text: 'You review ten new terms every four days. After two rounds, eight come back readily and two still need a clue. What change would help most?',
       options: [
-        { text: 'Each gap was longer than the one before', correct: true },
-        { text: 'The gaps were all equal', why: 'Equal gaps are either too long at the start (the memory dies early) or wastefully short later on.' },
-        { text: 'Each gap was shorter than the one before', why: 'That piles reviews up at the end, long after the fragile early memory has already faded.' },
-        { text: 'The reviews were all in the first two days', why: 'Early cramming builds little strength; the memory then has four weeks to decay.' },
+        { text: 'Double the gap for the whole list', why: 'Two terms still need help. Eight successes can hide those misses.' },
+        { text: 'Bring the two difficult terms back sooner', correct: true },
+        { text: 'Repeat all ten immediately, then stop', why: 'An immediate repeat can feel easy while the answer is fresh. Check again after a gap.' },
+        { text: 'Re-read only the two answers every evening', why: 'Reading gives you the answer before you find out whether you can recall it.' },
       ],
-      explain: 'This is called **expanding spacing**: as a memory gets stronger, it can be left alone for longer.',
+      explain: 'Check the two missed terms and try them again tomorrow without clues. Equal gaps can work. Let the results for each item guide changes to its schedule.',
     },
     {
       id: 'doubling',
@@ -220,8 +230,8 @@ export default {
         const answer = start * Math.pow(2, n);
         return {
           text: `
-            Say a new memory lasts about **${plural(start, 'day')}** before it needs a review,
-            and each well-timed review roughly **doubles** how long it lasts.
+            A practice calendar starts with a gap of about **${plural(start, 'day')}**.
+            For this exercise it **doubles** the gap after each successful review.
 
             After **${n} reviews**, about how many days can it go without one?
 
@@ -235,64 +245,48 @@ export default {
             [start + n, 'Doubling is much faster than adding one day per review.'],
           ],
           hints: [`After 1 review: ${start * 2}. After 2: ${start * 4}. Keep doubling.`],
-          explain: `Double once for each of the ${n} reviews: ${Array.from({ length: n + 1 }, (_, i) => start * Math.pow(2, i)).join(' → ')} days. A handful of reviews can carry a memory for weeks or months.`,
+          explain: `Double once for each of the ${n} reviews: ${Array.from({ length: n + 1 }, (_, i) => start * Math.pow(2, i)).join(' → ')} days. That is the rule for this calendar. Actual review dates depend on how the questions go.`,
         };
       },
     },
     {
       id: 'lemma',
       type: 'info',
-      title: 'You will not have to do this by hand',
+      title: 'Finding the next question',
       text: `
-        Working out the perfect moment to review every idea you learn would be a
-        full-time job. So Learntopia does it for you.
+        After each lesson, Learntopia saves a few questions in **Review**. It estimates a date for each one from your answers.
 
-        - Each lesson saves a few **key ideas** for review.
-        - A memory model estimates how fast each one is fading *for you*.
-        - It shows up under **Review** just before you would forget it.
-        - Recall it and the next gap grows. Miss it and it comes back sooner.
+        Try a question without help. If you miss it, need a hint or mark *Guessing*, look for it again tomorrow. A correct answer without help can earn a longer gap.
 
-        :::key
-        A few minutes of review, at the right moments, beats hours of re-studying.
-        :::
+        The date is an estimate. When you’re caught up, choose **Practise early** for an extra check.
       `,
     },
     {
       id: 'truths',
       type: 'multi',
       review: true,
-      text: 'Which of these statements about memory are **true**?',
+      text: 'A study group wants to remember new material next month. **Which claims about review hold up?**',
       options: [
-        { text: 'Reviewing something after you have started to forget it strengthens it more than reviewing it straight away', correct: true },
-        { text: 'The gaps between reviews can grow longer over time', correct: true },
-        { text: 'Three reviews in one evening beat three reviews spread over two weeks', why: 'Spread out wins, clearly and reliably. This is one of the most repeated findings in learning research.' },
-        { text: 'If you forgot most of something, the time you spent learning it was wasted', why: 'Not at all. Relearning is much faster than learning from scratch, and every relearning makes the memory last longer.' },
+        { text: 'A later check can reveal a gap that was hard to see on the first day', correct: true },
+        { text: 'A successful review can make a longer gap practical', correct: true },
+        { text: 'A plan with equal gaps needs replacing even if recall is good', why: 'Spacing includes equal intervals. Look at recall before changing the plan.' },
+        { text: 'Forgetting a word means learning it again will take as much work as before', why: 'Try relearning it. Earlier study can still save time even when unaided recall fails.' },
       ],
-      explain: `
-        Forgetting is not the enemy of learning — it is part of the mechanism.
-        A little forgetting is what makes the next review count.
-      `,
+      explain: 'Try to recall first and compare with the answer. A miss suggests what to practise next. Over time you can adjust the gaps separately for easy and difficult material.',
     },
     {
       id: 'reflect',
       type: 'reflect',
-      text: `
-        Think of something you once **crammed** — and then forgot.
-
-        If you had to learn it again, when would you schedule your first three reviews?
-      `,
-      model: `
-        Something like: **the next day**, then **three or four days later**, then **a week or two after that** —
-        short gap first, then longer and longer. The exact days matter less than two things:
-        the gaps grow, and each review is an honest attempt to *recall*, not just a re-read.
-      `,
+      text: 'Plan three chances to recall something you want to remember next month. **What would you change after a miss?**',
+      model: 'For a new bus route I could draw it from memory tomorrow, on Saturday and the next Saturday. If I leave out the transfer stop, I’ll check the map and try that part again the next day.',
     },
   ],
   recap: [
-    'Forgetting is fastest right after learning, then slows down.',
-    'A review restores the memory **and** makes it fade more slowly.',
-    'Reviews work best spread out, with gaps that grow.',
-    'A little forgetting before a review is what makes the review powerful.',
+    'Forgetting is often fastest soon after learning.',
+    'If a clue fits several answers, look for a detail that sets the right one apart.',
+    'Try to recall first. Check your answer and give missed parts another chance soon.',
+    'Spread practice over time. Equal gaps and growing gaps can both work.',
+    'A review date is an estimate. What you can recall is the test.',
   ],
-  next: 'Next: *how* you review matters even more than *when*.',
+  next: 'What happens if you close the book before you review?',
 };

@@ -3,15 +3,17 @@ import { h, mount, toTop } from '../core/dom.js';
 import { href, navigate } from '../core/router.js';
 import { coursePace, lessonTime } from '../core/lesson-time.js';
 import { store } from '../core/store.js';
-import { clock, DAY_MS, relativeDays } from '../core/dates.js';
+import { clock, relativeDays } from '../core/dates.js';
 import { getCourse, getCourses, lessonMeta, loadLesson, nextLessonAfter, nextCourseAfter, nextAfterStarter, lessonsOf, loadReviewItems } from '../core/content.js';
-import { courseProgress, lessonRecord, saveResume, clearResume, finishLesson, XP, reviewCandidates, applyReview } from '../core/progress.js';
+import { courseProgress, lessonRecord, saveResume, clearResume, finishLesson, XP, applyReview } from '../core/progress.js';
+import { warmupCandidates } from '../core/warmup.js';
 import { nextActiveCourse } from '../core/rotation.js';
 import { checkAchievements } from '../core/achievements.js';
+import { resumePoint } from '../player/resume.js';
 import { createPlayer } from '../player/player.js';
 import { lessonSummary } from '../player/summary.js';
 import { mascot } from '../ui/mascot.js';
-import { chip, loadingBlock } from '../ui/components.js';
+import { chip, loadingBlock, reviewEstimate } from '../ui/components.js';
 import { toast } from '../ui/toast.js';
 import notFound from './notfound.js';
 
@@ -37,7 +39,9 @@ function resumeCard(course, lesson, number, total, stepNumber, stepTotal, onRest
     mascot('wink', { size: 130 }),
     h('div.eyebrow', `${course.title} · Lesson ${number} of ${total}`),
     h('h2.intro-title', 'Welcome back'),
-    h('p.md', `You were on step ${stepNumber} of ${stepTotal} in “${lesson.title}”. Pick up right where you stopped.`),
+    h('p.md', stepNumber > stepTotal
+      ? `You have questions to try again in “${lesson.title}”.`
+      : `Continue “${lesson.title}” at step ${stepNumber} of ${stepTotal}.`),
     h('div.row.row-wrap', { style: { justifyContent: 'center', '--gap': 'var(--s2) var(--s4)' } },
       h('button.link-btn', { type: 'button', onclick: onRestart }, 'Start over'),
       h('span.faint', { 'aria-hidden': 'true' }, '·'),
@@ -46,21 +50,16 @@ function resumeCard(course, lesson, number, total, stepNumber, stepTotal, onRest
   );
 }
 
-function warmupCard(count, onSkip) {
+function warmupCard(items, onSkip) {
+  const ids = items.map((item) => item.context.cardId);
   return h('article.step.lesson-intro.rise-in',
     mascot('think', { size: 130 }),
     h('div.eyebrow', 'Warm-up'),
-    h('h2.intro-title', count === 1 ? 'One quick question first' : `${count} quick questions first`),
-    h('p.md', 'From earlier in this course, and due for review today. Recalling them now makes the new lesson easier to build on.'),
+    h('h2.intro-title', ids.length === 1 ? 'One question before the lesson' : `${ids.length} questions before the lesson`),
+    chip(reviewEstimate(ids), { icon: 'clock' }),
+    h('p.md', 'This practice is due now. You can skip it here and come back to it in Review.'),
     h('div', h('button.link-btn', { type: 'button', onclick: onSkip }, 'Skip the warm-up')),
   );
-}
-
-/** Up to two due review items from earlier lessons of the same course. */
-async function warmupItems(courseId, lessonId) {
-  if (store.state.settings.warmup === false) return [];
-  const ids = reviewCandidates(store.state, clock.now(), { courseId, excludeLesson: lessonId });
-  return (await loadReviewItems(ids, 2)).items;
 }
 
 export default {
@@ -130,17 +129,15 @@ export default {
       if (fresh) store.update((s) => clearResume(s, courseId, lessonId), { silent: true });
       const rec = lessonRecord(store.state, courseId, lessonId);
       const done = !!(rec && rec.done > 0);
-      let resume = rec && rec.resume ? rec.resume : null;
-      if (resume && (now - resume.at > 14 * DAY_MS || !(resume.pos > 0) || resume.pos >= lesson.steps.length)) resume = null;
+      const resume = resumePoint(lesson.steps, rec?.resume, now);
 
-      const seed = resume && resume.seed ? resume.seed : undefined;
       player = createPlayer({
         mode: 'lesson',
         label: meta.title,
         items: lesson.steps.map((step) => ({ step })),
         startIndex: resume ? resume.pos : 0,
-        seed,
-        initialResults: resume ? (resume.results || []) : [],
+        seed: resume?.seed,
+        initialResults: resume?.results,
         intro: skipIntro
           ? null
           : resume
@@ -148,11 +145,15 @@ export default {
             : introCard(course, meta, number, list.length, done),
         introLabel: !resume && done ? 'Practise again' : null,
         onStepShown: ({ origin, pass, results }) => {
-          if (pass !== 1 || origin === 0 || !player) return;
+          if ((pass === 1 && origin === 0) || !player) return;
           const snap = player.snapshot();
           store.update((s) => {
             s.profile.onboarded = true;
-            saveResume(s, courseId, lessonId, { pos: origin, results, seed: snap.seed, at: clock.now() });
+            saveResume(s, courseId, lessonId, {
+              pos: pass === 1 ? origin : lesson.steps.length,
+              stepId: pass === 1 ? lesson.steps[origin].id : null,
+              repeating: pass === 2, results, seed: snap.seed, at: clock.now(),
+            });
           }, { silent: true });
         },
         onExit: () => { store.flush(); navigate(`/course/${courseId}`); },
@@ -168,11 +169,14 @@ export default {
       player = createPlayer({
         mode: 'review',
         label: 'Warm-up',
+        confidence: store.state.settings.confidence !== false,
         items,
-        intro: warmupCard(items.length, after),
+        intro: warmupCard(items, after),
         onResult: (item, result) => {
           if (!result.graded || !item.context) return null;
-          const out = store.update((st) => applyReview(st, clock.now(), item.context.cardId, { correct: result.firstTry, hints: result.hints }));
+          const out = store.update((st) => applyReview(st, clock.now(), item.context.cardId, {
+            correct: result.firstTry, confidence: result.confidence, hints: result.hints,
+          }));
           if (!out || !out.changed) return null;
           return { note: result.firstTry ? `Next check-in ${relativeDays(out.ivl)}` : 'Back tomorrow' };
         },
@@ -188,7 +192,8 @@ export default {
     const fresh = ctx.query.fresh === '1';
     const rec0 = lessonRecord(store.state, courseId, lessonId);
     const done0 = !!(rec0 && rec0.done > 0);
-    const warm = (rec0 && (rec0.resume || done0)) || fresh ? [] : await warmupItems(courseId, lessonId);
+    const ids = rec0?.resume || done0 || fresh ? [] : warmupCandidates(store.state, clock.now(), course, lessonId);
+    const warm = ids.length ? (await loadReviewItems(ids, 2)).items : [];
     if (warm.length) runWarmup(warm, () => run({ fresh, skipIntro: go }));
     else run({ fresh, skipIntro: go });
     return root;

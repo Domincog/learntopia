@@ -2,7 +2,7 @@
 
 The range beside a lesson is for a first pass through the whole lesson. It includes reading the explanations, trying the exercises and some time to reconsider mistakes. Optional warm-ups, breaks and later reviews are separate. On a resumed lesson the range still refers to the whole lesson.
 
-For example, the tour’s second lesson has roughly 680 words to read. At 185 words a minute that takes almost four minutes. Matching features, sorting backup choices, writing a response and the other activities add about three and a half minutes. Its seven-minute estimate appears as **6–9 min**.
+For example, the tour’s second lesson has roughly 680 words to read. At 185 words a minute that takes almost four minutes. Matching features, sorting backup choices and the other activities add about three and a half minutes. Its seven-minute estimate appears as **6–9 min**.
 
 ## Checking an estimate
 
@@ -18,9 +18,15 @@ These are planning allowances. We have no site-wide completion-time measurements
 
 The [estimator](../tools/lesson-time.mjs) counts the prompt, choices, labels, text around blanks, explanation, model response and recap. It expands formulas into approximate spoken words. It samples twelve fixed seeds for each generator. Hints, hidden answers and feedback for options the learner did not choose are excluded.
 
-Work time depends on the response. For example, matching five pairs takes longer than matching two. Writing a program includes planning, reading starter lines, supplying missing lines and testing. Timed exercises such as the breathing pacer include their duration. The tool allows two seconds to move through each screen, extra time to inspect figures and 50% more working time on challenge questions. An extra 10% of graded activity time budgets for a shorter second attempt on roughly one question in seven.
+Work time depends on the response. For example, matching five pairs takes longer than matching two. Writing a program includes planning, reading starter lines, supplying missing lines and testing. Confidence quizzes count each statement, decision, rating and explanation. Timed exercises such as the breathing pacer include their duration. The tool allows two seconds to move through each screen, extra time to inspect figures and 50% more working time on challenge questions. An extra 10% of graded activity time budgets for a shorter second attempt on roughly one question in seven.
 
 The lower and upper ends use 0.8 and 1.25 times the midpoint, rounded to the nearest minute at the low end and up at the high end. These bounds describe different working speeds. They are not statistical confidence limits. Some learners will need more time, particularly for debugging or drawing a solution on paper.
+
+## Review and warm-up time
+
+Home and Review use the same ordered list of due questions as the session. The estimate covers at most the session size chosen in Settings. A warm-up has its own estimate for the questions that loaded. We add the estimated seconds for those questions and round once to whole minutes, with a one-minute minimum. This keeps a five-question programming session distinct from five brief choices.
+
+The estimates use the same reading and work allowances as a lesson step. The first-pass course pace below is specific to full lessons. Familiar questions may go more quickly in review. Offline substitutions and time spent retrying a missed item can also change the actual duration. A question missing from the current index gets a one-minute allowance until the app checks it on load. Run `npm run precache` after editing a review question to refresh the times.
 
 ## Adjusting to the learner
 

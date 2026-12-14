@@ -17,6 +17,7 @@ import { h, mount, cx, disposer, announce, reducedMotion, toTop } from '../core/
 import { stepRng, randomSeed } from '../core/rng.js';
 import { earlierIdeas, lessonIdea } from './browse-model.js';
 import { openLookBack } from './look-back.js';
+import { needsSecondLook } from './resume.js';
 import { resolveStep } from './normalize.js';
 import { RENDERERS, attemptsAllowed } from './steps.js';
 import { createWidget, preloadWidget } from '../widgets/index.js';
@@ -35,12 +36,8 @@ import { clock, today } from '../core/dates.js';
 import { addActivity, todayRecord, XP } from '../core/progress.js';
 import { toast } from '../ui/toast.js';
 
-const PRAISE = ['Nice work!', 'Exactly right.', 'You got it!', 'Spot on.', 'That’s it!', 'Yes — nicely done.', 'Correct!'];
-const PRAISE_RETRY = ['Got there!', 'That’s the one.', 'Nice recovery!', 'There it is.'];
-// An ungraded activity (an exploration, a demonstration run on the learner) has no right answer to praise.
-const DONE = ['Done.', 'Nicely explored.', 'Good. Here is what it shows.'];
 // Plain wording for steps marked tone: 'sober' (war, slavery, genocide): no cheering, no mascot.
-const SOBER = { right: 'That is right.', retry: 'That is right.', predictRight: 'Yes. That matches what is known.', predictWrong: 'Here is what is known.' };
+const SOBER = { right: 'That is right.', predictRight: 'Yes. That matches what is known.', predictWrong: 'Here is what is known.' };
 const NUDGE = ['Not quite — take another look.', 'Not yet. What else could it be?', 'Good try. Have another go.'];
 const PREDICT_RIGHT = ['Your prediction was right!', 'That matches your prediction.'];
 const PREDICT_WRONG = ['Here’s the result.', 'Let’s check that prediction.'];
@@ -95,6 +92,14 @@ export function createPlayer(opts) {
   const queue = items.map((it, i) => ({ step: it.step, context: it.context || null, origin: i, pass: 1 }));
   const results = new Map(initialResults.map((r) => [r.origin, r]));
   let pos = Number.isInteger(startIndex) ? Math.min(Math.max(0, startIndex), queue.length) : 0;
+  function queueRetry(item) {
+    if (!queue.some((q) => q.interstitial)) queue.push({ interstitial: true });
+    queue.push({ ...item, pass: 2 });
+  }
+  for (const r of results.values()) {
+    if (needsSecondLook(r)) queueRetry(queue[r.origin]);
+  }
+
   let current = null;
   let token = 0;
   let combo = 0;
@@ -191,6 +196,8 @@ export function createPlayer(opts) {
   });
   lookBackBtn.addEventListener('click', (ev) => {
     if (!current || closeLookBack) return;
+    // Opening the notes after Check is feedback, not help on the attempt.
+    if (current.state === 'idle' && current.step.graded) current.lookedBack = true;
     const focus = ev.detail && returnFocus ? returnFocus : lookBackBtn;
     returnFocus = null;
     closeLookBack = openLookBack({
@@ -427,6 +434,8 @@ export function createPlayer(opts) {
   async function show() {
     const my = ++token;
     cleanupCurrent();
+    // A revision may add a question before work already credited on this pass.
+    while (pos < items.length && results.has(pos)) pos++;
     setProgress();
     verdict.hidden = true;
     confidenceRow.hidden = true;
@@ -435,7 +444,7 @@ export function createPlayer(opts) {
     if (pos >= queue.length) { finish(); return; }
 
     const item = queue[pos];
-    if (item.interstitial) { showInterstitial(item); return; }
+    if (item.interstitial) { showInterstitial(); return; }
 
     const rng = stepRng(seed, item.origin, item.pass);
     let step;
@@ -595,7 +604,7 @@ export function createPlayer(opts) {
     );
   }
 
-  function showInterstitial(item) {
+  function showInterstitial() {
     const remaining = queue.slice(pos + 1).filter((q) => !q.interstitial).length;
     const title = remaining === 1 ? 'One to look at again' : `${remaining} to look at again`;
     const body = mode === 'review'
@@ -614,7 +623,7 @@ export function createPlayer(opts) {
     const here = pos;
     setPrimary('Let’s go', () => { if (pos === here) next(); }); // guard against double clicks
     toTop();
-    void item;
+    onStepShown({ pos, origin: items.length, pass: 2, results: Array.from(results.values()) });
   }
 
   function showBroken(item, err) {
@@ -741,7 +750,7 @@ export function createPlayer(opts) {
     else xp = XP.revealed;
     if (step.stretch && firstTry && firstPass) xp += 5;
 
-    if (graded) combo = firstTry ? combo + 1 : 0;
+    if (graded) combo = firstTry && !mine.hints && !mine.lookedBack && mine.confidence !== 'guess' ? combo + 1 : 0;
     const ms = mine.timer.take(performance.now());
     totalMs += ms;
     xpEarned += xp;
@@ -756,6 +765,7 @@ export function createPlayer(opts) {
       firstTry,
       attempts: mine.attempts,
       hints: mine.hints,
+      lookedBack: !!mine.lookedBack,
       revealed: outcome.kind === 'revealed',
       confidence: mine.confidence,
     };
@@ -764,11 +774,9 @@ export function createPlayer(opts) {
     if (firstPass) {
       results.set(item.origin, result);
       try { extra = onResult(item, result) || null; } catch (err) { console.error(err); }
-      // anything not right first time comes back once at the end of the session
-      if (graded && !firstTry && mode !== 'preview') {
-        if (!queue.some((q) => q.interstitial)) queue.push({ interstitial: true });
-        queue.push({ step: item.step, context: item.context, origin: item.origin, pass: 2 });
-      }
+      if (needsSecondLook(result) && mode !== 'preview') queueRetry(item);
+    } else if (mode === 'lesson') {
+      results.set(item.origin, { ...results.get(item.origin), retried: true });
     }
 
     if (record) {
@@ -798,7 +806,8 @@ export function createPlayer(opts) {
     if (outcome.kind === 'correct') {
       play(sober ? 'step' : 'correct');
       bottom.dataset.state = 'correct';
-      showVerdict('correct', !graded ? (sober ? 'Done.' : pick(DONE)) : sober ? SOBER.right : firstTry ? pick(PRAISE) : pick(PRAISE_RETRY), outcome.message, extras, sober);
+      const verdict = !graded ? 'Done.' : sober ? SOBER.right : firstTry ? 'Correct.' : 'Correct after another try.';
+      showVerdict('correct', verdict, outcome.message, extras, sober);
     } else if (outcome.kind === 'predict') {
       play('reveal');
       bottom.dataset.state = 'predict';
@@ -820,7 +829,7 @@ export function createPlayer(opts) {
       comboEl.hidden = false;
       mount(comboEl, icon('flame', { size: 18, filled: true }), String(combo));
       comboEl.classList.remove('pop-in'); void comboEl.offsetWidth; comboEl.classList.add('pop-in');
-    } else if (graded && !firstTry) {
+    } else if (graded) {
       comboEl.hidden = true;
     }
 
@@ -882,7 +891,7 @@ export function createPlayer(opts) {
       graded: graded.length,
       firstTry,
       accuracy: graded.length ? firstTry / graded.length : 1,
-      perfect: graded.length > 0 && firstTry === graded.length,
+      perfect: !skipped && graded.length > 0 && firstTry === graded.length,
       xp: xpEarned,
       skipped,
       ms: totalMs,
@@ -907,6 +916,7 @@ export function createPlayer(opts) {
       return;
     }
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (target?.matches?.('.md-table-wrap[tabindex]') && ev.key.startsWith('Arrow')) return;
     if (target && target.closest && target.closest('[data-keys="own"]')) return;
     if (current && current.state === 'idle' && current.renderer && current.renderer.onKey) {
       if (current.renderer.onKey(ev)) { ev.preventDefault(); return; }

@@ -34,32 +34,18 @@ export default {
       widget: { type: 'switch-cost', alt: 'A tapping experiment with sixteen tiles, played in two rounds.' },
       check: (s) => s.done || 'Finish both rounds to see your result.',
       solution: { done: true, single: 9, switching: 13.5 },
-      explain: `
-        Most people are clearly slower in round 2, even though it comes second and the tiles
-        are the same. Compare your two bars: the next screen says where the extra time went.
-      `,
+      explain: 'Compare the two times and the number of mistakes. Did you trade speed for accuracy? The second round can even be faster if you are getting used to the tiles.',
     },
     {
       id: 'switching',
       type: 'info',
-      title: 'There is no multitasking',
+      title: 'The cost of switching',
       text: `
-        In round 2 your brain had to keep **dropping one sequence and picking up the other**,
-        sixteen times over. The gap between your two bars is the sum of those switches.
+        Round two involved **dropping one sequence and picking up the other**. When you go from 4 to D, you have to keep your place in both sequences. Such **switches** can cost time or lead to errors.
 
-        When two tasks both need thought, the brain does not do them at the same time. It
-        **switches** between them, and every switch has a price:
+        With a single pair of runs you cannot tell how much of the difference came from switching. You also got to practise tapping the tiles in round one.
 
-        - a moment to drop one task and reload the other,
-        - more mistakes,
-        - and a part of your attention that stays behind with the task you just left.
-
-        Practice shrinks the price. It never removes it. Reading a textbook while answering
-        messages costs the same. You just cannot see it.
-
-        :::key
-        "Multitasking" is task switching, and switching is never free.
-        :::
+        Try to spot a similar interruption while reading. After answering a message, do you have to read the last few lines again?
       `,
     },
     {
@@ -87,18 +73,16 @@ export default {
     {
       id: 'teach-remove',
       type: 'info',
-      title: 'Do not resist it. Remove it.',
+      title: 'Reducing interruptions',
       text: `
-        Movement and novelty pull at your attention whether you want them to or not. So the
-        most reliable defence is not willpower. It is **arranging things so that the
-        distraction is not there**.
+        Decide in advance which interruptions you can remove. If a screen keeps drawing your eye, turning it away once may be easier than resisting it every few minutes.
 
-        | Thief of attention | Remove the switch |
+        | Interruption | One possible change |
         |---|---|
-        | Phone lighting up | Put it in another room, notifications off |
-        | A stray thought or worry | Write it down, deal with it later |
+        | Phone lighting up | Put it in another room or turn notifications off |
+        | A thought you want to keep | Write it down to return to later |
         | Several tasks waiting | Choose one before you sit down |
-        | An urge to check messages | Finish the problem first, then check |
+        | Urge to check messages | Finish the problem first, then check |
       `,
     },
     {
@@ -122,43 +106,26 @@ export default {
     {
       id: 'mixing',
       type: 'choice',
-      title: 'Hold on…',
-      text: `
-        Lesson 3 said that **mixing** different kinds of problem in one session is good for
-        learning: you finish one problem, and the next is of a different kind. This lesson
-        says that switching is costly.
-
-        **What is the difference?**
-      `,
+      title: 'When does the switch happen?',
+      text: 'You want to practise choosing between two methods without interrupting your reasoning. Which plan gives you both?',
       options: [
-        { text: 'In mixed practice every problem still gets your full attention. In multitasking, no task does', correct: true },
-        { text: 'There is none: mixed practice is a kind of multitasking', why: 'In mixed practice you finish one problem before the next begins. Nothing is interrupted halfway.' },
-        { text: 'Mixing is fine for maths, but not for other subjects', why: 'Mixed practice helps in many subjects. The real difference is what gets interrupted.' },
-        { text: 'Mixed practice only works if you switch every few seconds', why: 'Speed is not the point. Each problem is worked through to the end before the next one starts.' },
+        { text: 'Switch worksheets each minute, even halfway through a problem', why: 'A timer can interrupt a chain of thought. Use the end of a problem as the signal.' },
+        { text: 'Finish one problem before taking a different kind', correct: true },
+        { text: 'Do the same type throughout and check messages between steps', why: 'You lose the chance to choose a method and interrupt the working.' },
+        { text: 'Start two problems and alternate one line of working on each', why: 'Now you have to remember two unfinished solutions.' },
       ],
-      explain: `
-        In mixed practice the change comes *between* problems, and working out which method the
-        next one needs is exactly the skill being trained. In multitasking the change comes in the
-        *middle* of a thought, and what it interrupts is the learning itself.
-      `,
+      explain: 'In a mixed set, you finish a problem and then decide what the next one calls for. Switching in the middle of a calculation can cost you your place.',
     },
     {
       id: 'rest',
       type: 'info',
-      title: 'Rest is part of the work',
+      title: 'Breaks and sleep',
       text: `
-        Attention runs down, and a break restores it. A common routine is about 25 minutes of
-        work followed by 5 minutes away from the desk. The exact numbers matter far less than
-        the two rules behind them: **one task while you work, a real break when you stop.**
+        If you keep losing your place, try a short **break**. One common routine is 25 minutes of work followed by five minutes away. Adjust it to the task. There is no special threshold at 25 minutes.
 
-        The longest break matters most. While you **sleep**, the brain goes back over the day and
-        moves what you learned into long-term storage. This was first measured a century ago:
-        people who learned a list and then slept remembered far more of it than people who learned
-        it and stayed awake for the same number of hours (Jenkins & Dallenbach, 1924).
+        Sleep can help you retain what you studied. In an early experiment, two people learnt lists of syllables and later tried to recall them. They forgot less across a period of **sleep** than across a similar time awake (Jenkins & Dallenbach, 1924).
 
-        :::key
-        Sleep is not time taken away from learning. It is when much of the learning is saved.
-        :::
+        That comparison tells us about those lists. It cannot tell you the ideal length of your study session.
       `,
     },
     {
@@ -174,20 +141,16 @@ export default {
         ]);
         const hour = rng.pick(['midnight', 'half past eleven', 'nearly midnight']);
         return {
-          text: `It is ${hour}. You have been preparing all evening for ${scene.event} at ${scene.when}, and you are getting tired. **What does the research suggest you do?**`,
+          text: `It is ${hour}. You have been preparing all evening for ${scene.event} at ${scene.when}, and you are getting tired. **Which option protects both tonight’s rest and tomorrow’s attention?**`,
           options: [
-            { text: 'Stop now and sleep', correct: true },
-            { text: 'Keep going until three in the morning: more hours, more learned', why: 'Tired hours teach little, and cutting sleep weakens both the saving of tonight\'s work and your thinking tomorrow.' },
-            { text: 'Stay up all night and catch up on sleep afterwards', why: 'A night without sleep hits attention and recall hard, which are exactly what tomorrow needs.' },
-            { text: 'It makes no difference either way', why: 'It does. Sleep is when much of this evening\'s learning is saved.' },
+            { text: 'Stop studying and get a normal night’s sleep', correct: true },
+            { text: 'Use another three hours to re-read everything', why: 'At this hour the extra reading would cut into the time you have left for sleep.' },
+            { text: 'Swap tonight’s sleep for rest after the event', why: 'A night without sleep hits attention and recall hard, which are exactly what tomorrow needs.' },
+            { text: 'Set an alarm for an extra session in the night', why: 'That breaks up the rest you are trying to protect.' },
           ],
         };
       },
-      explain: `
-        Sleep does two jobs for you tonight. It helps to **save** what you studied this evening,
-        and it restores the attention you will need to **recall** it in the morning. A few more
-        tired hours cannot buy that back.
-      `,
+      explain: 'Sleep can help you retain what you studied. A very late session also costs you rest before the event. Stop here and leave one question to try in the morning.',
     },
     {
       id: 'fixes',
@@ -212,7 +175,7 @@ export default {
         return {
           text: `
             Suppose every glance at your phone costs you **${each} minute${each === 1 ? '' : 's'}**
-            before you are properly back inside the problem you were working on.
+            to find your place in a calculation again.
 
             During one hour of study you glance at it **${times} times**.
             How many minutes of that hour go on getting back into the work?
@@ -224,7 +187,7 @@ export default {
             [times, each === 1 ? null : `That counts the glances. Each one costs ${each} minutes.`],
           ].filter((w) => w[1]),
           hints: [`${times} glances, ${each} minute${each === 1 ? '' : 's'} each.`],
-          explain: `${times} × ${each} = **${answer} minutes**, out of sixty. The glances themselves took almost no time. Getting back took all of it.`,
+          explain: `${times} × ${each} = **${answer} minutes**, out of sixty. That is the cost of getting back to work alone. Time spent on the phone would be extra.`,
         };
       },
     },
@@ -232,15 +195,15 @@ export default {
       id: 'truths',
       type: 'multi',
       review: true,
-      text: 'Which of these are **true**?',
+      text: 'You practise two kinds of problem while messages arrive. Which observations would be consistent with a cost of switching, even if you finish every problem?',
       options: [
-        { text: 'When two tasks need thought, the brain switches between them rather than doing both at once', correct: true },
-        { text: 'A distraction in view affects you even when you try to ignore it', correct: true },
-        { text: 'Sleep after studying helps to save what you learned', correct: true },
-        { text: 'With enough practice, people can multitask at no cost', why: 'Practice shrinks the cost of switching. It never removes it.' },
-        { text: 'Short breaks are wasted study time', why: 'A real break restores attention, so the next stretch of work is worth more.' },
+        { text: 'You often re-read the last line after a message', correct: true },
+        { text: 'You lose your place in a calculation when you answer a call', correct: true },
+        { text: 'A glance at a new message leads you to repeat a step', correct: true },
+        { text: 'You decide to use a different method for the next problem', why: 'Choosing the next method is part of mixed practice. It shows no cost by itself.' },
+        { text: 'You find an error while checking the final result', why: 'A check can reveal a mistake made for any number of reasons.' },
       ],
-      explain: 'Attention is the one thing every other learning technique depends on. Guard it, and rest it.',
+      explain: 'Look for evidence of having to start a piece of work again after an interruption. Trying a similar set with alerts off would make a stronger comparison.',
     },
     {
       id: 'reflect',
@@ -262,10 +225,10 @@ export default {
     },
   ],
   recap: [
-    'The brain does not multitask on things that need thought. It switches, and every switch costs time and accuracy.',
-    'Distractions work even when you try to ignore them. Remove them instead of resisting them.',
-    'Mixed practice is not multitasking: each problem still gets your full attention.',
-    'Breaks restore attention, and sleep is when much of the day\'s learning is saved.',
+    'Switching between demanding tasks can cost time or introduce mistakes.',
+    'Try removing one interruption and compare your work.',
+    'In mixed practice you choose a method between problems while giving each one your attention.',
+    'A short break can help you refocus. Sleep can help you retain what you studied.',
   ],
-  next: 'Next: putting every tool from this course into one system you will actually keep.',
+  next: 'Use a cue and a small task to plan your next session.',
 };

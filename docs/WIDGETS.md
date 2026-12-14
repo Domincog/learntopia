@@ -195,13 +195,13 @@ The forgetting curve as a toy: tap to add reviews and watch the decay slow.
 
 ### calibration
 
-A confidence quiz: answer true/false statements, say how sure you are, see your calibration.
+Answer true/false statements and choose a confidence estimate of 50%, 75% or 95%. The chart compares the number correct in each group. Each count describes only those attempts.
 
 ```js
 { type: 'calibration', items: [{ text: 'An octopus has three hearts.', answer: true, why: 'Two for the gills, one for the body.' }] }
 ```
 
-**State:** `{ done, answered, correct, gap, results }`. Use with `check: (s) => s.done`.
+**State:** `{ done, answered, correct, gap, results }`. The gap is mean stated confidence minus observed accuracy in percentage points. Use `check: (s) => s.done` to wait until the learner opens the results.
 
 ### memory-span
 

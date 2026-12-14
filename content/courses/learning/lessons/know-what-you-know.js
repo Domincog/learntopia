@@ -19,7 +19,7 @@ export default {
         type: 'calibration',
         alt: 'A confidence quiz of eight true-or-false statements.',
         items: [
-          { text: 'A day on Venus is longer than a year on Venus.', answer: true, why: 'Venus takes about 243 Earth days to spin once, but only about 225 to orbit the Sun.' },
+          { text: 'Venus takes longer to spin once on its axis than to orbit the Sun.', answer: true, why: 'Venus takes about 243 Earth days to spin once, but only about 225 to orbit the Sun.' },
           { text: 'Humans use only about 10% of their brains.', answer: false, why: 'Brain scans show activity throughout the brain. The 10% figure is a myth.' },
           { text: 'An octopus has three hearts.', answer: true, why: 'Two pump blood through the gills and one pumps it around the body.' },
           { text: 'Lightning never strikes the same place twice.', answer: false, why: 'Tall buildings are struck many times a year.' },
@@ -31,25 +31,16 @@ export default {
       },
       check: (s) => s.done || 'Answer all eight statements to see your results.',
       solution: { done: true },
-      explain: `
-        Look at the bars for the answers you were **almost certain** about. Were you right
-        on nearly all of them? Keep your result in mind: the next screen says what it means.
-      `,
+      explain: 'Compare each confidence rating with the fraction you got right. With only eight questions, one mistake can change a bar a lot. Is there an answer you were sure of that surprised you?',
     },
     {
       id: 'calibration',
       type: 'info',
       title: 'Calibration',
       text: `
-        Someone is **well calibrated** when their confidence matches their results:
-        of the things they feel 90% sure about, about 90% turn out right.
+        Someone is **well calibrated** when their confidence matches their results over many attempts. Of the things they feel 90% sure about, around 90% turn out right.
 
-        When confidence runs ahead of results, that is **overconfidence**: the most common
-        pattern in human judgement. If your "almost certain" answers were often wrong, you
-        have just met it.
-
-        Why should a learner care? Because your sense of "I know this" decides what you
-        study next. If that sense is off, you will skip the things you most need to practise.
+        **Overconfidence** means your confidence runs ahead of your results. If you skip every question that feels familiar, the ones you regularly get wrong may never get another look.
       `,
     },
     {
@@ -57,7 +48,7 @@ export default {
       type: 'choice',
       mode: 'predict',
       title: 'A second experiment',
-      text: 'You have used zips thousands of times. **How well do you understand how a zip works?**',
+      text: 'Picture a zip on a coat or a bag. **How well do you understand how a zip works?**',
       shuffle: false,
       options: [
         { text: 'Well — I could explain it step by step' },
@@ -85,17 +76,14 @@ export default {
       id: 'zipper-after',
       type: 'choice',
       mode: 'predict',
-      text: 'Now that you have tried to explain it: **how well do you understand how a zip works?**',
+      text: 'After trying to explain it, **how well do you understand how a zip works?**',
       shuffle: false,
       options: [
         { text: 'Well — I could explain it step by step' },
         { text: 'Roughly — I get the general idea' },
         { text: 'Not really' },
       ],
-      explain: `
-        Most people rate themselves **lower** the second time. Nothing about the zip changed.
-        What changed is that you tested yourself.
-      `,
+      explain: 'Compare your two ratings. If you got stuck, was it at the point where the teeth meet, or when they come apart? The gap tells you what to look at next.',
     },
     {
       id: 'teach-depth',
@@ -105,9 +93,7 @@ export default {
         Familiar things feel understood until we try to explain them. Psychologists call this
         the **illusion of explanatory depth** (Rozenblit & Keil, 2002).
 
-        It points to a rule. **Recognising** something on the page is easy, and it produces the
-        feeling of knowing. **Producing** it yourself, with the page out of sight, is the only
-        real test.
+        **Recognising** a diagram tells you that you’ve seen it before. **Producing** a description of what moves and why, with the diagram out of sight, is a better test of whether you could explain it to someone else.
 
         | Only a feeling | Real evidence |
         |---|---|
@@ -121,25 +107,25 @@ export default {
       id: 'best-test',
       type: 'choice',
       review: true,
-      text: 'You have just finished studying a topic. Which is the most trustworthy sign that you really know it?',
+      text: 'You can follow an example of a discount calculation. What gives you the strongest evidence that you can use it yourself?',
       options: [
-        { text: 'You can explain it, or solve a new problem, without looking at your notes', correct: true },
-        { text: 'Your notes make complete sense when you read them back', why: 'Recognising an explanation is much easier than producing it. That is the trap.' },
-        { text: 'You followed every step when the teacher worked through it', why: 'Following someone else’s reasoning is not the same as being able to do it yourself.' },
-        { text: 'You spent a long time on it', why: 'Time spent says nothing about what stuck.' },
+        { text: 'Work out a new price and explain it with the example closed', correct: true },
+        { text: 'Recognise the formula when it appears beside the price', why: 'A familiar formula may be the wrong one for this question.' },
+        { text: 'Follow the teacher’s solution and see why each line works', why: 'This is a useful first step. Next supply the steps yourself.' },
+        { text: 'Read yesterday’s notes and spot the most important line', why: 'Can you produce that line when you need it without the page?' },
       ],
-      explain: 'Only **producing** the knowledge yourself — recalling, explaining, solving — tells you it is really there.',
+      explain: 'With a different price and the example closed, you have to choose the operation and carry it out. Explaining the result helps expose a lucky answer.',
     },
     {
       id: 'evidence',
       type: 'bucket',
       review: true,
-      text: 'Which of these are real evidence that you know something, and which only feel like it?',
-      buckets: ['Real evidence', 'Just a feeling'],
+      text: 'Which examples show someone using an idea without the study material in view?',
+      buckets: ['Used it independently', 'Still need a check'],
       items: [
         { text: 'You solved a new problem with your notes closed', bucket: 0 },
-        { text: 'You explained it to a friend and answered their questions', bucket: 0 },
-        { text: 'You still remembered it a week later', bucket: 0 },
+        { text: 'You answered a friend’s questions from memory', bucket: 0 },
+        { text: 'You drew the diagram from memory a week later', bucket: 0 },
         { text: 'The page looks familiar', bucket: 1, why: 'Familiarity comes from seeing something before, not from being able to use it.' },
         { text: 'You have read it three times', bucket: 1 },
         { text: 'The worked example made sense', bucket: 1, why: 'Understanding a solution is easier than finding one.' },
@@ -161,19 +147,19 @@ export default {
         $24 \div 40 = 0.6$. Multiply by 100 to turn that into a percentage: **60%**, which
         means 60 right in every 100.
 
-        "Fairly sure" should mean right about 75 times in 100. You scored 60, so your
-        confidence ran ahead of your results: **overconfident**.
+        Suppose you meant 75% by "fairly sure". Your 60% result fell 15 percentage points
+        below that prediction. You were **overconfident** on this set.
         :::
 
-        A score close to the confidence you stated means you are well calibrated.
+        One short set can be misleading. Look for a pattern across many answers.
       `,
       figure: {
         type: 'bars', yMax: 100, yStep: 25, unit: '%', yLabel: 'answers correct',
         data: [
-          { label: '"Fairly sure"\nshould mean', value: 75, color: 'gray' },
+          { label: 'Your\nprediction', value: 75, color: 'gray' },
           { label: 'What you\nscored', value: 60, color: 'orange' },
         ],
-        alt: 'Two bars. What fairly sure should mean: 75 percent correct. What you scored: 60 percent correct.',
+        alt: 'Two bars. Predicted score of 75 percent. What you scored: 60 percent correct.',
       },
     },
     {
@@ -186,105 +172,85 @@ export default {
         const pct = Math.round((right / total) * 100);
         return {
           text: `
-            Looking back over a week of reviews, you marked **${total}** answers as "almost certain".
+            A learner expects to get 95% right when feeling "almost certain". Over a week they marked **${total}** answers that way.
             **${right}** of them were right.
 
-            What percentage of your "almost certain" answers were correct?
+            What percentage of those answers were correct?
           `,
           answer: pct,
           unit: '%',
           wrong: [[100 - pct, 'That is the percentage you got *wrong*.']],
           hints: [`Divide the number right by the total, then multiply by 100.`],
-          explain: r`$${right} \div ${total} = ${right / total}$, and $${right / total} \times 100 = ${pct}$, so ${pct}%. "Almost certain" should mean right about 95 times in 100, so this learner was **overconfident** — and now knows to double-check the things they feel sure about.`,
+          explain: r`$${right} \div ${total} = ${right / total}$, and $${right / total} \times 100 = ${pct}$, so ${pct}%. That falls below the predicted 95%. Look at the confident misses and see whether the gap persists on later sets.`,
         };
       },
     },
     {
       id: 'teach-sweet-spot',
       type: 'info',
-      title: 'The sweet spot',
+      title: 'What to try after a practice set',
       text: `
-        Your results also tell you whether your practice is pitched at the right level.
+        Two students score 10 out of 10. One copied the pattern from a worked example. The other solved unfamiliar problems a week later. The scores match, but the second set tells you more about independent use.
 
-        Learning happens at the edge of what you can do. Researchers who study this find the
-        sweet spot is succeeding **most of the time, but not always**: roughly 85% in some
-        models of learning.
-
-        | Your results | What they suggest |
+        | What happened | What to try next |
         |---|---|
-        | Nearly everything wrong | Too hard: take a smaller step |
-        | Most right, some wrong | About right |
-        | Everything right, with no effort | Too easy to teach you much |
+        | You could not start | Study a worked example, then supply one missing step |
+        | One mistake keeps returning | Explain that step and try a similar case |
+        | A familiar set went smoothly | Try an unfamiliar case after a gap |
 
-        Some struggle is not a warning sign. It is the target.
+        A useful check depends on what you were trying to learn. No single score tells you to move on.
       `,
     },
     {
       id: 'sweet-spot',
       type: 'choice',
-      text: 'You finish a practice set and get **every single question right, easily**. What is the most likely explanation?',
+      text: 'You got all ten questions right, each with the same diagram and the same method printed above it. How could you check whether you can choose the method yourself?',
       options: [
-        { text: 'The set was too easy to teach you much', correct: true },
-        { text: 'You have completely mastered the topic', why: 'Possibly. But easy success is also what a too-easy set looks like. Harder questions would tell you which.' },
-        { text: 'You got lucky', why: 'Luck on every question is unlikely.' },
+        { text: 'Time a second attempt on the same set', why: 'Speed on familiar questions leaves the method on the page.' },
+        { text: 'Draw each diagram in more detail before applying the rule', why: 'A clearer diagram might help, but the method is still supplied.' },
+        { text: 'Mix in unfamiliar cases and remove the headings', correct: true },
       ],
-      explain: `
-        A perfect, effortless score sits above the sweet spot. It feels good and builds little.
-        Harder questions will show you where the edge of your knowledge really is.
-      `,
+      explain: 'A new case without a method label requires a decision. If that still goes well after a gap, the original score is more convincing.',
     },
     {
       id: 'in-lemma',
       type: 'info',
-      title: 'How Learntopia helps with this',
+      title: 'Compare confidence with results',
       text: `
-        - In **reviews**, you can say how sure you are before checking your answer.
-        - Your **Progress** page shows how often you were right at each confidence level.
-        - Hints are always available, and nothing is ever lost by getting a question wrong.
-          A wrong answer simply brings the idea back sooner.
+        During **Review** you can say how sure you are before you check an answer. **Progress** shows how often you were right at each confidence level.
 
-        :::key
-        The goal is not to feel confident. The goal is for your confidence to be **right**.
-        :::
+        If you miss several questions you marked *Certain*, look for what they have in common. For example, do you keep dividing by the new price instead of the original one?
       `,
     },
     {
       id: 'habits',
       type: 'multi',
       review: true,
-      text: 'Four lessons in, the memory half of the course is complete. **Which habits has it recommended so far?**',
+      text: 'Lee recognises every worked example but cannot choose a method on a mixed test. Which changes would help Lee practise the missing decision or find out whether it has improved?',
       options: [
-        { text: 'Spread reviews out, with gaps that grow', correct: true },
-        { text: 'Test yourself instead of re-reading', correct: true },
-        { text: 'Mix different topics and problem types', correct: true },
-        { text: 'Check your confidence against your actual results', correct: true },
-        { text: 'Keep re-reading until the material feels familiar', why: 'Familiarity is the feeling this whole course warns you not to trust.' },
-        { text: 'Do all your studying in one long session', why: 'One long session is cramming: it works for tomorrow and fades within days.' },
+        { text: 'Mix similar problems without method labels', correct: true },
+        { text: 'Explain the choice before doing the calculation', correct: true },
+        { text: 'Compare confidence with accuracy on new examples', correct: true },
+        { text: 'Try a fresh mixed set next week without notes', correct: true },
+        { text: 'Read every solution until the steps look familiar', why: 'The steps already look familiar. Lee needs to decide when to use them.' },
+        { text: 'Label each problem with its method before testing Lee', why: 'That supplies the very decision Lee needs to make.' },
       ],
-      explain: 'Space it, retrieve it, mix it, and check yourself. Four habits, decades of evidence.',
+      explain: 'The weakness appears when the method label disappears. A delayed mixed set makes Lee choose again. A record of confident mistakes shows where the choice still needs work.',
     },
     {
       id: 'plan',
       type: 'reflect',
-      text: `
-        People are far more likely to follow through on a plan that names a **time and place**.
-
-        Finish this sentence: *"On most days, right after ______, I will do one lesson and my reviews."*
-      `,
-      placeholder: 'Right after…',
+      text: 'Think of a topic that feels familiar. What could you do tomorrow, without your notes, to check your understanding? What mistake would tell you where to start again?',
+      placeholder: 'I could check by…',
       minChars: 6,
-      model: `
-        There is no single right answer: *"right after breakfast"*, *"on the bus home"*, *"after I brush
-        my teeth at night"*. What matters is tying it to something you already do every day. A small
-        habit you keep beats a big plan you do not.
-      `,
+      model: 'I’ll draw the route from home to the station from memory, then compare it with the map. If I leave out the turn after the bridge, I’ll check the landmark and draw that part again the next day.',
     },
   ],
   recap: [
     'Feeling sure and being right are different. Calibration is how well they match.',
     'Familiar things feel understood until you try to explain them.',
     'Real evidence of knowing: you can recall it, explain it or use it with the source out of sight.',
-    'Aim for practice where you succeed most of the time, but not always.',
+    'A perfect score on familiar questions is a reason to try a fresh case.',
   ],
-  next: 'Next: remembering is half of learning. The other half is understanding.',
+  next: 'How can you tell whether an explanation adds anything to the original sentence?',
 };

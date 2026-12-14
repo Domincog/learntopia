@@ -35,6 +35,10 @@ test('count what the learner reads, including feedback and choices, excluding hi
   assert.ok(timing(code).seconds > timing({ ...code, starter: 'a = 1\nb = 2' }).seconds);
   assert.ok(timing({ ...question, stretch: true }).seconds > timing(question).seconds);
   const activity = (widget) => timing({ type: 'interact', widget, target: { done: true } }).seconds;
+  const quiz = (n) => timing({ type: 'interact', target: { done: true }, widget: { type: 'calibration',
+    items: Array(n).fill({ text: 'True or false?', why: 'Read this explanation.' }) } });
+  assert.equal(quiz(8).words - quiz(6).words, 12);
+  assert.ok(quiz(8).seconds > quiz(6).seconds);
   assert.ok(activity({ type: 'paced-breathing', breaths: 6 }) >= 60);
   assert.ok(activity({ type: 'thought-count', seconds: 90 }) >= 90);
   assert.ok(activity({ type: 'memory-span', rounds: [{ seconds: 12 }, { seconds: 16 }] }) > 28);

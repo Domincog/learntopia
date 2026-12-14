@@ -116,6 +116,7 @@ export default {
     {
       id: 'match-progress',
       type: 'match',
+      review: true,
       title: 'Inside Progress and Settings',
       text: 'Match each feature to its purpose.',
       pairs: [

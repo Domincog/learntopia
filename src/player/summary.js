@@ -79,17 +79,19 @@ export function lessonSummary({ course, lesson, lessonData, summary, outcome, bo
   const totalXp = summary.xp + bonusXp;
   // Lessons marked tone: 'sober' (war, slavery, genocide) end quietly: no cheering, no confetti, no mascot.
   const sober = lessonData.tone === 'sober';
-  const title = sober ? 'Lesson complete' : summary.perfect ? 'Flawless!' : 'Lesson complete!';
-  const sub = sober ? 'Thank you for giving this your full attention.' : summary.perfect
-    ? 'Every scored answer right on the first try.'
-    : summary.accuracy >= 0.65 ? 'Before you move on, try explaining one idea from this lesson in your own words.'
-      : 'Pick one question you found tricky. What would you try first next time?';
+  const helped = summary.results.filter((r) => r.graded && r.firstTry && (r.hints || r.lookedBack)).length;
+  const title = 'Lesson complete';
+  const sub = helped
+    ? `You used a hint or looked back on ${plural(helped, 'first-try answer')}. Try one of those questions from memory next time.`
+    : summary.perfect ? 'Every scored answer right on the first try.'
+      : summary.accuracy >= 0.65 ? 'Before you move on, try explaining one idea from this lesson in your own words.'
+        : 'Pick one question you found tricky. What would you try first next time?';
 
   setTimeout(() => { if (sober) play('step'); else { play('complete'); confetti({ count: summary.perfect ? 180 : 110 }); } }, 250);
 
   const recap = lessonData.recap && lessonData.recap.length
     ? h('div.summary-card',
-      h('div.eyebrow', 'What you learned'),
+      h('div.eyebrow', 'Key ideas'),
       h('ul.summary-recap', lessonData.recap.map((r) => h('li', icon('check', { size: 18, stroke: 3 }), h('span', { html: mdInline(r) })))),
     ) : null;
 
@@ -192,7 +194,7 @@ export function reviewSummary({ summary, reviewed, earned, remaining, practice, 
   setTimeout(() => { play('complete'); if (total && recalled / total >= 0.7) confetti({ count: 90 }); }, 250);
 
   const sub = practice
-    ? 'Correct early answers keep their schedule. Missed questions return tomorrow.'
+    ? 'An early answer you got right on your own keeps its date. Misses, hints and guesses get another check tomorrow.'
     : assisted ? 'Questions you got right with a hint or a guess will return tomorrow for another try.'
       : 'Your next review dates are based on your first attempt at each question.';
   const forward = remaining > 0

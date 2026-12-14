@@ -28,20 +28,17 @@ export default {
       solution: { values: [[40, 60]] },
       explain: `
         In the original experiment (Roediger & Karpicke, 2006) the re-readers remembered about **40%**.
-        The students who practised *recalling* remembered about **60%** — half as much again, from the
-        same amount of study time.
+        The students who practised *recalling* remembered about **61%**. Those are group averages on a test a week later.
       `,
     },
     {
       id: 'twist',
       type: 'info',
-      title: 'The twist',
+      title: 'When was the test?',
       text: `
-        Here is what makes this result so easy to miss. The researchers also tested
-        some students after only **five minutes**.
+        The researchers also tested some students after **five minutes**. At that point the re-readers were *ahead*.
 
-        After five minutes, the re-readers were slightly *ahead*.
-        Re-reading wins the sprint and loses the marathon.
+        Compare the bars for the test a week later. The group that had practised recalling the text now remembered more. Which test would you use to judge how well the methods lasted?
       `,
       figure: {
         type: 'bars', yMax: 100, yStep: 20, unit: '%', yLabel: 'remembered',
@@ -57,23 +54,13 @@ export default {
     {
       id: 'confidence',
       type: 'choice',
-      text: `
-        Before the final test, the students were asked to predict how well they would remember the text.
-
-        Think about how each method felt. By the fourth reading, every sentence looked smooth and
-        familiar. Recalling with the book closed was a strain, full of gaps.
-
-        **Which group was more confident?**
-      `,
+      text: 'The re-readers had just seen every sentence four times. Students who tried to recall the passage with the book closed could see which details they had missed. Which group might expect a higher score if they judged by how familiar the passage felt?',
       options: [
         { text: 'Group A, the re-readers', correct: true },
         { text: 'Group B, who practised recalling', why: 'Recalling felt hard, so these students felt *less* sure, even though they had learned more.' },
         { text: 'Both were equally confident', why: 'There was a clear difference, and it pointed the wrong way.' },
       ],
-      explain: `
-        The re-readers expected to do better. People judge their learning by how easy it feels,
-        and **familiar feels like learned**. It is not. Psychologists call this the *illusion of fluency*.
-      `,
+      explain: 'The re-readers expected to do better. Seeing a sentence again can make it feel easy to remember. Psychologists call this the *illusion of fluency*. Try finishing the sentence with the page covered.',
     },
     {
       id: 'words',
@@ -143,41 +130,31 @@ export default {
     {
       id: 'teach-errors',
       type: 'info',
-      title: 'A wrong answer still helps',
+      title: 'What to do after a miss',
       text: `
-        What if you try to recall something, or guess before you have been told, and get it
-        **wrong**? As long as you then see the correct answer, you remember it *better* than if
-        you had only read it. Your mind was already searching, so the answer has somewhere to land.
+        What if your answer is **wrong**? An attempt followed by feedback can help you remember better than another reading. The important part is to **see the correct answer**, find where you went off course and try again later.
 
-        :::note How far this goes
-        Guessing first helps most with understanding ideas. A meta-analysis, a study that pools
-        many studies, found little or no benefit for step-by-step procedures or for younger
-        learners (Sinha & Kapur, 2021).
+        For example, you put an event in the wrong century. Check its date, connect it to another event you know and put both on a timeline tomorrow with your notes closed.
+
+        :::note Trying a problem before instruction
+        A different approach asks people to explore a problem, then teaches them how to solve it. A review found benefits for understanding and transfer, with little or no benefit for procedures or for younger pupils in the studies examined (Sinha & Kapur, 2021).
         :::
 
-        So Learntopia opens most lessons with **one** guess, never marked wrong. After that, each
-        idea is shown on a short "Learn" screen before you are asked to use it.
+        Most lessons here open with **one** guess. This is ungraded. Look for a short "Learn" screen before you are asked to apply a new idea.
       `,
     },
     {
       id: 'errors',
       type: 'choice',
       review: true,
-      text: `
-        You cover your notes and try to name the three causes listed on the page. You get one of
-        them **wrong**, then uncover the notes and see the correct one.
-
-        Compared with simply reading the notes again, how well will you remember that cause?
-      `,
+      text: 'When listing three causes of an event from memory you replace one with a later consequence. What would help you correct the mix-up and check that the correction has lasted?',
       options: [
-        { text: 'Better', correct: true },
-        { text: 'Worse: the wrong answer gets stuck in memory', why: 'A reasonable worry, but studies find the opposite, as long as you see the correct answer afterwards.' },
-        { text: 'About the same', why: 'The failed attempt is not wasted: it measurably helps.' },
+        { text: 'Copy the correct list twice with your notebook open', why: 'A copy can be accurate while the confusion is still there.' },
+        { text: 'Check the timeline, then rebuild it tomorrow from memory', correct: true },
+        { text: 'Repeat your list tomorrow before consulting a source', why: 'That leaves the mistake uncorrected until tomorrow. Check it now.' },
+        { text: 'Read the account until all four events look familiar', why: 'You could recognise every event and still mix up causes and consequences.' },
       ],
-      explain: `
-        Better. A failed attempt, followed by feedback, beats passive reading. The feedback is the
-        part that matters: always check your answer.
-      `,
+      explain: 'Find out which event came afterwards and why it cannot have caused the earlier one. Then close the source. Recreating the order after a gap tests whether the correction stuck.',
     },
     {
       id: 'plan',
@@ -192,12 +169,12 @@ export default {
         ]);
         const mins = rng.pick([20, 30, 40]);
         return {
-          text: `You have **${mins} minutes** to prepare for ${scene.event} on ${scene.topic}. Which plan will leave you remembering the most?`,
+          text: `You have **${mins} minutes** to prepare for ${scene.event} on ${scene.topic}. Which plan shows you what you can already produce without prompts and helps you fix gaps?`,
           options: [
-            { text: 'Read it through as many times as you can', why: 'It will feel productive, and most of it will be gone in a few days.' },
-            { text: 'Read it once, then cover it, test yourself, and check what you missed', correct: true },
-            { text: 'Go through it with a highlighter', why: 'Highlighting is still re-exposure: nothing is being pulled from memory.' },
-            { text: 'Copy the important parts into a fresh notebook', why: 'Neat notes are satisfying, but copying does not require recall.' },
+            { text: 'Read twice, pausing to mark unfamiliar phrases', why: 'You have identified hard passages. What can you recall with the text covered?' },
+            { text: 'Read, cover, recall and check your answer', correct: true },
+            { text: 'Highlight each key point and compare it with the text', why: 'The key points remain visible the whole time.' },
+            { text: 'Write from memory, then move to a new topic', why: 'That tests recall, but how will you find and correct a mistake?' },
           ],
         };
       },
@@ -205,41 +182,41 @@ export default {
     },
     {
       id: 'recall-2',
-      type: 'choice',
-      text: 'A few minutes have passed. Which of the made-up words meant **“to sneeze very quietly”**?',
-      options: [
-        { text: 'dax', correct: true },
-        { text: 'blick', why: 'A *blick* was a spark too small to see.' },
-        { text: 'wug', why: 'A *wug* was a bird that walks backwards.' },
-        { text: 'fep', why: '*Fep* was the smell of rain on warm ground.' },
-      ],
-      explain: `
-        The verb *dax* meant “to sneeze very quietly”. This time the meaning was the clue,
-        and the word was what you had to recall.
-      `,
+      type: 'short',
+      text: 'From memory, type the made-up word that meant **“to sneeze very quietly”**.',
+      answers: ['dax', 'to dax'],
+      hints: ['It starts with d and has three letters.'],
+      wrong: {
+        blick: 'A *blick* was a spark too small to see. Try the verb.',
+        wug: 'A *wug* was a bird that walks backwards. Try the verb.',
+        fep: '*Fep* was the smell of rain on warm ground. Try the verb.',
+      },
+      explain: 'The word was *dax*. Earlier you saw the words and matched them to their meanings. This time the meaning was your only starting clue.',
     },
     {
       id: 'number',
-      type: 'slider',
-      text: `
-        One more retrieval, from the start of this lesson. The re-readers remembered about 40% after a week.
-        **Roughly what did the students who practised recalling remember?**
-      `,
-      min: 0, max: 100, step: 5, answer: 60, tolerance: 10, unit: '%', start: 0,
-      explain: 'About 60%. That is about 20 percentage points more than the re-readers remembered after the same week.',
+      type: 'choice',
+      text: 'A trainee needs to name a part when a customer describes what it does. She can already match all twelve names to a list of descriptions. What would be the closest check a week from now?',
+      options: [
+        { text: 'Give her each name and ask what the part does', why: 'That tests the reverse direction. What will the customer actually give her?' },
+        { text: 'Read a new description and ask for the name', correct: true },
+        { text: 'Ask her to match the names to a shuffled list', why: 'The list still supplies the names. She can get the last pair by elimination.' },
+        { text: 'Ask her to list all twelve names from memory', why: 'She could recall all the names and still choose the wrong part.' },
+      ],
+      explain: 'Start with the clue she’ll get at work. A new description tests whether she can recognise the function in different words and retrieve the name without a list.',
     },
     {
       id: 'truths',
       type: 'multi',
       review: true,
-      text: 'Which of these are **true**?',
+      text: 'A study group compares recall practice with re-reading. **Which conclusions are reasonable?**',
       options: [
-        { text: 'Testing yourself is a way to learn, not just a way to measure learning', correct: true },
-        { text: 'A study method can feel easy and still work poorly', correct: true },
-        { text: 'If recalling something feels hard, you should stop and re-read it instead', why: 'The difficulty is what does the work. Try first, then check.' },
-        { text: 'Getting an answer wrong while practising harms your memory of the right one', why: 'Not when you see the correct answer afterwards. Errors followed by feedback help.' },
+        { text: 'A quiz can change how much you remember later', correct: true },
+        { text: 'A passage can feel familiar while key ideas are hard to recall', correct: true },
+        { text: 'The best score five minutes later identifies the best method for next week', why: 'The order can reverse after a longer delay.' },
+        { text: 'An incorrect guess makes the correct answer harder to learn even with feedback', why: 'An attempt followed by a correction can help. Check again after a gap.' },
       ],
-      explain: 'The feeling of effort is a poor guide to what is working. Effortful recall, then feedback, is the reliable recipe.',
+      explain: 'For a fair comparison, give both groups a new test after the delay you care about. Check what they can produce without the passage in front of them.',
     },
     {
       id: 'reflect',

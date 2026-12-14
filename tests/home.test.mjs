@@ -9,10 +9,16 @@ import { reviewEstimate } from '../src/ui/components.js';
 const starter = starterCourse();
 
 test('Home and Review show how many questions the time estimate covers when a session is capped', () => {
-  assert.equal(reviewEstimate(19, 5), 'Next session · 5 questions · about 3 min');
-  assert.equal(reviewEstimate(19), 'Next session · 10 questions · about 6 min');
-  assert.equal(reviewEstimate(5, 5), 'About 3 min');
-  assert.equal(reviewEstimate(1, 5), 'About 1 min');
+  const ids = Array(19).fill('old/retired/item');
+  assert.equal(reviewEstimate(ids, 5), 'Next session · 5 questions · about 5 min');
+  assert.equal(reviewEstimate(ids), 'Next session · 10 questions · about 10 min');
+  assert.equal(reviewEstimate(ids.slice(0, 5), 5), 'About 5 min');
+  assert.equal(reviewEstimate(ids.slice(0, 1), 5), 'About 1 min');
+  const programs = Array(5).fill('python/loops/code-sum');
+  const questions = Array(5).fill('learning/retrieval/errors');
+  const withCap = (items) => reviewEstimate(items, 5).split(' · ').at(-1);
+  assert.equal(withCap([...programs, ...questions]), reviewEstimate(programs).toLowerCase());
+  assert.ok(parseInt(reviewEstimate(programs).split(' ')[1]) > parseInt(reviewEstimate(questions).split(' ')[1]));
 });
 
 test('Home still offers the tour by default, including for existing profiles', () => {

@@ -23,7 +23,7 @@ export default {
         { text: 'About the same: they did identical questions' },
       ],
       explain: `
-        Mika, by a wide margin. In a well-known study of exactly this set-up (Rohrer & Taylor, 2007),
+        The evidence favours Mika’s plan. In one maths study (Rohrer & Taylor, 2007),
         students who practised a shuffled mix scored **63%** a week later. Those who practised
         in blocks scored **20%**.
       `,
@@ -31,12 +31,11 @@ export default {
     {
       id: 'data',
       type: 'info',
-      title: 'It did not look that way at the time',
+      title: 'Two different results',
       text: `
-        During the practice session itself, the picture was reversed. The block practisers got far
-        more questions right, and the mixers struggled.
+        During practice, the group doing one kind of problem at a time got more right. A week later, on an unlabelled test, the group that had practised a mixture did better.
 
-        If you had judged by how practice was going, you would have picked the wrong method.
+        If you had judged by practice scores alone, you would have picked the wrong method for this test.
       `,
       figure: {
         type: 'bars', yMax: 100, yStep: 20, unit: '%', yLabel: 'questions correct',
@@ -60,7 +59,7 @@ export default {
       `,
       answer: 21,
       unit: 'eggs',
-      explain: 'Easy — and notice *why* it was easy. You were told the method. All you had to do was carry it out.',
+      explain: 'Seven cakes each need three eggs. The heading supplied the method, so you only had to calculate 7 × 3.',
     },
     {
       id: 'feel-mixed',
@@ -75,10 +74,7 @@ export default {
         { text: 'A bus has 31 passengers; 8 get off. How many remain?', bucket: 1 },
         { text: 'Tickets cost 7 coins each. What do 5 tickets cost?', bucket: 2 },
       ],
-      explain: `
-        Harder than the eggs, although every sum here is just as simple. The difference was not
-        the arithmetic. The next screen says what it was.
-      `,
+      explain: 'The ribbon lengths combine, the biscuits split into groups and the chairs form equal rows. Those details tell you how the quantities fit together.',
     },
     {
       id: 'teach-mixing',
@@ -87,62 +83,50 @@ export default {
       text: `
         | Practice | Order | What you must do |
         |---|---|---|
-        | **Blocked** | AAABBB | Carry out the method |
-        | **Mixed** | ABBABA | **Choose** the method, then carry it out |
+        | **Blocked** | AAABBB | Repeat one method at a time |
+        | **Mixed** | ABBABA | Choose a method and use it |
 
-        In the shuffled set you did something extra: you had to **decide what kind of problem
-        each one was**. Blocked practice never asks for that, and on a real test nobody tells
-        you the method.
+        A heading like “Multiplication” has already made one decision for you. A shuffled worksheet without headings makes you **decide what kind of problem** each one is.
 
-        Researchers call mixed practice **interleaving**.
+        This is called **interleaving**. Start by practising each new method with an example. Once you can use both, mix problems that are easy to confuse.
       `,
     },
     {
       id: 'what-trains',
       type: 'choice',
       review: true,
-      text: 'What does mixed practice train that blocked practice leaves out?',
+      text: 'Two worksheets use the same questions. One groups them under “Area” and “Perimeter”. The other shuffles them without headings. What extra decision does the shuffled version require?',
       options: [
-        { text: 'Recognising which method a problem calls for', correct: true },
-        { text: 'Carrying out each method quickly', why: 'Blocked practice actually gives *more* smooth repetition of each method. What it skips is choosing between them.' },
-        { text: 'Memorising the answers to the practice questions', why: 'Neither kind of practice is about memorising answers.' },
-        { text: 'Working without making mistakes', why: 'Mixed practice produces more mistakes during practice, not fewer.' },
+        { text: 'Whether to measure a surface or an edge', correct: true },
+        { text: 'How to multiply the lengths of two sides', why: 'Both sheets can require multiplication.' },
+        { text: 'How to add up the sides of a shape', why: 'Both sheets include perimeter questions.' },
+        { text: 'Whether to write down the calculation', why: 'Neither ordering determines how much working to show.' },
       ],
-      explain: `
-        Knowing *how* to use a tool is half the skill. Knowing *when* to use it is the other half,
-        and you only practise that when different kinds of problem are side by side.
-      `,
+      explain: 'A carpet covers a surface. A strip of trim runs round the edge. Without the headings you have to use clues in the request to choose which measurement fits.',
     },
     {
       id: 'desirable',
       type: 'info',
       title: 'Desirable difficulties',
       text: `
-        Spacing, self-testing and mixing have something in common. Each one makes practice feel
-        **harder and slower** — and makes the learning **last longer**.
+        A harder task can help when the extra work is part of what you want to learn. Choosing between two similar methods is an example. Robert Bjork calls challenges like this *desirable difficulties*.
 
-        The psychologist Robert Bjork named these *desirable difficulties*.
-
-        :::warn
-        Not every difficulty is desirable. A noisy room, a confusing explanation or material far
-        beyond your level is just difficult. The useful kind makes you **think harder about the
-        thing you are trying to learn**.
-        :::
+        Not every difficulty is desirable. If you have never seen either method, a worked example may help more than a shuffled test. If you cannot read the scale on a diagram, enlarge it. The aim is to practise the idea.
       `,
     },
     {
       id: 'sort-difficulty',
       type: 'bucket',
       review: true,
-      text: 'Which of these difficulties help learning, and which only get in the way?',
+      text: 'You’ve seen an example of each method. Which challenges make you work on the ideas themselves, and which distract from them?',
       buckets: ['Desirable', 'Just difficult'],
       items: [
         { text: 'Leaving a gap before you review', bucket: 0 },
         { text: 'Testing yourself instead of re-reading', bucket: 0 },
         { text: 'Mixing different kinds of problem', bucket: 0 },
-        { text: 'Making a guess before you are told the answer', bucket: 0 },
+        { text: 'Making a prediction, then checking the explanation', bucket: 0 },
         { text: 'Studying with a video playing next to you', bucket: 1, why: 'Distraction takes effort away from the material instead of pointing more effort at it.' },
-        { text: 'Studying when you are exhausted', bucket: 1, why: 'Tiredness makes everything harder without making any of it stick.' },
+        { text: 'Studying when you are exhausted', bucket: 1, why: 'Tiredness can make it harder to concentrate on the problem.' },
         { text: 'Notes too messy to read', bucket: 1, why: 'The struggle here is with the handwriting, not with the ideas.' },
       ],
       explain: 'The test: does the difficulty make you **retrieve, compare or work out** the material itself? If so, it is probably helping.',
@@ -158,77 +142,77 @@ export default {
           ['forehands', 'backhands', 'serves'],
           ['major scales', 'minor scales', 'arpeggios'],
         ]);
+        const mixed = rng.pick(['B A C C A B A C B B C A', 'C B B A C A B C A C A B', 'A C B A B C C B A A C B']);
         return {
-          text: `This week you want to get better at three things: **A** (${a}), **B** (${b}) and **C** (${c}). You have time for 12 practice items. Which plan is best for long-term skill?`,
+          text: `You know the basics of **A** (${a}), **B** (${b}) and **C** (${c}). Which set mixes equal numbers of all three without a fixed rotation?`,
           options: [
             { text: 'A A A A B B B B C C C C', why: 'Tidy blocks feel smooth, but you never practise telling the three apart.' },
-            { text: 'B A C C A B A C B B C A', correct: true },
-            { text: 'A A A A A A A A A A A A, then B and C next week', why: 'A whole week on one skill gives the others seven days to fade — and no practice at choosing.' },
-            { text: 'Only whichever of the three feels easiest', why: 'Comfortable, but it avoids exactly the practice you need most.' },
+            { text: mixed, correct: true },
+            { text: 'A B C A B C A B C A B C', why: 'Each appears four times. But repeating ABC lets the order tell you what comes next.' },
+            { text: 'B A C A A B C B A C A A', why: 'Count the letters. This mix gives six turns to A and only three each to B and C.' },
           ],
         };
       },
-      explain: 'Shuffle them. Every switch makes you ask "which one is this?", and each skill gets revisited after a gap, so you get spacing for free.',
+      explain: 'Check two things. Each letter occurs four times, and knowing the previous letter does not tell you which one comes next. In practice, leave the letters off so the problem itself has to guide the choice.',
     },
     {
       id: 'illusion',
       type: 'choice',
-      text: `
-        In another experiment, people learned to recognise different painters' styles, some in blocks and some mixed.
-        Most of them learned better from the **mixed** practice.
-
-        Afterwards they were asked which method had worked better for them. Remember how each
-        kind of practice *feels* while you are doing it. **What did most of them say?**
-      `,
+      text: 'In a study of painters’ styles, most people recognised new pictures more accurately after mixed practice. Seeing the same painter’s work several times in a row felt easier. What would someone who judged by ease alone say?',
       options: [
-        { text: 'That blocked practice had worked at least as well, or better', correct: true },
-        { text: 'That mixed practice had worked better', why: 'That is what their own test scores showed — but it is not what they believed.' },
-        { text: 'That they could not tell', why: 'Most were confident. They were also wrong.' },
+        { text: 'Blocks had worked at least as well', correct: true },
+        { text: 'Mixing had worked better for them', why: 'That follows the test scores. The question asks what the easier session suggested.' },
+        { text: 'The two methods were too hard to compare', why: 'The question tells you which session felt easier.' },
       ],
-      explain: `
-        Most still judged blocking to be as good or better (Kornell & Bjork, 2008), *even after* doing better
-        with mixing. Smooth practice feels like progress. That feeling is not evidence.
-      `,
+      explain: 'Judging by ease favours blocks. In the study most people judged blocks as good or better, even though more of them had done better with mixed practice (Kornell & Bjork, 2008).',
     },
     {
       id: 'recall-number',
-      type: 'slider',
-      text: 'From the start of this lesson: block practisers scored 20% on the test a week later. **What did the mixed practisers score?**',
-      min: 0, max: 100, step: 1, answer: 63, tolerance: 10, unit: '%', start: 0,
-      explain: 'About 63% — roughly three times as much, from the same questions in a different order.',
+      type: 'choice',
+      review: true,
+      gen: (rng) => {
+        const canUse = rng.bool();
+        const score = canUse ? rng.int(9, 10) : rng.int(2, 3);
+        const mixed = rng.int(2, 3);
+        return {
+          text: `A class has tried two methods. When told which method to use, Jo gets **${score} out of 10** right. With similar questions shuffled and the method names removed, Jo gets **${mixed} out of 10** right. What should the tutor check first?`,
+          options: [
+            { text: 'Can Jo carry out each method with a worked example?', correct: !canUse,
+              why: canUse ? 'Jo already succeeds when told which method to use. Where do the errors start?' : undefined },
+            { text: 'Can Jo tell which method the problem calls for?', correct: canUse,
+              why: !canUse ? 'Jo struggles even when the method is named. Start there.' : undefined },
+            { text: 'Can Jo finish the same mixed set in less time?', why: 'We have evidence about errors. Nothing here suggests a time limit was the problem.' },
+          ],
+          explain: canUse
+            ? 'Jo can use the methods when prompted. Give two unsolved examples and ask which clue points to each method before doing any calculations.'
+            : 'Even the labelled problems are giving Jo trouble. Work through one together, then let Jo try a similar one with a step left out. Once both methods make sense, mix them again.',
+        };
+      },
     },
     {
       id: 'truths',
       type: 'multi',
       review: true,
-      text: 'Which of these are **true**?',
+      text: 'A class gets lower practice scores after similar problems are mixed. Which conclusions fit that evidence?',
       options: [
-        { text: 'Practice can go badly and still be producing strong learning', correct: true },
-        { text: 'Mixing problem types teaches you to choose the right method', correct: true },
-        { text: 'How easy practice feels is a reliable sign of how much you are learning', why: 'It is often the opposite: ease during practice can mean little is being built.' },
-        { text: 'You should finish every bit of one topic before touching the next', why: 'Coming back to a topic after working on others is what makes it stick.' },
+        { text: 'The class might still do better on a later test', correct: true },
+        { text: 'Choosing a method adds a demand that a labelled block can remove', correct: true },
+        { text: 'The lower score proves more learning took place', why: 'Confusion can also lower a score. Test again later.' },
+        { text: 'Returning to a worked example would undo the benefit', why: 'A learner who lacks a first step may need an example before trying a mix.' },
       ],
-      explain: 'Judge a study method by what you can do **later**, not by how it feels **now**.',
+      explain: 'Use a later test with unfamiliar problems and no method labels. It can distinguish a useful challenge from a gap in the teaching.',
     },
     {
       id: 'reflect',
       type: 'reflect',
-      text: `
-        Learntopia's review sessions deliberately mix questions from every course you have studied.
-
-        **In your own words: why is that better than reviewing one course at a time?**
-      `,
-      model: `
-        Because each question arrives without a label. You have to work out what kind of problem it is
-        and which idea applies, which is exactly what real problems demand. Mixed review also spaces
-        each topic out automatically. It feels harder than a tidy block — and that is the point.
-      `,
+      text: 'Name two kinds of problem you confuse. How would you tell whether you need more work on the methods themselves or on choosing between them?',
+      model: 'I can find an area when the sheet says “Area” and a perimeter when it says “Perimeter”. I mix them up on job estimates. I’ll practise deciding whether each job needs flooring or trim, then do the calculation and check the units.',
     },
   ],
   recap: [
-    'Mixing problem types beats practising in tidy blocks, even though it feels worse.',
+    'Practise a new method with support. Then mix it with another method you might confuse it with.',
     'Mixed practice trains the missing skill: recognising **which** method a problem needs.',
-    'Spacing, self-testing and mixing are *desirable difficulties*: harder now, stronger later.',
+    'A challenge helps when it makes you practise the skill you need.',
     'How smooth practice feels is not a measure of how much you are learning.',
   ],
   next: 'Next: how to tell what you really know from what merely feels familiar.',

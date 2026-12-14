@@ -77,7 +77,7 @@ When comparing two Pages builds, use the same output path relative to the workin
 
 `createPlayer({ mode, items, … })` runs a queue of steps in one of three modes:
 
-- `lesson` — `attemptsAllowed()` in `steps.js` sets the limit by question type and any explicit `attempts` value. A graded step missed on the first attempt returns at the end for a second look. XP and activity are recorded as you go.
+- `lesson` — `attemptsAllowed()` in `steps.js` sets the limit by question type and any explicit `attempts` value. A graded step missed on the first attempt returns at the end for a second look. XP and activity are recorded as you go. On Continue, the next step saves the first-pass results and position. `player/resume.js` matches compatible answers by step ID after an edit, backs up to explain a newly inserted question and restores any remaining second looks. Corrections never replace the first grade. Resume points expire after 14 days.
 - `review` — one attempt per item, optional confidence rating; results go to the scheduler via `onResult`.
 - `preview` — `#/dev/lesson?course=algebra&lesson=lines` runs the interactive player without saving progress or queuing retries. The smoke and accessibility tools use this route.
 
@@ -116,11 +116,11 @@ A widget module default-exports `create(spec, env) → { el, getState, setState,
 
 ## Spaced review
 
-On completion, each graded `review: true` question gets a schedule keyed by course, lesson and step id. The first grade comes from performance in the lesson. `tools/gen-precache.mjs` writes these ids to `src/core/review-steps.js`. When opening, importing or replacing a save, the store uses this index to add missing cards for dated, completed lessons. Existing cards keep their history. Overdue additions are spread across days in batches of the learner's session size.
+On completion, each graded `review: true` question gets a schedule keyed by course, lesson and step id. The first grade comes from performance in the lesson. `tools/gen-precache.mjs` writes these ids and estimated seconds per question to `src/core/review-steps.js`. When opening, importing or replacing a save, the store uses this index to add missing cards for dated, completed lessons. Existing cards keep their history. Overdue additions are spread across days in batches of the learner's session size.
 
-`progress.reviewCandidates()` selects due items or early practice within the requested course or across the catalog. `srs.interleave()` rotates through courses and lessons, starting with the weakest predicted recall in each group. `content.loadReviewItems()` fills the session from this list. A failed download leaves the schedule intact. A warm-up uses the same selection logic for up to two due questions from other lessons in the course.
+`progress.reviewCandidates()` selects due items or early practice within the requested course or across the catalog. `srs.interleave()` rotates through courses and lessons, starting with the weakest predicted recall in each group. `content.loadReviewItems()` fills the session from this list. A failed download leaves the schedule intact. A warm-up uses the same selection logic and confidence setting for up to two due questions from earlier, completed lessons. Skipping it leaves the cards alone.
 
-Only the first pass updates the schedule. A miss, including “I don’t know”, leads to a second look and another check tomorrow. A correct answer with a hint or a guess on a due item also returns tomorrow, without increasing stability. A correct early answer leaves the schedule unchanged. Due dates use local calendar days.
+Only the first pass updates the schedule. A miss, including “I don’t know”, leads to a second look and another check tomorrow. A correct answer with a hint, a guess, a retry or a look back before answering also calls for a check tomorrow, even during early practice or a lesson replay. Partial credit cannot raise stability. An independent correct early answer leaves the schedule unchanged. Due dates use local calendar days.
 
 Use `#/dev/time` to move the app clock forward and watch reviews come due.
 

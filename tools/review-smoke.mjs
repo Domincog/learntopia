@@ -33,17 +33,65 @@ await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 const base = `http://127.0.0.1:${server.address().port}/`;
 const browser = await chromium.launch();
 
+// Use an actual due question, with the rest of the lesson still ahead.
+async function checkWarmup(page) {
+  const key = 'learning/forgetting-curve';
+  const id = key + '/doubling';
+  const snapshot = defaultState();
+  snapshot.profile.onboarded = true;
+  snapshot.settings.sound = false;
+  snapshot.lessons[key] = { done: 1, first: last, last, best: 1 };
+  for (const step of REVIEW_STEPS[key]) {
+    snapshot.cards[key + '/' + step] = schedule(null, Grade.Good, step === 'doubling' ? last : Date.now());
+  }
+  const go = async (confidence) => {
+    snapshot.settings.confidence = confidence;
+    await page.goto(base + '#/course/learning');
+    await page.evaluate(async (data) => (await import('/src/core/store.js')).store.replace(data), snapshot);
+    await page.goto(base + '#/learn/learning/retrieval');
+    await page.locator('.player[data-mode="review"] .lesson-intro').waitFor();
+    assert.match(await page.locator('.lesson-intro').innerText(), /About \d+ min/);
+  };
+  const read = () => page.evaluate(async () => (await import('/src/core/store.js')).store.exportData().data);
+  await go(true);
+  await page.getByRole('button', { name: 'Skip the warm-up' }).click();
+  await page.locator('.player[data-mode="lesson"] .lesson-intro').waitFor();
+  assert.deepEqual((await read()).cards, snapshot.cards);
+  for (const confidence of [true, false]) {
+    await go(confidence);
+    await page.locator('.player-primary').click();
+    await page.waitForFunction(() => window.__lemmaPlayer.debug.current()?.state === 'idle');
+    await page.evaluate(() => window.__lemmaPlayer.debug.solve());
+    const guess = page.getByRole('button', { name: 'Guessing' });
+    assert.equal(await guess.isVisible(), confidence);
+    if (confidence) await guess.click();
+    await page.locator('.player-primary').click();
+    await page.locator('.player-bottom[data-state="correct"] .player-primary').click();
+    await page.locator('.player[data-mode="lesson"] .lesson-intro').waitFor();
+    const { cards, calib } = await read();
+    assert.deepEqual(calib.guess, confidence ? [1, 1] : [0, 0]);
+    assert.equal(cards[id].reps, 2);
+    if (confidence) assert.equal(cards[id].due, dueAfter(cards[id].last, 1));
+    else assert.ok(cards[id].ivl > 1);
+  }
+}
+
 // The previous release saved the loops lesson without its coding question.
 // Revealing that question and solving the second look must count as one miss.
 async function checkUpgrade(page) {
   const id = 'python/loops/code-sum';
+  // Build the older save explicitly. Other checks on this page may have
+  // switched profiles or completed a review only moments ago.
+  const backup = defaultState();
+  backup.profile.onboarded = true;
+  backup.settings.sound = false;
+  backup.lessons['python/loops'] = { done: 1, first: last, last, best: 1 };
+  for (const step of REVIEW_STEPS['python/loops']) {
+    const key = 'python/loops/' + step;
+    if (id !== key) backup.cards[key] = schedule(null, Grade.Good, Date.now());
+  }
   const readCard = () => page.evaluate(async (id) => (await import('/src/core/store.js')).store.state.cards[id], id);
-  await page.evaluate(async (id) => {
-    const { store } = await import('/src/core/store.js');
-    const old = store.exportData().data;
-    delete old.cards[id];
-    store.importData(old);
-  }, id);
+  await page.evaluate(async (data) => (await import('/src/core/store.js')).store.importData(data), backup);
   await page.goto(base + '#/course/python');
   await page.locator('a[href="#/review/session?course=python"]').first().click();
   await page.locator('.player[data-mode="review"] article[data-type="code"]').waitFor();
@@ -127,6 +175,7 @@ try {
       console.log(`${viewport.width}px · ${course.id} passed`);
     }
     assert.equal(remaining.size, 0);
+    if (state.lessons['learning/forgetting-curve']) await checkWarmup(page);
     if (state.lessons['python/loops']) await checkUpgrade(page);
     assert.deepEqual(errors, []);
     await page.close();

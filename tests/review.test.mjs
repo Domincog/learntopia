@@ -2,12 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { allLessons, getCourses, loadLesson, loadReviewItems } from '../src/core/content.js';
 import { defaultState, store } from '../src/core/store.js';
-import { REVIEW_STEPS } from '../src/core/review-steps.js';
+import { estimateReviewSeconds } from '../tools/lesson-time.mjs';
+import { warmupCandidates } from '../src/core/warmup.js';
+import { REVIEW_STEPS, REVIEW_SECONDS } from '../src/core/review-steps.js';
 import { normalizeLesson, resolveStep } from '../src/player/normalize.js';
 import { makeRng } from '../src/core/rng.js';
 import { DAY_MS, Grade, dueAfter, schedule } from '../src/core/srs.js';
 import {
-  addMissingReviews, applyReview, dueCount, finishLesson, resetLessons, reviewCandidates, reviewForecast,
+  addMissingReviews, applyReview, calibration, dueCount, finishLesson, resetLessons, reviewCandidates, reviewForecast,
 } from '../src/core/progress.js';
 
 const now = new Date(2026, 4, 5, 12).getTime();
@@ -24,6 +26,7 @@ test('every lesson schedules standalone, varied practice that can be retrieved b
     const { steps } = await loadLesson(courseId, lessonId);
     const reviews = steps.filter((s) => s.review);
     index[key] = reviews.map((s) => s.id);
+    assert.deepEqual(REVIEW_SECONDS[key], reviews.map(estimateReviewSeconds), key + ' run npm run precache');
     assert.ok(reviews.length >= 3 && reviews.length <= 5, key);
     assert.ok(reviews.some((s) => !['choice', 'multi'].includes(s.type)), key);
     if (steps.some((s) => s.type === 'code' && s.graded !== false)) {
@@ -184,4 +187,80 @@ test('unavailable lessons keep their schedule and other questions fill the sessi
   assert.equal(unavailable, 1);
   assert.deepEqual(calls, ['a/off/1', 'b/old/1', 'b/here/1']);
   assert.equal(items[0].context.cardId, 'b/here/1');
+});
+
+test('confidence totals report observed counts including zero and distinguish an unused rating', () => {
+  const state = defaultState();
+  state.calib = { guess: [2, 0], think: [0, 0], sure: [5, 4] };
+  assert.deepEqual(calibration(state), [
+    { key: 'guess', label: 'Guessing', n: 2, correct: 0, accuracy: 0 },
+    { key: 'think', label: 'Fairly sure', n: 0, correct: 0, accuracy: null },
+    { key: 'sure', label: 'Certain', n: 5, correct: 4, accuracy: 0.8 },
+  ]);
+});
+
+test('early practice keeps an independent success on schedule and checks a hint or guess tomorrow', () => {
+  for (const help of [{ hints: 1, confidence: 'sure' }, { confidence: 'guess' }]) {
+    const state = defaultState();
+    let card = schedule(null, Grade.Good, last);
+    for (let i = 0; i < 3; i++) card = schedule(card, Grade.Good, card.due + DAY_MS / 2);
+    const early = card.last + DAY_MS;
+    assert.ok(card.due > early + 60 * DAY_MS);
+    state.cards.x = card;
+    const clean = applyReview(state, early, 'x', { correct: true, confidence: 'sure' });
+    assert.equal(clean.changed, false);
+    assert.deepEqual(clean.card, card);
+    const out = applyReview(state, early, 'x', { correct: true, ...help });
+    assert.equal(out.grade, Grade.Hard);
+    assert.equal(out.changed, true);
+    assert.equal(out.card.due, dueAfter(early, 1));
+    assert.ok(out.card.s <= card.s);
+    assert.equal(out.card.lapses, card.lapses);
+    const repeat = applyReview(state, early + 60000, 'x', { correct: true, ...help });
+    assert.equal(repeat.changed, false);
+    assert.deepEqual(repeat.card, out.card);
+    assert.equal(applyReview(state, out.card.due, 'x', { correct: true, confidence: 'sure' }).grade, Grade.Good);
+  }
+});
+
+test('consulting notes, using hints and retrying in a lesson also shorten a long wait', () => {
+  for (const help of [{ lookedBack: true }, { hints: 1 }, { attempts: 2 }]) {
+    const state = defaultState();
+    const id = 'course/lesson/item';
+    const run = (at, answer) => finishLesson(state, at, {
+      courseId: 'course', lessonId: 'lesson', stepResults: [{ id: 'item', review: true, correct: true, ...answer }],
+    });
+    assert.equal(run(last, help).nextDueDays, 1);
+    const mature = schedule(null, Grade.Easy, now);
+    state.cards[id] = mature;
+    const early = now + DAY_MS;
+    run(early, {});
+    assert.deepEqual(state.cards[id], mature);
+    assert.equal(run(early, help).nextDueDays, 1);
+    assert.ok(state.cards[id].s <= mature.s);
+    const checked = state.cards[id];
+    run(early + 60000, help);
+    assert.deepEqual(state.cards[id], checked);
+  }
+});
+
+test('a warm-up offers due work from completed, earlier lessons even after studying out of order', () => {
+  const state = defaultState();
+  const course = { id: 'c', chapters: [
+    { lessons: [{ id: 'a' }, { id: 'b' }] },
+    { lessons: [{ id: 'c' }, { id: 'd' }] },
+  ] };
+  for (const id of ['c/a/x', 'c/b/y', 'c/c/z', 'c/d/w', 'other/a/x']) {
+    state.cards[id] = schedule(null, Grade.Good, last);
+    state.lessons[id.slice(0, -2)] = done;
+  }
+  state.cards['c/a/later'] = schedule(null, Grade.Good, now);
+  state.lessons['c/b'] = { done: 0 };
+  const snapshot = structuredClone(state);
+  assert.deepEqual(warmupCandidates(state, now, course, 'c'), ['c/a/x']);
+  assert.deepEqual(warmupCandidates(state, now, course, 'a'), []);
+  assert.deepEqual(warmupCandidates(state, now, course, 'unknown'), []);
+  assert.deepEqual(state, snapshot);
+  state.settings.warmup = false;
+  assert.deepEqual(warmupCandidates(state, now, course, 'c'), []);
 });

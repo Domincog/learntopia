@@ -32,7 +32,7 @@ export default {
       title: 'Building a body',
       lessons: [
         { id: 'aerobic', title: 'Heart, Lungs and Stamina', summary: 'Why you get out of breath, how training changes your heart, and what your pulse can tell you.', minutes: 17 },
-        { id: 'strength', title: 'Stronger', summary: 'How muscle and bone answer to load, and why strength matters more with every decade.', minutes: 18 },
+        { id: 'strength', title: 'Stronger', summary: 'How muscle and bone answer to load, and why strength matters more with every decade.', minutes: 20 },
         { id: 'mobility-balance', title: 'Bend, Reach, Balance', summary: 'Flexibility, balance and posture: what helps, what is myth, and how to look after your back.', minutes: 17 },
       ],
     },

@@ -62,7 +62,7 @@ test('nextAfterStarter suggests a chosen interest first, then falls back to How 
   assert.equal(nextAfterStarter(['math'], () => true), null);
 });
 
-test('both lessons follow teach-before-you-ask structure with 2–4 review steps and crisp recaps', () => {
+test('both lessons follow teach-before-you-ask structure with four review steps and crisp recaps', () => {
   for (const [id, lesson] of Object.entries(lessons)) {
     assert.equal(lesson.steps.length, 12, `${id} has 12 steps`);
     const resolved = lesson.steps.map((s) => resolveStep(s, makeRng(42), s.id));
@@ -72,7 +72,7 @@ test('both lessons follow teach-before-you-ask structure with 2–4 review steps
 
     assert.ok(teach.length >= 3, `${id}: at least 3 teaching screens`);
     assert.ok(graded.length >= 4, `${id}: at least 4 graded steps`);
-    assert.ok(review.length >= 2 && review.length <= 4, `${id}: 2–4 review steps`);
+    assert.equal(review.length, 4, `${id}: standalone review coverage`);
     assert.ok(lesson.recap.length >= 3 && lesson.recap.length <= 4, `${id}: 3–4 recap takeaways`);
     assert.ok(typeof lesson.next === 'string' && lesson.next.length > 20, `${id}: has closing next line`);
 

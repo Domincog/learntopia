@@ -78,20 +78,20 @@ The validator warns when a lesson has a graded step before any teaching, or fewe
 
 ### The other principles
 
-Each is supported by a large body of research; see [LEARNING-SCIENCE.md](LEARNING-SCIENCE.md).
+Use [How to review a course](COURSE-QUALITY.md) to check each outcome against an explanation, an independent task and delayed practice. See [Learning science](LEARNING-SCIENCE.md) for the evidence and its limits.
 
 - **Show, then ask, then ask again later.** Beginners learn a new idea best from a clear explanation and a worked example; they make it stick by retrieving and using it. A lesson needs both, in that order.
-- **Active on every screen.** Teaching screens have something to look at closely or operate, and are followed at once by a question. The learner is never reading for long.
+- **Ask for a decision.** A diagram can teach through a worked example. The next problem should require the learner to decide what to do with it.
 - **Concrete before abstract.** A scale before an equation. Dice before a formula. Then fade the picture out.
 - **One new thing at a time.** If a step needs two new ideas, it is two steps.
 - **Feedback that teaches.** Every graded step has an `explain`. Wrong options that correspond to a real misconception say *why* they are wrong (`why`).
-- **Aim for about 85% success.** If nearly everyone gets everything right first time, it is too easy to be memorable; if most answers are wrong, it is demoralising, and usually means something was asked before it was taught. Hints are how you tune this.
+- **Check the source of the challenge.** Try a new case without the heading or method label. Can a novice make a start? Could a stranger get it right just by picking the longest option? Put a useful first step in the hint if needed.
 - **Vary the surface.** Change numbers, contexts and formats so the learner practises the idea rather than a pattern. Use `gen` for numeric practice.
 - **No trick questions.** Difficulty should come from the idea, never from wording or from missing knowledge.
 
 Avoid: walls of text, three `info` steps in a row, graded questions about things not yet taught, questions that only test recall of the previous screen's wording, "All of the above", jokes that need cultural context, and anything that makes a learner feel stupid.
 
-**Keep each step to one screen.** A learner should see the question and the thing they work with at the same time, without scrolling. You do not lay anything out yourself: on a wide screen the player puts the text on the left and the figure or interactive on the right, and on a phone it stacks them. What you control is how much there is. A step that needs a long explanation *and* a big interactive is two steps. The smoke test lists every step that needs scrolling on a laptop; keep that list short.
+**Keep the problem and its evidence together.** Check the phone layout with large text. Put units beside values, label the working area, and split a long demonstration from the problem that follows. Keep the data and any reasoning the problem requires. A little scrolling is preferable to giving the method away or dropping a step in the explanation.
 
 ---
 
@@ -444,8 +444,9 @@ Left items stay in place; right items are shuffled. 3–5 pairs. Left items must
 ### `slider` — estimate
 
 ```js
-{ type: 'slider', text: 'Roughly what percentage of new material is forgotten within a day without review?',
-  min: 0, max: 100, step: 5, answer: 60, tolerance: 15, unit: '%', start: 0 }
+{ type: 'slider', text: 'About what percentage of the 51 seats are taken if 31 are occupied?',
+  min: 0, max: 100, step: 5, answer: 60, tolerance: 5, unit: '%', start: 0,
+  explain: 'Round to 30 out of 50. That is 3 out of 5, or 60%. The exact share is about 61%.' }
 ```
 
 For estimates and "about how much?" questions. Wrong answers get "too low / too high" feedback (disable with `directional: false`). Works well with `mode: 'predict'`.
@@ -537,9 +538,9 @@ Mark **3–5 steps per lesson** with `review: true`. Start with the takeaways. W
 - Make every question **stand alone**. Include the facts and any figure needed to answer. Keep the method or answer out of the title and put optional cues in hints.
 - Include at least one question that goes beyond `choice` and `multi`. Ask learners to calculate, construct, classify, sequence or manipulate something. If the lesson teaches programming with graded code, include a short program to write or repair.
 - Vary the example with `gen(rng)` on at least one review question and on every `numeric` or `expr` review. Change meaningful inputs, cases or contexts. Keep the same skill, step type and review flag across variants.
-- Give every review step a stable explicit `id` and an `explain` that walks through the reasoning. Aim for under a minute per question.
+- Give every review step a stable explicit `id` and an `explain` that walks through the reasoning. Allow enough time to work through the question. Check how the [time estimate](LESSON-TIME.md) handles the task.
 
-Run `node tools/gen-precache.mjs` after changing review flags. This updates the index that lets existing learners receive new questions for finished lessons. Run `node tools/review-smoke.mjs <course-id>` to exercise the questions outside the lesson.
+Run `node tools/gen-precache.mjs` after editing review questions. This updates the time estimates and the index that lets existing learners receive new questions for finished lessons. Run `node tools/review-smoke.mjs <course-id>` to exercise the questions outside the lesson.
 
 `predict`, `reflect`, `info` and `graded: false` steps cannot be review steps.
 

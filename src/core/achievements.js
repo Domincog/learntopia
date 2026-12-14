@@ -155,7 +155,7 @@ export const ACHIEVEMENTS = [
       { at: 50, title: 'Scholar', icon: 'school', hue: 'violet' },
     ],
   }),
-  { id: 'perfect', title: 'Flawless', desc: 'Finish a lesson with every answer right first time.', icon: 'gem', hue: 'teal', test: (c) => c.perfect },
+  { id: 'perfect', title: 'First try', desc: 'Finish a lesson with every scored answer right first time.', icon: 'gem', hue: 'teal', test: (c) => c.perfect },
   scaling({
     prefix: 'course-',
     value: (c) => c.coursesDone,

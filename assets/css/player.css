@@ -501,6 +501,17 @@
 .xp-chip svg { color: var(--orange); }
 .combo-chip svg { color: var(--red); }
 
+.player .md-table-wrap[tabindex="0"]::before {
+  content: '↔ Scroll sideways';
+  display: block;
+  position: sticky;
+  left: 0;
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  color: var(--ink-2);
+  text-align: center;
+}
+
 .confidence { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); flex: 1 1 auto; }
 .confidence-label { font-size: var(--fs-sm); font-weight: 700; color: var(--ink-2); margin-right: var(--s1); }
 .confidence .filter { min-height: 36px; padding: 0.2rem 0.75rem; }

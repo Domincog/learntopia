@@ -69,6 +69,14 @@ function dayRecord(state, key) {
 
 export const srsOptions = (state) => ({ retention: state.settings.retention || 0.9 });
 
+// Keep the original date for independent early practice. Bring a long
+// interval forward on evidence of difficulty, even during a lesson replay.
+// Repeated help with an item already due tomorrow cannot push it back.
+function shouldSchedule(card, grade, now) {
+  return !card || isDue(card, now) || grade === Grade.Again
+    || (grade === Grade.Hard && card.due > dueAfter(now, 1));
+}
+
 // A hint, a second attempt or a lucky guess earns partial credit. Check
 // unaided recall tomorrow before letting a long interval grow any further.
 function scheduleAnswer(state, card, grade, now) {
@@ -217,7 +225,7 @@ export function clearResume(state, courseId, lessonId) {
 
 /**
  * Mark a lesson finished and put its review-worthy questions on the schedule.
- * @param stepResults [{ id, review, correct, attempts, hints, revealed }]
+ * @param stepResults [{ id, review, correct, attempts, hints, lookedBack, revealed }]
  */
 export function finishLesson(state, now, { courseId, lessonId, accuracy = 1, stepResults = [], bonusXp = 0, ms = 0, timing }) {
   const key = lessonKey(courseId, lessonId);
@@ -242,7 +250,7 @@ export function finishLesson(state, now, { courseId, lessonId, accuracy = 1, ste
     const id = cardKey(courseId, lessonId, r.id);
     const grade = gradeFrom(r);
     const existing = state.cards[id];
-    if (!existing || isDue(existing, now) || grade === Grade.Again) {
+    if (shouldSchedule(existing, grade, now)) {
       state.cards[id] = scheduleAnswer(state, existing, grade, now);
     }
     scheduled++;
@@ -347,7 +355,7 @@ export function addMissingReviews(state, now) {
   }
 }
 
-/** Apply one review answer to a card. Cards practised early are only rescheduled if missed. */
+/** Apply one review answer to a card. Early practice can shorten the wait for a check. */
 export function applyReview(state, now, cardId, { correct, confidence = null, hints = 0 }) {
   const card = state.cards[cardId];
   if (!card) return null;
@@ -355,8 +363,7 @@ export function applyReview(state, now, cardId, { correct, confidence = null, hi
   // before: one confident answer is not yet evidence of durable knowledge.
   const trusted = confidence === 'sure' && (card.reps < 2 || card.ivl === 1) ? 'think' : confidence;
   const grade = gradeFrom({ correct, attempts: 1, hints, confidence: trusted });
-  const due = isDue(card, now);
-  const changed = due || grade === Grade.Again;
+  const changed = shouldSchedule(card, grade, now);
   if (changed) state.cards[cardId] = scheduleAnswer(state, card, grade, now);
   if (confidence && state.calib[confidence]) {
     state.calib[confidence][0] += 1;
@@ -494,12 +501,12 @@ export function totals(state) {
 /** Calibration rows for the profile chart: stated confidence vs. actual accuracy. */
 export function calibration(state) {
   const rows = [
-    { key: 'guess', label: 'Guessing', expected: 0.4 },
-    { key: 'think', label: 'Fairly sure', expected: 0.75 },
-    { key: 'sure', label: 'Certain', expected: 0.95 },
+    { key: 'guess', label: 'Guessing' },
+    { key: 'think', label: 'Fairly sure' },
+    { key: 'sure', label: 'Certain' },
   ];
   return rows.map((row) => {
     const [n, c] = state.calib[row.key] || [0, 0];
-    return { ...row, n, accuracy: n ? c / n : null };
+    return { ...row, n, correct: c, accuracy: n ? c / n : null };
   });
 }

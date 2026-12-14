@@ -8,10 +8,8 @@
  * from how much the memory had decayed, and the next review is scheduled for
  * when predicted recall drops to the learner's target retention.
  *
- * Why this instead of fixed 1-3-7-day boxes: the gain from a review depends
- * on how close to forgetting you were. Reviewing something you still know
- * cold barely helps; retrieving it just before it slips away helps a lot.
- * The model captures that, so reviews land where they do the most good.
+ * This is a prediction for a particular item. How well it fits the learners
+ * and questions here has not been measured.
  *
  * Pure functions, no DOM: unit-tested in tests/srs.test.mjs.
  */
@@ -134,14 +132,14 @@ export const isDue = (card, now) => !!card && card.reps > 0 && card.due <= now;
 /**
  * Turn what happened on a question into a grade.
  *  - wrong / gave up               -> Again
- *  - right, but needed a hint, a second try, or was only guessing -> Hard
+ *  - right, but used help, needed a second try or guessed -> Hard
  *  - right first time              -> Good
  *  - right first time and certain  -> Easy
  */
-export function gradeFrom({ correct, attempts = 1, hints = 0, revealed = false, confidence = null }) {
+export function gradeFrom({ correct, attempts = 1, hints = 0, lookedBack = false, revealed = false, confidence = null }) {
   if (!correct || revealed) return Grade.Again;
   if (attempts > 2) return Grade.Again;
-  if (attempts > 1 || hints > 0 || confidence === 'guess') return Grade.Hard;
+  if (attempts > 1 || hints > 0 || lookedBack || confidence === 'guess') return Grade.Hard;
   if (confidence === 'sure') return Grade.Easy;
   return Grade.Good;
 }

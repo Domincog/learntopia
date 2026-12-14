@@ -1,134 +1,99 @@
 # The learning science behind Learntopia
 
-Learntopia is built around a small set of findings about how people learn that have been replicated many times, in laboratories and in classrooms. This document lists each principle, the evidence for it, and exactly where it shows up in the product, so that contributors can keep the design honest and so that anyone can check our reasoning.
+Suppose a learner can follow a worked example, get a similar question right and still make the wrong choice a week later. Those are three different observations. The research below guides how we teach a procedure, check whether someone can choose it and give them another chance to use it. We have no site-wide measurements of how much learners retain.
 
-Two cautions up front. First, the size of every effect below depends on the learner, the material and the delay before testing; none of them is magic. Second, where a popular idea rests on weaker evidence (learning styles, for example, or large claims for mindset interventions), we have deliberately not built on it.
-
-| # | Principle | Where it lives in the app |
-|---|-----------|---------------------------|
-| 1 | [Learn by doing](#1-learn-by-doing) | Almost every step is a question or an interactive |
-| 2 | [Retrieval practice](#2-retrieval-practice) | Reviews; questions instead of summaries |
-| 3 | [Spacing](#3-spacing) | The review scheduler |
-| 4 | [Interleaving and variation](#4-interleaving-and-variation) | Mixed review sessions; generated problems |
-| 5 | [Guess before you are told](#5-guess-before-you-are-told) | "Make a prediction" steps |
-| 6 | [Feedback that explains](#6-feedback-that-explains) | `explain`, per-option `why`, diagnostic checks, hints |
-| 7 | [Errors are information](#7-errors-are-information-not-failures) | No lives; "second look"; missed items return sooner |
-| 8 | [Manage cognitive load](#8-manage-cognitive-load) | One idea per screen; concrete before abstract |
-| 9 | [Words and pictures together](#9-words-and-pictures-together) | Figures next to text, colour-linked |
-| 10 | [Explain it yourself](#10-explain-it-yourself) | `reflect` steps |
-| 11 | [Know what you know](#11-know-what-you-know) | Confidence ratings and the calibration chart |
-| 12 | [Desirable difficulty](#12-desirable-difficulty-and-the-sweet-spot) | Authoring target of roughly 85% success |
-| 13 | [Motivation without manipulation](#13-motivation-without-manipulation) | Short lessons, rest days, no dark patterns |
-
----
+See [How to review a course](COURSE-QUALITY.md) for the internal checks, research links, reports from other learning tools and limits on what we verified. See [How long will a lesson take?](LESSON-TIME.md) for the workload assumptions.
 
 ## 1. Learn by doing
 
-**The finding.** Learners who actively work with material — solving, predicting, explaining — outperform those who read or listen. A meta-analysis of 225 studies of undergraduate science, engineering and mathematics courses found higher exam scores and substantially lower failure rates with active learning than with lecturing (Freeman et al., 2014).
+In a review of 225 studies of undergraduate science, engineering and mathematics, active learning improved exam performance on average and reduced failure rates compared with lecturing (Freeman et al., 2014). These interventions involved much more than tapping a screen. The result cannot tell us how many taps a lesson needs.
 
-**In Learntopia.** A lesson is a sequence of 12–18 short steps. Each new idea is shown on a short teaching screen and then used at once: answer, drag, sort, build, estimate. Teaching screens are brief and usually carry something to operate or look at closely (a balance scale for equations, a forgetting curve you can add reviews to), and the validator objects to three in a row. Active learning does not mean leaving beginners to work things out unaided: see section 8.
+In a task about equations, moving equivalent weights on both sides of a scale can show why an operation preserves equality. The next task should let the learner decide what operation to use. A control that only moves to one valid position may work as a demonstration.
 
 ## 2. Retrieval practice
 
-**The finding.** Recalling information strengthens memory more than studying it again — the *testing effect*. In a classic experiment, students who read a passage once and then recalled it three times remembered far more a week later than students who read it four times, although the re-readers did slightly better on an immediate test and felt more confident (Roediger & Karpicke, 2006). Retrieval practice has also beaten elaborate study techniques such as concept mapping (Karpicke & Blunt, 2011), and meta-analyses confirm the effect across materials and ages (Rowland, 2014; Dunlosky et al., 2013).
+Students who read a passage once and recalled it three times remembered more of it a week later than students who read it four times. The re-readers did better on a five-minute test (Roediger & Karpicke, 2006). Reviews support retrieval practice across a variety of materials (Rowland, 2014, Dunlosky et al., 2013). Success at one task does not automatically transfer to a different one (Pan & Rickard, 2018).
 
-**In Learntopia.** Each finished lesson contributes three to five questions to later reviews. Each set includes a task that goes beyond selecting an option. For example, a learner might place a pin using coordinates, write a loop, or put the steps of a plan in order. When questions from earlier lessons in the course are due, up to two come first as a short **warm-up**. Learners can switch this off in Settings.
+Each finished lesson contributes three to five questions to later reviews. That limit keeps a workload manageable. Each set includes a task beyond selecting an option, such as placing a pin, writing a loop or ordering a plan. A new lesson can start with up to two due questions. Learners can skip this warm-up or switch it off in Settings.
 
 ## 3. Spacing
 
-**The finding.** Practice spread over time produces much more durable learning than the same practice massed together — one of the oldest and most reliable results in psychology (Ebbinghaus, 1885; Cepeda et al., 2006). The best gap grows with how long you want to remember (Cepeda et al., 2008), and each successful recall lets the next gap be longer.
+Spreading practice out generally improves delayed retention compared with doing it all at once (Cepeda et al., 2006). The useful gap depends in part on when the skill will be needed (Cepeda et al., 2008). In a meta-analysis of retrieval practice, the overall difference between growing and equal gaps was inconclusive (Latimier, Peyre & Ramus, 2021).
 
-**In Learntopia.** The open **FSRS** model (Ye, Su & Cao, 2022, see `src/core/srs.js`) estimates stability and difficulty for each saved question. It schedules reviews around the learner’s target recall probability, set to 90% by default. The percentages on the course page are estimates. They cannot establish how well a learner will apply a skill outside the app.
+Our [scheduler](../src/core/srs.js) uses FSRS parameters to estimate the difficulty and stability of each question. The default target of 90% recall is a planning choice. Neither a learner’s recall probability nor the best date for their next review is known. The adjustable graph in *Why We Forget* uses a simpler illustrative model.
 
-The first attempt determines the schedule. Missed questions return at the end of the session and the next day. A due question answered correctly with a hint or marked as a guess also returns tomorrow for an unaided check. Getting a question right in early practice leaves its date unchanged.
+- The first pass through an item sets its date. A miss in Review returns at the end of the session and tomorrow. Answering correctly on that second pass cannot postpone tomorrow’s check.
+- A hint, a reported guess, a retry or consulting **Look back** before answering calls for another check tomorrow. A correct early answer without help leaves the date alone.
+- These rules are choices made here. They limit how much the schedule can infer from a supported answer. The [open benchmark](https://github.com/open-spaced-repetition/srs-benchmark) uses other learners and other questions.
 
 ## 4. Interleaving and variation
 
-**The finding.** Mixing different kinds of problem during practice improves later performance compared with practising one kind at a time, even though mixed practice feels harder and produces more errors while it is happening (Rohrer & Taylor, 2007; Rohrer, Dedrick & Stershic, 2015). Interleaving forces the learner to decide *which* idea applies, and learners reliably misjudge it as less effective than blocking (Kornell & Bjork, 2008).
+Mixed maths practice can give worse scores during practice and better scores later (Rohrer & Taylor, 2007). Without method labels, the learner must recognise what kind of problem this is. The benefit varies across materials. Some word-learning studies favoured blocks (Brunmair & Richter, 2019).
 
-**In Learntopia.** Mixed reviews rotate through courses and, within them, through lessons before applying the session limit (`interleave()` in `src/core/srs.js`). Learners can also focus on one course. The lesson name appears with the explanation so it cannot give away the method before the attempt. Every lesson includes at least one review with varying inputs or examples, and calculations use generators throughout review.
+After showing how each method works, mix examples a learner might confuse. For instance, give one order for floor tiles and another for trim. The lesson name stays hidden until feedback in Review. Rotating due questions through courses and lessons also helps a second subject get a turn in a short session. This workload rule has a different purpose from learning to distinguish similar methods.
 
 ## 5. Guess before you are told
 
-**The finding.** Attempting to answer a question *before* being taught the answer improves learning of that answer, even when the attempt is wrong (Richland, Kornell & Kao, 2009; Kornell, Hays & Bjork, 2009). Letting learners struggle productively with a problem before instruction can deepen conceptual understanding (Kapur, 2008).
+Trying an answer and then seeing a correction can improve later memory for that answer (Richland, Kornell & Kao, 2009, Kornell, Hays & Bjork, 2009). Many lessons open with one ungraded prediction. A learner should see the answer and an explanation promptly.
 
-**In Learntopia.** Most lessons open with one step in `predict` mode: a question about something not yet taught, labelled as a guess. Predictions are never marked wrong and do not affect accuracy; the answer and explanation follow immediately. The effect is real but it is a seasoning, not a method: the benefit of attempting before instruction is clearest for conceptual understanding and transfer, and a meta-analysis found little or none for procedural knowledge or for younger learners (Sinha & Kapur, 2021). So a lesson guesses once, then teaches.
+Longer attempts to solve a problem followed by instruction are a separate research tradition (Kapur, 2008). Sinha and Kapur (2021) found benefits for conceptual understanding and transfer, with important differences by age and task. A single multiple-choice prediction does not reproduce that intervention.
 
 ## 6. Feedback that explains
 
-**The finding.** Feedback is among the strongest influences on learning, but its effect depends on its content: feedback that explains *why* helps more than feedback that only says right or wrong (Hattie & Timperley, 2007; Shute, 2008).
+Feedback can help or hinder depending on what it directs attention to (Hattie & Timperley, 2007, Shute, 2008). “Correct” tells the learner which way the marking went. The explanation should show how to check the reasoning.
 
-**In Learntopia.** Every graded step carries an `explain` shown after the answer, whether right or wrong. Wrong options that correspond to a known misconception have their own `why`. Interactive steps return diagnostic messages for particular wrong states ("the first review comes too late"). Hints are graduated, from a nudge to nearly the answer, and are requested by the learner rather than imposed.
+Graded steps carry an `explain` shown after the answer. Use `why` for a plausible wrong route, such as dividing by the new price when calculating a price increase. Offer a hint that directs attention to the starting quantity. Let the learner do the division.
 
-## 7. Errors are information, not failures
+## 7. Errors are information
 
-**The finding.** Errors followed by corrective feedback are not harmful and are often helpful; errors made with *high confidence* are, once corrected, remembered especially well (Butterfield & Metcalfe, 2001).
+Even a confident mistake can be corrected. Butterfield and Metcalfe (2001) found good subsequent memory for corrections of high-confidence errors. This does not make all errors helpful. Check that the learner actually sees the correction.
 
-**In Learntopia.** There are no lives, hearts, timers or penalties. A missed step returns once at the end of the lesson as a "second look" (a retrieval after a short gap). In reviews, a miss simply shortens the next interval. Confidence ratings let the scheduler use the difference between a lucky guess and a secure answer.
+A question missed on the first try comes back at the end of the session. That short second look lets the learner rehearse a repair. It gives limited evidence about what will survive a longer gap. There is no limit on how many mistakes someone can make before continuing a course.
 
 ## 8. Manage cognitive load
 
-**The finding.** Working memory is small. Instruction that overloads it with extraneous detail or with too many new elements at once impairs learning (Sweller, 1988). Novices learn efficiently from worked examples and from problems with built-in support, which should be withdrawn as competence grows (Sweller & Cooper, 1985; Kalyuga et al., 2003). Starting with a concrete representation and fading toward the abstract one helps ideas transfer (Fyfe et al., 2014).
+A beginner may lose track of a procedure while trying to keep every intermediate result in mind (Sweller, 1988). Worked examples can reduce that burden (Sweller & Cooper, 1985). Guidance matters in discovery tasks too (Alfieri et al., 2011). Support useful to a beginner can get in the way once a procedure is familiar (Kalyuga et al., 2003).
 
-**Teach before you ask.** For people new to a subject, explicit instruction beats being left to discover: unguided discovery leads to less learning than clear explanation with worked examples, while discovery with strong guidance can do well (Kirschner, Sweller & Clark, 2006; Alfieri et al., 2011). Effective teachers present new material in small steps, model it, and check understanding after each step (Rosenshine, 2012). The advantage of worked examples fades as expertise grows, which is why support is withdrawn within a lesson (Kalyuga et al., 2003).
-
-**In Learntopia.** One idea per step. A graded question may only ask for what the lesson has already shown; the authoring guide calls this *teach before you ask*, and `tools/outline.mjs` prints any lesson as a beginner meets it so that the rule can be checked. Lessons follow a fixed arc: one prediction as a hook, then rounds of a short teaching screen followed by a check, then practice with fading support and one stretch problem. Procedures are introduced by a worked example before the learner tries one. The balance scale precedes the equation; the scale then disappears. For programming, novices order shuffled lines of code (Parsons problems) and fill in blanks before writing programs from scratch, which gives much of the benefit of writing code in less time (Parsons & Haden, 2006; Ericson, Margulieux & Rick, 2017), and a step-through tracer makes the machine's behaviour visible.
+Use `node tools/outline.mjs algebra/lines` to check the order of an explanation and the first problem that needs it. In programming, compare a trace with the code that produced it, then ask the learner to complete a step. Writing a program with a new input is a further test. Putting supplied lines in order alone cannot establish that skill.
 
 ## 9. Words and pictures together
 
-**The finding.** People learn better from words and relevant pictures than from words alone, provided the two are placed together, irrelevant decoration is removed and the important parts are signalled (Mayer, 2009). For probability, presenting cases as counts of people rather than as percentages dramatically improves reasoning (Gigerenzer & Hoffrage, 1995).
+A picture can help when it shows a relationship and the relevant words are easy to find nearby (Mayer, 2009). Describing probabilities as counts with a common starting group helped people reason through some conditional probability problems (Gigerenzer & Hoffrage, 1995).
 
-**In Learntopia.** Figures sit between the question and the answer area, not on another screen. Text can be colour-matched to parts of a figure. Decoration inside lessons is minimal by design, and the mascot stays out of the working area. Explanations appear directly under the question they explain.
+On a phone, check whether the learner can find the labels, numbers and units while working. Keep the data available. Preserve the reasoning even when the layout needs to change. In a question about a graph, provide equivalent access to the data without supplying the conclusion in the description.
 
 ## 10. Explain it yourself
 
-**The finding.** Prompting learners to explain material to themselves improves understanding (Chi et al., 1994), and people consistently overestimate how well they understand everyday mechanisms until they try to explain them (Rozenblit & Keil, 2002).
+Explaining a step can expose a missing link in a learner’s understanding (Chi et al., 1994, Rozenblit & Keil, 2002). Ask why a change would matter, then give one possible explanation with a reason the learner can compare against their own.
 
-**In Learntopia.** `reflect` steps ask for a sentence or two in the learner's own words, then show a model answer for comparison and ask for a self-rating. They are not machine-graded; the value is in producing the explanation.
+A `reflect` step accepts a written or silent answer. A learner who writes can rate the comparison, except on personal prompts. The app neither grades nor stores that text.
 
 ## 11. Know what you know
 
-**The finding.** Learners' judgements of their own learning are systematically biased: fluent re-reading feels like knowing (Koriat & Bjork, 2005). Because those judgements drive study decisions, improving them improves learning.
+Seeing an answer while judging whether you could retrieve it later can inflate confidence (Koriat & Bjork, 2005). During review the learner can mark a guess, “Fairly sure” or “Certain” before checking. Progress displays the fraction correct in each group. Small groups, hints and repeated practice affect that comparison. Look at the errors themselves before drawing conclusions.
 
-**In Learntopia.** During reviews the learner can mark an answer as a guess, fairly sure or certain before checking. The Progress page then plots stated confidence against actual accuracy. The first course, *How to Learn Anything*, teaches these ideas directly and lets learners test their own calibration.
+## 12. Desirable difficulty
 
-## 12. Desirable difficulty and the sweet spot
+Spacing, retrieving and comparing methods may add useful work (Bjork, 1994, Bjork & Bjork, 2011). Squinting at a tiny scale adds work too. Ask which part of the task the learner is practising.
 
-**The finding.** Conditions that make practice feel harder — spacing, retrieval, interleaving, generating answers — often produce better long-term learning: "desirable difficulties" (Bjork, 1994; Bjork & Bjork, 2011). Difficulty is only desirable when the learner can still succeed with effort; in some formal models of learning the optimal error rate is around 15% (Wilson et al., 2019).
+The 85% result in Wilson et al. (2019) depends on particular models and classification tasks. It supplies no general pass rate for these courses. If everyone succeeds, test a changed case with the method hidden. If people cannot start, check the prerequisite, the example and the controls before lowering the challenge.
 
-**In Learntopia.** Authors are asked to aim for roughly 85% first-attempt success, using hints to make hard steps reachable. The end-of-lesson summary frames a difficult lesson as a productive one.
+## 13. Motivation and practice
 
-## 13. Motivation without manipulation
+A sense of competence, autonomy and connection can support motivation (Ryan & Deci, 2000). An if-then plan can help turn an intention into action (Gollwitzer, 1999). *Build Your System* asks the learner to choose a cue and a small action. The median of 66 days in Lally et al. (2010) was an estimate from fitted curves for particular behaviours. It cannot set a deadline for building a study habit.
 
-**The finding.** Lasting motivation is supported by a sense of competence, autonomy and relatedness (Ryan & Deci, 2000). Plans that specify *when and where* are much more likely to be carried out (Gollwitzer, 1999). Reward mechanics can increase use without increasing learning, and can create anxiety.
+- Learners can start any lesson, look back, use hints and skip optional warm-ups. XP and streaks record activity. Use a new task after a delay to assess learning.
+- A rest day can cover a missed day when one is available. The player offers a break after about half an hour of focused time in one day. This is a reminder, with no fixed optimal session length implied.
+- Graded answers have no speed bonus. Some demonstrations use time as part of the task, including memory span and switching tasks. The breathing exercise uses a pacer.
+- The app does not assign people to a learning style (Pashler et al., 2008). There is no study telemetry. To check what learners actually take away, use the [suggested learner trial](COURSE-QUALITY.md#what-a-release-can-establish).
 
-**In Learntopia.**
+## How to Learn Anything
 
-- **Competence:** visible progress, memory strength that grows, praise aimed at the work rather than the person.
-- **Autonomy:** nothing is locked; every lesson can be started at any time; hints and answers are always available; reviews are offered, not forced.
-- **Humane streaks:** a streak counts days with any practice; rest days are earned automatically and spent automatically, so one missed day does not erase weeks of effort. There are no countdown timers, no guilt-inducing notifications, no leaderboards and no purchasable anything.
-- **Honest numbers:** XP reflects answering questions, and the app tells you when further review today would add little.
-- **A plan:** onboarding asks for a small daily goal, and the first course has the learner attach practice to an existing daily routine (an if-then plan; Gollwitzer, 1999) and finishes with a study system written in their own words.
-- **Permission to stop:** after about half an hour of focused work in a day, the app suggests a break, once. Sessions are meant to be short.
-
----
-
-## What we deliberately do not do
-
-- **Learning styles.** Tailoring instruction to "visual" or "auditory" learners is not supported by the evidence. We use the best representation for the *content*.
-- **Speed pressure.** Timed drills favour fluency over understanding and raise anxiety. Nothing in Learntopia is timed, with two deliberate exceptions inside *How to Learn Anything*, where time is the thing being studied: a memory-span demonstration shows digits for a few seconds, and an experiment lets learners measure their own cost of switching between tasks. Neither is graded.
-- **Engagement for its own sake.** No infinite feeds, variable-reward loops or artificial scarcity.
-- **Data collection.** There is no telemetry. This also means we cannot run large-scale experiments on learners; improvements have to come from the published literature and from people reading the lessons carefully.
-
----
-
-## The course that teaches all this
-
-The first course in the catalog, *How to Learn Anything*, hands these ideas to the learner directly, so that they are useful away from Learntopia too. Each lesson is built around an experiment the learner runs on themselves.
+The introductory [course](../content/courses/learning/course.js) lets learners try several of the methods above. Its demonstrations can raise a question about someone’s experience. A single run cannot replicate a group study.
 
 | Lesson | Idea | Main sources |
 |--------|------|--------------|
-| Why We Forget | The forgetting curve; expanding gaps between reviews | Ebbinghaus (1885); Cepeda et al. (2006, 2008) |
+| Why We Forget | Forgetting curves, competing cues and spaced practice | Ebbinghaus (1885), Lu & Goh (2009), Cepeda et al. (2006, 2008) |
 | Pull, Don't Push | Retrieval practice; the illusion of fluency | Roediger & Karpicke (2006); Kornell et al. (2009) |
 | Mix It Up | Interleaving; desirable difficulties | Rohrer & Taylor (2007); Kornell & Bjork (2008); Bjork (1994) |
 | Know What You Know | Calibration; the illusion of explanatory depth | Koriat & Bjork (2005); Rozenblit & Keil (2002) |
@@ -137,16 +102,13 @@ The first course in the catalog, *How to Learn Anything*, hands these ideas to t
 | One Thing at a Time | Task switching, distraction, breaks and sleep | Rogers & Monsell (1995); Sana et al. (2013); Jenkins & Dallenbach (1924) |
 | Build Your System | Myths about learning; planning backwards from a deadline; habits | Pashler et al. (2008); Dunlosky et al. (2013); Lally et al. (2010); Gollwitzer (1999) |
 
-Where the lessons quote a number ("about twice as many", "66 days on average"), it comes from the source named in that lesson. Where the evidence is thinner, the lessons say so: the 25-minutes-then-a-break routine, for example, is presented as a common habit, not as a research finding.
-
----
-
 ## References
 
 - Alfieri, L., Brooks, P. J., Aldrich, N. J., & Tenenbaum, H. R. (2011). Does discovery-based instruction enhance learning? *Journal of Educational Psychology, 103*.
 - Bjork, R. A. (1994). Memory and metamemory considerations in the training of human beings. In J. Metcalfe & A. Shimamura (Eds.), *Metacognition: Knowing about knowing*. MIT Press.
 - Bjork, E. L., & Bjork, R. A. (2011). Making things hard on yourself, but in a good way: Creating desirable difficulties to enhance learning. In *Psychology and the real world*. Worth.
 - Bransford, J. D., & Johnson, M. K. (1972). Contextual prerequisites for understanding: Some investigations of comprehension and recall. *Journal of Verbal Learning and Verbal Behavior, 11*.
+- Brunmair, M., & Richter, T. (2019). [Similarity matters: A meta-analysis of interleaved learning and its moderators](https://doi.org/10.1037/bul0000209). *Psychological Bulletin, 145*.
 - Butterfield, B., & Metcalfe, J. (2001). Errors committed with high confidence are hypercorrected. *Journal of Experimental Psychology: Learning, Memory, and Cognition, 27*.
 - Cepeda, N. J., Pashler, H., Vul, E., Wixted, J. T., & Rohrer, D. (2006). Distributed practice in verbal recall tasks: A review and quantitative synthesis. *Psychological Bulletin, 132*.
 - Cepeda, N. J., Vul, E., Rohrer, D., Wixted, J. T., & Pashler, H. (2008). Spacing effects in learning: A temporal ridgeline of optimal retention. *Psychological Science, 19*.
@@ -170,10 +132,13 @@ Where the lessons quote a number ("about twice as many", "66 days on average"), 
 - Kornell, N., & Bjork, R. A. (2008). Learning concepts and categories: Is spacing the "enemy of induction"? *Psychological Science, 19*.
 - Kornell, N., Hays, M. J., & Bjork, R. A. (2009). Unsuccessful retrieval attempts enhance subsequent learning. *Journal of Experimental Psychology: Learning, Memory, and Cognition, 35*.
 - Lally, P., van Jaarsveld, C. H. M., Potts, H. W. W., & Wardle, J. (2010). How are habits formed: Modelling habit formation in the real world. *European Journal of Social Psychology, 40*.
+- Latimier, A., Peyre, H., & Ramus, F. (2021). [A meta-analytic review of the benefit of spacing out retrieval practice episodes on retention](https://doi.org/10.1007/s10648-020-09572-8). *Educational Psychology Review, 33*.
+- Lu, S. H. X., & Goh, W. D. (2009). [Testing the myth of the encoding-retrieval match](https://escholarship.org/uc/item/9f23v8bz). *Proceedings of the Annual Meeting of the Cognitive Science Society, 31*.
 - Mayer, R. E. (2009). *Multimedia learning* (2nd ed.). Cambridge University Press.
 - McWeeny, K. H., Young, A. W., Hay, D. C., & Ellis, A. W. (1987). Putting names to faces. *British Journal of Psychology, 78*.
 - Miller, G. A. (1956). The magical number seven, plus or minus two: Some limits on our capacity for processing information. *Psychological Review, 63*.
 - Nestojko, J. F., Bui, D. C., Kornell, N., & Bjork, E. L. (2014). Expecting to teach enhances learning and organization of knowledge in free recall of text passages. *Memory & Cognition, 42*.
+- Pan, S. C., & Rickard, T. C. (2018). [Transfer of test-enhanced learning: Meta-analytic review and synthesis](https://doi.org/10.1037/bul0000151). *Psychological Bulletin, 144*.
 - Parsons, D., & Haden, P. (2006). Parson's programming puzzles: A fun and effective learning tool for first programming courses. *Proceedings of the 8th Australasian Computing Education Conference*.
 - Pashler, H., McDaniel, M., Rohrer, D., & Bjork, R. (2008). Learning styles: Concepts and evidence. *Psychological Science in the Public Interest, 9*.
 - Pressley, M., McDaniel, M. A., Turnure, J. E., Wood, E., & Ahmad, M. (1987). Generation and precision of elaboration: Effects on intentional and incidental learning. *Journal of Experimental Psychology: Learning, Memory, and Cognition, 13*.
@@ -191,7 +156,7 @@ Where the lessons quote a number ("about twice as many", "66 days on average"), 
 - Sinha, T., & Kapur, M. (2021). When problem solving followed by instruction works: Evidence for productive failure. *Review of Educational Research, 91*.
 - Sweller, J. (1988). Cognitive load during problem solving: Effects on learning. *Cognitive Science, 12*.
 - Sweller, J., & Cooper, G. A. (1985). The use of worked examples as a substitute for problem solving in learning algebra. *Cognition and Instruction, 2*.
-- Wilson, R. C., Shenhav, A., Straccia, M., & Cohen, J. D. (2019). The Eighty Five Percent Rule for optimal learning. *Nature Communications, 10*.
+- Wilson, R. C., Shenhav, A., Straccia, M., & Cohen, J. D. (2019). [The Eighty Five Percent Rule for optimal learning](https://doi.org/10.1038/s41467-019-12552-4). *Nature Communications, 10*.
 - Ye, J., Su, J., & Cao, Y. (2022). A stochastic shortest path algorithm for optimizing spaced repetition scheduling. *Proceedings of the 28th ACM SIGKDD Conference on Knowledge Discovery and Data Mining*. See also the FSRS documentation at https://github.com/open-spaced-repetition.
 
 If you believe a claim here is wrong or overstated, please open an issue. Getting this right matters more than sounding confident.

@@ -1,4 +1,18 @@
-/** Planning estimates for a full lesson. See docs/LESSON-TIME.md. */
+/* Planning estimates for a full lesson or a set of due questions. */
+import { REVIEW_STEPS, REVIEW_SECONDS } from './review-steps.js';
+
+/** Round the total once. A retired or unfamiliar item gets a minute until
+ * it can be checked against the lesson when the session loads. */
+export function reviewMinutes(ids) {
+  let seconds = 0;
+  for (const id of ids) {
+    const split = id.lastIndexOf('/');
+    const key = id.slice(0, split);
+    const i = REVIEW_STEPS[key]?.indexOf(id.slice(split + 1));
+    seconds += REVIEW_SECONDS[key]?.[i] ?? 60;
+  }
+  return Math.max(1, Math.round(seconds / 60));
+}
 
 // A session can be much shorter (skimming) or longer (a tab left open)
 // than the time spent studying. Leave such runs out of the estimate.

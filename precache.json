@@ -1,5 +1,5 @@
 {
- "version": "04c18f7c2526",
+ "version": "b6ab72f95e48",
  "files": [
   "./",
   "assets/body/back.js",
@@ -511,6 +511,7 @@
   "src/core/srs.js",
   "src/core/store.js",
   "src/core/sync.js",
+  "src/core/warmup.js",
   "src/lang/check-code-step.js",
   "src/lang/editor.js",
   "src/lang/minipy.js",
@@ -520,6 +521,7 @@
   "src/player/normalize.js",
   "src/player/player.js",
   "src/player/pronounce.js",
+  "src/player/resume.js",
   "src/player/sortable.js",
   "src/player/steps.js",
   "src/player/summary.js",

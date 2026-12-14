@@ -1,6 +1,5 @@
 /**
- * A spaced-review session: a short, interleaved run of items the scheduler
- * says are about to be forgotten.
+ * A spaced-review session mixes questions from the selected lessons.
  *
  *   #/review/session                  due items (up to the session size)
  *   #/review/session?mode=practice    nothing due? practise the weakest items anyway
@@ -87,7 +86,7 @@ export default {
         }));
         if (!out) return null;
         reviewed.push({ ...item.context, correct: result.firstTry });
-        if (!out.changed) return { note: 'Not due yet — schedule unchanged' };
+        if (!out.changed) return { note: 'Review date unchanged' };
         return { note: result.firstTry ? `Next check-in ${relativeDays(out.ivl)}` : 'Back tomorrow' };
       },
       onExit: () => { store.flush(); navigate('/review'); },

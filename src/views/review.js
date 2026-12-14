@@ -4,7 +4,7 @@ import { href, reviewHref } from '../core/router.js';
 import { store } from '../core/store.js';
 import { clock, relativeDays, addDays, today, weekdayShort } from '../core/dates.js';
 import { getCourses, countLessons } from '../core/content.js';
-import { dueCount, reviewForecast, strengthLabel } from '../core/progress.js';
+import { reviewCandidates, reviewForecast, strengthLabel } from '../core/progress.js';
 import { recallNow, isDue, maturity } from '../core/srs.js';
 import { icon } from '../ui/icon.js';
 import { mascot } from '../ui/mascot.js';
@@ -66,7 +66,8 @@ export default {
     const state = store.state;
     const now = clock.now();
     const total = Object.keys(state.cards).length;
-    const due = dueCount(state, now);
+    const ids = reviewCandidates(state, now);
+    const due = ids.length;
     let longTerm = 0;
     let recallSum = 0;
     for (const id in state.cards) {
@@ -90,7 +91,7 @@ export default {
         h('div',
           h('div.eyebrow', 'Ready now'),
           h('h2', `${plural(due, 'question')} due`),
-          h('p.muted', reviewEstimate(due, state.settings.reviewSize)),
+          h('p.muted', reviewEstimate(ids, state.settings.reviewSize)),
           h('div', { style: { marginTop: 'var(--s4)' } }, h('a.btn.btn-violet.btn-lg', { href: href('/review/session') }, 'Start review', icon('arrow-right', 20))),
         ),
       );
@@ -102,7 +103,7 @@ export default {
         h('div',
           h('div.eyebrow', 'All caught up'),
           h('h2', nextIdx > 0 ? `Next review ${relativeDays(nextIdx)}` : 'Nothing scheduled soon'),
-          h('p.muted', 'Practising early? A correct first try keeps the review date. A missed question comes back tomorrow.'),
+          h('p.muted', 'Practising early? Get it right on your own to keep the review date. A miss, a hint or a guess brings the question back tomorrow.'),
           h('div.row.row-wrap', { style: { marginTop: 'var(--s4)' } },
             h('a.btn.btn-primary', { href: href('/courses') }, 'Learn something new'),
             h('a.btn.btn-ghost', { href: href('/review/session?mode=practice') }, icon('dumbbell', 18), 'Practise early'),
@@ -144,7 +145,7 @@ export default {
           h('div.why-figure', curve.el),
           h('div.md',
             h('p', 'Trying to ', h('strong', 'recall'), ' an idea after a break can help you remember it for longer. In this example, the curve falls more slowly after each review.'),
-            h('p', 'So the gaps between reviews can grow: days, then weeks, then months. Learntopia tracks every idea you have saved and schedules it for the moment recall is predicted to drop to about ', h('strong', pct(state.settings.retention || 0.9)), '.'),
+            h('p', 'Learntopia uses your answers to estimate when to ask again. Your current target for recall at the next check is ', h('strong', pct(state.settings.retention || 0.9)), '.'),
             h('p', h('a', { href: href('/learn/learning/forgetting-curve') }, 'Try the forgetting-curve lesson'), ' to play with this yourself.'),
           ),
         ),

@@ -42,7 +42,7 @@ export default {
       shuffle: false,
       options: [
         { text: 'Re-reading the same lesson three times tonight' },
-        { text: 'Testing yourself on key ideas later, with growing gaps between sessions', correct: true },
+        { text: 'Trying to recall key ideas on several different days', correct: true },
         { text: 'Watching a long video from start to finish without pausing' },
       ],
       explain: 'Try recalling the idea several times, with days or weeks between attempts.',
@@ -54,8 +54,8 @@ export default {
       text: `
         Try each idea after a short explanation. There are no lives to lose. Missed questions come back at the end.
 
-        - Stuck? Tap **Hint**. From the next screen, **Look back** opens earlier examples without losing your answer.
-        - Tap the speaker to hear a screen read aloud. Try tapping **alveoli** to hear how a dotted word sounds.
+        - Stuck? Tap **Hint** when it’s available. From the next screen, **Look back** opens earlier examples without losing your answer.
+        - If your device supports speech, tap the speaker to hear a screen read aloud. Try tapping **alveoli** to hear how a dotted word sounds.
       `,
     },
     {
@@ -206,15 +206,16 @@ export default {
     {
       id: 'check-lessons',
       type: 'multi',
+      review: true,
       title: 'How lessons work',
-      text: 'What can you do during a lesson?',
+      text: 'You’ve started an answer in Learntopia but lost track of the example. Which actions can help you continue?',
       options: [
-        { text: 'Try missed questions again at the end', correct: true },
-        { text: 'Listen to the screen or open a hint', correct: true },
-        { text: 'Check an earlier example without losing your answer', correct: true },
-        { text: 'Lose a life for a wrong answer', why: 'You can read the feedback and try again.' },
+        { text: 'Use Look back to check an earlier explanation', correct: true },
+        { text: 'Open a hint if the question offers one', correct: true },
+        { text: 'Play the prompt again if read-aloud is available', correct: true },
+        { text: 'Restart the lesson to keep your draft', why: 'Restarting takes you to the beginning. Look back keeps your answer in place.' },
       ],
-      explain: 'Look back keeps your draft. Hint gives you a clue for the current question.',
+      explain: 'Look back opens earlier explanations while keeping your draft. Hint offers a clue for the current question. The speaker reads the prompt aloud.',
     },
     {
       id: 'reflect',

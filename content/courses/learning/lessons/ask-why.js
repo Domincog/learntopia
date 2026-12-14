@@ -30,13 +30,7 @@ export default {
         { text: 'Group C, who had to think of a reason', correct: true },
         { text: 'All three did about the same' },
       ],
-      explain: `
-        Group C, by a wide margin: roughly **twice as many** facts as either of the others
-        (Pressley and colleagues, 1987).
-
-        Being *handed* a reason added little. *Producing* one is what made the facts stick.
-        This lesson is about why, and about how to do it on purpose.
-      `,
+      explain: 'The students who thought of their own reasons remembered more in this experiment (Pressley and colleagues, 1987). Thinking about the restaurant connects being hungry to driving. The story is one possible link. Check a source before accepting a reason as fact.',
     },
     {
       id: 'passage',
@@ -60,11 +54,7 @@ export default {
         { text: 'Some of it' },
         { text: 'Hardly any of it' },
       ],
-      explain: `
-        For most readers it is *hardly any*. Every word in the passage is simple, and still it
-        slides straight off. (Unless you guessed what it was about. In that case you already know
-        where this is going.)
-      `,
+      explain: 'What did you think was in the container? Keep that answer in mind as you read the passage with a title.',
     },
     {
       id: 'passage-title',
@@ -75,16 +65,9 @@ export default {
 
         ${PASSAGE}
 
-        Not one word has changed. What changed is that every sentence now has something to
-        *attach to*: things you already know about kettles, tea bags and milk.
+        “A splash of white” may now suggest milk. Connecting a detail to a familiar routine gives it a meaning you can use to remember it.
 
-        In a classic experiment, people who were told the topic of a passage like this **before**
-        reading it understood and remembered about twice as much as people who were never told,
-        or who were told afterwards (Bransford & Johnson, 1972).
-
-        :::key
-        New information is remembered by connecting it to what you already know.
-        :::
+        In an experiment with an ambiguous passage, knowing the topic **before** reading helped people remember more (Bransford & Johnson, 1972). Here you also read the passage twice, so a change in your own memory could have more than one cause.
       `,
     },
     {
@@ -101,24 +84,17 @@ export default {
       `,
       options: [
         { text: 'The group told that he is a baker', correct: true },
-        { text: 'The group told that his name is Baker', why: 'A name is only a label. It connects to nothing else you know about the person.' },
+        { text: 'The group told that his name is Baker', why: 'A name may remind you of someone. Which meaning brings several clues about a stranger’s work?' },
         { text: 'No difference: it is the same word', why: 'Same word, very different results. What differs is how many other things the word connects to.' },
       ],
-      explain: `
-        The same word is remembered far better as a job than as a name. *A baker* arrives with
-        flour, ovens, early mornings and the smell of bread. *Mr Baker* arrives with nothing.
-        Psychologists call this the **Baker/baker paradox**.
-
-        A fact with many connections is easy to find again. A bare fact is a name without a face.
-      `,
+      explain: 'People often remember the job better than the name (McWeeny and colleagues, 1987). A baker brings to mind flour, ovens and early mornings. Any of those could help you find the word again. The same word as a surname may give you fewer clues.',
     },
     {
       id: 'elaboration',
       type: 'info',
       title: 'Elaboration',
       text: `
-        Building those connections on purpose is called **elaboration**. It needs no equipment,
-        only questions:
+        Building those connections on purpose is called **elaboration**. Here are questions to try.
 
         - **Why** is this true? Why this way and not another?
         - **How** does it connect to something I already know?
@@ -128,17 +104,15 @@ export default {
         You can ask them of a single fact, of each line of a text, or of each step of a
         worked solution.
 
-        :::key
-        Do not just take a fact in. Ask it questions.
-        :::
+        Check your answer against the text or another reliable source. It is possible to invent a convincing reason that happens to be wrong.
       `,
     },
     {
       id: 'sort',
       type: 'bucket',
       review: true,
-      text: 'Which of these habits **build connections**, and which only **copy** the material?',
-      buckets: ['Builds connections', 'Only copies'],
+      text: 'Which activities require you to add a connection? Which can you do using just the wording on the page?',
+      buckets: ['Builds connections', 'Uses supplied words'],
       items: [
         { text: 'Asking yourself why a rule works', bucket: 0 },
         { text: 'Inventing your own example of a new idea', bucket: 0 },
@@ -147,7 +121,7 @@ export default {
         { text: 'Writing a definition out three times', bucket: 1, why: 'You can copy a sentence perfectly without thinking about what it means.' },
         { text: 'Reading the summary again', bucket: 1 },
         { text: 'Highlighting the key terms', bucket: 1 },
-        { text: 'Memorising the textbook wording exactly', bucket: 1, why: 'Word-for-word memory stores the sound of a sentence, not what it connects to.' },
+        { text: 'Memorising the textbook wording exactly', bucket: 1, why: 'You might understand every word. Reciting them alone does not show how the ideas connect.' },
       ],
       explain: 'The connecting habits all make you produce something the page did not give you: a reason, an example, a comparison.',
     },
@@ -156,50 +130,36 @@ export default {
       type: 'info',
       title: 'Explain it to yourself',
       text: `
-        Stopping after each line to ask "why?" is called **self-explanation**. In one study,
-        students who were prompted to explain each sentence of a text about the heart to
-        themselves understood it markedly better than students who read the same text twice
-        (Chi and colleagues, 1994).
+        Stopping after a step to ask how it follows is called **self-explanation**. In a study of a text about the heart, students prompted to explain sentences understood more than those who read the text twice (Chi and colleagues, 1994).
 
-        A real explanation **adds something the text did not say**.
+        A useful explanation **adds something the text did not say**. Give a reason, then check that the extra link makes sense.
 
         :::example
-        *The hungry man got into the car.*
+        *A wet towel dried faster when it was spread out.*
 
-        - "A man who was hungry got into a car." That only **restates** it.
-        - "He is probably driving somewhere to eat." That **explains** it: a reason, built
-          from what you know about hunger and cars.
+        - “Spreading it out made it dry sooner” **restates** the observation.
+        - “More of the wet cloth was exposed to air, so water could evaporate from more of it at once” **explains** it. That reason also suggests why a folded towel might stay damp inside.
         :::
       `,
     },
     {
       id: 'heart',
       type: 'choice',
-      title: 'Try it: explain as you read',
+      title: 'Tracing the blood supply',
       text: `
-        Two sentences from a biology text:
+        Muscles use oxygen carried by blood. In the lungs, blood picks up oxygen from the air we breathe.
 
-        > Blood returning from the body enters the right side of the heart, which pumps it to the
-        > lungs. From the lungs it returns to the left side of the heart, which pumps it out to the body.
+        > Blood returning from the body enters the right side of the heart, which pumps it to the lungs. It returns to the left side, which pumps it out to the body.
 
-        A good self-explainer stops and asks:
-        *why would blood be sent to the lungs before it goes anywhere else?*
-
-        **Which answer shows real understanding?**
+        Which sentence explains **why the trip to the lungs matters**?
       `,
       options: [
-        { text: 'It has given up its oxygen to the body, so it must collect more before going round again', correct: true },
-        { text: 'Because the lungs are right next to the heart', why: 'True, but it explains nothing. Being close by is not a reason for the trip.' },
-        { text: 'Because the right side of the heart always pumps to the lungs', why: 'That only repeats the sentence in other words. Restating is not explaining.' },
-        { text: 'Because that is the order the text gives', why: 'That is where the fact came from, not why it is so.' },
+        { text: 'It replaces oxygen the body has used', correct: true },
+        { text: 'It takes blood from the right side to the left', why: 'That traces the route. What changes in the blood on the way?' },
+        { text: 'The lungs sit close to the heart in the chest', why: 'Location alone cannot explain the purpose of this trip.' },
+        { text: 'It brings oxygen from the muscles to the lungs', why: 'The muscles use oxygen. Check which way the oxygen moves in the lungs.' },
       ],
-      explain: `
-        The right answer adds something the text did not say: a **reason**, built from what you
-        already know about oxygen. That is the mark of a good self-explanation.
-
-        It also pays off at once. You could now work out why the heart needs *two* pumps, although
-        nobody has told you.
-      `,
+      explain: 'Connect two facts. The muscles take oxygen from the blood. In the lungs, oxygen moves into the blood again. That explains why simply sending the blood straight back to the muscles would be a problem.',
     },
     {
       id: 'best-move',
@@ -209,39 +169,39 @@ export default {
         const scene = rng.pick([
           {
             fact: 'that metal expands when it is heated',
-            move: 'Ask where you have met it before: is that why a stuck jar lid loosens under hot water?',
+            move: 'Ask why a metal jar lid might loosen under hot water',
           },
           {
             fact: 'that the French word for "book" is *livre*',
-            move: 'Connect it to a word you know: a *library* is full of them',
+            move: 'Picture a library full of *livres*',
           },
           {
             fact: 'that plants take in carbon dioxide from the air',
-            move: 'Ask where the carbon ends up: could it be what the plant builds itself from?',
+            move: 'Ask where the carbon in a growing tree comes from',
           },
           {
-            fact: r`the rule $2^2 \times 2^3 = 2^5$: when you multiply powers, the exponents add`,
-            move: r`Ask why: write it out as $(2 \times 2) \times (2 \times 2 \times 2)$ and count the twos`,
+            fact: r`the rule $2^2 \times 2^3 = 2^5$: when you multiply powers of the same base, the exponents add`,
+            move: r`Write both powers as groups of twos and count them`,
           },
         ]);
         return {
-          text: `You have just read ${scene.fact}. **Which next move will do the most to make it stick?**`,
+          text: `You have just read ${scene.fact}. **Which move connects the new information to something else you know?**`,
           options: [
             { text: scene.move, correct: true },
             { text: 'Read the sentence again until it feels familiar', why: 'Familiar is not the same as learned: nothing new is being connected.' },
-            { text: 'Copy it into your notes in neat handwriting', why: 'Copying moves the words from one page to another without passing through any thought.' },
-            { text: 'Highlight it in two colours', why: 'The sentence stands out on the page now. In your memory it is as isolated as before.' },
+            { text: 'Copy the sentence under the heading for this lesson', why: 'You can copy it without finding a connection.' },
+            { text: 'Mark the key words and read the sentence aloud', why: 'That draws attention to the words. What other fact or example helps explain them?' },
           ],
         };
       },
-      explain: 'Each of the other three leaves the fact standing alone. The winning move ties it to something you already know, so there is a path back to it.',
+      explain: 'A useful link gives you another route back to the fact. Ask whether you have seen an example, know a related word or can show why the rule works.',
     },
     {
       id: 'teach-expect',
       type: 'info',
       title: 'Study as if you had to teach it',
       text: `
-        Explaining to yourself works. So does getting ready to explain to somebody else.
+        What happens if you prepare to teach a passage but never give the lesson?
 
         In one experiment, two groups studied the same passage for the same time.
 
@@ -256,38 +216,27 @@ export default {
     {
       id: 'teach',
       type: 'choice',
-      text: `
-        In that experiment both groups had the same passage, the same study time and the same
-        test, and nobody actually taught.
-
-        **So what made the difference?**
-      `,
+      text: 'In the passage experiment, which difference between the groups did the researchers deliberately create?',
       options: [
-        { text: 'Expecting to teach changed how they read: they looked for the main points and how the ideas fit together', correct: true },
-        { text: 'The teaching group practised by explaining the passage to someone', why: 'Nobody taught anything. The only difference was what each group *expected* to do.' },
-        { text: 'The teaching group was given more time with the passage', why: 'Both groups had the same passage for the same time.' },
-        { text: 'The teaching group took an easier test', why: 'Both groups took the same test.' },
+        { text: 'What students expected to do afterwards', correct: true },
+        { text: 'The time they could spend reading the passage', why: 'Both groups had the same study time.' },
+        { text: 'Which questions were on the final test', why: 'Both groups took the same test.' },
+        { text: 'The chance to explain to another student', why: 'Neither group actually taught a lesson.' },
       ],
-      explain: `
-        Merely *expecting* to teach changed how people read. They looked for the main points,
-        for the order of the ideas, for what a listener would ask.
-
-        You can borrow this at any time. Study as if you had to explain it tomorrow. Better still,
-        do explain it: to a friend, to a pet, to an empty chair.
-      `,
+      explain: 'One group expected to teach. They later recalled more of the passage. Preparing to teach may change how a reader organises the ideas, but the result alone cannot tell us what every reader did.',
     },
     {
       id: 'truths',
       type: 'multi',
       review: true,
-      text: 'Which of these are **true**?',
+      text: 'A handbook says that a wider snowshoe spreads the same weight over a larger area. Which notes **use that link** to explain or predict something?',
       options: [
-        { text: 'Information that connects to what you already know is easier to remember', correct: true },
-        { text: 'Working out a reason yourself helps more than being handed one', correct: true },
-        { text: 'If you can repeat a definition word for word, you understand it', why: 'Repeating shows that you stored the words. Understanding shows when you can say why, give an example, or use the idea.' },
-        { text: 'Asking "why?" is only useful in science and maths', why: 'It works wherever facts have reasons: history, languages, law, music.' },
+        { text: 'For the same person, a narrow heel concentrates weight on fewer patches', correct: true },
+        { text: 'A wider snowshoe has a larger surface in contact with the snow', why: 'This restates the change in area. What follows from having the same weight on a larger surface?' },
+        { text: 'With less weight on each patch of snow, the shoe should sink less', correct: true },
+        { text: 'Snowshoes must spread the weight because they are used in snow', why: 'Where a shoe is worn does not explain how its width changes the load.' },
       ],
-      explain: 'Understanding is not a feeling you get from the page. It is something you build, one connection at a time.',
+      explain: 'Imagine marking off equal squares under the shoe. The same weight is shared by more squares, so each square supports less. That helps explain the heel comparison and predicts how far the shoe sinks in the same snow.',
     },
     {
       id: 'reflect',
@@ -297,20 +246,13 @@ export default {
 
         **Write one "why" or "how" question about it, and answer it as well as you can.**
       `,
-      model: `
-        For example: *Why do reviews work better when they are spread out?* Because a memory that
-        has faded a little takes effort to pull back, and that effort is what strengthens it. A
-        review done straight away is too easy to do any good.
-
-        If your own answer came out thin, that is useful too. It shows you exactly where to look next.
-      `,
+      model: 'Why does a metal jar lid sometimes loosen under warm water? Heating can make the lid expand slightly. I’d check whether the lid and glass warm up or expand at different rates before claiming that explains this jar.',
     },
   ],
   recap: [
-    'New information sticks when it connects to something you already know.',
-    'Working out a reason yourself beats being handed one.',
-    'Ask of every fact: why is it true, what is an example, what does it remind me of?',
-    'Study as if you had to teach it. Explaining is the best test of understanding.',
+    'Connecting a new idea to something familiar can give you another way to remember it.',
+    'Try explaining a step in your own words. See what your explanation predicts if one condition changes.',
+    'Practise explaining the idea to someone new. Check any links you had to guess.',
   ],
-  next: 'Next: why everything you learn has to squeeze through a very small door.',
+  next: 'Try remembering twelve letters, first in a row and then in familiar words.',
 };

@@ -81,14 +81,13 @@ function calibrationCard(state) {
   }
   return h('div.panel.calib',
     rows.map((r) => h('div', { class: cx('calib-row', `hue-${r.key === 'sure' ? 'violet' : r.key === 'think' ? 'blue' : 'gray'}`) },
-      h('div.calib-label', h('strong', r.label), h('span.tiny.faint', r.n ? plural(r.n, 'answer') : 'no answers yet')),
+      h('div.calib-label', h('strong', r.label), h('span.tiny.faint', r.n ? `${r.correct} of ${r.n} right` : 'no answers yet')),
       h('div.calib-track',
-        r.accuracy != null ? h('i', { style: { width: `${Math.max(2, r.accuracy * 100)}%` } }) : null,
-        h('b', { style: { left: `${r.expected * 100}%` }, title: `Well calibrated would be about ${pct(r.expected)}` }),
+        r.correct ? h('i', { style: { width: `${r.accuracy * 100}%` } }) : null,
       ),
       h('div.calib-value', r.accuracy != null ? pct(r.accuracy) : '—'),
     )),
-    h('p.tiny.faint', 'Each bar shows how often you were right. The marker shows the approximate accuracy expected at that confidence level. A shorter bar can suggest overconfidence.'),
+    h('p.tiny.faint', 'Compare how often you got a question right when guessing and when certain. Small counts can change quickly. These totals include answers with hints.'),
   );
 }
 

@@ -10,13 +10,13 @@
  *
  * State: { done, answered, correct, results: [{ correct, level }], gap }
  *   gap — average stated confidence minus actual accuracy, in percentage
- *         points (positive = overconfident). Use `check: (s) => s.done`.
+ *         points on this set of questions. Use `check: (s) => s.done`.
  */
 import { h, cx, mdInline, icon } from './kit.js';
 import { play } from '../core/audio.js';
 
 const LEVELS = [
-  { key: 'guess', pct: 55, label: 'Just guessing', hue: 'gray' },
+  { key: 'guess', pct: 50, label: 'Just guessing', hue: 'gray' },
   { key: 'think', pct: 75, label: 'Fairly sure', hue: 'blue' },
   { key: 'sure', pct: 95, label: 'Almost certain', hue: 'violet' },
 ];
@@ -27,6 +27,7 @@ export default function create(spec, env) {
   let index = 0;
   let pickedAnswer = null;
   let pickedLevel = null;
+  let showingResults = false;
   let readOnly = !!env.readOnly;
   const el = h('div.w-frame.w-calib');
 
@@ -35,7 +36,7 @@ export default function create(spec, env) {
     const correct = results.filter((r) => r.correct).length;
     const avgConf = answered ? results.reduce((t, r) => t + LEVELS[r.level].pct, 0) / answered : 0;
     const acc = answered ? (correct / answered) * 100 : 0;
-    return { answered, correct, gap: Math.round(avgConf - acc), done: answered >= items.length };
+    return { answered, correct, gap: Math.round(avgConf - acc), done: showingResults };
   };
   const getState = () => ({ ...summary(), results: results.map((r) => ({ ...r })) });
 
@@ -44,8 +45,8 @@ export default function create(spec, env) {
     pickedAnswer = null;
     pickedLevel = null;
     const answerBtns = [true, false].map((val) => h('button.btn', { type: 'button', 'aria-pressed': 'false' }, val ? 'True' : 'False'));
-    const levelBtns = LEVELS.map((lv) => h('button.filter', { type: 'button', 'aria-pressed': 'false' }, lv.label));
-    const lock = h('button.btn.btn-primary', { type: 'button', disabled: true }, 'Lock it in');
+    const levelBtns = LEVELS.map((lv) => h('button.filter', { type: 'button', 'aria-pressed': 'false' }, `${lv.label} (${lv.pct}%)`));
+    const lock = h('button.btn.btn-primary', { type: 'button', disabled: true }, 'Check statement');
     const sync = () => { lock.disabled = pickedAnswer === null || pickedLevel === null; };
     answerBtns.forEach((btn, i) => btn.addEventListener('click', () => {
       if (readOnly) return;
@@ -67,7 +68,6 @@ export default function create(spec, env) {
       results.push({ correct, level: pickedLevel });
       play(correct ? 'correct' : 'wrong');
       drawFeedback(item, correct);
-      env.onChange(getState());
     });
     el.replaceChildren(
       h('div.w-calib-count', `Statement ${index + 1} of ${items.length}`),
@@ -80,7 +80,7 @@ export default function create(spec, env) {
 
   function drawFeedback(item, correct) {
     const last = index >= items.length - 1;
-    const next = h('button.btn.btn-primary', { type: 'button' }, last ? 'See my calibration' : 'Next statement');
+    const next = h('button.btn.btn-primary', { type: 'button' }, last ? 'Compare results' : 'Next statement');
     next.addEventListener('click', () => {
       index++;
       if (index >= items.length) drawResults(); else drawQuestion();
@@ -96,7 +96,8 @@ export default function create(spec, env) {
     next.focus({ preventScroll: true });
   }
 
-  function drawResults() {
+  function drawResults(example = false) {
+    showingResults = true;
     const sum = summary();
     const rows = LEVELS.map((lv, i) => {
       const mine = results.filter((r) => r.level === i);
@@ -104,21 +105,22 @@ export default function create(spec, env) {
       const right = mine.filter((r) => r.correct).length;
       const acc = Math.round((right / mine.length) * 100);
       return h('div', { class: cx('w-calib-result', `hue-${lv.hue}`) },
-        h('div.w-calib-result-head', h('strong', lv.label), h('span.small.muted', `${right} of ${mine.length} right`)),
-        h('div.w-calib-bars',
-          h('div.w-calib-bar', h('span.tiny', `felt like ${lv.pct}%`), h('i.is-stated', { style: { width: `${lv.pct}%` } })),
-          h('div.w-calib-bar', h('span.tiny', `actually ${acc}%`), h('i', { style: { width: `${Math.max(acc, 2)}%` } })),
-        ),
+        h('div.w-calib-result-head', h('strong', `${lv.label} (${lv.pct}%)`), h('span.small.muted', `${right} of ${mine.length} right`)),
+        h('div.w-calib-bar', h('span.tiny', `${acc}%`), h('i', { style: { width: `${acc}%` } })),
       );
     });
-    let verdict;
-    if (sum.gap > 12) verdict = `You felt about **${sum.gap} points more confident** than your results justified. That is the most common pattern there is — almost everyone is overconfident on questions like these.`;
-    else if (sum.gap < -12) verdict = `You were **more accurate than you felt** (by about ${-sum.gap} points). You can afford to trust yourself a little more.`;
-    else verdict = 'Your confidence **matched your accuracy** closely. That is good calibration — and it is a skill that improves with practice.';
+    const miss = results.findIndex((r) => !r.correct && r.level === 2);
+    const revisit = example || miss < 0 ? null : items[miss];
     el.replaceChildren(
-      h('div.w-calib-count', `You got ${sum.correct} of ${sum.answered}`),
+      h('div.w-calib-count', `${example ? 'Example' : 'Your answers'} · ${sum.correct} of ${sum.answered} right`),
       h('div.w-calib-results', rows),
-      h('p.w-calib-summary', { html: mdInline(verdict) }),
+      h('p.w-calib-summary', 'One answer can change a small group’s percentage a lot. Look for a pattern over several sets.'),
+      revisit ? h('div',
+        h('p', 'You were almost certain about this one. Can you recall the correction?'),
+        h('p', { html: mdInline(revisit.text) }),
+        h('details', h('summary', 'Check the correction'),
+          h('p', h('strong', revisit.answer ? 'True. ' : 'False. '), h('span', { html: mdInline(revisit.why || '') }))),
+      ) : null,
     );
     env.onChange(getState());
   }
@@ -132,10 +134,11 @@ export default function create(spec, env) {
       // used to show a "finished" state: fill in results and jump to the chart
       if (!next || !next.done) return;
       results.length = 0;
-      const src = Array.isArray(next.results) && next.results.length ? next.results : items.map(() => ({ correct: true, level: 1 }));
+      const example = !Array.isArray(next.results) || !next.results.length;
+      const src = !example ? next.results : items.map(() => ({ correct: true, level: 1 }));
       src.forEach((r) => results.push({ correct: !!r.correct, level: r.level || 0 }));
       index = items.length;
-      drawResults();
+      drawResults(example);
     },
     setReadOnly(v) { readOnly = !!v; el.classList.toggle('is-readonly', readOnly); },
   };
