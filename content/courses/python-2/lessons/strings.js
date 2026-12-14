@@ -227,14 +227,14 @@ export default {
       id: 'immutable',
       type: 'choice',
       review: true,
-      title: 'Can you change a letter?',
-      text: 'With a list, `items[0] = "b"` replaces the first item. This program tries the same thing with a string. **What happens?**',
+      title: 'Repair the word',
+      text: 'The program stops on line 2. **What could replace just that line** so the last line prints `bat`?',
       figure: listing(frozen),
       options: [
-        { text: `It stops with a \`${frozenError.type}\` on line ${frozenError.line}`, correct: true },
-        { text: 'It prints `bat`', why: 'That is what a list would do. A string cannot be changed in place, so Python refuses to carry out line 2.' },
-        { text: 'It prints `cat`', why: 'Python does not skip line 2 quietly. It stops there with an error message.' },
-        { text: 'It prints `b`', why: 'Line 2 does not replace the whole string. In fact it cannot run at all.' },
+        { text: '`name = "b" + name[1:]`', correct: true },
+        { text: '`name[0] = "b" + name[1:]`', why: 'The right side builds the right text. But the left side still asks Python to change a character inside a string.' },
+        { text: '`name = "b" + name[1]`', why: '`name[1]` selects one letter, so this gives `ba`. Keep the rest of the word too.' },
+        { text: '`name = name[:1] + "b"`', why: '`name[:1]` keeps only the first letter. That gives `cb`.' },
       ],
       columns: 1,
       explain: [
@@ -262,16 +262,16 @@ export default {
     {
       id: 'methods',
       type: 'info',
-      title: 'The workhorses',
+      title: 'What does each method return?',
       text: [
-        'A string has tools of its own, called **methods**. You call one with a dot after the string. These seven methods do most of the text work in real programs. Each one hands back a **new value** and leaves the original alone.',
+        'A string has tools of its own, called **methods**. You call one with a dot after the string. Each example below returns a **new value** and leaves the original text alone. Quotes here show which results are strings. `print` would leave the outer quotes off.',
         [
           '| Call | Gives |',
           '|------|-------|',
           ...['"Hi There".lower()', '"Hi There".upper()', '"  tea ".strip()', '"banana".replace("a", "o")', '"banana".find("n")', '"a,b,c".split(",")', '"-".join(["a", "b", "c"])']
             .map((expr) => `| \`${expr}\` | \`${shown(expr)}\` |`),
         ].join('\n'),
-        '`strip` removes spaces from both ends. `find` gives the **position** of the first match. `split` cuts a string into a **list** of pieces, and `join` glues a list back into one string.',
+        '`strip` removes spaces and other whitespace from both ends. `find` gives the **position** of the first match, or −1 if there is no match. `split` cuts a string into a **list** of pieces, and `join` glues a list back into one string.',
       ].join('\n\n'),
     },
     {
@@ -296,8 +296,8 @@ export default {
       id: 'method-trap',
       type: 'choice',
       review: true,
-      title: 'A tool that seems to do nothing',
-      text: 'A string has tools of its own, called **methods**. You call one with a dot: `shout.upper()` makes a capital-letter version. **What does this program print?**',
+      title: 'Follow the name',
+      text: 'Trace `shout` through all three lines. **What appears on the screen?**',
       figure: listing(shouting),
       options: [
         { text: '`hello`', spoken: 'hello, all lowercase', correct: true },
@@ -306,7 +306,7 @@ export default {
         { text: 'An error', why: 'No error. Line 2 runs, makes a new string and throws it away.' },
       ],
       explain: [
-        `It prints \`${out(shouting)}\`. A method cannot change the string it is called on, because nothing can. It hands back a **new** string, and line 2 does not keep it.`,
+        `It prints \`${out(shouting)}\`. The call on line 2 returns a **new** string. The program discards it, so line 3 still reads the original value.`,
         'To keep the result, give it a name: `shout = shout.upper()`.',
       ].join('\n\n'),
     },
@@ -333,7 +333,7 @@ export default {
         { text: '`Ada has 3 books`', why: 'The second gap holds `n * 2`, not `n`. Python works that out first: 6.' },
       ],
       columns: 1,
-      explain: 'The first gap holds a name, so it is filled with `Ada`. The second holds `n * 2`, which Python works out first: 6. A gap can hold any expression, even a method call. An f-string is the tidiest way to mix text and values in one line of output.',
+      explain: 'The first gap holds a name, so it is filled with `Ada`. The second holds `n * 2`, which Python works out first: 6. A gap can hold any expression, even a method call.',
     },
     {
       id: 'tidy',
@@ -375,7 +375,7 @@ export default {
       type: 'info',
       title: 'Word by word',
       text: [
-        'Now the tools work together inside a function. With nothing in its brackets, `split()` cuts a text at the spaces and hands back the list of its words.',
+        'With no argument, `split()` cuts a text at the spaces, tabs and line breaks. A run of spaces counts as one gap.',
         ':::example\n`"Red Kite Park".split()` is `[\'Red\', \'Kite\', \'Park\']`. The loop takes one word per pass and adds `#` and a lower-case copy of the word to `result`, which started as `""`. After the loop, `return` hands back the finished string.\n:::',
       ].join('\n\n'),
       figure: example(tagging, 'A function in an editor that splits a text into words and builds a new string from them in a loop. Its output: #red#kite#park.'),
@@ -387,7 +387,7 @@ export default {
       title: 'Your turn: initials',
       text: [
         'Write `initials(name)`. It **returns** the first letter of every word, as capitals, joined into one string: `initials("ada lovelace")` gives `"AL"`.',
-        'The words are separated by single spaces. `name.split()` gives you the list of words.',
+        'Use names with at least one word and single spaces between words. Replace the placeholder `return` inside the function.',
       ].join('\n\n'),
       starter: py`
         def initials(name):
@@ -415,7 +415,7 @@ export default {
         { call: 'initials("x y z w")', expect: 'XYZW' },
       ],
       hints: [
-        'Start with `result = ""`. Then loop: `for word in name.split():`.',
+        '`name.split()` gives a list of words. Start with `result = ""` and loop over that list.',
         'Inside the loop, add the first letter of the word, in capitals: `result = result + word[0].upper()`. After the loop, `return result`.',
       ],
       explain: '`split()` cuts the name into words, `word[0]` is the first letter of each, and `upper()` makes it a capital. The accumulator starts as `""` and grows by one letter per word.',
@@ -427,7 +427,7 @@ export default {
       title: 'The same both ways',
       text: [
         'A **palindrome** reads the same forwards and backwards: `level`, `noon`. Write `is_palindrome(text)`, which returns `True` or `False`.',
-        'Capital letters and spaces must not matter: `"Never odd or even"` counts as a palindrome.',
+        'The examples use English letters and spaces. Ignore case and spaces, so `"Never odd or even"` counts. Replace the placeholder `return False`.',
       ].join('\n\n'),
       starter: py`
         def is_palindrome(text):

@@ -25,7 +25,6 @@ const road = (step, to) => step.updates.find((u) => u.to === to);
 /** The moment of the second map at which D is about to be settled: A, C and B are done. */
 const SAFE = RUN2.log.find((step) => step.node === 'D');
 const SAFE_SETTLED = RUN2.order.slice(0, RUN2.order.indexOf('D'));
-const SAFE_OTHERS = Object.keys(SAFE.labels).filter((id) => id !== 'D');
 const SAFE_UNREACHED = Object.keys(VALLEY.nodes).filter((id) => !SAFE_SETTLED.includes(id) && !(id in SAFE.labels));
 
 /** Every moment of every run at which the next place to settle is beyond doubt. */
@@ -166,14 +165,14 @@ export default {
       type: 'info',
       title: 'Dijkstra\'s algorithm',
       text: `
-        What you just carried out is **Dijkstra's algorithm**:
+        Use **Dijkstra's algorithm** when every road costs zero or more. A finite label is the cost of a route we have found. It can still fall until we settle the town.
 
         1. The start gets the label 0. Every other place gets ∞.
         2. **Settle** the unsettled place with the smallest label. That label is now final.
         3. **Update** its neighbours: if *label of the settled place + length of the road* is smaller than a neighbour's label, the neighbour gets the smaller number.
-        4. Repeat until every place is settled.
+        4. Repeat while there is a finite unsettled label. Any towns still marked ∞ are unreachable from the start.
 
-        Like BFS it spreads outwards from the start, but in order of **distance** instead of layer by layer.
+        If the lowest labels tie, either can go first. If you only want one destination, wait until you settle it. Its first label could be too high.
 
         :::note
         The Dutch computer scientist Edsger Dijkstra thought of it in 1956 and published it in 1959. Route planners still build on it.
@@ -243,7 +242,7 @@ export default {
       explain: `
         Settled in the order ${RUN2.order.join(', ')}. B's first label was 4, straight from A. Then C was settled at 2, and the road from C gave 2 + 1 = 3.
 
-        Labels only ever go down, and only until their town is settled. G ends with ${RUN2.dist.G}.
+        A label can fall several times before its town is settled. G ends with ${RUN2.dist.G}.
       `,
     },
     {
@@ -289,11 +288,13 @@ export default {
       type: 'info',
       title: 'Can a settled label be wrong?',
       text: `
-        Dijkstra's algorithm declares the smallest unsettled label **final**, although it has looked at only a few routes. Here is why that is safe.
+        Dijkstra's algorithm declares the smallest unsettled label **final**. Here ${listAnd(SAFE_SETTLED)} are settled. Their distances are correct. D has the smallest remaining label, ${SAFE.label}.
 
-        In the picture ${listAnd(SAFE_SETTLED)} are settled, and D has the smallest unsettled label: ${SAFE.label}. That is the best way into D straight from a settled place. Any other route has to pass through another unsettled place first: ${SAFE_OTHERS.map((id) => `${id} (label ${SAFE.labels[id]})`).join(' or ')}. By then it is already longer than ${SAFE.label}, and every further road only adds to it.
+        1. Follow any route from A to D. Stop at the **first unsettled town** on it. This might be D itself.
+        2. We already checked the road into that town from its settled neighbour. The town’s label is at most what the route cost to get there.
+        3. Those first stops can only be D (${SAFE.label}), E (${SAFE.labels.E}) or F (${SAFE.labels.F}). So the route has already cost at least ${SAFE.label}. It cannot get cheaper because **no road has a negative length.**
 
-        So nothing can beat ${SAFE.label}. Notice what the argument leans on: **no road has a negative length.**
+        D’s ${SAFE.label} is safe. E’s ${SAFE.labels.E} can still fall. Going through D costs ${SAFE.label} + 2 = ${RUN2.dist.E}.
       `,
       figure: {
         type: 'dijkstra-map', mode: 'view', ...VALLEY, start: 'A', settled: SAFE_SETTLED,
@@ -303,33 +304,26 @@ export default {
     },
     {
       id: 'why-closest',
+      review: true,
       type: 'choice',
-      title: 'Why the smallest label is safe',
-      text: `
-        Dijkstra's algorithm declares the smallest unsettled label **final**, although it has looked at only a few routes.
-
-        **Why can no better route to that place turn up later?**
-      `,
+      title: 'Could a shorter route appear?',
+      text: 'All roads cost zero or more. In Dijkstra’s algorithm the smallest unsettled label is 8, at K. Someone claims a route to K costs only 7. **If that were true, what would already have to show up on the map?**',
       options: [
-        { text: 'Any other route has to pass through an unsettled place first, whose label is at least as big, and then adds roads that are never negative', correct: true },
-        { text: 'Because by then the algorithm has tried every possible route', why: 'It has not, and it does not need to. Most routes are never looked at: that is why the method is fast.' },
-        { text: 'Because the place has only one road leading to it', why: 'It may have many roads. What matters is that everything still unsettled is at least as far away.' },
-        { text: 'A better route can turn up, and then the label is corrected', why: 'A settled label is never changed. The method relies on it being final.' },
+        { text: 'An unsettled town with a label of 7 or less.', correct: true },
+        { text: 'A road costing exactly 7 from the start to K.', why: 'A route costing 7 could be made up of several roads.' },
+        { text: 'A settled town with a label of exactly 7.', why: 'The route could leave the settled towns when it has cost much less than 7.' },
+        { text: 'A second unsettled town with a label of 8.', why: 'A tie at 8 gives another town we can settle. It does not explain a cheaper way to reach K.' },
       ],
-      explain: `
-        Everything still unsettled is at least as far from the start as the place being settled. A route that goes round through one of those places starts out no shorter, and its further roads only add to it.
-
-        That holds as long as **no road has a negative length**.
-      `,
+      explain: 'Follow the proposed route up to its first unsettled town. Reaching it costs at most 7 because no later road can reduce the cost. Its settled neighbour has already offered it a label no larger than that. This contradicts 8 being the smallest unsettled label.',
     },
     {
       id: 'negative',
       type: 'numeric',
-      title: 'The one thing that breaks it',
+      title: 'A road with a rebate',
       text: `
-        Imagine a "road" with a negative length: a one-way toll road from C to B that *pays* you 4.
+        A direct trip from A to B costs 2. Going from A to C costs 5. There is also a one-way toll road from C to B that *pays* you 4.
 
-        Dijkstra's algorithm starts at A. It settles B first, with the label 2, because 2 is smaller than 5.
+        After settling A, Dijkstra's algorithm settles B before C, with the label 2, because 2 is smaller than 5.
 
         **What is the true cheapest cost from A to B?**
       `,
@@ -344,7 +338,7 @@ export default {
       explain: `
         A → C → B costs 5 + (−4) = **1**, which beats the "final" label 2.
 
-        With a negative road, a route that looks worse at first can become cheaper later on, so settling the smallest label is no longer safe. Dijkstra's algorithm needs every length to be zero or more. Other, slower algorithms can cope with negative lengths.
+        With a negative road, a route that looks worse at first can become cheaper later on, so settling the smallest label is no longer safe. Dijkstra's algorithm needs every length to be zero or more. A negative road removes this guarantee even though the method can still happen to give the right answer on other maps.
       `,
     },
     {
@@ -353,7 +347,7 @@ export default {
       attempts: 6,
       title: 'From labels to a route',
       text: `
-        Dijkstra's algorithm has finished on this map. Every town shows its shortest distance from A. The labels also tell you the route. Work backwards from G: the route comes in from the neighbour whose label plus its road gives exactly G's label.
+        Dijkstra's algorithm has finished on this map. Every town shows its shortest distance from A. On this map each road has positive length. Work backwards from G: the route comes in from the neighbour whose label plus its road gives exactly G's label.
 
         **Trace a shortest route from A to G.**
       `,
@@ -408,47 +402,37 @@ export default {
       id: 'sort-uses',
       type: 'bucket',
       review: true,
-      text: 'Which of these questions can plain breadth-first search answer, and which need an algorithm that adds up lengths, like Dijkstra\'s?',
-      buckets: ['BFS is enough', 'Needs lengths'],
+      text: 'When is counting steps enough to guarantee the best route? Each leg has a fixed cost, and a route’s cost is the sum of its legs.',
+      buckets: ['BFS is enough', 'Add the costs'],
       items: [
-        { text: 'Fewest stops between two metro stations', bucket: 0, why: 'Every stop counts the same, so counting edges is all that is needed.' },
-        { text: 'Fewest clicks from one web page to another', bucket: 0, why: 'Each click is one step. No lengths are involved.' },
+        { text: 'Fewest stops between two metro stations on a line with uneven travel times', bucket: 0, why: 'Every stop counts the same, so counting edges is all that is needed.' },
+        { text: 'Cheapest journey if every flight has the same positive fare', bucket: 0, why: 'Every extra flight adds the same fare. Minimising flights also minimises cost.' },
         { text: 'Fewest knight moves between two squares of a chessboard', bucket: 0, why: 'Every move counts as one, whatever it looks like on the board.' },
         { text: 'Quickest drive when roads have different travel times', bucket: 1, why: 'A route with more roads can be quicker, so the times have to be added up.' },
-        { text: 'Cheapest combination of flights between two cities', bucket: 1, why: 'Tickets cost different amounts. Fewest flights is not the same as cheapest.' },
-        { text: 'Shortest walk in metres through a network of paths', bucket: 1, why: 'Paths have different lengths, so counting them is not enough.' },
+        { text: 'Cheapest journey if fares vary by flight', bucket: 1, why: 'Tickets cost different amounts. Fewest flights is not the same as cheapest.' },
+        { text: 'Shortest walk in metres on paths of different lengths', bucket: 1, why: 'Paths have different lengths, so counting them is not enough.' },
       ],
-      explain: `
-        When every step counts the same, the fewest steps *is* the shortest route, and BFS finds it. As soon as steps have different costs (minutes, money, metres), those costs have to be added up, and that is Dijkstra's job.
-      `,
+      explain: 'First decide what you are minimising. Minutes between stops are irrelevant if you want the fewest stops. If fares vary, two flights could cost less than one. Dijkstra’s algorithm handles those nonnegative costs.',
     },
     {
       id: 'equal-weights',
       type: 'choice',
       stretch: true,
-      text: `
-        Suppose every road on a map has the same length, say 1.
-
-        **In what order does Dijkstra's algorithm settle the places?**
-      `,
+      text: 'Every road costs 1. From the start, A and B are both one road away. The shortest route to C uses two roads. **What must be true about the order in which Dijkstra settles them?**',
       options: [
-        { text: 'Layer by layer: first the start, then its neighbours, then their new neighbours, just like BFS', correct: true },
-        { text: 'In alphabetical order', why: 'Names play no part. Only the labels decide, apart from ties between equal labels.' },
-        { text: 'In no particular order, because all the labels are equal', why: 'The roads are equal, but the labels are not: a label is the number of roads from the start.' },
-        { text: 'It cannot run: it needs roads of different lengths', why: 'Equal lengths are fine. The only thing it cannot handle is a negative length.' },
+        { text: 'Both A and B come before C.', correct: true },
+        { text: 'A comes before B, then C.', why: 'A and B tie. The algorithm could choose B first.' },
+        { text: 'C can come between A and B.', why: 'After discovering C at cost 2, one town still has a smaller label of 1.' },
+        { text: 'All three can come in any order.', why: 'The roads cost the same. Reaching C takes two of them.' },
       ],
-      explain: `
-        If every road has length 1, a label is simply the number of roads from the start. Settling the smallest label first then means finishing all the places one road away before any place two roads away.
-
-        So BFS is what Dijkstra's algorithm turns into when every road counts the same.
-      `,
+      explain: 'A and B have label 1. Both are settled before any label of 2. That is the layer order of breadth-first search. The two methods may choose different orders within a layer.',
     },
   ],
   recap: [
     'When roads have different lengths, the route with the fewest roads need not be the shortest. BFS cannot see that.',
     '**Dijkstra\'s algorithm**: settle the unsettled place with the smallest label, update its neighbours, repeat.',
-    'A settled label is final, because everything unsettled is at least as far away. That needs lengths of zero or more: a negative length breaks it.',
-    'With all lengths equal, Dijkstra\'s algorithm settles places layer by layer, exactly like BFS.',
+    'With nonnegative costs, any route to an unsettled town already costs at least the smallest remaining label by the time it first leaves the settled towns.',
+    'With equal positive road lengths, Dijkstra and BFS visit the same layers. Ties within each layer can go either way.',
   ],
-  next: 'Next: how to find one item among a million without searching at all.',
+  next: 'Next, how can a name tell you where to look for its record?',
 };

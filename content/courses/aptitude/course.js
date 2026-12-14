@@ -1,24 +1,24 @@
 export default {
   id: 'aptitude',
   title: 'Aptitude & Cognitive Tests',
-  tagline: 'Mental math, patterns, logic, verbal reasoning and spatial puzzles, built from the ground up.',
+  tagline: 'Calculate mentally, interpret evidence and decide which patterns fit the clues.',
   category: 'logic',
   level: 'Beginner',
   color: 'teal',
   cover: 'aptitude',
   requires: [],
   description:
-    'Aptitude and cognitive ability tests combine fast arithmetic, number patterns, strict reading, ' +
-    'visual matrices and 3D folding. Learn mental math shortcuts and ways to rule out answers, ' +
-    'then practise on mixed questions with fresh examples in review. ' +
-    'All you need to start is basic reading and whole-number counting.',
+    'Work through problems you might meet on an aptitude test, from estimating a bill to ' +
+    'folding a cube. Use a second method to check your answer and practise choosing a method ' +
+    'on mixed questions. Start here if you can add, subtract, multiply and divide whole numbers ' +
+    'and read short passages. For a refresher on fractions and percentages, try Number Sense.',
   outcomes: [
-    'Compute additions, subtractions, multiplications, divisions and percentages mentally using clean shortcuts and quick estimates',
-    'Solve numerical reasoning questions involving ratios, rates, word problems, tables and charts without falling for trap options',
-    'Decode number, letter and symbol sequences using difference tables, ratios, alternating strands and alphabet anchors',
-    'Evaluate verbal passages, analogies, syllogisms, rankings and if-then rules using strict proof rather than outside guesses',
-    'Solve visual sequences, Raven-style 3×3 matrices, 2D mental rotations and 3D cube-folding puzzles step by step',
-    'Combine two-pass pacing, elimination and method recognition across mixed aptitude questions under calm practice',
+    'Calculate with whole numbers and percentages mentally and check the scale of an answer by estimating',
+    'Use ratios, units, rates and the correct starting value to solve word problems and read charts',
+    'Test a proposed pattern against every term in a number, letter or symbol sequence',
+    'Use the exact words and direction of a relationship to check claims, analogies, orders and logical conclusions',
+    'Use position, direction and overlap to complete visual patterns and distinguish rotations, reflections and possible cube views',
+    'Choose when to return to a question or risk a guess based on the test rules and apply different methods in a mixed set',
   ],
   chapters: [
     {
@@ -63,7 +63,7 @@ export default {
           id: 'rates-averages-mixtures',
           title: 'Speed, Work Rates & Averages',
           summary: 'Convert minutes to fractions of an hour, find missing scores from averages, track relative speed, and combine work rates.',
-          minutes: 12,
+          minutes: 11,
         },
         {
           id: 'word-problem-translation',
@@ -75,7 +75,7 @@ export default {
           id: 'tables-charts-data',
           title: 'Reading Tables & Charts Accurately',
           summary: 'Read units and footnotes first, tell percentage points from percentage change, and spot misleading chart axes.',
-          minutes: 10,
+          minutes: 11,
         },
       ],
     },
@@ -108,25 +108,25 @@ export default {
         {
           id: 'verbal-tfc',
           title: 'True, False, or Cannot Say',
-          summary: 'Apply the closed-world rule, track strict quantifiers like all, most and some, and avoid causal leaps.',
-          minutes: 11,
+          summary: 'Separate contradictions from missing information, check words like all and some, and test claims about causes.',
+          minutes: 10,
         },
         {
           id: 'analogies-relationships',
           title: 'Verbal Analogies & Odd-One-Out',
-          summary: 'Build a sharp bridge sentence, preserve direction across eight classic relationship families, and spot word-meaning odd-ones-out.',
-          minutes: 10,
+          summary: 'Name the link between two words, check its direction and sort words by a stated relationship.',
+          minutes: 9,
         },
         {
           id: 'syllogisms-venn',
           title: 'Syllogisms & Circle Diagrams',
-          summary: 'Draw All, No and Some with circles, defeat belief bias, and disprove invalid conclusions with a single counterexample.',
-          minutes: 13,
+          summary: 'Draw what all, no and some allow. Find a case where the facts hold and the conclusion fails.',
+          minutes: 12,
         },
         {
           id: 'deduction-ordering-conditionals',
           title: 'Rankings, Seating & If–Then Traps',
-          summary: 'Solve ordering puzzles with slot diagrams, flip-and-negate conditionals cleanly, and sidestep converse and inverse traps.',
+          summary: 'Place people in order using the clues and check what follows from an if–then rule.',
           minutes: 11,
         },
       ],
@@ -138,13 +138,13 @@ export default {
           id: 'visual-sequences-rules',
           title: 'Abstract Pattern Sequences',
           summary: 'Break visual puzzles down one attribute at a time—shape, position, rotation, shading and count—even when two rules move together.',
-          minutes: 11,
+          minutes: 10,
         },
         {
           id: 'progressive-matrices',
           title: 'Raven-Style 3×3 Pattern Matrices',
-          summary: 'Crack 3×3 grids using row progressions, missing-piece distributions, visual addition and overlapping-line cancellation.',
-          minutes: 13,
+          summary: 'Test rules across rows. Follow changes in count or position, and work out what happens to shared lines.',
+          minutes: 12,
         },
         {
           id: 'rotations-reflections',
@@ -155,8 +155,8 @@ export default {
         {
           id: 'cube-nets-3d',
           title: '3D Cube Folding & Opposite Faces',
-          summary: 'Pair opposite faces with the skip-one and Z rules, and check 3D corner order to rule out impossible cubes.',
-          minutes: 13,
+          summary: 'Fold a net, pair opposite faces and trace the order at one corner to rule out impossible views.',
+          minutes: 12,
         },
       ],
     },
@@ -166,8 +166,8 @@ export default {
         {
           id: 'test-strategy-mixed',
           title: 'Test Strategy & Mixed Aptitude Practice',
-          summary: 'Use two-pass pacing (quick wins first, flag hard ones) and elimination arithmetic, then try a mix of numerical, verbal and spatial questions.',
-          minutes: 12,
+          summary: 'Check the scoring and return rules, then choose a method for each question in a mixed set.',
+          minutes: 11,
         },
       ],
     },

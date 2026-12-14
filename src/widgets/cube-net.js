@@ -19,7 +19,7 @@
  *      static: false,
  *    }
  *    State (pick): { picked: id | null, index: number | null, oppositeId, isOpposite }
- *    State (fold): { fold, folded, pairs, triedFold }
+ *    State (fold): { fold, folded, triedFold, viewIdx }
  *
  * 2. 'cube' — a crisp static isometric 3D cube showing three visible faces
  *    (top, left-front, right-front). Ideal inside `choice` option figures
@@ -38,7 +38,7 @@
  *
  *    {
  *      type: 'cube-net', mode: 'rotate',
- *      shape: 'L-flag',                   // named asymmetric shape key from ROTATE_SHAPES
+ *      shape: 'l-hook',                   // named asymmetric shape key from ROTATE_SHAPES
  *      rot: 0,                            // 0, 90, 180, 270
  *      mirror: false,                     // horizontal mirror flip before rotation
  *      allowMirror: true,                 // show the "Mirror flip" button in interactive mode
@@ -48,7 +48,7 @@
  *    State: { rot, mirror, rotated, mirrored, matchesTarget }
  *
  * Pure 3D cube-net mathematics exported for lessons and independent tests:
- *   NETS, foldNet(netName), oppositeIndex(netName, idx), visibleTriples(netName),
+ *   NETS, foldNet(netName), oppositeIndex(netName, idx), hingeFaces(coords, percent),
  *   isValidCubeView(netName, topIdx, leftIdx, rightIdx), transformCells(cells, rot, mirror).
  */
 import { frame, sliderRow, button, hue, s, h, clamp, addStyles } from './kit.js';
@@ -67,96 +67,72 @@ export const NETS = {
   z:      [[0, 0], [0, 1], [1, 1], [2, 1], [2, 2], [3, 2]],
   stair:  [[0, 0], [0, 1], [1, 1], [1, 2], [2, 2], [2, 3]],
   l:      [[0, 0], [1, 0], [1, 1], [1, 2], [1, 3], [2, 3]],
-  offset: [[0, 1], [0, 2], [1, 0], [1, 1], [2, 0], [2, 1]], // Wait: verify 3D fold below!
+  offset: [[0, 1], [1, 0], [1, 1], [1, 2], [1, 3], [2, 2]],
 };
-
-// Fix 'offset' to a true 6-face valid cube net: 3-2-1 or 1-4-1 shifted (guaranteed valid by foldNet!)
-NETS.offset = [[0, 1], [1, 0], [1, 1], [1, 2], [1, 3], [2, 2]];
 
 const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const neg3 = (a) => [-a[0], -a[1], -a[2]];
 const eq3 = (a, b) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
 const key3 = (a) => a.join(',');
 
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const combine = (a, x, b, y) => a.map((v, i) => v * x + b[i] * y);
+const add = (a, b) => combine(a, 1, b, 1);
+
 /**
- * Fold any 2D net (array of 6 [r, c] coords, or a key of NETS) into an exact
- * 3D unit cube where face 0 lies on the bottom (normal [0, 0, -1]) or front,
- * folding every neighbouring face UPWARD by 90° around the shared edge so the
- * printed side faces OUTWARD of the closed cube.
- *
- * Returns { valid, faces: [{ r, c, n, u, v }], opposite: [idx..], triples: [[top, left, right]..] }.
- *   n: outward normal vector (one of ±x, ±y, ±z)
- *   u: 3D direction of the face's local +col (right) axis
- *   v: 3D direction of the face's local +row (down) axis
+ * Each square is a unit wide. u points right across its print, v points down
+ * and n points out of the printed side (towards the viewer when flat).
+ * Keep the shared edge stationary in the parent's frame while its neighbour
+ * folds away. At 100% use exact quarter turns for the answer key.
  */
+export function hingeFaces(coords, percent, root = 0) {
+  const t = clamp(percent, 0, 100) / 100;
+  const cos = t === 1 ? 0 : Math.cos(t * Math.PI / 2);
+  const sin = t === 1 ? 1 : Math.sin(t * Math.PI / 2);
+  const byRC = new Map(coords.map(([r, c], i) => [`${r},${c}`, i]));
+  const frames = Array(coords.length).fill(null);
+  frames[root] = {
+    r: coords[root][0], c: coords[root][1], center: [0, 0, 0],
+    n: [0, 0, -1], u: [1, 0, 0], v: [0, 1, 0],
+  };
+  const queue = [root];
+  for (const i of queue) {
+    const f = frames[i];
+    for (const [dr, dc] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+      const r = f.r + dr;
+      const c = f.c + dc;
+      const j = byRC.get(`${r},${c}`);
+      if (j == null || frames[j]) continue;
+      const axis = dc ? f.u : f.v;
+      const sign = dc || dr;
+      const rotated = combine(axis, cos, f.n, -sign * sin);
+      frames[j] = {
+        r, c,
+        center: add(f.center, combine(axis, sign / 2, rotated, sign / 2)),
+        n: combine(f.n, cos, axis, sign * sin),
+        u: dc ? rotated : f.u,
+        v: dr ? rotated : f.v,
+      };
+      queue.push(j);
+    }
+  }
+  return frames;
+}
+
+/** The 24 views are ordered [top, front left, front right]. */
 export function foldNet(netOrCoords) {
   const coords = typeof netOrCoords === 'string' ? NETS[netOrCoords] : netOrCoords;
   if (!Array.isArray(coords) || coords.length !== 6) return { valid: false, faces: [], opposite: [], triples: [] };
 
-  const byRC = new Map(coords.map(([r, c], i) => [`${r},${c}`, i]));
-  // Start face 0 lying flat on z = -1 with printed side facing OUTWARD along -z (bottom of open box folding upward into +z)
-  // Wait: simpler right-handed basis where u × v = n (or printed side facing viewer along +z when flat, then flaps fold AWAY into -z!).
-  // When flat on screen: +col is +x = [1,0,0], +row is +y = [0,1,0], printed side faces viewer along -z (since screen y goes down, x×y = +z into screen, so viewer is -z!).
-  // Folding a flap AWAY from the viewer (into +z, wrapping into a cube whose printed faces are on the OUTSIDE):
-  //   Moving +col (right, +u): new n' = u, new u' = -n, new v' = v
-  //   Moving -col (left,  -u): new n' = -u, new u' = n, new v' = v
-  //   Moving +row (down,  +v): new n' = v, new u' = u, new v' = -n
-  //   Moving -row (up,    -v): new n' = -v, new u' = u, new v' = n
-  // Let's check handedness: initially u=[1,0,0], v=[0,1,0], n=[0,0,-1] -> u × v = [0,0,1] = -n.
-  // Check +col: u' × v' = (-n) × v = [0,0,1] × [0,1,0] = [-1,0,0] = -u = -n'! Preserved!
-  // Check +row: u' × v' = u × (-n) = [1,0,0] × [0,0,1] = [0,-1,0] = -v = -n'! Preserved!
-  const frames = new Array(6).fill(null);
-  frames[0] = { r: coords[0][0], c: coords[0][1], n: [0, 0, -1], u: [1, 0, 0], v: [0, 1, 0] };
-  const q = [0];
-  while (q.length) {
-    const i = q.shift();
-    const f = frames[i];
-    const moves = [
-      [0, 1,  f.u,      neg3(f.n), f.v],
-      [0, -1, neg3(f.u), f.n,      f.v],
-      [1, 0,  f.v,      f.u,       neg3(f.n)],
-      [-1, 0, neg3(f.v), f.u,      f.n],
-    ];
-    for (const [dr, dc, n2, u2, v2] of moves) {
-      const j = byRC.get(`${f.r + dr},${f.c + dc}`);
-      if (j != null && !frames[j]) {
-        frames[j] = { r: coords[j][0], c: coords[j][1], n: n2, u: u2, v: v2 };
-        q.push(j);
-      }
-    }
-  }
+  const frames = hingeFaces(coords, 100);
   const seenNormals = new Set(frames.filter(Boolean).map((f) => key3(f.n)));
   const valid = frames.every(Boolean) && seenNormals.size === 6;
   if (!valid) return { valid: false, faces: frames, opposite: [], triples: [] };
 
   const opposite = frames.map((f) => frames.findIndex((g) => eq3(g.n, neg3(f.n))));
 
-  // Every valid corner triple [top, left, right] as seen on our standard isometric cube:
-  // On our isometric cube, looking at a corner from outside:
-  //   top outward normal = T, left-front outward normal = L, right-front outward normal = R
-  // Going clockwise around the visible corner vertex (Top -> Right -> Left -> Top) matches
-  // right-hand rule around the corner vector (T + L + R): in standard screen coords where
-  // viewer looks along -z (right-handed? Wait: earlier u=[1,0,0], v=[0,1,0], n=[0,0,-1] was right-handed with screen-up = -y!).
-  // Let's verify concretely on the 'cross' net!
-  // cross: 0:(0,1), 1:(1,0), 2:(1,1), 3:(1,2), 4:(2,1), 5:(3,1).
-  // Face 2 (center) sits flat facing viewer (outward). Face 0 is above it, Face 3 is right of it, Face 4 is below it, Face 1 is left of it.
-  // Fold 0, 1, 3, 4 AWAY from viewer so printed sides stay OUTSIDE.
-  // Look at the corner where 2 (center/front-left?), 0 (top), and 3 (right) meet!
-  // Hold face 2 facing you, 0 on top, 3 on right. Tilt slightly so 0 is Top, 2 is Left-Front, 3 is Right-Front:
-  //   Top = 0, Left = 2, Right = 3!
-  // Let's check the normals of 0, 2, 3 from our BFS:
-  //   0: n = [0,0,-1]
-  //   2 is +row from 0: n2 = v0 = [0,1,0], u2 = [1,0,0], v2 = [0,0,1]
-  //   3 is +col from 2: n3 = u2 = [1,0,0]
-  // Compute cross3(n_top, n_left) = cross3(n0, n2) = cross3([0,0,-1], [0,1,0]) = [1,0,0] = n3 = n_right!
-  // CHECK! cross3(Top, Left) === Right! Let's double check with Top=2, Left=4, Right=3?
-  // Hold face 2 on Top, face 4 on Left-Front, face 3 on Right-Front? Wait: on the flat cross,
-  // 2 is center, 4 is BELOW 2, 3 is RIGHT of 2. If you put 2 on Top, then looking at the corner (2, 4, 3)
-  // from bottom-right: 4 is on the LEFT-front and 3 is on the RIGHT-front!
-  // Let's compute cross3(n2, n4): n4 is +row from 2 -> v2 = [0,0,1].
-  // cross3([0,1,0], [0,0,1]) = [1,0,0] = n3! YES!
-  // Check mirror/impossible: Top=0, Left=3, Right=2 -> cross3(n0, n3) = cross3([0,0,-1], [1,0,0]) = [0,-1,0] = -n2 != n2!
-  // That means cross3(Top.n, Left.n) === Right.n is the EXACT right-handed corner condition!
+  // With the print on the outside, top × front left gives front right.
+  // Swapping the two side faces would show a mirror image.
   const triples = [];
   for (let top = 0; top < 6; top++) {
     for (let left = 0; left < 6; left++) {
@@ -183,15 +159,13 @@ export function isValidCubeView(net, top, left, right) {
 
 /** Asymmetric 2D polyomino shapes on a 4×4 grid (each has a distinctive handedness so mirror != any rotation). */
 export const ROTATE_SHAPES = {
-  'l-hook':  { cells: [[0, 1], [1, 1], [2, 1], [2, 2], [0, 2]], dot: [0, 2] }, // asymmetrical C/L hook? Wait: check chirality!
+  'l-hook':  { cells: [[0, 1], [1, 1], [2, 1], [3, 1], [3, 2]], dot: [0, 1] },
   'f-shape': { cells: [[0, 1], [0, 2], [1, 0], [1, 1], [2, 1]], dot: [0, 2] },
   'z-flag':  { cells: [[0, 0], [0, 1], [1, 1], [2, 1], [2, 2], [1, 2]], dot: [0, 0] },
   'j-step':  { cells: [[0, 1], [1, 1], [2, 1], [2, 2], [3, 2]], dot: [0, 1] },
   'p-tail':  { cells: [[0, 1], [0, 2], [1, 1], [1, 2], [2, 1], [3, 1]], dot: [3, 1] },
   'n-bolt':  { cells: [[0, 1], [1, 1], [1, 2], [2, 2], [3, 2]], dot: [0, 1] },
 };
-// Ensure l-hook is strictly chiral (not symmetric!):
-ROTATE_SHAPES['l-hook'] = { cells: [[0, 1], [1, 1], [2, 1], [3, 1], [3, 2]], dot: [0, 1] };
 
 /** Transform 4×4 grid cells (each [r, c]) by optional horizontal mirror then clockwise rotation (0, 90, 180, 270). */
 export function transformCells(cells, rot = 0, mirror = false, N = 4) {
@@ -207,6 +181,22 @@ export function transformCells(cells, rot = 0, mirror = false, N = 4) {
     }
     return [rr, cc];
   });
+}
+
+export function flipDisplayedShape(rot, mirror) {
+  return { rot: (360 - rot) % 360, mirror: !mirror };
+}
+
+/** Describe occupied squares without naming the transformation that produced them. */
+export function describeBlocks(shape, rot, mirror) {
+  const cells = transformCells(shape.cells, rot, mirror);
+  const [[dr, dc]] = transformCells([shape.dot], rot, mirror);
+  const rows = Array.from({ length: 4 }, (_, r) => {
+    const cols = cells.filter(([row]) => row === r).map(([, c]) => c + 1).sort();
+    if (!cols.length) return '';
+    return `Row ${r + 1}, ${cols.length === 1 ? 'column' : 'columns'} ${cols.length <= 2 ? cols.join(' and ') : cols.slice(0, -1).join(', ') + ' and ' + cols.at(-1)}.`;
+  });
+  return `Blocks in a 4 by 4 grid. ${rows.filter(Boolean).join(' ')} Dot in row ${dr + 1}, column ${dc + 1}.`;
 }
 
 /** Canonical string signature (translation-invariant) for testing whether two transformed shapes are congruent. */
@@ -331,6 +321,70 @@ function createCube(spec, env) {
   };
 }
 
+// Keep a central face still. At the end of the fold we are looking down
+// and from the right, so the centre face is the front-left face.
+function foldViews(coords, info) {
+  const degree = ([r, c]) => coords.filter(([y, x]) => Math.abs(y - r) + Math.abs(x - c) === 1).length;
+  const degrees = coords.map(degree);
+  const root = degrees.indexOf(Math.max(...degrees));
+  const closed = hingeFaces(coords, 100, root);
+  const top = closed.findIndex((f) => f.n[1] === -1);
+  const right = closed.findIndex((f) => f.n[0] === 1);
+  const first = info.triples.findIndex(([t, l, r]) => t === top && l === root && r === right);
+  return { root, corners: [...info.triples.slice(first), ...info.triples.slice(0, first)] };
+}
+
+// Rotate the viewing direction as the net folds. Project the actual corners
+// before fitting the drawing to the screen. Labels stay upright, as in the
+// static view questions, so they identify faces from any angle.
+function drawFold(svg, coords, faces, root, corner, percent, highlight, width, height) {
+  const frames = hingeFaces(coords, percent, root);
+  const t = percent / 100;
+  let x, y;
+  if (percent === 100) {
+    const [top, left, right] = corner.map((i) => frames[i].n);
+    x = combine(right, Math.SQRT1_2, left, -Math.SQRT1_2);
+    y = combine(add(left, right), 1 / Math.sqrt(6), top, -2 / Math.sqrt(6));
+  } else {
+    const yaw = t * Math.PI / 4;
+    const pitch = t * Math.asin(1 / Math.sqrt(3));
+    x = [Math.cos(yaw), 0, Math.sin(yaw)];
+    y = [Math.sin(pitch) * Math.sin(yaw), Math.cos(pitch), -Math.sin(pitch) * Math.cos(yaw)];
+  }
+  const depth = cross3(x, y);
+  const project = (p) => [dot(p, x), dot(p, y)];
+  const panels = frames.map(({ center, u, v, n }, i) => {
+    const points = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) =>
+      project(add(center, combine(u, a / 2, v, b / 2))));
+    return { i, points, center: project(center), distance: dot(center, depth), front: -dot(n, depth) };
+  }).sort((a, b) => b.distance - a.distance);
+  const corners = panels.flatMap(({ points }) => points);
+  const xs = corners.map(([px]) => px);
+  const ys = corners.map(([, py]) => py);
+  const [x0, x1] = [Math.min(...xs), Math.max(...xs)];
+  const [y0, y1] = [Math.min(...ys), Math.max(...ys)];
+  const scale = Math.min((width - 28) / (x1 - x0), (height - 28) / (y1 - y0));
+  const screen = ([px, py]) => [
+    width / 2 + scale * (px - (x0 + x1) / 2),
+    height / 2 + scale * (py - (y0 + y1) / 2),
+  ];
+  for (const { i, points, center, front } of panels) {
+    if (percent === 100 && front < 0) continue;
+    const fill = front <= 0 ? 'var(--hair)' : i === highlight ? hue('orange', 'soft')
+      : front > 0.7 || corner[0] === i ? 'var(--surface)' : i === corner[1] ? 'var(--paper)' : hue('gray', 'soft');
+    svg.appendChild(s('polygon', {
+      points: points.map((p) => screen(p).join(',')).join(' '),
+      fill, stroke: 'var(--ink)', 'stroke-width': 2.2, 'stroke-linejoin': 'round',
+    }));
+    const [cx, cy] = screen(center);
+    if (front * scale > 30) {
+      drawFaceSym(svg, faces[i], cx, cy, Math.min(40, scale * 0.39 * Math.sqrt(front)));
+    } else if (front * scale > 14) {
+      svg.appendChild(s('text.fig-label-sm', { x: cx, y: cy + 4, 'text-anchor': 'middle' }, String(faces[i].label || faces[i].id)));
+    }
+  }
+}
+
 function createNet(spec, env, fixed, getRO, setRO) {
   const netName = spec.net || 'cross';
   const coords = Array.isArray(spec.coords) ? spec.coords : (NETS[netName] || NETS.cross);
@@ -349,10 +403,11 @@ function createNet(spec, env, fixed, getRO, setRO) {
   }));
   const highlight = Number.isInteger(spec.highlight) ? spec.highlight : null;
   const pickMode = !!spec.pick && !fixed;
-  const showFold = !pickMode && !fixed && spec.foldable !== false;
+  const showFold = !pickMode && !fixed && foldedInfo.valid && spec.foldable !== false;
+  const views = showFold ? foldViews(coords, foldedInfo) : null;
 
   let fold = Number.isFinite(spec.fold) ? clamp(spec.fold, 0, 100) : 0;
-  let triedFold = fold >= 80;
+  let triedFold = fold === 100;
   let viewIdx = 0;
   let pickedIdx = null;
 
@@ -361,11 +416,12 @@ function createNet(spec, env, fixed, getRO, setRO) {
   const cell = 54;
   const netW = (maxC + 1) * cell;
   const netH = (maxR + 1) * cell;
-  const width = showFold ? 500 : Math.max(280, netW + 64);
-  const height = Math.max(220, netH + 36);
+  const width = showFold ? 320 : Math.max(280, netW + 64);
+  const height = showFold ? 300 : Math.max(220, netH + 36);
 
-  const fr = frame({ width, height, compact: !!env.compact, maxWidth: showFold ? 520 : 340, label: spec.alt || 'Cube net diagram' });
-  const noteEl = h('p.cn-note');
+  const fr = frame({ width, height, compact: !!env.compact, maxWidth: 340, label: spec.alt || 'Cube net diagram' });
+  if (pickMode) fr.svg.setAttribute('role', 'group');
+  const noteEl = h('p.cn-note', { role: pickMode || showFold ? 'status' : null });
   if (!env.compact) fr.el.insertBefore(noteEl, fr.controls);
 
   let foldSlider = null;
@@ -377,7 +433,8 @@ function createNet(spec, env, fixed, getRO, setRO) {
       onInput: (v) => {
         if (getRO()) return;
         fold = v;
-        if (fold >= 80) triedFold = true;
+        viewIdx = 0;
+        if (fold === 100) triedFold = true;
         play('tick');
         render();
         env.onChange(getState());
@@ -386,7 +443,7 @@ function createNet(spec, env, fixed, getRO, setRO) {
     fr.controls.appendChild(foldSlider.el);
     fr.buttons.appendChild(button('Turn 3D cube', () => {
       if (getRO()) return;
-      viewIdx = (viewIdx + 1) % Math.max(1, foldedInfo.triples.length);
+      viewIdx = fold === 100 ? (viewIdx + 1) % views.corners.length : 0;
       fold = 100;
       triedFold = true;
       play('select');
@@ -407,7 +464,7 @@ function createNet(spec, env, fixed, getRO, setRO) {
     }
     return {
       fold,
-      folded: fold >= 80,
+      folded: fold === 100,
       triedFold,
       viewIdx,
     };
@@ -417,7 +474,9 @@ function createNet(spec, env, fixed, getRO, setRO) {
     if (getRO() || !pickMode || i === highlight) return;
     pickedIdx = i;
     play('select');
+    const hadFocus = fr.svg.contains(document.activeElement);
     render();
+    if (hadFocus) fr.svg.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
     env.onChange(getState());
   }
 
@@ -425,7 +484,21 @@ function createNet(spec, env, fixed, getRO, setRO) {
     if (foldSlider) foldSlider.set(fold);
     fr.svg.textContent = '';
 
-    const ox = showFold ? 32 : (width - netW) / 2;
+    if (views) {
+      const corner = views.corners[viewIdx];
+      drawFold(fr.svg, coords, faces, views.root, corner, fold, highlight, width, height);
+      if (fold === 100) {
+        const [top, left, right] = corner.map((idx) => faces[idx].label || faces[idx].id);
+        noteEl.textContent = `Top ${top}, front left ${left}, front right ${right}.`;
+        fr.svg.setAttribute('aria-label', `Closed cube. ${noteEl.textContent}`);
+      } else {
+        noteEl.textContent = fold ? `Each hinge has turned ${Math.round(0.9 * fold)}° out of 90°.` : 'Move the slider to fold the net.';
+        fr.svg.setAttribute('aria-label', `${spec.alt || 'Cube net.'} ${noteEl.textContent}`);
+      }
+      return;
+    }
+
+    const ox = (width - netW) / 2;
     const oy = (height - netH) / 2;
 
     // Draw 2D net
@@ -434,19 +507,18 @@ function createNet(spec, env, fixed, getRO, setRO) {
       const y = oy + r * cell;
       const isHi = highlight === i;
       const isPicked = pickedIdx === i;
-      const isOppShown = !pickMode && highlight != null && fold >= 80 && foldedInfo.opposite[highlight] === i;
-      const fill = isHi ? hue('orange', 'soft') : isPicked ? hue('blue', 'soft') : isOppShown ? hue('green', 'soft') : 'var(--surface)';
-      const stroke = isHi ? hue('orange') : isPicked ? hue('blue') : isOppShown ? hue('green') : 'var(--ink)';
+      const fill = isHi ? hue('orange', 'soft') : isPicked ? hue('blue', 'soft') : 'var(--surface)';
+      const stroke = isHi ? hue('orange') : isPicked ? hue('blue') : 'var(--ink)';
       const g = s('g', {
         class: pickMode && !isHi ? 'cn-face' : null,
         tabindex: pickMode && !isHi ? '0' : null,
         role: pickMode && !isHi ? 'button' : null,
-        'aria-label': `Face ${faces[i].label || faces[i].id || i + 1}${isHi ? ' (highlighted)' : ''}`,
+        'aria-label': `Face ${faces[i].label || faces[i].id || i + 1}${isHi ? ' (highlighted)' : ''}, row ${r + 1}, column ${c + 1}`,
         'aria-pressed': pickMode && !isHi ? String(isPicked) : null,
       });
       g.appendChild(s('rect', {
         x, y, width: cell, height: cell, rx: 4,
-        fill, stroke, 'stroke-width': isHi || isPicked || isOppShown ? 3 : 2.2,
+        fill, stroke, 'stroke-width': isHi || isPicked ? 3 : 2.2,
       }));
       drawFaceSym(g, faces[i], x + cell / 2, y + cell / 2, cell * 0.4);
       if (pickMode && !isHi) {
@@ -458,25 +530,7 @@ function createNet(spec, env, fixed, getRO, setRO) {
       fr.svg.appendChild(g);
     });
 
-    // If foldable explorer, draw 3D folded preview on the right
-    if (showFold && foldedInfo.valid && foldedInfo.triples.length) {
-      const triple = foldedInfo.triples[viewIdx % foldedInfo.triples.length];
-      const cx = width - 110;
-      const cy = height / 2 + 4;
-      const t = fold / 100;
-      // Arrow from net to cube
-      fr.svg.appendChild(s('text', { x: ox + netW + 26, y: height / 2 + 6, 'text-anchor': 'middle', class: 'fig-label', fill: 'var(--ink-2)' }, '→'));
-      const gCube = s('g', { opacity: (0.25 + 0.75 * t).toFixed(2) });
-      drawIsoCube(gCube, cx, cy, 42 + 18 * t, {
-        top: faces[triple[0]],
-        left: faces[triple[1]],
-        right: faces[triple[2]],
-      });
-      fr.svg.appendChild(gCube);
-      noteEl.textContent = fold >= 80
-        ? `Folded! Visible corner: ${triple.map((idx) => faces[idx].label || faces[idx].id).join(', ')}. Opposite faces never touch.`
-        : 'Slide to fold the flat net into a 3D cube, or tap "Turn 3D cube" to see another corner.';
-    } else if (pickMode) {
+    if (pickMode) {
       noteEl.textContent = pickedIdx != null
         ? `Selected face ${faces[pickedIdx].label || faces[pickedIdx].id}.`
         : 'Tap the face that will fold onto the opposite side.';
@@ -499,9 +553,9 @@ function createNet(spec, env, fixed, getRO, setRO) {
           pickedIdx = next.index;
         }
       } else {
-        if (Number.isFinite(next.fold)) { fold = clamp(next.fold, 0, 100); if (fold >= 80) triedFold = true; }
+        if (Number.isFinite(next.fold)) { fold = clamp(next.fold, 0, 100); if (fold === 100) triedFold = true; }
         if (next.triedFold) triedFold = true;
-        if (Number.isInteger(next.viewIdx)) viewIdx = next.viewIdx;
+        if (views) viewIdx = fold === 100 && Number.isInteger(next.viewIdx) ? clamp(next.viewIdx, 0, views.corners.length - 1) : 0;
       }
       render();
     },
@@ -530,6 +584,12 @@ function createRotate(spec, env, fixed, getRO, setRO) {
     label: spec.alt || '2D shape rotation and reflection view',
   });
 
+  const current = !fixed ? h('p.sr-only', { role: 'status' }) : null;
+  if (current) fr.el.insertBefore(current, fr.controls);
+  if (hasTarget) {
+    fr.svg.setAttribute('aria-label', `Goal. ${describeBlocks(base, target.rot || 0, !!target.mirror)}`);
+  }
+
   if (!fixed) {
     fr.buttons.appendChild(button('Rotate 90° CW', () => {
       if (getRO()) return;
@@ -546,7 +606,9 @@ function createRotate(spec, env, fixed, getRO, setRO) {
     if (spec.allowMirror !== false) {
       fr.buttons.appendChild(button('Mirror flip', () => {
         if (getRO()) return;
-        mirror = !mirror;
+        // The action mirrors what is on screen. The stored transform
+        // mirrors first, so reverse any turn already made (M R = R⁻¹ M).
+        ({ rot, mirror } = flipDisplayedShape(rot, mirror));
         mirrored = true;
         play('pop'); render(); env.onChange(getState());
       }));
@@ -591,11 +653,12 @@ function createRotate(spec, env, fixed, getRO, setRO) {
   }
 
   function render() {
+    if (current) current.textContent = `Your shape. ${describeBlocks(base, rot, mirror)}`;
     fr.svg.textContent = '';
     if (env.compact) {
       drawGridShape(12, 12, 22, rot, mirror, color, null);
     } else if (hasTarget) {
-      drawGridShape(22, 14, 30, rot, mirror, color, `Yours (${rot}°${mirror ? ', flipped' : ''})`);
+      drawGridShape(22, 14, 30, rot, mirror, color, 'Yours');
       fr.svg.appendChild(s('text', { x: 170, y: 78, 'text-anchor': 'middle', class: 'fig-label', fill: 'var(--ink-2)' }, 'vs'));
       drawGridShape(198, 14, 30, target.rot || 0, !!target.mirror, 'teal', 'Goal');
     } else {

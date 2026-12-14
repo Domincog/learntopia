@@ -410,6 +410,13 @@ export function createPlayer(opts) {
 
   d.on(document, 'visibilitychange', () => current?.timer?.update(performance.now(), !document.hidden));
 
+  // Extend active time for long exercises without storing the input itself.
+  for (const event of ['input', 'click']) {
+    d.on(stage, event, (ev) => {
+      if (ev.isTrusted && !document.hidden) current?.timer?.interact(performance.now());
+    });
+  }
+
   function creditReading() {
     const ms = current.timer.take(performance.now());
     totalMs += ms;

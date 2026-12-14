@@ -45,20 +45,32 @@ export function lessonTime(lesson, pace) {
 
 /**
  * Count visible study time from render through feedback. Drain at Check and
- * Continue so each part is credited once, with one idle cap for the step.
+ * Continue so each part is credited once. Cap unbroken idle time, not an
+ * entire exercise in which someone is still typing or working a control.
  */
 export function stepTimer(start, visible) {
+  const idleLimit = 180000;
+  let remaining = idleLimit;
   let since = visible ? start : null;
   let elapsed = 0;
   let credited = 0;
 
   function update(now, showing) {
-    if (since !== null) elapsed = Math.min(180000, elapsed + Math.max(0, now - since));
+    if (since !== null) {
+      const ms = Math.min(remaining, Math.max(0, now - since));
+      elapsed += ms;
+      remaining -= ms;
+    }
     since = showing ? now : null;
   }
 
   return {
     update,
+    interact(now) {
+      if (since === null) return;
+      update(now, true);
+      remaining = idleLimit;
+    },
     take(now) {
       update(now, since !== null);
       const ms = elapsed - credited;

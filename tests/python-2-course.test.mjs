@@ -16,7 +16,7 @@ import { spawnSync } from 'node:child_process';
 import { normalizeLesson, resolveStep } from '../src/player/normalize.js';
 import { makeRng } from '../src/core/rng.js';
 import { run } from '../src/lang/minipy.js';
-import { gradeCode, normalizeOutput } from '../src/lang/check-code-step.js';
+import { checkCodeStep, gradeCode, normalizeOutput } from '../src/lang/check-code-step.js';
 import course from '../content/courses/python-2/course.js';
 
 const SEEDS = 200;
@@ -189,7 +189,9 @@ test('the course has six lessons in two chapters, shaped as the brief asks', () 
     assert.equal(steps[0].mode, 'predict', `${id} opens with a prediction`);
     const review = steps.filter((s) => s.review);
     assert.ok(review.length >= 4 && review.length <= 5, `${id}: ${review.length} review steps`);
-    assert.equal(review.filter((s) => s.type === 'code').length, 1, `${id}: one program to write or repair`);
+    const writing = review.filter((s) => s.type === 'code').map((s) => s.id);
+    if (id === 'build-a-program') assert.deepEqual(writing, ['code-biggest', 'code-encode']);
+    else assert.equal(writing.length, 1, `${id}: one program to write or repair`);
     const handsOn = steps.filter((s) => s.type === 'interact');
     assert.ok(handsOn.length >= 2, `${id}: ${handsOn.length} hands-on steps`);
     assert.ok(new Set(steps.map((s) => s.type)).size >= 6, `${id}: variety of step types`);
@@ -247,7 +249,7 @@ test('every choice has exactly one correct option and no duplicates; other answe
 
 /** A Caesar shift written for this file: lower-case letters move, everything else stays. */
 const caesar = (text, key) => Array.from(text, (ch) => (ch >= 'a' && ch <= 'z' ? String.fromCharCode(((ch.charCodeAt(0) - 97 + key) % 26 + 26) % 26 + 97) : ch)).join('');
-const PLAIN = 'well done! you can read secret messages now';
+const PLAIN = 'rehearsal moved to room seven';
 const KEY = 17;
 
 // [lesson, step, what I worked out by hand, where the lesson commits to an answer]
@@ -291,6 +293,7 @@ const PRINTS = [
   ['nested-data', 'teach-shared-rows', '[[7, 0], [7, 0]]\n[[7, 0], [0, 0]]', null],
   ['nested-data', 'teach-records', 'Oslo\nRome', null],
   ['functions-in-depth', 'teach-defaults', 'Hi!\nHi?\nHi!!!', null],
+  ['functions-in-depth', 'teach-shared-default', '1\n2\n1', null],
   ['functions-in-depth', 'teach-local', '10\n15', (s) => `${/line 10 still prints (\d+)\./.exec(s.text)[1]}\n15`],
   ['functions-in-depth', 'example-refactor', 'Warm days: 2', (s) => /Both versions print `(.+?)`/.exec(s.text)[1]],
   ['recursion', 'example-trace', '3', (s) => /`length\("cat"\)` \| 1 \+ `length\("at"\)` = (\d) \|/.exec(s.text)[1]],
@@ -309,7 +312,7 @@ const CRASHES = [
 // Generated steps and the bug hunt: their programs are run by the tests further down.
 const RUN_ELSEWHERE = [
   'strings/slice-practice', 'loop-patterns/first-match', 'loop-patterns/zip-total', 'loop-patterns/nested-count',
-  'nested-data/grid-practice', 'nested-data/records-total', 'functions-in-depth/defaults', 'functions-in-depth/two-values',
+  'nested-data/grid-practice', 'nested-data/records-total', 'functions-in-depth/defaults', 'functions-in-depth/shared-default', 'functions-in-depth/two-values',
   'recursion/rec-practice', 'build-a-program/catch-bug', 'build-a-program/wrap',
 ];
 
@@ -340,14 +343,17 @@ test('programs that are shown because they crash: the kind of error and the line
 
   // strings/immutable: the correct option and the explanation quote Python's own words
   const frozen = steps[0];
-  assert.deepEqual(correctTexts(frozen), ['It stops with a `TypeError` on line 2']);
+  assert.deepEqual(correctTexts(frozen), ['`name = "b" + name[1:]`']);
+  const edits = both(frozen.options.map((o) => codeOf(frozen).replace('name[0] = "b"', bare(o.text))));
+  assert.deepEqual(edits.map((r) => r.error?.[0] ?? r.out), ['bat', 'TypeError', 'ba', 'cb']);
+  assert.ok(frozen.text.includes('line 2'));
   assert.ok(frozen.explain.includes("`TypeError: 'str' object does not support item assignment`"));
   if (HAVE_PYTHON) assert.equal(results[0].real.error[2], "'str' object does not support item assignment");
   assert.equal(results[0].stdout, '');                              // nothing is printed: not `cat`, not `bat`, not `b`
 
   // functions-in-depth/local-trap
   const reach = steps[1];
-  assert.deepEqual(correctTexts(reach), ['It stops with an error on line 4']);
+  assert.deepEqual(correctTexts(reach), ['Error on line 4']);
   assert.ok(reach.explain.includes('So line 4 asks for the local `total`') && reach.explain.includes('`UnboundLocalError`'));
   assert.equal(results[1].stdout, '');
 
@@ -357,7 +363,7 @@ test('programs that are shown because they crash: the kind of error and the line
   assert.equal(lines.length, 200);                                   // "Learntopia stops at 200"
   assert.ok(lines.every((l, k) => Number(l) === 3 - k));
   assert.match(steps[2].explain, /\*\*RecursionError\*\*/);
-  assert.match(steps[2].explain, /Real Python allows about a thousand; Learntopia stops at 200/);
+  assert.match(steps[2].explain, /Learntopia limits the chain to 200 calls/);
   if (HAVE_PYTHON) {
     const limit = Number(spawnSync('python3', ['-I', '-c', 'import sys; print(sys.getrecursionlimit())'], { encoding: 'utf8' }).stdout);
     assert.equal(limit, 1000);
@@ -669,7 +675,8 @@ test('loop-patterns/first-match: the first number over the limit, not the last o
   printsAll(cases);
 });
 
-test('loop-patterns/zip-total: price times count, pair by pair', () => {
+test('loop-patterns/zip-total: pair by position and stop when either list runs out', () => {
+  const seen = new Set();
   const cases = [];
   for (const s of generated('loop-patterns', 'zip-total')) {
     const code = codeOf(s);
@@ -677,21 +684,24 @@ test('loop-patterns/zip-total: price times count, pair by pair', () => {
     assert.ok(m, code);
     const prices = ints(m[1]);
     const counts = ints(m[2]);
-    assert.deepEqual([prices.length, counts.length], [3, 3]);
+    seen.add([prices.length, counts.length].join());
+    const paired = prices.slice(0, counts.length);
+    assert.equal(s.explain.includes('no partner'), counts.length !== prices.length);
     let mine = 0;
-    for (let i = 0; i < 3; i++) mine += prices[i] * counts[i];
+    for (let i = 0; i < Math.min(prices.length, counts.length); i++) mine += prices[i] * counts[i];
     assert.equal(s.answer, mine, code);
     cases.push([code, mine]);
-    const pairs = prices.map((p, i) => `(${p}, ${counts[i]})`).join(', ');
+    const pairs = paired.map((p, i) => `(${p}, ${counts[i]})`).join(', ');
     assert.ok(s.hints[0].includes(`The pairs are ${pairs}.`));
-    assert.ok(s.explain.includes(`the pairs ${pairs} `) && s.explain.includes(`${prices.map((p, i) => `${p} × ${counts[i]}`).join(' + ')} = **${mine}**`), s.explain);
+    assert.ok(s.explain.includes(`the pairs ${pairs} `) && s.explain.includes(`${paired.map((p, i) => `${p} × ${counts[i]}`).join(' + ')} = **${mine}**`), s.explain);
     for (const [value, message] of s.wrong) {
       if (/same position/.test(message)) assert.equal(value, sum(prices) * sum(counts));
-      else if (/adds all six numbers/.test(message)) assert.equal(value, sum(prices) + sum(counts));
-      else if (/only the last pair/.test(message)) assert.equal(value, prices[2] * counts[2]);
+      else if (/adds all the entries/.test(message)) assert.equal(value, sum(prices) + sum(counts));
+      else if (/only the last pair/.test(message)) assert.equal(value, prices[paired.length - 1] * counts[paired.length - 1]);
       else assert.fail(message);
     }
   }
+  assert.deepEqual([...seen].sort(), ['2,3', '3,2', '3,3']);
   printsAll(cases);
 });
 
@@ -849,6 +859,26 @@ test('functions-in-depth/defaults: a default is used only when the argument is l
       else assert.fail(message);
     }
   }
+  printsAll(cases);
+});
+
+test('functions-in-depth/shared-default: one fresh list is independent of every other call', () => {
+  const cases = [];
+  const seen = new Set();
+  for (const s of generated('functions-in-depth', 'shared-default')) {
+    const code = codeOf(s);
+    const calls = [...code.matchAll(/save\((\d+)(, \[\])?\)/g)];
+    const other = calls.findIndex((m) => m[2]);
+    assert.equal(calls.filter((m) => m[2]).length, 1, code);
+    seen.add(`${calls.length}:${other}`);
+    const length = calls.at(-1)[2] ? 1 : calls.length - 1;
+    assert.equal(s.answer, length);
+    assert.ok(s.explain.includes(`Call ${other + 1} passes a fresh list.`));
+    assert.ok(s.explain.includes(`**${length}**`));
+    assert.deepEqual(s.wrong.map(([v]) => v), [1, calls.length - 1, calls.length].filter((v) => v !== length));
+    cases.push([code, length]);
+  }
+  assert.equal(seen.size, 3 + 4 + 5);
   printsAll(cases);
 });
 
@@ -1034,7 +1064,7 @@ test('guard: every generated step is re-solved by a test in this file', () => {
   const all = allSteps().filter(([, step]) => typeof step.gen === 'function').map(([lesson, step]) => `${lesson}/${step.id}`);
   assert.deepEqual([...TESTED_GENERATED].sort(), [...all].sort());
   assert.deepEqual([...RUN_ELSEWHERE].sort(), [...all].sort());
-  assert.equal(all.length, 11);
+  assert.equal(all.length, 12);
 });
 
 /* --------------------------------------------------------- Parsons problems */
@@ -1358,7 +1388,7 @@ test('strings/explore: any way of slicing out `hon` is accepted, and nothing els
   assert.ok(s.explain.includes('`word[3:6]` gives `hon`') && s.explain.includes('`word[3:]`') && s.explain.includes('`word[-3:]`'));
 });
 
-test('loop-patterns/pairs: accepted exactly when twelve lines are printed', () => {
+test('loop-patterns/pairs: require all twelve distinct pairs from the two lists', () => {
   const s = one('loop-patterns', 'pairs');
   const base = codeOf(s);
   const withLists = (sizes, colours) => base.replace('["S", "M"]', JSON.stringify(sizes).replace(/,/g, ', ')).replace('["red", "green", "blue"]', JSON.stringify(colours).replace(/,/g, ', '));
@@ -1378,6 +1408,9 @@ test('loop-patterns/pairs: accepted exactly when twelve lines are printed', () =
   assert.match(s.check(ran(base.replace('"M"]', '"M"'))), /stopped with an error/);
   assert.equal(s.check(ran(s.solution.code)), true);
   assert.equal(both([s.solution.code])[0].out.split('\n').length, 12);
+  assert.match(s.check(ran('for i in range(12):\n    print("S red")')), /two lists/);
+  assert.match(s.check(ran(withLists(['S', 'M', 'M', 'XL'], C.slice(0, 3)))), /twice/);
+  assert.match(s.check(ran(s.solution.code.replace('print(size, colour)', 'print(colour, size)'))), /size followed/);
   assert.match(s.text, /2 sizes and 3 colours make 6 lines/);
   assert.match(s.explain, /4 sizes × 3 colours, or 2 × 6, or 3 × 4/);
 });
@@ -1397,7 +1430,10 @@ test('recursion/no-base: the repair has to stop at 1, and a base case in the wro
   };
   const keys = Object.keys(fixes);
   const r = Object.fromEntries(both(keys.map((k) => fixes[k])).map((res, i) => [keys[i], res]));
-  for (const k of ['solution', 'lessThan', 'guard', 'loop']) { assert.equal(r[k].out, '3\n2\n1', k); assert.equal(s.check(ran(fixes[k])), true, k); }
+  assert.match(s.check(ran(fixes.loop)), /recursion/);
+  assert.match(s.check(ran('print(3)\nprint(2)\nprint(1)')), /function/);
+  assert.match(s.check(ran(fixes.solution.replace('n == 0', 'n == 1').replace('return', 'print(1)\n        return'))), /starting at 0/);
+  for (const k of ['solution', 'lessThan', 'guard']) { assert.equal(r[k].out, '3\n2\n1', k); assert.equal(s.check(ran(fixes[k])), true, k); }
   assert.equal(r.late.out, '3\n2\n1\n0');
   assert.match(s.check(ran(fixes.late)), /the 0 should not be printed/);
   for (const k of ['untouched', 'upwards']) { assert.equal(r[k].error[0], 'RecursionError'); assert.match(s.check(ran(fixes[k])), /Still no way out/); }
@@ -1447,7 +1483,8 @@ test('build-a-program/crack: the message is found with key 17, by hand or with a
   assert.ok(code.split('\n').length <= 17, 'the whole machine fits a laptop screen');
   assert.ok(code.includes(raw('build-a-program', 'code-decode').solution), 'the editor holds exactly the three functions built in the steps before');
   const byHand = (key) => code.replace('decode(secret, 1)', `decode(secret, ${key})`);
-  const loop = s.solution.code;
+  const loop = code.replace('print(decode(secret, 1))', 'for key in range(26):\n    print(key, decode(secret, key))');
+  assert.equal(s.solution.code, byHand(KEY));
   const results = both([code, byHand(KEY), byHand(KEY + 26), loop, byHand(3)]);
   assert.equal(results[1].out, PLAIN);
   assert.equal(results[2].out, PLAIN);
@@ -1458,7 +1495,8 @@ test('build-a-program/crack: the message is found with key 17, by hand or with a
   assert.equal(typeof s.check(ran(code)), 'string');
   assert.match(s.check(ran(code)), /No readable message/);
   assert.equal(s.check(ran(byHand(KEY))), true);
-  assert.equal(s.check(ran(loop)), true);
+  assert.match(s.check(ran(loop)), /Find its key/);
+  assert.match(s.check(ran(byHand(KEY) + '\nprint(17)')), /Find its key/);
   assert.match(s.check(ran(byHand(3))), /No readable message/);
   assert.match(s.check(NOT_RUN), /Press Run/);
   assert.match(s.check(ran(code.replace('print(decode(secret, 1))', 'print(decode(secret))'))), /stopped with an error/);
@@ -1693,7 +1731,7 @@ const CODE = {
     call: (expr) => { const [prices, tip = 0] = argsOf(expr.replace('tip=', ''), 'to_pay'); return afterDiscount(sum(prices)) + tip; },
     good: [
       j(HELPERS, '', 'def to_pay(prices, tip=0):', '    amount = subtotal(prices)', '    amount = discounted(amount)', '    return amount + tip'),
-      j('def to_pay(prices, tip=0):', '    total = 0', '    for p in prices:', '        total += p', '    if total > 15:', '        total -= 2', '    return total + tip', '', 'print(to_pay([4, 6, 10]))'),
+      j(HELPERS, '', 'def to_pay(prices, tip=0):', '    add = subtotal', '    tax = discounted', '    return tax(add(prices)) + tip'),
       j(HELPERS, '', 'def to_pay(prices, tip=0):', '    return tip + discounted(subtotal(prices))'),
     ],
     bad: [
@@ -1704,6 +1742,7 @@ const CODE = {
       j(HELPERS, '', 'def to_pay(prices, extra=0):', '    return discounted(subtotal(prices)) + extra'),
       j(HELPERS, '', 'def to_pay(prices, tip=0):', '    return discounted(subtotal(prices))'),
       j(HELPERS, '', 'def to_pay(prices, tip=3):', '    return discounted(subtotal(prices)) + tip'),
+      j('def to_pay(prices, tip=0):', '    total = 0', '    for p in prices:', '        total += p', '    if total > 15:', '        total -= 2', '    return total + tip', '', 'print(to_pay([4, 6, 10]))'),
     ],
   },
   'recursion/code-reverse': {
@@ -1896,7 +1935,7 @@ test('code steps: the targeted feedback fires for the mistake it describes', () 
   assert.match(message('functions-in-depth', 'code-pure', bad('functions-in-depth/code-pure', 1)), /Check the parameters on the `def` line/);   // the global version still takes one argument
   assert.match(message('functions-in-depth', 'code-pure', bad('functions-in-depth/code-pure', 2)), /no `global`/);
   assert.match(message('functions-in-depth', 'code-pure', bad('functions-in-depth/code-pure', 3)), /the total never grows/);
-  assert.match(message('functions-in-depth', 'code-pure', bad('functions-in-depth/code-pure', 5)), /the main program does not use it/);
+  assert.match(message('functions-in-depth', 'code-pure', bad('functions-in-depth/code-pure', 5)), /asks you to call `add_item`/);
   assert.match(message('functions-in-depth', 'code-refactor', bad('functions-in-depth/code-refactor', 7)), /adding loop is still in the main program/);
   assert.match(message('functions-in-depth', 'code-refactor', bad('functions-in-depth/code-refactor', 8)), /discount rule is still in the main program/);
   assert.match(message('functions-in-depth', 'code-refactor', bad('functions-in-depth/code-refactor', 0)), /does not define a function called `subtotal`/);
@@ -1913,8 +1952,8 @@ test('code steps: the targeted feedback fires for the mistake it describes', () 
   assert.match(message('strings', 'code-palindrome', bad('strings/code-palindrome', 7)), /`is_palindrome\("foot"\)`.*`f` and `t` do not/);
   assert.match(message('strings', 'code-palindrome', bad('strings/code-palindrome', 8)), /`is_palindrome\("foot"\)`/);
   assert.match(message('loop-patterns', 'code-warmest', bad('loop-patterns/code-warmest', 6)), /`warmest_day\(\[18, 11, 14\]\)` should give 0.*not with the day before it/);
-  assert.match(message('recursion', 'code-reverse', bad('recursion/code-reverse', 8)), /`reverse` never calls itself/);
-  assert.match(message('recursion', 'code-reverse', bad('recursion/code-reverse', 9)), /`reverse` never calls itself/);
+  assert.match(message('recursion', 'code-reverse', bad('recursion/code-reverse', 8)), /no function called itself/);
+  assert.match(message('recursion', 'code-reverse', bad('recursion/code-reverse', 9)), /no function called itself/);
   for (const i of [8, 9, 10]) assert.match(message('build-a-program', 'code-shift', bad('build-a-program/code-shift', i)), /A capital such as `"A"` is not a lower-case letter/);
   // each of those messages states a fact
   const [facts] = both(['print("foot"[0] == "foot"[3], "foot"[1] == "foot"[2], [18, 11, 14].index(max([18, 11, 14])), "A" in "abcdefghijklmnopqrstuvwxyz", "A".islower())']);
@@ -2069,6 +2108,25 @@ test('code steps: every model solution agrees with an independent reference on r
 
 // "Anything that is not a lower-case letter comes back unchanged", wrap-around, negative and large keys,
 // through all three layers of the finished machine, with the functions exactly as the last step shows them.
+test('a matching output does not prove a requested function or recursive call actually ran', () => {
+  const pure = raw('functions-in-depth', 'code-pure');
+  const dead = pure.solution.replace('    total = add_item(total, p)', '    if False:\n        total = add_item(total, p)\n    total += p');
+  assert.deepEqual(gradeCode(pure, dead).rule.calls, ['add_item']);
+  const compose = raw('functions-in-depth', 'code-compose');
+  const demo = compose.solution.replace('discounted(subtotal(prices)) + tip', 'sum(prices) - (2 if sum(prices) > 15 else 0) + tip')
+    + '\nprint(discounted(subtotal([10, 4])))';
+  assert.deepEqual(gradeCode(compose, demo).rule.calls, ['subtotal', 'discounted']);
+  const reverse = raw('recursion', 'code-reverse');
+  const shortcut = j('def reverse(text):', '    if False:', '        return reverse("")', '    letters = list(text)', '    letters.reverse()', '    return "".join(letters)');
+  assert.equal(gradeCode(reverse, shortcut).rule.recursive, true);
+  const helper = j('def rev(word):', '    if not word:', '        return ""', '    return rev(word[1:]) + word[0]', 'def reverse(text):', '    return rev(text)');
+  assert.equal(gradeCode(reverse, helper).status, 'pass');
+  for (const calls of ['add_item', [], ['add_item()'], [1]]) {
+    assert.match(checkCodeStep({ ...pure, tests: [{ stdout: '10', calls }] })[0], /"calls" needs/);
+  }
+  assert.match(checkCodeStep({ ...pure, tests: [{ stdout: '10', recursive: 1 }] })[0], /boolean/);
+});
+
 test('build-a-program: the finished cipher machine on capitals, other characters, and keys of every size', () => {
   const machine = codeOf(one('build-a-program', 'crack')).split('\nsecret = ')[0];
   const texts = ['hello', 'Hello, World!', 'xyz abc', 'ABC', 'a-b_c 123', '', 'zzz', 'the quick brown fox jumps over the lazy dog'];
@@ -2083,7 +2141,7 @@ test('build-a-program: the finished cipher machine on capitals, other characters
   assert.equal(caesar('Hello, World!', 3), 'Hhoor, Wruog!');       // capitals and punctuation stay where they are
   // of the 26 keys, exactly one turns the intercepted message into words
   const secret = /^secret = "(.*)"$/m.exec(codeOf(one('build-a-program', 'crack')))[1];
-  const common = new Set(['you', 'can', 'the', 'and', 'now', 'well', 'done', 'read', 'secret', 'messages', 'a', 'i', 'to', 'of', 'in', 'is', 'it']);
+  const common = new Set(['the', 'and', 'at', 'a', 'to', 'of', 'in', 'is', 'it', 'room', 'seven']);
   const readable = Array.from({ length: 26 }, (_, key) => key).filter((key) => caesar(secret, -key).replace(/[^a-z ]/g, '').split(' ').filter((w) => common.has(w)).length >= 2);
   assert.deepEqual(readable, [KEY]);
 });
@@ -2119,13 +2177,14 @@ const TEACHING = {
   'functions-in-depth': [
     ['idea', 'sort-pure', ['**One job.**', 'comes in as a parameter', 'goes out through `return`', '**pure**']],
     ['teach-defaults', 'defaults', ['**default value**', 'leave that argument out', 'beats the default', '**by name**', '**keyword argument**', 'repeats a string'], true],
+    ['teach-shared-default', 'shared-default', ['**once**', '**same list**', 'passes `[]`'], true],
     ['teach-local', 'local-trap', ['**read**', '**change**', '**local** in the whole function', 'out of reach', 'goes **in** as a parameter', 'comes **out** through `return`'], true],
     ['example-refactor', 'code-refactor', ['**refactor**', 'without changing what it prints', 'a function with one job'], true],
   ],
   recursion: [
     ['idea', 'no-base', ['**base case**', '**recursive case**', '**smaller** input']],
     ['example-trace', 'rec-practice', ['right inside the `return` line', '`text[1:]` is the text without its first character', '**down** to the base case', 'from the bottom **up**'], true],
-    ['teach-nested-lists', 'nested', ['`isinstance(item, list)` asks: is this item itself a list?', '**any** depth', 'hands it to **itself**'], true],
+    ['teach-nested-lists', 'nested', ['`isinstance(item, list)` asks: is this item itself a list?', '**depth** still matters', 'hands it to **itself**'], true],
   ],
   'build-a-program': [
     ['teach-assert', 'code-biggest', ['`assert`', '*this must be true here*', 'nothing happens', '**AssertionError**', 'names the line'], true],
@@ -2186,7 +2245,7 @@ test('teach before you ask: the shape of every lesson', () => {
     strings: 'peTGTGeTGTGTGGGTGG',
     'loop-patterns': 'peTGGpTGGTGTGTGTGGG',
     'nested-data': 'pTGTTGTGGpTGGeGGGG',
-    'functions-in-depth': 'peTGTGGeGTGGGTGGr',
+    'functions-in-depth': 'peTGTGGTGeGTGGGTGGr',
     recursion: 'peTGeTGGGGTGGGG',
     'build-a-program': 'pTGTGGGTGGGGGGr',
   });
@@ -2196,7 +2255,7 @@ test('teach before you ask: the shape of every lesson', () => {
     strings: ['teach-immutable', 'example-chain', 'teach-fstring', 'example-words'],
     'loop-patterns': ['teach-zip', 'teach-nested', 'example-while', 'example-filter', 'example-search'],
     'nested-data': ['teach-grid', 'example-rows', 'teach-shared-rows', 'teach-records'],
-    'functions-in-depth': ['teach-defaults', 'teach-local', 'example-refactor'],
+    'functions-in-depth': ['teach-defaults', 'teach-shared-default', 'teach-local', 'example-refactor'],
     recursion: ['example-trace', 'teach-nested-lists'],
     'build-a-program': ['teach-assert', 'teach-wrap'],
   });

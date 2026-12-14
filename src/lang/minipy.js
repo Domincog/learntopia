@@ -21,6 +21,7 @@
  *                        maxDepth: 200, maxOutput: 50000, inputs: { n: 5 } })
  *   maxSteps — budget of evaluation steps (statements + expression nodes);
  *              exceeding it stops the program with a clear TimeoutError.
+ *   onCall(name, selfCall) — optionally observe execution of user-defined functions.
  *   maxDepth — deepest chain of function calls (RecursionError beyond it).
  *   inputs — test values: the first top-level assignment `n = …` stores the
  *            given value instead of the one written in the program.
@@ -67,8 +68,8 @@ export class PyError extends Error {
 
 /** Default budget of evaluation steps (statements + expression nodes): well under a second. */
 export const DEFAULT_STEPS = 1000000;
-const TOO_LONG = 'Your program ran for too long — is there a loop that never ends?';
-const TOO_MUCH = 'Your program printed too much — is there a loop that never ends?';
+const TOO_LONG = 'Your program ran for too long in this editor.';
+const TOO_MUCH = 'Your program reached the output limit in this editor.';
 
 /** One plain-English "what this usually means" line per error type. */
 export const ERROR_HINTS = {
@@ -84,8 +85,8 @@ export const ERROR_HINTS = {
   KeyError: 'The dictionary has no entry with that key. Check the spelling, or test with "in" first.',
   AssertionError: 'An assert line checks that something is true, and this time it was not. The program stopped there on purpose: find out why the condition is False.',
   AttributeError: 'This kind of value has nothing with that name after the dot. Check the spelling, and check what type the value before the dot is.',
-  RecursionError: 'A function kept calling itself and never reached a stopping point. Make sure one case returns without calling the function again.',
-  TimeoutError: 'Something inside the loop has to change so that its condition becomes False. Check that the loop variable is updated inside the loop.',
+  RecursionError: 'Too many calls were waiting for a result. If a function is calling itself, check that each call moves closer to a stopping case. A large input may need a loop instead.',
+  TimeoutError: 'Try a smaller input. Check whether a loop moves towards its stopping point, or a function repeats the same work many times.',
   NotSupportedError: 'This is real Python, but it is outside the small part of the language that runs in these lessons.',
   OverflowError: 'A number became too big to handle. Check the numbers on this line.',
   MemoryError: 'The program tried to build something enormous. Check the numbers on this line.',
@@ -2758,6 +2759,7 @@ class Interp {
     this.maxOutput = options.maxOutput > 0 ? options.maxOutput : 50000;
     this.maxTrace = options.maxTrace > 0 ? options.maxTrace : 2000;
     this.tracing = !!options.trace;
+    this.onCall = options.onCall;
     this.trace = [];
     this.traceTruncated = false;
     this.steps = 0;
@@ -3267,6 +3269,9 @@ class Interp {
     }
     const frame = { vars, fn, parent: fn.closure };
     const caller = this.frame;
+    // Course checks can observe calls without making a full trace. Never
+    // expose function objects, their arguments or the interpreter frame.
+    if (this.onCall) this.onCall(fn.name, caller.fn === fn);
     this.callStack.push({ name: fn.name, line });
     this.frame = frame;
     if (this.tracing) this.record('call', node.line, frame);
@@ -3541,6 +3546,7 @@ export function run(source, options = {}) {
     interp.steps = 0;
     interp.maxSteps = callOptions.maxSteps > 0 ? callOptions.maxSteps : (options.maxSteps > 0 ? options.maxSteps : DEFAULT_STEPS);
     interp.callStack.length = 0;
+    interp.onCall = callOptions.onCall;
     interp.frame = interp.module;
     interp.tracing = false;
     interp.line = 1;

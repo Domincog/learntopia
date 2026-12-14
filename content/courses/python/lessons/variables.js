@@ -108,7 +108,7 @@ export default {
       text: [
         'Python reads an `=` line from the **right**:',
         '1. Work out the value on the right-hand side.\n2. Tie the name on the left to that value.',
-        'From then on the name stands for that value, until another `=` line ties it to a new one. The old value is simply dropped. A name like this is called a **variable**, because what it stands for can vary.',
+        'A name whose value can change is a **variable**. Giving `x` a new value changes what `x` stands for. Other names keep their values. In the first program, line 3 changed `x`. It left `y` at 6.',
         ':::key\n`=` is an instruction: *make this name stand for this value*. It is not a claim that two things are equal.\n:::',
       ].join('\n\n'),
       figure: { ...tagFigure, caption: 'After the program above: x names 10, y names 6.' },
@@ -308,7 +308,7 @@ export default {
       id: 'swap-trap',
       type: 'choice',
       review: true,
-      title: 'A classic trap',
+      title: 'Did the values swap?',
       gen: (rng) => {
         const [p, q] = rng.sample([1, 2, 3, 4, 5, 6, 7, 8, 9], 2);
         const [m, n] = rng.pick([['a', 'b'], ['x', 'y'], ['left', 'right'], ['first', 'second']]);
@@ -341,7 +341,7 @@ export default {
       title: 'Fix the swap',
       text: [
         'Repair the program so that it really swaps the two values and prints `2 1`.',
-        'You will need a **third name** to keep the old value of `a` safe. The swap has to work for any two values, so do not type the numbers in.',
+        'Keep the first two lines. The checker tries other starting values and checks both names after the swap. Which value will you lose if you overwrite a name too soon?',
       ].join('\n\n'),
       starter: brokenSwap,
       solution: py`
@@ -358,7 +358,7 @@ export default {
         { set: { a: 7, b: 3 }, call: '[a, b]', expect: [3, 7], message: 'That prints the values the other way round, but `a` and `b` themselves have not changed places. After a real swap, `a` stands for the old value of `b`, and `b` for the old value of `a`.' },
       ],
       wrong: [['2 2', 'Still `2 2`: by the time line 4 runs, the 1 is gone. Save it under a third name *before* the line that changes `a`.']],
-      hints: ['Before the line `a = b` drops the old value of `a`, give that value a second name: `temp = a`.', 'Then `a = b`, and finally `b = temp`.'],
+      hints: ['Use a third name to save one value before changing either name.', 'Save the first value with `temp = a`. Now you can change `a` without losing that value.'],
       explain: '`temp = a` keeps the 1 alive under a second name while `a` is given its new value. Python also has a shortcut for exactly this: `a, b = b, a`.',
     },
     {

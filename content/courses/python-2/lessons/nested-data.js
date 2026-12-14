@@ -176,7 +176,7 @@ export default {
       type: 'info',
       title: 'Rows, then columns',
       text: [
-        `- A grid is a list of **rows**, and every row is a list.\n- \`len(grid)\` is the number of rows: here ${BOARD.length}. \`len(grid[0])\` is the number of columns: here ${COLS}.\n- \`grid[r][c]\` is the cell in row \`r\`, column \`c\`. \`grid[r][c] = 0\` replaces it.\n- \`grid[${TARGET.r}]\` on its own is a whole row: the ordinary list \`${lit(BOARD[TARGET.r])}\`.`,
+        `- Here each grid has at least one row. The **rows** are lists of the same length.\n- \`len(grid)\` is the number of rows: here ${BOARD.length}. \`len(grid[0])\` is the number of columns: here ${COLS}.\n- \`grid[r][c]\` is the cell in row \`r\`, column \`c\`. \`grid[r][c] = 0\` replaces it.\n- \`grid[${TARGET.r}]\` on its own is a whole row: the ordinary list \`${lit(BOARD[TARGET.r])}\`.`,
       ].join('\n\n'),
       figure: {
         ...gridFigure(BOARD, {
@@ -257,7 +257,7 @@ export default {
       type: 'info',
       title: 'The same row, twice',
       text: [
-        '`*` repeats a list: `[0] * 3` is `[0, 0, 0]`. Repeating numbers is harmless. Repeating a **row** is not, because nothing is copied: `[row] * 2` holds the **same** list twice. In the first course, `b = a` gave one list two names. This is that trap in disguise.',
+        '`*` repeats a list: `[0] * 3` is `[0, 0, 0]`. Multiplication makes a new outer list, but reuses the items inside. That matters when an item can change. `[row] * 2` holds the **same** list twice. In the first course, `b = a` gave one list two names. Here two positions point to one row.',
         ':::example\nLine 3 changes one cell, and line 4 shows the 7 in both rows: they are one list. The loop on lines 7 and 8 makes a **new** `[0, 0]` on every pass, so the rows of `separate` are lists of their own.\n:::',
       ].join('\n\n'),
       figure: example(sharedRows, 'A ten-line program in an editor that builds one grid by repeating a row and another by appending a new row in a loop, then changes one cell of each. Its output: 7 in both rows of the first grid, 7 in only the first row of the second.'),
@@ -479,7 +479,7 @@ export default {
         '    return groups',
       ],
       hints: ['Before a word can be appended, its letter needs a list to append to.', 'The `append` line is not inside the `if`: it runs for every word.'],
-      explain: 'Two cases, as always with a dictionary that is being built: a key that is new gets an empty list first; then the word is appended, whether the list is new or old.',
+      explain: 'Give a new letter an empty list, then append the word. What if the letter already has a list? Skip the first step so its previous words survive.',
     },
     {
       id: 'tap-neighbours',

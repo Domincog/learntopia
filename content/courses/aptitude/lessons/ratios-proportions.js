@@ -190,19 +190,15 @@ export default {
     {
       id: 'teach-direct-scaling',
       type: 'info',
-      title: 'Direct proportion: scale through 1 (the unitary method)',
+      title: 'Direct proportion',
       text: `
-        Two quantities are in **direct proportion** when multiplying one by any **scale factor** (multiplier) multiplies the other by the **exact same** multiplier—twice as many hours means twice as much pay; half as many guests means half as much rice.
+        A recipe uses **300 g** of rice for **6 people**. For 10 people you need the same serving each. Divide by 6 to get **50 g per person**, then multiply by 10 to get **500 g**. Finding one unit first is called the *unitary method*.
 
-        When the jump is awkward (like going from 6 people to 10 people), find **1 unit first** (called the **unitary method**) and then scale up:
+        Here the ratio of grams to people stays at 50. This is **direct proportion**. Double the number of people and the rice doubles. Triple it and the rice triples.
 
-        :::example
-        A recipe for **6 people** uses **300 g** of rice. How much rice for **10 people**?
-        1. Find **1 person**: **300 ÷ 6 = 50 g**.
-        2. Multiply by **10**: **50 × 10 = 500 g**.
-        :::
+        Now allow an extra 50 g for the cook, however many guests arrive. Six guests need **350 g** and twelve need **650 g**. The amount goes up, yet doubling the guests no longer doubles the rice.
 
-        Drag the double number line below to see how every value scales in lockstep.
+        Try changing the number of servings below for the original recipe.
       `,
       figure: {
         type: 'ratio-tape', kind: 'line',
@@ -215,6 +211,7 @@ export default {
     {
       id: 'prac-unitary',
       type: 'numeric',
+      review: true,
       plain: true,
       gen: (rng) => {
         const unitVal = rng.int(4, 15) * 5;
@@ -225,20 +222,20 @@ export default {
         const ans = n2 * unitVal;
         const item = rng.pick([
           { x: 'bottles', verb: 'hold', y: 'ml of juice', unit: 'ml', ask: 'how many ml of juice do' },
-          { x: 'boxes', verb: 'weigh', y: 'kg of books', unit: 'kg', ask: 'how many kg do' },
+          { x: 'boxes', verb: 'weigh', y: 'kg', unit: 'kg', ask: 'how many kg do' },
           { x: 'guests', verb: 'need', y: 'grams of pasta', unit: 'g', ask: 'how many grams of pasta do' },
           { x: 'hours', verb: 'produce', y: 'pages typed', unit: 'pages', ask: 'how many pages are typed in' },
         ]);
         const qSentence = item.x === 'hours'
           ? `At a steady rate, a typist produces **${fmt(v1)} pages** in **${n1} hours**. How many pages are typed in **${n2} hours**?`
-          : `At the same rate, **${n1} ${item.x}** ${item.verb} **${fmt(v1)} ${item.y}**. ${item.ask[0].toUpperCase() + item.ask.slice(1)} **${n2} ${item.x}** ${item.verb}?`;
+          : `${item.x === 'guests' ? 'Everyone gets the same portion.' : item.x === 'boxes' ? 'The boxes weigh the same.' : 'The bottles hold equal amounts.'} **${n1} ${item.x}** ${item.verb} **${fmt(v1)} ${item.y}**. ${item.ask[0].toUpperCase() + item.ask.slice(1)} **${n2} ${item.x}** ${item.verb}?`;
         return {
           text: qSentence,
           answer: ans,
           unit: item.unit,
           wrong: cleanWrong(ans, [
             [unitVal, `That is the amount for 1 (${v1} ÷ ${n1} = ${unitVal}). Now multiply by ${n2}.`],
-            [v1 + (n2 - n1), `Do not ${n2 > n1 ? 'add' : 'subtract'} the difference! Proportion scales by multiplying and dividing, not adding or subtracting.`],
+            [v1 + (n2 - n1), `Each extra unit accounts for ${unitVal} ${item.unit}. You changed the total by just 1 ${item.unit} per unit.`],
           ]),
           hints: [
             `First find the amount for 1: ${v1} ÷ ${n1} = ${unitVal}.`,
@@ -251,40 +248,36 @@ export default {
     {
       id: 'teach-inverse',
       type: 'info',
-      title: 'Inverse proportion: when MORE means LESS',
+      title: 'Inverse proportion',
       text: `
-        Now compare with **inverse proportion**: when **more** of one quantity means **fewer** of the other so that their **product stays constant** (fixed at the same total)!
+        Five painters can finish a warehouse in 12 days. They work at the same rate and can divide the work evenly. How long with six painters?
 
-        - More workers on one fixed job → **fewer** hours needed (**workers × hours = total work**).
-        - Driving faster over one fixed distance → **less** time needed (**speed × time = total distance**).
-        - Splitting one fixed prize among more winners → **smaller** share each (**winners × share = total prize**).
+        The job takes **5 × 12 = 60 painter-days**. Six painters can do six of those each day. They need **60 ÷ 6 = 10 days**.
 
-        :::example
-        **5 painters** finish a warehouse in **12 days**. How many days for **6 painters**?
-        1. Compute the fixed total work: **5 × 12 = 60 painter-days**.
-        2. Divide by the new crew size: **60 ÷ 6 = 10 days**.
-        3. Sanity check: *more* painters → *fewer* days (10 < 12). Makes sense!
-        :::
+        Here **painters × days** stays constant. This is **inverse proportion**. Multiply one quantity by a factor and the other is divided by that factor.
+
+        Suppose the paint then needs one day to dry. Doubling the crew from 5 to 10 cuts painting time from 12 days to 6. The wait until the warehouse is ready falls from **13 days to 7**. It cannot halve because drying still takes a day.
       `,
     },
     {
       id: 'rev-direct-vs-inverse',
       type: 'bucket',
       review: true,
-      text: 'Before calculating on a test, you must spot which rule applies. Sort each situation into **Direct proportion** (more → more) or **Inverse proportion** (more → less).',
-      buckets: ['Direct (more → more)', 'Inverse (more → less)'],
+      text: 'Classify each pair of quantities. Assume each pump delivers the same amount per hour even when others are running.',
+      buckets: ['Direct proportion', 'Inverse proportion', 'Neither'],
       items: [
-        ['Hours worked and total wages earned at a fixed hourly rate', 0],
-        ['Number of identical pumps and hours needed to fill one tank', 1],
-        ['Driving speed and time taken for a fixed 240 km trip', 1],
-        ['Number of identical boxes and their combined weight', 0],
-        ['Number of equal winners splitting one fixed prize pot', 1],
-        ['Litres of fuel bought and total cost at a fixed price per litre', 0],
+        ['Hours worked and pay at 15 per hour', 0],
+        ['Number of pumps and time to fill one tank', 1],
+        ['Hours worked and pay at 15 per hour plus a fixed 20 per shift, for one shift', 2],
+        ['Number of pumps and time to fill and then inspect one tank, with a 10-minute inspection', 2],
+        ['Number of winners and each equal share of a fixed prize', 1],
+        ['Number of identical boxes and their total weight', 0],
       ],
       hints: [
-        'Ask: if I double the first quantity, does the second quantity *double* (Direct) or get cut in *half* (Inverse)?',
+        'Does the amount per unit stay fixed, or does the product of the two quantities stay fixed?',
+        'Try 2 hours and then 4 hours of work. What happens to the extra 20?',
       ],
-      explain: 'Direct: doubling hours doubles wages, doubling boxes doubles weight, doubling fuel doubles cost. Inverse: doubling pumps halves fill time, doubling speed halves trip time, doubling winners halves each share.',
+      explain: 'At 15 per hour, 2 and 4 hours pay 30 and 60. The extra 20 makes those totals 50 and 80. Doubling pumps halves the filling time but leaves the inspection time unchanged. The prize stays fixed as more people share it. Each box adds the same weight.',
     },
     {
       id: 'rev-inverse-calc',
@@ -311,11 +304,11 @@ export default {
         const totalWork = w1 * t1;
         const directTrap = exact((t1 / w1) * w2);
         return {
-          text: `Working at the same steady rate, **${w1} ${st.workers}** can ${st.job} in **${t1} ${st.unit}**. How many ${st.unit} will **${w2} ${st.workers}** take for the exact same job?`,
+          text: `Each of the ${st.workers} works at the same steady rate whatever the group size. **${w1} ${st.workers}** can ${st.job} in **${t1} ${st.unit}**. How many ${st.unit} will **${w2} ${st.workers}** take for the exact same job?`,
           answer: t2,
           unit: st.unit,
           wrong: cleanWrong(t2, [
-            [directTrap, `Trap! You used direct proportion—but *${w2 > w1 ? 'more' : 'fewer'}* ${st.workers} take *${w2 > w1 ? 'less' : 'more'}* time, not ${w2 > w1 ? 'more' : 'less'}. Multiply ${w1} × ${t1} = ${totalWork}, then divide by ${w2}.`],
+            [directTrap, `That changes the time in the same direction as the number of ${st.workers}. For this fixed job, multiply ${w1} × ${t1} = ${totalWork}, then divide by ${w2}.`],
             [totalWork, `That is the total ${st.worker1}-${st.unit} (${w1} × ${t1} = ${totalWork}) for 1 ${st.worker1}. Now divide by ${w2}.`],
           ]),
           hints: [
@@ -368,15 +361,15 @@ export default {
     {
       id: 'reflect-ratio',
       type: 'reflect',
-      text: 'When you see a numerical word problem with two quantities ("workers and days" or "litres and cost"), what quick mental test tells you whether to use **direct** or **inverse** proportion?',
-      model: 'Imagine doubling the first quantity: if the second quantity should also *double* (like buying twice as much fuel costing twice as much), it is direct proportion. If the second quantity should be cut in *half* (like twice as many workers finishing in half the time), it is inverse proportion.',
+      text: 'A bike hire costs 4 coins to unlock the bike and 2 per hour. Is the total cost directly proportional to the hours? Use two trips to explain your answer.',
+      model: 'One hour costs 6 coins. Two hours cost 8. Doubling the time would need to double the cost to 12 for direct proportion. You only pay to unlock the bike once.',
     },
   ],
   recap: [
     'In a ratio **a : b**, first check whether the given number is the **total** (a + b parts) or **one side only** (a parts), then find **1 part**.',
-    'For **direct proportion** (more → more), find the value for **1 unit** and multiply.',
-    'For **inverse proportion** (more → less), multiply to find the **constant total** (e.g. workers × hours), then divide by the new count.',
-    'Always run a quick direction sanity check: should the answer be bigger or smaller than the starting number?',
+    'In **direct proportion** the amount per unit stays fixed. Find it and multiply.',
+    'In **inverse proportion** the product stays fixed. Divide it by the new count.',
+    'A fixed fee or a fixed wait can break either rule. Check what happens if you double one quantity.',
   ],
   next: 'Next: speed, time conversions, relative speed, missing scores from averages, and combined work rates.',
 };

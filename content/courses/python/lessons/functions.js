@@ -184,7 +184,7 @@ export default {
       title: 'print shows, return hands back',
       text: [
         '- `print(...)` **shows** a value on the screen, for a person to read. The function then carries on.\n- `return ...` **hands a value back** to the line that made the call (the **caller**), and ends the function at once.\n- A function that ends without a `return` hands back `None`, Python\'s word for "no value".',
-        ':::example\n`show_double(4)` prints `8`, but it hands nothing back. So line 4 gives `x` the value `None`, and line 5 prints `None`.\n:::',
+        ':::example\n`show_double(4)` prints `8`, but it reaches the end without a `return`. Line 4 stores `None` in `x` and line 5 prints `None`. Now replace `print(n * 2)` with `return n * 2`. Which line will print the 8?\n:::',
       ].join('\n\n'),
       figure: { type: 'py-run', autorun: true, code: showExample, alt: 'A five-line program in an editor: a function that prints instead of returning. Its output: 8, then None.' },
     },
@@ -192,7 +192,7 @@ export default {
       id: 'return-vs-print',
       type: 'choice',
       review: true,
-      title: 'Showing is not the same as giving back',
+      title: 'Follow the call to the end',
       text: 'Look closely at what this function does with its answer. **What does the program print?**',
       figure: listing(py`
         def add(a, b):
@@ -203,7 +203,7 @@ export default {
       `),
       options: [
         { text: '`5`, then `None`', correct: true },
-        { text: '`5`, then `5`', why: '`add` *shows* 5 on the screen, but it hands nothing back. So `result` does not get the 5.' },
+        { text: '`5`, then `5`', why: '`add` displays 5 once. Without a `return`, the value saved in `result` is `None`.' },
         { text: 'Just `5`', why: 'There are two prints: one inside the function, and `print(result)` on the last line.' },
         { text: 'An error', why: 'No error. A function without `return` quietly hands back a special value called `None`.' },
       ],
@@ -219,7 +219,7 @@ export default {
         { text: 'Hands a value back to the line that made the call', bucket: 1 },
         { text: 'Ends the function straight away', bucket: 1, why: 'Nothing after a `return` runs. A function carries on after a `print`.' },
         { text: 'Makes `x = double(4)` give `x` the value 8', bucket: 1, why: 'The call is replaced by whatever the function returns.' },
-        { text: 'Leaves the caller with `None`', bucket: 0, why: 'A function that only prints hands nothing back.' },
+        { text: 'Leaves the caller with `None`', bucket: 0, why: 'Reaching the end of a function without a `return` gives the caller `None`.' },
         { text: 'Is for the person reading the screen', bucket: 0 },
       ],
       explain: 'Use `return` when the rest of the program needs the answer. Use `print` when a person needs to see something.',
@@ -227,9 +227,9 @@ export default {
     {
       id: 'teach-locals',
       type: 'info',
-      title: 'What is made in a function stays there',
+      title: 'The same name in two places',
       text: [
-        'A function\'s parameters, and any variables made in its body, are **local**: they belong to that one call and vanish when it returns. A local name may even match a name outside. They are still two separate variables.',
+        'Each call gets its own names for the parameters and variables it sets here. They are **local** to that call. In this example the inner and outer `price` are two separate variables.',
         ':::example\nStep through it. The tracer lists the function\'s own `price` apart from the outer one. Inside, `price` drops to 35. Outside, it stays 40. The 35 survives only because line 6 stores what came back, under the name `sale`. The program prints `40 35`.\n:::',
       ].join('\n\n'),
       figure: tracer(discountExample, { alt: 'A seven-line program in a tracer. While the function discount runs, its own variable price is listed separately from the outer price, which stays 40.' }),
@@ -238,7 +238,7 @@ export default {
       id: 'locals',
       type: 'choice',
       review: true,
-      title: 'What happens in the function…',
+      title: 'Which age gets printed?',
       text: 'There are two things called `age` in this program. **What does the last line print?**',
       figure: listing(birthday),
       options: [
@@ -260,7 +260,7 @@ export default {
       widget: tracer(birthday),
       check: reachedEnd('Keep pressing Step until the program has finished.'),
       solution: { done: true },
-      explain: 'Each call gets its own fresh set of local variables, and they vanish when the function returns. That is a feature: a function cannot change your other variables by accident.',
+      explain: 'In the tracer, `age = age + 1` changes the local name. After the call, the outer `age` is still 10. To change it to 11, save the returned number with `age = birthday(age)`.',
     },
     {
       id: 'example-early-return',
@@ -325,7 +325,7 @@ export default {
       title: 'A function that decides',
       text: [
         'Write `ticket_price(age)` so that it **returns** the price of a cinema ticket:',
-        '- `0` for children under 5\n- `6` for anyone under 18\n- `10` for everyone else',
+        '- `0` for children under 5\n- `6` from age 5 up to but excluding 18\n- `10` for everyone else',
         'A function may contain several `return` lines. Whichever one runs first ends the function.',
       ].join('\n\n'),
       starter: py`

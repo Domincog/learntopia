@@ -331,6 +331,11 @@ export function chunkSpeech(text, maxLen = 170) {
   return chunks;
 }
 
+// Keep the same option descriptions before and after the player shuffles.
+export function spokenOption(option) {
+  return option?.spoken || option?.text || option?.figure?.alt || '';
+}
+
 const LETTERS = 'ABCDEFGHIJKLMNOP';
 
 /**
@@ -345,6 +350,9 @@ export function stepToSpeechChunks(step, opts = {}) {
     const body = markdownToSpoken(step.text);
     if (body) parts.push(body);
   }
+  for (const figure of step.figures || []) {
+    if (figure.speakAlt && figure.alt) parts.push(endSentence(markdownToSpoken(figure.alt)));
+  }
   if (step.type === 'fill' && step.template) {
     const spokenFill = markdownToSpoken(String(step.template).replace(/\[\[[^\]]+\]\]/g, 'blank'));
     if (spokenFill) parts.push(spokenFill);
@@ -352,7 +360,7 @@ export function stepToSpeechChunks(step, opts = {}) {
   if (step.type === 'choice' || step.type === 'multi') {
     const rawOptions = Array.isArray(opts.optionTexts)
       ? opts.optionTexts
-      : (Array.isArray(step.options) ? step.options.map((o) => o?.spoken || o?.text) : []);
+      : (Array.isArray(step.options) ? step.options.map(spokenOption) : []);
     rawOptions.forEach((optText, i) => {
       if (!optText || !String(optText).trim()) return;
       const spokenOpt = markdownToSpoken(optText);

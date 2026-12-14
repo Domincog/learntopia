@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { normalizeLesson, resolveStep } from '../src/player/normalize.js';
 import { makeRng } from '../src/core/rng.js';
 import { letterPos, posLetter } from '../src/widgets/series-diff.js';
+import { SYLLOGISMS, CONDITIONALS, TFC_ITEMS } from '../content/courses/aptitude/helpers-verbal.js';
 import { evaluateEuler } from '../src/widgets/euler-circles.js';
 
 const SEEDS = 200;
@@ -100,7 +101,26 @@ test('arithmetic-difference-series: constant, 2nd-diff, middle, Fibonacci and sh
     assert.equal(s.answer, t[t.length - 1] + t[t.length - 2]);
     wrongAreWrong(s);
   });
-  eachVariant('arithmetic-difference-series', 'rev-rule-diagnose', (s) => { rightOpt(s); });
+  let lateMismatch = false;
+  eachVariant('arithmetic-difference-series', 'rev-rule-diagnose', (s) => {
+    const t = s.text.match(/\d+/g).map(Number);
+    assert.equal(t.length, 5);
+    const g = t.slice(1).map((x, i) => x - t[i]);
+    const fixed = g.every((v) => v === g[0]);
+    const growing = g[1] > g[0] && g.slice(1).every((x, i) => x - g[i] === g[1] - g[0]);
+    const miss = t.findIndex((v, i) => i >= 2 && v !== t[i - 1] + t[i - 2]);
+    assert.equal([fixed, growing, miss < 0].filter(Boolean).length, 1);
+    const right = rightOpt(s).text;
+    assert.equal(right.includes('stays'), fixed);
+    assert.equal(right.includes('grows'), growing);
+    assert.equal(right.includes('previous'), miss === -1);
+    if (miss >= 2) {
+      const why = s.options.find((o) => o.text.includes('previous')).why;
+      assert.ok(why.includes(`term ${miss + 1}, ${t[miss - 2]} + ${t[miss - 1]} = ${t[miss - 2] + t[miss - 1]}`));
+      lateMismatch ||= miss > 2;
+    }
+  });
+  assert.ok(lateMismatch, 'the feedback must handle a rule that fits the first three terms');
   eachVariant('arithmetic-difference-series', 'stretch-shrinking-gaps', (s) => {
     const t = parseSeq(s.text).filter((v) => v != null);
     const g = t.slice(1).map((v, i) => v - t[i]);
@@ -161,7 +181,29 @@ test('geometric-alternating-series: ratios, two-step, powers, alternating strand
     assert.equal(s.answer, strand[strand.length - 1] + step);
     wrongAreWrong(s);
   });
-  eachVariant('geometric-alternating-series', 'rev-mixed-diagnosis', (s) => { rightOpt(s); }, 5);
+  const families = new Set();
+  eachVariant('geometric-alternating-series', 'rev-mixed-diagnosis', (s) => {
+    const t = s.text.match(/\d+/g).map(Number);
+    assert.equal(t.length, 6);
+    const everyStep = (fn) => t.slice(1).every((v, i) => v === fn(t[i]));
+    families.add(rightOpt(s).text.split(' (')[0]);
+    for (const { text, correct } of s.options) {
+      const nums = text.match(/\d+/g).map(Number);
+      let fits;
+      if (text.startsWith('Constant multiplier')) fits = everyStep((x) => x * nums[0]);
+      else if (text.startsWith('Constant divisor')) fits = everyStep((x) => x / nums[0]);
+      else if (text.startsWith('Two-step')) fits = everyStep((x) => x * nums[0] + nums[1]);
+      else if (text.startsWith('Two alternating')) {
+        fits = t.slice(2).every((v, i) => v - t[i] === (i % 2 ? -nums[1] : nums[0]));
+      } else if (text.startsWith('Shifted squares')) {
+        const add = (text.includes('−') ? -1 : 1) * nums[0];
+        const start = Math.sqrt(t[0] - add);
+        fits = Number.isInteger(start) && t.every((v, i) => v === (start + i) ** 2 + add);
+      } else assert.fail(text);
+      assert.equal(fits, !!correct, `${t} and ${text}`);
+    }
+  }, 5);
+  assert.equal(families.size, 5);
   eachVariant('geometric-alternating-series', 'stretch-alternating-mult', (s) => {
     const t = parseSeq(s.text).filter((v) => v != null);
     assert.equal(t[1], t[0] * 2);
@@ -204,18 +246,13 @@ test('letter-code-series: letter skips, hybrids, shift codes and symbol equation
     assert.equal(Number(r.slice(1)), pairs[3][1] + ng[2] + nd2);
   });
   eachVariant('letter-code-series', 'rev-shift-code', (s) => {
-    const dec = /\*\*([A-Z]+)\*\* is encoded as \*\*([A-Z]+)\*\*.*?encoded as \*\*([A-Z]+)\*\*/.exec(s.text);
-    if (dec) {
-      const [, w1, c1, c2] = dec;
-      const shift = ((letterPos(c1[0]) - letterPos(w1[0]) + 26) % 26);
-      const want = c2.split('').map((ch) => posLetter(letterPos(ch) - shift)).join('');
-      assert.equal(rightOpt(s).text.replace(/\*\*/g, ''), want);
-    } else {
-      const [, w1, c1, w2] = /\*\*([A-Z]+)\*\* is written as \*\*([A-Z]+)\*\*.*?\*\*([A-Z]+)\*\*/.exec(s.text);
-      const shift = ((letterPos(c1[0]) - letterPos(w1[0]) + 26) % 26);
-      const want = w2.split('').map((ch) => posLetter(letterPos(ch) + shift)).join('');
-      assert.equal(rightOpt(s).text.replace(/\*\*/g, ''), want);
-    }
+    const [w1, c1, input] = [...s.text.matchAll(/\*\*([A-Z]+)\*\*/g)].map((m) => m[1]);
+    const shifts = Array.from(w1, (ch, i) => (letterPos(c1[i]) - letterPos(ch) + 26) % 26);
+    assert.equal(new Set(shifts).size, 1);
+    const delta = (s.text.includes('original') ? -1 : 1) * shifts[0];
+    const want = Array.from(input, (ch) => posLetter(letterPos(ch) + delta)).join('');
+    assert.deepEqual(s.answers, [want, want.split('').join(' ')]);
+    for (const [w] of s.wrong) assert.notEqual(w, want);
   });
   eachVariant('letter-code-series', 'rev-symbol-eq', (s) => {
     const [, l1, l2, l3] = /★ \+ ★ \+ ★ = \*\*(\d+)\*\*[\s\S]*?★ \+ ▲ = \*\*(\d+)\*\*[\s\S]*?▲ \+ ● \+ ● = \*\*(\d+)\*\*/.exec(s.text);
@@ -259,6 +296,95 @@ test('verbal-tfc, analogies, syllogisms and deduction: structural & logical inva
     const solEv = evaluateEuler(buildById(st.solution.x), st.widget.premises, st.widget.claim);
     assert.equal(st.check(solEv), true, `${sid} accepts solution x=${st.solution.x}`);
   }
+});
+
+test('test every syllogism against all possible memberships, including empty groups', () => {
+  // Each of the eight regions of a three-circle diagram is occupied or empty.
+  const worlds = Array.from({ length: 256 }, (_, bits) =>
+    Array.from({ length: 8 }, (_, i) => i).filter((i) => bits & (1 << i)));
+  const holds = (world, statement) => {
+    const [, kind, first, neg, last] = /^(Some|All|No) ([ABC]) are (NOT )?([ABC])\.$/.exec(statement);
+    const has = (person, group) => !!(person & (1 << 'ABC'.indexOf(group)));
+    const members = world.filter((x) => has(x, first));
+    const match = (x) => has(x, last) !== Boolean(neg);
+    return kind === 'All' ? members.every(match) : kind === 'No' ? !members.some(match) : members.some(match);
+  };
+  for (const form of SYLLOGISMS) {
+    const fits = worlds.filter((w) => holds(w, form.p1('A', 'B')) && holds(w, form.p2('B', 'C')));
+    assert.ok(fits.length);
+    assert.equal(fits.every((w) => holds(w, form.claim('A', 'C'))), form.valid, form.id);
+  }
+});
+
+test('a counterexample satisfies both premises and contradicts the claim', () => {
+  eachVariant('syllogisms-venn', 'rev-counterexample-diagnose', (s) => {
+    const runners = /\*\*([^*]+)\*\*/.exec(s.text)[1].split(' and ');
+    for (const o of s.options) {
+      const [, a, b] = /Singers — (.+)\. Dancers — (.+)\./.exec(o.text);
+      const sing = a.split(' and ');
+      const dance = b.split(' and ');
+      const alsoSings = (name) => sing.includes(name);
+      const first = s.text.includes('All runners') ? runners.every(alsoSings) : runners.some(alsoSings);
+      const second = dance.some(alsoSings);
+      const claim = runners.some((name) => dance.includes(name));
+      assert.equal(first && second && !claim, o.correct === true, o.text);
+    }
+    rightOpt(s);
+  });
+});
+
+test('all four directions of each conditional, including exact negations', () => {
+  const seen = new Set();
+  eachVariant('deduction-ordering-conditionals', 'rev-if-then', (s) => {
+    const rule = CONDITIONALS.find((x) => s.text.includes(x.rule));
+    const [, fact] = /Fact: \*\*(.*?)\*\*/.exec(s.text);
+    const field = ['p', 'q', 'notP', 'notQ'].find((k) => rule[k] === fact);
+    assert.ok(field);
+    seen.add(rule.rule + field);
+    const possible = [[true, true], [false, true], [false, false]]
+      .map(([p, q]) => ({ p, q, notP: !p, notQ: !q })).filter((w) => w[field]);
+    const query = field.toLowerCase().endsWith('p') ? ['q', 'notQ'] : ['p', 'notP'];
+    const necessary = query.find((k) => possible.every((w) => w[k]));
+    assert.equal(rightOpt(s).text, necessary ? rule[necessary] : 'Either case is possible.');
+  });
+  assert.equal(seen.size, 4 * CONDITIONALS.length);
+  assert.equal(CONDITIONALS.find((x) => x.p.includes('5 kg')).notP, 'Parcel #42 weighs 5 kg or less.');
+  assert.equal(CONDITIONALS.find((x) => x.p.includes('badge is red')).notP, 'Sam’s badge is not red.');
+});
+
+test('enumerate all 120 seatings and 24 rankings from the displayed clues', () => {
+  const orders = (people) => people.length === 1 ? [people] : people.flatMap((name) =>
+    orders(people.filter((p) => p !== name)).map((row) => [name, ...row]));
+  const seen = new Set();
+  eachVariant('deduction-ordering-conditionals', 'rev-ordering-5-block', (s) => {
+    const people = s.text.split(' sit in seats')[0].split(', ');
+    const fixed = [...s.text.matchAll(/\*\*(\w+)\*\* sits in seat (\d)/g)];
+    const [, x, side, y] = /\*\*(\w+)\*\* sits immediately to the (left|right) of \*\*(\w+)\*\*/.exec(s.text);
+    const ask = Number(/Who sits in \*\*seat (\d)/.exec(s.text)[1]) - 1;
+    const valid = orders(people).filter((o) => fixed.every(([, name, n]) => o[n - 1] === name)
+      && o.indexOf(x) - o.indexOf(y) === (side === 'left' ? -1 : 1));
+    assert.equal(valid.length, 1);
+    assert.equal(valid[0][ask], rightOpt(s).text);
+    seen.add(fixed.map((m) => m[2]).sort().join('') + side);
+  });
+  assert.equal(seen.size, 12);
+  eachVariant('deduction-ordering-conditionals', 'stretch-could-be', (s) => {
+    const clues = [...s.text.matchAll(/\*\*(\w+)\*\* ranks ahead of \*\*(\w+)\*\*/g)];
+    const people = [...new Set(clues.flatMap((m) => m.slice(1)))];
+    const valid = orders(people).filter((o) => clues.every(([, x, y]) => o.indexOf(x) < o.indexOf(y)));
+    assert.equal(valid.length, 3);
+    for (const o of s.options) {
+      const [, name, n] = /\*\*(\w+)\*\* is (\d)/.exec(o.text);
+      assert.ok(valid.some((order) => order[n - 1] === name));
+      assert.equal(valid.every((order) => order[n - 1] === name), o.correct === true);
+    }
+  });
+});
+
+test('changing only the evidence can change a causal verdict in either direction', () => {
+  const market = TFC_ITEMS.filter((x) => x.id.startsWith('market-'));
+  assert.equal(new Set(market.map((x) => x.statement)).size, 1);
+  assert.deepEqual(new Set(market.map((x) => x.answer)), new Set(['True', 'False', 'Cannot Say']));
 });
 
 test('guard: every generated step in Chapters 3–4 is tested in this file', () => {

@@ -267,7 +267,7 @@ test('static programs print what the lesson says, in the mini interpreter and in
     'variables/reassign', 'variables/swap-trap', 'decisions/boundary', 'decisions/elif-chain', 'decisions/indent',
     'loops/forever', 'loops/range-practice', 'loops/accumulate', 'functions/params', 'lists/index-practice', 'lists/search',
     'dictionaries/lookup-practice', 'dictionaries/loop-total',
-    'debugging/read-message', 'debugging/read-fix', 'debugging/teach-error-message',
+    'debugging/read-message', 'debugging/read-fix', 'debugging/teach-error-message', 'debugging/first-move',
   ]);
   for (const [lesson, step] of allSteps()) {
     const s = resolveStep(step, makeRng(1), step.id);
@@ -674,7 +674,8 @@ test('lists/index-practice: indexes from 0, negative indexes, len', () => {
   printsAll(cases);
 });
 
-test('lists/search: the loop finds the largest score, which is never first or last', () => {
+test('lists/search: a running best handles records at either end and tied scores', () => {
+  const seen = new Set();
   const cases = [];
   for (const s of variants('lists', 'search')) {
     const code = codeOf(s);
@@ -684,9 +685,15 @@ test('lists/search: the loop finds the largest score, which is never first or la
     const mine = Math.max(...scores);
     assert.equal(s.answer, mine);
     cases.push([code, mine]);
-    assert.deepEqual(s.wrong.map((w) => w[0]), [scores[scores.length - 1], scores[0]]);
+    assert.deepEqual(s.wrong.map((w) => w[0]), [...new Set([scores.at(-1), scores[0]])].filter((n) => n !== mine));
+    if (scores[0] === mine) seen.add('first');
+    if (scores.at(-1) === mine) seen.add('last');
+    if (scores.lastIndexOf(mine) > scores.indexOf(mine)) seen.add('tie');
+    if (!scores.slice(0, 1).concat(scores.at(-1)).includes(mine)) seen.add('middle');
+    assert.ok(s.explain.includes(scores.map((_, i) => Math.max(...scores.slice(0, i + 1))).join(' → ')));
     assert.ok(s.hints[0].includes(`starts at ${scores[0]}.`) && s.explain.includes(`starts at ${scores[0]} `) && s.explain.includes(`**${mine}**`));
   }
+  assert.deepEqual(seen, new Set(['first', 'last', 'middle', 'tie']));
   printsAll(cases);
 });
 
@@ -772,25 +779,29 @@ test('dictionaries: the facts the lesson states about its programs', () => {
 // For each broken program of debugging/read-fix: the error I expect from
 // Python, and what each offered fix really does when it is applied.
 const FIXES = [
-  { find: 'print(names[3])', error: ['IndexError', 2, 'list index out of range'], options: [
-    ['Change `names[3]` to `names[2]`', (c) => c.replace('names[3]', 'names[2]'), { out: 'Cy' }],
-    ['Change the square brackets to round ones', (c) => c.replace('names[3]', 'names(3)'), { error: 'TypeError' }],       // "a different error"
-    ['Put quotes around the 3', (c) => c.replace('names[3]', 'names["3"]'), { error: 'TypeError' }],
+  { find: 'print(names[3])', goal: 'third name', error: ['IndexError', 2, 'list index out of range'], options: [
+    ['Use `names[2]`', (c) => c.replace('names[3]', 'names[2]'), { out: 'Cy' }],
+    ['Use `names[1]`', (c) => c.replace('names[3]', 'names[1]'), { out: 'Bo' }],
+    ['Use `names["3"]`', (c) => c.replace('names[3]', 'names["3"]'), { error: 'TypeError' }],
   ] },
-  { find: 'print("Total: " + price * 3)', error: ['TypeError', 2, 'can only concatenate str (not "int") to str'], options: [
-    ['Wrap the number: `str(price * 3)`', (c) => c.replace('price * 3', 'str(price * 3)'), { out: 'Total: 12' }],
-    ['Remove the quotes around `Total: `', (c) => c.replace('"Total: "', 'Total: '), { error: 'SyntaxError' }],
-    ['Change `price = 4` to `price = 4.0`', (c) => c.replace('price = 4', 'price = 4.0'), { error: 'TypeError' }],
+  { find: 'print("Total: " + price * 3)', goal: 'cost of three', error: ['TypeError', 2, 'can only concatenate str (not "int") to str'], options: [
+    ['`str(price * 3)`', (c) => c.replace('price * 3', 'str(price * 3)'), { out: 'Total: 12' }],
+    ['`str(price) * 3`', (c) => c.replace('price * 3', 'str(price) * 3'), { out: 'Total: 444' }],
+    ['`price * "3"`', (c) => c.replace('price * 3', 'price * "3"'), { out: 'Total: 3333' }],
   ] },
-  { find: 'print("Passed with", scroe)', error: ['NameError', 3, "name 'scroe' is not defined"], options: [
-    ['Correct the spelling on line 3: `score`', (c) => c.replace('scroe', 'score'), { out: 'Passed with 80' }],
-    ['Add the line `scroe = 0` at the top', (c) => `scroe = 0\n${c}`, { out: 'Passed with 0' }],                          // "would then print 0"
-    ['Put quotes around `scroe`', (c) => c.replace('scroe', '"scroe"'), { out: 'Passed with scroe' }],                     // "prints the word"
+  { find: 'print("Passed with", scroe)', goal: 'actual score', error: ['NameError', 3, "name 'scroe' is not defined"], options: [
+    ['Use `score`', (c) => c.replace('scroe', 'score'), { out: 'Passed with 80' }],
+    ['Use `"score"`', (c) => c.replace('scroe', '"score"'), { out: 'Passed with score' }],
+    ['Use `score > 50`', (c) => c.replace('scroe', 'score > 50'), { out: 'Passed with True' }],
   ] },
-  { find: 'average = sum(marks) / len(marks)', error: ['ZeroDivisionError', 2, 'division by zero'], options: [
-    ['Only divide when the list has at least one mark', (c) => c.replace(/average = (.*)\nprint\(average\)/, 'if len(marks) > 0:\n    average = $1\n    print(average)\nprint("ok")'), { out: 'ok' }],
-    ['Use `//` instead of `/`', (c) => c.replace(' / ', ' // '), { error: 'ZeroDivisionError' }],                          // "still a division by zero"
-    ['Divide by `len(marks) - 1` instead', (c) => c.replace('len(marks)', '(len(marks) - 1)'), { out: '-0.0' }],           // no message any more
+  { find: 'average = sum(marks) / len(marks)', goal: 'Otherwise print nothing', error: ['ZeroDivisionError', 2, 'division by zero'], options: [
+    // A fix that works on [] can still give the wrong answer when the only mark is 0.
+    ...['len(marks) > 0', 'sum(marks) > 0', 'len(marks) >= 0'].map((condition, i) => [
+      '`if ' + condition + ':`',
+      (c) => ['[]', '[0]', '[0, 3]'].map((marks) => c.replace('[]', marks)
+        .replace(/average = (.*)\nprint\(average\)/, `if ${condition}:\n    average = $1\n    print(average)`)).join('\n'),
+      [{ out: '0.0\n1.5' }, { out: '1.5' }, { error: 'ZeroDivisionError' }][i],
+    ]),
   ] },
 ];
 
@@ -802,6 +813,7 @@ test('debugging/read-fix: the message shown is the one Python gives, and each fi
     const spec = FIXES.find((f) => code.includes(f.find));
     assert.ok(spec, code);
     seen.add(spec.find);
+    assert.ok(s.text.includes(spec.goal), s.text);
     const [type, line, message] = spec.error;
     assert.ok(s.text.includes(`\`\`\`\n${type} on line ${line}\n${message}\n\`\`\``), s.text);
     assert.deepEqual(s.figures[0].mark, [line]);
@@ -871,8 +883,29 @@ test('debugging: the crashes the lesson shows are the ones Python reports', () =
   for (const k of ['noColon', 'noBracket', 'noQuote', 'assignAsQuestion']) assert.equal(r[k].error[0], 'SyntaxError', k);
 });
 
+test('a silent error: compare every printed total to the intended trace in both Pythons', () => {
+  const steps = variants('debugging', 'first-move');
+  const runs = both(steps.map((s) => codeOf(s)));
+  const cases = new Set();
+  steps.forEach((s, k) => {
+    const normal = codeOf(s);
+    const prices = normal.match(/prices = \[(.+)\]/)[1].split(', ').map(Number);
+    const limit = Number(s.text.match(/at least (\d+)/)[1]);
+    const intended = prices.map((_, i) => sum(prices.slice(0, i + 1).filter((p) => p >= limit)));
+    const printed = runs[k].out.split('\n').map(Number);
+    assert.equal(printed.length, prices.length);
+    const first = printed.findIndex((x, i) => x !== intended[i]);
+    assert.ok(first >= 0);
+    assert.equal(s.answer, intended[first]);
+    assert.ok(s.explain.includes(intended.join(', ')) && s.explain.includes(printed.join(', ')));
+    assert.equal(s.wrong[0][0], printed[first]);
+    cases.add(normal.includes('total + p') ? 'boundary' : 'replace');
+  });
+  assert.equal(cases.size, 2);
+});
+
 test('debugging/order-method lists the steps in the order the method was taught', () => {
-  const taught = [...one('debugging', 'method').text.matchAll(/^\d\. \*\*(.+?)\*\*/gm)].map((m) => m[1]);
+  const taught = [...one('debugging', 'method').text.matchAll(/^[ \t]*\d\. \*\*(.+?)\*\*/gm)].map((m) => m[1]);
   assert.deepEqual(taught, ['Read the message.', 'Reproduce it.', 'Make a guess you can test.', 'Test the guess.', 'Change one thing']);
   const items = one('debugging', 'order-method').items;
   [/^Read the error message/, /^Run the program again/, /^Make a guess/, /^Test the guess/, /^Change one thing/].forEach((re, i) => assert.match(items[i], re));
@@ -950,10 +983,16 @@ test('bucket, multi and match steps: every item evaluated by Python', () => {
   const tfResults = both(tf.items.map((it) => `print(${bare(it.text)})`));
   tf.items.forEach((it, i) => assert.equal(tfResults[i].out, tf.buckets[it.bucket], it.text));
 
-  const andOr = one('decisions', 'and-or');
-  const x = Number(/Suppose `x = (\d+)`/.exec(andOr.text)[1]);
-  const aoResults = both(andOr.options.map((o) => `x = ${x}\nprint(${bare(o.text)})`));
-  andOr.options.forEach((o, i) => assert.equal(aoResults[i].out, o.correct ? 'True' : 'False', o.text));
+  const seen = new Map();
+  for (const s of variants('decisions', 'and-or')) {
+    const x = Number(/Suppose `x = (\d+)`/.exec(s.text)[1]);
+    seen.set(x, s);
+  }
+  assert.deepEqual([...seen.keys()].sort((a, b) => a - b), [3, 5, 6, 7, 10, 11]);
+  for (const [x, s] of seen) {
+    const results = both(s.options.map((o) => `x = ${x}\nprint(${bare(o.text)})`));
+    s.options.forEach((o, i) => assert.equal(results[i].out, o.correct ? 'True' : 'False', o.text));
+  }
 
   const ranges = one('loops', 'match-range');
   const rangeResults = both(ranges.pairs.map(([left]) => `print(list(${bare(left)}))`));
@@ -1122,13 +1161,14 @@ const CODE = {
     ],
   },
   'loops/code-forever': {
-    out: () => '1\n2\n3\n4',
+    out: ({ n = 1 }) => [0, 1, 2, 3, 4].filter((x) => x >= n).join('\n'),
     good: [
       j('n = 1', 'while n < 5:', '    print(n)', '    n += 1'),
       j('n = 1', 'while n < 5:', '    print(n)', '    n = 1 + n'),
       j('n = 1', 'while n <= 4:', '    print(n)', '    n = n + 1'),
     ],
     bad: [
+      j('n = 1', 'print(1)', 'print(2)', 'print(3)', 'print(4)'),
       j('n = 1', 'while n < 5:', '    n = n + 1', '    print(n)'),
       j('n = 1', 'while n < 5:', '    print(n)', 'n = n + 1'),
       j('n = 1', 'while n <= 5:', '    print(n)', '    n = n + 1'),
@@ -1307,7 +1347,7 @@ const CODE = {
     ],
   },
   'debugging/code-name': {
-    out: () => '4.0',                                                              // (3 + 5 + 4) / 3 with true division: a float
+    out: ({ marks = [3, 5, 4] }) => String(sum(marks) / marks.length).replace(/^(\d+)$/, '$1.0'),
     good: [
       j('marks = [3, 5, 4]', 'total = 0', 'for m in marks:', '    total += m', 'average = total / len(marks)', 'print(average)'),
       j('marks = [3, 5, 4]', 'totl = 0', 'for m in marks:', '    totl = totl + m', 'average = totl / len(marks)', 'print(average)'),
@@ -1316,6 +1356,8 @@ const CODE = {
       j('marks = [3, 5, 4]', 'total = 0', 'for m in marks:', '    total = total + m', 'average = total // len(marks)', 'print(average)'),
       j('marks = [3, 5, 4]', 'total = 0', 'totl = 0', 'for m in marks:', '    total = total + m', 'average = totl / len(marks)', 'print(average)'),
       j('print(4)'),
+      j('marks = [3, 5, 4]', 'print(4.0)'),
+      j('marks = [3, 5, 4]', 'print(sum(marks) / 3)'),
     ],
   },
   'debugging/code-equals': {
@@ -1332,16 +1374,17 @@ const CODE = {
     ],
   },
   'debugging/code-range': {
-    out: () => '1\n2\n3\n4\n5',
+    out: ({ last = 5 }) => Array.from({ length: last }, (_, i) => i + 1).join('\n'),
     good: [
-      j('for i in range(5):', '    print(i + 1)'),
-      j('for i in range(1, 5 + 1):', '    print(i)'),
-      j('for i in range(1, 5):', '    print(i)', 'print(5)'),
+      j('last = 5', 'for i in range(last):', '    print(i + 1)'),
+      j('last = 5', 'for i in range(1, last + 1):', '    print(i)'),
+      j('last = 5', 'for i in range(1, last):', '    print(i)', 'print(last)'),
     ],
     bad: [
-      j('for i in range(6):', '    print(i)'),
-      j('for i in range(1, 7):', '    print(i)'),
-      j('for i in range(1, 6):', '    print(i, end=" ")'),
+      j('last = 5', 'for i in range(6):', '    print(i)'),
+      j('last = 5', 'for i in range(1, 7):', '    print(i)'),
+      j('last = 5', 'for i in range(1, 6):', '    print(i, end=" ")'),
+      j('last = 5', 'for i in range(1, 6):', '    print(i)'),
     ],
   },
   'debugging/code-logic': {
@@ -1358,15 +1401,16 @@ const CODE = {
     ],
   },
   'debugging/code-indent': {
-    out: () => 'ready\nsteady\ngo\nDone',
+    out: ({ words = ['ready', 'steady', 'go'] }) => [...words, 'Done'].join('\n'),
     good: [
-      j('for word in ["ready", "steady", "go"]:', '    print(word)', '', 'print("Done")'),
-      j('words = ["ready", "steady", "go"]', 'for word in words:', '    print(word)', 'print("Done")'),
+      j('words = ["ready", "steady", "go"]', 'for word in words:', '    print(word)', '', 'print("Done")'),
+      j('words = ["ready", "steady", "go"]', 'for i in range(len(words)):', '    print(words[i])', 'print("Done")'),
     ],
     bad: [
-      j('for word in ["ready", "steady", "go"]:', '    print(word)'),
-      j('print("Done")', 'for word in ["ready", "steady", "go"]:', '    print(word)'),
-      j('for word in ["ready", "steady", "go"]:', 'print(word)', 'print("Done")'),
+      j('words = ["ready", "steady", "go"]', 'for word in words:', '    print(word)'),
+      j('words = ["ready", "steady", "go"]', 'print("Done")', 'for word in words:', '    print(word)'),
+      j('words = ["ready", "steady", "go"]', 'for word in words:', 'print(word)', 'print("Done")'),
+      j('words = ["ready", "steady", "go"]', 'print("ready\\nsteady\\ngo\\nDone")'),
     ],
   },
 };
@@ -1473,7 +1517,7 @@ const TEACHING = {
     ['idea', 'code-square', ['**parameters**', '**called**', '`return` hands a value back']],
     ['example-two-params', 'params', ['**arguments**', '**in order**', 'replaced by its result'], true],
     ['teach-print-vs-return', 'return-vs-print', ['**shows** a value on the screen', '**hands a value back**', 'ends the function at once', '`None`, Python\'s word for "no value"'], true],
-    ['teach-locals', 'locals', ['**local**', 'vanish when it returns', 'two separate variables'], true],
+    ['teach-locals', 'locals', ['**local**', 'local** to that call', 'two separate variables'], true],
     ['example-early-return', 'parsons', ['ends the function **at once**', 'No `else` is needed'], true],
   ],
   lists: [
@@ -1568,10 +1612,14 @@ test('teach before you ask: every worked example is a program that runs, shown b
   for (const s of variants('variables', 'swap-trap', 20)) assert.match(s.text, /`print` with a comma shows both values on one line/);
   assert.match(one('variables', 'code-lives').text, /a comment starts with `#`; Python ignores it/);
   assert.match(one('dictionaries', 'code-best').text, /`pass` means "do nothing"/);
-  assert.match(one('debugging', 'code-name').text, /`\/` divides, and its result is always written with a decimal point/);
-  assert.match(one('decisions', 'and-or').text, /`and` is True only when \*\*both\*\* sides are True/);
-  for (const s of variants('decisions', 'elif-chain', 20)) assert.match(s.text, /`elif` means "otherwise, if"/);
-  for (const s of variants('dictionaries', 'loop-total', 20)) assert.match(s.text, /visits its \*\*keys\*\*/);
+  assert.match(one('debugging', 'code-name').text, /`12 \/ 3` gives `4\.0`/);
+  // Retrieval prompts leave the rule for the learner to supply.
+  for (const s of variants('decisions', 'and-or', 20)) {
+    assert.doesNotMatch(s.text, /both sides|at least one|flips/);
+    assert.match(s.hints[1], /`and` needs both/);
+  }
+  for (const s of variants('decisions', 'elif-chain', 20)) assert.doesNotMatch(s.text, /otherwise, if/);
+  for (const s of variants('dictionaries', 'loop-total', 20)) assert.doesNotMatch(s.text, /visits its \*\*keys\*\*/);
 });
 
 test('teach before you ask: the worked examples are never the question that follows', () => {
@@ -1614,9 +1662,11 @@ test('teach before you ask: tables that questions are drawn from are taught in f
     const kind = /```\n(\w+) on line \d+\n/.exec(s.text)[1];
     seen.add(kind);
     assert.ok(kindsScreen.includes(`| \`${kind}\` |`), `read-fix shows a ${kind}, which the table does not list`);
-    if (kind === 'ZeroDivisionError') assert.match(s.text, /`sum\(marks\)` adds up a list and `len\(marks\)` counts its items\. `\/\/` is division rounded down/);
+    if (kind === 'ZeroDivisionError') assert.match(s.text, /`sum\(marks\)` adds up the list\. `len\(marks\)` counts its items/);
   }
   assert.deepEqual([...seen].sort(), ['IndexError', 'NameError', 'TypeError', 'ZeroDivisionError']);
+  assert.match(one('debugging', 'read-message').explain, /str\(2 \* 4\).*prints 8.*str\(2\) \* 4.*prints 2222/);
+  assert.equal(both(['print(str(2 * 4))\nprint(str(2) * 4)'])[0].out, '8\n2222');
   // read-message: the three blanks can be read off the crash shown beside them (kind, line, and the fix in the note under it)
   const crash = run(codeOf(one('debugging', 'read-message')));
   assert.equal(crash.error.type, 'TypeError');

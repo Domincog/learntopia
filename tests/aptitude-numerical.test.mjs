@@ -29,7 +29,7 @@ const GENERATED = {
   'ratios-proportions': ['rev-share-ratio', 'rev-one-side-ratio', 'prac-unitary', 'rev-inverse-calc', 'stretch-three-part-ratio'],
   'rates-averages-mixtures': ['rev-speed-time', 'rev-relative-speed', 'rev-missing-average', 'prac-avg-speed-trap', 'rev-work-rate', 'stretch-weighted-avg'],
   'word-problem-translation': ['rev-sum-diff', 'rev-work-backwards', 'prac-age-sum-check', 'rev-age-puzzle', 'prac-currency-dir', 'rev-currency', 'stretch-backsolve-choices'],
-  'tables-charts-data': ['rev-table-share', 'rev-pp-vs-pct', 'rev-table-units', 'rev-table-yoy', 'prac-read-bars', 'stretch-data-combo'],
+  'tables-charts-data': ['rev-table-share', 'rev-pp-vs-pct', 'rev-table-units', 'rev-table-yoy', 'compare-heights', 'prac-read-bars', 'stretch-data-combo'],
 };
 
 const lessons = {};
@@ -104,7 +104,20 @@ test('friendly-numbers: mental addition & subtraction re-derived', () => {
     assert.equal(s.answer, m[2] === '+' ? a + b : a - b);
     wrongAreWrong(s);
   });
-  eachVariant('friendly-numbers', 'rev-strategy-pick', (s) => { rightOpt(s); }, 4);
+  const cases = new Set();
+  eachVariant('friendly-numbers', 'rev-strategy-pick', (s) => {
+    const [, a, op, b] = /\*\*(\d+) ([+−]) (\d+)\*\*/.exec(s.text);
+    const target = op === '+' ? Number(a) + Number(b) : Number(a) - Number(b);
+    const right = rightOpt(s);
+    for (const opt of s.options) {
+      const [, first, sign, second, last] = /^(\d+) ([+−]) (\d+)(?: \+ (\d+))?$/.exec(opt.text);
+      const value = Number(first) + (sign === '+' ? 1 : -1) * Number(second) + Number(last || 0);
+      assert.equal(value === target, !!opt.correct, opt.text);
+      if (opt === right) cases.add(last ? 'count up' : op + Math.sign(Number(second) - Number(b)));
+    }
+    assert.ok(s.explain.includes(String(target)));
+  });
+  assert.equal(cases.size, 5, 'counting up and both directions of rounding for each operation');
   eachVariant('friendly-numbers', 'stretch-chain', (s) => {
     const [base, add, sub] = bolds(s.text).map(val);
     assert.equal(s.answer, base + add - sub);
@@ -328,9 +341,14 @@ test('rates-averages-mixtures: speed, relative speed, averages and work rates re
     wrongAreWrong(s);
   });
   eachVariant('rates-averages-mixtures', 'prac-avg-speed-trap', (s) => {
-    const [d1, v1, d2, v2] = bolds(s.text).flatMap(nums);
-    const r = rightOpt(s);
-    near(nums(r.text)[0], (d1 + d2) / (d1 / v1 + d2 / v2));
+    const [len1, v1, len2, v2] = bolds(s.text).flatMap(nums);
+    const time = bolds(s.text)[0].includes('hour');
+    const d1 = time ? len1 * v1 : len1;
+    const d2 = time ? len2 * v2 : len2;
+    near(s.answer, (d1 + d2) / (d1 / v1 + d2 / v2));
+    assert.equal(s.answer === (v1 + v2) / 2, time);
+    assert.ok(s.review);
+    wrongAreWrong(s);
   });
   eachVariant('rates-averages-mixtures', 'rev-work-rate', (s) => {
     const [a, b] = bolds(s.text).flatMap(nums);
@@ -417,9 +435,11 @@ test('tables-charts-data: table share, pp vs pct, units, YoY, bar chart and grow
   });
   eachVariant('tables-charts-data', 'rev-pp-vs-pct', (s) => {
     const [, oldP, newP] = /from \*\*(\d+)%\*\* to \*\*(\d+)%\*\*/.exec(s.text);
-    const r = rightOpt(s);
     const want = s.text.includes('percentage points') ? Math.abs(Number(newP) - Number(oldP)) : (Math.abs(Number(newP) - Number(oldP)) / Number(oldP)) * 100;
-    near(nums(r.text)[0], want);
+    near(s.answer, want);
+    assert.equal(s.unit, s.text.includes('percentage points') ? 'percentage points' : '%');
+    assert.equal(s.text.includes('rise'), Number(newP) > Number(oldP));
+    wrongAreWrong(s);
   });
   eachVariant('tables-charts-data', 'rev-table-units', (s) => {
     const rows = s.text.split('\n').filter((l) => l.startsWith('| Plant '));
@@ -439,6 +459,20 @@ test('tables-charts-data: table share, pp vs pct, units, YoY, bar chart and grow
     near(s.answer, s.text.includes('**combined**') ? x2 + y2 : x2);
     wrongAreWrong(s);
   });
+  const tasks = new Set();
+  eachVariant('tables-charts-data', 'compare-heights', (s) => {
+    const { data, base, readouts, alt } = s.figure;
+    const [a, b] = data.map((bar) => bar.value);
+    assert.deepEqual(nums(alt), [base, a, b]);
+    assert.equal(readouts, false);
+    const ratio = (b - base) / (a - base);
+    const change = (b - a) / a * 100;
+    near(s.answer, s.text.includes('percentage') ? change : ratio);
+    assert.ok(ratio > b / a);
+    tasks.add(s.unit);
+    wrongAreWrong(s);
+  });
+  assert.deepEqual(tasks, new Set(['%', 'times']));
   eachVariant('tables-charts-data', 'prac-read-bars', (s) => {
     const vals = s.figures[0].data.map((d) => d.value);
     const want = s.text.includes('**total**') ? vals.reduce((a, b) => a + b, 0) : Math.max(...vals) - Math.min(...vals);

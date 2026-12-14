@@ -1,35 +1,35 @@
 export default {
   id: 'algorithms-2',
   title: 'Algorithms II: Clever Strategies',
-  tagline: 'The ideas behind programs that seem to do the impossible.',
+  tagline: 'When can a program safely skip a possibility?',
   category: 'cs',
   level: 'Advanced',
   color: 'red',
   cover: 'tree',
   requires: ['algorithms'],
-  description: 'Searching and sorting were the warm-up. These are the strategies that make hard problems tractable: try and back up, grab the best piece, remember what you have already solved. Then follow the cheapest route through a map, see how a dictionary finds an entry without searching, and meet the problems nobody knows how to solve quickly.',
+  description: 'Book one room for as many groups as possible, then try to earn the most from the same room. See why the best rule changes. Trace a route on a map, count how many names a dictionary has to check and compare the work of finding a solution with checking one.',
   outcomes: [
     'Solve puzzles by backtracking through a tree of choices',
     'Tell when a greedy choice is safe and when it fails',
     'Replace repeated work by a table of stored sub-answers (dynamic programming)',
     'Run Dijkstra\'s algorithm by hand on a weighted map',
-    'Explain how hashing finds an item without searching',
+    'Calculate a hash slot and trace a lookup when keys collide',
     'Say what P versus NP asks, and what is and is not known about hard problems',
   ],
   chapters: [
     {
       title: 'Searching the space of choices',
       lessons: [
-        { id: 'backtracking', title: 'Try, Fail, Back Up', summary: 'Place queens, load parcels: explore choices one by one and retreat the moment one fails.', minutes: 18 },
-        { id: 'greedy', title: 'Take the Best Bite', summary: 'Always grab what looks best right now. Sometimes that is provably best, sometimes a trap.', minutes: 15 },
-        { id: 'dynamic-programming', title: 'Remember Your Answers', summary: 'Solve each small problem once, write the answer down, and a million steps shrink to a few dozen.', minutes: 17 },
+        { id: 'backtracking', title: 'Try, Fail, Back Up', summary: 'Place queens, load parcels: explore choices one by one and retreat the moment one fails.', minutes: 20 },
+        { id: 'greedy', title: 'Take the Best Bite', summary: 'Compare payments and schedules. Test a greedy rule, then try to prove it or break it.', minutes: 17 },
+        { id: 'dynamic-programming', title: 'Remember Your Answers', summary: 'Reuse smaller answers to count routes and minimise the number of coins in a payment.', minutes: 20 },
       ],
     },
     {
       title: 'Structures that make it fast',
       lessons: [
-        { id: 'weighted-paths', title: 'The Cheapest Route', summary: 'When roads have different lengths, the fewest steps is not the shortest. Dijkstra\'s algorithm.', minutes: 17 },
-        { id: 'hashing', title: 'Find It in One Step', summary: 'Turn a key into an address and skip the search altogether.', minutes: 16 },
+        { id: 'weighted-paths', title: 'The Cheapest Route', summary: 'Use Dijkstra\'s algorithm to find a route when roads have different costs.', minutes: 17 },
+        { id: 'hashing', title: 'Hash Tables', summary: 'Work out where a key belongs. What if several keys share a slot?', minutes: 16 },
       ],
     },
     {

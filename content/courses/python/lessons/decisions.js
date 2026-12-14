@@ -196,7 +196,7 @@ export default {
           return opt;
         });
         return {
-          text: `\`elif\` means "otherwise, if". A pupil scores ${score}. **What does this program print?**`,
+          text: `A pupil scores ${score}. **What does this program print?**`,
           figure: listing(code),
           shuffle: false,
           options,
@@ -269,19 +269,27 @@ export default {
       id: 'and-or',
       type: 'multi',
       review: true,
-      title: 'Two questions at once',
-      text: [
-        '`and` is True only when **both** sides are True. `or` is True when **at least one** side is. `not` flips True and False.',
-        'Suppose `x = 7`. **Which of these are True?**',
-      ].join('\n\n'),
-      options: [
-        { text: '`x > 5 and x < 10`', correct: true },
-        { text: '`x < 5 or x > 6`', correct: true },
-        { text: '`x > 5 and x > 10`', why: '`x > 10` is False, and `and` needs both sides to be True.' },
-        { text: '`not x == 7`', why: '`x == 7` is True, and `not` flips it to False.' },
-        { text: '`x == 3 or x == 7`', correct: true },
-      ],
-      explain: '7 is between 5 and 10, so the first is True. For `or`, one True side is enough: `x > 6` and `x == 7` do the job.',
+      title: 'Check the conditions',
+      gen: (rng) => {
+        const x = rng.pick([3, 5, 6, 7, 10, 11]);
+        const tests = [
+          ['x > 5 and x < 10', `Greater than 5 is ${x > 5 ? 'True' : 'False'}. Less than 10 is ${x < 10 ? 'True' : 'False'}. Check both.`],
+          ['x < 5 or x > 6', 'At 5 or 6 neither comparison is true.'],
+          ['x > 5 and x > 10', `Does ${x} clear the higher threshold? Both comparisons must be true.`],
+          ['not x == 7', 'The equality is true here. The word `not` reverses it.'],
+          ['x == 3 or x == 7', `Neither 3 nor 7 equals ${x}.`],
+        ];
+        const options = tests.map(([expr, why]) => {
+          const text = `\`${expr}\``;
+          return out(`x = ${x}\nprint(${expr})`) === 'True' ? { text, correct: true } : { text, why };
+        });
+        return {
+          text: `Suppose \`x = ${x}\`. Which expressions give \`True\`? Select all that apply.`,
+          options,
+          hints: ['Check each comparison separately. Then combine its result with the others.', 'For true or false questions, `and` needs both, `or` needs at least one, and `not` flips the result.'],
+          explain: `For \`x = ${x}\`, the expressions that give \`True\` are ${options.filter((o) => o.correct).map((o) => o.text).join(', ')}. With \`and\` both tests must pass. With \`or\` one is enough. The expression \`not x == 7\` is ${x === 7 ? 'False because 7 equals 7' : 'True because this value differs from 7'}.`,
+        };
+      },
     },
     {
       id: 'code-pass',
@@ -291,7 +299,7 @@ export default {
       text: [
         'A test is passed with a score of **50 or more**. Right now the program says nothing when the score is too low.',
         'Add the missing branch so that it prints `Fail` in that case. The checker changes the first line to try other scores.',
-        'To indent a line, press the **Tab** key: it puts in four spaces.',
+        'Tab indents a line. On a phone, look for the Tab key below the code.',
       ].join('\n\n'),
       starter: py`
         score = 62
@@ -319,7 +327,7 @@ export default {
       title: 'A chain of choices',
       text: [
         'Write a program that looks at `temp` and prints **one** word:',
-        '- `Freezing` if it is below 0\n- `Cold` if it is below 15\n- `Mild` if it is below 25\n- `Hot` otherwise',
+        '- `Freezing` below 0\n- `Cold` from 0 up to but excluding 15\n- `Mild` from 15 up to but excluding 25\n- `Hot` at 25 and above',
         'Keep the first line: the checker changes it to try other temperatures.',
       ].join('\n\n'),
       starter: py`

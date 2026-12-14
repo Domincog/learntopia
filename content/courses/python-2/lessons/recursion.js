@@ -1,4 +1,5 @@
 // Python II: Building Programs · Lesson 5 · Functions That Call Themselves
+import { run } from '../../../../src/lang/minipy.js';
 import { py, out, errorOf, listing, tracer, runner, reachedEnd } from '../helpers.js';
 
 const countdown = (n) => py`
@@ -161,7 +162,7 @@ export default {
       title: 'What if it never stops?',
       text: [
         'Someone left out the base case. Press **Run**, and scroll down the output to see how it ends.',
-        'Then repair the function, so that the program prints `3`, `2`, `1` and stops.',
+        'Repair `countdown(n)` for nonnegative integers. Keep the recursive call. Count down to 1, then stop. A start of 0 should print nothing. Leave `countdown(3)` at the bottom to print `3`, `2`, `1`.',
       ].join('\n\n'),
       widget: runner(endless),
       check: (s) => {
@@ -169,15 +170,24 @@ export default {
         if (s.error === 'RecursionError') return 'Still no way out: every call makes another one. Before the `print`, test for `n == 0` and `return`.';
         if (s.error) return 'The program stopped with an error. Read the message, fix the line and run it again.';
         const printed = s.stdout.trim();
-        if (printed === '3\n2\n1') return true;
+        if (printed === '3\n2\n1') {
+          const program = run(s.code);
+          if (program.error || !program.functions.includes('countdown')) return 'Keep the countdown function. The checker calls it with other starting numbers.';
+          let recurred = false;
+          const five = program.call('countdown(5)', { onCall: (_, self) => { if (self) recurred = true; } });
+          if (five.error || five.stdout.trim() !== '5\n4\n3\n2\n1') return 'Try starting at 5. Each call should print its own number and pass on one less.';
+          const zero = program.call('countdown(0)');
+          if (zero.error || zero.stdout.trim()) return 'Try starting at 0. Return immediately without printing or calling again.';
+          return recurred || 'The numbers are right. This exercise asks for recursion. Keep the call to `countdown` with one less and repair the stopping case.';
+        }
         if (printed === '3\n2\n1\n0') return 'Nearly: the 0 should not be printed. Test for the base case **before** the `print`.';
         return 'The output should be `3`, `2` and `1`, each on a line of its own.';
       },
       solution: { code: repaired },
       hints: ['The function needs a case in which it does **not** call itself.', 'Make these the first two lines of the body: `if n == 0:` and, indented under it, `return`.'],
       explain: [
-        `Without a base case every call makes another: 3, 2, 1, 0, -1, -2… Python stops the program with a **${endlessError.type}** once too many calls are waiting. Real Python allows about a thousand; Learntopia stops at 200.`,
-        'The cure is always the same. Make sure one case returns **without** calling again, and that every call moves towards that case.',
+        `Without a base case every call makes another: 3, 2, 1, 0, -1, -2… Python stops the program with a **${endlessError.type}** once too many calls are waiting. Learntopia limits the chain to 200 calls. The limit in other Python environments can differ.`,
+        'Here the missing piece is a case that returns **without** calling again. A long chain can also hit the limit even with a correct stopping rule.',
       ].join('\n\n'),
     },
     {
@@ -361,8 +371,8 @@ export default {
       review: true,
       title: 'Your turn: reverse, recursively',
       text: [
-        'Write `reverse(text)` with recursion and **no loop**. The idea: the reverse of `"stop"` is the reverse of `"top"`, followed by `"s"`.',
-        '- Base case: the empty string is its own reverse. It is already in the starter.\n- Recursive case: reverse everything after the first character, `text[1:]`, and put the first character at the end.',
+        'Write `reverse(text)` so `reverse("stop")` returns `"pots"`. Use recursion. Leave loops and built-in reversal shortcuts out of this exercise.',
+        'The starter handles the empty string. Replace the last `return` in the function. What smaller input could the function use next?',
       ].join('\n\n'),
       starter: py`
         def reverse(text):
@@ -382,7 +392,7 @@ export default {
       `,
       rows: 7,
       tests: [
-        { call: 'reverse("stop")', expect: 'pots' },
+        { call: 'reverse("stop")', expect: 'pots', recursive: true },
         { call: 'reverse("a")', expect: 'a' },
         { call: 'reverse("")', expect: '' },
       ],
@@ -394,11 +404,8 @@ export default {
         { pattern: /\b(for|while)\b/, message: 'That works, but this task asks for recursion: no loop. Let `reverse` call itself on a shorter string.' },
         { pattern: /\[\s*:\s*:\s*-\s*1\s*\]|\breversed\s*\(/, message: 'A handy shortcut, but this task asks you to write the recursion yourself. Let `reverse` call itself on a shorter string.' },
       ],
-      require: [
-        { pattern: /^[ \t]+.*(?<![\w.])reverse\s*\(/m, message: 'The results are right, but `reverse` never calls itself. This task asks for recursion.' },
-      ],
       hints: [
-        'The rest of the string is `text[1:]`, and the first character is `text[0]`.',
+        'Try peeling off the first character. The reverse of `"stop"` is the reverse of `"top"` followed by `"s"`. Use `text[1:]` for the rest and `text[0]` for the first character.',
         'The last line becomes `return reverse(text[1:]) + text[0]`.',
       ],
       explain: '`reverse("stop")` is `reverse("top") + "s"`, which is `reverse("op") + "t" + "s"`, and so on until the string is empty. Each call peels one character off the front and sticks it on the back of whatever the smaller call returns.',
@@ -408,9 +415,9 @@ export default {
       type: 'info',
       title: 'Boxes inside boxes',
       text: [
-        'A list can hold numbers and smaller lists, which hold numbers and still smaller lists. You cannot know in advance how deep it goes, so no fixed number of nested loops will do. Recursion copes with **any** depth.',
+        'A list can hold both numbers and lists. Recursion follows that nesting. The **depth** still matters. Each call waits for its inner list and too many waiting calls reach the interpreter’s limit.',
         '`isinstance(item, list)` asks: is this item itself a list? The answer is `True` or `False`.',
-        ':::example\n`count` counts the numbers in a nested list. A plain number adds 1. An item that is a list is a smaller version of the same problem, so the function hands it to **itself** and adds what comes back. A list with no lists inside it makes no further call: that is the base case.\n:::',
+        ':::example\n`count` counts the numbers in a nested list. For a number, add 1. For an inner list, the function hands it to **itself** and adds the count that comes back. A list with no lists inside it makes no further call: that is the base case.\n:::',
       ].join('\n\n'),
       figure: example(counting, 'A recursive function in an editor that counts the numbers in a nested list, calling itself for every item that is a list. Its output: True False, then 5.'),
     },
@@ -419,7 +426,7 @@ export default {
       type: 'fill',
       title: 'Add them all up',
       text: [
-        'The same idea with a different job: this function should **add up** the numbers in a nested list, however deep it goes.',
+        'This function should **add up** the numbers in the nested list shown here.',
         '`isinstance(item, list)` asks: is this item itself a list? Fill the gaps so that `total([1, [2, 3], [4, [5]]])` gives 15.',
       ].join('\n\n'),
       template: [
@@ -435,7 +442,7 @@ export default {
         '```',
       ].join('\n'),
       hints: ['A plain number is simply added.', 'A list inside the list is a smaller version of the same problem. Which function works out the total of a list of this kind?'],
-      explain: 'When an item is itself a list, the function hands it to… itself, and adds whatever comes back. `sum(item)` would do for one level, but it fails on `[4, [5]]`, which has another list inside. The recursive call handles any depth, because every inner list is a smaller version of the same problem.',
+      explain: 'For `[4, [5]]`, the inner call returns 5. The next call adds 4 and returns 9. A plain `sum(item)` here tries to add the list `[5]` to a number, which raises a TypeError.',
     },
     {
       id: 'code-flatten',
@@ -504,7 +511,7 @@ export default {
       solution: { code: fib(20) },
       explain: [
         `\`fib(10)\` takes ${calls10} calls, but \`fib(20)\` takes **${thousands(calls20)}**: ten steps further, and more than a hundred times the work. Every call that has not reached the base case makes two more, and the same small questions are answered again and again. Try 25, and Learntopia gives up.`,
-        'Recursion made this code short. It did not make it fast. Getting the same answers without the repeated work, by remembering them, is a strategy you will meet in the algorithms courses.',
+        'Both `fib(4)` and `fib(3)` ask for `fib(2)`. Saving that result the first time would avoid repeating its calls. That is the idea behind memoisation.',
       ].join('\n\n'),
     },
     {
@@ -523,7 +530,7 @@ export default {
     },
   ],
   recap: [
-    'A **recursive** function calls itself on a smaller input.',
+    'A **recursive** function calls itself. Check whether its next input moves closer to a stopping case.',
     'It needs a **base case** that answers without a further call. Without one, the calls pile up until a RecursionError stops them.',
     'Every call has its own variables and waits for the call it made. The answers come back in reverse order.',
     'Recursion suits data that contains smaller copies of itself, such as lists inside lists. It can be slow when it repeats the same work.',

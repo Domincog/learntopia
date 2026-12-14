@@ -104,7 +104,7 @@ export default {
           const a = rng.int(14, 49) * 2;
           const ans = a * 5;
           return {
-            text: `Use the ×5 shortcut (halve, then × 10) to compute **${a} × 5** mentally.`,
+            text: `Work out **${a} × 5** in your head.`,
             answer: ans,
             wrong: cleanWrong(ans, [
               [a / 2, 'You halved the number—now multiply by 10.'],
@@ -119,7 +119,7 @@ export default {
           const a = q * 4;
           const ans = a * 25;
           return {
-            text: `Use the ×25 shortcut (divide by 4, then × 100) to compute **${a} × 25** mentally.`,
+            text: `Work out **${a} × 25** in your head.`,
             answer: ans,
             wrong: cleanWrong(ans, [
               [q * 10, 'Multiply by 100 (two zeros), not 10: 25 is a quarter of 100.'],
@@ -133,7 +133,7 @@ export default {
           const ans = rng.int(14, 68);
           const a = ans * 5;
           return {
-            text: `Use the ÷5 shortcut (double, then ÷ 10) to compute **${a} ÷ 5** mentally.`,
+            text: `Work out **${a} ÷ 5** in your head.`,
             answer: ans,
             wrong: cleanWrong(ans, [
               [a * 2, 'You doubled it—now divide by 10 (drop the trailing zero).'],
@@ -147,7 +147,7 @@ export default {
           const a = rng.int(16, 48);
           const ans = a * 4;
           return {
-            text: `Use the ×4 shortcut (double twice) to compute **${a} × 4** mentally.`,
+            text: `Work out **${a} × 4** in your head.`,
             answer: ans,
             wrong: cleanWrong(ans, [
               [a * 2, 'You doubled once (× 2)—double a second time to get × 4.'],
@@ -162,7 +162,7 @@ export default {
         const five = rng.pick([15, 35, 45]);
         const ans = even * five;
         return {
-          text: `Halve one factor and double the other to compute **${even} × ${five}** mentally.`,
+          text: `Work out **${even} × ${five}** in your head.`,
           answer: ans,
           wrong: cleanWrong(ans, [
             [half * five, 'You halved the first number without doubling the second.'],
@@ -234,7 +234,7 @@ export default {
           const b = round === 50 ? rng.pick([12, 14, 16, 18, 22, 24]) : (round >= 30 ? rng.int(11, 18) : rng.int(12, 24));
           const ans = a * b;
           return {
-            text: `Use round-and-subtract to compute **${a} × ${b}** mentally.`,
+            text: `Work out **${a} × ${b}** in your head.`,
             answer: ans,
             wrong: cleanWrong(ans, [
               [round * b + b, `You added ${b} instead of subtracting it. ${a} is 1 *less* than ${round}.`],
@@ -251,7 +251,7 @@ export default {
           const b = round >= 30 ? rng.int(11, 18) : rng.int(12, 24);
           const ans = a * b;
           return {
-            text: `Split **${a}** into **${round} + 1** to compute **${a} × ${b}** mentally.`,
+            text: `Work out **${a} × ${b}** in your head.`,
             answer: ans,
             wrong: cleanWrong(ans, [
               [round * b - b, `You subtracted ${b} instead of adding it.`],
@@ -265,7 +265,7 @@ export default {
           const b = rng.int(13, 34);
           const ans = 12 * b;
           return {
-            text: `Split **12** into **10 + 2** to compute **12 × ${b}** mentally.`,
+            text: `Work out **12 × ${b}** in your head.`,
             answer: ans,
             wrong: cleanWrong(ans, [
               [10 * b + 2, `Add 2 × ${b} = ${2 * b}, not just 2.`],
@@ -279,7 +279,7 @@ export default {
         const b = rng.int(12, 42) * 2;
         const ans = 15 * b;
         return {
-          text: `Compute **15 × ${b}** mentally using the ×15 split (×10 plus half of that).`,
+          text: `Work out **15 × ${b}** in your head.`,
           answer: ans,
           wrong: cleanWrong(ans, [
             [10 * b + b / 2, `Half of 10 × ${b} is ${5 * b}, not ${b / 2}.`],
@@ -340,7 +340,7 @@ export default {
         const d = rng.pick([3, 4, 6, 7, 8, 9]);
         const q = rng.int(16, 48);
         if (q % 10 === 0) return {
-          text: `Divide mentally by chunking friendly multiples: **${d * (q + 3)} ÷ ${d}**`,
+          text: `Work out **${d * (q + 3)} ÷ ${d}** in your head.`,
           answer: q + 3,
           wrong: cleanWrong(q + 3, [[q, 'Check the leftover piece after the round multiple.']]),
           hints: [`Start with ${d * q} ÷ ${d} = ${q}.`, `What is left over?`],
@@ -350,11 +350,11 @@ export default {
         const tens = Math.floor(q / 10) * 10;
         const ones = q % 10;
         return {
-          text: `Divide mentally by peeling off a friendly multiple of ${d}: **${total} ÷ ${d}**`,
+          text: `Work out **${total} ÷ ${d}** in your head.`,
           answer: q,
           wrong: cleanWrong(q, [
-            [q - 1, 'Close—recheck the leftover division carefully.'],
-            [q + 1, 'Close—recheck the leftover division carefully.'],
+            [q - 1, `That many groups use ${total - d}, leaving another ${d}.`],
+            [q + 1, `That many groups of ${d} would use ${total + d}, one group too many.`],
             [tens, `That only divides ${d * tens}. Divide the remaining ${d * ones} by ${d} too.`],
           ]),
           hints: [
@@ -414,7 +414,7 @@ export default {
           const d3 = right + 5;
           const sumDigits = (x) => String(x).split('').reduce((t, c) => t + Number(c), 0);
           return {
-            text: 'A prize fund is split equally among **9** staff with no remainder. Which total could be the prize fund? (Use the digit-sum test.)',
+            text: 'An organiser shares identical tokens equally among **9** people with none left. Which total could she have started with?',
             options: [
               { text: fmt(right), correct: true },
               { text: fmt(d1), why: `Digits of ${d1} sum to ${sumDigits(d1)}, which is not a multiple of 9.` },
@@ -430,7 +430,7 @@ export default {
           const right = h + lastRight;
           const bads = [h + lastRight + 2, h + lastRight - 2, h + lastRight + 6].map((v) => (v % 4 === 0 ? v + 2 : v));
           return {
-            text: 'Items are packed strictly in boxes of **4** with none left over. Which count is possible? (Check only the last two digits.)',
+            text: 'Boxes hold **4** jars each. All the boxes are full and no jars are left over. Which total is possible?',
             options: [
               { text: fmt(right), correct: true },
               { text: fmt(bads[0]), why: `Its last two digits (${String(bads[0]).slice(-2)}) do not divide cleanly by 4.` },

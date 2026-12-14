@@ -99,7 +99,7 @@ export default {
           const B = b * 10 ** zb;
           const ans = A * B;
           return {
-            text: `Compute **${fmt(A)} × ${fmt(B)}** mentally by multiplying the leading digits and counting trailing zeros.`,
+            text: `Work out **${fmt(A)} × ${fmt(B)}** in your head.`,
             answer: ans,
             wrong: cleanWrong(ans, [
               [ans / 10, `You are short by one zero! Count ${za} zero(s) on ${fmt(A)} plus ${zb} zero(s) on ${fmt(B)} (and any zero from ${a} × ${b} = ${a * b}).`],
@@ -120,7 +120,7 @@ export default {
         const A = q * b * 10 ** (zB + zExtra);
         const ans = A / B;
         return {
-          text: `Cancel matching trailing zeros first, then compute **${fmt(A)} ÷ ${fmt(B)}** mentally.`,
+          text: `Work out **${fmt(A)} ÷ ${fmt(B)}** in your head.`,
           answer: ans,
           wrong: cleanWrong(ans, [
             [ans * 10, `Cancel ${zB} trailing zero(s) from *both* numbers: ${fmt(A / 10 ** zB)} ÷ ${b}.`],
@@ -324,7 +324,7 @@ export default {
         const smallBase = Math.floor(exactVal / 100) * 10 + ud;
         const dTiny = smallBase === exactVal ? exactVal + bigShift + 1000 : smallBase;
         return {
-          text: `Use **estimation + last-digit check** to pick the exact value of **${a} × ${b}** (do not compute it in full!):`,
+          text: `Which option equals **${a} × ${b}**?`,
           options: [
             { text: fmt(exactVal), correct: true },
             { text: fmt(dWrongDigit), why: `Close in size, but ${unitsDigit(a)} × ${unitsDigit(b)} = ${unitsDigit(a) * unitsDigit(b)} ends in **${ud}**, not ${unitsDigit(dWrongDigit)}.` },
@@ -377,11 +377,11 @@ export default {
         const d2 = Math.max(1, Math.round(roundedTrue / 10));
         const d3 = Math.round(roundedTrue * 1.65);
         return {
-          text: `Which whole number is closest to **${fmt(numer)} ÷ ${fmt(denom)}**? (Use compatible rounded numbers—no long division needed!)`,
+          text: `Which of these estimates comes closest to **${fmt(numer)} ÷ ${fmt(denom)}**?`,
           options: [
             { text: fmt(roundedTrue), correct: true },
-            { text: fmt(d1), why: `Ten times too big! Cancel matching zeros in the compatible pair **${fmt(cleanTop)} ÷ ${dRound}** first.` },
-            { text: fmt(d2), why: `Ten times too small! Recount the remaining zeros in **${fmt(cleanTop)} ÷ ${dRound}**.` },
+            { text: fmt(d1), why: `About ten times the size you need. Cancel matching zeros in **${fmt(cleanTop)} ÷ ${dRound}** first.` },
+            { text: fmt(d2), why: `About a tenth of the size you need. Recount the remaining zeros in **${fmt(cleanTop)} ÷ ${dRound}**.` },
             { text: fmt(d3), why: `Too high: compare **${fmt(numer)} ÷ ${denom}** with the nearby compatible division **${fmt(cleanTop)} ÷ ${dRound}**.` },
           ],
           hints: [
@@ -412,7 +412,7 @@ export default {
         const dec3 = exactVal + 2; // right ballpark, wrong last digit
         const fmtMoney = (v) => `\\$${fmt(v)}`;
         return {
-          text: `An office orders **${qty}** chairs at **${fmtMoney(unitPrice)}** each. Using estimation, rounding direction, and the last-digit check, what is the exact total bill?`,
+          text: `An office orders **${qty}** chairs at **${fmtMoney(unitPrice)}** each. Which total is on the bill?`,
           options: [
             { text: fmtMoney(exactVal), correct: true },
             { text: fmtMoney(dec1), why: `Impossible! Both ${qty} < ${rQty} and ${fmtMoney(unitPrice)} < ${fmtMoney(rPrice)}, so the bill MUST be strictly less than ${rQty} × ${fmtMoney(rPrice)} = ${fmtMoney(upperEst)}.` },

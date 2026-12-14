@@ -21,6 +21,8 @@
  *   feedback: ({ stdout, source, result, check }) => 'message' | null
  *            (check: the failing check — { kind, label, expected, actual, error, set })
  *
+ *   calls: ['helper'] or recursive: true on an individual test when using
+ *   the helper or practising recursion is an explicit part of the task.
  * Any test (and require / forbid entry) may carry its own `message`.
  */
 import { run, syntaxError, codeOnly, pyRepr, toPy } from './minipy.js';
@@ -120,11 +122,25 @@ function runTest(step, source, test, baseResult) {
   const hasSet = test.set && typeof test.set === 'object';
   const prefix = hasSet ? `With \`${inputsLabel(test.set).replace(/`/g, "'")}\`: ` : '';
   const options = { maxSteps: step.maxSteps, inputs: hasSet ? test.set : undefined };
+  const missing = new Set(test.calls || []);
+  let needsRecursion = !!test.recursive;
+  const onCall = missing.size || needsRecursion ? (name, selfCall) => {
+    missing.delete(name);
+    if (selfCall) needsRecursion = false;
+  } : undefined;
+  // Check the requested technique only after the result matches. For a call
+  // test, a demo at the end of the starter cannot satisfy the requirement.
+  function passed() {
+    check.ok = true;
+    if (missing.size) check.unused = [...missing];
+    if (needsRecursion) check.noRecursion = true;
+    return check;
+  }
   const check = { label: test.label || null, ok: false, hidden: !!test.hidden, expected: null, actual: null, message: null, error: null, set: hasSet ? test.set : null };
 
   // A test without `call` looks at what the whole program prints.
   if (test.call == null) {
-    const result = hasSet ? run(source, options) : baseResult;
+    const result = hasSet || onCall ? run(source, { ...options, onCall }) : baseResult;
     check.label = check.label || (hasSet ? inputsLabel(test.set) : 'Output');
     check.expected = normalizeOutput(test.stdout);
     check.actual = normalizeOutput(result.stdout);
@@ -135,7 +151,7 @@ function runTest(step, source, test, baseResult) {
       return check;
     }
     if (result.error) { check.error = result.error; check.actual = result.error.text; check.message = prefix + describeRuntimeError(result.error); return check; }
-    if (check.actual === check.expected) { check.ok = true; return check; }
+    if (check.actual === check.expected) return passed();
     const diff = describeOutputDiff(result.stdout, test.stdout);
     check.message = prefix ? prefix + diff.charAt(0).toLowerCase() + diff.slice(1) : diff;
     return check;
@@ -147,7 +163,7 @@ function runTest(step, source, test, baseResult) {
   check.label = check.label || (hasSet ? `${inputsLabel(test.set)} → ${expr}` : expr);
   check.kind = 'call';
   if (result.error) { check.error = result.error; check.actual = result.error.text; check.message = prefix + describeRuntimeError(result.error); return check; }
-  const got = result.call(expr, { maxSteps: step.maxSteps });
+  const got = result.call(expr, { maxSteps: step.maxSteps, onCall });
   const fnName = (/^\s*([A-Za-z_]\w*)\s*\(/.exec(expr) || [])[1];
   const isCall = !!fnName;
   if (got.error) {
@@ -174,7 +190,7 @@ function runTest(step, source, test, baseResult) {
   check.actual = wantsValue || wantsRepr ? got.repr : normalizeOutput(got.stdout);
   const valueOk = (!wantsValue || valuesMatch(got.value, test.expect)) && (!wantsRepr || got.repr === test.repr);
   const outOk = !wantsOut || normalizeOutput(got.stdout) === normalizeOutput(test.stdout);
-  if (valueOk && outOk) { check.ok = true; return check; }
+  if (valueOk && outOk) return passed();
   if (!valueOk) {
     const printed = normalizeOutput(got.stdout);
     const expectedText = wantsRepr ? test.repr : expectedRepr(test.expect);
@@ -272,13 +288,21 @@ export function gradeCode(step, source) {
     return out;
   }
 
+  for (const check of out.checks) {
+    if (!check.unused && !check.noRecursion) continue;
+    out.rule = { calls: check.unused, recursive: check.noRecursion };
+    out.message = check.unused
+      ? `The results match. This task also asks you to call ${check.unused.map((name) => code(name)).join(' and ')}. Check where the result of each function is used.`
+      : 'The results match, but no function called itself in this check. Use a recursive call on a smaller input.';
+    return out;
+  }
   out.status = 'pass';
   return out;
 }
 
 /* --------------------------------------------------------------- validate */
 
-const TEST_KEYS = new Set(['call', 'expect', 'repr', 'stdout', 'set', 'label', 'message', 'hidden']);
+const TEST_KEYS = new Set(['call', 'expect', 'repr', 'stdout', 'set', 'label', 'message', 'hidden', 'calls', 'recursive']);
 
 /**
  * Check a code step against itself. Returns a list of problems (empty when
@@ -301,6 +325,10 @@ export function checkCodeStep(step) {
     if (t.call != null && typeof t.call !== 'string') problems.push(`${where}: "call" must be a string of Python`);
     if (t.call == null && typeof t.stdout !== 'string') problems.push(`${where} needs "call" (an expression) or "stdout"`);
     if (t.call != null && !('expect' in t) && typeof t.repr !== 'string' && typeof t.stdout !== 'string') problems.push(`${where} (${t.call}) needs "expect", "repr" or "stdout"`);
+    if (t.calls != null && (!Array.isArray(t.calls) || !t.calls.length || !t.calls.every((name) => typeof name === 'string' && /^[A-Za-z_]\w*$/.test(name)))) {
+      problems.push(`${where}: "calls" needs a list of function names`);
+    }
+    if (t.recursive != null && typeof t.recursive !== 'boolean') problems.push(`${where}: "recursive" must be a boolean`);
     if (t.set != null && (typeof t.set !== 'object' || Array.isArray(t.set))) problems.push(`${where}: "set" must be an object of variable values`);
   });
   for (const rule of [...ruleList(step.require), ...ruleList(step.forbid)]) {

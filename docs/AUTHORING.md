@@ -344,6 +344,7 @@ Keep these short, and never put three in a row.
 - Mark the right option with `correct: true`, or give `answer: <index>` on the step and write options as plain strings.
 - `why` is the feedback shown when *that* option is chosen. Write one for every wrong option that reflects a real misconception.
 - Check the spoken alternatives too. If the difference is capitalisation or the number of punctuation marks in sample output, give each option an unambiguous plain-text `spoken` label, such as “Hello, capital H only”. This supplies the accessible name and the Read aloud wording for that option. Keep it equivalent to what is visible.
+- For an image-only choice, Read aloud uses the option’s `figure.alt`. Describe what distinguishes the options without naming the right answer. If the question itself depends on a diagram, set `speakAlt: true` on that figure to read its description before the choices. Give the data a learner needs, such as the cells in each row of a pattern, and keep the rule in a hint.
 - Options are shuffled unless `shuffle: false` (use that for ordered options such as numbers in sequence, or True/False).
 - Short options are laid out in two columns automatically; force with `columns: 1`.
 - An option may have a `figure` (a small read-only widget) instead of, or as well as, `text`. With picture options leave `text` empty or set `shuffle: false`, because the letters A–D are assigned after shuffling. Photographs as options (`figure: photo(MEDIA[…], { alt })`) are laid out as a grid of cards; see [IMAGES.md](IMAGES.md#as-answer-options).

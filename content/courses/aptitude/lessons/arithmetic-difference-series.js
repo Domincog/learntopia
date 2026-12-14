@@ -31,20 +31,13 @@ export default {
     {
       id: 'teach-first-diff',
       type: 'info',
-      title: 'Always check the first differences first',
+      title: 'Which rule fits the list?',
       text: `
-        A **sequence** is an ordered list of numbers; each number in the list is called a **term**.
+        A **sequence** is an ordered list. Each entry is a **term**. A short list can fit more than one rule. For **1, 2, 3**, adding one gives **4** next. Adding the last two terms gives **5**. You need a clue about the rule or another term to tell the two apart.
 
-        Whenever you meet a number sequence on a test, your **very first move** is to subtract each term from the next to find the **first differences** (the gaps between neighbours):
+        A useful first check is the **first differences**. Subtract each term from the one after it.
 
-        - If every gap is the **same positive number** (like **+7, +7, +7**), keep adding it!
-        - If every gap is the **same negative number** (like **−6, −6, −6**), the minus sign simply means the sequence steps **down** by 6 each time.
-
-        :::example
-        Find the next term of **41, 35, 29, 23, ?**:
-        - Gaps: $35 - 41 = -6$, $29 - 35 = -6$, $23 - 29 = -6$.
-        - Every step subtracts **6**, so the next term is **23 − 6 = 17**.
-        :::
+        For **41, 35, 29, 23** the gaps are **35 − 41 = −6**, **29 − 35 = −6** and **23 − 29 = −6**. If the step stays fixed, the next term is **23 − 6 = 17**.
       `,
       figure: {
         type: 'series-diff', terms: [41, 35, 29, 23], missing: true, show: ['diff1'], static: true,
@@ -64,7 +57,7 @@ export default {
         const terms = Array.from({ length: 5 }, (_, i) => start + i * step);
         const ans = start + 5 * step;
         return {
-          text: `Find the next number in this sequence:\n\n${seqText([...terms, null])}`,
+          text: `Continue with a fixed step.\n\n${seqText([...terms, null])}`,
           answer: ans,
           wrong: cleanWrong(ans, [
             [terms[4] - step, `Check the direction! The sequence is going **${down ? 'down' : 'up'}** by ${mag} each step.`],
@@ -141,7 +134,7 @@ export default {
         const ans = terms[4] + nextGap;
         const gaps = [d1, d1 + d2, d1 + 2 * d2, d1 + 3 * d2];
         return {
-          text: `Use first and second differences to find the next term:\n\n${seqText([...terms, null])}`,
+          text: `What comes next if the gaps stay fixed or change by the same amount each time?\n\n${seqText([...terms, null])}`,
           answer: ans,
           wrong: cleanWrong(ans, [
             [terms[4] + prevGap, `You added the *previous* gap (+${prevGap}) again. Notice the gaps grow by +${d2} each step, so the next gap is +${nextGap}.`],
@@ -194,7 +187,7 @@ export default {
           const shown = full.map((v, i) => (i === hole ? null : v));
           const ans = full[hole];
           return {
-            text: `Find the missing number in the **middle** of this sequence:\n\n${seqText(shown)}`,
+            text: `Which number fills the gap? The steps are fixed or change by the same amount each time.\n\n${seqText(shown)}`,
             answer: ans,
             wrong: cleanWrong(ans, [
               [full[hole - 1] - d, `Check the direction: each step changes by ${d > 0 ? `+${d}` : d}.`],
@@ -224,7 +217,7 @@ export default {
         const g3 = d1 + 3 * d2;
         const g4 = d1 + 4 * d2;
         return {
-          text: `Find the missing middle number (check BOTH neighbours!):\n\n${seqText(shown)}`,
+          text: `Which number fills the gap? The steps are fixed or change by the same amount each time.\n\n${seqText(shown)}`,
           answer: ans,
           wrong: cleanWrong(ans, [
             [Math.round((full[1] + full[3]) / 2), `Taking the exact midpoint gives equal gaps, but notice the later gaps (+${g3}, +${g4}) are *growing* by +${d2} each time!`],
@@ -241,22 +234,13 @@ export default {
     {
       id: 'teach-fib',
       type: 'info',
-      title: 'Sum of the previous two terms (Fibonacci-style)',
+      title: 'Adding the previous two terms',
       text: `
-        Sometimes neither 1st nor 2nd differences look steady—instead, **every term is the sum of the two terms directly before it**!
+        Try **2, 5, 7, 12, 19, 31**. The gaps are **3, 2, 5, 7, 12**. Set aside the first gap. The next four gaps repeat the start of the list.
 
-        :::example
-        Sequence: **2, 5, 7, 12, 19, 31, ?**
-        - **2 + 5 = 7**
-        - **5 + 7 = 12**
-        - **7 + 12 = 19**
-        - **12 + 19 = 31**
-        - Next term: **19 + 31 = 50**!
-        :::
+        That happens because **7 − 5 = 2**, or **2 + 5 = 7**. Check the same idea further along. **5 + 7 = 12**, **7 + 12 = 19** and **12 + 19 = 31**.
 
-        :::tip How to spot it quickly
-        Check the first differences of **2, 5, 7, 12, 19, 31**: they are **3, 2, 5, 7, 12**—**the exact same sequence shifted over!** Whenever the difference row repeats the original sequence, each term is the sum of the two before it.
-        :::
+        This is a *Fibonacci-style* rule. Starting with the third term, add the two just before it. Next comes **19 + 31 = 50**.
       `,
     },
     {
@@ -271,7 +255,7 @@ export default {
         for (let i = 0; i < 4; i++) t.push(t[t.length - 1] + t[t.length - 2]);
         const ans = t[4] + t[5];
         return {
-          text: `Find the next number in this sequence:\n\n${seqText([...t, null])}`,
+          text: `Which number comes next? Try a steady change in the steps or a sum of earlier neighbours.\n\n${seqText([...t, null])}`,
           answer: ans,
           wrong: cleanWrong(ans, [
             [t[5] + (t[5] - t[4]), `Look closely: the gaps (${t[1] - t[0]}, ${t[2] - t[1]}, ${t[3] - t[2]}, ${t[4] - t[3]}, ${t[5] - t[4]}) are not constant—try adding the two previous terms!`],
@@ -298,7 +282,7 @@ export default {
           const d = rng.pick([6, 7, 8, 9, -4, -5, -6]);
           const s = d < 0 ? rng.int(4 * Math.abs(d) + 8, 65) : rng.int(10, 40);
           terms = Array.from({ length: 5 }, (_, i) => s + i * d);
-          correctRule = 'Constant first difference (same step every time)';
+          correctRule = 'The gap stays the same each time';
           exp = `Every gap is identically **${d > 0 ? `+${d}` : d}**, so it is a constant-difference sequence.`;
         } else if (kind === 'second') {
           const s = rng.int(2, 12);
@@ -307,28 +291,29 @@ export default {
           terms = [s];
           let g = d1;
           for (let i = 0; i < 4; i++) { terms.push(terms[terms.length - 1] + g); g += d2; }
-          correctRule = 'Constant second difference (the gaps grow steadily)';
+          correctRule = 'The gap grows by a fixed positive amount';
           exp = `The 1st differences are **+${d1}, +${d1 + d2}, +${d1 + 2 * d2}, +${d1 + 3 * d2}**, growing by a steady **+${d2}** each step.`;
         } else {
           const a = rng.int(2, 6);
           const b = rng.int(a + 2, a + 7);
           terms = [a, b, a + b, a + 2 * b, 2 * a + 3 * b];
-          correctRule = 'Sum of the previous two terms (Fibonacci-style)';
+          correctRule = 'Add the previous two terms to get the next';
           exp = `Check: **${terms[0]} + ${terms[1]} = ${terms[2]}**, **${terms[1]} + ${terms[2]} = ${terms[3]}**, and **${terms[2]} + ${terms[3]} = ${terms[4]}**.`;
         }
         const diffs = [terms[1] - terms[0], terms[2] - terms[1], terms[3] - terms[2], terms[4] - terms[3]];
+        const miss = terms.findIndex((v, i) => i >= 2 && terms[i - 2] + terms[i - 1] !== v);
         const whyFor = {
-          'Constant first difference (same step every time)': `Check the first two gaps: ${diffs[0]} and ${diffs[1]} are not equal.`,
-          'Constant second difference (the gaps grow steadily)': `Check the gaps (${diffs.join(', ')}): the gaps between them do not grow by a constant step.`,
-          'Sum of the previous two terms (Fibonacci-style)': `Check ${terms[0]} + ${terms[1]} = ${terms[0] + terms[1]}, which does not match ${terms[2]} (or check all five terms).`,
+          'The gap stays the same each time': `The gaps are ${diffs.join(', ')}. At least two differ.`,
+          'The gap grows by a fixed positive amount': `The gaps are ${diffs.join(', ')}. Compare how much each gap grows. You need the same increase above zero each time.`,
+          'Add the previous two terms to get the next': miss < 0 ? undefined : `At term ${miss + 1}, ${terms[miss - 2]} + ${terms[miss - 1]} = ${terms[miss - 2] + terms[miss - 1]}. The list has ${terms[miss]} there.`,
         };
         const allRules = [
-          'Constant first difference (same step every time)',
-          'Constant second difference (the gaps grow steadily)',
-          'Sum of the previous two terms (Fibonacci-style)',
+          'The gap stays the same each time',
+          'The gap grows by a fixed positive amount',
+          'Add the previous two terms to get the next',
         ];
         return {
-          text: `Inspect all five terms of **${seqText(terms)}**. Which rule governs it?`,
+          text: `Which rule fits all five terms of **${seqText(terms)}**?`,
           columns: 1,
           options: allRules.map((rule) => ({
             text: rule,
@@ -381,10 +366,10 @@ export default {
     },
   ],
   recap: [
-    'Always start a number sequence by writing the **1st differences** (gaps between neighbouring terms).',
+    'Try the **first differences** between neighbouring terms. A rule needs to fit every step. A short list may fit several rules.',
     'If the 1st differences grow or shrink steadily, take the **2nd differences** (gaps between gaps).',
     'When the **?** sits in the **middle**, always verify your answer against **both** its left and right neighbours.',
-    'If the 1st differences repeat the original sequence itself, each term is the **sum of the two previous terms**.',
+    'To test a **sum of two** rule, add neighbours and compare with the following term. Check every pair that has a term after it.',
   ],
   next: 'Next: what to do when differences explode or swing wildly—multipliers, two-step rules, squares/cubes, and alternating strands.',
 };

@@ -59,6 +59,91 @@ async function fits(selector, minWidth = 1) {
   }
 }
 
+// Use the editor, including its on-screen keys. The auto-solver sets the
+// whole value and bypasses selection, indentation and scrolling.
+async function runThenEdit() {
+  const area = page.locator('.py-editor-input');
+  const run = page.locator('.py-run-bar .btn-blue');
+  const check = page.locator('.player-primary');
+  const starter = await area.inputValue();
+  const answer = starter.replace('["S", "M"]', '["S", "M", "L", "XL"]');
+  await area.fill(answer);
+  await run.tap();
+  assert.ok(await check.isEnabled());
+  assert.equal((await page.locator('.py-out-text').innerText()).split('\n').length, 12);
+  // A previous successful run cannot be submitted after the program is edited.
+  await area.fill(starter);
+  assert.ok(await check.isDisabled());
+  assert.equal(await page.locator('.py-out-text').count(), 0);
+  assert.match(await page.locator('.py-out-empty').innerText(), /Run it/);
+  await area.fill(answer);
+  assert.ok(await check.isDisabled());
+  await run.tap();
+  await check.tap();
+  await page.locator('.player-bottom[data-state="correct"]').waitFor({ timeout: 3000 });
+}
+
+async function editPython(fontScale) {
+  const area = page.locator('.py-editor-input');
+  const tab = page.getByRole('button', { name: 'Tab (indent)' });
+  const colon = page.getByRole('button', { name: 'Insert : (colon)' });
+  const starter = await area.inputValue();
+  const frame = () => page.evaluate(() => new Promise((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+
+  await area.fill('if mark == "#":  # comment');
+  await area.press('Enter');
+  assert.ok((await area.inputValue()).endsWith('\n    '));
+  await frame();
+  const point = await tab.boundingBox();
+  await page.mouse.move(point.x + 10, point.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(point.x - 15, point.y);
+  await page.mouse.up();
+  assert.ok((await area.inputValue()).endsWith('\n    '), 'Dragging across a key typed a character');
+  await tab.evaluate((b) => b.click());
+  assert.ok((await area.inputValue()).endsWith('\n        '));
+
+  await area.fill('print("row")\n'.repeat(20));
+  await area.press('Control+End');
+  await area.pressSequentially('print(42)');
+  await frame();
+  const position = await area.evaluate((el) => {
+    const scroll = el.closest('.py-editor-scroll');
+    const last = scroll.querySelector('.py-line:last-child').getBoundingClientRect();
+    const number = scroll.querySelector('.py-editor-gutter span:last-child').getBoundingClientRect();
+    return {
+      font: parseFloat(getComputedStyle(el).fontSize),
+      aligned: el.scrollTop === 0 && scroll.scrollTop > 0 && Math.abs(last.top - number.top) < 1,
+      visible: last.bottom <= Math.min(scroll.getBoundingClientRect().bottom,
+        document.querySelector('.player-bottom').getBoundingClientRect().top) + 1,
+    };
+  });
+  assert.ok(position.font >= 0.95 * 16 * fontScale - 0.1 && position.aligned && position.visible, JSON.stringify(position));
+  await area.fill('x'.repeat(55));
+  await area.press('End');
+  await page.keyboard.type('y');
+  await frame();
+  assert.ok(await area.evaluate((el) => !el.scrollLeft && el.closest('.py-editor-scroll').scrollLeft > 0));
+  await area.press('Home');
+  await frame();
+  assert.ok(await page.locator('.py-editor-scroll').evaluate((el) => el.scrollLeft < 8)); // 14px inset before column 1
+
+  await area.fill(starter + '\nelse');
+  await area.press('End');
+  await colon.tap();
+  assert.equal(await area.inputValue(), starter + '\nelse:');
+  assert.ok(await area.evaluate((el) => document.activeElement === el));
+  await area.press('Enter');
+  await page.keyboard.type('print("Fail")');
+  assert.equal(await area.inputValue(), starter + '\nelse:\n    print("Fail")');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Tab');
+  assert.ok(await area.evaluate((el) => document.activeElement !== el));
+  await page.locator('.player-primary').tap();
+  await page.locator('.player-bottom[data-state="correct"]').waitFor({ timeout: 3000 });
+}
+
 try {
   for (const fontScale of [1, 1.3]) {
     await page.goto(base + 'robots.txt');
@@ -91,6 +176,10 @@ try {
     await openStep('logic', 'if-then', 'wason');
     await solve('predict');
     await fits('.wc-slot');
+    await openStep('python', 'decisions', 'code-pass');
+    await editPython(fontScale);
+    await openStep('python-2', 'loop-patterns', 'pairs');
+    await runThenEdit();
     await openStep('python-2', 'nested-data', 'parsons');
     await fits('.sort-list');
     await solve();

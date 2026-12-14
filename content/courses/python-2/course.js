@@ -20,17 +20,17 @@ export default {
     {
       title: 'Working with data',
       lessons: [
-        { id: 'strings', title: 'Text Is a Sequence', summary: 'Index it, slice it, split it, join it: strings behave like lists you cannot change.', minutes: 20 },
-        { id: 'loop-patterns', title: 'Loops With a Purpose', summary: 'Most loops are one of a few patterns. Learn to see which one a problem needs.', minutes: 23 },
-        { id: 'nested-data', title: 'Data Inside Data', summary: 'Grids and records: lists of lists, lists of dictionaries, and how to walk through them.', minutes: 23 },
+        { id: 'strings', title: 'Text Is a Sequence', summary: 'Index it, slice it, split it, join it: strings behave like lists you cannot change.', minutes: 21 },
+        { id: 'loop-patterns', title: 'Loops With a Purpose', summary: 'Most loops are one of a few patterns. Learn to see which one a problem needs.', minutes: 26 },
+        { id: 'nested-data', title: 'Data Inside Data', summary: 'Grids and records: lists of lists, lists of dictionaries, and how to walk through them.', minutes: 26 },
       ],
     },
     {
       title: 'Programs with structure',
       lessons: [
-        { id: 'functions-in-depth', title: 'Functions That Work Together', summary: 'Split a problem into small functions with one job each, and connect them.', minutes: 23 },
-        { id: 'recursion', title: 'Functions That Call Themselves', summary: 'A function can solve a problem by handing a smaller copy of it to itself.', minutes: 19 },
-        { id: 'build-a-program', title: 'Build Something Real', summary: 'Edge cases, tests, and a complete program built one function at a time.', minutes: 20 },
+        { id: 'functions-in-depth', title: 'Functions That Work Together', summary: 'Split a problem into small functions with one job each, and connect them.', minutes: 27 },
+        { id: 'recursion', title: 'Functions That Call Themselves', summary: 'A function can solve a problem by handing a smaller copy of it to itself.', minutes: 21 },
+        { id: 'build-a-program', title: 'Build Something Real', summary: 'Edge cases, tests, and a complete program built one function at a time.', minutes: 22 },
       ],
     },
   ],

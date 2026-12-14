@@ -225,7 +225,8 @@ test('the course has six lessons, each with review steps, a hands-on step and a 
   assert.doesNotMatch(bigO, /square it/);
   for (const [id, lesson] of Object.entries(lessons)) {
     const reviews = lesson.steps.filter((s) => s.review).length;
-    assert.ok(reviews >= 2 && reviews <= 4, `${id}: ${reviews} review steps`);
+    // Separate the selection trace from bubble sort, and bounds from exact step counts.
+    assert.ok(reviews >= 2 && reviews <= (['sorting', 'big-o'].includes(id) ? 5 : 4), `${id}: ${reviews} review steps`);
     assert.ok(lesson.steps.some((s) => s.type === 'interact'), `${id}: has an interact step`);
     assert.ok(lesson.recap.length >= 3, `${id}: recap`);
   }
@@ -446,7 +447,8 @@ test('trace (generated): walking the worded program from the worded start lands 
 });
 
 test('find-largest and the other order steps list their lines in a working order', () => {
-  // Run the "largest" recipe as written: it must return the maximum of any list.
+  // A maximum needs a nonempty input, including singletons and all-negative lists.
+  assert.match(raw('what-is-an-algorithm', 'find-largest').text, /nonempty/);
   const lines = raw('what-is-an-algorithm', 'find-largest').items;
   assert.deepEqual(lines, ['set largest to first number', 'for each other number:', '  if number > largest:', '    set largest to number', 'output largest']);
   const rng = makeRng(8);
@@ -640,26 +642,51 @@ test('next-check (generated): the keyed card is the middle of what a real binary
   assert.deepEqual([...stages].sort(), [0, 1, 2]);
 });
 
-test('binary-search recipe: carried out line by line it finds every item, within the promised number of looks', () => {
+test('a last comparison can find the target or leave no candidates', () => {
+  const cases = new Set();
+  const sizes = new Set();
+  for (let seed = 1; seed <= 300; seed++) {
+    const s = resolveStep(raw('binary-search', 'last-check'), makeRng(seed));
+    const [target, ...values] = ints(s.text);
+    assert.ok(values.length >= 5 && isSorted(values));
+    const check = (row) => {
+      if (row.length === 0) return [];
+      const i = Math.ceil(row.length / 2) - 1;
+      const x = row[i];
+      return x === target ? [x] : [x, ...check(x < target ? row.slice(i + 1) : row.slice(0, i))];
+    };
+    const seen = check(values);
+    assert.equal(s.answer, seen.length);
+    assert.deepEqual(ints(s.explain), [...seen, seen.length]);
+    assert.equal(s.explain.includes('missing'), !values.includes(target));
+    cases.add(values.includes(target));
+    sizes.add(seen.length);
+  }
+  assert.equal(cases.size, 2);
+  assert.deepEqual([...sizes].sort(), [1, 2, 3, 4]);
+});
+
+test('binary-search recipe: empty, missing, and present targets all stop within the bound', () => {
   const lines = raw('binary-search', 'recipe').items;
-  assert.match(lines[0], /^Look at the middle item/);
-  assert.match(lines[1], /stop: found/);
-  assert.match(lines[2], /too small.*everything before it/);
-  assert.match(lines[3], /^Otherwise.*everything after it/);
-  assert.match(lines[4], /^Go back to the first step/);
-  for (const n of [1, 2, 7, 100]) {
+  assert.match(lines[0], /no items.*missing.*stop/);
+  assert.match(lines[1], /^Look at the middle item/);
+  assert.match(lines[2], /matches.*found.*stop/);
+  assert.match(lines[3], /too small.*everything before it/);
+  assert.match(lines[4], /^Otherwise.*everything after it/);
+  assert.match(lines[5], /^Repeat/);
+  for (const n of [0, 1, 2, 7, 100]) {
     const list = ascending(n).map((v) => v * 3);
-    for (const want of list) {
+    for (let want = 0; want <= n * 3 + 1; want++) {
       let part = list.slice();
       let looks = 0;
-      for (;;) {
+      while (part.length) {
         const mid = Math.floor((part.length - 1) / 2);
         looks++;
         if (part[mid] === want) break;
         part = part[mid] < want ? part.slice(mid + 1) : part.slice(0, mid);
-        assert.ok(part.length > 0);
       }
-      assert.ok(looks <= binarySearchWorst(n));
+      assert.equal(part.length > 0, list.includes(want));
+      assert.ok(looks <= (n ? binarySearchWorst(n) : 0));
     }
   }
 });
@@ -790,6 +817,22 @@ test('double (generated): the keyed "about" is the offered value nearest the tru
     assert.ok(Math.abs(exact / now - 4) < 0.1, 'about four times the work');
     assert.deepEqual(ints(/exact count is \$(.*)\$/.exec(step.explain)[1].replace(/\{,\}/g, ',').replace(/\\div 2/, '')), [twice, twice - 1, exact]);
   }
+});
+
+test('selection sort after two rounds tests the displaced items, including when there is no swap', () => {
+  const rows = new Set();
+  for (const s of variants('sorting', 'after-two', 2000)) {
+    const work = ints(s.text);
+    assert.deepEqual(work.slice().sort(), [1, 2, 3, 4, 5]);
+    rows.add(work.join());
+    for (let i = 0; i < 2; i++) {
+      const j = work.indexOf(Math.min(...work.slice(i)));
+      [work[i], work[j]] = [work[j], work[i]];
+    }
+    assert.deepEqual(ints(s.template), work);
+    assert.ok(s.explain.includes('**' + work.join(', ') + '**.'));
+  }
+  assert.equal(rows.size, 120);
 });
 
 test('worst-case (generated): bubble sort on a reversed row really makes that many swaps, and no row needs more', () => {
@@ -1003,19 +1046,23 @@ test('the comparison table, the hook and the million-card claims', () => {
   const moves = 20 * 1e6;
   const bubble = (1e6 * (1e6 - 1)) / 2;
   assert.ok(Math.abs(bubble / 5e11 - 1) < 0.001, 'about 500 billion');
-  assert.equal(moves / 1e9, 1 / 50, 'a fiftieth of a second at a billion steps a second');
-  assert.ok(bubble / 1e9 / 60 > 8 && bubble / 1e9 / 60 < 9, 'more than eight minutes');
-  assert.equal(Math.round(bubble / moves / 1000), 25, 'about 25,000 times less work');
-  assert.match(compare.explain, /about 25,000 times less work/);
+  assert.equal(Math.round(bubble / moves / 1000), 25);
+  assert.match(million.explain, /about 25,000 times the merge sort limit/);
+  assert.match(compare.text, /Merge sort, at most/);
+  for (const [n, , bound] of rows) {
+    for (let i = 0; i < 10; i++) assert.ok(mergeSort(rng.shuffle(ascending(n))).comparisons <= bound);
+  }
 });
 
 test('merge-sort recipe: run as written (recursively) it sorts, and its depth is the number of levels', () => {
-  assert.deepEqual(raw('divide-and-conquer', 'recursion').items, ['to sort a pile:', '  if it has 1 card: done', '  split it into two halves', '  sort each half this way', '  merge the two halves']);
+  assert.deepEqual(raw('divide-and-conquer', 'recursion').items, ['to sort a pile:', '  if it has 0 or 1 card: done', '  split it into two halves', '  sort each half this way', '  merge the two halves']);
   const sort = (pile) => {
     if (pile.length <= 1) return pile;
     const half = Math.floor(pile.length / 2);
     return mergePiles(sort(pile.slice(0, half)), sort(pile.slice(half))).out;
   };
+  assert.deepEqual(sort([]), []);
+  assert.deepEqual(sort([2, 1, 2, 1]), [1, 1, 2, 2]);
   const rng = makeRng(12);
   for (let k = 0; k < 40; k++) assert.ok(isSorted(sort(rng.shuffle(ascending(rng.int(1, 50))))));
 });
@@ -1096,7 +1143,7 @@ test('ten-times, doubling, crossover and the exponential safe', () => {
   assert.ok(Math.abs(30 * 24 * 3600 - 2.6e6) < 1e4, 'a month is about 2.6 million seconds');
 
   const hook = fixed('big-o', 'hook');
-  assert.equal(correctOf(hook)[0].text, 'About a fiftieth of a second');
+  assert.equal(correctOf(hook)[0].text, 'About 0.02 seconds');
   assert.equal(20e6 / 1e9, 0.02);
   assert.equal(20e9 / 1e9, 20, '20 seconds would be 20 billion steps');
 });
@@ -1121,11 +1168,29 @@ test('scale-up (generated): the keyed time follows from the stated growth law', 
     assert.match(step.explain, new RegExp(`= ${step.answer}\\$ ${unit}s\\.$`));
     assert.match(step.hints[0], new RegExp(`${factor} times as big`));
     for (const [value, why] of step.wrong) {
-      if (/would be right for \$O\(n\)\$/.test(why)) assert.equal(value, t * factor);
-      if (/would be right for \$O\(n\^2\)\$/.test(why)) assert.equal(value, t * factor * factor);
+      if (/fits work proportional to \$n\$/.test(why)) assert.equal(value, t * factor);
+      if (/fits work proportional to \$n\^2\$/.test(why)) assert.equal(value, t * factor * factor);
     }
   }
   assert.equal(kinds.size, 4);
+});
+
+test('a logarithmic bound does not specify the number of steps per halving', () => {
+  const seen = new Set();
+  for (const s of variants('big-o', 'same-label', 500)) {
+    const [cost, setup, small, large] = ints(s.text);
+    const price = (n) => {
+      let steps = setup;
+      while (n > 1) { steps += cost; n /= 2; }
+      return steps;
+    };
+    assert.ok([2, 4, 8].includes(large / small));
+    assert.equal(s.answer, price(large) - price(small));
+    assert.deepEqual(ints(s.explain).slice(2), [price(small), price(large), price(large) - price(small)]);
+    assert.ok(s.wrong.every(([v]) => v !== s.answer));
+    seen.add([cost, large / small].join());
+  }
+  assert.equal(seen.size, 18);
 });
 
 test('big-O labels: the matched and sorted jobs really grow that way (measured by running them)', () => {
@@ -1357,7 +1422,10 @@ test('queue, recipe and weights: the stated queue, a run of the five-line recipe
   assert.equal(correctOf(weights)[0].text, 'Through C: 2 edges, 7 km');
 
   const uses = fixed('graphs-bfs', 'uses');
-  assert.deepEqual(uses.options.map((o) => o.correct), [true, true, true, false, false]);
+  assert.deepEqual(uses.options.filter((o) => o.correct).map((o) => o.text.split(' ')[1]).sort(), ['clicks', 'flights', 'introductions']);
+  assert.deepEqual(uses.options.filter((o) => !o.correct).map((o) => o.text.split(' ')[1]).sort(), ['fare', 'travel']);
+  assert.match(raw('graphs-bfs', 'recipe').text, /Mark a node as found when it joins/);
+  assert.match(raw('graphs-bfs', 'recipe').explain, /reachable node/);
 });
 
 /* ======================================================================
@@ -1572,7 +1640,7 @@ test('teach before you ask, lesson 3: one pass shown, the count worked, the four
   for (const step of variants(L, 'double')) assert.ok(!/ sort 40 numbers\./.test(step.text), 'the worked example is not a question');
   assert.ok(at(L, 'teach-fourfold') < at(L, 'summary-match') && fourfold.figure.type === 'bars');
   // the terms of the closing match were all taught: selection sort is named in the step that runs it
-  assert.match(raw(L, 'selection').text, /\*\*find the smallest\*\*, put it first[\s\S]*\*\*selection sort\*\*/);
+  assert.match(raw(L, 'selection').text, /\*\*selection sort\*\*.*\*\*find the smallest\*\*.*swap it with the first loose bar/);
   assert.ok(at(L, 'selection') < at(L, 'summary-match'));
   assert.match(raw(L, 'recipe').text, /indented lines belong to the line above them/);
 });
@@ -1611,15 +1679,16 @@ test('teach before you ask, lesson 4: merging named and worked, levels counted, 
   const rec = teaches(L, 'teach-recursion', 'recursion', [/\*\*recursive\*\*/, /\*\*easy case\*\*/, /does not go round in circles/]);
   assert.ok(at(L, 'teach-recursion') < at(L, 'three-parts'), '"easy case" is explained before it is matched');
   const code = fenced(rec.text);
-  assert.equal(code.length, 5);
+  assert.equal(code.length, 6);
   assert.match(code[0], /^to find a name in a sorted list:$/);
   assert.match(code[code.length - 1], /^\s+find the name in that half$/, 'the last line uses the recipe itself');
-  assert.match(code[2], /^\s+if it is the one: done$/, 'the third line is the easy case, as the text says');
-  assert.match(rec.text, /Its last line is the whole recipe again[\s\S]*Here that is the third line/);
+  assert.match(code[1], /^\s+if the list is empty: missing$/);
+  assert.match(code[3], /^\s+if it is the one: done$/);
+  assert.match(rec.text, /Line 2 stops when the list is empty.*Line 4 stops on a match/);
   assert.notDeepEqual(code, raw(L, 'recursion').items);
   assert.doesNotMatch(raw(L, 'recursion').explain, /is called \*\*recursive\*\*/);
   // log2 is put into words where it first appears
-  assert.match(raw(L, 'both-halves').explain, /written \$\\log_2 n\$: how many times \$n\$ can be halved before 1 is left/);
+  assert.match(raw(L, 'both-halves').explain, /written \$\\log_2 n\$.*8 items.*3 halvings.*check that last item/);
 });
 
 test('teach before you ask, lesson 5: the four growth laws, the labels, a worked scaling, and the evidence in the prompts', () => {
@@ -1719,7 +1788,7 @@ test('teach before you ask, lesson 6: the words for graphs, layers finished in o
   assert.match(raw(L, 'recipe').text, /"while" repeats its indented lines for as long as its test is true/);
 
   // what BFS measures is stated on a screen before the question about its uses, with other examples than the ones asked
-  const fewest = teaches(L, 'teach-fewest', 'uses', [/\*\*fewest edges\*\*/, /only when every edge counts the same/, /different lengths or costs/, /\*\*Dijkstra's algorithm\*\*/]);
+  const fewest = teaches(L, 'teach-fewest', 'uses', [/\*\*fewest edges\*\*/, /each move costs one point/, /different lengths or costs/, /nonnegative costs.*\*\*Dijkstra’s algorithm\*\*/]);
   assert.equal(at(L, 'teach-fewest'), at(L, 'weights') + 1);
   assert.doesNotMatch(raw(L, 'weights').explain, /Dijkstra/);
   assert.deepEqual(ints(fewest.figure.alt.replace(/Towns A and B/, '')), [12, 3, 4]);

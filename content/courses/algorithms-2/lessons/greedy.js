@@ -14,9 +14,12 @@ const STRETCH_FAIL = firstGreedyFailure(STRETCH);
 /** Coin sets (smallest coin 1) for which greedy sometimes uses too many coins, with the amounts where it does. */
 const TRAPS = [[1, 3, 4], [1, 4, 5], [1, 5, 6], [1, 4, 6], [1, 6, 10], [1, 7, 10]].map((coins) => {
   const best = minCoinsTable(coins, 24);
-  const amounts = [];
-  for (let a = 2; a <= 24; a++) if (greedyChange(coins, a).length > best[a]) amounts.push(a);
-  return { coins, amounts };
+  const matches = [], failures = [];
+  for (let a = coins[2] + 1; a <= 24; a++) {
+    if (coins[2] === 4 && a === 6) continue; // the worked counterexample
+    (greedyChange(coins, a).length > best[a] ? failures : matches).push(a);
+  }
+  return { coins, matches, failures };
 });
 
 const sumText = (coins) => coins.join(' + ');
@@ -37,22 +40,14 @@ export default {
       type: 'choice',
       mode: 'predict',
       shuffle: false,
-      title: 'The lazy cashier',
-      text: `
-        A cashier gives change the quick way: hand over the **biggest coin that still fits**, then the biggest that fits what is left, and so on. No planning, no going back.
-
-        **Does that always use the fewest coins possible?**
-      `,
+      title: 'Making change',
+      text: 'A cashier has unlimited supplies of each coin, including 1s. To pay an exact amount the cashier repeatedly takes the **biggest coin that still fits**. **Does this always use the fewest coins?**',
       options: [
-        { text: 'Yes, whatever coins the country has' },
-        { text: 'For some sets of coins yes, for others no', correct: true },
-        { text: 'No: it is only ever a rough guess' },
+        { text: 'Yes, for every set of coins' },
+        { text: 'It depends on the set of coins', correct: true },
+        { text: 'No, it can fail for every set' },
       ],
-      explain: `
-        It depends on the coins. With coins of 1, 5, 10 and 25 the quick way is always best. With other sets of coins it can go wrong.
-
-        This lesson is about that kind of rule: fast, tempting, sometimes exactly right and sometimes a trap.
-      `,
+      explain: 'With only 1s and 5s the rule works. Exchanging five 1s for a 5 always saves four coins. Once fewer than five 1s are left, exchanging in the other direction would only add coins. What if the cashier also has 10s and 25s?',
     },
     {
       id: 'teach-rule',
@@ -94,7 +89,7 @@ export default {
       explain: `
         ${sumText(PAY_GREEDY)} = ${PAY}: **${PAY_GREEDY.length} coins**, and no way of paying ${PAY} uses fewer.
 
-        You probably did not plan anything. You reached for the 25s first, then the 10, and let the small coins fill the gap.
+        Why can’t six coins work? The bigger coins are all multiples of 5, so we need at least three 1s. That leaves 65 to make with at most three coins. Even 25 + 10 + 10 falls short. With two 25s the last coin would have to be 15, and there is no 15.
       `,
     },
     {
@@ -102,14 +97,14 @@ export default {
       type: 'info',
       title: 'Greedy algorithms',
       text: `
-        What you just did is a **greedy algorithm**:
+        Biggest coin first is a **greedy algorithm**.
 
         - At every step, take the option that looks best **right now**.
         - Never reconsider a choice once it is made.
 
-        Compare that with backtracking, which undoes choices all the time. Greedy never looks back, so it is fast: one pass, and the answer is there.
+        A backtracking search can undo a choice. A greedy method commits to it. Finding the next choice can still take time, for instance if we have to sort a list first.
 
-        The catch is in the words "looks best right now". Whether a string of locally best choices adds up to the best answer overall depends on the problem.
+        For the cashier the local choice is the biggest coin that fits. The overall goal is to use as few coins as possible.
       `,
     },
     {
@@ -188,14 +183,14 @@ export default {
       type: 'info',
       title: 'One grab can spoil the rest',
       text: `
-        Greedy grabbed the 4 because it looked best at that moment. That one choice ruled the best answer out, and greedy never goes back, so it never found out. To beat it, **hold back on the biggest coin**.
+        With 1, 3 and 4, paying 6 with a 4 leaves 2. Two smaller coins are then unavoidable. Try a different set. Does it help to **hold back on the biggest coin**?
 
         :::example Coins of ${listAnd(SHOW_TRAP.coins)}. Pay ${SHOW_TRAP.amount}.
         - Greedy: ${sumText(TRAP_GREEDY)}. **${TRAP_GREEDY.length} coins.**
         - With no 8 at all: ${sumText(TRAP_BEST)}. **${TRAP_BEST.length} coins.**
         :::
 
-        An example on which a rule fails is called a **counterexample**. With 1, 5, 10 and 25 the greedy rule has none. With 1, 3 and 4 it has one at 6. **A greedy rule needs a reason, not just a good feeling.**
+        An example on which a rule fails is called a **counterexample**. These examples rule out the claim that biggest coin first works with every set of coins. They leave open what happens with other amounts. With 1, 3 and 4, paying 7 as 4 + 3 is optimal.
       `,
       figure: { type: 'coin-change', coins: SHOW_TRAP.coins, target: SHOW_TRAP.amount, paid: TRAP_GREEDY, static: true, alt: `The greedy payment of ${SHOW_TRAP.amount} in a tray: ${TRAP_GREEDY.length} coins, ${listAnd(TRAP_GREEDY)}.` },
     },
@@ -205,30 +200,28 @@ export default {
       review: true,
       gen: (rng) => {
         const trap = rng.pick(TRAPS);
-        const amount = rng.pick(trap.amounts);
+        const amount = rng.pick(rng.int(0, 2) ? trap.failures : trap.matches);
         const greedy = greedyChange(trap.coins, amount);
         const best = bestChange(trap.coins, amount);
-        const big = trap.coins[2];
-        const count = (list) => list.filter((c) => c === big).length;
+        const [, middle, big] = trap.coins;
+        // For each feasible number of big coins, only the middle and 1s remain.
+        const totals = [];
+        for (let k = 0; k * big <= amount; k++) {
+          const left = amount - k * big;
+          totals.push(k + Math.floor(left / middle) + left % middle);
+        }
+        const beaten = greedy.length > best.length;
         return {
-          text: `
-            A country has coins of **${listAnd(trap.coins)}**. The greedy rule pays **${amount}** as ${sumText(greedy)}: that is ${greedy.length} coins.
-
-            What is the **smallest number of coins** that pays ${amount} exactly?
-          `,
+          text: `You can use any number of coins of **${listAnd(trap.coins)}**. What is the **smallest number of coins** that pays ${amount} exactly?`,
           answer: best.length,
-          wrong: [
-            [greedy.length, `That is the greedy answer. Here it is not the best one: try using ${count(greedy) === 1 ? `no ${big} at all` : `fewer ${big}s`}.`],
-          ],
+          wrong: beaten ? [
+            [greedy.length, `Biggest first gives ${sumText(greedy)}. Try using fewer coins of ${big} and making up the difference with ${middle}s.`],
+          ] : [],
           hints: [
-            `Greedy uses ${plural(count(greedy), `coin of ${big}`, `coins of ${big}`)}. You may use fewer of them.`,
-            `Try paying ${amount} with ${count(best) === 0 ? `no ${big} at all` : plural(count(best), `coin of ${big}`, `coins of ${big}`)}.`,
+            `Try each possible number of ${big}s, from zero up to ${totals.length - 1}. What remains each time?`,
+            `For each remainder, take all the ${middle}s that fit. Each one replaces ${middle} coins of 1. Count all three kinds of coin.`,
           ],
-          explain: `
-            ${sumText(best)} = ${amount}: **${plural(best.length, 'coin')}** instead of greedy's ${greedy.length}.
-
-            Greedy took as many ${big}s as it could, and that left an awkward remainder. The best answer holds back on the biggest coin.
-          `,
+          explain: `${sumText(best)} = ${amount}. That takes **${plural(best.length, 'coin')}**.\n\nWith ${listAnd(totals.map((_, k) => k))} coins of ${big}, the lowest possible total coin counts are ${listAnd(totals)}, respectively. For each remainder we use as many ${middle}s as fit, then 1s. ${beaten ? `Greedy uses ${greedy.length} coins.` : 'Here greedy matches the minimum.'}`,
         };
       },
     },
@@ -258,7 +251,7 @@ export default {
       explain: `
         ${listAnd(RUNS.finish)}: **${BEST_ROOM} meetings**, and no choice of five fits.
 
-        You found that by trying things out. A greedy algorithm would follow one fixed rule instead. But which rule?
+        Could we find a full schedule by following one fixed rule? Compare choosing by start time, length and finish time.
       `,
     },
     {
@@ -297,11 +290,11 @@ export default {
       type: 'info',
       title: 'Why earliest finish is safe',
       text: `
-        Earliest finish first found all ${BEST_ROOM} meetings here. It can be **proved** to find a best answer on every timetable. The idea is a swap.
+        Earliest finish first found all ${BEST_ROOM} meetings here. For one room, fixed times and no setup time, we can **prove** the rule maximises the number of meetings. The idea is a swap.
 
         Take any schedule, say one that starts with E (${clock(MEETING.E.start)} to ${clock(MEETING.E.end)}). Swap E for ${RUNS.finish[0]}, the meeting that finishes earliest (the picture). ${RUNS.finish[0]} ends no later than E did, so every later meeting still fits, and the schedule is just as big.
 
-        So booking the earliest finisher first never loses anything. The same swap works for the second meeting, the third, and so on. This is called an **exchange argument**.
+        Start with a schedule holding as many meetings as possible. The same swap preserves that count. Now repeat with the requests that fit after the first booking. This is called an **exchange argument**.
       `,
       figure: { type: 'meeting-picker', meetings: MEETINGS, from: 9, to: 18, booked: [RUNS.finish[0]], static: true, alt: `The eight meeting requests as bars on a time line from 9 to 18. ${RUNS.finish[0]}, from ${clock(MEETING[RUNS.finish[0]].start)} to ${clock(MEETING[RUNS.finish[0]].end)}, is booked. E, from ${clock(MEETING.E.start)} to ${clock(MEETING.E.end)}, overlaps it and ends later.` },
     },
@@ -309,23 +302,15 @@ export default {
       id: 'why-finish',
       type: 'choice',
       review: true,
-      title: 'A rule with a reason',
-      text: `
-        To fit as many meetings as possible into one room, the rule "book the meeting that **finishes earliest**, then the earliest-finishing one that still fits, and so on" always gives a best answer. That can be proved.
-
-        **What is the idea behind the proof?**
-      `,
+      title: 'Swapping the first booking',
+      text: 'A full room schedule starts with a meeting from 09:30 to 11:00. You replace it with an 08:00 to 10:45 meeting. Bookings can touch. **Which fact alone guarantees that every later meeting still fits?**',
       options: [
-        { text: 'Take any best schedule. Swapping its first meeting for the one that finishes earliest never causes a clash, so the greedy choice loses nothing', correct: true },
-        { text: 'The meeting that finishes earliest is always the shortest one', why: 'Not so. A long meeting that starts very early can finish before a short one that starts late.' },
-        { text: 'It has been tried on many timetables and never failed', why: 'Examples can show that a rule fails. They cannot show that it always works: the next timetable might be the bad one.' },
-        { text: 'Greedy rules always give the best answer when the choices are sorted first', why: 'Sorting by start time or by length is also "sorted first", and both of those rules can fail.' },
+        { text: 'The new meeting ends by 11:00.', correct: true },
+        { text: 'The new meeting starts by 09:30.', why: 'An 08:00 start could still run until noon and block an 11:00 meeting.' },
+        { text: 'The new meeting lasts over two hours.', why: 'Duration does not fix the end time. A 09:00 to 11:45 meeting could displace the next booking.' },
+        { text: 'The two meetings overlap at 10:00.', why: 'A replacement from 10:00 to 12:00 would also overlap the first meeting, yet might clash with the next one.' },
       ],
-      explain: `
-        The meeting that finishes first leaves the most room for everything after it. If a best schedule starts with some other meeting, swap that one for the earliest finisher: it ends no later, so nothing else is disturbed, and the schedule is just as big.
-
-        Repeat the argument for the second meeting, the third, and so on. This kind of **exchange argument** is how greedy rules are proved correct.
-      `,
+      explain: 'Every remaining meeting starts at 11:00 or later. The replacement ends at 10:45, so even a meeting at 11:00 still fits. Repeating this swap shows why earliest finish preserves the best possible count. A different goal, such as rental income, needs a fresh argument.',
     },
     {
       id: 'schedule',
@@ -366,8 +351,32 @@ export default {
           explain: `
             Earliest finish first books ${listAnd(greedy.map((m) => `${m.id} (until ${clock(m.end)})`))}: **${best} ${what}**.
 
-            No schedule can hold more: it has been proved that this rule always books as many as possible.
+            The first booking leaves the room free at ${clock(greedy[0].end)}. No other first choice can leave more time. The same reasoning applies to each gap after that.
           `,
+        };
+      },
+    },
+    {
+      id: 'room-income',
+      type: 'numeric',
+      review: true,
+      title: 'One room for hire',
+      gen: (rng) => {
+        const first = rng.int(3, 7) * 10;
+        const last = rng.int(3, 7) * 10;
+        const pair = first + last;
+        const long = pair + rng.pick([-20, -10, 10, 20]);
+        const answer = Math.max(long, pair);
+        const other = Math.min(long, pair);
+        return {
+          text: `Choose non-overlapping bookings for one room. One may start as another ends. **What is the most you can earn in pounds?**\n\n- 09:00 to 10:00 pays £${first}.\n- 10:00 to 12:00 pays £${last}.\n- 09:30 to 11:30 pays £${long}.`,
+          answer,
+          wrong: [
+            [pair + long, 'The 09:30 booking overlaps both other bookings. It needs the room to itself.'],
+            [other, long > pair ? 'Two bookings fill more time. Compare their combined fees with the 09:30 offer.' : 'Check the two bookings that meet at 10:00. You can earn both fees.'],
+          ],
+          hints: ['List the bookings that can share the day.', 'Compare the fee for 09:30 with the combined fees of 09:00 and 10:00.'],
+          explain: `Earliest finish takes two bookings for £${first} + £${last} = £${pair}. The 09:30 booking rules out both and pays £${long}. ${long > pair ? 'Taking just one pays more this time.' : 'Here the most bookings also bring in the most money.'} The best income is **£${answer}**.`,
         };
       },
     },
@@ -396,7 +405,7 @@ export default {
       explain: `
         **${STRETCH_FAIL}**: greedy pays ${sumText(greedyChange(STRETCH, STRETCH_FAIL))}, which is ${greedyChange(STRETCH, STRETCH_FAIL).length} coins. But ${sumText(bestChange(STRETCH, STRETCH_FAIL))} does it with ${bestChange(STRETCH, STRETCH_FAIL).length}.
 
-        Below 12 only the coins 1 and 5 are in play, and greedy is fine with those. For 12, 13 and 14 the 12 really is the right first coin. One counterexample is enough to show that a greedy rule cannot be trusted.
+        Below 12, each 5 replaces five 1s. For 12, 13 and 14, using the 12 takes one, two and three coins respectively. Without the 12 those amounts need four, five and six coins. So 15 is the first failure.
       `,
     },
     {
@@ -408,17 +417,17 @@ export default {
         **What would you tell them before they rely on it?**
       `,
       model: `
-        Three examples prove nothing. "Biggest coin first" passes any number of tests with coins of 1, 5, 10 and 25, and still fails for 6 with coins of 1, 3 and 4.
+        Those examples tell us where the rule worked. Try to break it without changing the rules. With coins of 1, 3 and 4, biggest first works for 3, 4 and 5, then fails for 6.
 
-        A greedy rule is trustworthy only when there is an argument that the locally best choice can never spoil the best overall answer, like the swap argument for "earliest finish first". Without such an argument, look hard for a counterexample, or use a method that considers more than one option.
+        If an exact answer is needed for every input, look for a proof. Could you replace the first choice in an optimal solution with the greedy choice and keep the same score? Can you repeat the swap for the rest?
       `,
     },
   ],
   recap: [
-    'A **greedy algorithm** takes the option that looks best right now and never goes back. That makes it fast.',
-    'Sometimes greedy is provably best: biggest coin first with coins of 1, 5, 10, 25, or earliest finish first for booking a room.',
+    'A **greedy algorithm** takes the option that looks best right now and commits to it. Choosing can still take time.',
+    'Earliest finish maximises the number of fixed bookings for one room with no setup time. It can miss the highest income.',
     'Sometimes it fails: with coins of 1, 3, 4 it pays 6 as 4 + 1 + 1, although 3 + 3 is better.',
-    'So a greedy rule needs a **reason**. One counterexample sinks it; examples that work prove nothing.',
+    'One **counterexample** disproves a guarantee. A proof must cover every case in the claim.',
   ],
   next: 'Next: what to do when greedy fails. The trick is to solve every small case once, and write the answers down.',
 };

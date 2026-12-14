@@ -100,40 +100,32 @@ export default {
       type: 'info',
       title: 'A recipe a machine can follow',
       text: `
-        What you just wrote is an **algorithm**: a list of steps for getting a job done, where
+        An **algorithm** gives a method for solving a problem. For the robot, that problem was reaching the flag from a particular square.
 
-        - every step is something the machine **can do** (*forward*, *turn left*),
-        - every step is **exact**, with nothing left to judgement,
-        - the steps come in a **definite order**, and the list **ends**.
+        - Each step must be **exact** and something the machine **can do**.
+        - The instructions tell it which step to take next.
+        - It must **finish** for every input the method promises to handle.
 
-        A recipe that says "bake until golden" works for a person. A machine needs "bake for 12 minutes at 180 °C".
-
-        :::key
-        A machine has no common sense. It does exactly what the steps say: no more, no less.
-        :::
+        Suppose an oven can measure time and temperature. “Bake for 12 minutes at 180 °C” gives it two settings. “Bake until golden” needs another way to tell when to stop. What could the oven measure?
       `,
     },
     {
       id: 'precise-or-vague',
       type: 'bucket',
       review: true,
-      text: 'Which of these instructions are exact enough for a machine, and which only work if you have common sense?',
-      buckets: ['Exact enough', 'Needs common sense'],
+      text: 'A robot can count squares, turn by a given angle, measure liquid and set a timer. **Which commands can it follow as written?**',
+      buckets: ['Ready to run', 'Missing a rule'],
       items: [
         { text: 'Roll forward 3 squares', bucket: 0 },
         { text: 'Turn a quarter turn to the left', bucket: 0 },
         { text: 'Add 200 ml of water', bucket: 0 },
         { text: 'Wait 10 minutes', bucket: 0 },
-        { text: 'Go a bit further', bucket: 1, why: 'How far is "a bit"? A person guesses. A machine cannot.' },
-        { text: 'Add salt to taste', bucket: 1, why: 'A machine has no taste. It needs an amount.' },
-        { text: 'Stop when it looks done', bucket: 1, why: '"Looks done" is a judgement. A machine needs a test it can check, such as a time or a temperature.' },
-        { text: 'Tidy the room nicely', bucket: 1, why: '"Nicely" hides hundreds of decisions that nobody has spelled out.' },
+        { text: 'Roll 3 squares toward the best exit', bucket: 1, why: 'There is no rule for deciding which exit is best.' },
+        { text: 'Add 2 small splashes of water', bucket: 1, why: 'The robot knows the number of splashes. How much water is one splash?' },
+        { text: 'Stop when it looks done', bucket: 1, why: 'What tells this robot the job is done?' },
+        { text: 'Turn a little to the left', bucket: 1, why: 'How large an angle counts as a little?' },
       ],
-      explain: `
-        The exact ones say **what** to do and **how much**: 3 squares, a quarter turn, 200 ml, 10 minutes.
-
-        The others lean on judgement: *a bit*, *to taste*, *looks done*, *nicely*. People fill such gaps without noticing. A machine cannot.
-      `,
+      explain: '“Wait 10 minutes” gives a stopping test. “Stop when it looks done” needs a definition of done and a way to check it. A number alone may still leave a choice open. “Best exit” could mean the closest or the widest.',
     },
     {
       id: 'order-matters',
@@ -151,11 +143,7 @@ export default {
         'Pour off the water',
       ],
       labels: ['First', 'Last'],
-      explain: `
-        Same five steps, different order, different dinner: pour off the water first and nothing gets cooked.
-
-        In an algorithm the **order is part of the instructions**.
-      `,
+      explain: 'Put the pasta in after the water boils and start the ten minutes when the pasta goes in. Move the wait before that step and the pasta goes straight from the packet to the colander.',
     },
     {
       id: 'fix-bug',
@@ -186,7 +174,7 @@ export default {
       explain: `
         Command 4 said *left* where it should have said *right*. The robot noticed nothing odd. It turned left, rolled on and crashed, exactly as written.
 
-        Hunting down and repairing a mistake like this is called **debugging**. Every programmer does it, every day.
+        Finding and repairing a mistake like this is called **debugging**.
       `,
     },
     {
@@ -285,27 +273,24 @@ export default {
         | The old one | 8 | yes |
         | Yours | 5 | yes |
 
-        Both are **correct**. That is normal: most jobs have many correct algorithms, and we compare them by **counting steps**. The rest of this course is about one question: *which method gets the job done in the fewest steps?*
+        Both are **correct**. There are many correct algorithms for the same job. We can compare these two by **counting steps** because each turn and each forward move costs one command.
 
-        An algorithm is the method, not the way it is written down. The same exact steps can be given as robot commands, in plain words, as a diagram or in a programming language.
+        The same method can be given in plain words, as a diagram or in a programming language.
       `,
     },
     {
       id: 'what-counts',
       type: 'multi',
       review: true,
-      text: 'Which of these are true of **every** algorithm?',
+      text: 'A robot must deliver one parcel and stop. It might have to go around an obstacle. **Which requirements must the instructions meet?**',
       options: [
-        { text: 'Each step is exact, with nothing left to judgement', correct: true },
-        { text: 'The steps come in a definite order', correct: true },
-        { text: 'Sooner or later it finishes', correct: true },
-        { text: 'It has to be written in a programming language', why: 'A recipe, a knitting pattern or directions on paper can be an algorithm. What matters is that the steps are exact.' },
-        { text: 'It is the only correct method for its problem', why: 'Most problems have many correct algorithms. Some just take far fewer steps than others.' },
+        { text: 'The robot can carry out each action', correct: true },
+        { text: 'There is a rule for which step comes next', correct: true },
+        { text: 'Every allowed start leads to a finish', correct: true },
+        { text: 'The route uses the fewest possible turns', why: 'A longer route can still deliver the parcel. Counting turns compares solutions.' },
+        { text: 'Every trip must use the same commands', why: 'The obstacle can change which turn comes next. A rule can depend on what the robot senses.' },
       ],
-      explain: `
-        Exact steps, in a definite order, that come to an end: that is all an algorithm is.
-        It can be written in code, in words or as a diagram, and there is usually more than one for the same job.
-      `,
+      explain: 'Test a route with and without the obstacle. A rule like “turn left if blocked” lets the next move depend on what happens. A rule that leaves the robot circling forever fails the delivery job.',
     },
     {
       id: 'teach-loop',
@@ -335,13 +320,8 @@ export default {
       review: true,
       code: 'pseudo',
       stretch: true,
-      title: 'A first real algorithm',
-      text: `
-        A machine has to find the **largest number** in a list. It can look at only one number at a time,
-        and it keeps one number in its memory, under the name \`largest\`.
-
-        Arrange the lines into an algorithm that works for any list.
-      `,
+      title: 'Keep a running maximum',
+      text: 'A machine reads a list of numbers in order. It can remember one number under the name `largest`. Arrange the lines so the machine finds the **largest number** in any **nonempty** list, including one with only negative numbers.',
       items: [
         'set largest to first number',
         'for each other number:',
@@ -351,12 +331,12 @@ export default {
       ],
       hints: [
         'Before the machine can compare anything, it needs a first value to compare against.',
-        'The indented lines are done again and again, once for each number. The answer is only known when the list has ended.',
+        'The indented lines run once for each number after the first. The answer is only known when the list has ended.',
       ],
       explain: `
-        The machine walks along the list once, always holding on to the best number seen so far.
+        Try −8, −3, −5. The first value sets \`largest\` to −8. The second raises it to −3. The last leaves it at −3. Starting at zero would report a value that never appeared.
 
-        It works for 5 numbers or 5 million, and the work is easy to count: a list of $n$ numbers means looking at $n$ numbers. (The letter $n$ stands for "however many there are".)
+        After every check, \`largest\` holds the biggest number **seen so far**. A list of $n$ numbers needs $n$ reads and $n - 1$ comparisons. The first number needs no comparison.
       `,
     },
     {
@@ -377,7 +357,7 @@ export default {
   ],
   recap: [
     'An **algorithm** is a list of exact steps, in a definite order, that ends.',
-    'A machine has no common sense: it does what the steps *say*, not what you *meant*.',
+    'Trace a program by keeping track of what each step changes. On the grid that means both the square and the direction.',
     'The order of the steps is part of the algorithm.',
     'Different algorithms can do the same job. We compare them by **counting steps**.',
   ],

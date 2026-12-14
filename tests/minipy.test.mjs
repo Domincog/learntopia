@@ -448,7 +448,7 @@ test('RecursionError', () => {
 });
 
 test('the step budget stops runaway programs', () => {
-  const e = fails('while True:\n    pass', 'TimeoutError', 'Your program ran for too long — is there a loop that never ends?');
+  const e = fails('while True:\n    pass', 'TimeoutError', 'Your program ran for too long in this editor.');
   assert.ok(e.hint.length > 20);
   const r = run('n = 1\nwhile n < 5:\n    print(n)', { maxSteps: 5000 });
   assert.equal(r.error.type, 'TimeoutError');
@@ -518,6 +518,17 @@ test('run() result: globals, reprs, types', () => {
   assert.equal(bad.stdout, 'one\n');
   assert.deepEqual(bad.globals, { a: 1 });
   assert.equal(bad.error.phase, 'runtime');
+});
+
+test('call observation follows the function through an alias and is scoped to a run or expression', () => {
+  const program = [], expr = [];
+  const result = run('def count(n):\n    if n == 0:\n        return 0\n    return 1 + again(n-1)\nagain = count\ncount(1)', {
+    onCall: (...args) => program.push(args),
+  });
+  assert.equal(result.call('again(2)', { onCall: (...args) => expr.push(args) }).value, 2);
+  assert.equal(result.call('count(3)').value, 3);
+  assert.deepEqual(program, [['count', false], ['count', true]]);
+  assert.deepEqual(expr, [['count', false], ['count', true], ['count', true]]);
 });
 
 test('result.call() evaluates expressions in the final environment', () => {

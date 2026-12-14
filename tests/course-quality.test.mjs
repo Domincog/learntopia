@@ -7,7 +7,8 @@ test('internal course records point to live teaching, practice and review steps 
   for (const id of [
     'getting-started', 'learning', 'number-sense', 'algebra', 'geometry', 'functions',
     'trigonometry', 'calculus', 'calculus-2', 'probability', 'probability-2',
-    'number-theory', 'linear-algebra', 'logic', 'proofs',
+    'number-theory', 'linear-algebra', 'logic', 'proofs', 'aptitude',
+    'python', 'algorithms', 'python-2', 'algorithms-2',
   ]) assert.ok(courses.has(id), 'Missing course record for ' + id);
 });
 

@@ -52,7 +52,7 @@ export default {
       explain: `
         Only **${TREE4.solutions}**. Trying every possibility, one after another, is called **brute force**. Laying out 256 boards to find 2 is a lot of wasted work, and it gets worse quickly: with 8 queens there are ${group(8 ** 8)} boards and only ${TREE8.solutions} solutions.
 
-        You are about to find a solution with far less work than that.
+        If the first two queens share a column, would placing two more queens fix the clash?
       `,
     },
     {
@@ -75,9 +75,9 @@ export default {
         'A queen in a corner of row 1 never works here. Try the second square.',
       ],
       explain: `
-        You never laid out a hopeless board to the end. The moment a row had no square left, you undid your latest choice and tried the next one.
+        A dead end in the third row rules out every way of filling the fourth. One undo can save several tries.
 
-        Done strictly from left to right, this puts down ${FIRST4.puts} queens and takes ${FIRST4.backs} of them back before the first solution appears. Brute force would still be laying out its 256 boards, four queens each.
+        Done strictly from left to right, this puts down ${FIRST4.puts} queens and takes ${FIRST4.backs} of them back before the first solution appears. Finding every solution is a different job. For that comparison we need the whole tree.
       `,
     },
     {
@@ -96,7 +96,7 @@ export default {
     {
       id: 'tree-count',
       type: 'fill',
-      title: 'Count the work',
+      title: 'Count the positions',
       text: 'Count the boards in the tree. The empty board at the top does not count.',
       figure: queensTreeFigure(),
       template: `
@@ -108,7 +108,7 @@ export default {
       explain: `
         ${TREE4.perLevel.slice(1).join(' + ')} = **${TREE4.nodes} boards**, and ${TREE4.deadEnds} of them are dead ends.
 
-        Brute force looks at 256 complete boards. Backtracking never looks at more than these ${TREE4.nodes} partial ones, because every dead end cuts off everything that would have hung below it.
+        An exhaustive check of whole boards has 256 candidates. The tree counts every safe position reached, including solutions. Checking whether a square is safe also takes work. These counts alone cannot tell us how many seconds either method takes.
       `,
     },
     {
@@ -122,7 +122,7 @@ export default {
         1. Row 2: column 1 is safe. Row 3: column 3. Row 4: nothing is safe (the picture).
         2. Take back the queen in row 3. She has no other safe square, so the queen in row 2 comes back as well.
         3. The queen of row 2 moves on to column 2. Now row 3 has no safe square.
-        4. Row 2 has run out too. Only now does the queen in row 1 move.
+        4. Row 2 has run out too. Remove the queen in row 1. Column 4 was the last, so the search is complete.
         :::
       `,
       figure: { type: 'queens-board', n: 4, mode: 'view', queens: UNDO_BOARD, highlight: UNDO_BOARD.length, alt: 'A 4 by 4 board. Queens stand in row 1, column 4, in row 2, column 1 and in row 3, column 3. All four squares of row 4 are crossed out.' },
@@ -131,17 +131,13 @@ export default {
       id: 'what-next',
       type: 'choice',
       review: true,
-      text: `
-        Backtracking is solving the 4-queens puzzle row by row. Two queens are down, and every square of row 3 is under attack.
-
-        **What does it do next?**
-      `,
+      text: 'Place one queen per row on a 4 × 4 board, trying safe columns from left to right. Row 1 has a queen in column 1 and row 2 has one in column 3. No square in row 3 is safe. **Where does backtracking next place a queen?**',
       figure: { type: 'queens-board', n: 4, mode: 'view', queens: [0, 2], highlight: 2, alt: 'A 4 by 4 board. Queens stand in row 1, column 1 and in row 2, column 3. All four squares of row 3 are crossed out.' },
       options: [
-        { text: 'Take back the queen in row 2 and move her to the next safe square of row 2', correct: true },
-        { text: 'Clear the board and start again', why: 'That throws away work that may still be good. Only the latest choice is undone first.' },
-        { text: 'Take back the queen in row 1', why: 'Not yet. Row 2 still has a safe square that has not been tried: column 4.' },
-        { text: 'Put a queen on an attacked square of row 3 and fix it later', why: 'A board that already breaks the rule can never grow into a solution. That is exactly why the search turns back here.' },
+        { text: 'Row 2, column 4', correct: true },
+        { text: 'Row 1, column 2', why: 'Row 2 still has a safe square that has not been tried: column 4. Try it before changing row 1.' },
+        { text: 'Row 2, column 2', why: 'That square lies on the diagonal from the top left. It was ruled out before column 3.' },
+        { text: 'Row 3, column 4', why: 'That square lies diagonally below the queen in row 2. There is no legal placement in row 3 yet.' },
       ],
       explain: `
         Backtracking undoes the **most recent** choice first: the queen in row 2 moves on to her next safe square, column 4.
@@ -154,10 +150,10 @@ export default {
       type: 'info',
       title: 'What one dead end saves',
       text: `
-        Brute force cannot stop early. Backtracking can, and one early stop saves a great deal.
+        A search for one answer can stop at its first success. Suppose we want **all** the answers. Could we safely skip a whole group of boards?
 
         :::example A clash at the top of a 4 × 4 board
-        The queens in rows 1 and 2 attack each other (the picture). Brute force does not notice. It still fills the other 2 rows in every possible way: 4 squares for row 3 and, for each of them, 4 squares for row 4.
+        The first two queens share a diagonal. A program that tests only finished boards still fills the remaining rows in every possible way. There are 4 choices for row 3 and, for each of them, 4 for row 4.
 
         4 × 4 = **16** complete boards, every one of them useless.
         :::
@@ -178,9 +174,9 @@ export default {
         const placed = k === 2 ? 'The queens in rows 1 and 2 are down, and they attack each other.' : 'The queens in rows 1, 2 and 3 are down, and two of them attack each other.';
         return {
           text: `
-            Queens on a **${n} × ${n}** board, one queen in each row. ${placed}
+            Use a board of size **${n} × ${n}** with one queen in each row. ${placed}
 
-            Brute force does not notice. It still lays out every way of filling the other ${rest} rows. **How many complete boards is that?**
+            A program tests only finished boards. It tries every way of filling the other ${rest} rows, even reusing columns. **How many complete boards is that?**
           `,
           answer,
           wrong: [
@@ -288,7 +284,7 @@ export default {
       attempts: 8,
       title: 'Same strategy, new puzzle',
       text: `
-        A delivery drone flies best with a load of **exactly ${PARCELS.target} kg**. Five parcels are waiting: ${listAnd(PARCELS.items)} kg.
+        A scale needs a test load of **exactly ${PARCELS.target} kg**. Five parcels weigh ${listAnd(PARCELS.items)} kg.
 
         **Decide parcel by parcel: take it or skip it.** If the load goes over ${PARCELS.target} kg, back up and change an earlier decision.
       `,
@@ -302,7 +298,7 @@ export default {
       explain: `
         Five parcels can be combined in 2 × 2 × 2 × 2 × 2 = ${2 ** PARCELS.items.length} ways. Trying "take" before "skip", backtracking finds the answer (9 + 4 + 2) after ${PARCEL_RUN.steps} decisions.
 
-        Each time the load went over ${PARCELS.target} kg, you turned back at once. Everything you could still have decided after that point was skipped without a look.
+        Taking 9 and 7 already gives 16 kg. No later parcel can reduce it, so we can skip every combination that starts with those two.
       `,
     },
     {
@@ -310,47 +306,37 @@ export default {
       type: 'multi',
       stretch: true,
       title: 'When may you turn back?',
-      text: `
-        The drone again: parcels are decided one by one, and the target is exactly 15 kg.
-
-        **In which situations can the search turn back at once**, because no way of finishing can hit 15 kg?
-      `,
+      text: 'For each new load, try to reach exactly 15 kg. You may add each remaining parcel once or skip it. **Which branches can you rule out now?**',
       options: [
         { text: 'The load is 16 kg, and two parcels are still undecided', correct: true },
         { text: 'The load is 6 kg, and the undecided parcels weigh 5 kg in total', correct: true },
         { text: 'The load is 9 kg, and the undecided parcels weigh 4 kg and 2 kg', why: '9 + 4 + 2 = 15. The target can still be reached, so this branch has to be explored.' },
+        { text: 'The load is 10 kg, and the undecided parcels weigh 4 kg and 2 kg', correct: true },
         { text: 'The load is 11 kg after a skip, and a 4 kg parcel is still undecided', why: 'Skipping is an ordinary choice, not a dead end. With the 4 kg parcel the load can still reach 11 + 4 = 15.' },
       ],
-      hints: ['For each case ask: what is the heaviest load this branch can still reach, and what is the lightest?'],
-      explain: `
-        A load that is already too heavy only gets heavier. And a load of 6 kg with just 5 kg still to come can never get past 11 kg.
-
-        Both tests are **pruning**: they cut a branch off the search tree before it is explored. The sharper the test, the smaller the tree that is left.
-      `,
+      hints: ['Check the heaviest and lightest totals first. If 15 is between them, which sums can you actually make?'],
+      explain: 'Too heavy already? Too light even with every parcel? Both tests are **pruning**. You can sometimes do better. With 10 kg loaded and only 4 kg and 2 kg left, every possible total is even, so none can be 15 kg.',
     },
     {
       id: 'match-prune',
-      type: 'match',
+      type: 'bucket',
       review: true,
-      text: `
-        Backtracking fits any puzzle where an answer is built up choice by choice. A Sudoku is one: its empty cells are filled with digits, one by one, so that no digit repeats in a row, a column or a box.
-
-        **Match each puzzle with the sign that it is time to back up.**
-      `,
-      pairs: [
-        ['Queens on a board', 'The next row has no safe square'],
-        ['Sudoku', 'An empty cell has no digit that still fits'],
-        ['Loading an exact weight', 'The load is already too heavy'],
-        ['A way through a maze', 'The corridor ends in a wall'],
+      text: 'When building a solution one choice at a time, **which facts alone rule out the current branch**? In Sudoku, fill every cell without repeating a digit in a row, column or box. For parcels, the total must be exactly 15 kg. Use any of the remaining parcels at most once.',
+      buckets: ['Rule it out', 'Keep looking'],
+      items: [
+        { text: 'Sudoku. One empty cell has only one possible digit.', bucket: 1, why: 'That digit is forced. Filling the cell could lead to a solution.' },
+        { text: 'Sudoku. A cell can take only 5 or 8 in its row, but both occur in its column.', bucket: 0, why: 'Neither digit fits all the rules. That cell cannot be filled.' },
+        { text: 'Parcels. 8 kg loaded, with 3 kg, 4 kg and 6 kg left.', bucket: 1, why: 'Take 3 and 4, skip 6. That gives 8 + 3 + 4 = 15.' },
+        { text: 'Parcels. 8 kg loaded, with 2 kg, 4 kg and 6 kg left.', bucket: 0, why: 'Every possible sum is even. None can make the missing 7 kg.' },
       ],
-      explain: 'One strategy, many puzzles: make a choice, go on, and at the first sign that this partial answer cannot work, undo the latest choice and try the next.',
+      explain: 'To discard a branch you need a reason that covers every remaining choice. One way to reach the goal is enough to disprove that reason.',
     },
     {
       id: 'growth',
       type: 'choice',
       title: 'How much does it save?',
       text: `
-        Boards looked at for the queens puzzle:
+        To find all solutions we count complete candidates for brute force. For backtracking we count safe positions in the tree, including solutions.
 
         | Queens | Brute force | Backtracking tree |
         |-------:|------------:|------------------:|
@@ -358,18 +344,15 @@ export default {
         | 6 | ${group(6 ** 6)} | ${group(TREE6.nodes)} |
         | 8 | ${group(8 ** 8)} | ${group(TREE8.nodes)} |
 
-        **What does the table show?**
+        From 4 to 8 queens, **roughly how many times as large does the backtracking tree become?**
       `,
       options: [
-        { text: 'Backtracking does far less work, but its work still grows quickly as the board grows', correct: true },
-        { text: 'With backtracking, the work grows in proportion to the size of the board', why: `From 4 to 8 queens the board only gets twice as wide (four times the squares), but the tree grows from ${TREE4.nodes} boards to ${group(TREE8.nodes)}: about ${Math.round(TREE8.nodes / TREE4.nodes / 10) * 10} times as many.` },
-        { text: 'Backtracking only pays off on small boards', why: `The saving gets bigger with the board: ${4 ** 4 / TREE4.nodes} times fewer boards for 4 queens, about ${group(Math.round(8 ** 8 / TREE8.nodes / 1000) * 1000)} times fewer for 8.` },
+        { text: '130 times', correct: true },
+        { text: '2 times', why: 'That is the change in the width of the board. Compare the two entries in the last column.' },
+        { text: '4 times', why: 'That is the change in the number of squares. The number of positions grows much faster.' },
+        { text: '8,000 times', why: 'That compares the two methods for 8 queens. We need the same method on two board sizes.' },
       ],
-      explain: `
-        For 8 queens backtracking looks at about ${group(Math.round(8 ** 8 / TREE8.nodes / 1000) * 1000)} times fewer boards than brute force. That is what makes the puzzle easy for a computer.
-
-        But the tree still multiplies as the puzzle grows. Backtracking is a clever way to search. It is not a promise that the search will be short, and the last lesson of this course comes back to that.
-      `,
+      explain: 'The safe positions increase from 16 to 2,056. Dividing gives 128.5, about 130 times as many. On the 8 × 8 board the brute-force count is about 8,000 times the tree count. A large saving can coexist with rapid growth.',
     },
     {
       id: 'reflect',
@@ -377,19 +360,19 @@ export default {
       text: `
         A friend writes a program that solves the 8-queens puzzle by trying all ${group(8 ** 8)} boards one after another.
 
-        **How would you explain backtracking to them, and why it is so much faster?**
+        **How could they skip groups of boards without losing any solutions?**
       `,
       model: `
         Build the board one queen at a time instead of all at once. After each queen, check whether she is attacked. If a row has no safe square, take back the latest queen and try her next square.
 
-        It is faster because one early clash rules out *every* board that contains it. Brute force would lay all of those boards out in full. Backtracking never goes below the clash, so for 8 queens it looks at about ${group(TREE8.nodes)} partial boards instead of ${group(8 ** 8)} complete ones.
+        One early clash rules out *every* board that contains it. For 8 queens the search reaches ${group(TREE8.nodes)} safe positions, including all ${TREE8.solutions} solutions. Testing only complete boards would mean ${group(8 ** 8)} candidates.
       `,
     },
   ],
   recap: [
     '**Backtracking** builds an answer one choice at a time and undoes the latest choice as soon as it cannot work.',
     'The choices form a **search tree**. A dead end cuts off everything below it: that is **pruning**.',
-    `For 8 queens: about ${group(TREE8.nodes)} partial boards instead of ${group(8 ** 8)} complete ones.`,
+    `For 8 queens the tree has ${group(TREE8.nodes)} safe positions. A complete enumeration has ${group(8 ** 8)} candidates. These counts measure different things.`,
     'The same strategy solves queens, Sudoku, mazes and packing puzzles, but the tree can still grow very fast.',
   ],
   next: 'Next: a strategy that never backs up at all. It just grabs what looks best, and sometimes that is exactly right.',

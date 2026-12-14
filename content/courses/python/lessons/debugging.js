@@ -1,5 +1,5 @@
 // Thinking in Code · Lesson 7 · When It Goes Wrong
-import { py, listing, tracer, reachedEnd, errorOf } from '../helpers.js';
+import { py, listing, tracer, reachedEnd, errorOf, out } from '../helpers.js';
 
 const shopBug = py`
   prices = [4, 6, 10]
@@ -32,24 +32,26 @@ const CASES = [
       names = ["Ana", "Bo", "Cy"]
       print(names[3])
     `,
+    goal: 'Print the third name in this list.',
     options: [
-      { text: 'Change `names[3]` to `names[2]`', correct: true },
-      { text: 'Change the square brackets to round ones', why: 'Round brackets *call* a function. `names` is a list, so that gives a different error.' },
-      { text: 'Put quotes around the 3', why: 'An index has to be a whole number, not text.' },
+      { text: 'Use `names[2]`', correct: true },
+      { text: 'Use `names[1]`', why: 'That prints Bo, the second name. Index 0 is the first.' },
+      { text: 'Use `names["3"]`', why: 'Quotes turn the position into text. A list needs a whole number here.' },
     ],
-    explain: 'Three items sit at indexes 0, 1 and 2. Index 3 is one past the end — the classic off-by-one slip.',
+    explain: 'The three names sit at positions 0, 1 and 2. Counting from 0 puts Cy at index 2. Index 3 would require a fourth name.',
   },
   {
     code: py`
       price = 4
       print("Total: " + price * 3)
     `,
+    goal: 'Print the cost of three items, for example `Total: 21` if `price` were 7. Replace the part after `+`.',
     options: [
-      { text: 'Wrap the number: `str(price * 3)`', correct: true },
-      { text: 'Remove the quotes around `Total: `', why: 'Without quotes, Python would treat `Total` as a name and the colon as a mistake.' },
-      { text: 'Change `price = 4` to `price = 4.0`', why: 'A decimal number is still a number. `+` cannot join text and a number.' },
+      { text: '`str(price * 3)`', correct: true },
+      { text: '`str(price) * 3`', why: 'Multiplying the text `"4"` by 3 repeats it. The total would read 444.' },
+      { text: '`price * "3"`', why: 'This repeats the text `"3"` four times. It prints 3333.' },
     ],
-    explain: '`+` joins text to text, or adds numbers to numbers — never a mixture. `str(...)` turns the number into text first.',
+    explain: 'Do the multiplication while both values are numbers. Then `str(12)` gives the text `"12"`, which `+` can join to `"Total: "`.',
   },
   {
     code: py`
@@ -57,12 +59,13 @@ const CASES = [
       if score > 50:
           print("Passed with", scroe)
     `,
+    goal: 'The message should show the passing pupil’s actual score. Change the second item in `print`.',
     options: [
-      { text: 'Correct the spelling on line 3: `score`', correct: true },
-      { text: 'Add the line `scroe = 0` at the top', why: 'That silences the message, but the program would then print 0 instead of the real score.' },
-      { text: 'Put quotes around `scroe`', why: 'Then it prints the word, not the number the name stands for.' },
+      { text: 'Use `score`', correct: true },
+      { text: 'Use `"score"`', why: 'This prints the word score, even when the score changes.' },
+      { text: 'Use `score > 50`', why: 'This prints the result of the comparison, `True`, in place of the points earned.' },
     ],
-    explain: 'A NameError nearly always means a typo, or a name used before it was given a value. The message even tells you which name.',
+    explain: 'The name in the error is `scroe`. Compare it letter by letter with `score` on line 1. With the spelling fixed, this example prints `Passed with 80`.',
   },
   {
     code: py`
@@ -70,13 +73,14 @@ const CASES = [
       average = sum(marks) / len(marks)
       print(average)
     `,
-    note: '(`sum(marks)` adds up a list and `len(marks)` counts its items. `//` is division rounded down to a whole number.)',
+    goal: 'Print the mean if there are any marks. Otherwise print nothing. Put lines 2 and 3 under one condition.',
+    note: '`sum(marks)` adds up the list. `len(marks)` counts its items.',
     options: [
-      { text: 'Only divide when the list has at least one mark', correct: true },
-      { text: 'Use `//` instead of `/`', why: 'That is still a division by zero.' },
-      { text: 'Divide by `len(marks) - 1` instead', why: 'That hides the message by dividing by −1, and gives a wrong average for other lists.' },
+      { text: '`if len(marks) > 0:`', correct: true },
+      { text: '`if sum(marks) > 0:`', why: 'A class could all score zero. Its mean is zero and should still be printed.' },
+      { text: '`if len(marks) >= 0:`', why: 'For an empty list the length is 0. The test passes, so the program still divides by zero.' },
     ],
-    explain: 'The list is empty, so `len(marks)` is 0. The division is fine; the *value* is the problem. An `if` can check for an empty list first.',
+    explain: 'An empty list has no mean. Test the divisor, the number of marks. For `[]` it is zero, but for `[0]` it is one. The second list has a mean of 0.',
   },
 ];
 
@@ -107,7 +111,7 @@ export default {
       type: 'info',
       title: 'First, read the message',
       text: [
-        'Some bugs stop the program. Python then tells you what went wrong, and its message always has the same three parts.',
+        'When this program stops, look for three things in the error message.',
         '1. The **kind** of error. It is the first word: here `NameError`.\n2. **Where** it happened: line 2.\n3. A short **description**: the name `widht` is not defined.',
         'So go to line 2 and look at that name. It is a typo for `width`. Correct it and press **Run**.',
       ].join('\n\n'),
@@ -135,7 +139,7 @@ export default {
         'The line number and the kind of error are both in the first line of the message.',
         'The note under the message names a tool that turns a number into text. Its name is three letters long.',
       ],
-      explain: 'The message names the line (2) and the kind of error (TypeError), and says what Python could not do: join text and a number with `+`. `str(age)` turns the number into text first.',
+      explain: 'The message names the line (2) and the kind of error (TypeError), and says what Python could not do: join text and a number with `+`. `str(age)` turns the number into text first. The order matters. Try `print(str(2 * 4))`, which prints 8, then `print(str(2) * 4)`. A whole number times a string, in either order, repeats the string. The second version prints 2222.',
     },
     {
       id: 'teach-error-kinds',
@@ -163,9 +167,9 @@ export default {
       id: 'code-name',
       type: 'code',
       review: true,
-      title: 'Bug hunt 1',
+      title: 'Fix a name',
       text: [
-        'This program should print the average of three marks: `4.0`. (`/` divides, and its result is always written with a decimal point.)',
+        'This program should print the mean of the numbers in `marks`. Add them and divide by the count. Here `12 / 3` gives `4.0`, a floating-point number. Keep the first line so the checker can try other nonempty lists.',
         'Press **Run** and read the message. Which line? What kind of error? Then fix it.',
       ].join('\n\n'),
       starter: py`
@@ -185,13 +189,15 @@ export default {
         print(average)
       `,
       expect: '4.0',
+      tests: [{ set: { marks: [5, 8] }, stdout: '6.5' }],
+      hidden: [{ set: { marks: [7] }, stdout: '7.0', message: 'Try one mark. The divisor is the number of marks in the list.' }],
       hints: ['The message says which name Python does not know. Compare it, letter by letter, with the name on line 2.'],
       explain: 'A **NameError** on line 5: `totl` is not `total`. Python cannot guess what you meant, but its message points straight at the typo.',
     },
     {
       id: 'code-equals',
       type: 'code',
-      title: 'Bug hunt 2',
+      title: 'Fix a comparison',
       text: [
         'This one will not even start: Python cannot read it. It should print `Jackpot!` when the guess matches the secret number.',
         'Run it, read the message, and fix the line it points to.',
@@ -220,33 +226,38 @@ export default {
     {
       id: 'method',
       type: 'info',
-      title: 'A method, not luck',
-      text: [
-        'Good debuggers do not stare at the code and hope. They work like detectives:',
-        '1. **Read the message.** What kind of error, on which line?\n2. **Reproduce it.** Run the program. Note what you expected and what you got.\n3. **Make a guess you can test.** "I think `total` is wrong after the loop."\n4. **Test the guess.** Add a `print`, or step through in the tracer, and compare with what you expected.\n5. **Change one thing**, then run again.',
-        ':::tip\nNo error message? Then step 1 becomes: *which part of the output is wrong, and what should it be?*\n:::',
-      ].join('\n\n'),
+      title: 'Find the first difference',
+      text: `
+        1. **Read the message.** What kind of error, on which line?
+        2. **Reproduce it.** Record the input, what you expected and what you got.
+        3. **Make a guess you can test.** For example, “The second price replaces the first.”
+        4. **Test the guess.** Print a value inside the loop or use the tracer. Look for the first difference.
+        5. **Change one thing** and run the same case again. Then try another input.
+
+        No error message? Write the values you expect before you run the program. A running total for prices 3, 7 and 2 should read 3, 10, 12. Seeing 3, 7, 2 would point you to the second pass through the loop.
+      `,
     },
     {
       id: 'code-range',
       type: 'code',
-      title: 'Bug hunt 3',
-      text: [
-        'No error message this time, just the wrong output. The program should print the numbers **1 to 5**, one per line.',
-        'Run it and compare what you get with the goal. What exactly is different?',
-      ].join('\n\n'),
+      title: 'Include the last number',
+      text: 'The loop should print the numbers from 1 through `last`, one per line. Run it. Which number is missing? Repair the range and keep the first line so the checker can change `last`.',
       starter: py`
-        for i in range(1, 5):
+        last = 5
+        for i in range(1, last):
             print(i)
       `,
       solution: py`
-        for i in range(1, 6):
+        last = 5
+        for i in range(1, last + 1):
             print(i)
       `,
       expect: '1\n2\n3\n4\n5',
+      tests: [{ set: { last: 2 }, stdout: '1\n2' }],
+      hidden: [{ set: { last: 1 }, stdout: '1', message: 'Try `last = 1`. The loop should still run once.' }],
       wrong: [['0\n1\n2\n3\n4\n5', 'Now the end is right, but the list starts at 0. Keep the 1 at the front of the range.']],
       hints: ['The output stops one number early. A range never includes its end number.'],
-      explain: 'An **off-by-one** error: `range(1, 5)` stops before 5. Comparing the output with the goal showed exactly what was missing: the last number.',
+      explain: 'The stop value of `range` is excluded. With `last = 5` the final pass needs `i` to be 5, so the stop value must be 6. Writing `last + 1` keeps the endpoint correct when the input changes.',
     },
     {
       id: 'find-line',
@@ -265,7 +276,7 @@ export default {
     {
       id: 'code-logic',
       type: 'code',
-      title: 'Bug hunt 4',
+      title: 'Keep a running total',
       text: 'You have found the guilty line. Fix the program so that it prints `Total: 20`.',
       starter: shopBug,
       solution: py`
@@ -283,24 +294,25 @@ export default {
     {
       id: 'code-indent',
       type: 'code',
-      title: 'Bug hunt 5',
-      text: [
-        'One more. This program should print the three words, and then `Done` **once**, at the very end.',
-        'Run it and look closely at the output. Which lines are repeating that should not?',
-      ].join('\n\n'),
+      title: 'Print once after the loop',
+      text: 'Print each item of `words` on its own line, then `Done` **once** at the end. Keep the first line so the checker can try other lists. Run the program. Which line repeats too often?',
       starter: py`
-        for word in ["ready", "steady", "go"]:
+        words = ["ready", "steady", "go"]
+        for word in words:
             print(word)
             print("Done")
       `,
       solution: py`
-        for word in ["ready", "steady", "go"]:
+        words = ["ready", "steady", "go"]
+        for word in words:
             print(word)
         print("Done")
       `,
       expect: 'ready\nsteady\ngo\nDone',
+      tests: [{ set: { words: ['first', 'last'] }, stdout: 'first\nlast\nDone' }],
+      hidden: [{ set: { words: [] }, stdout: 'Done', message: 'Try an empty list. Does the line for `Done` depend on the loop running?' }],
       hints: ['`Done` appears three times, so its line must be inside the loop. What decides whether a line is inside?'],
-      explain: 'The last line was indented, so Python treated it as part of the loop body. Moving it back to the left edge puts it *after* the loop. Indentation is structure.',
+      explain: 'The indented print runs once per word. Moving `print("Done")` back to the left edge puts it after the loop. Even for an empty list you now see `Done` once.',
     },
     {
       id: 'read-fix',
@@ -311,7 +323,7 @@ export default {
         const err = errorOf(c.code);
         return {
           text: [
-            'This program stops with the message below. **What is the best fix?**',
+            `${c.goal} **Which edit works?**`,
             `\`\`\`\n${err.type} on line ${err.line}\n${err.message}\n\`\`\``,
             ...(c.note ? [c.note] : []),
           ].join('\n\n'),
@@ -324,17 +336,41 @@ export default {
     },
     {
       id: 'first-move',
-      type: 'choice',
+      type: 'numeric',
       review: true,
-      text: 'A program runs without any error message, but prints the wrong answer. **What is the best first move?**',
-      columns: 1,
-      options: [
-        { text: 'Work out what the output *should* be, then trace or print to find where the program first differs', correct: true },
-        { text: 'Change something that looks suspicious and run it again', why: 'That is guessing. It sometimes works — and teaches you nothing when it does.' },
-        { text: 'Read every line again, very carefully', why: 'Your eyes tend to see what you *meant* to write. Evidence from the running program is far more reliable.' },
-        { text: 'Delete the program and start again', why: 'The same misunderstanding usually comes back in the new version.' },
-      ],
-      explain: 'A bug is a gap between what you expect and what happens. Pin down the expectation first; then let the tracer or a `print` show you the first place where reality disagrees.',
+      plain: true,
+      title: 'Find the first wrong total',
+      gen: (rng) => {
+        const limit = rng.int(4, 9);
+        const costs = rng.shuffle([limit - 2, limit + 2, limit, limit + 3, limit + 1]);
+        const skipsEqual = rng.bool();
+        const code = py`
+          prices = [${costs.join(', ')}]
+          total = 0
+          for p in prices:
+              if p ${skipsEqual ? '>' : '>='} ${limit}:
+                  total = ${skipsEqual ? 'total + p' : 'p'}
+              print(total)
+        `;
+        const actual = out(code).split('\n').map(Number);
+        let sum = 0;
+        const intended = costs.map((p) => (sum += p >= limit ? p : 0));
+        const i = actual.findIndex((n, k) => n !== intended[k]);
+        const why = skipsEqual
+          ? `A price of ${limit} counts. The test \`> ${limit}\` skips it. Use \`>= ${limit}\` to include it.`
+          : `The price ${costs[i]} replaces the previous total. Add it to the amount already there with \`total = total + p\`.`;
+        return {
+          text: `Add up only prices **at least ${limit}**. After each price, the program should print the running total, even when it stays the same. Compare the intended totals with this program. At the **first** difference, what number **should** it print?`,
+          figure: listing(code),
+          answer: intended[i],
+          wrong: [
+            [actual[i], `That is what the program prints at the first difference. How much should you have counted by the time you reach ${costs[i]}?`],
+            ...(intended.at(-1) !== intended[i] ? [[intended.at(-1), 'That is the intended final total. Where do the two totals first differ?']] : []),
+          ],
+          hints: ['Make two rows. Add each qualifying price in the first row. Follow the actual code in the second.', `Compare your rows through the price ${costs[i]}.`],
+          explain: `The intended totals are **${intended.join(', ')}**. The program prints **${actual.join(', ')}**. On pass ${i + 1} you need **${intended[i]}** and get **${actual[i]}**. ${why}`,
+        };
+      },
     },
     {
       id: 'order-method',

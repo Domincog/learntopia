@@ -1,6 +1,5 @@
 // Aptitude & Cognitive Tests · Lesson 8 · Reading Tables & Charts Accurately
-import { r } from '../../../kit.js';
-import { fmt, pc, exact, cleanWrong, mdTable } from '../helpers-mental.js';
+import { fmt, exact, cleanWrong, mdTable } from '../helpers-mental.js';
 
 export default {
   id: 'tables-charts-data',
@@ -17,8 +16,8 @@ export default {
       `,
       shuffle: false,
       options: [
-        { text: '2%', why: 'Watch out! 4% − 2% is **2 percentage points**, NOT a 2% increase. Going from 2 to 4 *doubled* the error rate!' },
-        { text: '50%', why: 'Going down from 4% to 2% is a 50% decrease; going UP from 2% to 4% doubles it (+100%).' },
+        { text: '2%', why: 'The gap is 2 percentage points. Compare it to the old rate. It is as large as the entire starting rate.' },
+        { text: '50%', why: 'Halving would take you from 4% to 2%. Here you start at 2%.' },
         { text: '100%', correct: true },
         { text: '200%', why: '4% is 200% *of* 2%, which is an *increase* of +100%.' },
       ],
@@ -107,24 +106,20 @@ export default {
     {
       id: 'teach-pp-vs-pct',
       type: 'info',
-      title: 'Percentage points vs percentage change',
-      text: r`
-        When a table ALREADY displays **percentages** (such as market share, pass rates, or interest rates), there are **two completely different ways** to compare two percentages:
+      title: 'How large is a five-point rise?',
+      text: `
+        In April, **20 out of every 100** orders arrived late. In May, **25 out of every 100** did.
 
-        | Comparison | Meaning | From **20%** to **25%** |
-        |---|---|---|
-        | **Percentage points (pp)** | Simple subtraction: New − Old | $25 - 20 =$ **+5 percentage points** |
-        | **Percentage change (%)** | Relative change: (New − Old) ÷ Old × 100% | $(25 - 20) \div 20 \times 100\% =$ **+25%** |
+        - The late rate went from **20% to 25%**. The gap of **5 percentage points** means 5 more late orders per 100.
+        - How big is the rise **compared with April**? Those extra 5 are a quarter of the original 20. The late rate rose by **25%**.
 
-        :::warn Read every word of the question!
-        - *"By how many **percentage points** did market share rise?"* → **Subtract** ($25 - 20 = 5$).
-        - *"By what **percentage** did market share increase?"* → **Divide the gap by the OLD share** ($5 \div 20 = 25\%$).
-        :::
+        Go back from 25% to 20% in June. The fall is still 5 percentage points. This time you compare 5 with 25, so the rate falls by **20%**.
       `,
     },
     {
       id: 'rev-pp-vs-pct',
-      type: 'choice',
+      type: 'numeric',
+      plain: true,
       review: true,
       gen: (rng) => {
         const cases = [
@@ -138,44 +133,28 @@ export default {
           { oldP: 40, newP: 30, pp: 10, rel: 25, dir: 'fell' },
         ];
         const c = rng.pick(cases);
-        const askRel = rng.bool(0.6);
+        const askRel = rng.bool();
         const metric = rng.pick(['market share', 'on-time rate', 'defect rate', 'online share']);
-        const hiP = Math.max(c.oldP, c.newP);
-        const loP = Math.min(c.oldP, c.newP);
-        if (askRel) {
-          return {
-            text: `A company's **${metric}** ${c.dir} from **${c.oldP}%** to **${c.newP}%**. By what **percentage** (relative change) did the ${metric} change?`,
-            options: [
-              { text: `${c.rel}%`, correct: true },
-              { text: `${c.pp}%`, why: `${c.pp} is the change in **percentage points** (plain subtraction). For *percentage change*, divide ${c.pp} by the starting ${c.oldP}%.` },
-              { text: `${exact(Math.round((c.pp / c.newP) * 100))}%`, why: `Divide by the **starting** value (${c.oldP}%), not the ending value (${c.newP}%).` },
-              { text: `${c.oldP + c.newP}%`, why: 'Adding the two percentages does not measure the change between them.' },
-            ],
-            hints: [
-              `First find the gap: ${hiP} − ${loP} = ${c.pp} percentage points.`,
-              `Divide that gap by the starting share (${c.oldP}%): ${c.pp} ÷ ${c.oldP} × 100%.`,
-            ],
-            explain: `The gap is **${c.pp} percentage points**, measured against the starting value **${c.oldP}%**: **${c.pp} ÷ ${c.oldP} × 100% = ${c.rel}%**.`,
-          };
-        }
-        const ppOpts = [{ text: `${c.pp} percentage points`, correct: true }];
-        const ppSeen = new Set([c.pp]);
-        for (const [val, why] of [
-          [c.rel, `${c.rel}% is the *relative percentage change*. **Percentage points** are simply the direct subtraction ${hiP} − ${loP}.`],
-          [c.oldP, `${c.oldP}% was the starting level, not the change.`],
-          [c.newP, `${c.newP}% is the ending level, not the change.`],
-          [c.pp * 2, `Percentage points are direct subtraction: ${hiP} − ${loP}.`],
-          [c.oldP + c.newP, 'Adding the two levels does not measure the change between them.'],
-        ]) {
-          if (ppSeen.has(val)) continue;
-          ppSeen.add(val);
-          ppOpts.push({ text: `${val} percentage points`, why });
-          if (ppOpts.length === 4) break;
-        }
+        const dir = c.dir === 'rose' ? 'rise' : 'fall';
+        const unit = askRel ? '%' : 'percentage points';
+        const base = `A company's **${metric}** ${c.dir} from **${c.oldP}%** to **${c.newP}%**.`;
+        const compare = `The ${dir} is **${c.pp} percentage points**. Compare it with the starting rate of ${c.oldP}%. The relative ${dir} is **${c.pp} ÷ ${c.oldP} × 100% = ${c.rel}%**.`;
         return {
-          text: `A company's **${metric}** ${c.dir} from **${c.oldP}%** to **${c.newP}%**. By how many **percentage points** did it change?`,
-          options: ppOpts,
-          explain: `**Percentage points** measure the direct difference between two percentages: **${hiP} − ${loP} = ${c.pp} percentage points** (whereas the relative percentage change is ${c.rel}%).`,
+          text: askRel
+            ? `${base} What was the percentage ${dir} relative to the starting rate?`
+            : `${base} By how many **percentage points** did it ${dir}?`,
+          answer: askRel ? c.rel : c.pp,
+          unit,
+          wrong: askRel
+            ? cleanWrong(c.rel, [
+              [c.pp, `That is the gap in percentage points. What fraction of the starting rate does it represent?`],
+              [Math.round((c.pp / c.newP) * 100), `Check the base. The company started at ${c.oldP}%.`],
+            ])
+            : cleanWrong(c.pp, [[c.rel, `${c.rel}% describes a relative ${dir}. The question asks for the gap in points.`]]),
+          hints: [askRel
+            ? `Use ${c.oldP}% as your base. What share of that is the change?`
+            : 'Imagine 100 cases in each period. How many more or fewer would qualify?'],
+          explain: compare,
         };
       },
     },
@@ -227,7 +206,7 @@ export default {
           ['---', '---:', '---:'],
         );
         return {
-          text: `${table}\n\nHow many **actual units** per staff member did **${plantName}** produce this year? (Watch the column header!)`,
+          text: `${table}\n\nHow many **actual units** per staff member did **${plantName}** produce this year?`,
           answer: ans,
           unit: 'units',
           wrong: cleanWrong(ans, [
@@ -300,24 +279,20 @@ export default {
     {
       id: 'teach-chart-axes',
       type: 'info',
-      title: 'Reading charts: trust the axis numbers, not your eyes',
+      title: 'What does the height measure?',
       text: `
-        Charts on cognitive tests—and in real news reports—can mislead your eye when the **vertical axis does not start at 0**. Cutting off the bottom of a bar chart stretches tiny differences until one bar looks ten times taller than another!
+        A warehouse shipped **110** orders on Monday and **120** on Tuesday. A bar chart starts at 100. Monday’s bar stretches from 100 to 110. Tuesday’s goes from 100 to 120.
 
-        :::key Chart survival rule
-        Always check **where the vertical axis starts** and **how big each grid step is** before comparing bar heights visually.
-        :::
+        That makes the second bar **twice as tall** (20 ÷ 10). But the warehouse shipped only 10 extra orders. Compared with Monday that is **10 ÷ 110**, about **9%** more.
+
+        To compare how much was shipped by eye, start both bars at zero. Otherwise read the values on the axis before calculating.
       `,
     },
     {
       id: 'interact-axis-trick',
       type: 'interact',
-      title: 'Un-bend a misleading chart',
-      text: `
-        A marketing slide compares **Brand A (96%)** and **Brand B (98%)** satisfaction. Because the axis starts at **95%**, Brand B looks three times taller than Brand A!
-
-        **Slide the axis start all the way down to 0%** to see the true visual proportion between 96% and 98%.
-      `,
+      title: 'Move the bottom of the scale',
+      text: 'Brand A has 96% satisfied customers and Brand B has 98%. Move the start of the axis until the bar heights are in the same proportion as those rates. Watch what changes as you drag.',
       widget: {
         type: 'axis-trick', mode: 'baseline',
         data: [{ label: 'Brand A', value: 96, color: 'gray' }, { label: 'Brand B', value: 98, color: 'teal' }],
@@ -330,7 +305,52 @@ export default {
       },
       solution: { base: 0 },
       hints: ['Drag the baseline slider to the far left (0%).'],
-      explain: 'At a **0% baseline**, 96% and 98% are visibly almost identical (1.02× as tall)—whereas starting the axis at 95% made Brand B look 3× as tall!',
+      explain: 'At 95%, the bars show 1 and 3 points above the starting line. At zero they show the full 96 and 98. The gap stays at two percentage points.',
+    },
+    {
+      id: 'compare-heights',
+      type: 'numeric',
+      plain: true,
+      review: true,
+      gen: (rng) => {
+        const [first, extra, base] = rng.pick([
+          [100, 20, 90], [80, 20, 60], [60, 30, 50],
+          [80, 40, 60], [200, 20, 190], [150, 30, 120],
+        ]);
+        const second = first + extra;
+        const ratio = (second - base) / (first - base);
+        const change = (100 * extra) / first;
+        const actual = rng.bool();
+        return {
+          figure: {
+            type: 'axis-trick', mode: 'baseline', locked: true, readouts: false,
+            base, top: second + 10, yLabel: 'tickets sold',
+            data: [
+              { label: 'Friday', value: first, color: 'gray' },
+              { label: 'Saturday', value: second, color: 'teal' },
+            ],
+            alt: `Bar chart of tickets sold. The axis starts at ${base}. Friday ${first}, Saturday ${second}.`,
+          },
+          text: actual
+            ? 'By what **percentage** did ticket sales rise from Friday to Saturday?'
+            : 'How many times as tall as Friday’s bar is Saturday’s bar in this chart?',
+          unit: actual ? '%' : 'times',
+          answer: actual ? change : ratio,
+          wrong: actual
+            ? cleanWrong(change, [
+              [(ratio - 1) * 100, `That describes the visible bars. The first ${base} tickets each day sit below the bottom of the scale.`],
+              [extra, `That is the extra number of tickets. Compare it with Friday’s total.`],
+            ])
+            : cleanWrong(ratio, [
+              [second / first, `That compares ticket counts. Look at where the bars start.`],
+              [ratio - 1, 'Count the whole height of the Saturday bar, including the part level with Friday.'],
+            ]),
+          hints: [actual
+            ? 'Compare the change with all the tickets sold on Friday.'
+            : 'How far does each bar extend above the bottom of the scale?'],
+          explain: `The bars start at ${base}. Their heights represent ${first - base} and ${second - base} tickets, so the second is **${ratio} times** as tall. Sales went from ${first} to ${second}. The increase was **${extra} ÷ ${first} × 100% = ${change}%**.`,
+        };
+      },
     },
     {
       id: 'prac-read-bars',

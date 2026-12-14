@@ -39,7 +39,7 @@
  *
  * Keyboard: builder controls are native buttons.
  */
-import { frame, button, hue, s, addStyles } from './kit.js';
+import { frame, button, hue, s, h, addStyles } from './kit.js';
 import { play } from '../core/audio.js';
 
 addStyles('pattern-matrix', `
@@ -256,6 +256,54 @@ function drawTile(svg, cell, x, y, size, { isMissing = false, isBuilding = false
   }
 }
 
+const DOT_NAMES = ['top-left', 'top-middle', 'top-right', 'right-middle', 'bottom-right', 'bottom-middle', 'bottom-left', 'left-middle', 'centre'];
+const DIR_NAMES = { 0: 'up (0°)', 45: 'up-right (45°)', 90: 'right (90°)', 135: 'down-right (135°)', 180: 'down (180°)', 225: 'down-left (225°)', 270: 'left (270°)', 315: 'up-left (315°)' };
+const LINE_NAMES = {
+  N: 'up spoke',
+  NE: 'top-right spoke',
+  E: 'right spoke',
+  SE: 'bottom-right spoke',
+  S: 'down spoke',
+  SW: 'bottom-left spoke',
+  W: 'left spoke',
+  NW: 'top-left spoke',
+  T: 'top edge',
+  R: 'right edge',
+  B: 'bottom edge',
+  L: 'left edge',
+  H: 'middle horizontal bar',
+  V: 'middle vertical bar',
+  D1: 'top-left to bottom-right diagonal',
+  D2: 'top-right to bottom-left diagonal',
+};
+
+export const dotName = (d) => (d == null ? 'no dot' : DOT_NAMES[d] || String(d));
+export const rotName = (deg) => DIR_NAMES[((deg % 360) + 360) % 360] || `${deg}°`;
+export const lineName = (code) => LINE_NAMES[code] || code;
+export const describeLines = (codes = []) => codes.map(lineName).join(', ');
+
+/** Concise screen-reader description of a single pattern-matrix cell. */
+export function describeCell(cell) {
+  const c = cleanCell(cell);
+  const parts = [];
+  if (c.shape !== 'none') {
+    const qty = c.count > 1 ? `${c.count} ` : c.fill === 'empty' ? 'an ' : 'a ';
+    const fill = c.fill === 'empty' ? 'unfilled' : c.fill;
+    const rot = c.shape === 'arrow' || c.shape === 'triangle' ? ` pointing ${rotName(c.rot)}` : (c.rot ? ` rotated ${c.rot}°` : '');
+    parts.push(`${qty}${fill} ${c.shape}${c.count > 1 ? 's' : ''}${rot}`);
+  }
+  if (c.dot != null) parts.push(`dot at ${dotName(c.dot)}`);
+  if (c.lines.length) parts.push(`lines: ${describeLines(c.lines)}`);
+  return parts.length ? parts.join(' with ') : 'an empty tile';
+}
+
+export function describeGrid(grid) {
+  return grid.map((row, i) => {
+    const cells = row.map((c) => c == null ? 'missing' : describeCell(c));
+    return `Row ${i + 1}. ${cells.join('. ')}.`;
+  }).join(' ');
+}
+
 export default function create(spec, env) {
   const isSingle = !!spec.cell && !spec.sequence && !spec.grid;
   const isSeq = Array.isArray(spec.sequence);
@@ -284,7 +332,11 @@ export default function create(spec, env) {
   });
 
   const lineBtns = new Map();
+  const currentTile = build ? h('p.sr-only', { role: 'status' }) : null;
   if (build) {
+    fr.el.insertBefore(currentTile, fr.controls);
+    // Give the evidence row by row. Announce the changing tile separately.
+    fr.svg.setAttribute('aria-label', describeGrid(grid));
     if (Array.isArray(build.shapes) && build.shapes.length > 1) {
       fr.buttons.appendChild(button('Shape', () => {
         if (readOnly) return;
@@ -355,6 +407,7 @@ export default function create(spec, env) {
   }
 
   function render() {
+    if (currentTile) currentTile.textContent = `Your tile is ${describeCell(built)}.`;
     for (const [code, b] of lineBtns) {
       const on = built.lines.includes(code);
       b.classList.toggle('pm-active', on);

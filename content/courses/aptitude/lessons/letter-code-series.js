@@ -33,7 +33,7 @@ export default {
     {
       id: 'teach-ejoty',
       type: 'info',
-      title: 'The EJOTY anchor map: every letter is at most 2 steps away',
+      title: 'Finding a letter’s number',
       text: `
         There are **26 letters** in the English alphabet (**A = 1** to **Z = 26**). Instead of memorising all 26 numbers, learn just **five multiples of 5**—the word **EJOTY**:
 
@@ -41,7 +41,7 @@ export default {
         |:--:|:--:|:--:|:--:|:--:|:--:|
         | Position | **5** | **10** | **15** | **20** | **25** |
 
-        Now ANY letter is at most **2 steps** from an anchor!
+        For **A** and **B** use 1 and 2 directly. Every other letter is within two steps of one of those five positions.
         - Need **M**? It sits 2 before **O(15)** → **M = 13**.
         - Need **18**? It sits 2 before **T(20)** → **R = 18**.
         - **Clock wrap-around (both ways):** Going past **Z(26)** wraps forward back to **A(1)**—subtract 26 (e.g. **X(24) + 4 = 28 → 28 − 26 = 2 → B**). Going back past **A(1)** wraps backward to **Z(26)**—add 26 (e.g. **B(2) − 3 = −1 → −1 + 26 = 25 → Y**)!
@@ -60,7 +60,7 @@ export default {
       text: `
         Look at the letter sequence **D, H, L, P, ?** (positions **4, 8, 12, 16, ?**).
 
-        **Tap the letter on the alphabet strip that comes next**—notice it sits right on an EJOTY anchor!
+        Choose the next letter on the strip.
       `,
       widget: {
         type: 'series-diff', mode: 'alpha', anchors: true, letters: ['D', 'H', 'L', 'P'], pick: true,
@@ -106,7 +106,7 @@ export default {
           const seq = pos.map(posLetter).join(', ');
           const ans = posLetter(ansPos);
           return {
-            text: `Find the next letter in the sequence:\n\n**${seq}, ?**`,
+            text: `Which letter comes next? The step stays fixed or grows steadily. A follows Z.\n\n**${seq}, ?**`,
             options: letterOptions(ans, [
               [posLetter(ansPos - 1), `One letter short! Add +${step} carefully from ${posLetter(pos[3])}(${pos[3]}).`],
               [posLetter(ansPos + 1), `One letter too far! Add +${step} carefully from ${posLetter(pos[3])}(${pos[3]}).`],
@@ -126,7 +126,7 @@ export default {
           const ansPos = start - 4 * step;
           const ans = posLetter(ansPos);
           return {
-            text: `This sequence moves **backwards** through the alphabet. What comes next?\n\n**${pos.map(posLetter).join(', ')}, ?**`,
+            text: `Which letter comes next? The step stays fixed or grows steadily. A follows Z.\n\n**${pos.map(posLetter).join(', ')}, ?**`,
             options: letterOptions(ans, [
               [posLetter(ansPos + 1), `One step short! Subtract ${step} carefully from ${posLetter(pos[3])}(${pos[3]}).`],
               [posLetter(ansPos - 1), `One step too far back! Subtract ${step} carefully from ${posLetter(pos[3])}(${pos[3]}).`],
@@ -145,7 +145,7 @@ export default {
           const ansPos = start + 15;
           const ans = posLetter(ansPos);
           return {
-            text: `Look at the growing gaps between letters:\n\n**${pos.map(posLetter).join(', ')}, ?**`,
+            text: `Which letter comes next? The step stays fixed or grows steadily. A follows Z.\n\n**${pos.map(posLetter).join(', ')}, ?**`,
             options: letterOptions(ans, [
               [posLetter(pos[4] + 4), `Repeating +4 gives ${posLetter(pos[4] + 4)}, but the gaps are growing: +1, +2, +3, +4 → next is **+5**!`],
               [posLetter(ansPos + 1), `One step too far—add +5 carefully from ${posLetter(pos[4])}(${pos[4]}).`],
@@ -166,7 +166,7 @@ export default {
         const wrapped = ansPos - 26; // guaranteed in [2..5]
         const ans = posLetter(wrapped);
         return {
-          text: `This sequence **wraps around** from Z back to A (Z = 26, then A = 1, B = 2…). What comes next?\n\n**${pos.map(posLetter).join(', ')}, ?**`,
+          text: `Which letter comes next? The step stays fixed or grows steadily. A follows Z.\n\n**${pos.map(posLetter).join(', ')}, ?**`,
           options: letterOptions(ans, [
             [posLetter(wrapped + 1), `One letter too far past Z(26)—add ${step} to ${pos[2]}, then subtract 26.`],
             [posLetter(wrapped - 1), `One letter short after wrapping past Z(26).`],
@@ -223,7 +223,7 @@ export default {
         const wrongN = ansN + (nGrowing ? -1 : 2);
         const wrongL2 = posLetter(lStart + 4 * lStep - 1);
         return {
-          text: `Decode the **letter track** and **number track** separately. What pair comes next?\n\n**${pairs.join(', ')}, ?**`,
+          text: `Which pair continues the pattern? The letters step evenly. The number gaps may stay fixed or grow steadily.\n\n**${pairs.join(', ')}, ?**`,
           options: [
             { text: `**${ansTxt}**`, correct: true },
             { text: `**${wrongL}${ansN}**`, why: `Right number (${ansN}), but recheck the letter track: step forward +${lStep} from ${letters[3]}(${letterPos(letters[3])}).` },
@@ -264,52 +264,33 @@ export default {
     },
     {
       id: 'rev-shift-code',
-      type: 'choice',
+      type: 'short',
       review: true,
       gen: (rng) => {
         const [w1, w2] = rng.sample(CODE_WORDS, 2);
         const shift = rng.pick([1, 2, 3, -1, -2]);
-        const isDecode = rng.bool(0.4);
-        const c1 = shiftWord(w1, shift);
-        const c2 = shiftWord(w2, shift);
-        const dirWord = shift > 0 ? `+${shift}` : `−${Math.abs(shift)}`;
-        const invWord = shift > 0 ? `−${shift}` : `+${Math.abs(shift)}`;
-        if (isDecode) {
-          // Given Plain w1 -> Code c1, decode Code c2 -> Plain w2!
-          const wrongSameDir = shiftWord(c2, shift);
-          const wrongOne = shiftWord(c2, -(shift > 0 ? shift + 1 : shift - 1));
-          const badLast = w2.slice(0, -1) + posLetter(letterPos(w2[w2.length - 1]) + 1);
-          return {
-            text: `In a certain code, **${w1}** is encoded as **${c1}**. Working **backwards**, which plain word is encoded as **${c2}**?`,
-            options: [
-              { text: `**${w2}**`, correct: true },
-              { text: `**${wrongSameDir}**`, why: `Watch encode vs decode! Plain → Code shifts by **${dirWord}**, so decoding Code → Plain must reverse it (**${invWord}**).` },
-              { text: `**${wrongOne}**`, why: `Check the shift size on the first letter: ${w1[0]}(${letterPos(w1[0])}) → ${c1[0]}(${letterPos(c1[0])}) is **${dirWord}**, so reverse by **${invWord}**.` },
-              { text: `**${badLast}**`, why: `Watch the last letter! Apply the reverse shift (${invWord}) to ${c2[c2.length - 1]} carefully.` },
-            ],
-            hints: [
-              `Encoding (${w1} → ${c1}) shifts each letter by ${dirWord}.`,
-              `To *decode* ${c2} back to the plain word, shift each letter the opposite way (${invWord}): ${c2[0]} → ${w2[0]}…`,
-            ],
-            explain: `Encoding shifts every letter by **${dirWord}** (${w1} → ${c1}). To **decode** **${c2}** back to the plain word, apply **${invWord}** to every letter, giving **${w2}**.`,
-          };
-        }
-        const wrongOpp = shiftWord(w2, -shift);
-        const wrongOne = shiftWord(w2, shift > 0 ? shift + 1 : shift - 1);
-        const badLast = c2.slice(0, -1) + posLetter(letterPos(c2[c2.length - 1]) + 1);
+        const decode = rng.bool();
+        const example = shiftWord(w1, shift);
+        const input = decode ? shiftWord(w2, shift) : w2;
+        const delta = decode ? -shift : shift;
+        const output = shiftWord(input, delta);
+        const direction = (n) => `${Math.abs(n)} ${Math.abs(n) === 1 ? 'place' : 'places'} ${n > 0 ? 'forward' : 'back'}`;
+        const question = decode
+          ? `What was the original word for **${input}**?`
+          : `How would you write **${input}** in this code?`;
         return {
-          text: `In a certain code, **${w1}** is written as **${c1}**. Using the exact same rule, how is **${w2}** written?`,
-          options: [
-            { text: `**${c2}**`, correct: true },
-            { text: `**${wrongOpp}**`, why: `Wrong direction! ${w1} → ${c1} shifts each letter by **${dirWord}**, not ${invWord}.` },
-            { text: `**${wrongOne}**`, why: `Check the shift size on the first letter: ${w1[0]}(${letterPos(w1[0])}) → ${c1[0]}(${letterPos(c1[0])}) is **${dirWord}**.` },
-            { text: `**${badLast}**`, why: `Watch the last letter! Apply ${dirWord} to ${w2[w2.length - 1]} carefully.` },
+          text: `A code shifts every letter the same distance around the alphabet. **${w1}** becomes **${example}**. ${question}`,
+          answers: [output, output.split('').join(' ')],
+          wrong: [
+            [shiftWord(input, -delta), decode ? 'That encodes a second time. To recover the original letters, undo the shift.' : 'That would undo the code. Move in the same direction as the example.'],
+            [shiftWord(input, delta + Math.sign(delta)), `You moved one place too far. Count the jumps between ${w1[0]} and ${example[0]}.`],
+            [input, 'That is the starting string. Which way should the first letter move?'],
           ],
           hints: [
-            `Compare the first letters: ${w1[0]}(${letterPos(w1[0])}) → ${c1[0]}(${letterPos(c1[0])}) is a shift of ${dirWord}.`,
-            `Apply ${dirWord} to every letter of ${w2}: ${w2[0]} → ${c2[0]}, ${w2[1]} → ${c2[1]}…`,
+            `Compare ${w1[0]} with ${example[0]}. Check the same move on ${w1[1]} and ${example[1]}.`,
+            `Move ${direction(delta)} from ${input[0]} to get ${output[0]}.`,
           ],
-          explain: `Every letter in **${w1} → ${c1}** shifts by **${dirWord}**. Applying **${dirWord}** to each letter of **${w2}** gives **${c2}**.`,
+          explain: `The code moves each letter **${direction(shift)}**. ${decode ? 'Undo it' : 'Repeat it'} by moving **${direction(delta)}**. ${[...input].map((ch, i) => ch + ' → ' + output[i]).join(', ')} gives **${output}**.`,
         };
       },
     },
@@ -407,7 +388,7 @@ export default {
     },
   ],
   recap: [
-    'Memorise **EJOTY = 5, 10, 15, 20, 25** so any letter in the alphabet is at most 2 steps away.',
+    'Use **A = 1**, **B = 2** and **EJOTY = 5, 10, 15, 20, 25** to find nearby positions.',
     'The alphabet wraps around like a clock in both directions: past **Z (26)** subtract 26; back past **A (1)** add 26.',
     'For **letter–number hybrids**, always solve the letter track and number track separately.',
     'For **word codes**, line up plain and coded letters vertically (and watch encode vs decode!); for **symbol equations**, solve the single-symbol line first.',

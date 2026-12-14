@@ -2,55 +2,15 @@
  * Shared helpers for Aptitude & Cognitive Tests — Chapters 5 & 6
  * (Visual Sequences, Raven 3×3 Matrices, 2D Rotations & Paper Folding, 3D Cube Nets).
  */
-import { xorLines, addLines, cleanCell } from '../../../src/widgets/pattern-matrix.js';
-import { NETS, foldNet, ROTATE_SHAPES } from '../../../src/widgets/cube-net.js';
+import { xorLines, addLines, cleanCell, describeCell, describeGrid, describeLines } from '../../../src/widgets/pattern-matrix.js';
+import { NETS, foldNet, ROTATE_SHAPES, describeBlocks } from '../../../src/widgets/cube-net.js';
 
-export { xorLines, addLines, cleanCell, NETS, foldNet, ROTATE_SHAPES };
-
-const DOT_NAMES = ['top-left', 'top-middle', 'top-right', 'right-middle', 'bottom-right', 'bottom-middle', 'bottom-left', 'left-middle', 'centre'];
-const DIR_NAMES = { 0: 'up (0°)', 45: 'up-right (45°)', 90: 'right (90°)', 135: 'down-right (135°)', 180: 'down (180°)', 225: 'down-left (225°)', 270: 'left (270°)', 315: 'up-left (315°)' };
-const LINE_NAMES = {
-  N: 'up spoke',
-  NE: 'top-right spoke',
-  E: 'right spoke',
-  SE: 'bottom-right spoke',
-  S: 'down spoke',
-  SW: 'bottom-left spoke',
-  W: 'left spoke',
-  NW: 'top-left spoke',
-  T: 'top edge',
-  R: 'right edge',
-  B: 'bottom edge',
-  L: 'left edge',
-  H: 'middle horizontal bar',
-  V: 'middle vertical bar',
-  D1: 'top-left to bottom-right diagonal',
-  D2: 'top-right to bottom-left diagonal',
-};
-
-export const dotName = (d) => (d == null ? 'no dot' : DOT_NAMES[d] || String(d));
-export const rotName = (deg) => DIR_NAMES[((deg % 360) + 360) % 360] || `${deg}°`;
-export const lineName = (code) => LINE_NAMES[code] || code;
-export const describeLines = (codes = []) => codes.map(lineName).join(', ');
-
-/** Concise screen-reader description of a single pattern-matrix cell. */
-export function describeCell(cell) {
-  const c = cleanCell(cell);
-  const parts = [];
-  if (c.shape !== 'none') {
-    const qty = c.count > 1 ? `${c.count} ` : 'a ';
-    const fill = c.fill === 'empty' ? 'unfilled' : c.fill;
-    const rot = c.shape === 'arrow' || c.shape === 'triangle' ? ` pointing ${rotName(c.rot)}` : (c.rot ? ` rotated ${c.rot}°` : '');
-    parts.push(`${qty}${fill} ${c.shape}${c.count > 1 ? 's' : ''}${rot}`);
-  }
-  if (c.dot != null) parts.push(`dot at ${dotName(c.dot)}`);
-  if (c.lines.length) parts.push(`lines: ${describeLines(c.lines)}`);
-  return parts.length ? parts.join(' with ') : 'an empty tile';
-}
+export { xorLines, addLines, cleanCell, NETS, foldNet, ROTATE_SHAPES, describeCell, describeGrid, describeLines };
+export { dotName, rotName, lineName } from '../../../src/widgets/pattern-matrix.js';
 
 /** Build a single-tile `pattern-matrix` option figure spec with automatic screen-reader alt text. */
 export function tileFig(cell, alt) {
-  return { type: 'pattern-matrix', cell, alt: alt || describeCell(cell) };
+  return { type: 'pattern-matrix', cell, speakAlt: true, alt: alt || describeCell(cell) };
 }
 
 /** Build 4 visual `pattern-matrix` choice options, dropping any duplicate tiles automatically. */
@@ -66,6 +26,67 @@ export function tileOptions(correctCell, distractors) {
     if (out.length === 4) break;
   }
   return out;
+}
+
+// Every row needs overlap. Disjoint inputs would make addition indistinguishable
+// from XOR. The same drawing conventions apply to all three operations.
+export function linePuzzle(rng, operation) {
+  const pool = ['N', 'E', 'S', 'W', 'NW', 'NE', 'SW', 'SE'];
+  const color = rng.pick(['blue', 'violet', 'teal']);
+  const tile = (lines) => ({ shape: 'none', color, lines });
+  function row() {
+    const p = rng.sample(pool, 6);
+    const both = p.slice(0, rng.int(1, 2));
+    const a = [...both, ...p.slice(2, rng.int(3, 4))].sort();
+    const b = [...both, ...p.slice(4, rng.int(5, 6))].sort();
+    const results = { add: addLines(a, b), xor: xorLines(a, b), common: both.sort() };
+    return { a, b, results };
+  }
+  const rows = [row(), row(), row()];
+  const grid = rows.map(({ a, b, results }, i) => [tile(a), tile(b), i === 2 ? null : tile(results[operation])]);
+  const { a, b, results } = rows[2];
+  const rules = {
+    add: 'Keep each line seen in either tile, including those in both.',
+    xor: 'Keep the lines that appear in just one tile. A shared line cancels.',
+    common: 'Keep only the lines that appear in both tiles.',
+  };
+  const ruleNames = { add: 'Addition', xor: 'Exclusive OR (XOR)', common: 'Intersection (AND)' };
+  const list = (lines) => {
+    const names = lines.map((code) => describeLines([code]));
+    return names.length === 1 ? names[0] : names.slice(0, -1).join(', ') + ' and ' + names.at(-1);
+  };
+  const shared = list(results.common);
+  const other = Object.keys(rules).filter((key) => key !== operation);
+  const distractors = other.map((key) => [
+    tile(results[key]), `${ruleNames[key]} would give that tile. Check the lines shared in the first row, then the ones that appear only once.`,
+  ]);
+  const copy = rng.bool() ? a : b;
+  distractors.push([tile(copy), 'That copies one of the tiles. Check which lines the other tile adds or removes.']);
+  return {
+    text: 'In each row the first two tiles combine to make the third. Which tile completes the last row?',
+    figure: { type: 'pattern-matrix', grid, alt: describeGrid(grid), speakAlt: true },
+    options: tileOptions(tile(results[operation]), distractors),
+    hints: [
+      `In row 1 the ${list([rows[0].results.common[0]])} appears in both starting tiles. Is it still there in the third? Now check a line that appears only once.`,
+      `${rules[operation]} In row 3, look for the ${shared} in both tiles.`,
+    ],
+    explain: `**${ruleNames[operation]}.** ${rules[operation]} In the last row, both tiles contain the ${shared}. The result has the ${list(results[operation])}.`,
+  };
+}
+
+export function rotFig(shape, rot, mirror, color = 'blue', alt) {
+  return {
+    type: 'cube-net', mode: 'rotate', shape, rot, mirror, color, static: true,
+    alt: alt || describeBlocks(ROTATE_SHAPES[shape], rot, mirror), speakAlt: true,
+  };
+}
+
+export function netAlt(net, faces, highlight) {
+  const positions = NETS[net].map(([r, c], i) => {
+    const label = faces[i].label;
+    return `${label}${i === highlight ? ' highlighted' : ''} in row ${r + 1}, column ${c + 1}`;
+  });
+  return `Flat net. Count from the top left. ${positions.join('. ')}.`;
 }
 
 /** Six distinct, colorblind-friendly face markers for 3D cube nets (each has both unique symbol AND unique label!). */

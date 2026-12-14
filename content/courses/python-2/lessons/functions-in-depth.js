@@ -72,6 +72,16 @@ const banner = py`
   print(banner("Hi", times=3))
 `;
 
+const guests = py`
+  def register(name, guests=[]):
+      guests.append(name)
+      return len(guests)
+
+  print(register("Ana"))
+  print(register("Bo"))
+  print(register("Cy", []))
+`;
+
 const bonus = py`
   score = 10
 
@@ -133,7 +143,7 @@ export default {
       columns: 1,
       explain: [
         `\`${hookOut[0]}\`, then \`${hookOut[1]}\`. The function reads \`rate\` from the main program, and line 7 changed it between the two calls.`,
-        'That makes `cost(3)` hard to trust: its answer depends on something the call does not show. This lesson is about writing functions you **can** trust, and about fitting them together.',
+        'When you see `cost(3)` on a receipt, can you tell which rate was used? With `cost(3, 5)` you could check the calculation from the call alone.',
       ].join('\n\n'),
     },
     {
@@ -150,34 +160,36 @@ export default {
       solution: { done: true },
       explain: [
         `Line 7 calls \`paint_cost\`, and line 5 has to call \`area\` before it can finish: a detour inside a detour. \`area\` hands 12 back to line 5, which multiplies it by 2 and hands ${out(painting)} back to line 7.`,
-        'Small functions that call each other: that is how large programs are built.',
+        'Try a price of 0. The area would still be 12, even though the cost would be 0. Which function would you test if the room size looked wrong?',
       ].join('\n\n'),
     },
     {
       id: 'idea',
       type: 'info',
-      title: 'In through the parameters, out through return',
-      text: [
-        'A function you can trust has three habits.',
-        '1. **One job.** `area` works out an area. It does not also print it, or ask what paint costs.\n2. **Everything it needs comes in as a parameter.** It does not reach for variables of the main program.\n3. **Its result goes out through `return`.** It does not change variables that live elsewhere.',
-        ':::key\nA function with these habits is called **pure**: the same arguments always give the same answer. You can test it once, and then use it without thinking about its insides.\n:::',
-      ].join('\n\n'),
+      title: 'What can a caller count on?',
+      text: `
+        **One job.** Work out the area in one function and calculate the bill in another. The price comes in as a parameter and the cost goes out through \`return\`. Printing the receipt can wait.
+
+        A **pure** function gives the same result for the same input values. It has no **side effects**. It can use temporary variables, but changing a list that the caller can see, or even printing a receipt, is a side effect.
+
+        Test several inputs. A cost function that always returns 24 would pass our first example.
+      `,
     },
     {
       id: 'sort-pure',
       type: 'bucket',
       review: true,
-      text: 'A **pure** function uses nothing but its parameters, and its only effect is the value it returns: the same arguments always give the same answer. **Sort these functions.**',
+      text: 'Which functions are **pure**? Assume each does exactly what is described.',
       buckets: ['Pure', 'Not pure'],
       items: [
         { text: 'Takes two numbers and returns the larger one', bucket: 0 },
-        { text: 'Returns its parameter times a `rate` that it reads from the main program', bucket: 1, why: 'Change `rate`, and the same call gives a different answer.' },
-        { text: 'Takes a list and returns the sum of its items', bucket: 0 },
+        { text: 'Returns its parameter times a changing `rate` that it reads from the main program', bucket: 1, why: 'Change `rate`, and the same call gives a different answer.' },
+        { text: 'Takes a list, counts up a local total and returns the sum of its items', bucket: 0 },
         { text: 'Adds 1 to a counter that lives in the main program', bucket: 1, why: 'It changes something outside itself, so calling it twice is not the same as calling it once.' },
-        { text: 'Takes a word and returns it backwards', bucket: 0 },
-        { text: 'Takes a list and appends an item to that very list', bucket: 1, why: 'The caller\'s list is changed behind its back. A pure version would build and return a new list.' },
+        { text: 'Takes a word and returns it backwards using a temporary string', bucket: 0 },
+        { text: 'Takes a list and appends an item to that very list', bucket: 1, why: 'The caller can still see the change. A pure version could return a new list.' },
       ],
-      explain: 'A pure function is a closed box: values go in through the parameters, one value comes out through `return`, and nothing else is touched. Reading or changing anything outside the box makes a function harder to test and to trust.',
+      explain: 'A total calculated in a temporary variable stays inside the function. Appending to the list you received changes what the caller sees. Also check whether a changing price outside the function can affect its answer.',
     },
     {
       id: 'teach-defaults',
@@ -208,7 +220,7 @@ export default {
         const answer = Number(out(code));
         return {
           text: [
-            'A parameter can be given a **default value** in the `def` line. The default is used whenever a call leaves that argument out.',
+            'Two people buy tickets with different discounts.',
             '**What does this program print?**',
           ].join('\n\n'),
           figure: listing(code),
@@ -227,7 +239,7 @@ export default {
       id: 'keywords',
       type: 'choice',
       title: 'Arguments by name',
-      text: 'A call can also pass an argument **by name**. That lets it skip a default it is happy with. **What does this program print?**',
+      text: '**What does this program print?** Check both the border character and its width.',
       figure: listing(framing),
       options: [
         { text: '`*hi*`', spoken: 'asterisk hi asterisk', correct: true },
@@ -239,6 +251,45 @@ export default {
         `It prints \`${out(framing)}\`. \`width=1\` is a **keyword argument**: it sets \`width\` and leaves \`edge\` at its default.`,
         'Keyword arguments also make a call easier to read: `frame("hi", width=1)` says what the 1 is for.',
       ].join('\n\n'),
+    },
+    {
+      id: 'teach-shared-default',
+      type: 'info',
+      title: 'Why is Bo the second guest?',
+      text: [
+        'Python creates that empty list **once**, when it runs the `def` line. Ana and Bo both go on the **same list** because neither call supplies one. The second call finds Ana still there.',
+        'Cy gets a separate list because the call passes `[]`. If every sign-up needs its own list, make `guests` a required parameter and pass a fresh list each time.',
+      ].join('\n\n'),
+      figure: example(guests, 'A sign-up function appends a name and returns the list length. Ana and Bo use the default list, Cy gets a fresh one. It prints 1, 2 and 1.'),
+    },
+    {
+      id: 'shared-default',
+      type: 'numeric',
+      title: 'Count the saved items',
+      gen: (rng) => {
+        const calls = rng.int(3, 5);
+        const separate = rng.int(0, calls - 1);
+        const lines = ['def save(x, box=[]):', '    box.append(x)', '    return len(box)', ''];
+        for (let i = 0; i < calls; i++) {
+          const call = `save(${i + 1}${i === separate ? ', []' : ''})`;
+          lines.push(i === calls - 1 ? `print(${call})` : call);
+        }
+        const code = lines.join('\n');
+        const answer = Number(out(code));
+        const shared = `The ${calls - 1} calls without a second argument all use the same box.`;
+        const fresh = `Call ${separate + 1} passes a fresh list. It leaves the default box alone.`;
+        return {
+          text: 'Only the last line prints a number. **What does it print?**',
+          figure: listing(code),
+          answer,
+          wrong: slips(answer, [
+            [1, shared], [calls - 1, 'The last call uses a list of its own. It has just one item.'],
+            [calls, fresh],
+          ]),
+          hints: ['Draw one box for the default list. Where does the call that passes `[]` put its item?', fresh],
+          explain: `${shared} ${fresh} The last call uses ${separate === calls - 1 ? 'its own list' : 'the default box'}, so the output is **${answer}**.`,
+        };
+      },
     },
     {
       id: 'watch-tuple',
@@ -290,11 +341,12 @@ export default {
     {
       id: 'teach-local',
       type: 'info',
-      title: 'What a function cannot do',
-      text: [
-        'The opening program showed that a function can **read** a variable of the main program. It cannot quietly **change** one. Giving a name a value with `=` is called **assigning** to it. As soon as a function assigns to a name, Python makes that name **local** in the whole function: a new variable, with the outer one out of reach.',
-        ':::example\n`reset` makes a local `score` and throws it away, so line 10 still prints 10. `add_bonus` does it the clean way: the old value goes **in** as a parameter, the new one comes **out** through `return`, and line 11 keeps it.\n:::',
-      ].join('\n\n'),
+      title: 'Which score does reset change?',
+      text: `
+        A function can **read** an outside name. Assigning to that name with \`=\` normally makes the name **local** in the whole function. The outside name is then out of reach under that spelling. A function can still **change** a list it receives by calling \`append\`.
+
+        \`reset\` creates its own score, so line 10 still prints 10. In \`add_bonus\` the score goes **in** as a parameter, and the new score comes **out** through \`return\`. Line 11 keeps it.
+      `,
       figure: example(bonus, 'A twelve-line program in an editor. One function assigns to score and changes nothing outside; another takes the score as a parameter and returns it with 5 added. Its output: 10, then 15.'),
     },
     {
@@ -302,24 +354,24 @@ export default {
       type: 'choice',
       review: true,
       title: 'Reaching out of a function',
-      text: 'This function tries to update a variable of the main program. **What happens when the program runs?**',
+      text: 'Trace the program. Does it finish, or does a line raise an error?',
       figure: listing(reaching),
       options: [
-        { text: `It stops with an error on line ${reachError.line}`, correct: true },
-        { text: 'It prints `5`', why: 'A function cannot quietly change a variable of the main program. Assigning to `total` inside `add` makes a new, local `total`.' },
-        { text: 'It prints `0`', why: 'You are right that the outer `total` stays 0. But line 4 never finishes: it needs the **local** `total` before that has a value.' },
-        { text: 'It prints `None`', why: 'The last line prints the variable `total`, not the result of a call. And the program stops before it gets there.' },
+        { text: `Error on line ${reachError.line}`, correct: true },
+        { text: 'Finishes with `5`', why: 'The assignment inside `add` makes `total` local. It cannot read the outer zero under that name.' },
+        { text: 'Finishes with `0`', why: 'The outer `total` stays 0. But line 4 needs the local `total` before it has a value, so the last line never runs.' },
+        { text: 'Error on line 7', why: 'The outer name exists, so printing it would work. The call on line 6 fails before the program gets that far.' },
       ],
       columns: 1,
       explain: [
-        `Assigning to a name inside a function makes that name **local**. So line ${reachError.line} asks for the local \`total\` before it exists, and Python stops with an \`${reachError.type}\`.`,
-        'Python has a special word, `global`, that forces a function to reach outwards. Avoid it. The clean way is to pass the old total **in** and `return` the new one.',
+        `Here the assignment makes \`total\` **local**. So line ${reachError.line} asks for the local \`total\` before it exists, and Python stops with an \`${reachError.type}\`.`,
+        'A `global total` declaration would make assignments use the name from the main program. Another solution lets the caller keep control of the total. Pass it in and return the new value.',
       ].join('\n\n'),
     },
     {
       id: 'code-pure',
       type: 'code',
-      title: 'Repair it the clean way',
+      title: 'Pass the total into the function',
       text: [
         'This program has the same problem: `add_item` reaches for `total`. Repair it without `global`. Change `add_item` so that it takes the running total as its **first parameter** and **returns** the new total.',
         'Then change the call inside the loop: pass the total in, and keep what comes back. With these prices the program should print `10`.',
@@ -346,7 +398,7 @@ export default {
       `,
       rows: 9,
       tests: [
-        { stdout: '10', set: { prices: [4, 6] } },
+        { stdout: '10', set: { prices: [4, 6] }, calls: ['add_item'] },
         { call: 'add_item(10, 5)', expect: 15 },
       ],
       hidden: [
@@ -355,8 +407,7 @@ export default {
         { call: 'add_item(-3, 3)', expect: 0 },
         { call: 'add_item(2.5, 1)', expect: 3.5 },
       ],
-      forbid: [{ pattern: 'global', message: 'That works, but this task asks for the clean way: no `global`. Pass the total in as a parameter and `return` the new one.' }],
-      require: [{ pattern: /^(?!def\b).*\badd_item\s*\(/m, message: 'The function is right, but the main program does not use it. Inside the loop, call `add_item` and keep its result.' }],
+      forbid: [{ pattern: 'global', message: 'This task asks for no `global`. Pass the total in as a parameter and `return` the new one.' }],
       wrong: [
         ['0', 'It prints 0, so the total never grows. Does `add_item` **return** the new total, and does the loop keep it? The call should look like `total = add_item(total, p)`.'],
       ],
@@ -385,9 +436,9 @@ export default {
     {
       id: 'example-refactor',
       type: 'info',
-      title: 'Same output, better shape',
+      title: 'Test the count separately',
       text: [
-        'To **refactor** a program is to change its structure without changing what it prints. This program works, but it is one lump:',
+        'To **refactor** a program is to change its structure while keeping its behaviour. Here that means moving the count into a function without changing what it prints for any list of temperatures.',
         `\`\`\`python\n${warmLump}\n\`\`\``,
         `:::example\nIn the editor, the counting has moved into a function with one job. The list comes **in** as a parameter and the count goes **out** through \`return\`. The main program shrinks to its data, one call and the \`print\`. Both versions print \`${out(warmLump)}\`.\n:::`,
       ].join('\n\n'),
@@ -396,9 +447,9 @@ export default {
     {
       id: 'code-refactor',
       type: 'code',
-      title: 'Split the lump',
+      title: 'Separate the discount rule',
       text: [
-        'This program works, but it is one lump. **Refactor** it: change its structure without changing what it prints.',
+        'The shop wants to test its discount separately. **Refactor** this program. Keep its output the same for every price list.',
         '- Move the adding into `subtotal(prices)`, which returns the sum.\n- Move the discount rule into `discounted(amount)`. It returns `amount - 2` if the amount is over 15, and the amount unchanged otherwise.\n- The main program keeps the `prices` line, calls the two functions and prints.',
       ].join('\n\n'),
       starter: lump,
@@ -419,7 +470,7 @@ export default {
       `,
       rows: 13,
       tests: [
-        { stdout: 'To pay: 18', set: { prices: [4, 6, 10] } },
+        { stdout: 'To pay: 18', set: { prices: [4, 6, 10] }, calls: ['subtotal', 'discounted'] },
         { call: 'subtotal([1, 2, 3])', expect: 6 },
         { call: 'discounted(20)', expect: 18 },
       ],
@@ -448,7 +499,7 @@ export default {
       stretch: true,
       title: 'Build a bigger function from small ones',
       text: [
-        'The two small functions are in the editor. Use them to write `to_pay(prices, tip=0)`:',
+        'Write `to_pay(prices, tip=0)`. Call **both** functions provided in the editor. Follow the shop’s order.',
         '1. work out the subtotal,\n2. apply the discount,\n3. add the tip.',
         'The tip has a default of 0, so `to_pay([4, 6, 10])` gives 18 and `to_pay([4, 6, 10], 3)` gives 21.',
       ].join('\n\n'),
@@ -482,12 +533,12 @@ export default {
       `,
       rows: 13,
       tests: [
-        { call: 'to_pay([4, 6, 10])', expect: 18 },
+        { call: 'to_pay([4, 6, 10])', expect: 18, calls: ['subtotal', 'discounted'] },
         { call: 'to_pay([4, 6, 10], 3)', expect: 21 },
         { call: 'to_pay([1, 2], tip=1)', expect: 4 },
       ],
       hidden: [
-        { call: 'to_pay([10, 4], 3)', expect: 17, message: 'The order of the steps matters. With prices of 10 and 4 and a tip of 3, the subtotal is 14: no discount. Then the tip makes 17. Discount first, tip last.' },
+        { call: 'to_pay([10, 4], 3)', expect: 17, calls: ['subtotal', 'discounted'], message: 'The order of the steps matters. With prices of 10 and 4 and a tip of 3, the subtotal is 14: no discount. Then the tip makes 17. Discount first, tip last.' },
         { call: 'to_pay([8, 8], 5)', expect: 19 },
         { call: 'to_pay([20])', expect: 18 },
         { call: 'to_pay([])', expect: 0 },
@@ -496,23 +547,23 @@ export default {
         'The `def` line needs a second parameter with a default: `def to_pay(prices, tip=0):`.',
         'Feed the result of one function into the next: `discounted(subtotal(prices))`. Then add `tip`.',
       ],
-      explain: '`to_pay` contains no loop and no `if`. It only connects functions that already work: the result of `subtotal` goes into `discounted`, and the tip is added at the end. Writing a big function is mostly choosing the right small ones.',
+      explain: 'At a subtotal of 14, a tip of 3 brings the bill to 17. If you included the tip before checking the discount you would wrongly give 2 off. Test a bill close to the threshold to catch this mistake.',
     },
     {
       id: 'reflect',
       type: 'reflect',
-      text: 'A friend shows you a 60-line program with no functions in it. It works, but every change she makes breaks something else. **What would you suggest, and why would it help?**',
+      text: 'The shop will start giving the discount on bills of exactly 15. **Which function would you change? What would you check before the new rule goes live?**',
       model: [
-        'Find the separate jobs hiding in the lump and give each one a function of its own: values in through parameters, the result out through `return`.',
-        'Each piece can then be read, tested and changed on its own. A change inside one function cannot break the others, as long as the function still returns the right thing.',
+        'Change the test in `discounted` to `amount >= 15`. Try 14, 15 and 16. They should give 14, 13 and 14.',
+        'Then check the full bill. With `to_pay([10, 4], 1)` I should pay 15. Only the tip took me to 15, so the discount should stay off.',
       ].join('\n\n'),
     },
   ],
   recap: [
     'Give a function **one job**. Let everything it needs come in as parameters, and let its result go out through `return`.',
-    'A default value (`tip=0`) makes an argument optional, and a call can pass an argument by name: `to_pay(prices, tip=3)`.',
+    'A default such as `tip=0` makes an argument optional. Python creates a default list once when the function is defined. Later calls can see previous edits.',
     '`return a, b` hands back two values as a **tuple**; `x, y = f()` unpacks them.',
-    'Assigning to a name inside a function makes it local. Do not reach for outside variables: pass values in, and return results.',
+    'Assignment usually makes a name local. Changing a shared list can still affect the caller.',
   ],
   next: 'Next: a function can call other functions. What happens when it calls itself?',
 };

@@ -39,6 +39,36 @@ export const TFC_ITEMS = [
     explain: '**True.** "Most" means more than half, so this restates what the first sentence directly gives.',
   },
   {
+    id: 'market-cause',
+    trap: 'causal',
+    passage: 'A new tram stop opened near the market in May. Stall fees fell in June. The market office credited the entire reduction to a council grant.',
+    statement: 'The market office said the council grant caused the cut in stall fees.',
+    answer: 'True',
+    whyFalse: 'The question asks what the office said. It gave credit to the council grant.',
+    whyCS: 'The passage tells us who gave the explanation and what it was. Whether the office was right is a separate question.',
+    explain: 'The office attributed the whole reduction to the grant. That establishes what the office reported.',
+  },
+  {
+    id: 'market-denial',
+    trap: 'causal',
+    passage: 'A new tram stop opened near the market in May. Stall fees fell in June. The market office ruled out the council grant as a reason for the cut.',
+    statement: 'The market office said the council grant caused the cut in stall fees.',
+    answer: 'False',
+    whyTrue: 'The office considered the grant and ruled it out.',
+    whyCS: 'The office tells us which explanation it rejected. We can judge the claim even though the real cause is missing.',
+    explain: 'The office explicitly rejected the grant as an explanation. That contradicts the statement about what the office said.',
+  },
+  {
+    id: 'market-timing',
+    trap: 'causal',
+    passage: 'A new tram stop opened near the market in May. Stall fees fell in June. The market office announced that it had received a council grant in April.',
+    statement: 'The market office said the council grant caused the cut in stall fees.',
+    answer: 'Cannot Say',
+    whyTrue: 'The grant arrived before the cut. The announcement gives no reason for the cut.',
+    whyFalse: 'The passage leaves open whether the office made that connection elsewhere.',
+    explain: 'We know the sequence of events. We have no account of what the office thought caused the price change.',
+  },
+  {
     id: 'solar-causal-1',
     trap: 'causal',
     passage: 'After the city installed rooftop solar panels on twelve public libraries in 2023, total electricity spending across those buildings fell by 18% the following year. During the same year, mild winter weather reduced overall energy demand across the city, though the report did not record how the libraries are heated.',
@@ -203,7 +233,7 @@ export const TFC_ITEMS = [
 ];
 
 /**
- * Eight classic verbal analogy families with crisp bridge sentences and
+ * Each pair comes with an explanation for both halves of the analogy and
  * targeted distractors (direction reversal, topic association, wrong relation).
  * Items marked `example: true` are worked in teaching screens and excluded from review pools.
  */
@@ -212,7 +242,7 @@ export const ANALOGIES = [
     family: 'Tool & User',
     example: true,
     a: 'SCALPEL', b: 'SURGEON',
-    bridge: 'A [first] is a precision tool used by a [second].',
+    explain: 'A surgeon cuts with a scalpel. A mason spreads mortar with a trowel. Each pair puts the tool first.',
     right: ['TROWEL', 'MASON'],
     wrongs: [
       { pair: ['PAINTER', 'BRUSH'], why: 'Direction reversal! That is User : Tool instead of Tool : User.' },
@@ -223,7 +253,7 @@ export const ANALOGIES = [
   {
     family: 'Tool & User',
     a: 'CHISEL', b: 'SCULPTOR',
-    bridge: 'A [first] is a hand tool used by a [second].',
+    explain: 'A sculptor uses a chisel to shape material. A physician uses a stethoscope to listen to the heart. In both pairs the tool comes before the person using it.',
     right: ['STETHOSCOPE', 'PHYSICIAN'],
     wrongs: [
       { pair: ['CARPENTER', 'SAW'], why: 'Direction reversal! That is User : Tool instead of Tool : User.' },
@@ -234,7 +264,7 @@ export const ANALOGIES = [
   {
     family: 'Tool & Function',
     a: 'COMPASS', b: 'NAVIGATE',
-    bridge: 'A [first] is an instrument used to [second].',
+    explain: 'A compass helps you navigate. A thermometer helps you measure temperature. The second word tells you what you do with the first.',
     right: ['THERMOMETER', 'MEASURE'],
     wrongs: [
       { pair: ['CUT', 'SCISSORS'], why: 'Direction reversal! That puts Function : Tool instead of Tool : Function.' },
@@ -246,7 +276,7 @@ export const ANALOGIES = [
     family: 'Degree / Intensity',
     example: true,
     a: 'WHISPER', b: 'SHOUT',
-    bridge: '[Second] is a much more intense, extreme version of [first].',
+    explain: 'A whisper is quiet and a shout is loud. Drizzle is light rain and a downpour is heavy rain. Both pairs move from less intense to more intense.',
     right: ['DRIZZLE', 'DOWNPOUR'],
     wrongs: [
       { pair: ['BLIZZARD', 'FLURRY'], why: 'Direction reversal! That goes Intense → Mild instead of Mild → Intense.' },
@@ -257,7 +287,7 @@ export const ANALOGIES = [
   {
     family: 'Degree / Intensity',
     a: 'WARM', b: 'SCORCHING',
-    bridge: '[Second] is an extreme degree of [first].',
+    explain: 'Scorching takes warm to an extreme. Freezing does the same for cool. Both pairs increase the intensity, even though one is about heat and the other about cold.',
     right: ['COOL', 'FREEZING'],
     wrongs: [
       { pair: ['FURIOUS', 'ANNOYED'], why: 'Direction reversal! Furious → Annoyed goes Extreme → Mild instead of Mild → Extreme.' },
@@ -268,19 +298,19 @@ export const ANALOGIES = [
   {
     family: 'Degree / Intensity',
     a: 'BREEZE', b: 'GALE',
-    bridge: 'A [second] is a far stronger, extreme version of a [first].',
-    right: ['SPARK', 'INFERNO'],
+    explain: 'A breeze is a light wind and a gale is a strong one. A murmur is a quiet sound and a roar is a loud one. Each pair goes from mild to intense.',
+    right: ['MURMUR', 'ROAR'],
     wrongs: [
       { pair: ['DELUGE', 'TRICKLE'], why: 'Direction reversal! Deluge → Trickle goes Extreme → Mild instead of Mild → Extreme.' },
       { pair: ['WIND', 'SAIL'], why: 'Topic association—wind pushes a sail, it is not a stronger degree of sail.' },
-      { pair: ['CALM', 'STORM'], why: 'Calm and storm are opposites rather than mild and extreme degrees of wind.' },
+      { pair: ['DRUM', 'SOUND'], why: 'A drum produces a sound. The words do not describe two levels of intensity.' },
     ],
   },
   {
     family: 'Part to Whole',
     example: true,
     a: 'PETAL', b: 'FLOWER',
-    bridge: 'A [first] is one physical part of a [second].',
+    explain: 'A petal is part of a flower. A spoke is part of a wheel. The larger object comes second.',
     right: ['SPOKE', 'WHEEL'],
     wrongs: [
       { pair: ['BOOK', 'CHAPTER'], why: 'Direction reversal! Book : Chapter is Whole : Part instead of Part : Whole.' },
@@ -291,7 +321,7 @@ export const ANALOGIES = [
   {
     family: 'Part to Whole',
     a: 'RUNG', b: 'LADDER',
-    bridge: 'A [first] is a single step/part that makes up a [second].',
+    explain: 'A rung is one of the bars of a ladder. A link is one of the pieces of a chain. Both pairs go from a single part to the whole object.',
     right: ['LINK', 'CHAIN'],
     wrongs: [
       { pair: ['BUILDING', 'BRICK'], why: 'Direction reversal! Building : Brick is Whole : Part instead of Part : Whole.' },
@@ -302,7 +332,7 @@ export const ANALOGIES = [
   {
     family: 'Part to Whole',
     a: 'STANZA', b: 'POEM',
-    bridge: 'A [first] is one section that makes up a [second].',
+    explain: 'A stanza is a group of lines in a poem. A scene is a section of a play. Both pairs put a section before the work it belongs to.',
     right: ['SCENE', 'PLAY'],
     wrongs: [
       { pair: ['NOVEL', 'PAGE'], why: 'Direction reversal! Novel : Page is Whole : Part instead of Part : Whole.' },
@@ -313,7 +343,7 @@ export const ANALOGIES = [
   {
     family: 'Example to Category',
     a: 'SPARROW', b: 'BIRD',
-    bridge: 'A [first] is a specific kind of [second].',
+    explain: 'A sparrow is a kind of bird. A salmon is a kind of fish. Each pair names one example, then its wider group.',
     right: ['SALMON', 'FISH'],
     wrongs: [
       { pair: ['TREE', 'OAK'], why: 'Direction reversal! Tree : Oak is Category : Example instead of Example : Category.' },
@@ -324,7 +354,7 @@ export const ANALOGIES = [
   {
     family: 'Example to Category',
     a: 'COPPER', b: 'METAL',
-    bridge: '[First] is a specific kind of [second].',
+    explain: 'Copper is a kind of metal. Granite is a kind of rock. Putting fruit before mango would reverse this order.',
     right: ['GRANITE', 'ROCK'],
     wrongs: [
       { pair: ['FRUIT', 'MANGO'], why: 'Direction reversal! Fruit : Mango is Category : Example instead of Example : Category.' },
@@ -335,10 +365,10 @@ export const ANALOGIES = [
   {
     family: 'Cause & Effect',
     a: 'DROUGHT', b: 'FAMINE',
-    bridge: '[First] is a condition that can directly cause [second].',
+    explain: 'Drought can contribute to famine by ruining crops. A spark can start a fire. Both pairs name a possible cause first. Neither outcome is guaranteed.',
     right: ['SPARK', 'FIRE'],
     wrongs: [
-      { pair: ['FLOOD', 'RAIN'], why: 'Direction reversal! Rain causes a flood (Effect : Cause instead of Cause : Effect).' },
+      { pair: ['FLOOD', 'RAIN'], why: 'Heavy rain can lead to flooding. This pair places the possible effect first.' },
       { pair: ['DESERT', 'SAND'], why: 'Sand is *found in* a desert, not caused by it.' },
       { pair: ['WATER', 'THIRST'], why: 'Water *relieves* thirst rather than causing it.' },
     ],
@@ -346,7 +376,7 @@ export const ANALOGIES = [
   {
     family: 'Worker & Workplace',
     a: 'CURATOR', b: 'MUSEUM',
-    bridge: 'A [first] works in and manages collections at a [second].',
+    explain: 'A curator can work in a museum. A librarian can work in a library. The person comes before their workplace.',
     right: ['LIBRARIAN', 'LIBRARY'],
     wrongs: [
       { pair: ['KITCHEN', 'CHEF'], why: 'Direction reversal! Kitchen : Chef is Workplace : Worker instead of Worker : Workplace.' },
@@ -357,7 +387,7 @@ export const ANALOGIES = [
   {
     family: 'Synonym (Same meaning)',
     a: 'BRIEF', b: 'CONCISE',
-    bridge: '[First] means nearly the exact same thing as [second].',
+    explain: 'A brief explanation can also be called concise. A frank reply can be called candid. In each pair the two words have similar meanings in context.',
     right: ['FRANK', 'CANDID'],
     wrongs: [
       { pair: ['EXPAND', 'SHRINK'], why: 'Expand and shrink are *opposites* (antonyms), not synonyms.' },
@@ -368,7 +398,7 @@ export const ANALOGIES = [
   {
     family: 'Antonym (Opposites)',
     a: 'SCARCE', b: 'ABUNDANT',
-    bridge: '[First] means the direct opposite of [second].',
+    explain: 'Scarce and abundant describe opposite levels of supply. Fragile and sturdy contrast how easily something breaks.',
     right: ['FRAGILE', 'STURDY'],
     wrongs: [
       { pair: ['BRIEF', 'SHORT'], why: 'Brief and short are *synonyms* (same meaning), not opposites.' },
@@ -379,11 +409,11 @@ export const ANALOGIES = [
   {
     family: 'Lack / Absence',
     a: 'ARID', b: 'MOISTURE',
-    bridge: 'Something [first] is defined by a lack of [second].',
+    explain: 'Arid describes a lack of moisture. Silent describes a lack of sound. The second word names what is missing or in short supply.',
     right: ['SILENT', 'SOUND'],
     wrongs: [
-      { pair: ['LIGHT', 'DARK'], why: 'Direction reversal! Something *dark* lacks *light*, not the other way around.' },
-      { pair: ['WET', 'WATER'], why: 'Something wet is *full* of water, not lacking it!' },
+      { pair: ['COLOUR', 'COLOURLESS'], why: 'Something colourless lacks colour. Here the missing thing comes first.' },
+      { pair: ['WET', 'WATER'], why: 'A wet surface can be covered in water. Being wet does not mean it lacks water.' },
       { pair: ['COLD', 'SNOW'], why: 'Cold weather does not mean a lack of snow.' },
     ],
   },
@@ -391,19 +421,34 @@ export const ANALOGIES = [
 
 /** Semantic Odd-One-Out items (clear necessary shared property uniting 3 of 4). */
 export const ODD_ONE_OUT = [
-  { items: ['Triangle', 'Square', 'Pentagon', 'Circle'], odd: 'Circle', rule: 'The other three are shapes made only of straight sides.' },
-  { items: ['Mercury', 'Venus', 'Mars', 'Moon'], odd: 'Moon', rule: 'The other three are planets orbiting the Sun; the Moon orbits Earth.' },
-  { items: ['Violin', 'Cello', 'Harp', 'Flute'], odd: 'Flute', rule: 'The other three are string instruments; a flute is a wind instrument.' },
-  { items: ['Kilogram', 'Gram', 'Tonne', 'Litre'], odd: 'Litre', example: true, rule: 'The other three measure mass (weight); a litre measures volume.' },
-  { items: ['Whisper', 'Murmur', 'Mutter', 'Bellow'], odd: 'Bellow', rule: 'The other three describe quiet speaking; to bellow is to roar loudly.' },
-  { items: ['Copper', 'Iron', 'Aluminium', 'Glass'], odd: 'Glass', rule: 'The other three are metals; glass is not a metal.' },
-  { items: ['Second', 'Minute', 'Hour', 'Metre'], odd: 'Metre', rule: 'The other three are units of time; a metre is a unit of length.' },
+  { compare: 'Compare the edges of the shapes.', hint: 'Which shapes have only straight sides?', items: ['Triangle', 'Square', 'Pentagon', 'Circle'], odd: 'Circle', rule: 'The other three are shapes made only of straight sides.' },
+  { compare: 'Compare the kinds of objects in the Solar System.', hint: 'Is each a planet or a natural satellite of a planet?', items: ['Mercury', 'Venus', 'Mars', 'Moon'], odd: 'Moon', rule: 'The other three are planets orbiting the Sun; the Moon orbits Earth.' },
+  { compare: 'Compare what vibrates to produce the musical note.', hint: 'Which use strings and which use a column of air?', items: ['Violin', 'Cello', 'Harp', 'Flute'], odd: 'Flute', rule: 'The other three are string instruments; a flute is a wind instrument.' },
+  { items: ['Kilogram', 'Gram', 'Tonne', 'Litre'], odd: 'Litre', example: true, rule: 'The other three measure mass. A litre measures volume.' },
+  { compare: 'Compare the usual loudness of these ways of speaking.', hint: 'Could you do each very quietly?', items: ['Whisper', 'Murmur', 'Mutter', 'Bellow'], odd: 'Bellow', rule: 'The other three describe quiet speaking; to bellow is to roar loudly.' },
+  { compare: 'Compare the classes of material.', hint: 'Separate metals from other materials.', items: ['Copper', 'Iron', 'Aluminium', 'Glass'], odd: 'Glass', rule: 'The other three are metals; glass is not a metal.' },
+  { compare: 'Compare the quantities the units measure.', hint: 'Which can you use for a duration?', items: ['Second', 'Minute', 'Hour', 'Metre'], odd: 'Metre', rule: 'The other three are units of time; a metre is a unit of length.' },
   { items: ['Sparrow', 'Eagle', 'Penguin', 'Bat'], odd: 'Bat', example: true, rule: 'The other three are birds; a bat is a mammal.' },
-  { items: ['Table', 'Chair', 'Desk', 'Hammer'], odd: 'Hammer', rule: 'The other three are pieces of furniture; a hammer is a hand tool.' },
-  { items: ['Solid', 'Liquid', 'Gas', 'Temperature'], odd: 'Temperature', rule: 'The other three are states of matter; temperature is a measurement of how hot or cold something is.' },
-  { items: ['Oak', 'Maple', 'Pine', 'Rose'], odd: 'Rose', rule: 'The other three are trees; a rose is a flowering shrub.' },
-  { items: ['Doctor', 'Nurse', 'Surgeon', 'Pharmacy'], odd: 'Pharmacy', rule: 'The other three are healthcare workers; a pharmacy is a place.' },
+  { compare: 'Compare the usual role of each object in a room.', hint: 'Separate furniture from hand tools.', items: ['Table', 'Chair', 'Desk', 'Hammer'], odd: 'Hammer', rule: 'The other three are pieces of furniture; a hammer is a hand tool.' },
+  { compare: 'Compare the terms used to describe a sample of water.', hint: 'Which describe states of matter?', items: ['Solid', 'Liquid', 'Gas', 'Temperature'], odd: 'Temperature', rule: 'The other three are states of matter; temperature is a measurement of how hot or cold something is.' },
+  { compare: 'Compare the usual growth forms of the plants.', hint: 'Consider the difference between a shrub and a tree.', items: ['Oak', 'Maple', 'Pine', 'Rose'], odd: 'Rose', rule: 'The other three are trees; a rose is a flowering shrub.' },
+  { compare: 'Compare what these healthcare words name.', hint: 'Which describe people doing a job?', items: ['Doctor', 'Nurse', 'Surgeon', 'Pharmacy'], odd: 'Pharmacy', rule: 'The other three are healthcare workers; a pharmacy is a place.' },
 ];
+
+export function analogyStep(item) {
+  return {
+    text: `**${item.a} : ${item.b}**\n\nWhich pair has the same relationship in the same direction?`,
+    options: [
+      { text: `**${item.right.join(' : ')}**`, correct: true },
+      ...item.wrongs.map((w) => ({ text: `**${w.pair.join(' : ')}**`, why: w.why })),
+    ],
+    hints: [
+      `Say how ${item.a} relates to ${item.b} in a sentence. Keep the words in that order.`,
+      `The link is **${item.family}**. Test each pair in the same order as the question.`,
+    ],
+    explain: item.explain,
+  };
+}
 
 /** Nonsense-word trios for syllogisms (defeats real-world belief bias!). */
 export const NONSENSE_TRIOS = [
@@ -514,9 +559,9 @@ export const CONDITIONALS = [
   {
     rule: 'If a parcel weighs over 5 kg, it ships by freight.',
     p: 'Parcel #42 weighs over 5 kg.',
-    notP: 'Parcel #42 weighs 3 kg (not over 5 kg).',
+    notP: 'Parcel #42 weighs 5 kg or less.',
     q: 'Parcel #42 ships by freight.',
-    notQ: 'Parcel #42 does NOT ship by freight.',
+    notQ: 'Parcel #42 does not ship by freight.',
     pShort: 'it weighs over 5 kg',
     notPShort: 'it does not weigh over 5 kg',
     qShort: 'it ships by freight',
@@ -525,9 +570,9 @@ export const CONDITIONALS = [
   {
     rule: 'If the backup alarm sounds, the main pump shuts off.',
     p: 'The backup alarm sounded.',
-    notP: 'The backup alarm did NOT sound.',
+    notP: 'The backup alarm did not sound.',
     q: 'The main pump shut off.',
-    notQ: 'The main pump did NOT shut off.',
+    notQ: 'The main pump did not shut off.',
     pShort: 'the backup alarm sounded',
     notPShort: 'the backup alarm did not sound',
     qShort: 'the main pump shut off',
@@ -536,9 +581,9 @@ export const CONDITIONALS = [
   {
     rule: 'If a candidate passes Stage 2, they receive an interview.',
     p: 'Candidate Priya passed Stage 2.',
-    notP: 'Candidate Priya did NOT pass Stage 2.',
+    notP: 'Candidate Priya did not pass Stage 2.',
     q: 'Candidate Priya received an interview.',
-    notQ: 'Candidate Priya did NOT receive an interview.',
+    notQ: 'Candidate Priya did not receive an interview.',
     pShort: 'Candidate Priya passed Stage 2',
     notPShort: 'Candidate Priya did not pass Stage 2',
     qShort: 'Candidate Priya received an interview',
@@ -558,23 +603,23 @@ export const CONDITIONALS = [
   {
     rule: 'If a badge is red, it grants lab access.',
     p: 'Sam’s badge is red.',
-    notP: 'Sam’s badge is blue (not red).',
+    notP: 'Sam’s badge is not red.',
     q: 'Sam’s badge grants lab access.',
-    notQ: 'Sam’s badge does NOT grant lab access.',
+    notQ: 'Sam’s badge does not grant lab access.',
     pShort: 'Sam’s badge is red',
     notPShort: 'Sam’s badge is not red',
     qShort: 'Sam’s badge grants lab access',
     notQShort: 'Sam’s badge does not grant lab access',
   },
   {
-    rule: 'If it snows overnight, the mountain road closes.',
+    rule: 'If it snows overnight, the mountain road is closed at 8 am.',
     p: 'It snowed overnight.',
-    notP: 'It did NOT snow overnight.',
-    q: 'The mountain road is closed.',
-    notQ: 'The mountain road is open (not closed).',
+    notP: 'It did not snow overnight.',
+    q: 'The mountain road is closed at 8 am.',
+    notQ: 'The mountain road is open at 8 am.',
     pShort: 'it snowed overnight',
     notPShort: 'it did not snow overnight',
-    qShort: 'the mountain road is closed',
-    notQShort: 'the mountain road is open',
+    qShort: 'the mountain road is closed at 8 am',
+    notQShort: 'the mountain road is open at 8 am',
   },
 ];

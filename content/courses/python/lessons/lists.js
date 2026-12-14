@@ -240,9 +240,12 @@ export default {
       review: true,
       title: 'Searching a list',
       gen: (rng) => {
-        let scores;
-        do { scores = rng.sample([2, 3, 4, 5, 6, 7, 8, 9], rng.int(4, 5)); }
-        while (Math.max(...scores) === scores[0] || Math.max(...scores) === scores[scores.length - 1]);
+        const scores = rng.sample([2, 3, 4, 5, 6, 7, 8, 9], rng.int(4, 5));
+        if (rng.bool(0.3)) {
+          const biggest = Math.max(...scores);
+          const second = rng.pick(scores.filter((score) => score !== biggest));
+          scores[scores.indexOf(second)] = biggest;
+        }
         const code = py`
           scores = [${scores.join(', ')}]
           best = scores[0]
@@ -259,9 +262,9 @@ export default {
           wrong: [
             [scores[scores.length - 1], 'That is the last score. `best` only changes when a *bigger* score comes along.'],
             [scores[0], '`best` starts as the first score, but the loop replaces it whenever it meets a bigger one.'],
-          ],
+          ].filter(([value], i, a) => value !== answer && (!i || value !== a[0][0])),
           hints: [`\`best\` starts at ${scores[0]}. Go through the list and ask each time: is this score bigger than \`best\`?`],
-          explain: `\`best\` starts at ${scores[0]} and is replaced only by a bigger score. When the loop ends it holds the largest one: **${answer}**.`,
+          explain: `\`best\` starts at ${scores[0]} and changes only on a strict increase. After each pass it holds **${scores.map((_, i) => Math.max(...scores.slice(0, i + 1))).join(' → ')}**. The last line prints **${answer}**.`,
         };
       },
     },
@@ -317,7 +320,7 @@ export default {
       title: 'Your turn: add up a list',
       text: [
         'Write `total(nums)` so that it **returns** the sum of all the numbers in a list.',
-        'Build the sum yourself with a loop and an accumulator. (Python has a built-in for this, `sum(nums)`, but it is off limits this time.)',
+        'Build the sum yourself. Try a loop and an accumulator. Leave out the built-in `sum` so that your code has to combine the values. An empty list should give 0.',
       ].join('\n\n'),
       starter: py`
         def total(nums):
@@ -360,7 +363,7 @@ export default {
       type: 'choice',
       review: true,
       stretch: true,
-      title: 'A famous surprise',
+      title: 'What does the second name see?',
       text: 'Line 2 looks as if it makes a copy. **What does this program print?**',
       figure: listing(shared),
       options: [
@@ -424,14 +427,14 @@ export default {
         { call: 'backup', expect: [70, 85, 90], message: 'The output is right, but `backup` is still the same list as `scores`: after the `append` it holds four scores too. Make it a real copy: `backup = scores.copy()`.' },
       ],
       hints: ['Line 2 gives the same list a second name. You need a second *list*.', '`backup = scores.copy()`'],
-      explain: '`scores.copy()` makes a second list, so the later `append` changes only `scores`. Whenever two names must not affect each other, make a copy.',
+      explain: '`scores.copy()` makes a second list, so the later `append` changes only `scores`. This copies the outer list. If the items were lists themselves, the inner lists would still be shared.',
     },
   ],
   recap: [
     'A list holds several values in order. Indexes start at **0**; the last one is `len(list) - 1`, or simply `-1`.',
     '`append` adds to the end, and `list[i] = value` replaces an item.',
     '`for item in list` visits every item. With an accumulator or an `if`, that is how programs add up, count and search.',
-    '`b = a` gives the same list a second name. Use `a.copy()` when you need a separate list.',
+    '`b = a` gives the same list a second name. `a.copy()` makes a new outer list containing the same items.',
   ],
   next: 'Next: what if you want to find a value by its name instead of its position?',
 };

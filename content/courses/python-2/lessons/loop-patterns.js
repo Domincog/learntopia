@@ -1,4 +1,5 @@
 // Python II: Building Programs · Lesson 2 · Loops With a Purpose
+import { run } from '../../../../src/lang/minipy.js';
 import { py, out, listing, tracer, runner, reachedEnd, lit } from '../helpers.js';
 
 const early = py`
@@ -213,7 +214,7 @@ export default {
         { text: '`0 1 2`' },
       ],
       explain: [
-        `\`${out(numbered).split('\n')[0]}\`. On every pass, \`enumerate\` gives a **pair**: the position (from 0, as always) and the item. The two names after \`for\` catch one each.`,
+        `\`${out(numbered).split('\n')[0]}\`. On every pass, \`enumerate\` gives a **pair**: the position (starting at 0 by default) and the item. The two names after \`for\` catch one each.`,
         `The whole output is ${out(numbered).split('\n').map((l) => `\`${l}\``).join(', ')}.`,
       ].join('\n\n'),
     },
@@ -223,7 +224,7 @@ export default {
       title: 'Two lists, side by side',
       text: [
         '`enumerate` handed out a position and an item on every pass. `zip` does the same kind of thing with **two lists**. It walks through them side by side and hands out the first items together, then the second items, and so on. Again, the two names after `for` catch one value each.',
-        ':::example\nOn the first pass `day` is `"Mon"` and `h` is 7. On the second they are `"Tue"` and 9. Each day stays with the number in the **same position** of the other list.\n:::',
+        ':::example\nOn the first pass `day` is `"Mon"` and `h` is 7. On the second they are `"Tue"` and 9. Each day stays with the number in the **same position** of the other list. Remove the final 6 and run it again. By default `zip` stops at the shorter list, so Wednesday disappears.\n:::',
       ].join('\n\n'),
       figure: example(zipped, 'A four-line program in an editor that loops over two lists with zip. Its output: Mon 7, Tue 9, Wed 6, one pair per line.'),
     },
@@ -234,6 +235,7 @@ export default {
       gen: (rng) => {
         const prices = rng.sample([2, 3, 4, 5, 6], 3);
         const counts = [rng.int(1, 4), rng.int(1, 4), rng.int(1, 4)];
+        if (rng.bool()) rng.pick([prices, counts]).pop();
         const code = py`
           prices = ${lit(prices)}
           counts = ${lit(counts)}
@@ -243,21 +245,20 @@ export default {
           print(total)
         `;
         const answer = Number(out(code));
+        const paired = prices.slice(0, counts.length);
         const sum = (list) => list.reduce((a, b) => a + b, 0);
         return {
-          text: [
-            '`zip` walks through two lists **side by side**.',
-            'Here every price belongs to the count in the same position. **What does the program print?**',
-          ].join('\n\n'),
+          text: 'A shop stores prices and counts in two lists. **What does the program print?**',
           figure: listing(code),
           answer,
           wrong: slips(answer, [
             [sum(prices) * sum(counts), 'Each price is multiplied only by the count in the **same position**, not by every count.'],
-            [sum(prices) + sum(counts), 'That adds all six numbers. Line 5 multiplies each price by its count before adding.'],
-            [prices[2] * counts[2], 'That is only the last pair. `total` keeps everything that was added before.'],
+            [sum(prices) + sum(counts), 'That adds all the entries. Line 5 multiplies each price by its count before adding.'],
+            [paired.at(-1) * counts[paired.length - 1], 'That is only the last pair. `total` keeps everything that was added before.'],
           ]),
-          hints: [`The pairs are ${prices.map((p, i) => `(${p}, ${counts[i]})`).join(', ')}.`, 'Multiply each pair, then add the three products.'],
-          explain: `The loop sees the pairs ${prices.map((p, i) => `(${p}, ${counts[i]})`).join(', ')} and accumulates their products: ${prices.map((p, i) => `${p} × ${counts[i]}`).join(' + ')} = **${answer}**.`,
+          hints: [`The pairs are ${paired.map((p, i) => `(${p}, ${counts[i]})`).join(', ')}.`, 'Multiply each pair, then add the products.'],
+          explain: `The loop sees the pairs ${paired.map((p, i) => `(${p}, ${counts[i]})`).join(', ')} and accumulates their products: ${paired.map((p, i) => `${p} × ${counts[i]}`).join(' + ')} = **${answer}**.`
+            + (counts.length === prices.length ? '' : ` The last ${prices.length > counts.length ? 'price' : 'count'} has no partner. By default \`zip\` stops there. A real checkout should flag the mismatch.`),
         };
       },
     },
@@ -267,14 +268,27 @@ export default {
       title: 'A loop inside a loop',
       text: [
         'A shop sells its T-shirt in every size and every colour. Press **Run**: 2 sizes and 3 colours make 6 lines.',
-        '**Add to the lists until the program prints exactly 12 lines.**',
+        'Edit the `sizes` and `colours` lists to make **12 different pairs**. Keep the loops. Print each size with each colour once, one pair per line.',
       ].join('\n\n'),
       widget: runner(shirts),
       check: (s) => {
         if (!s.runs) return 'Press Run first, then change the lists and run again.';
         if (s.error) return 'The program stopped with an error. Check the quotes and commas in your lists, then run it again.';
         const lines = s.stdout.split('\n').filter((l) => l.trim()).length;
-        if (lines === 12) return true;
+        if (lines === 12) {
+          const { globals, error } = run(s.code);
+          const { sizes, colours } = globals;
+          if (error || !Array.isArray(sizes) || !Array.isArray(colours) || sizes.length * colours.length !== 12) {
+            return 'Use the two lists to make the pairs. Their lengths must multiply to 12.';
+          }
+          if (![...sizes, ...colours].every((v) => typeof v === 'string' || typeof v === 'number')) {
+            return 'Use one name for each size and colour.';
+          }
+          const printed = new Set(s.stdout.split('\n').map((line) => line.trim()).filter(Boolean));
+          if (printed.size < 12) return 'There are 12 lines but a pair appears twice. Check both lists for repeated entries.';
+          const all = sizes.every((size) => colours.every((colour) => printed.has(`${size} ${colour}`)));
+          return all || 'Print each size followed by each colour, with a space between them.';
+        }
         if (lines === 6) return 'Still 6 lines. Add a size or a colour to one of the lists, then run again.';
         return `That prints ${lines} ${lines === 1 ? 'line' : 'lines'}, not 12. Every size is printed once for every colour.`;
       },
@@ -405,7 +419,7 @@ export default {
         'print(kept)',
       ],
       hints: ['The empty list has to exist before the loop can append to it.', 'The `print` comes last and is not indented: it runs once, after the loop.'],
-      explain: 'The filter pattern: start with an empty list, test every item, append the ones that pass. The original list is left alone, and a new, shorter list is built.',
+      explain: 'The filter pattern: start with an empty list, test every item, append the ones that pass. The original list is left alone. The new list can be just as long if every item passes.',
     },
     {
       id: 'example-search',
@@ -507,7 +521,7 @@ export default {
       id: 'match-patterns',
       type: 'match',
       review: true,
-      text: 'Each of these lines sits inside a loop over a list of numbers, and gives the pattern away. **Match each line with its pattern.**',
+      text: 'Suppose `x` takes each number in turn. **Match each line with the job it does.**',
       pairs: [
         ['`total = total + x`', 'Accumulate'],
         ['`if x < 0: count = count + 1`', 'Count'],
@@ -519,10 +533,10 @@ export default {
     },
   ],
   recap: [
-    'Most loops are one of five patterns: **accumulate**, **count**, **filter**, **search** and **find the best**.',
+    'Five useful loop patterns are **accumulate**, **count**, **filter**, **search** and **find the best**.',
     'A search can stop early: `break` leaves a loop, and `return` leaves the whole function.',
-    '`enumerate` gives each item with its position; `zip` walks two lists side by side.',
-    'A loop inside a loop multiplies the work. A `while` loop is for "repeat until", when the number of passes is not known in advance.',
+    '`enumerate` gives each position and item. By default `zip` pairs items until the shorter list ends.',
+    'If every outer pass runs the inner loop the same number of times, multiply the counts. With `while`, check when the condition becomes false.',
   ],
   next: 'Next: lists inside lists, and dictionaries inside lists. Data with structure.',
 };

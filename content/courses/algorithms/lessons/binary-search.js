@@ -89,11 +89,7 @@ export default {
         { text: '50', correct: true, why: 'Whatever the answer, at most 50 numbers survive.' },
         { text: '90', why: 'If the answer is "lower", 89 numbers are still alive.' },
       ],
-      explain: `
-        A guess in the **middle** cuts the numbers into two halves, and one of the halves always disappears.
-
-        No answer can hurt you. That is the whole trick.
-      `,
+      explain: 'A guess of 50 leaves either 49 smaller numbers or 50 larger ones. A guess of 51 does just as well, with the sizes reversed. Guesses farther from the middle risk leaving more than 50.',
     },
     {
       id: 'halving',
@@ -215,13 +211,13 @@ export default {
       type: 'info',
       title: 'No order, no halving',
       text: `
-        Checking items one after another is called **linear search**. It is all you can do when the items are in no order: each look tells you about that one item and nothing about the others. With the worst luck it looks at every item: 7 flips for 7 cards, a million looks for a million names. (With ordinary luck, about half of them.)
+        Checking items one after another is called **linear search**. Without an index or a useful order, a failed check rules out just that item. The worst case takes 7 flips for 7 cards, a million checks for a million names.
 
         :::key
-        Binary search only works on **sorted** data. That is a big reason why computers keep so many things in order.
+        In this task binary search only works on **sorted** data. The sort must use the same information you are searching by.
         :::
 
-        The test: *does one look tell you which side to throw away?* In a contact list kept in alphabetical order it does. In a box of loose photographs it does not.
+        Imagine searching your contacts. A list ordered by surname lets you find a surname by halving. If all you have is a phone number, a look in the middle tells you nothing about the numbers on either side.
       `,
     },
     {
@@ -279,28 +275,26 @@ export default {
       id: 'where-it-works',
       type: 'bucket',
       review: true,
-      text: 'Binary search needs order. **Where does halving work, and where are you stuck checking one by one?**',
-      buckets: ['Halving works', 'One by one'],
+      text: 'You can open a list at any entry. For each search below, **can one comparison in the middle safely rule out a whole side?**',
+      buckets: ['Can halve', 'Cannot halve'],
       items: [
-        { text: 'A word in a printed dictionary', bucket: 0, why: 'A dictionary is in alphabetical order: open it in the middle and you know which half your word is in.' },
-        { text: 'A name in an alphabetical list', bucket: 0, why: 'Alphabetical order is an order: one look in the middle rules out half the list.' },
-        { text: 'Page 212 of a book', bucket: 0, why: 'Page numbers are in order: open the book anywhere and you know whether to go forward or back.' },
-        { text: 'One sock in a messy drawer', bucket: 1, why: 'Nothing about one sock tells you where another one is.' },
-        { text: 'A card in a shuffled deck', bucket: 1, why: 'In a shuffled deck, seeing one card says nothing about where another is.' },
-        { text: 'A face in a crowd', bucket: 1, why: 'A crowd is not sorted: every face you check rules out just that one person.' },
+        { text: 'A price in a list ordered by price', bucket: 0, why: 'Compare the price in the middle with the one you want.' },
+        { text: 'An author in a list ordered by price', bucket: 1, why: 'Books by that author could cost more or less.' },
+        { text: 'A date in a newest-first archive', bucket: 0, why: 'Newer dates are to the left. The order works in either direction.' },
+        { text: 'A headline in a newest-first archive', bucket: 1, why: 'A headline alone gives no date to compare.' },
+        { text: 'A seat number in a list ordered by surname', bucket: 1, why: 'An earlier surname could have a higher seat number.' },
+        { text: 'A surname in a list ordered by surname', bucket: 0, why: 'Later surnames must come after the middle entry.' },
       ],
-      explain: `
-        Dictionaries, alphabetical lists and page numbers are **sorted**, so one look in the middle rules out half of what is left.
-
-        A messy drawer, a shuffled deck and a crowd have no order. Every look rules out just one thing.
-      `,
+      explain: 'The order has to match the question. In a list ordered by price, finding a price of £40 puts every £30 item to the left. The author you want could still be on either side. In a newest-first archive the direction reverses, but the dates are still in order.',
     },
     {
       id: 'teach-count',
       type: 'info',
       title: 'Count the piles',
       text: `
-        How many checks are **always enough** for a sorted list? Write down the pile sizes: start with the whole list and keep halving until 1 is left. An odd pile does not split evenly, so round down. Then count the piles: one check for each.
+        How many checks are **always enough**? Cross out the middle item after checking it. Seven items leave two sides of 3. Six items leave sides of 2 and 3. For a worst-case count, keep the bigger side if they differ.
+
+        Take half the size of the pile and round down. Start with the full list and keep halving until 1 is left. Then count the piles, one check for each.
 
         :::example
         ${COUNT_DEMO} items: **${COUNT_CHAIN.join(' → ')}**
@@ -387,36 +381,73 @@ export default {
       `,
     },
     {
+      id: 'teach-missing',
+      type: 'info',
+      title: 'What if the name is missing?',
+      text: `
+        Look for **18** in **6, 12, 17, 21**. With two middle entries, take the left one.
+
+        1. Check 12. It is too small. Keep 17 and 21.
+        2. Check 17. It is also too small. Keep 21.
+        3. Check 21. It is too big. Nothing remains.
+
+        An empty pile means **missing**. If you start with an empty list, you can report that straight away, with zero comparisons.
+      `,
+    },
+    {
+      id: 'last-check',
+      type: 'numeric',
+      gen: (rng) => {
+        const n = rng.int(5, 9);
+        const row = [rng.int(3, 9)];
+        while (row.length < n) row.push(row.at(-1) + rng.int(2, 6));
+        const target = rng.pick(row) + rng.pick([0, -1, 1]);
+        const seen = [];
+        let lo = 0, hi = n - 1;
+        while (lo <= hi) {
+          const mid = Math.floor((lo + hi) / 2);
+          seen.push(row[mid]);
+          if (row[mid] === target) break;
+          if (row[mid] < target) lo = mid + 1;
+          else hi = mid - 1;
+        }
+        const result = seen.at(-1) === target ? 'The last comparison finds a match.' : 'No items remain. The target is missing.';
+        return {
+          text: `Search for **${target}** in **${row.join(', ')}** by binary search. Take the left middle item if there are two. **How many items do you check** before you find it or know it is missing?`,
+          answer: seen.length,
+          hints: [`Check ${seen[0]} first. Cross out the items that cannot be ${target}.`, 'A final comparison with one remaining item counts. An empty pile costs no further comparison.'],
+          explain: `The checks, in order, are **${seen.join(' → ')}**. ${result} That took ${seen.length} ${seen.length === 1 ? 'check' : 'checks'}.`,
+        };
+      },
+    },
+    {
       id: 'recipe',
       type: 'order',
       review: true,
       stretch: true,
       title: 'Write it down for a machine',
-      text: 'Here is binary search as a list of steps for a sorted list. **Put the steps in order.**',
+      text: 'Search a list ordered from smallest to largest. Handle a missing target and an empty list. **Put the steps in order.** Use the left middle item if there are two.',
       items: [
-        'Look at the middle item of the part that is left.',
-        'If it is the one you want, stop: found.',
-        'If it is too small, throw it away together with everything before it.',
-        'Otherwise, throw it away together with everything after it.',
-        'Go back to the first step, with the part that is left.',
+        'If no items remain, report “missing” and stop.',
+        'Look at the middle item of the remaining list.',
+        'If it matches, report “found” and stop.',
+        'If it is too small, discard it and everything before it.',
+        'Otherwise, discard it and everything after it.',
+        'Repeat with the remaining list.',
       ],
       labels: ['First', 'Last'],
       hints: [
-        'You can only decide anything after you have looked at an item.',
-        '"Otherwise" covers the one case that is left when the item is neither the one you want nor too small.',
+        'Which check can you do on an empty list?',
+        'Once you know the middle item, test for a match before deciding which side to discard.',
       ],
-      explain: `
-        Look, compare, discard half, repeat. Five lines are enough to search a list of any length.
-
-        Every line is exact, the order is fixed, and the list shrinks on every round, so the search is sure to end. It is an algorithm in the full sense.
-      `,
+      explain: 'Check for an empty list before trying to read an item. Each failed comparison removes at least the middle item. Eventually you either find a match or run out of candidates.',
     },
   ],
   recap: [
     '**Binary search**: look in the middle, throw away the half that cannot contain the answer, repeat.',
     'Count the piles: 100 → 50 → 25 → 12 → 6 → 3 → 1 means 7 checks are always enough.',
     'A thousand items need about 10 checks, a million about 20.',
-    'It only works on **sorted** data. Unsorted data means checking one by one (**linear search**).',
+    'The order must match what you search by. Stop when you find the item or when there are no candidates left.',
   ],
   next: 'Next: if sorted data is so useful, how does a machine sort things in the first place?',
 };

@@ -1,9 +1,31 @@
 // Aptitude & Cognitive Tests · Lesson 19 · 3D Cube Folding & Opposite Faces
 import {
-  NETS, foldNet, CUBE_FACE_SETS, cubeFig, impossibleOppositeTriple, validAndMirroredTriples,
+  NETS, netAlt, foldNet, CUBE_FACE_SETS, cubeFig, impossibleOppositeTriple, validAndMirroredTriples,
 } from '../helpers-spatial.js';
 
 const NET_NAMES = Object.keys(NETS);
+
+// Trace the strips used in the lesson. In the long L, two straight
+// strips leave just one pair, so no further folding trick is needed.
+export const strips = {
+  cross: [[0, 2, 4], [1, 2, 3], [2, 4, 5]],
+  t: [[0, 1, 2], [1, 3, 4], [3, 4, 5]],
+  z: [[1, 2, 3], [2, 3, 4, 5], [0, 1, 2, 3, 4]],
+  stair: [[0, 1, 2, 3], [1, 2, 3, 4], [2, 3, 4, 5]],
+  l: [[1, 2, 3], [2, 3, 4], [0, 5]],
+  offset: [[1, 2, 3], [2, 3, 4], [0, 2, 3, 5]],
+};
+
+function trace(net, faces, index) {
+  const path = strips[net].find((p) => p[0] === index || p.at(-1) === index);
+  const labels = path.map((i) => faces[i].label);
+  if (path.length === 2) {
+    const others = strips[net].slice(0, 2).map((p) => p.map((i) => faces[i].label).join('–'));
+    return `Pair the ends of **${others[0]}** and **${others[1]}**. Only **${labels.join(' and ')}** remain.`;
+  }
+  const kind = path.length === 3 ? 'straight strip' : 'Z';
+  return `Trace the ${kind} **${labels.join('–')}**. Its ends, **${labels[0]}** and **${labels.at(-1)}**, fold onto opposite sides.`;
+}
 
 export default {
   id: 'cube-nets-3d',
@@ -12,126 +34,90 @@ export default {
       id: 'hook',
       type: 'choice',
       mode: 'predict',
-      title: 'Stop folding the whole cube in your head!',
-      text: `
-        Cube-folding questions show a flat **net** of 6 squares and ask which 3D cube can (or cannot) be folded from it.
-
-        Look at the cross net below, with face **A** highlighted in orange. **When the net folds into a closed cube, which face lands on the EXACT OPPOSITE side from A?**
-      `,
+      title: 'Which face will be underneath?',
+      text: 'A **net** is a flat pattern you can fold into a solid. Imagine folding this cross into a cube with **A** on top. Which face is on the bottom?',
       figure: {
         type: 'cube-net', mode: 'net', net: 'cross', faces: CUBE_FACE_SETS[0], highlight: 0, static: true,
-        alt: 'A cross-shaped cube net with A at top (highlighted), B-C-D across the middle row, E below C, and F at the bottom.',
+        alt: netAlt('cross', CUBE_FACE_SETS[0], 0), speakAlt: true,
       },
       options: [
-        { text: 'Face **C** (teal triangle in the middle)', why: 'C shares an edge directly with A, so A and C fold next to each other (adjacent), never opposite!' },
-        { text: 'Face **E** (green diamond)', correct: true },
-        { text: 'Face **F** (red cross at the bottom)', why: 'Count carefully! F is *two* squares past C—wrapping three 90° turns brings F around to sit opposite **C**, while **E** sits opposite **A**!' },
-        { text: 'Face **D** (purple star)', why: 'D touches C on the right, so it folds into a side wall next to A (opposite **B**!).' },
+        { text: 'Face **C**', why: 'A and C share an edge. They still share it after folding.' },
+        { text: 'Face **E**', correct: true },
+        { text: 'Face **F**', why: 'F looks farthest away on the page. It wraps around to the back, opposite C.' },
+        { text: 'Face **D**', why: 'D folds up on the right of C. Its opposite face comes from the left, at B.' },
       ],
-      explain: `
-        **Face E** folds straight opposite **Face A**! Look at the vertical strip **A – C – E**: whenever three squares sit in a straight line, the **first and third** (separated by **one square between them**) ALWAYS fold onto **opposite sides** of the cube!
-
-        On the same cross net:
-        - **A ↔ E** (one square C between them)
-        - **B ↔ D** (one square C between them)
-        - **C ↔ F** (one square E between them)
-
-        Notice that **opposite faces can NEVER be seen together** on a 3D view of a cube. Rule out any option that shows both faces of an opposite pair.
-      `,
+      explain: 'Hold C facing you. Fold A back along its top edge and E back along its bottom edge. **E** is now underneath. A and E share no edge and no corner.',
     },
     {
       id: 'teach-skip-one',
       type: 'info',
-      title: 'Rule #1: The Skip-One Rule (opposite faces)',
+      title: 'Follow a strip of three squares',
       text: `
-        Every cube has **6 faces** arranged in **3 opposite pairs**. Because you can only ever see **3 faces** meeting at a corner of a cube at once:
+        A cube has six faces. Pick a face. Four faces meet it along edges. The sixth is on the other side of the cube.
 
-        :::key The Golden Elimination Rule
-        **Two opposite faces can NEVER touch or appear together on a 3D cube!**
-        :::
+        Follow **A, C, E** down the cross below. Keep C where it is. As you fold the two seams, A and E turn away from you in opposite directions. At 100% they form the top and bottom. That is why the ends of **any straight strip of three** in a cube net end up opposite.
 
-        **How to pair opposite faces at a glance:**
-        1. **The Skip-One Rule:** Whenever three squares form a straight row or column (**X – Y – Z**), the two outer squares (**X** and **Z**, separated by **exactly one square**) are **ALWAYS opposite**!
-        2. **Leftover pair:** Once you find two opposite pairs, the remaining two faces **must** be opposite each other!
-
-        Slide the **Fold** bar below from 0% to 100% (and tap **Turn 3D cube**) to watch the flat cross net close into a real 3D cube.
+        Try the slider. Pause halfway, predict where B will go, then finish the fold. Turn the cube to check which faces can appear together at a corner.
       `,
       figure: {
         type: 'cube-net', mode: 'net', net: 'cross', faces: CUBE_FACE_SETS[0], highlight: 0, fold: 0,
-        alt: 'Interactive cross cube net with a slider that folds it into an isometric 3D cube and a Turn 3D cube button.',
+        alt: netAlt('cross', CUBE_FACE_SETS[0], 0),
       },
     },
     {
       id: 'interact-fold-explore',
       type: 'interact',
       graded: false,
-      title: 'Fold the T-net and inspect its corners',
-      text: `
-        Here is a **T-shaped net**. Notice **A – B – C** forms a straight row across the top (**A ↔ C**), and **B – D – E – F** forms a straight column (**B ↔ E** and **D ↔ F**)!
-
-        **Slide the fold slider past 80%** (or press **Turn 3D cube**) to see how the folded cube never shows A with C, B with E, or D with F.
-      `,
+      title: 'Test a different net',
+      text: 'Before you fold the T, predict which face will end up opposite B. Follow the column starting at B. Move the slider to **100%**, then turn the cube to inspect the corners.',
       widget: {
-        type: 'cube-net', mode: 'net', net: 't', faces: CUBE_FACE_SETS[0], highlight: 0, fold: 0,
-        alt: 'Interactive T-shaped cube net with A, B, C across the top and D, E, F down the centre column, with a 3D fold slider.',
+        type: 'cube-net', mode: 'net', net: 't', faces: CUBE_FACE_SETS[0], highlight: 1, fold: 0,
+        alt: netAlt('t', CUBE_FACE_SETS[0], 1),
       },
-      check: (s) => s.triedFold || 'Slide the fold bar past 80% (or tap "Turn 3D cube") to watch the T-net fold up!',
+      check: (s) => s.triedFold || 'Move the slider to 100% to close the cube, or use Turn 3D cube.',
       solution: { fold: 100, triedFold: true },
-      explain: 'In the T-net, the three opposite pairs are **A ↔ C**, **B ↔ E**, and **D ↔ F**. No matter how you turn the 3D cube, no opposite pair ever appears on the same corner!',
+      explain: 'B and E are at the ends of B, D, E. So they are opposite. The same test gives **A and C** across the top and **D and F** down the column. Each corner has one face from each pair.',
     },
     {
       id: 'teach-z-rule',
       type: 'info',
-      title: 'Rule #2: The Z-Rule (for staggered stair and Z nets)',
+      title: 'Opposite faces on a staircase',
       text: `
-        What if a net zigzags like a staircase—with **no straight strip of 3 squares**? Use the **Z-Rule**, which comes in two clean shapes (vertical or sideways):
+        Follow **A, B, C, D** on the staircase. Move one square right, one down and one right. Start with B as the front face. A folds to the left. C becomes the bottom. D folds up on the right, opposite A.
 
-        :::key The Z-Rule (Short Z and Tall Z)
-        - **Short Z (4 squares):** 1 step sideways, **1 step along**, 1 step sideways (like **A → B → C → D** below) — the **two ends** are **ALWAYS opposite**!
-        - **Tall Z (5 squares):** 1 step sideways, **2 steps along**, 1 step sideways (spanning a 3-square middle strip) — the **two ends** are **ALSO opposite**!
-        :::
+        The same path works when the middle stretch takes **two steps** down. The strip bends under B and around the back. A still folds to the left and the last face still folds to the right.
 
-        Look at the **Stair net** below (made of three overlapping **4-square short Zs**):
-        - **A → B → C → D** → **A ↔ D**!
-        - **B → C → D → E** → **B ↔ E**!
-        - **C → D → E → F** → **C ↔ F**!
-
-        Between **Skip-One**, **Short/Tall Z**, and pairing the **leftover two**, you can find all three opposite pairs of **every valid cube net** cleanly without mental 3D folding!
+        Look for that Z shape in any orientation. The first and last steps have to point the **same way**. In the staircase below, B to E runs down, right, down. The opposite pairs are **A and D**, **B and E**, **C and F**.
       `,
       figure: {
         type: 'cube-net', mode: 'net', net: 'stair', faces: CUBE_FACE_SETS[0], highlight: 0, static: true,
-        alt: 'A staircase cube net where A-B on row 0, C-D on row 1, E-F on row 2 form three overlapping 4-square Z-shapes pairing A-D, B-E, and C-F.',
-        caption: 'Stair net: every 4-square short Z pairs its two ends as opposite faces (A↔D, B↔E, C↔F).',
+        alt: netAlt('stair', CUBE_FACE_SETS[0], 0),
+        caption: 'The middle Z runs down, right and down again.',
       },
     },
     {
       id: 'interact-pick-opposite',
       type: 'interact',
       review: true,
-      title: 'Tap the opposite face on a Z-net',
-      text: `
-        Look closely at the **Z-shaped net** below. Face **A** (orange highlight) sits at the top-left.
-
-        **Tap the face that folds onto the exact OPPOSITE side from A!**
-      `,
+      title: 'Follow the longer bend',
+      text: 'Choose the face that lands opposite the highlighted face **A**.',
       widget: {
         type: 'cube-net', mode: 'net', net: 'z', faces: CUBE_FACE_SETS[0], highlight: 0, pick: true,
-        alt: 'Interactive Z-shaped cube net with face A highlighted at top-left so you can tap its opposite face.',
+        alt: netAlt('z', CUBE_FACE_SETS[0], 0),
       },
       check: (s) => {
         if (s.isOpposite) return true;
         if (!s.picked) return 'Tap one of the five unhighlighted faces on the net.';
-        if (s.picked === 'B') return 'B shares an edge directly with A, so B is adjacent to A, never opposite!';
-        if (s.picked === 'D') return 'Check the vertical column B–C–D: B and D are opposite each other (Skip-One rule), so D cannot also be opposite A!';
-        if (s.picked === 'F') return 'Check the 4-square short Z (C–D–E–F): F folds opposite **C**, not A! Trace the 5-square tall Z starting from A instead.';
-        return `Not ${s.picked}! Trace the tall 5-square Z starting at A (right to B, down two steps through C to D, then right one more step): which face sits at the far end?`;
+        if (s.picked === 'B') return 'A and B already share an edge. Folding keeps them together.';
+        if (s.picked === 'D') return 'Follow the straight strip B–C–D. D is opposite B.';
+        return 'Follow the short Z from C, down to D, right to E and down to F. C and F are opposite each other.';
       },
       solution: { picked: 'E' },
       hints: [
-        'Skip-One on the middle column B–C–D pairs **B ↔ D**, and the 4-square short Z (C–D–E–F) pairs **C ↔ F**.',
-        'That leaves the 5-square tall Z (A–B–C–D–E) pairing **A ↔ E**!',
+        'Trace the path starting at A. Take one step right and two steps down.',
+        'Take one more step in the same direction as your first step.',
       ],
-      explain: 'In this Z-net, Skip-One gives **B ↔ D**, the short Z gives **C ↔ F**, and the tall Z gives **A ↔ E**!',
+      explain: 'Follow A to B, down past C to D and right again to **E**. The two rightward steps put A and E on opposite sides. B and D form another pair, leaving C and F.',
     },
     {
       id: 'rev-pick-opposite',
@@ -150,20 +136,20 @@ export default {
           text: `When this flat net folds into a 3D cube, which face lands **opposite** the highlighted face **${targetFace.label}**?`,
           figure: {
             type: 'cube-net', mode: 'net', net, faces, highlight: hi, static: true,
-            alt: `A ${net}-shaped cube net with face ${targetFace.label} highlighted in orange.`,
+            alt: netAlt(net, faces, hi), speakAlt: true,
           },
           options: [
             { text: `Face **${oppFace.label}**`, correct: true },
             ...others.map((idx) => ({
               text: `Face **${faces[idx].label}**`,
-              why: `Face **${faces[idx].label}** folds *next to* (adjacent to) **${targetFace.label}**! In this net, the opposite of **${faces[idx].label}** is **${faces[f.opposite[idx]].label}**.`,
+              why: trace(net, faces, idx),
             })),
           ],
           hints: [
-            'First pair any straight strip of 3 squares (Skip-One rule: outer two are opposite).',
-            'Then apply the Z-rule (a 4-square short Z or 5-square tall Z pairs its two ends) and pair the final leftover two!',
+            'Pair the ends of any straight strip of three squares.',
+            'Try a Z with one or two steps in the middle. Once you find two pairs, the two remaining faces must be opposite.',
           ],
-          explain: `Pairing opposite faces with Skip-One and the Z-rule puts **${oppFace.label}** directly opposite **${targetFace.label}**.`,
+          explain: trace(net, faces, hi),
         };
       },
     },
@@ -181,10 +167,10 @@ export default {
         const pairA = faces[bad.pair[0]].label;
         const pairB = faces[bad.pair[1]].label;
         return {
-          text: `Three of the four 3D cubes below can be folded from this flat net, and **ONE cube is IMPOSSIBLE** (two opposite faces are shown touching!). Pick the **impossible** cube:`,
+          text: `Which cube cannot be folded from this net with the symbols facing out?`,
           figure: {
             type: 'cube-net', mode: 'net', net, faces, static: true,
-            alt: `A ${net}-shaped cube net labelled ${faces.map((x) => x.label).join(', ')}.`,
+            alt: netAlt(net, faces), speakAlt: true,
           },
           options: [
             {
@@ -195,47 +181,40 @@ export default {
             ...validTriples.map(([t, l, r]) => ({
               text: '',
               figure: cubeFig(faces[t], faces[l], faces[r]),
-              why: `Faces **${faces[t].label}**, **${faces[l].label}**, and **${faces[r].label}** come from three *different* opposite pairs—no opposite faces touch, so this cube CAN be folded!`,
+              why: `This view is possible. Each face comes from a different opposite pair. Look for two faces from the same pair in another view.`,
             })),
           ],
           hints: [
-            `Find the 3 opposite pairs on the flat net first—no two opposite faces can ever appear on the same 3D cube!`,
+            `Find the three opposite pairs. Two members of the same pair cannot meet at a corner.`,
             `Check which cube shows **${pairA}** and **${pairB}** touching.`,
           ],
-          explain: `On this net, **${pairA}** and **${pairB}** are **opposite faces**—they can never touch or appear together on the same corner of the folded cube!`,
+          explain: `${trace(net, faces, bad.pair[0])} The view with **${pairA}** and **${pairB}** touching is impossible.`,
         };
       },
     },
     {
       id: 'teach-corner-order',
       type: 'info',
-      title: 'Rule #3: Corner order (the tie-breaker when two cubes survive)',
+      title: 'Can a turn swap the sides?',
       text: `
-        What if **two** candidate cubes both avoid opposite-pair violations, showing the **exact same three faces** (like **A, C, D**)?
+        Look at the top right corner of C. Three squares meet there. Start at A and go clockwise around the point. You pass **A → D → C**.
 
-        That is when **Rule #3 (Clockwise Corner Order)** breaks the tie—just like the Landmark-Walk Method in 2D!
+        Fold the cross again. Keep the print on the outside. The three squares bend at that corner, but none slips past another. Read clockwise around the corner nearest you on the cube, from the top to the right and then the left.
 
-        1. Find the **corner point on the flat net** (printed side facing UP toward you) where all three faces touch.
-        2. Read the three faces going **clockwise** around that corner point!
-        3. Because folding flaps *away* from you keeps the printed faces on the **outside** of the cube, those three faces keep the **EXACT SAME clockwise order** around the 3D corner (**Top → Front-Right → Front-Left**)!
+        With A on top, **D must be on the right** and C on the left. Swapping just C and D would give a mirror image.
 
-        :::example
-        Look at the **Cross net** below, focusing on the corner touching **A** (top), **C** (centre), and **D** (right):
-        - Reading **clockwise** around that corner vertex: **A → D → C → A**.
-        - On a 3D cube with **A on Top**: clockwise goes **Top → Front-Right → Front-Left**!
-        - So **Top = A, Front-Right = D, Front-Left = C** is **VALID** ✓, while **Top = A, Front-Right = C, Front-Left = D** is its **impossible mirror twin** ✗!
-        :::
+        Use this check when the three faces already share a corner on the flat net. Folding can also bring together faces that start far apart.
       `,
       figure: {
-        type: 'cube-net', mode: 'net', net: 'cross', faces: CUBE_FACE_SETS[0], highlight: 0, static: true,
-        alt: 'Cross net showing face A at top, C in the middle, and D to the right of C, meeting at one corner in clockwise order A, D, C.',
-        caption: 'Around the corner between A, C and D on the flat net, clockwise reads A → D → C (matching Top → Front-Right → Front-Left).',
+        type: 'cube-net', mode: 'net', net: 'cross', faces: CUBE_FACE_SETS[0], highlight: 0, fold: 0,
+        alt: netAlt('cross', CUBE_FACE_SETS[0], 0),
+        caption: 'At 100%, check the order before turning the cube.',
       },
     },
     {
       id: 'prac-corner-order-check',
       type: 'choice',
-      title: 'Practise Rule #3 on its own (2 cubes, same 3 faces)',
+      title: 'Two views of the same three faces',
       gen: (rng) => {
         const net = rng.pick(NET_NAMES);
         const faces = rng.shuffle(rng.pick(CUBE_FACE_SETS).slice());
@@ -243,10 +222,10 @@ export default {
         const [vt, vl, vr] = valid;
         const [mt, ml, mr] = mirrored;
         return {
-          text: `Both 3D cubes below show the **exact same three faces** (**${faces[vt].label}, ${faces[vl].label}, ${faces[vr].label}**) meeting at one corner of this flat net. Find that corner on the net, trace **clockwise**, and pick the **valid** 3D cube:`,
+          text: 'Both cubes show the same three faces. Find where they meet on the net. Which view keeps them in clockwise order?',
           figure: {
             type: 'cube-net', mode: 'net', net, faces, static: true,
-            alt: `A ${net}-shaped cube net with faces ${faces.map((x) => x.label).join(', ')}.`,
+            alt: netAlt(net, faces), speakAlt: true,
           },
           options: [
             {
@@ -257,14 +236,14 @@ export default {
             {
               text: '',
               figure: cubeFig(faces[mt], faces[ml], faces[mr]),
-              why: `That is the mirror-reversed twin! Find the corner on the flat net where **${faces[vt].label}, ${faces[vl].label}, ${faces[vr].label}** meet and trace clockwise (Top → Front-Right → Front-Left).`,
+              why: `This view mirrors the corner. Clockwise from **${faces[vt].label}**, you reach **${faces[vr].label}** first. It belongs on the right.`,
             },
           ],
           hints: [
-            `Locate the single corner point on the flat net where **${faces[vt].label}**, **${faces[vl].label}**, and **${faces[vr].label}** all touch.`,
-            `Trace clockwise around that corner starting from **${faces[vt].label}**: the next face clockwise must be **Front-Right** on the 3D cube!`,
+            'On the net, find the point where the three squares touch.',
+            `Start on **${faces[vt].label}**. The next face clockwise belongs on the right.`,
           ],
-          explain: `Going clockwise around the corner where **${faces[vt].label}, ${faces[vl].label}, ${faces[vr].label}** touch on the flat net reads **${faces[vt].label} → ${faces[vr].label} → ${faces[vl].label}**, which matches **Top ${faces[vt].label} → Front-Right ${faces[vr].label} → Front-Left ${faces[vl].label}**!`,
+          explain: `On the net you pass **${faces[vt].label} → ${faces[vr].label} → ${faces[vl].label}** clockwise. That puts **${faces[vr].label}** on the right and **${faces[vl].label}** on the left.`,
         };
       },
     },
@@ -273,7 +252,7 @@ export default {
       type: 'choice',
       review: true,
       gen: (rng) => {
-        // Real aptitude test killer: 1 valid cube vs 2 opposite-pair violations AND 1 chirality-flipped mirror cube!
+        // Two views show opposite faces touching. Distinguish the other two by corner order.
         const net = rng.pick(NET_NAMES);
         const faces = rng.shuffle(rng.pick(CUBE_FACE_SETS).slice());
         const { valid, mirrored } = validAndMirroredTriples(net, rng);
@@ -285,10 +264,10 @@ export default {
         const [vt, vl, vr] = valid;
         const [mt, ml, mr] = mirrored;
         return {
-          text: `**Which ONE 3D cube can be folded from this flat net** (with the printed symbols on the OUTSIDE)? *(Check opposite pairs first, then check clockwise corner order!)*`,
+          text: `Which cube can be folded from this net with the symbols facing out?`,
           figure: {
             type: 'cube-net', mode: 'net', net, faces, static: true,
-            alt: `A ${net}-shaped cube net with faces ${faces.map((x) => x.label).join(', ')}.`,
+            alt: netAlt(net, faces), speakAlt: true,
           },
           options: [
             {
@@ -299,24 +278,24 @@ export default {
             {
               text: '',
               figure: cubeFig(faces[mt], faces[ml], faces[mr]),
-              why: `Sneaky mirror-corner trap! **${faces[mt].label}, ${faces[ml].label}, ${faces[mr].label}** have no opposite-pair violation, *but* their clockwise order around the corner is reversed—trace Top → Front-Right → Front-Left clockwise around their shared corner on the flat net!`,
+              why: `The correct faces meet here, but this view reverses their order. Trace clockwise from **${faces[mt].label}** on the net. Which face comes next?`,
             },
             {
               text: '',
               figure: cubeFig(faces[bad1.triple[0]], faces[bad1.triple[1]], faces[bad1.triple[2]]),
-              why: `Opposite-pair violation! Faces **${faces[bad1.pair[0]].label}** and **${faces[bad1.pair[1]].label}** are opposite on the net, so they can never appear together.`,
+              why: `${trace(net, faces, bad1.pair[0])} This view shows them touching.`,
             },
             {
               text: '',
               figure: cubeFig(faces[bad2.triple[0]], faces[bad2.triple[1]], faces[bad2.triple[2]]),
-              why: `Opposite-pair violation! Faces **${faces[bad2.pair[0]].label}** and **${faces[bad2.pair[1]].label}** are opposite on the net, so they can never appear together.`,
+              why: `${trace(net, faces, bad2.pair[0])} This view shows them touching.`,
             },
           ],
           hints: [
-            'Step 1: Eliminate the two cubes that show a pair of opposite faces touching!',
-            `Step 2: Between the remaining two cubes (showing ${faces[vt].label}, ${faces[vl].label}, ${faces[vr].label}), find where those three faces meet on the flat net and read clockwise (Top → Right → Left): **${faces[vt].label} → ${faces[vr].label} → ${faces[vl].label}**!`,
+            'Eliminate any cube that shows opposite faces touching.',
+            'For the two cubes left, find their shared corner on the net. Read clockwise from the top face. Which side comes next?',
           ],
-          explain: `Eliminating opposite-pair violations leaves only the two views of **${faces[vt].label}, ${faces[vl].label}, ${faces[vr].label}**. Reading clockwise around their shared corner on the flat net gives **Top ${faces[vt].label} → Right ${faces[vr].label} → Left ${faces[vl].label}**, nailing the unique valid cube!`,
+          explain: `Two cubes show opposite faces touching. For the other two, trace **${faces[vt].label} → ${faces[vr].label} → ${faces[vl].label}** clockwise around the corner on the net. Read the cube in the same order, top → right → left.`,
         };
       },
     },
@@ -355,7 +334,10 @@ export default {
             ps.push([faces[i].label, faces[j].label].sort().join(' ↔ '));
           }
           const badPair = [faces[a].label, faces[b].label].sort().join(' ↔ ');
-          return { text: ps.sort().join(' · '), badPair };
+          return {
+            text: ps.sort().join(' · '),
+            why: `Check the proposed pair **${badPair}**. ${trace(net, faces, a)}`,
+          };
         };
         // Pick pairs from distinct opposite groups
         const g0 = 0;
@@ -365,19 +347,19 @@ export default {
         const w2 = makeSwap(g0, g2);
         const w3 = makeSwap(g1, g2);
         return {
-          text: 'Use the **Skip-One** and **Z-Rule** to find all **three opposite pairs** of this staggered net:',
+          text: 'Which list gives all three pairs of opposite faces after folding?',
           columns: 1,
           figure: {
             type: 'cube-net', mode: 'net', net, faces, static: true,
-            alt: `A staggered ${net}-shaped cube net with faces ${faces.map((x) => x.label).join(', ')}.`,
+            alt: netAlt(net, faces), speakAlt: true,
           },
           options: [
             { text: `**${rightText}**`, correct: true },
-            { text: `**${w1.text}**`, why: `Check **${w1.badPair}** on the net—those two faces fold adjacent to each other rather than opposite!` },
-            { text: `**${w2.text}**`, why: `Check **${w2.badPair}** carefully—trace the Skip-One and Z-shapes again to verify which faces actually land opposite.` },
-            { text: `**${w3.text}**`, why: `Check **${w3.badPair}**—those two faces are not opposite ends of a Skip-One strip or Z-shape!` },
+            { text: `**${w1.text}**`, why: w1.why },
+            { text: `**${w2.text}**`, why: w2.why },
+            { text: `**${w3.text}**`, why: w3.why },
           ],
-          explain: `Applying Skip-One and the Z-Rule pairs every face uniquely: **${rightText}**.`,
+          explain: strips[net].map(([i]) => trace(net, faces, i)).join(' '),
         };
       },
     },
@@ -385,34 +367,32 @@ export default {
       id: 'stretch-not-a-net',
       type: 'choice',
       stretch: true,
-      title: 'Challenge: can every 6-square shape fold into a cube?',
-      text: `
-        Not every flat cluster of 6 squares can fold into a closed cube! Which 6-square layout below **CANNOT** fold into a cube?
-      `,
+      title: 'Six squares and too many corners',
+      text: 'Which layout cannot fold into a closed cube?',
       columns: 1,
       options: [
-        { text: 'A **2 × 3 solid rectangle** of 6 squares (two rows of three)', correct: true },
-        { text: 'A **cross** (1 square, then a row of 3, then 1, then 1)', why: 'That is the classic cross net—it folds cleanly into a cube!' },
-        { text: 'A **staircase** of three 2-square steps (2, then 2 shifted right, then 2 shifted right)', why: 'The staircase net is one of the 11 valid cube nets!' },
-        { text: 'A **T-shape** (row of 3 on top, column of 3 hanging from the middle)', why: 'The T-net folds cleanly into a cube (we folded it earlier in this lesson!).' },
+        { text: 'Two rows of three squares forming a solid rectangle', correct: true },
+        { text: 'A row of three squares with one above and two below the centre', why: 'The row becomes the front and sides. The other three squares close the top, bottom and back.' },
+        { text: 'Three rows of two squares, each row shifted one place to the right', why: 'The staircase folds around the cube. Each Z puts two faces opposite each other.' },
+        { text: 'A row of three squares with three more in a line below the centre', why: 'The middle column wraps around four faces. The other squares close the sides.' },
       ],
       hints: [
-        'Picture folding a 2 × 2 square block of four faces: when you fold three flaps around one corner, two faces crash into the exact same side of the cube!',
+        'Count how many squares meet at one point inside a block of four. How many faces meet at a cube corner?',
       ],
-      explain: 'A **2 × 3 rectangle** contains a **2 × 2 square of 4 faces**, which forces two faces to collide on top of each other when folded—leaving one side of the cube completely open! (No valid cube net ever contains a 2 × 2 block of squares.)',
+      explain: 'At an inner corner of the **rectangle**, four squares meet. Folding keeps that point on all four squares. Only **three** faces can meet at a cube corner, so the rectangle cannot close without cutting or overlapping.',
     },
     {
       id: 'reflect-cube-net',
       type: 'reflect',
-      text: 'Summarise the **two-stage method** for solving any *"Which 3D cube can be folded from this net?"* question without trying to spin a 3D cube in your head.',
-      model: 'Stage 1: Use the Skip-One Rule and Z-Rule to list all 3 opposite pairs, and immediately eliminate any 3D cube that shows two opposite faces touching. Stage 2: If two choices survive with the same three faces, read their clockwise order (Top → Right → Left) around the corner on the flat net and keep the cube that matches that exact clockwise order.',
+      text: 'Two cube drawings show the same three faces in different orders. They meet at a corner on the net. Why could one drawing be impossible even though neither shows opposite faces touching?',
+      model: 'The three faces keep their clockwise order as you fold. I can start at the top face and check which comes next on the net. It must be the face on the right. Exchanging the two side faces would reverse that order.',
     },
   ],
   recap: [
-    '**Skip-One Rule:** three squares in a straight line always put the outer two on **opposite sides** of the cube.',
-    '**Z-Rule:** both a **4-square short Z** (1 across, 1 along, 1 across) and a **5-square tall Z** (1 across, 2 along, 1 across) put their two end squares on **opposite sides** of the cube.',
-    '**Golden elimination rule:** opposite faces can **NEVER** appear together on a 3D cube view.',
-    '**Clockwise Corner Order:** when three faces meet at a corner, their clockwise order on the flat net (printed side up) equals their clockwise order (**Top → Right → Left**) on the 3D cube.',
+    'The ends of a straight strip of three squares fold onto opposite faces.',
+    'In a Z, take one step, turn for one or two steps, then take a final step in the original direction. The end faces are opposite.',
+    'Opposite faces never meet. Once you have two pairs, the remaining two faces make the third pair.',
+    'If three squares share a corner on the net, follow them clockwise. With the print outside, the same order runs from the top face to the right face and then the left.',
   ],
-  next: 'Final lesson: put every skill together—learn calm two-pass pacing and elimination math, then tackle an interleaved mixed aptitude set!',
+  next: 'Try a mixed set and decide how to spend your time when a test lets you return to a question.',
 };

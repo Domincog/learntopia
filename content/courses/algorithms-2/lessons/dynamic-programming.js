@@ -12,9 +12,15 @@ const SHOW_LEAST = Math.min(...SHOW_COINS.map((c) => SHOW_TABLE[SHOW_AMOUNT - c]
 const ROUTES3 = gridPaths(3, 3);
 
 /** Feedback for a table of routes: explain the first wrong cell from the two cells it reads. */
+// A learner can clear an earlier entry while correcting a later one.
+// Never describe a blank cell as if it already held the expected value.
+function canExplain(s) {
+  return s.firstWrong && s.firstWrong.reads.every(({ index }) => s.values[index] != null);
+}
+
 function routesFeedback(s) {
   if (s.correct) return true;
-  if (s.firstWrong) {
+  if (canExplain(s)) {
     const w = s.firstWrong;
     const up = w.reads.find((c) => c.row === w.row - 1);
     const left = w.reads.find((c) => c.col === w.col - 1);
@@ -48,7 +54,7 @@ export default {
       explain: `
         **${group(fibCalls(30))} times**, for a job that needs only ${30 - 2} additions.
 
-        The recipe is correct. It is just hopelessly forgetful, and the next picture shows how.
+        To compare additions alone, leave out the first call. The other ${group(fibCalls(30) - 1)} calls come in pairs, one pair for each addition. That makes ${group(fib(30) - 1)} additions. Look for a calculation the recipe repeats.
       `,
     },
     {
@@ -97,7 +103,7 @@ export default {
       text: `
         The same sub-question keeps coming back. These are called **overlapping subproblems**, and the forgetful recipe pays for each copy in full.
 
-        The cure is to turn the recipe round: start with the smallest cases and write every answer into a **table**.
+        Start with the smallest cases and write every answer into a **table**.
 
         :::example fib(6) with a table
         fib(1) and fib(2) are both 1. After that, each cell is the sum of the two cells before it:
@@ -122,7 +128,7 @@ export default {
       widget: { type: 'dp-grid', kind: 'fib', n: 10 },
       check: (s) => {
         if (s.correct) return true;
-        if (s.firstWrong) {
+        if (canExplain(s)) {
           const w = s.firstWrong;
           return `fib(${w.head}) is fib(${w.head - 1}) + fib(${w.head - 2}) = ${w.reads[0].value} + ${w.reads[1].value}, not ${w.value}.`;
         }
@@ -133,36 +139,35 @@ export default {
       explain: `
         Eight additions, and fib(10) = ${fib(10)} is in the table. The forgetful recipe makes ${fibCalls(10)} calls for the same number.
 
-        For fib(30) the score is ${30 - 2} additions against ${group(fibCalls(30))} calls.
+        Why might you see 177 calls for the same answer in Python II? That program stops at 0 and 1. Here we stop at 1 and 2. Each of the ${fibRepeats(10, 2)} calls to fib(2) would make two more calls under the other rule. So 109 + 68 = 177.
       `,
     },
     {
       id: 'name-it',
       type: 'info',
-      title: 'Two ways to remember',
+      title: 'Two ways to reuse an answer',
       text: `
-        The cure for a forgetful recipe is to store every answer the first time it is worked out. There are two ways to do it.
+        In **dynamic programming**, smaller problems share work. When you need the same result several times, **answer it once** and reuse it.
 
-        - **Memoisation**: keep the recipe, but give it a notebook. Before working anything out, look in the notebook. Afterwards, write the answer in.
-        - **Dynamic programming**: turn the recipe round, as you just did. Start with the smallest cases and fill a table in an order that makes sure every cell you need is already there.
+        - **Top down with memoisation.** Ask for fib(10). Whenever you need a value, look for it in a table first. Compute and save it only if it is missing.
+        - **Bottom up with tabulation.** Start at fib(1) and fib(2). Fill the table in order until you reach fib(10).
 
-        Both rest on one idea: when the same sub-question comes up again and again, **answer it once**.
-
-        :::note
-        The name goes back to the mathematician Richard Bellman in the 1950s. "Programming" meant planning, not writing code.
-        :::
+        If you need only the final number, you can even keep just the last two values as you go.
       `,
     },
     {
       id: 'calls-grow',
       type: 'numeric',
+      review: true,
       gen: (rng) => {
         const n = rng.int(9, 15);
-        const a = fibCalls(n - 2);
-        const b = fibCalls(n - 1);
+        // Shifting both base cases down one place deepens the tree by one level.
+        const offset = rng.int(0, 1);
+        const a = fibCalls(n - 2 + offset);
+        const b = fibCalls(n - 1 + offset);
         return {
           text: `
-            Without a memory, working out fib(n) takes one call for fib(n) itself, plus every call needed for fib(n − 1), plus every call needed for fib(n − 2).
+            This version of fib stops at ${offset ? '0 and 1' : '1 and 2'}. Every larger input n calls fib(n − 1) and fib(n − 2) once each. It saves no answers.
 
             The recipe needs **${group(a)} calls for fib(${n - 2})** and **${group(b)} calls for fib(${n - 1})**. How many calls does it need for fib(${n})?
           `,
@@ -177,7 +182,7 @@ export default {
           explain: `
             1 + ${group(b)} + ${group(a)} = **${group(a + b + 1)}** calls.
 
-            Each step up multiplies the cost by about 1.6, because the work for fib(${n - 2}) is done all over again inside fib(${n - 1}). With a table, each step up costs one more addition.
+            Count the original call too. The work for fib(${n - 2}) is repeated inside fib(${n - 1}). A table would let us reuse it.
           `,
         };
       },
@@ -226,22 +231,14 @@ export default {
       id: 'why-add',
       type: 'choice',
       review: true,
-      text: `
-        A table counts the routes from the top-left cell of a grid to every other cell, for a walker who may only step right or down.
-
-        **Why is the number in a cell the sum of the cell above it and the cell to its left?**
-      `,
+      text: 'On a grid, walk right or down from the top left. In a grid with 4 rows and 3 columns, six routes reach the cell above the bottom-right corner and four reach the cell to its left. Some routes share their first few steps. **Why can we still add 6 and 4 to count routes to the finish?**',
       options: [
-        { text: 'Every route arrives by a last step from above or from the left, never both, so the two groups can be added', correct: true },
-        { text: 'Because routes may also arrive diagonally', why: 'Diagonal steps are not allowed. A route can only come in from above or from the left.' },
-        { text: 'Because the cell is one row and one column further on', why: 'Position alone gives no rule. What matters is where the last step of a route can come from.' },
-        { text: 'It is a pattern that happens to fit the first few cells', why: 'It is more than a pattern: every route into the cell is counted exactly once, by its last step.' },
+        { text: 'The last step separates the two groups.', correct: true },
+        { text: 'Each route has a different starting cell.', why: 'All the routes can start together and share several steps.' },
+        { text: 'A route can pass through both neighbours.', why: 'Getting from one of these neighbours to the other would require a step up or left. If a route were counted twice, adding would overcount.' },
+        { text: 'All routes have the same number of steps.', why: 'Equal lengths alone cannot tell us whether a route has been counted in both groups.' },
       ],
-      explain: `
-        Sort the routes into a cell by their **last step**. Those that come from above are exactly the routes to the cell above, and those that come from the left are exactly the routes to the cell on the left.
-
-        That is the heart of dynamic programming: express the answer for a cell through answers for smaller cases that are already in the table.
-      `,
+      explain: 'Extend the six routes from above by one step down. Extend the four from the left by one step right. Every route to the finish has exactly one of those last steps. This gives ten routes, each counted once.',
     },
     {
       id: 'paths-table',
@@ -260,7 +257,7 @@ export default {
 
             **Fill in the number of routes to every open cell.**
           `,
-          widget: { type: 'dp-grid', kind: 'paths', rows, cols, closed: [closed], given: 'edges' },
+          widget: { type: 'dp-grid', kind: 'paths', rows, cols, closed: [closed], given: 'edges', guided: false },
           check: routesFeedback,
           solution: { solved: true },
           hints: [
@@ -280,7 +277,7 @@ export default {
       type: 'info',
       title: 'Which coin comes last?',
       text: `
-        Back to paying with the **fewest coins**, the problem that greedy got wrong. Greedy fixes the first coin and hopes. A table asks about the **last** coin instead, and tries every kind.
+        To pay with the **fewest coins**, suppose we have an unlimited supply of each kind. A table asks about the **last** coin. If there were a way to pay the remainder with fewer coins, we could use it and still add that same last coin.
 
         :::example Coins of ${listAnd(SHOW_COINS)}: the cell for ${SHOW_AMOUNT}
         ${SHOW_COINS.map((c) => `- Last coin ${c === 8 ? 'an' : 'a'} ${c}: ${SHOW_AMOUNT - c} is left. That cell holds ${SHOW_TABLE[SHOW_AMOUNT - c]}.`).join('\n        ')}
@@ -288,7 +285,7 @@ export default {
         The smallest is ${SHOW_LEAST}. Add the last coin itself, and ${SHOW_AMOUNT} needs ${SHOW_LEAST} + 1 = **${SHOW_TABLE[SHOW_AMOUNT]} coins**: ${bestChange(SHOW_COINS, SHOW_AMOUNT).join(' + ')}. Greedy would pay ${greedyChange(SHOW_COINS, SHOW_AMOUNT).join(' + ')}.
         :::
 
-        Every cell is **1 + the smallest of the cells it reads**. Those cells are already filled, because the table grows from 0 upwards.
+        Start with zero coins for 0. For each positive amount try every coin that fits. The answer is **1 + the smallest of the cells it reads**. With only one 5 available, the answer for 10 would change. We would have to track which coins were left.
       `,
       figure: { type: 'dp-grid', kind: 'coins', coins: SHOW_COINS, max: SHOW_AMOUNT, static: true, alt: `A table of the fewest coins of ${listAnd(SHOW_COINS)} for the amounts 0 to ${SHOW_AMOUNT}: ${SHOW_TABLE.join(', ')}.` },
     },
@@ -305,7 +302,7 @@ export default {
       widget: { type: 'dp-grid', kind: 'coins', coins: ODD, max: 10 },
       check: (s) => {
         if (s.correct) return true;
-        if (s.firstWrong) {
+        if (canExplain(s)) {
           const w = s.firstWrong;
           const least = Math.min(...w.reads.map((c) => c.value));
           return w.reads.length === 1
@@ -339,7 +336,7 @@ export default {
         const greedy = greedyChange(coins, amount).length;
         return {
           text: `
-            A country has coins of **${listAnd(coins)}**. The table lists the fewest coins needed for each amount from 0 to ${amount - 1}.
+            You have an unlimited supply of coins of **${listAnd(coins)}**. The table lists the fewest coins needed for each amount from 0 to ${amount - 1}.
 
             **What belongs in the cell for ${amount}?**
           `,
@@ -370,41 +367,31 @@ export default {
       id: 'classify',
       type: 'bucket',
       review: true,
-      text: 'Three strategies so far. **Sort each description under the strategy it fits.**',
+      text: 'Three strategies can work on similar problems. **Which strategy does each program use?**',
       buckets: ['Backtracking', 'Greedy', 'Dynamic programming'],
       items: [
-        { text: 'Tries a choice and undoes it if it leads nowhere', bucket: 0, why: 'Undoing the latest choice is what backtracking does.' },
-        { text: 'Gives up on a partial answer the moment it breaks a rule', bucket: 0, why: 'That is pruning, the heart of backtracking.' },
-        { text: 'Takes what looks best right now and never reconsiders', bucket: 1, why: 'No going back and no table: that is greedy.' },
-        { text: 'Fast, but can miss the best answer', bucket: 1, why: 'Greedy with coins of 1, 3 and 4 pays 6 with three coins instead of two.' },
-        { text: 'Solves the small cases first and stores every answer', bucket: 2, why: 'Filling a table from the smallest case up is dynamic programming.' },
-        { text: 'Pays off when the same sub-question keeps coming back', bucket: 2, why: 'Overlapping subproblems are what make a table worth keeping.' },
+        { text: 'At a dead end in a maze, retrace your steps to the last fork and try a different path.', bucket: 0, why: 'The last choice is undone so another branch can be explored.' },
+        { text: 'Try a digit. If no digit fits the next square, erase your entry and try the next candidate.', bucket: 0, why: 'A failed branch sends the search back to an earlier choice.' },
+        { text: 'Pay with the largest coin that fits each time. Keep every coin chosen.', bucket: 1, why: 'The decision is final, even if smaller coins together would work better.' },
+        { text: 'Book the room for whoever finishes first. Delete all clashing requests and repeat.', bucket: 1, why: 'Each booking is a local choice that the program keeps.' },
+        { text: 'For each amount, try every last coin and use stored minimum counts for the remainders.', bucket: 2, why: 'Different payments can reuse the same smaller amount.' },
+        { text: 'Save the route count for each cell, then reuse it for the cells to its right and below.', bucket: 2, why: 'Each count is computed once and used for more than one destination.' },
       ],
-      explain: `
-        Backtracking explores choices and retreats. Greedy commits to one choice and moves on. Dynamic programming compares all the choices, but looks the rest up in a table instead of exploring it again.
-      `,
+      explain: 'Watch what the program does with a choice. The maze solver can undo it. The room scheduler keeps it. The payment table compares several endings by reusing results for smaller amounts.',
     },
     {
       id: 'no-overlap',
       type: 'choice',
       stretch: true,
-      title: 'When a table does not help',
-      text: `
-        Merge sort also solves a problem by splitting it into smaller ones: sort the left half, sort the right half, merge.
-
-        **Would storing the sub-answers in a table make merge sort faster?**
-      `,
+      title: 'A table for merge sort?',
+      text: 'Merge sort splits a row into two halves, sorts each half, then merges. A programmer saves the sorted result for each pair of start and end positions. **Will this avoid any sorting on a single run?**',
       options: [
-        { text: 'No: its sub-problems are different pieces of the row, so no answer is ever needed twice', correct: true },
-        { text: 'Yes: every recipe that uses itself gets faster with a table', why: 'A table only helps when the same sub-question is asked more than once.' },
-        { text: 'Yes: merge sort keeps sorting the same piles again', why: 'Every pile is a different stretch of the row, and each one is sorted exactly once.' },
-        { text: 'No: tables only work for problems about numbers', why: 'A table can hold any kind of sub-answer. What matters is whether sub-problems repeat.' },
+        { text: 'No. Each range is sorted only once.', correct: true },
+        { text: 'Yes. Both halves have the same length.', why: 'Equal lengths do not give equal start and end positions.' },
+        { text: 'Yes. A merge sorts each half again.', why: 'A merge reads the sorted halves and combines them in order. It never asks to sort them again.' },
+        { text: 'No. Tables can store only numbers.', why: 'A table can store a whole sorted list. The question is whether that entry will be requested again.' },
       ],
-      explain: `
-        In the Fibonacci tree, fib(4) turns up in several places. In merge sort, every pile is its own piece of the row, and nothing repeats.
-
-        Splitting into sub-problems is not enough. Dynamic programming pays off when the sub-problems **overlap**.
-      `,
+      explain: 'For an eight-item row, the ranges 1 to 4 and 5 to 8 are different even when they hold the same values. Each range occurs once. In the Fibonacci tree the exact same request, such as fib(4), comes back repeatedly.',
     },
     {
       id: 'reflect',
@@ -423,9 +410,9 @@ export default {
   ],
   recap: [
     'A recipe that uses itself can ask the same sub-question again and again: **overlapping subproblems**.',
-    'The cure is to answer each one once and store it: with a notebook (**memoisation**) or by filling a table from the smallest case up (**dynamic programming**).',
-    `fib(30): ${group(fibCalls(30))} calls without a memory, ${30 - 2} additions with a table.`,
-    'With coins of 1, 3 and 4, the table finds the true fewest coins, where greedy does not.',
+    'Two approaches to **dynamic programming** are saving answers as you need them (**memoisation**) and filling a table from the smallest case up (**tabulation**).',
+    `Here fib(30) needs ${group(fib(30) - 1)} additions with plain recursion and ${30 - 2} with a table. Each call above the two base cases does one addition.`,
+    'With unlimited 1s, 3s and 4s, compare all possible last coins. For 6, this finds 3 + 3. Biggest first takes three coins.',
   ],
-  next: 'Next: back to maps. When roads have different lengths, the route with the fewest roads is no longer the shortest.',
+  next: 'Next: back to maps. When roads have different lengths, does taking the fewest roads always give the shortest route?',
 };

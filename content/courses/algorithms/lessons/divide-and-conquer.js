@@ -14,9 +14,10 @@ const MERGE_SHOWN = MERGE.rows[1];
 /** A second recipe that uses itself, as the worked example before "recursion": binary search. */
 const SEARCH_CODE = [
   'to find a name in a sorted list:',
+  '  if the list is empty: missing',
   '  look at the middle name',
   '  if it is the one: done',
-  '  keep the half that can hold it',
+  '  discard the middle and keep only the possible side',
   '  find the name in that half',
 ];
 
@@ -34,18 +35,18 @@ export default {
 
         The method in this lesson has no new tricks: it still only compares two numbers at a time. It just organises the work differently.
 
-        About how many comparisons does *it* need for 1,000 numbers?
+        About how many comparisons must you budget for 1,000 numbers, even in the worst case?
       `,
       options: [
         { text: 'About 250,000' },
         { text: 'About 100,000' },
         { text: 'About 10,000', correct: true },
-        { text: 'About 1,000', why: 'That would be one comparison per number. It can be proved that no method based on comparing can sort with so few.' },
+        { text: 'About 1,000', why: 'That would be one comparison per number. A method based only on comparisons cannot promise so few for every starting order.' },
       ],
       explain: `
-        **Fewer than 10,000**: about fifty times less work than bubble sort.
+        **Fewer than 10,000 comparisons**. In this version bubble sort makes 499,500 comparisons for the same 1,000 numbers.
 
-        The trick is not to compare faster. It is to split the job into smaller copies of itself.
+        The saving comes from sorting small piles first. Watch what happens when both piles are already in order.
       `,
     },
     {
@@ -77,7 +78,7 @@ export default {
       type: 'info',
       title: 'Merging: only the front cards matter',
       text: `
-        What you just did is called **merging**. Both piles are sorted, so the smallest card still waiting is always one of the two **front cards**. Each move costs a single comparison: *which front card is smaller?*
+        What you just did is called **merging**. Both piles are sorted, so the smallest card still waiting is always one of the two **front cards**. While both piles have cards, compare their fronts. Ask *which front card is smaller?* Take it, choosing the left one in a tie.
 
         Here is the merge of ${MERGE_DEMO.a.join(', ')} with ${MERGE_DEMO.b.join(', ')}, step by step:
 
@@ -163,7 +164,7 @@ export default {
           explain: `
             Each comparison places one card, and the last card goes down without one: at most ${a} + ${b} − 1 = **${total - 1}** comparisons.
 
-            Roughly one comparison per card. Merging is cheap.
+            You reach that limit when the last two cards come from different piles. If one pile runs out early, copy the rest of the other pile without comparing.
           `,
         };
       },
@@ -279,17 +280,15 @@ export default {
       type: 'choice',
       shuffle: false,
       text: `
-        The work for longer and longer rows:
+        Count **comparisons** in both sorts. For merge sort we can give an upper limit using the number of moves.
 
-        | Cards | Bubble sort | Merge sort |
+        | Cards | Bubble sort | Merge sort, at most |
         |------:|------------:|-----------:|
         | 8 | 28 | 24 |
         | 64 | 2,016 | 384 |
         | 1,024 | 523,776 | 10,240 |
 
-        (Bubble sort: comparisons. Merge sort: card moves; it needs even fewer comparisons.)
-
-        For 1,024 cards, **about how many times less work** does merge sort do?
+        For 1,024 cards, **about how many times as large** is the bubble sort count as the merge sort limit?
       `,
       options: [
         { text: 'About 2 times', why: 'Much more than that. Even for 64 cards it was already about 5 times: look at the last row.' },
@@ -297,11 +296,7 @@ export default {
         { text: 'About 50 times', correct: true },
         { text: 'About 1,000 times', why: 'Not yet: 1,000 × 10,240 would be over ten million.' },
       ],
-      explain: `
-        523,776 ÷ 10,240 is about 51.
-
-        And the gap keeps widening: for a million cards, merge sort does about 25,000 times less work.
-      `,
+      explain: '523,776 ÷ 10,240 is about 51. Bubble sort uses more than 50 times as many comparisons here. Predicting the speed on a particular computer would also require the cost of moving and storing the cards.',
     },
     {
       id: 'teach-recursion',
@@ -316,7 +311,7 @@ export default {
         ${SEARCH_CODE.join('\n        ')}
         \`\`\`
 
-        Its last line is the whole recipe again, on a list half as long. Such a recipe does not go round in circles, because the list shrinks every time, until it reaches an **easy case** where the recipe simply stops. Here that is the third line: the middle name is the one you want.
+        The last line calls the same recipe on a smaller list. It does not go round in circles because the list shrinks on each call. An **easy case** needs no further call. Here there are two. Line 2 stops when the list is empty. Line 4 stops on a match.
       `,
     },
     {
@@ -327,7 +322,7 @@ export default {
       text: 'Merge sort fits into five lines, because it uses *itself* on the smaller piles. **Put the lines in order.**',
       items: [
         'to sort a pile:',
-        '  if it has 1 card: done',
+        '  if it has 0 or 1 card: done',
         '  split it into two halves',
         '  sort each half this way',
         '  merge the two halves',
@@ -339,7 +334,7 @@ export default {
       explain: `
         The easy case comes first, so the recipe knows when to stop. Then split, sort each half **the same way**, and only then merge: two halves can be merged only once each of them is sorted.
 
-        The piles shrink at every step until they reach the easy case, a single card.
+        Zero cards and one card are both already sorted. Starting with five, you could split into piles of two and three, then split each again until only singles remain.
       `,
     },
     {
@@ -366,22 +361,22 @@ export default {
       explain: r`
         $2^{20} = 1{,}048{,}576$, so 20 levels are enough. That is about 20 million card moves.
 
-        Bubble sort would need about 500 billion comparisons for the same row. On a computer that does a billion steps a second: **a fiftieth of a second against more than eight minutes.**
+        Merge sort therefore needs at most 20 million comparisons. Bubble sort needs about 500 billion for the same row. That is about 25,000 times the merge sort limit. The actual time also depends on the cost of moving the cards.
       `,
     },
     {
       id: 'both-halves',
       type: 'choice',
       review: true,
-      text: 'Binary search and merge sort both cut a problem in half. **What is the difference?**',
+      text: 'A search checks the middle of a sorted list and misses. A sort splits a pile into two. **Which parts still need work?**',
       options: [
-        { text: 'Binary search throws one half away; merge sort has to sort both halves', correct: true },
-        { text: 'Binary search works on unsorted data; merge sort needs sorted data', why: 'It is the other way round: binary search needs sorted data, and merge sort is one way of producing it.' },
-        { text: 'Merge sort only cuts the row in half once', why: 'It keeps halving all the way down to single cards.' },
-        { text: 'There is none: they do the same amount of work', why: 'Binary search looks at a handful of items. Merge sort has to move every card on every level.' },
+        { text: 'Search one side, sort both halves', correct: true },
+        { text: 'Search both sides, sort one half', why: 'The failed comparison rules out one side. The unsorted halves could both have cards out of place.' },
+        { text: 'Search one side, sort one half', why: 'Try merging when a smaller card is hidden behind the front of the unsorted half.' },
+        { text: 'Search both sides, sort both halves', why: 'In an ordered list a comparison tells you which side might still contain the target.' },
       ],
       explain: r`
-        Binary search can ignore half of what is left at every step, so for $n$ items its work is about the number of halvings. That number is written $\log_2 n$: how many times $n$ can be halved before 1 is left.
+        Each failed comparison in binary search leaves at most half the items. For a power of two, the number of halvings is written $\log_2 n$. For 8 items that is 3 halvings, from 8 to 4 to 2 to 1. You may still need to check that last item.
 
         Merge sort has to deal with **both** halves, so every level handles all $n$ cards: about $n$ work on each of about $\log_2 n$ levels.
       `,
@@ -394,13 +389,13 @@ export default {
         ['Divide', 'Cut the pile into two halves'],
         ['Conquer', 'Sort each half the same way'],
         ['Combine', 'Merge the two sorted halves'],
-        ['Easy case', 'One card: already sorted'],
+        ['Easy case', 'Zero or one card, already sorted'],
       ],
       explain: 'Divide, conquer, combine: the same pattern turns up all over computing, from sorting and searching to multiplying enormous numbers.',
     },
   ],
   recap: [
-    '**Merging** two sorted piles is cheap: keep taking the smaller front card, about one comparison per card.',
+    '**Merge** by comparing the front cards until one pile runs out. Copy what remains.',
     '**Merge sort**: split down to single cards, then merge back up, level by level.',
     'For $n$ cards there are about $\\log_2 n$ levels, and each level handles all $n$ cards.',
     'Solving a problem by splitting it into smaller copies of itself is **divide and conquer**; a recipe that uses itself is **recursive**.',

@@ -114,7 +114,7 @@ export default {
           const terms = Array.from({ length: 5 }, (_, i) => start * rMult ** i);
           const ans = start * rMult ** 5;
           return {
-            text: `Find the next number in this fast-growing sequence:\n\n${seqText([...terms, null])}`,
+            text: `Continue with a fixed ratio or a fixed adjustment after doubling.\n\n${seqText([...terms, null])}`,
             answer: ans,
             wrong: cleanWrong(ans, [
               [terms[4] + (terms[4] - terms[3]), `The gaps are multiplying, not staying constant! Each term is **× ${rMult}** the term before it.`],
@@ -130,7 +130,7 @@ export default {
           const end = rng.pick([5, 6, 7, 8, 9, 10, 12, 15]);
           const terms = [end * 16, end * 8, end * 4, end * 2];
           return {
-            text: `Find the next number in this shrinking sequence:\n\n${seqText([...terms, null])}`,
+            text: `Continue with a fixed ratio or a fixed adjustment after doubling.\n\n${seqText([...terms, null])}`,
             answer: end,
             wrong: cleanWrong(end, [
               [terms[3] - (terms[2] - terms[3]), 'Each step cuts the number in *half* (÷ 2), rather than subtracting a fixed amount.'],
@@ -153,7 +153,7 @@ export default {
         const ans = isPlus ? terms[4] * 2 + k : terms[4] * 2 - k;
         const ruleTxt = isPlus ? `× 2, then + ${k}` : `× 2, then − ${k}`;
         return {
-          text: `Each term is *nearly* double the one before it. Find the next number:\n\n${seqText([...terms, null])}`,
+          text: `Continue with a fixed ratio or a fixed adjustment after doubling.\n\n${seqText([...terms, null])}`,
           answer: ans,
           wrong: cleanWrong(ans, [
             [terms[4] * 2, `That just doubles ${terms[4]}. Remember the constant adjustment (${isPlus ? `+ ${k}` : `− ${k}`})!`],
@@ -235,7 +235,7 @@ export default {
           const signTxt = offset > 0 ? `+ ${offset}` : `− ${Math.abs(offset)}`;
           const texSign = offset > 0 ? `+ ${offset}` : `- ${Math.abs(offset)}`;
           return {
-            text: `Each term is the same distance from a consecutive square. What comes next?\n\n${seqText([...terms, null])}`,
+            text: `What comes next? The terms follow consecutive squares or cubes with the same amount added or subtracted each time. That amount can be zero.\n\n${seqText([...terms, null])}`,
             answer: ans,
             wrong: cleanWrong(ans, [
               [nextBase * nextBase, `That is ${nextBase}² = ${nextBase * nextBase}, before applying the ${signTxt} shift!`],
@@ -254,7 +254,7 @@ export default {
           const nextN = startFromTwo ? 6 : 5;
           const ans = nextN ** 3;
           return {
-            text: `Recognise the powers! What comes next?\n\n${seqText([...terms, null])}`,
+            text: `What comes next? The terms follow consecutive squares or cubes with the same amount added or subtracted each time. That amount can be zero.\n\n${seqText([...terms, null])}`,
             answer: ans,
             wrong: cleanWrong(ans, [
               [startFromTwo ? 196 : 100, `These are cubes (${startFromTwo ? '2³, 3³, 4³, 5³' : '1³, 2³, 3³, 4³'}), so next is ${nextN} × ${nextN} × ${nextN}.`],
@@ -275,7 +275,7 @@ export default {
         const signTxt = shift > 0 ? `+ ${shift}` : `− ${Math.abs(shift)}`;
         const texSign = shift > 0 ? `+ ${shift}` : `- ${Math.abs(shift)}`;
         return {
-          text: `Each term is the same distance from a consecutive cube. What comes next?\n\n${seqText([...terms, null])}`,
+          text: `What comes next? The terms follow consecutive squares or cubes with the same amount added or subtracted each time. That amount can be zero.\n\n${seqText([...terms, null])}`,
           answer: ans,
           wrong: cleanWrong(ans, [
             [baseCube, `${baseCube} is ${nextN}³ before applying the ${signTxt} shift.`],
@@ -346,7 +346,7 @@ export default {
         const ans = askEven ? even[3] : odd[3];
         const wrongOtherStrand = askEven ? odd[3] + oddStep : even[3];
         return {
-          text: `Split into odd and even strands to find the next term (position #${terms.length + 1}):\n\n${seqText([...terms, null])}`,
+          text: `What fits position ${terms.length + 1}? Look for a repeating step or a pair of interleaved patterns.\n\n${seqText([...terms, null])}`,
           answer: ans,
           wrong: cleanWrong(ans, [
             [wrongOtherStrand, `Watch which strand position #${terms.length + 1} belongs to! You continued the *other* strand.`],
@@ -371,14 +371,14 @@ export default {
         if (family === 'mult') {
           const m = rng.pick([2, 3]);
           const s = m === 2 ? rng.int(3, 9) : rng.int(2, 4);
-          terms = [s, s * m, s * m ** 2, s * m ** 3];
+          terms = Array.from({ length: 6 }, (_, i) => s * m ** i);
           correctRule = `Constant multiplier (× ${m})`;
           exp = `Each term is **${m} times** the previous one (${terms.join(', ')}).`;
         } else if (family === 'twostep') {
           const k = rng.pick([1, 2, 3]);
           const s = rng.int(2, 5);
           terms = [s];
-          for (let i = 0; i < 4; i++) terms.push(terms[terms.length - 1] * 2 + k);
+          for (let i = 0; i < 5; i++) terms.push(terms[terms.length - 1] * 2 + k);
           correctRule = `Two-step rule (× 2, then + ${k})`;
           exp = `Every step doubles and adds ${k}: ${terms[0]}×2+${k}=${terms[1]}, ${terms[1]}×2+${k}=${terms[2]}…`;
         } else if (family === 'alt') {
@@ -392,12 +392,12 @@ export default {
         } else if (family === 'sq') {
           const shift = rng.pick([-1, 1, 2]);
           const idx = shift < 0 ? 1 : 0;
-          terms = Array.from({ length: 5 }, (_, i) => SQUARES[idx + i] + shift);
+          terms = Array.from({ length: 6 }, (_, i) => SQUARES[idx + i] + shift);
           correctRule = `Shifted squares (n² ${shift > 0 ? `+ ${shift}` : `− ${-shift}`})`;
-          exp = `Compare with squares (${SQUARES.slice(idx, idx + 5).join(', ')}): each term is shifted by **${shift > 0 ? `+${shift}` : shift}**.`;
+          exp = `Compare with squares (${SQUARES.slice(idx, idx + 6).join(', ')}): each term is shifted by **${shift > 0 ? `+${shift}` : shift}**.`;
         } else {
           const end = rng.pick([10, 12, 15, 20, 25]);
-          terms = [end * 8, end * 4, end * 2, end];
+          terms = [end * 32, end * 16, end * 8, end * 4, end * 2, end];
           correctRule = 'Constant divisor (÷ 2)';
           exp = `Each term is **half** of the previous term (${terms.join(', ')}).`;
         }
@@ -413,13 +413,13 @@ export default {
         const distractors = [
           { key: 'mult', text: 'Constant multiplier (× 3)', why: `Multiplying ${mA} by 3 gives ${mWant}, not ${mGot}.` },
           { key: 'twostep', text: 'Two-step rule (× 2, then + 2)', why: `Doubling ${tA} and adding 2 gives ${tWant}, not ${tGot}.` },
-          { key: 'alt', text: 'Two alternating strands (one rising, one falling)', why: `Look at whether the numbers actually zigzag up and down—here they do not split into rising/falling strands.` },
-          { key: 'sq', text: 'Shifted squares (n² ± k)', why: `Compare the gaps against consecutive squares (1, 4, 9, 16, 25…)—they do not match.` },
+          { key: 'alt', text: 'Two alternating strands (+3 and −2)', why: `The odd positions would have to go up by 3 and the even positions down by 2. Compare ${terms[0]}, ${terms[2]}, ${terms[4]} with ${terms[1]}, ${terms[3]}, ${terms[5]}.` },
+          { key: 'sq', text: 'Shifted squares (n² + 1)', why: `If these came from consecutive squares with 1 added, the gaps would grow by exactly 2 each time. Check all five gaps.` },
           { key: 'div', text: 'Constant divisor (÷ 2)', why: `Halving ${dA} gives ${dWant}, not ${dGot}.` },
         ].filter((d) => d.key !== family);
         const pickedWrong = rng.sample(distractors, 3);
         return {
-          text: `Without finishing the arithmetic, diagnose which pattern family governs **${seqText(terms)}**:`,
+          text: `Which rule fits every term of **${seqText(terms)}**?`,
           columns: 1,
           options: [
             { text: correctRule, correct: true },

@@ -122,7 +122,7 @@ const DECODE = py`
 const program = (...parts) => parts.join('\n\n');
 
 // The intercepted message of the last step, made with the learner's own functions.
-const PLAIN = 'well done! you can read secret messages now';
+const PLAIN = 'rehearsal moved to room seven';
 const KEY = 17;
 const SECRET = out(program(SHIFT, ENCODE, `print(encode("${PLAIN}", ${KEY}))`));
 // (No blank line before the main program: one line more and the editor would not fit a laptop screen.)
@@ -275,7 +275,7 @@ export default {
     {
       id: 'wheel',
       type: 'interact',
-      title: 'The project: a secret-message machine',
+      title: 'A letter-shifting puzzle',
       text: [
         'Time to build something. A **Caesar cipher** hides a message by moving every letter the same number of places along the alphabet. That number is the **key**.',
         'Turn the wheel, or use the slider, until `HELLO` turns into `KHOOR`. **Which key does it?**',
@@ -341,8 +341,8 @@ export default {
       type: 'code',
       title: 'Step 1: one letter',
       text: [
-        'Write `shift(ch, key)`. It moves one lower-case letter `key` places along the alphabet and returns the new letter.',
-        '- Past `z` it wraps round to `a`: `shift("y", 3)` is `"b"`. Use `% 26`.\n- A negative key moves backwards: `shift("d", -3)` is `"a"`.\n- Anything that is not a lower-case letter, such as a space or `!`, comes back unchanged.',
+        'Write `shift(ch, key)`. For a letter from `a` to `z`, return the letter `key` places along the English alphabet.',
+        '- Past `z` it wraps round to `a`: `shift("y", 3)` is `"b"`. Use `% 26`.\n- A negative key moves backwards: `shift("d", -3)` is `"a"`.\n- Return every other character unchanged, including capital letters, spaces and `!`.',
         '`letters.find(ch)` is the position of a letter, from 0 to 25.',
       ].join('\n\n'),
       starter: py`
@@ -380,11 +380,13 @@ export default {
     {
       id: 'code-encode',
       type: 'code',
-      title: 'Step 2: a whole message',
-      text: [
-        'Now `encode(text, key)`: it shifts **every** character of a text and returns the new text. A tested `shift` is already in the editor. Use it.',
-        'You know the pattern: start with `""` and build the result one character at a time.',
-      ].join('\n\n'),
+      review: true,
+      title: 'Shift a whole message',
+      text: `
+        The editor contains \`shift(ch, key)\`. It moves one lower-case English letter along the alphabet, wrapping at the end. Other characters stay unchanged. A negative key moves backwards.
+
+        Replace \`return text\` in \`encode(text, key)\`. Call \`shift\` on each character and return the complete message in its original order. For example, \`encode("z!", 1)\` gives \`"a!"\`.
+      `,
       starter: program(SHIFT, py`
         def encode(text, key):
             return text
@@ -394,7 +396,7 @@ export default {
       solution: program(SHIFT, ENCODE, 'print(encode("hello", 3))'),
       rows: 13,
       tests: [
-        { call: 'encode("hello", 3)', expect: 'khoor' },
+        { call: 'encode("hello", 3)', expect: 'khoor', calls: ['shift'] },
         { call: 'encode("see you at six!", 1)', expect: 'tff zpv bu tjy!' },
         { call: 'encode("", 5)', expect: '' },
       ],
@@ -408,15 +410,15 @@ export default {
         '`result = ""`, then `for ch in text:`.',
         'Inside the loop: `result = result + shift(ch, key)`. After the loop: `return result`.',
       ],
-      explain: '`encode` knows nothing about alphabets or wrapping. It loops, and leaves every decision about a single character to `shift`. Because `shift` was tested first, there is very little here that can go wrong.',
+      explain: 'For `"z!"` with key 1, the first call returns `"a"` and the second returns `"!"`. Join the two results in that order. Returning inside the loop would lose the punctuation. An empty input should produce an empty string.',
     },
     {
       id: 'code-decode',
       type: 'code',
       title: 'Step 3: and back again',
       text: [
-        'A cipher is no use unless the message can be read again. Write `decode(text, key)`: it undoes `encode` with the same key, so `decode("khoor", 3)` is `"hello"`.',
-        'Think before you type. Do you need a new loop? Moving every letter `key` places **back** is the same as encoding with…',
+        'Write `decode(text, key)` to undo `encode`. The same key should restore the original message, so `decode("khoor", 3)` gives `"hello"`.',
+        'Test that going there and back restores the spaces and punctuation too.',
       ].join('\n\n'),
       starter: program(SHIFT, ENCODE, py`
         def decode(text, key):
@@ -443,23 +445,25 @@ export default {
     {
       id: 'crack',
       type: 'interact',
-      title: 'Run the whole machine',
-      text: [
-        'The finished machine is in the editor, together with an intercepted message. Nobody told you the key. But there are only 26 keys…',
-        '**Find the key and read the message.** Change the last line, or better still, make the program try every key for you.',
-      ].join('\n\n'),
+      title: 'Find the rehearsal notice',
+      text: `
+        The drama club sent a shifted message about rehearsal. The editor has the three functions you built. There are 26 different shifts.
+
+        Try keys one at a time or use a loop to see all the candidates. For the final run, **print just the readable notice**, on one line without a key number.
+      `,
       widget: runner(machine('print(decode(secret, 1))'), { alt: 'The finished cipher program in an editor, with a secret message on the last lines.' }),
       check: (s) => {
         if (!s.runs) return 'Press Run, look at the output, then change the last line and run again.';
         if (s.error) return 'The program stopped with an error. Read the message, fix the line and run it again.';
-        if (s.stdout.includes(PLAIN)) return true;
+        if (s.stdout.trim() === PLAIN) return true;
+        if (s.stdout.includes(PLAIN)) return 'The notice is in your output. Find its key, then replace the loop or extra printing with one call that prints just the notice.';
         return 'No readable message in the output yet. Try other keys. A loop can try them all: `for key in range(26):` with the `print` inside it.';
       },
-      solution: { code: machine('for key in range(26):\n    print(key, decode(secret, key))') },
-      hints: ['Change the 1 in the last line to another key and run again. Or let a loop do the trying.', 'Replace the last line with `for key in range(26):` and, indented under it, `print(key, decode(secret, key))`. Then read down the output.'],
+      solution: { code: machine(`print(decode(secret, ${KEY}))`) },
+      hints: ['Change the 1 in the last line to another key and run again. Or let a loop do the trying.', 'Replace the last line with `for key in range(26):` and, indented under it, `print(key, decode(secret, key))`. Read down the output for the rehearsal notice. Use its number in the original last line and run that one line in place of the loop.'],
       explain: [
-        `The key was ${KEY}. Twenty-six tries are nothing to a computer, which is why this cipher has not been safe for a very long time.`,
-        'Look at how the program is built. `decode` is one line because `encode` exists, and the code breaker is two lines because `decode` exists. Each layer rests on functions that were tested before anything was built on them. Large programs are made the same way.',
+        `The key was ${KEY}. The notice reads “${PLAIN}”. Trying all 26 shifts took a few lines of code. This is a puzzle, and offers no privacy.`,
+        'If only the spaces disappeared, test `shift(" ", 1)` before tracing the whole message. If one character works but the words appear backwards, inspect how `encode` joins its results.',
       ].join('\n\n'),
     },
     {

@@ -22,7 +22,7 @@ export default {
       id: 'hook',
       type: 'choice',
       mode: 'predict',
-      title: 'Why smart readers miss verbal tests',
+      title: 'A survey about tea',
       text: `
         Read this two-sentence passage:
 
@@ -30,41 +30,30 @@ export default {
 
         **Statement:** *"Green tea contains caffeine, which explains why the tea drinkers felt more alert."*
 
-        Based **only** on the passage, is this **True**, **False**, or **Cannot Say**? Take a guess!
+        Based **only** on the passage, is this **True**, **False**, or **Cannot Say**?
       `,
       shuffle: false,
       options: [
-        { text: 'True', why: 'You used real-world outside knowledge! Look back at the passage: it never even mentions whether green tea contains caffeine—or whether caffeine caused the alertness.' },
+        { text: 'True', why: 'Even if you know what is in the tea, the survey cannot tell you which ingredient, if any, caused the difference.' },
         { text: 'False', why: 'The passage does not say green tea is caffeine-free either; it simply provides no evidence for the claim.' },
         { text: 'Cannot Say', correct: true },
       ],
-      explain: `
-        **Cannot Say.** Even when a statement sounds completely true in real life, verbal reasoning tests obey one strict rule: **only the words on the page count**.
-
-        The difference between **False** and **Cannot Say** comes down to one question. Does the passage actually rule the statement out?
-      `,
+      explain: '**Cannot Say.** The survey records a difference in reported alertness. It leaves the explanation open. People who got more sleep might have been more likely to choose tea.',
     },
     {
       id: 'teach-closed-world',
       type: 'info',
-      title: 'The Closed-World Rule: three exact verdicts',
+      title: 'What can the passage settle?',
       text: `
-        Imagine the passage is the **entire universe**—everything outside it is hidden behind a curtain. Every statement falls into one of three strict buckets:
+        Read each statement with the passage alongside it.
 
-        - **True:** The statement **must** be true if the passage is true (it repeats, paraphrases, or logically follows from the text).
-        - **False:** The statement is **directly contradicted** by the passage (if the passage is true, the statement is impossible).
-        - **Cannot Say:** The passage **does not give enough evidence** to prove it true OR prove it false. (Both possibilities stay open!)
+        > Every bus on Route 4 is electric. Route 4 runs from Monday to Saturday only.
 
-        :::example
-        Passage: *"Every bus on Route 4 is electric. Route 4 does not run on Sundays."*
-        - *"A bus operating on Route 4 is electric."* → **True** (directly forced by "every").
-        - *"Route 4 runs an hourly service on Sundays."* → **False** (directly contradicted).
-        - *"Route 4 tickets cost less than train tickets."* → **Cannot Say** (ticket prices are never mentioned).
-        :::
+        - **True** means the passage requires it. A bus operating on Route 4 must be electric.
+        - **False** means the passage rules it out. An hourly service on Route 4 on Sundays conflicts with “Monday to Saturday only”.
+        - **Cannot Say** means both possibilities fit. Tickets might cost less than train tickets or more. The route and timetable tell us nothing about fares.
 
-        :::warn The biggest beginner mistake
-        **"Not mentioned" is NEVER False!** If a passage about clinic summaries never mentions prices, *"Online visits are cheaper"* is **Cannot Say**, not False.
-        :::
+        The word *Sunday* never appears in the passage. You can still rule out Sunday buses. Look for what the words imply.
       `,
     },
     {
@@ -72,48 +61,32 @@ export default {
       type: 'bucket',
       review: true,
       title: 'Sort the verdicts',
-      text: `
-        Suppose a passage says ONLY: **"All senior engineers at Apex Lab hold a safety badge. No interns hold a safety badge."**
-
-        Sort each statement below into **True**, **False**, or **Cannot Say**.
-      `,
+      text: 'At Apex Lab, **all senior engineers hold a badge and no interns hold one**. Kim is a senior engineer. Priya is an intern. Sort the claims using only these facts.',
       buckets: ['True', 'False', 'Cannot Say'],
       items: [
-        ['A senior engineer at Apex Lab holds a safety badge.', 0],
-        ['An intern at Apex Lab holds a safety badge.', 1],
-        ['Junior engineers at Apex Lab hold a safety badge.', 2],
+        ['Kim holds a badge.', 0],
+        ['Priya holds a badge.', 1],
+        ['All junior engineers hold a badge.', 2],
         ['No senior engineer at Apex Lab is also an intern.', 0],
         ['Apex Lab employs more interns than senior engineers.', 2],
-        ['Some interns at Apex Lab hold a safety badge.', 1],
+        ['Every badge holder is an intern.', 1],
       ],
       hints: [
         'Does the passage say anything at all about junior engineers or headcount? If not, that is Cannot Say!',
         'Since ALL senior engineers have a badge and NO interns have one, can someone be both?',
       ],
-      explain: 'Senior engineers having a badge (True) and no overlap with interns (True) follow directly. Interns holding a badge directly contradicts "No interns hold a safety badge" (False). Junior engineers and headcount are never mentioned (Cannot Say).',
+      explain: 'Kim must have a badge and Priya cannot have one. A senior engineer could never be an intern under both rules. We have no counts, and neither rule says what junior engineers wear.',
     },
     {
       id: 'teach-quantifiers',
       type: 'info',
-      title: 'Trap #1: Quantifiers and absolute words',
+      title: 'How many people does the sentence cover?',
       text: `
-        Verbal reasoning tests hide their sharp edges inside tiny **quantifier words**—words that tell you *how many* or *how often*:
+        For these questions, **some** means at least one and **most** means more than half. Neither word gives an upper limit. In conversation you might use “most” to suggest exceptions. Here, count only what it guarantees.
 
-        | Strict / Extreme | Soft / Hedged |
-        |---|---|
-        | **all, every, always, only, never, none, must** | **some, most, many, often, may, occasionally, usually** |
+        “Most of our ten riders cycle to work” allows six cyclists, seven, eight, nine or ten. Six is enough to rule out “nobody cycles”. You still cannot tell whether all ten cycle.
 
-        Three iron rules save countless points:
-        1. **"Most" strictly means "more than half"**—it proves *"more than half"*, does **NOT** prove *"all"*, and strictly speaking does not even rule out *"all"*!
-        2. **Soft CANNOT prove Strict:** *"Many commuters cycle"* does **NOT** prove *"Every commuter cycles"* → **Cannot Say**!
-        3. **"Only A do B" works one way:** It means **anyone who does B MUST be A** (so a non-A doing B is **False**)—but it does *not* require every A to do B!
-
-        :::example
-        Passage: *"Many commuters cycle to work in summer."*
-        - *"Every commuter cycles in summer."* → **Cannot Say** ("many" does not prove "every", nor does it strictly forbid it).
-        - *"No commuters cycle in summer."* → **False** (directly contradicted by "many").
-        - *"At least some commuters cycle in summer."* → **True** ("many" guarantees at least some!).
-        :::
+        Now try “**Only** members may ride”. Someone who is allowed to ride must be a member. The rule leaves open whether all members can ride. A member might still be too young.
       `,
     },
     {
@@ -137,7 +110,7 @@ export default {
               ['Updates installed during the daytime always cause outages.', 'Outages are never mentioned—do not add outside assumptions.'],
               ['At least one software update is installed during the daytime.', 'Careful! Strictly speaking "most" (more than half) does not rule out *all* updates being overnight, so daytime updates are not strictly proved.'],
             ],
-            exp: 'In aptitude tests, **most** strictly means **more than half**—so that is the one statement guaranteed by the sentence.',
+            exp: 'Here **most** means **more than half**. That still leaves open whether every update is installed overnight.',
           },
           {
             fact: 'Only staff with Level 3 clearance are permitted to enter the server vault.',
@@ -188,18 +161,13 @@ export default {
     {
       id: 'teach-causal-outside',
       type: 'info',
-      title: 'Traps #2 & #3: Outside knowledge and "After does NOT mean Because"',
+      title: 'What changed, and who explained it?',
       text: `
-        Watch for two more traps when you read a passage.
+        After a ticket app launched, sales rose 15%. The price also fell.
 
-        1. **The Outside-Knowledge Trap:** The test drops a statement that is *true in the real world* (like *"Paris is the capital of France"* or *"Green tea contains caffeine"*)—but never written in the passage. Verdict: **Cannot Say**!
-        2. **The Causal Leap ("After does NOT mean Because"):** A passage says *"After the new app launched, ticket sales rose 15%."* A statement claims *"The new app **caused** ticket sales to rise 15%."*
-           - Did A happen before B? Yes.
-           - Does the text prove A **caused** B (rather than holidays, weather, or lower prices)? **No!** Verdict: **Cannot Say**!
+        You can say sales rose. You cannot tell whether the app caused the rise. A lower price could have helped, and both changes could matter.
 
-        :::key Quick diagnostic
-        Whenever a statement contains **"caused"**, **"because"**, **"solely due to"**, **"proved that"**, or **"resulted from"**, check whether the passage *actually states that cause*, or merely says two things happened around the same time!
-        :::
+        Suppose the passage adds “The manager attributed the increase to the app.” You can now say **the manager credited the app**. You would still need evidence to decide whether the manager was right.
       `,
     },
     {
@@ -304,10 +272,10 @@ export default {
     },
   ],
   recap: [
-    'Follow the **Closed-World Rule**: judge strictly from the words on the page, never from outside real-world knowledge.',
-    '**True** = logically forced by the passage; **False** = directly contradicted; **Cannot Say** = unproven either way ("not mentioned" is Cannot Say, never False!).',
-    'Watch **quantifiers** (*all / only / never* vs *most / some / may*): soft words cannot prove extreme words.',
-    'Watch **causal leaps**: event B happening *after* event A does not prove A *caused* B.',
+    'Can the statement and the passage both be true? If they cannot, answer **False**. If they can, try the opposite statement too.',
+    'If the opposite also fits, answer **Cannot Say**. Otherwise the original claim must be **True**.',
+    'Here **most** means more than half. **Only members may ride** requires membership but does not guarantee a ride.',
+    'Check whether the claim is about a sequence of events, a cause or someone’s account of the cause.',
   ],
   next: 'Next: crack verbal analogies and odd-one-out questions reliably using the Bridge-Sentence Method.',
 };

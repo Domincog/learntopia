@@ -57,6 +57,12 @@ export default function create(spec, env) {
     value: initial,
     rows: Math.min(14, Math.max(3, spec.rows || initial.split('\n').length + 1)),
     label: spec.alt || 'Python program you can change and run',
+    onInput() {
+      if (!last) return;
+      last = null;
+      output.showIdle('The program changed. Run it to see the new output.');
+      env.onChange(getState());
+    },
     onRun: () => runNow(true),
   });
   const output = createOutput({ label: spec.label || 'Output', idle: 'Press Run to see what the program prints.' });

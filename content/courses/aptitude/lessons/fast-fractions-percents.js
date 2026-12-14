@@ -120,7 +120,7 @@ export default {
           const five = ten / 2;
           const ans = ten + five;
           return {
-            text: `Find **15% of ${fmt(N)}** mentally using 10% + 5%.`,
+            text: `What is **15% of ${fmt(N)}**?`,
             answer: ans,
             wrong: cleanWrong(ans, [
               [ten, `That is 10% of ${N}. Now add 5% (half of ${ten}, which is ${five}).`],
@@ -136,7 +136,7 @@ export default {
           const five = ten / 2;
           const ans = 3 * ten + five;
           return {
-            text: `Find **35% of ${fmt(N)}** mentally using 10% and 5% chunks.`,
+            text: `What is **35% of ${fmt(N)}**?`,
             answer: ans,
             wrong: cleanWrong(ans, [
               [3 * ten, `That is 30% of ${N}. Add 5% (${five}) to reach 35%.`],
@@ -152,7 +152,7 @@ export default {
           const one = N / 100;
           const ans = ten + 2 * one;
           return {
-            text: `Find **12% of ${fmt(N)}** mentally using 10% + 2 × 1%.`,
+            text: `What is **12% of ${fmt(N)}**?`,
             answer: ans,
             wrong: cleanWrong(ans, [
               [ten + 2, `2% of ${N} is 2 × ${one} = ${2 * one}, not 2.`],
@@ -167,7 +167,7 @@ export default {
           const five = N / 20;
           const ans = N - five;
           return {
-            text: `Find **95% of ${fmt(N)}** mentally (shortcut: 100% − 5%).`,
+            text: `What is **95% of ${fmt(N)}**?`,
             answer: ans,
             wrong: cleanWrong(ans, [
               [five, `That is 5% of ${N}. Subtract it from ${N} to get 95%.`],
@@ -181,7 +181,7 @@ export default {
         const q = rng.int(4, 24);
         const N = q * 8;
         return {
-          text: `Use the benchmark fraction for **12.5%** to find **12.5% of ${fmt(N)}** mentally.`,
+          text: `What is **12.5% of ${fmt(N)}**?`,
           answer: q,
           wrong: cleanWrong(q, [
             [q * 2, `That is 25% (a quarter). 12.5% is half of 25%, which is one eighth: divide by 8.`],
@@ -235,7 +235,7 @@ export default {
         const pct = rng.pick(validPcts);
         const ans = exact((pct * pair.base) / 100);
         return {
-          text: `Use the swap trick to find **${pct}% of ${pair.base}** mentally.`,
+          text: `What is **${pct}% of ${pair.base}**?`,
           answer: ans,
           wrong: cleanWrong(ans, [
             [pct / 10, 'Swap the two numbers first: turn it into a benchmark fraction of the first number.'],
@@ -252,24 +252,18 @@ export default {
     {
       id: 'teach-change-multiplier',
       type: 'info',
-      title: 'Percentage change: applying and measuring',
-      text: r`
-        A **percentage increase** adds a fraction of the starting amount; a **percentage decrease** subtracts one:
+      title: 'The starting amount matters',
+      text: `
+        A store sells 80 bags in May and 100 in June. It sells 80 again in July. The two changes are both 20 bags. Are the percentages the same?
 
-        :::example
-        - **Increase 80 by 15%:** 10% = 8 and 5% = 4, so +15% adds 12 → **80 + 12 = 92**.
-        - **Decrease 120 by 25%:** 25% is $\frac{1}{4}$ of 120 = 30 → **120 − 30 = 90**.
-        :::
+        Divide the size of the change by the **starting amount**, then multiply by 100.
 
-        You can also see a percentage change as a single fraction (or **multiplier**): **+20%** keeps 120% ($\frac{6}{5}$), while **−20%** keeps 80% ($\frac{4}{5}$).
+        - May to June starts at 80. The increase is **20 ÷ 80 = 0.25**, or **25% up**.
+        - June to July starts at 100. The decrease is **20 ÷ 100 = 0.20**, or **20% down**.
 
-        To measure the **percentage change** from Old to New:
-        $$ \text{Percentage change} = \frac{\text{Change}}{\text{Old}} \times 100\% $$
+        To **apply** a percentage, work in the other direction. A 15% increase on 80 adds 10% (8) and 5% (4), giving **92**. A 25% decrease on 120 takes away a quarter (30), leaving **90**.
 
-        :::warn Always divide by the OLD (starting) value!
-        Going from **80 to 100** is a rise of **20** on a start of **80**: $\frac{20}{80} = \frac{1}{4} = \mathbf{25\%}$ **up** (+25%).
-        Going *back* from **100 to 80** is a drop of **20** on a start of **100**: $\frac{20}{100} = \mathbf{20\%}$ **down** (−20%)!
-        :::
+        You can also use one multiplier. After a 20% increase you have **120%** of the start, or 1.2 times as much. After a 20% decrease you keep **80%**, or 0.8 times as much.
       `,
     },
     {

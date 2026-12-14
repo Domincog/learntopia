@@ -1,10 +1,10 @@
 // Aptitude & Cognitive Tests · Lesson 20 · Test Strategy & Mixed Aptitude Practice
 import { fmt, exact, cleanWrong, unitsDigit, RATIO_STORIES } from '../helpers-mental.js';
 import { seqText, posLetter } from '../helpers-series.js';
-import { TFC_ITEMS, ANALOGIES, NONSENSE_TRIOS, SYLLOGISMS, CONDITIONALS } from '../helpers-verbal.js';
+import { TFC_ITEMS, ANALOGIES, analogyStep, NONSENSE_TRIOS, SYLLOGISMS, CONDITIONALS } from '../helpers-verbal.js';
 import {
-  xorLines, addLines, tileOptions, NETS, CUBE_FACE_SETS, cubeFig, validAndMirroredTriples, impossibleOppositeTriple,
-  lineName, describeLines, ROTATE_SHAPES,
+  linePuzzle, rotFig, netAlt, NETS, CUBE_FACE_SETS, cubeFig, validAndMirroredTriples, impossibleOppositeTriple,
+  ROTATE_SHAPES,
 } from '../helpers-spatial.js';
 
 const SHAPE_KEYS = Object.keys(ROTATE_SHAPES);
@@ -17,170 +17,111 @@ export default {
       id: 'hook',
       type: 'choice',
       mode: 'predict',
-      title: 'When a hard question steals three easy ones',
-      text: `
-        You are taking a 30-question aptitude test with **no penalty for wrong guesses** (every correct answer earns +1 point; wrong or blank earns 0).
-
-        On Question 11, you hit a tangled multi-step table that looks like it will take 2 full minutes, while 19 questions remain unread.
-
-        **If you can return to flagged questions, which move makes the best use of your time?**
-      `,
+      title: 'Three minutes left',
+      text: 'You have three questions left. Each is worth one point. You can return to any question. The first takes about three minutes to solve. The next two take a minute each. Which plan leaves time to work out the most answers?',
       columns: 1,
       options: [
-        { text: 'Refuse to move on until Question 11 is solved—never leave a problem behind', why: 'Those two minutes could cover several shorter questions worth the same point each.' },
-        { text: 'Eliminate any obvious decoys, put down your best guess, flag it to revisit if time remains, and keep harvesting quick wins', correct: true },
-        { text: 'Leave Question 11 completely blank so you do not lose points', why: 'With *no guessing penalty*, a blank scores **0** and a guess can still earn you a point.' },
+        { text: 'Work on the first until you finish it.', why: 'That uses all three minutes on one question.' },
+        { text: 'Flag the first, solve the next two, then return.', correct: true },
+        { text: 'Give each question one and a half minutes.', why: 'Three questions at a minute and a half need four and a half minutes.' },
       ],
-      explain: `
-        **Make your best guess and flag the question.** On this test, a question that takes 20 seconds earns the same point as one that takes two minutes. A wrong guess costs nothing, and you can come back if you have time.
-      `,
+      explain: 'Two minutes cover the last two answers. That leaves a minute to try the first.',
     },
     {
       id: 'teach-triage',
       type: 'info',
-      title: 'Two-Pass Triage and what cognitive tests actually measure',
+      title: 'Set a time budget',
       text: `
-        If a timed test lets you return to questions, try **triage**. Sort the questions by how much time they need. Check the scoring rules before you decide whether to guess.
+        A test has **18 questions** worth one point each. You have **15 minutes**. You may flag questions and return. Save 3 minutes for that second pass. The first pass gets 12 minutes, or **720 seconds**. That gives **720 ÷ 18 = 40 seconds** per question on average.
 
-        1. **Pass 1 — Harvest fast wins:** Answer every question whose method jumps out within 10 seconds. If a question still looks foggy after 15–20 seconds (or clearly requires heavy multi-step calculation), **eliminate what you can, mark your best guess, flag it, and move on**.
-        2. **Pass 2 — Return to flagged items:** Spend your leftover minutes cleanly on the flagged questions you narrowed down.
-        3. **Verify the exact question asked:** Right before clicking your answer, glance at the **last five words** of the prompt (*"smaller share" vs "difference"*, *"percentage points" vs "percentage change"*, *"which cube is IMPOSSIBLE"*).
+        After six questions, check the clock. At this pace you would have used 4 minutes. If you have already spent 6, flag a slow question sooner. Saving time on a short one can buy extra time on the next.
 
-        :::note A grounded perspective
-        Aptitude tests measure current performance on a narrow set of structured reasoning formats—not your worth or potential. Learning the underlying methods removes format surprise and arithmetic noise so your actual reasoning shows through clearly.
-        :::
+        If you cannot go back, make a decision before moving on. Check how wrong or blank answers are scored. Before submitting, compare your result with the question. A table in thousands might ask for individual units.
       `,
     },
     {
       id: 'prac-triage-pick',
-      type: 'choice',
-      title: 'Quick check: Two-Pass Triage in action',
+      type: 'numeric',
+      plain: true,
+      unit: 'seconds',
       gen: (rng) => {
-        const cases = [
-          {
-            q: 'A 4-choice test awards **+1 point** for a right answer and **0 points** for a wrong or blank answer. You have 10 seconds left and two unanswered questions you cannot solve in time. What should you do?',
-            right: 'Put down an educated guess on both questions—never leave blanks when wrong answers cost 0.',
-            wrongs: [
-              ['Leave both blank so you do not lower your accuracy score.', 'When wrong answers earn 0 (no penalty), a blank guarantees 0 points while guessing gives +0.25 to +0.50 expected points per question.'],
-              ['Spend all 10 seconds trying to solve one completely and leave the other blank.', 'You can mark educated guesses on *both* in 3 seconds, giving yourself a shot at both points.'],
-              ['Go back and second-guess an earlier question you already felt sure about.', 'Changing confident answers in a last-second panic usually trades a likely +1 for nothing while forfeiting two free chances.'],
-            ],
-            exp: 'With **no penalty for wrong answers**, leaving a blank always gives up free expected points. Mark your best-eliminated guess on every remaining item.',
-          },
-          {
-            q: 'You are on Question 9 of 40 on an equal-points test. After 20 seconds you realise this word problem will take at least 2 minutes of careful scratchwork. What does **Two-Pass Triage** say to do?',
-            right: 'Eliminate obvious decoys, select a placeholder guess, flag Question 9, and move on to harvest quicker wins first.',
-            wrongs: [
-              ['Stay on Question 9 until finished—every question deserves full effort in order.', 'Two minutes spent on Q9 could easily cost you four 30-second questions waiting near the end of the test!'],
-              ['Skip it without selecting any answer, even though there is no guessing penalty.', 'Always drop a quick placeholder guess in case time runs out before Pass 2!'],
-              ['Rush through the remaining 31 questions without checking units or wording.', 'Staying calm and accurate on the fast wins beats frantic rushing every time.'],
-            ],
-            exp: 'Two-Pass Triage protects your score: bank every quick, high-confidence point first, drop a placeholder guess on flagged time-sinks, and return to them with leftover time.',
-          },
-          {
-            q: 'You finish solving a ratio problem and get **40** for the first share and **60** for the second share. What is the **last-five-words check** before clicking an answer?',
-            right: 'Re-read the end of the prompt to confirm whether it asks for the smaller share (40), the larger share (60), or the difference (20).',
-            wrongs: [
-              ['Click 60 immediately because larger numbers are usually the final answer.', 'Test writers regularly ask for the *smaller* share or the *difference* specifically to catch autopilot clicks!'],
-              ['Redo the entire arithmetic from scratch twice before reading the options.', 'A 2-second check of what the prompt actually asks catches far more avoidable errors than re-doing clean arithmetic.'],
-              ['Ignore the units and pick the first number that matches your scratchpad.', 'Check the units (thousands or ones, minutes or hours) and what the question asks for (a share or a difference).'],
-            ],
-            exp: 'Always glance at the **last five words** of the prompt right before clicking so you answer the exact quantity requested.',
-          },
-        ];
-        const c = rng.pick(cases);
+        const total = rng.pick([12, 15, 20, 24, 30]);
+        const reserve = rng.pick([2, 3, 4, 5]);
+        const pace = rng.pick([20, 25, 30, 40, 45, 60].filter((p) => (p * total) % 60 === 0));
+        const limit = reserve + (pace * total) / 60;
         return {
-          text: c.q,
-          columns: 1,
-          options: [
-            { text: c.right, correct: true },
-            ...c.wrongs.map(([t, why]) => ({ text: t, why })),
-          ],
-          explain: c.exp,
+          text: `You have **${limit} minutes** for **${total} questions**. You want to keep **${reserve} minutes** for flagged questions. On the first pass, how many seconds per question can you spend on average?`,
+          answer: pace,
+          wrong: cleanWrong(pace, [
+            [60 * limit / total, 'That uses all your time on the first pass. How much did you plan to save?'],
+            [pace / 60, 'That result is in minutes. The question asks for seconds.'],
+          ]),
+          hints: ['First set aside the time for your second pass.', 'There are 60 seconds in a minute.'],
+          explain: `Your first pass gets **${limit} − ${reserve} = ${limit - reserve} minutes**. That is **${pace * total} seconds**. Divide by ${total} to get **${pace} seconds** per question.`,
         };
       },
     },
     {
       id: 'teach-elimination-math',
       type: 'info',
-      title: 'The simple math of elimination (even WITH a guessing penalty)',
+      title: 'What is a guess worth?',
       text: `
-        Your long-run average score per question—called your **expected value**—jumps dramatically as soon as you cross off wrong options:
-        - Guessing blindly among 4 choices succeeds **1 out of 4 times (25%)** → always better than leaving a blank (0%) when there is no penalty!
-        - Eliminating **1 choice** jumps your odds to **1 in 3 (≈ 33%)**.
-        - Eliminating **2 choices** jumps your odds to **1 in 2 (50%)**!
+        Imagine a test with **1 point** for a right answer, a **loss of half a point** for a wrong answer and **0** for leaving it blank. You have time to mark your guesses.
 
-        What if a rare test DOES have a small guessing penalty—say **+1 for right, −0.25 for wrong, 0 for blank**? Test it on **4 similar questions**:
-        - **Pure blind guess (4 options):** expect 1 right (**+1**) and 3 wrong (**3 × 0.25 = 0.75 lost**), so **1 − 0.75 = +0.25 net** (still slightly positive!).
-        - **Even under a stricter −1/3 penalty** (exact break-even on 4 blind choices), eliminating **just ONE wrong option** turns your expected value strictly **positive**: over 3 questions with 3 choices left, expect 1 right (**+1**) and 2 wrong (**2 × 1/3 = 2/3 lost**) → **+1/3 (+0.33) net gain**!
+        Suppose four choices remain on each question. You pick at random. Over many sets of four questions, you would average one right answer and three wrong ones per set.
+
+        - **Four choices.** Gain 1 and lose 3 × 0.5. That is **−0.5 points per set of four**, or **−0.125 per question**. Blanks score more on average.
+        - **Three choices.** If you rule out one wrong answer each time, a set of three averages **1 − 2 × 0.5 = 0**. Guessing and leaving blank now tie on average.
+        - **Two choices.** Rule out another wrong answer. A pair averages **1 − 0.5 = +0.5**. Guessing scores more on average.
+
+        That long-run average is the **expected score**. On a particular pair you might get both wrong. If you crossed out the correct answer, the odds change too.
       `,
     },
     {
       id: 'rev-strategy-elim',
-      type: 'choice',
+      type: 'numeric',
       review: true,
+      plain: true,
+      keyboard: 'full',
+      unit: 'points',
       gen: (rng) => {
-        const cases = [
-          {
-            q: 'A 4-choice test awards **+1 point** for a right answer, **−0.25** for a wrong answer, and **0** for a blank. On a tough question, you confidently rule out **2** of the 4 choices, leaving 2 equally likely choices. Over **2** such questions, what is your expected net score if you guess vs leave blank?',
-            right: 'Guessing averages **+0.75 points** (1 right = +1, 1 wrong = −0.25), beating 0 for leaving blank.',
-            wrongs: [
-              ['Leaving blank is better because any wrong guess loses points.', 'Test across 2 questions: you expect 1 right (+1) and 1 wrong (−0.25)—combine those and compare with 0!'],
-              ['Guessing averages **0 points** (exact break-even).', 'Break-even with −0.25 would require 4 wrong per 1 right (5 choices), not 1 wrong per 1 right!'],
-              ['Guessing averages **−0.25 points** (a net loss).', 'A 50/50 guess earns +1 half the time and loses −0.25 the other half—add those across 2 questions!'],
-            ],
-            exp: 'Across 2 fifty-fifty questions, expect 1 right (**+1**) and 1 wrong (**−0.25**) = **+0.75 net gain**—decisively beating 0 for blanks!',
-          },
-          {
-            q: 'A 4-choice test awards **+1 point** for a right answer, **−0.25** for a wrong answer, and **0** for a blank. You rule out **1** wrong option, leaving **3** equally likely choices. Over **3** such questions, what is your expected net score if you guess?',
-            right: 'Guessing averages **+0.50 points** (1 right = +1, 2 wrong = −0.50), beating 0 for leaving blank.',
-            wrongs: [
-              ['Guessing averages **0 points** because the penalty cancels the win.', 'Test across 3 questions: 1 right (+1) and 2 wrong (2 × −0.25)—do the two small penalties cancel the full +1?'],
-              ['Guessing averages **−0.50 points**, so you should leave it blank.', 'You gain +1 on the 1 right answer and lose 2 × 0.25 across the 2 wrong answers—subtract the loss from +1!'],
-              ['Guessing averages **+0.25 points**.', 'That is the net over 4 blind choices (1 − 3 × 0.25). With only 3 choices left, only 2 are wrong—recheck 1 − 2 × 0.25!'],
-            ],
-            exp: 'With 3 choices remaining, expect 1 right (**+1**) and 2 wrong (**2 × −0.25 = −0.50**), giving **+0.50 net** across 3 questions!',
-          },
-          {
-            q: 'A 5-choice test awards **+1 point** for a right answer, **−0.25** for a wrong answer (exact break-even on a blind 5-way guess!), and **0** for a blank. You confidently eliminate **3** options, leaving **2** choices. Should you guess?',
-            right: 'Yes! Over 2 such questions, expect 1 right (+1) and 1 wrong (−0.25) = **+0.75 net gain**.',
-            wrongs: [
-              ['No—because the penalty is −0.25, guessing is always break-even.', 'It is only break-even across all 5 blind choices (1 right − 4 × 0.25 = 0). Eliminating 3 choices changes the odds dramatically!'],
-              ['No—guessing averages **−0.25** whenever wrong answers carry a penalty.', 'Test across 2 fifty-fifty guesses: you gain +1 on 1 right and lose −0.25 on 1 wrong—compare that sum with 0!'],
-              ['Only if you eliminate 4 options (100% certainty).', 'Even eliminating *one* choice lifts expected value above 0; test 2 fifty-fifty guesses (+1 and −0.25) to see!'],
-            ],
-            exp: 'With 2 choices left, expect 1 right (**+1**) and 1 wrong (**−0.25**) = **+0.75 net** over 2 questions—never leave a narrowed guess blank!',
-          },
-        ];
-        const c = rng.pick(cases);
+        const options = rng.pick([4, 5]);
+        const left = rng.int(2, options);
+        const groups = rng.pick([1, 2, 3, 4]);
+        const n = left * groups;
+        const penalty = rng.pick([0, 0.25, 0.5, 1]);
+        const cost = penalty ? `a wrong answer loses **${penalty}**` : 'a wrong answer scores **0**';
+        const wrong = n - groups;
+        const net = groups - wrong * penalty;
+        const comparison = net > 0 ? 'Guessing scores more' : net < 0 ? 'Blanks score more' : 'They tie';
+        const drop = options - left;
+        const eliminate = drop === 0 ? 'You cannot rule any out.' : `You rule out **${drop}** wrong ${drop === 1 ? 'answer' : 'answers'} each time.`;
         return {
-          text: c.q,
-          columns: 1,
-          options: [
-            { text: c.right, correct: true },
-            ...c.wrongs.map(([t, why]) => ({ text: t, why })),
+          text: `On each of **${n} questions** there are **${options} choices**. ${eliminate} You guess at random among the remaining choices.\n\nA right answer earns **1 point**, ${cost} and a blank scores **0**. What is your **expected total score** for all ${n} guesses? Include a minus sign for a loss.`,
+          answer: net,
+          wrong: cleanWrong(net, [
+            [groups, 'That counts the points from right answers. Include the cost of the wrong guesses too.'],
+            [net / n, `That is the average per question. The question asks about all ${n}.`],
+            [groups + wrong * penalty, 'Each penalty reduces the score. Subtract those points.'],
+          ]),
+          hints: [
+            `You are choosing from ${left} answers, one of them correct. Out of ${n} guesses, how many would you expect to get right?`,
+            `You expect ${groups} right and ${wrong} wrong. Work out what the wrong answers cost.`,
           ],
-          explain: c.exp,
+          explain: `There are **${left} choices** left. Expect **${n} ÷ ${left} = ${groups}** right and **${wrong}** wrong. The expected total is **${groups} − ${wrong} × ${penalty} = ${net}**. Blanks score zero. ${comparison} on average.`,
         };
       },
     },
     {
       id: 'teach-mixed-intro',
       type: 'info',
-      title: 'Welcome to the Mixed Aptitude Gauntlet!',
-      text: `
-        On a real cognitive test, **no chapter title tells you which method to use**—a percentage problem is immediately followed by a letter code, a syllogism, a 3×3 matrix, and a cube net!
-
-        Learning science calls this **interleaving**: practising mixed problems forces your brain to choose the *right tool* before executing it.
-
-        Take a calm breath—the next **six mixed problems** (plus a final synthesis challenge) pull fresh randomised permutations across **every chapter of this course**. Spot the question family first, then run your method!
-      `,
+      title: 'Try a mixed set',
+      text: 'For each problem, decide what you need to find before choosing a method. On scratch paper, keep the line where you made that choice. If the answer is off, check that line against the explanation.',
     },
     {
       id: 'rev-mixed-numerical',
       type: 'choice',
       review: true,
-      title: 'Mixed #1 · Mental math & estimation',
       gen: (rng) => {
         const mode = rng.pick(['est-lastdigit', 'undo-pct', 'ratio-share']);
         if (mode === 'est-lastdigit') {
@@ -191,7 +132,7 @@ export default {
           const est = Math.round(a / 10) * 10 * Math.round(b / 10) * 10;
           const bigShift = rng.pick([2000, 3000]);
           return {
-            text: `Pick the exact value of **${a} × ${b}** using estimation and the last-digit check:`,
+            text: `Which option equals **${a} × ${b}**?`,
             options: [
               { text: fmt(ans), correct: true },
               { text: fmt(ans + 2), why: `Wrong last digit! ${unitsDigit(a)} × ${unitsDigit(b)} ends in **${ud}**, not ${unitsDigit(ans + 2)}.` },
@@ -238,9 +179,26 @@ export default {
       type: 'numeric',
       review: true,
       plain: true,
-      title: 'Mixed #2 · Word problem & rate reasoning',
       gen: (rng) => {
-        const kind = rng.pick(['sum-diff', 'missing-avg', 'inverse']);
+        const kind = rng.pick(['sum-diff', 'missing-avg', 'inverse', 'time']);
+        if (kind === 'time') {
+          const done = rng.int(3, 8);
+          const left = rng.pick([6, 12, 18]);
+          const pace = rng.pick([20, 30, 40, 50, 60]);
+          const reserve = rng.int(1, 4);
+          const minutes = reserve + left * pace / 60;
+          return {
+            text: `A test lets you return to flagged questions. You have finished **${done} of ${done + left} questions**. There are **${minutes} minutes** left. Keep the last **${reserve} ${reserve === 1 ? 'minute' : 'minutes'}** for flagged questions. How many seconds per new question can you spend on average?`,
+            unit: 'seconds',
+            answer: pace,
+            wrong: cleanWrong(pace, [
+              [minutes * 60 / left, 'That leaves no time to return to the flagged questions.'],
+              [(minutes - reserve) * 60 / (done + left), 'You already answered some questions. Divide by the number still to try.'],
+            ]),
+            hints: ['How many questions are still unseen? How much time can you use before returning to the flagged ones?'],
+            explain: `There are **${done + left} − ${done} = ${left}** new questions. Set aside the return time. The first pass has **${minutes} − ${reserve} = ${minutes - reserve}** minutes left, or **${pace * left} seconds**. That gives **${pace * left} ÷ ${left} = ${pace} seconds** per question.`,
+          };
+        }
         if (kind === 'sum-diff') {
           const low = rng.int(16, 44);
           const gap = rng.int(4, 14) * 2;
@@ -251,7 +209,7 @@ export default {
             unit: 'kg',
             wrong: cleanWrong(low, [
               [total - gap, `Remember to divide (${total} − ${gap}) by 2 to split the equal remainder!`],
-              [low + gap, 'That is the *heavier* parcel—check the last five words of the question!'],
+              [low + gap, 'That is the heavier parcel. The lighter one weighs less than half the total.'],
             ]),
             hints: [`Sum-and-Difference: (${total} − ${gap}) ÷ 2.`],
             explain: `Remove the extra gap (**${total} − ${gap} = ${total - gap}**) and halve it: **${low} kg**.`,
@@ -272,7 +230,7 @@ export default {
         }
         const [w1, t1, w2, t2] = rng.pick([[6, 8, 4, 12], [5, 12, 6, 10], [4, 15, 10, 6], [8, 9, 6, 12]]);
         return {
-          text: `**${w1} identical pumps** empty a basin in **${t1} hours**. How many hours will **${w2} pumps** take?`,
+          text: `The pumps run independently at the same constant rate. **${w1} identical pumps** empty a basin in **${t1} hours**. How many hours will **${w2} pumps** take?`,
           answer: t2,
           unit: 'hours',
           wrong: cleanWrong(t2, [[exact((t1 / w1) * w2), 'Inverse proportion! More pumps take *less* time (fewer pumps take *more* time): multiply first, then divide.']]),
@@ -285,7 +243,6 @@ export default {
       id: 'rev-mixed-sequence',
       type: 'choice',
       review: true,
-      title: 'Mixed #3 · Sequences & letter codes',
       gen: (rng) => {
         const kind = rng.pick(['second-diff', 'alternating', 'hybrid']);
         if (kind === 'second-diff') {
@@ -297,7 +254,7 @@ export default {
           for (let i = 0; i < 4; i++) { t.push(t[i] + g); g += d2; }
           const ans = t[4] + g;
           return {
-            text: `What number comes next in this sequence?\n\n${seqText([...t, null])}`,
+            text: `Which continuation fits either a constant change in the gaps or two alternating sequences with fixed steps?\n\n${seqText([...t, null])}`,
             options: [
               { text: String(ans), correct: true },
               { text: String(t[4] + (g - d2)), why: `You repeated the previous gap (+${g - d2}), but the gaps grow by +${d2} each step → next gap is +${g}.` },
@@ -328,7 +285,7 @@ export default {
             if (opts.length === 4) break;
           }
           return {
-            text: `What number comes next?\n\n${seqText([...terms, null])}`,
+            text: `Which continuation fits either a constant change in the gaps or two alternating sequences with fixed steps?\n\n${seqText([...terms, null])}`,
             options: opts,
             explain: `Split into odd/even strands: odd positions step by **+${os}** (**${o0}, ${o0 + os}, ${o0 + 2 * os} → ${ans}**).`,
           };
@@ -342,7 +299,7 @@ export default {
         const ansN = n0 + 4 * ns;
         const posTrail = [0, 1, 2, 3, 4].map((i) => `${posLetter(l0 + i * ls)}=${l0 + i * ls}`).join(', ');
         return {
-          text: `What pair comes next?\n\n**${pairs.join(', ')}, ?**`,
+          text: `Which pair continues the same step for letters and the same step for numbers?\n\n**${pairs.join(', ')}, ?**`,
           options: [
             { text: `**${ansL}${ansN}**`, correct: true },
             { text: `**${posLetter(ansPos + 1)}${ansN}**`, why: `Right number (${ansN}), but recheck the letter track (+${ls} from ${posLetter(l0 + 3 * ls)}).` },
@@ -356,7 +313,6 @@ export default {
     {
       id: 'mixed-verbal-logic',
       type: 'choice',
-      title: 'Mixed #4 · Verbal reasoning, analogies & logic',
       gen: (rng) => {
         const mode = rng.pick(['tfc', 'analogy', 'syllogism', 'conditional']);
         if (mode === 'tfc') {
@@ -373,17 +329,7 @@ export default {
             explain: item.explain,
           };
         }
-        if (mode === 'analogy') {
-          const item = rng.pick(ANALOGIES);
-          return {
-            text: `**${item.a} : ${item.b}**  ::  **? : ?** *(read "::" as "as")*\n\nPick the pair with the exact same relationship and direction:`,
-            options: [
-              { text: `**${item.right[0]} : ${item.right[1]}**`, correct: true },
-              ...item.wrongs.map((w) => ({ text: `**${w.pair[0]} : ${w.pair[1]}**`, why: w.why })),
-            ],
-            explain: `**${item.family}:** *${item.bridge}* → **${item.right[0]} : ${item.right[1]}**.`,
-          };
-        }
+        if (mode === 'analogy') return analogyStep(rng.pick(ANALOGIES.filter((item) => !item.example)));
         if (mode === 'syllogism') {
           const [A, B, C] = rng.pick(NONSENSE_TRIOS);
           const sch = rng.pick(SYLLOGISMS);
@@ -392,8 +338,8 @@ export default {
             text: `Assume both premises are true:\n1. **${sch.p1(A, B)}**\n2. **${sch.p2(B, C)}**\n\nDoes **"${sch.claim(A, C)}"** logically follow?`,
             shuffle: false,
             options: [
-              { text: 'Yes — it MUST follow', correct: sch.valid, why: sch.valid ? undefined : `Watch out! You can draw a counterexample: ${stripVerdict(sch.explain(A, B, C))}` },
-              { text: 'No — it does NOT necessarily follow', correct: !sch.valid, why: !sch.valid ? undefined : `No counterexample is possible here! ${stripVerdict(sch.explain(A, B, C))}` },
+              { text: 'Yes, it follows', correct: sch.valid, why: sch.valid ? undefined : `Try this counterexample. ${stripVerdict(sch.explain(A, B, C))}` },
+              { text: 'No, it may fail', correct: !sch.valid, why: !sch.valid ? undefined : `${stripVerdict(sch.explain(A, B, C))}` },
             ],
             explain: sch.explain(A, B, C),
           };
@@ -407,7 +353,7 @@ export default {
             options: [
               { text: sc.notP, correct: true },
               { text: sc.p, why: 'That contradicts the rule via the contrapositive!' },
-              { text: 'Nothing can be concluded with certainty.', why: 'Check the contrapositive (not Q → not P): what does knowing Q is false tell you about P?' },
+              { text: 'Either case is possible.', why: 'Check the contrapositive (not Q → not P): what does knowing Q is false tell you about P?' },
             ],
             explain: `**Contrapositive (not Q → not P):** since ${sc.notQShort}, it follows that **${sc.notPShort}**.`,
           };
@@ -416,7 +362,7 @@ export default {
           text: `Rule: **"${sc.rule}"**\n\nFact: **${sc.q}**\n\nWhat MUST be true?`,
           columns: 1,
           options: [
-            { text: 'Nothing can be concluded with certainty.', correct: true },
+            { text: 'Either case is possible.', correct: true },
             { text: sc.p, why: '**Converse trap!** Observing Q does NOT force P!' },
             { text: sc.notP, why: 'Observing Q does not rule out P either.' },
           ],
@@ -428,7 +374,6 @@ export default {
       id: 'rev-mixed-spatial',
       type: 'choice',
       review: true,
-      title: 'Mixed #5 · Pattern matrices, 2D rotation & 3D cubes',
       gen: (rng) => {
         const mode = rng.pick(['cube', 'xor', 'rotate']);
         if (mode === 'cube') {
@@ -444,7 +389,7 @@ export default {
           const [mt, ml, mr] = mirrored;
           return {
             text: 'Which **ONE** 3D cube can be folded from this flat net (symbols on the outside)?',
-            figure: { type: 'cube-net', mode: 'net', net, faces, static: true, alt: `A ${net}-shaped cube net.` },
+            figure: { type: 'cube-net', mode: 'net', net, faces, static: true, alt: netAlt(net, faces), speakAlt: true },
             options: [
               { text: '', figure: cubeFig(faces[vt], faces[vl], faces[vr]), correct: true },
               { text: '', figure: cubeFig(faces[mt], faces[ml], faces[mr]), why: 'Clockwise corner order is reversed! Find where those three faces meet on the flat net and trace Top → Front-Right → Front-Left clockwise.' },
@@ -458,65 +403,25 @@ export default {
           const shape = rng.pick(SHAPE_KEYS);
           const targetRot = rng.pick([90, 180, 270]);
           const mirrorRots = rng.sample([0, 90, 180, 270], 3);
-          const mkRot = (rDeg, mir, color) => ({
-            type: 'cube-net', mode: 'rotate', shape, rot: rDeg, mirror: mir, color, static: true,
-            alt: 'Candidate 2D asymmetric block shape.',
-          });
           return {
-            text: 'Use the **Landmark-Walk Method** (start at the orange dot). **Which ONE option is a true 2D rotation of the blue target?** (The other three are mirror flips.)',
-            figure: {
-              type: 'cube-net', mode: 'rotate', shape, rot: 0, mirror: false, color: 'blue', static: true,
-              alt: `Target 2D asymmetric block shape (${shape}) with an orange landmark dot.`,
-            },
+            text: 'Which shape can you get by turning the blue target on the page without flipping it over?',
+            figure: rotFig(shape, 0, false),
             options: [
-              { text: '', figure: mkRot(targetRot, false, 'teal'), correct: true },
-              { text: '', figure: mkRot(mirrorRots[0], true, 'teal'), why: 'Mirror flip! Starting at the orange dot, the branch bends the opposite way.' },
-              { text: '', figure: mkRot(mirrorRots[1], true, 'teal'), why: 'Mirror flip! Handedness is reversed compared to the blue target.' },
-              { text: '', figure: mkRot(mirrorRots[2], true, 'teal'), why: 'Mirror flip! No flat rotation on the page can produce this orientation.' },
+              { text: '', figure: rotFig(shape, targetRot, false, 'teal'), correct: true },
+              { text: '', figure: rotFig(shape, mirrorRots[0], true, 'teal'), why: 'Mirror flip! Starting at the orange dot, the branch bends the opposite way.' },
+              { text: '', figure: rotFig(shape, mirrorRots[1], true, 'teal'), why: 'Mirror flip! Handedness is reversed compared to the blue target.' },
+              { text: '', figure: rotFig(shape, mirrorRots[2], true, 'teal'), why: 'Mirror flip! No flat rotation on the page can produce this orientation.' },
             ],
             explain: `Only the **${targetRot}° clockwise rotation** preserves the exact left/right handedness from the orange dot; the other three are mirror reflections.`,
           };
         }
-        // XOR 3×3 matrix!
-        const pool = ['N', 'E', 'S', 'W', 'T', 'B', 'L', 'R'];
-        const col = rng.pick(['blue', 'teal', 'violet']);
-        const makeRow = () => {
-          const p = rng.sample(pool, 4);
-          const c1 = [p[0], p[1]].sort();
-          const c2 = [p[0], p[2], p[3]].sort();
-          return { c1, c2, c3: xorLines(c1, c2), shared: p[0] };
-        };
-        const rows = [makeRow(), makeRow(), makeRow()];
-        const grid = rows.map((row) => [row.c1, row.c2, row.c3].map((lines) => ({ shape: 'none', color: col, lines })));
-        const ans = grid[2][2];
-        const r2 = rows[2];
-        return {
-          text: 'Deduce the row rule in this 3×3 matrix and pick the missing bottom-right tile:',
-          figure: {
-            type: 'pattern-matrix',
-            grid: grid.map((row, r) => row.map((c, colIdx) => (r === 2 && colIdx === 2 ? null : c))),
-            alt: `A 3 by 3 line-overlay pattern matrix. Row 3 has Col 1 (${describeLines(r2.c1)}) and Col 2 (${describeLines(r2.c2)}), with a missing bottom-right cell.`,
-          },
-          options: tileOptions(ans, [
-            [{ shape: 'none', color: col, lines: addLines(r2.c1, r2.c2) }, `That keeps the shared **${lineName(r2.shared)}**—Rows 1 and 2 use **XOR** (shared lines cancel out)!`],
-            [{ shape: 'none', color: col, lines: [r2.shared] }, 'That keeps only the shared line instead of cancelling it.'],
-            [{ shape: 'none', color: col, lines: ans.lines.slice(1) }, 'You dropped a segment that only appeared once!'],
-          ]),
-          explain: `Under **XOR**, the shared **${lineName(r2.shared)}** cancels out, leaving **${describeLines(ans.lines)}**.`,
-        };
+        return linePuzzle(rng, rng.pick(['add', 'xor', 'common']));
       },
     },
     {
       id: 'interact-capstone-matrix',
       type: 'interact',
-      title: 'Mixed #6 · Hands-on 3×3 matrix build',
-      text: `
-        One final hands-on build! Three rules run together across every row of this 3×3 matrix:
-        - **Shape** and **Shading** follow Distribution of Three (each appears once per row).
-        - The **orange dot** hops **1 corner clockwise** across every row (e.g. top-left → top-right → bottom-right).
-
-        **Build the exact bottom-right tile** using the Shape, Shading, and Move dot buttons.
-      `,
+      text: 'Each row follows the same rules. Build the missing tile in the bottom right. You can change the shape, the shading and the position of the dot.',
       widget: {
         type: 'pattern-matrix',
         grid: [
@@ -530,7 +435,7 @@ export default {
           fills: ['empty', 'soft', 'solid'],
           dots: [0, 2, 4, 6],
         },
-        alt: 'Interactive 3 by 3 pattern matrix combining Latin-square shape and shading with a clockwise corner-hopping dot.',
+        alt: 'Row 1, empty circle with dot top left, light square top right, solid triangle bottom right. Row 2, solid square top right, empty triangle bottom right, light circle bottom left. Row 3, light triangle bottom right, solid circle bottom left, missing tile.',
       },
       check: (s) => {
         if (s.shape === 'square' && s.fill === 'empty' && s.dot === 0) return true;
@@ -540,53 +445,49 @@ export default {
       },
       solution: { shape: 'square', fill: 'empty', dot: 0 },
       hints: [
-        'Shape in Row 3: triangle, circle → **square**.',
-        'Shading in Row 3: soft, solid → **empty**. Dot: bottom-right → bottom-left → **top-left**.',
+        'Compare the first two rows. How often does each shape appear? Check the shading separately.',
+        'The dot moves one corner clockwise at each step. Where does it go after bottom left?',
       ],
-      explain: 'All three independent rules lock onto **unfilled square with orange dot at top-left**.',
+      explain: 'Each row uses each shape and each shading once. The last row has a triangle and a circle, with light and solid shading. That leaves an **unfilled square**. The dot moves clockwise from bottom right to bottom left to **top left**.',
     },
     {
       id: 'stretch-capstone-synthesis',
-      type: 'choice',
+      type: 'numeric',
+      plain: true,
       stretch: true,
-      title: 'Final challenge: diagnose the right tool across every family',
+      title: 'A late delivery report',
       text: `
-        You are facing a mixed 40-question cognitive assessment. Match **which move to make FIRST** for all four scenarios below—which **one** strategy list is 100% sound?
+        A manager says, “The late rate fell in **both** depots, so we must have sent fewer orders late this month.”
+
+        | Depot | Last month, orders | Late | This month, orders | Late |
+        |---|---:|---:|---:|---:|
+        | North | 200 | 10% | 600 | 5% |
+        | South | 100 | 20% | 100 | 15% |
+
+        Test the claim. By how many **orders** did the total number sent late change? Enter a negative number for a fall.
       `,
-      columns: 1,
-      options: [
-        {
-          text: 'Table question → read units & headers first · Zigzag number series → split odd/even strands · Syllogism → try to draw a counterexample · Cube net → list opposite pairs first',
-          correct: true,
-        },
-        {
-          text: 'Table question → compute exact long division first · Zigzag series → take 3rd differences · Syllogism → check if it sounds true in real life · Cube net → rotate all 6 faces in 3D',
-          why: 'Every one of those four moves is the slow or trap-prone approach we replaced in this course!',
-        },
-        {
-          text: 'Table question → read units first · Zigzag series → split odd/even strands · Syllogism → reverse every "All A are B" sentence · Cube net → list opposite pairs first',
-          why: 'Three are great, but NEVER reverse "All A are B" into "All B are A"!',
-        },
-        {
-          text: 'Table question → read units first · Zigzag series → check ratios only · Syllogism → try to draw a counterexample · Cube net → pick any cube with 3 different colours',
-          why: 'Two slips: zigzag series need odd/even splitting (not ratios), and 3 different colours on a cube can still violate opposite pairs or clockwise corner order!',
-        },
+      keyboard: 'full',
+      answer: 5,
+      wrong: [
+        [-5, 'Check which month had more late orders. Also check whether you are comparing counts or rates.'],
+        [45, 'That counts the late orders this month. What was the total last month?'],
+        [10, 'That is the change at North. Include the change at South too.'],
       ],
-      explain: 'Reading table edges first, splitting zigzag strands, testing syllogisms with counterexamples, and pairing opposite cube faces first turn intimidating tests into calm, repeatable steps.',
+      hints: ['How many of North’s orders were late in each month?', 'Find all four late counts. Add by month before you compare.'],
+      explain: 'North went from **20** late orders to **30**. South went from **20** to **15**. In total, **40** became **45**, an increase of **5**. The rates fell, yet North sent three times as many orders as before. That was enough to raise the combined late count.',
     },
     {
       id: 'reflect-course-plan',
       type: 'reflect',
       personal: true,
-      text: 'You have finished all 20 lessons of **Aptitude & Cognitive Tests**! Looking back across Mental Math, Numerical Data, Sequences, Verbal/Logic, and Visual/Spatial reasoning: which **one or two areas** improved the most for you, and which area do you want to keep sharpest in spaced review?',
-      model: 'Keep returning to your **Review** tab over the next few weeks: because every core question in this course regenerates fresh numbers, passages, matrices and cube nets, spaced review will automatically interleave all five test families just like a real assessment—at a few calm minutes a day.',
+      text: 'Choose a question you missed or guessed. What assumption did you make? What would you change to test yourself tomorrow?',
+      model: 'I treated a lower rate as proof that the count fell. Tomorrow I’ll change the sizes of the two groups, predict the direction, then work out the counts to check.',
     },
   ],
   recap: [
-    'Use **Two-Pass Triage**: harvest fast wins first, drop an educated guess and flag slow time-sinks, and never leave blanks when wrong answers cost 0.',
-    'Eliminating even 1–2 wrong choices shifts expected value sharply in your favour—and always re-read the **last five words** of the question before answering.',
-    'On mixed tests, pause two seconds to **name the question family** (mental shortcut, ratio/data, sequence, verbal/logic, matrix, or cube net) before touching the answer.',
-    'Use **spaced review** on Learntopia to keep all five families interleaved and automatic over time.',
+    'Check the time, scoring rules and whether you can return. Set aside time for a second pass only if the test allows it.',
+    'To compare guessing with a blank, count the remaining choices and the cost of a wrong answer. Rule out an answer only when you can explain why it fails.',
+    'After solving, check the quantity and units. A **rate** can go down while the **count** goes up.',
   ],
   next: 'You have completed Aptitude & Cognitive Tests! For more practice, try **Number Sense**, **Logic & Deduction**, **Data & Statistics**, or **How to Learn Anything**.',
 };

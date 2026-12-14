@@ -1,15 +1,8 @@
 // Aptitude & Cognitive Tests · Lesson 18 · 2D Mental Rotation & Mirror Flips
-import { ROTATE_SHAPES, tileFig, tileOptions, rotName, dotName } from '../helpers-spatial.js';
+import { ROTATE_SHAPES, rotFig, tileFig, tileOptions, rotName, dotName } from '../helpers-spatial.js';
 import { cleanWrong } from '../helpers-mental.js';
 
 const SHAPE_KEYS = Object.keys(ROTATE_SHAPES);
-
-function rotFig(shape, rot, mirror, color = 'blue', alt) {
-  return {
-    type: 'cube-net', mode: 'rotate', shape, rot, mirror, color, static: true,
-    alt: alt || `A 2D asymmetric block shape (${shape}).`,
-  };
-}
 
 const H_FLIP_DOT = { 0: 2, 2: 0, 4: 6, 6: 4 };
 const V_FLIP_DOT = { 0: 6, 6: 0, 2: 4, 4: 2 };
@@ -24,58 +17,38 @@ export default {
       id: 'hook',
       type: 'choice',
       mode: 'predict',
-      title: 'Turned flat, or flipped over?',
-      text: `
-        Spatial aptitude tests love asking which shapes are **pure rotations** (sliding flat on the page) and which have been **mirror-flipped** (lifted off the page and turned over).
-
-        Look at the target blue L-shape below (with the orange dot at its top). **Only ONE of the four choices is a true rotation—the other three are mirror flips!** Which one?
-      `,
+      title: 'Which L is the same piece?',
+      text: 'Imagine cutting out the blue L. You can slide it and turn it on the table, keeping the dot facing up. Which piece can it cover exactly?',
       figure: rotFig('l-hook', 0, false, 'blue', 'Target shape: vertical bar of 4 squares with an orange dot at the top end and a 1-square foot sticking right at the bottom.'),
       options: [
         { text: '', figure: rotFig('l-hook', 90, false, 'teal', 'Candidate shape: horizontal bar with orange dot at right end and foot sticking down at left end.'), correct: true },
-        { text: '', figure: rotFig('l-hook', 0, true, 'teal', 'Candidate shape: vertical bar with orange dot at top and foot sticking left at bottom.'), why: 'Mirror flip! Starting at the orange dot and walking down the long bar, the target’s foot turns **left** (east)—here it turns **right** (west)!' },
-        { text: '', figure: rotFig('l-hook', 90, true, 'teal', 'Candidate shape: horizontal bar with orange dot at right end and foot sticking up at left end.'), why: 'Mirror flip! Walking from the orange dot along the bar, the foot sticks *up* (to the right of your walk) instead of *down* (to the left of your walk).' },
-        { text: '', figure: rotFig('l-hook', 180, true, 'teal', 'Candidate shape: vertical bar with orange dot at bottom and foot sticking right at top.'), why: 'Mirror flip! Rotating 180° flips BOTH top↔bottom AND left↔right—so the foot at the top should stick *left*, not right!' },
+        { text: '', figure: rotFig('l-hook', 0, true, 'teal', 'Candidate shape: vertical bar with orange dot at top and foot sticking left at bottom.'), why: 'The dot is still at the top, but the foot has switched sides.' },
+        { text: '', figure: rotFig('l-hook', 90, true, 'teal', 'Candidate shape: horizontal bar with orange dot at right end and foot sticking up at left end.'), why: 'The dot matches a clockwise quarter-turn. The foot points up where it should point down.' },
+        { text: '', figure: rotFig('l-hook', 180, true, 'teal', 'Candidate shape: vertical bar with orange dot at bottom and foot sticking right at top.'), why: 'A half-turn puts the dot at the bottom. It also takes the foot to the left.' },
       ],
-      explain: `
-        **Rotating** a flat shape on a table NEVER changes its **handedness** (just like spinning your left hand on a desk never turns it into your right hand!).
-
-        Walking from the orange dot down the long spine of the target shape, the foot always turns **to your left**. Only the true 90° clockwise rotation keeps that left-turn!
-      `,
+      explain: 'A quarter-turn clockwise moves the dot from the top to the right. The short foot that pointed right now points down. Check both ends of the piece.',
     },
     {
       id: 'teach-handedness',
       type: 'info',
-      title: 'The Landmark-Walk Method (how to beat mirror traps every time)',
+      title: 'A left turn from whose point of view?',
       text: `
-        Every asymmetric shape has **handedness**—a fixed left-vs-right layout, just like a left shoe and a right shoe can never be turned into each other by sliding them flat on the floor.
+        Start at the orange dot and imagine walking down the long side of the L. You face the bottom of the page. To follow the short foot you turn to **your left**, even though the foot points to the right of the page.
 
-        Never try to mentally spin an entire complicated shape at once—instead, use the **Landmark-Walk Method**:
+        Turn the page in your hands. The foot points somewhere new, but you still make a left turn. A mirror image makes that same walker turn **right**. This difference is called **handedness**.
 
-        1. **Pick a landmark** on the original shape (here, the **orange dot**).
-        2. **Walk** from the orange dot along the main spine of the shape, and note which way the sticky-out branch turns: **to your LEFT** or **to your RIGHT**!
-        3. On each candidate option, stand on the orange dot, walk the same spine, and check the turn:
-           - **Same turn** → **True rotation!**
-           - **Opposite turn** → **Mirror flip (reflection)!**
-
-        :::key Why it never fails
-        A **rotation** keeps every left turn a left turn. A **mirror flip (reflection)** turns every left turn into a right turn—no matter how far you spin it afterwards!
-        :::
+        For a shape with branches, follow the same route from the dot in both pictures. Compare the length of each run and the side of each branch. A single matching bend need not settle the whole question.
       `,
       figure: {
         ...rotFig('l-hook', 0, false, 'blue', 'Reference L-shape with an orange dot at the top of a 4-square vertical spine and a bottom foot sticking to the right.'),
-        caption: 'Start at the orange dot and walk down the 4-square spine — the bottom foot bends to your LEFT.',
+        caption: 'Face down the long side. Which way would you turn at the bottom?',
       },
     },
     {
       id: 'interact-rotate-match',
       type: 'interact',
-      title: 'Feel the difference between rotating and flipping',
-      text: `
-        Try rotating the blue shape on the left (**Rotate 90° CW / CCW**) to match the teal **Goal** shape on the right!
-
-        *(Hint: notice whether **Mirror flip** is needed or whether pure rotation reaches the goal!)*
-      `,
+      title: 'Match the blocks and the dot',
+      text: 'Make the blue shape match the goal. CW turns it clockwise and CCW turns it anticlockwise. Mirror flip reflects it from side to side.',
       widget: {
         type: 'cube-net', mode: 'rotate', shape: 'f-shape', rot: 0, mirror: false,
         target: { rot: 90, mirror: false }, allowMirror: true,
@@ -83,22 +56,18 @@ export default {
       },
       check: (s) => {
         if (s.matchesTarget) return true;
-        if (s.mirror) return 'You flipped the shape into its mirror twin! No amount of rotating a mirror twin can match an unflipped goal—press "Mirror flip" again to unflip it, then rotate 90° CW.';
-        return `Currently at ${s.rot}°. Try rotating 90° CW to line up the orange dot and side branch with the teal Goal!`;
+        if (s.mirror) return 'Check the side of the first bend. It has been reversed. Use the mirror again, then compare the dot with the goal.';
+        return 'Check which edge of the grid contains the dot. Turn it until the two dots line up, then compare the blocks.';
       },
       solution: { rot: 90, mirror: false },
-      hints: ['Leave Mirror flip OFF, and press Rotate 90° CW once!'],
-      explain: 'One **90° clockwise** turn matches the Goal cleanly—and if you press Mirror flip, spinning all four ways still never matches it!',
+      hints: ['Where would the top right block land after a clockwise quarter-turn?'],
+      explain: 'One clockwise quarter-turn moves the orange dot from the top edge to the right edge. The two squares next to it line up with the goal too.',
     },
     {
       id: 'interact-mirror-proof',
       type: 'interact',
-      title: 'Prove this one requires a mirror flip',
-      text: `
-        Now look at this new teal **Goal** on the right. Try spinning the blue shape first—notice it will NEVER match by rotation alone!
-
-        **Flip AND rotate** the blue shape until it matches the teal **Goal** exactly.
-      `,
+      title: 'Match the second shape',
+      text: 'Match the blue shape to the goal. Try a turn first. If you line up the dot, does the bend also point the right way?',
       widget: {
         type: 'cube-net', mode: 'rotate', shape: 'j-step', rot: 0, mirror: false,
         target: { rot: 180, mirror: true }, allowMirror: true,
@@ -106,12 +75,12 @@ export default {
       },
       check: (s) => {
         if (s.matchesTarget) return true;
-        if (!s.mirror) return 'Check the landmark walk: this Goal has reversed handedness! You MUST press "Mirror flip" first, then rotate to line up the orange dot.';
-        return 'Good—it is now mirrored to match the Goal’s handedness! Rotate until the orange dot lands in the same corner as the Goal.';
+        if (!s.mirror) return 'Follow the first two steps from the dot. The bend goes the other way on the goal. Try reflecting the shape.';
+        return 'The bend now agrees. Turn the shape until the dot reaches the same square as in the goal.';
       },
       solution: { rot: 180, mirror: true },
-      hints: ['Press "Mirror flip" once, then press "Rotate 90° CW" twice (180°).'],
-      explain: 'Because the Goal has opposite handedness, **Mirror flip + 180° rotation** is required—confirming that rotations and reflections live in two separate worlds!',
+      hints: ['From the dot, go two squares along the long arm. Compare your next turn with the turn on the goal.'],
+      explain: 'From the dot the original path bends left after two steps. On the goal it bends right. One way to match it is to reflect the starting piece and then make a half-turn.',
     },
     {
       id: 'rev-find-rotation',
@@ -122,19 +91,19 @@ export default {
         const targetRot = rng.pick([90, 180, 270]);
         const mirrorRots = rng.sample([0, 90, 180, 270], 3);
         return {
-          text: 'Use the **Landmark-Walk Method** (start at the orange dot). **Which ONE option is a true rotation of the target shape?** (The other three are mirror flips.)',
-          figure: rotFig(shape, 0, false, 'blue', `Target 2D block shape (${shape}) with an orange landmark dot.`),
+          text: 'Which shape can you get by turning the blue target on the page without flipping it over?',
+          figure: rotFig(shape, 0, false),
           options: [
-            { text: '', figure: rotFig(shape, targetRot, false, 'teal', 'Candidate 2D block shape.'), correct: true },
-            { text: '', figure: rotFig(shape, mirrorRots[0], true, 'teal', 'Candidate 2D block shape.'), why: 'Mirror flip! Walk from the orange dot—the branches turn the opposite way compared to the target.' },
-            { text: '', figure: rotFig(shape, mirrorRots[1], true, 'teal', 'Candidate 2D block shape.'), why: 'Mirror flip! Its handedness is reversed from the blue target.' },
-            { text: '', figure: rotFig(shape, mirrorRots[2], true, 'teal', 'Candidate 2D block shape.'), why: 'Mirror flip! No flat rotation on the page can turn the blue target into this option.' },
+            { text: '', figure: rotFig(shape, targetRot, false, 'teal'), correct: true },
+            { text: '', figure: rotFig(shape, mirrorRots[0], true, 'teal'), why: 'Trace from the dot. The first bend has changed sides.' },
+            { text: '', figure: rotFig(shape, mirrorRots[1], true, 'teal'), why: 'The blocks have reversed their handedness. A turn preserves the side of each bend.' },
+            { text: '', figure: rotFig(shape, mirrorRots[2], true, 'teal'), why: 'Follow the blocks from the dot. A left turn along the route has become a right turn, or vice versa.' },
           ],
           hints: [
-            'Stand on the orange dot of the blue target, face along its adjacent block, and note whether the next bend goes left or right.',
-            `Only the true ${targetRot}° rotation preserves that exact left/right turn!`,
+            'Trace a route along the blocks from the dot. Which side is the first bend on?',
+            'Find the same route in each option. Keep the lengths and the side of each bend.',
           ],
-          explain: `Only the **${targetRot}° clockwise rotation** preserves the exact handedness (left/right turn from the orange dot) of the blue target; the other three are mirror reflections.`,
+          explain: `Turn the target **${targetRot}° clockwise**. The dot and all the bends line up with this piece. In the other three, the bends are reversed.`,
         };
       },
     },
@@ -143,44 +112,37 @@ export default {
       type: 'choice',
       review: true,
       gen: (rng) => {
-        // Flip the prompt! Three choices are true rotations of the target; ONE is the sneaky mirror flip!
         const shape = rng.pick(SHAPE_KEYS);
         const goodRots = rng.sample([0, 90, 180, 270], 3);
         const badRot = rng.pick([0, 90, 180, 270]);
         return {
-          text: 'Three of the four options below are pure **rotations** of the same shape, and **ONE option has been mirror-flipped** (the odd one out). Pick the **mirror-flipped** option!',
-          figure: rotFig(shape, 0, false, 'blue', `Reference 2D block shape (${shape}) with an orange landmark dot.`),
+          text: 'Which shape requires a mirror flip as well as any turns?',
+          figure: rotFig(shape, 0, false),
           options: [
-            { text: '', figure: rotFig(shape, badRot, true, 'teal', 'Candidate 2D block shape.'), correct: true },
-            { text: '', figure: rotFig(shape, goodRots[0], false, 'teal', 'Candidate 2D block shape.'), why: `That is a pure **${goodRots[0]}° rotation** of the reference shape—not mirror-flipped!` },
-            { text: '', figure: rotFig(shape, goodRots[1], false, 'teal', 'Candidate 2D block shape.'), why: `That is a pure **${goodRots[1]}° rotation** of the reference shape—same handedness!` },
-            { text: '', figure: rotFig(shape, goodRots[2], false, 'teal', 'Candidate 2D block shape.'), why: `That is a pure **${goodRots[2]}° rotation** of the reference shape—keep looking for the flipped twin!` },
+            { text: '', figure: rotFig(shape, badRot, true, 'teal'), correct: true },
+            ...goodRots.map((angle) => ({
+              text: '', figure: rotFig(shape, angle, false, 'teal'),
+              why: angle ? `Turn the blue shape **${angle}° clockwise**. The dot and the bends match this option.`
+                : 'This piece is in the starting position. Check the blocks next to the dot.',
+            })),
           ],
-          hints: [
-            'Walk from the orange dot along the shape on the blue reference—then find the ONE option whose bend turns the opposite direction.',
-          ],
-          explain: `The **mirrored** option reverses the left/right bend from the orange dot, whereas the other three are pure rotations (${goodRots.map((d) => `${d}°`).join(', ')}).`,
+          hints: ['Compare the first bend you reach from the dot in each picture. Does it change sides?'],
+          explain: `Reflect the shape from side to side${badRot ? ` and turn the result **${badRot}° clockwise**` : ''}. The bends reverse. The other three pieces preserve the turns along the original path.`,
         };
       },
     },
     {
       id: 'teach-180-vs-mirror',
       type: 'info',
-      title: 'The quick 180° vs Flip shortcut',
+      title: 'One direction changes, or both?',
       text: `
-        One tiny rule saves tons of time when comparing vertical or horizontal figures:
+        The first tile shows an arrow pointing up with a dot at the top right. The next three tiles each start from that first tile.
 
-        - **Horizontal flip (left ↔ right):** swaps **left ↔ right ONLY** (top stays top!).
-        - **Vertical flip (top ↔ bottom):** swaps **top ↔ bottom ONLY** (left stays left!).
-        - **180° rotation (half-turn):** swaps **BOTH** top ↔ bottom **AND** left ↔ right!
+        - A **horizontal flip** exchanges left and right. The dot goes to the top left. The arrow still points up.
+        - A **vertical flip** exchanges top and bottom. The dot goes to the bottom right. The arrow points down.
+        - A **half-turn** exchanges both. The dot goes to the bottom left. The arrow points down.
 
-        :::example
-        Compare the four tiles below starting from **Tile 1** (arrow pointing **up**, orange dot at **top-right**):
-        1. **Tile 1 (Original):** arrow **up**, dot **top-right**.
-        2. **Tile 2 (Horizontal flip, left ↔ right):** arrow stays **up**, dot hops to **top-left**.
-        3. **Tile 3 (Vertical flip, top ↔ bottom):** arrow flips **down**, dot drops to **bottom-right**.
-        4. **Tile 4 (180° rotation — BOTH!):** arrow flips **down** AND dot moves diagonally to **bottom-left**!
-        :::
+        The last two arrows agree. You need the dot to tell them apart.
       `,
       figure: {
         type: 'pattern-matrix',
@@ -191,7 +153,7 @@ export default {
           { shape: 'arrow', fill: 'solid', color: 'orange', rot: 180, dot: 6 },
         ],
         alt: 'Four tiles: (1) blue arrow up with dot top-right; (2) teal horizontal flip: arrow up with dot top-left; (3) violet vertical flip: arrow down with dot bottom-right; (4) orange 180-degree rotation: arrow down with dot bottom-left.',
-        caption: 'Left to right: Original · Horizontal flip (left ↔ right) · Vertical flip (top ↔ bottom) · 180° rotation (BOTH).',
+        caption: 'Original, horizontal flip, vertical flip and half-turn.',
       },
     },
     {
@@ -207,70 +169,36 @@ export default {
         const hflip = { shape: 'arrow', fill: 'solid', color: col, rot: H_FLIP_ROT[rot0], dot: H_FLIP_DOT[dot0] };
         const vflip = { shape: 'arrow', fill: 'solid', color: col, rot: V_FLIP_ROT[rot0], dot: V_FLIP_DOT[dot0] };
         const rot180 = { shape: 'arrow', fill: 'solid', color: col, rot: (rot0 + 180) % 360, dot: R180_DOT[dot0] };
-        const askMap = {
-          hflip: {
-            label: 'a **horizontal flip (left ↔ right)**',
-            ans: hflip,
-            wrongs: [
-              [rot180, 'That flipped BOTH left↔right AND top↔bottom—which is a **180° rotation**, not a horizontal flip!'],
-              [vflip, 'That is a **vertical flip (top ↔ bottom)**, not a horizontal flip (left ↔ right).'],
-              [orig, 'That tile has not flipped at all!'],
-            ],
-            exp: `A **horizontal flip (left ↔ right)** swaps left↔right ONLY: the orange dot moves from ${dotName(dot0)} to **${dotName(hflip.dot)}**, and the arrow points **${rotName(hflip.rot)}**.`,
-          },
-          vflip: {
-            label: 'a **vertical flip (top ↔ bottom)**',
-            ans: vflip,
-            wrongs: [
-              [rot180, 'That flipped BOTH top↔bottom AND left↔right—which is a **180° rotation**, not a vertical flip!'],
-              [hflip, 'That is a **horizontal flip (left ↔ right)**, not a vertical flip (top ↔ bottom).'],
-              [orig, 'That tile has not flipped at all!'],
-            ],
-            exp: `A **vertical flip (top ↔ bottom)** swaps top↔bottom ONLY: the orange dot moves from ${dotName(dot0)} to **${dotName(vflip.dot)}**, and the arrow points **${rotName(vflip.rot)}**.`,
-          },
-          rot180: {
-            label: 'a **180° rotation (half-turn)**',
-            ans: rot180,
-            wrongs: [
-              [hflip, 'That flipped left↔right ONLY (a horizontal flip). A **180° rotation** flips top↔bottom too!'],
-              [vflip, 'That flipped top↔bottom ONLY (a vertical flip). A **180° rotation** flips left↔right too!'],
-              [orig, 'That tile stayed unchanged (0°)!'],
-            ],
-            exp: `A **180° rotation** flips BOTH left↔right AND top↔bottom: the orange dot moves diagonally from ${dotName(dot0)} to **${dotName(rot180.dot)}**, and the arrow reverses to **${rotName(rot180.rot)}**.`,
-          },
+        const operations = {
+          hflip: ['a **horizontal flip** (left to right)', hflip, 'Only left and right swap. The dot stays at the same height.'],
+          vflip: ['a **vertical flip** (top to bottom)', vflip, 'Only top and bottom swap. The dot stays on the same side.'],
+          rot180: ['a **180° rotation** (half-turn)', rot180, 'Both directions swap. The dot goes diagonally across the tile.'],
         };
-        const c = askMap[op];
+        const [label, result, why] = operations[op];
+        const others = Object.values(operations).filter(([, tile]) => tile !== result)
+          .map(([name, tile, rule]) => [tile, `That shows ${name}. ${rule}`]);
         return {
-          text: `Look at the starting tile below. Which tile shows the result of ${c.label}?`,
-          figure: tileFig(orig, `Starting tile: arrow pointing ${rotName(rot0)} with orange dot at ${dotName(dot0)}.`),
-          options: tileOptions(c.ans, c.wrongs),
-          hints: [
-            op === 'hflip'
-              ? 'Horizontal flip swaps left ↔ right ONLY (top and bottom stay put!).'
-              : op === 'vflip'
-                ? 'Vertical flip swaps top ↔ bottom ONLY (left and right stay put!).'
-                : 'A 180° half-turn swaps BOTH top ↔ bottom AND left ↔ right (moving the dot to the diagonally opposite corner!).',
-          ],
-          explain: c.exp,
+          text: `Which tile shows the result of ${label}?`,
+          figure: tileFig(orig),
+          options: tileOptions(result, [...others, [orig, 'The dot is still in the starting corner. Which way does it move?']]),
+          hints: ['Track the dot first. Does it change sides, height or both? Then check the arrow.'],
+          explain: `${why} It moves from ${dotName(dot0)} to **${dotName(result.dot)}**. The arrow points **${rotName(result.rot)}**.`,
         };
       },
     },
     {
       id: 'teach-paper-fold',
       type: 'info',
-      title: 'Paper folding & hole punching: unfold one crease at a time!',
+      title: 'Unfold one crease at a time',
       text: `
-        **Paper-folding (hole-punch)** puzzles fold a square sheet of paper once or twice, punch one or more holes through all layers, and ask what the unfolded sheet looks like!
+        Fold a square sheet in half, left over right. Fold the top half down. Your stack is now the size of the **bottom right quarter** of the sheet. Each fold doubled the layers. Punch through all four away from the edges and you get four holes.
 
-        Two rules crack them cleanly:
-        1. **Count the layers:** Every fold in half **doubles** the layers (1 fold = **2 layers**, 2 folds = **4 layers**, 3 folds = **8 layers**). One hole punched away from any crease multiplies by the number of layers!
-        2. **Unfold backwards across each crease:** Each unfold **mirrors** every existing hole straight across that crease line (same distance from the crease on the opposite side!).
+        Where will they be? Undo the folds in reverse. Each new hole is **the same distance across the crease** as its partner.
 
-        :::example
-        Fold a square sheet in half **left → right** (2 layers), then fold in half **top → bottom** (4 layers). Punch **1 hole** in the **centre** of the folded quarter-square (not touching any crease).
-        - Unfold bottom → top: 1 hole mirrors to **2 holes** (one in top-right quarter, one in bottom-right quarter).
-        - Unfold right → left: 2 holes mirror to **4 holes**—one centred in each of the four quarters, as shown below!
-        :::
+        1. Lift the top half. A hole near the top of your stack has a partner near the bottom of the top right quarter.
+        2. Open the left half. Each hole on the right now has a partner on the left. The heights stay the same.
+
+        A punch at the centre of the stack makes the pattern below. Off centre, pay attention to which edge of the stack is a crease.
       `,
       figure: {
         type: 'pattern-matrix',
@@ -294,7 +222,7 @@ export default {
         const ans = layers * holes;
         const wrongLinear = folds * 2 * holes;
         return {
-          text: `A square sheet of paper is folded cleanly in half **${folds} ${folds === 1 ? 'time' : 'times'}** in a row (each fold doubles the layers). Then **${holes} small ${holes === 1 ? 'hole is' : 'holes are'}** punched cleanly through all layers—**not touching any folded crease**. When fully unfolded, how many holes appear on the sheet?`,
+          text: `A square sheet of paper is folded in half **${folds} ${folds === 1 ? 'time' : 'times'}**. Then **${holes} small ${holes === 1 ? 'hole is' : 'separate holes are'}** punched through every layer, away from all creases and edges. How many holes are there after unfolding?`,
           answer: ans,
           unit: 'holes',
           wrong: cleanWrong(ans, [
@@ -311,42 +239,63 @@ export default {
       },
     },
     {
+      id: 'locate-hole',
+      type: 'choice',
+      review: true,
+      gen: (rng) => {
+        const dot = rng.pick([0, 2, 4, 6]);
+        const [quarter, result, reason] = rng.pick([
+          ['top right', V_FLIP_DOT[dot], 'Cross the horizontal crease. Top and bottom exchange places. The side stays the same.'],
+          ['bottom left', H_FLIP_DOT[dot], 'Cross the vertical crease. Left and right exchange places. The height stays the same.'],
+          ['top left', R180_DOT[dot], 'The top right copy changes height. Reflect that copy to the left too. Both directions have now changed.'],
+        ]);
+        const tile = (pos) => ({ shape: 'none', dot: pos });
+        const other = [
+          [dot, 'That is the original position. A crease reflects a hole across its edge.'],
+          [V_FLIP_DOT[dot], 'That copy sits in the top right quarter. Its height changed but its side stayed the same.'],
+          [H_FLIP_DOT[dot], 'That copy sits in the bottom left quarter. Only left and right changed.'],
+          [R180_DOT[dot], 'That copy sits in the top left quarter. It has crossed both creases.'],
+        ];
+        return {
+          text: `Fold a square left over right, then top over bottom. Punch one hole through the stack as shown. The stack covers the **bottom right** quarter. Unfold the sheet. Which picture shows just the **${quarter}** quarter, kept upright?`,
+          figure: tileFig(tile(dot), `Bottom right quarter. One hole near its ${dotName(dot)} corner.`),
+          options: tileOptions(tile(result), other.filter(([pos]) => pos !== result).map(([pos, why]) => [tile(pos), why])),
+          hints: ['Sketch four quarters. Mark the hole in the bottom right one. Which creases must you cross to reach the requested quarter?'],
+          explain: `${reason} Within the **${quarter}** quarter the hole is at the **${dotName(result)}**.`,
+        };
+      },
+    },
+    {
       id: 'stretch-crease-notch',
       type: 'choice',
       stretch: true,
-      title: 'Challenge: what if you punch RIGHT ON a crease?',
-      text: `
-        Fold a square sheet in half **left → right** (so the crease runs vertically down the middle), then fold in half **top → bottom** (so a second crease runs horizontally across the middle).
-
-        Now snip **one tiny triangular notch** right off the **very corner where BOTH creases meet** (the exact centre of the original square!).
-
-        **When you unfold the sheet completely, what appears in the middle of the square?**
-      `,
+      title: 'A cut at the fold',
+      text: 'Fold the left half of a square onto the right, then the top half onto the bottom. Cut straight across the corner where the two creases meet to snip off a tiny triangle. What do you see after opening the sheet?',
       columns: 1,
       options: [
-        { text: 'One single diamond-shaped hole right in the centre of the sheet', correct: true },
-        { text: 'Four separate tiny triangles, one in each quarter', why: 'You get 4 separate holes when you punch *inside* the folded square away from the creases. Snipping right on the crease-intersection corner merges the four quarter-snips into a single hole in the middle!' },
-        { text: 'Four notches cut out of the four outer corners of the sheet', why: 'That happens if you snip the *outer* corner (away from the creases), not the corner where both creases meet!' },
-        { text: 'Two separate diamonds along the horizontal crease', why: 'The snip touches *both* creases at once, so both unfolds mirror it around the same single centre point.' },
+        { text: 'A diamond-shaped hole at the centre', correct: true },
+        { text: 'Four triangular holes near the centre', why: 'The triangles share edges along the creases. There is no paper left between them.' },
+        { text: 'One triangular hole at the centre', why: 'After opening the first fold you have a larger triangle. What happens when you open the second fold?' },
+        { text: 'A triangular cut in each outer corner', why: 'The cut goes through the corner made by the two folds. The four outer corners are at the other end of the stack.' },
       ],
       hints: [
-        'Where does the corner where BOTH creases meet sit when the paper is flat? Right at the centre of the sheet!',
-        'Unfolding once turns the corner triangle into a larger triangle across the crease; unfolding the second time mirrors that into one diamond.',
+        'Mark the corner where the creases meet. Where is that point on the flat sheet?',
+        'Check whether any paper separates the cuts on either side of each crease.',
       ],
-      explain: 'The corner where both creases intersect IS the **exact centre** of the flat sheet. Snipping that corner removes a quarter-diamond from all four layers around the centre, unfolding into **one single central diamond hole**!',
+      explain: 'Unfold once. Two triangles join along the cut crease. Unfold again. Their mirror images join them along the other crease. All four triangles are part of **one central hole**.',
     },
     {
       id: 'reflect-rotation',
       type: 'reflect',
-      text: 'Describe the **Landmark-Walk Method** in two sentences, and explain why it separates a true rotation from a mirror flip much more reliably than trying to spin the whole picture in your head.',
-      model: 'Pick one distinctive landmark on the shape, walk along its spine, and note whether the branch turns to your left or right. True rotations keep that left/right turn identical at every angle, whereas mirror flips always reverse it. That gives you a way to check the shape without rotating it in your head.',
+      text: 'A friend lines up the two orange dots and declares that the shapes match. What could still be wrong? Give a way to check.',
+      model: 'A mirror image can put its dot in the right place. I would walk the same route from the dot on both pieces, comparing the number of blocks and which way I turn at each bend.',
     },
   ],
   recap: [
-    'Use the **Landmark-Walk Method**: rotations preserve left/right handedness; mirror flips ALWAYS reverse it.',
-    'Know the **180° vs Flip shortcut**: a horizontal flip swaps left↔right only; a vertical flip swaps top↔bottom only; a **180° rotation** swaps **BOTH**.',
-    'In **paper folding**, each halving fold **doubles** the layers ($2, 4, 8\\dots$), and unfolding mirrors holes cleanly across each crease in reverse order.',
-    'A snip right on a crease merges across the crease into one larger symmetric cutout instead of separate holes.',
+    'A turn keeps the left and right bends along a route from the dot. A mirror reverses them.',
+    'A horizontal flip exchanges left and right. A vertical flip exchanges top and bottom. A half-turn does both.',
+    'Folding in half doubles the layers. For holes clear of the edges, count the layers to get the number of copies and reflect across the creases in reverse order to locate them.',
+    'At a crease the copies can join into one cutout.',
   ],
-  next: 'Next: which faces meet when you fold a flat net into a cube? Try the skip-one rule, the Z-rule and 3D corner order.',
+  next: 'Try to predict which faces meet when a flat net folds into a cube.',
 };

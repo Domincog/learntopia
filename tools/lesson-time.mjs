@@ -7,6 +7,10 @@
 import { resolveStep } from '../src/player/normalize.js';
 import { mdText } from '../src/core/markdown.js';
 import { makeRng } from '../src/core/rng.js';
+import { run } from '../src/lang/minipy.js';
+import { tableOf } from '../src/widgets/dp-grid.js';
+import { merge, mergeSortCounts } from '../content/courses/algorithms/helpers.js';
+import { queensFirst, runRule, subsetFirst } from '../content/courses/algorithms-2/helpers.js';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 
@@ -42,8 +46,47 @@ function interactiveSeconds(w) {
     case 'paced-breathing': return (w.breaths || 6) * ((w.inhale || 4) + (w.exhale || 6)) + 6;
     case 'switch-cost': return 12 + 4 * (w.count || 8);
     case 'stroop-task': return 10 + 3 * (w.items || 8);
-    case 'py-trace': return 15 + 3 * lines(w.code).length;
-    case 'logic-grid': case 'dijkstra-map': case 'queens-board': return 50;
+    case 'py-run': return 12 + 4 * lines(w.code).length;
+    case 'py-trace': {
+      // A loop may revisit the same line many times. Use the widget's limits
+      // and charge more for predicting each next line than for watching it.
+      const { trace } = run(w.code, { trace: true, maxTrace: 400, maxSteps: 100000 });
+      const actions = Math.max(0, trace.length - 1 - (w.start || 0));
+      return 5 + 2 * lines(w.code).length + (w.ask === 'next' ? 4 : 2) * actions;
+    }
+    case 'merge-lab': {
+      // Draining the last pile is automatic. Only the comparisons need a decision.
+      const counts = w.values ? mergeSortCounts(w.values) : merge(...w.piles);
+      return 7 + 3 * counts.comparisons + 4 * (counts.levels || 1);
+    }
+    case 'dp-grid': {
+      const own = tableOf(w).cells.filter((c) => !c.given);
+      return 8 + own.reduce((t, c) => t + 4 + c.reads.length, 0);
+    }
+    case 'queens-board': {
+      // Use the same leftmost-first route as the lesson. A different route
+      // can vary widely. Keep the solver confined to the two playable sizes.
+      if (w.n !== 4 && w.n !== 6) return 50;
+      const { puts, backs } = queensFirst(w.n);
+      return 12 + 3 * puts + 2 * backs;
+    }
+    case 'take-or-skip': {
+      if (w.items.length > 12) return 50;
+      const { steps, backs } = subsetFirst(w.items, w.target);
+      return 8 + 3 * steps + 2 * backs;
+    }
+    case 'meeting-picker': {
+      // Some screens ask for a single selection, others run all three rules.
+      const runs = w.rules?.length ? w.rules : ['finish'];
+      return 2 * w.meetings.length + runs.reduce((t, rule) => t + 4 + 5 * runRule(w.meetings, rule).length, 0);
+    }
+    case 'hash-table': return w.mode === 'place' ? 6 + 10 * w.keys.length : 25;
+    case 'dijkstra-map': {
+      if (w.mode === 'pick') return 14;
+      if (w.mode === 'path') return 50;
+      return 10 + 6 * Object.keys(w.nodes).length + (w.relax === 'tap' ? 3 * w.edges.length : 0);
+    }
+    case 'logic-grid': return 50;
     case 'photo': case 'world-map': return 20;
     default: return 25;
   }
@@ -65,9 +108,17 @@ function taskSeconds(s) {
     case 'reflect': return 45;
     case 'code': {
       const given = lines(s.starter);
-      const added = lines(s.solution).filter((l) => !given.includes(l));
-      // Read the starter, plan and test the program, write the missing lines.
-      return 35 + 3 * given.length + 18 * Math.max(1, added.length);
+      // A line in the starter can only supply one matching line in the solution.
+      const unused = [...given];
+      let added = 0;
+      for (const line of lines(s.solution)) {
+        const i = unused.indexOf(line);
+        if (i < 0) added++;
+        else unused.splice(i, 1);
+      }
+      const examples = s.showGoal === false ? 0 : (s.tests?.length || 0) + Number(s.expect != null);
+      // Read starter and visible cases, plan, write the missing lines and test.
+      return 35 + 3 * given.length + 4 * examples + 18 * Math.max(1, added);
     }
     default: throw new Error('No timing for ' + s.type);
   }
@@ -76,7 +127,11 @@ function taskSeconds(s) {
 export function stepTime(step) {
   const count = stepWords(step);
   const figures = [...step.figures, ...(step.options || []).flatMap((o) => o.figure || [])];
-  const inspect = figures.reduce((t, f) => t + (f.type === 'code' ? 4 * lines(f.code).length : 7), 0);
+  const inspect = figures.reduce((t, f) => {
+    if (f.type === 'py-trace') return t + interactiveSeconds(f);
+    if (f.type === 'code' || f.type === 'py-run') return t + 4 * lines(f.code).length;
+    return t + 7;
+  }, 0);
   const work = taskSeconds(step) * (step.stretch ? 1.5 : 1);
   return { words: count, seconds: 2 + inspect + work };
 }

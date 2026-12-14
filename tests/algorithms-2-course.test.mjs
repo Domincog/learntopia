@@ -272,7 +272,7 @@ test('the course has its six lessons, each 13 to 18 steps with reviews, hands-on
   for (const [id, lesson] of Object.entries(lessons)) {
     assert.ok(lesson.steps.length >= 13 && lesson.steps.length <= 18, `${id}: ${lesson.steps.length} steps`);
     const reviews = lesson.steps.filter((s) => s.review);
-    assert.equal(reviews.length, id === 'hashing' ? 5 : 4, `${id}: review coverage`);
+    assert.equal(reviews.length, id === 'backtracking' ? 4 : 5, `${id}: review coverage`);
     if (id === 'hashing') assert.ok(reviews.some((s) => s.id === 'pigeonhole'));
     for (const s of reviews) assert.ok(s.explain || s.gen, `${id}/${s.id}: a review step explains itself`);
     assert.ok(lesson.steps.filter((s) => s.type === 'interact').length >= 2, `${id}: at least two hands-on steps`);
@@ -389,7 +389,13 @@ test('queens: the tree sizes, the leftmost-first runs and every number the lesso
   const count = fixed('backtracking', 'tree-count');
   assert.deepEqual(blankValues(count), [4, 6, 4, 2, 16]);
   assert.match(flat(count.explain), /4 \+ 6 \+ 4 \+ 2 = \*\*16 boards\*\*, and 4 of them are dead ends/);
-  assert.match(count.figure.alt, /4 ways to place the first queen, then 6 boards with two queens, 4 with three and 2 with four\. 4 boards are dead ends.*the 2 boards at the bottom are solutions/);
+  const levels = count.figure.alt.split(/Level \d\. /).slice(1);
+  assert.equal(levels.length, 4);
+  for (let i = 1; i <= 4; i++) {
+    const expected = t4.all.filter((board) => board.length === i).map((board) =>
+      board.map((c) => c + 1).join(' ') + (i === 4 ? ' solution' : [0, 1, 2, 3].some((c) => peaceful([...board, c])) ? '' : ' dead end'));
+    assert.equal(levels[i - 1].trim(), expected.join(', ') + '.');
+  }
   // the drawn tree has one box per board: the empty board plus 16
   assert.equal((count.figure.content.match(/<rect /g) || []).length, 17);
   assert.equal((count.figure.content.match(/stroke-red" stroke-width="3.5"/g) || []).length, 4, 'four dead ends are framed in red');
@@ -408,13 +414,13 @@ test('queens: the tree sizes, the leftmost-first runs and every number the lesso
   assert.deepEqual(rows, [[4, 256, 16], [6, 46656, 152], [8, 16777216, 2056]]);
   for (const [n, brute, tree] of rows) { assert.equal(brute, n ** n); assert.equal(tree, queenLevels(n).nodes); }
   const said = flat(growth.options.map((o) => o.why || '').join(' ') + growth.explain);
-  assert.match(said, /from 16 boards to 2,056: about 130 times as many/);
-  assert.ok(Math.abs(2056 / 16 - 130) < 5);
-  assert.match(said, /16 times fewer boards for 4 queens, about 8,000 times fewer for 8/);
-  assert.equal(256 / 16, 16);
-  assert.ok(Math.abs(16777216 / 2056 - 8000) / 8000 < 0.05);
-  assert.match(lessons.backtracking.recap[2], /about 2,056 partial boards instead of 16,777,216 complete ones/);
-  assert.match(flat(raw('backtracking', 'reflect').model), /about 2,056 partial boards instead of 16,777,216/);
+  assert.equal(correctOf(growth)[0].text, `${Math.round(t8.nodes / t4.nodes / 10) * 10} times`);
+  assert.match(said, /from 16 to 2,056\. Dividing gives 128\.5/);
+  assert.equal(t8.nodes / t4.nodes, 128.5);
+  assert.match(said, /8,000 times the tree count/);
+  assert.ok(Math.abs(8 ** 8 / t8.nodes - 8000) / 8000 < 0.05);
+  assert.match(lessons.backtracking.recap[2], /2,056 safe positions.*16,777,216 candidates/);
+  assert.match(flat(raw('backtracking', 'reflect').model), /2,056 safe positions, including all 92 solutions.*16,777,216 candidates/);
 });
 
 test('four-queens, six-queens: the check accepts exactly the boards with all queens down, for every board a search can reach', () => {
@@ -447,7 +453,7 @@ test('what-next: row 3 really is dead, and column 4 of row 2 is the one square s
   for (let c = 0; c < 4; c++) assert.ok(!peaceful([0, 2, c]), 'every square of row 3 is attacked');
   const row2 = [0, 1, 2, 3].filter((c) => peaceful([0, c]));
   assert.deepEqual(row2, [2, 3], 'row 2 has two safe squares: columns 3 and 4');
-  assert.match(correctOf(step)[0].text, /Take back the queen in row 2 and move her to the next safe square of row 2/);
+  assert.equal(correctOf(step)[0].text, `Row 2, column ${row2.at(-1) + 1}`);
   assert.match(flat(step.options.map((o) => o.why || '').join(' ')), /Row 2 still has a safe square that has not been tried: column 4/);
   assert.match(step.figure.alt, /row 1, column 1 and in row 2, column 3/);
 });
@@ -456,7 +462,7 @@ test('prune-size (generated): the keyed number is how many boards really contain
   const seen = new Set();
   for (const step of variants('backtracking', 'prune-size')) {
     const text = flat(step.text);
-    const n = int(/\*\*(\d) × \1\*\* board/.exec(text)[1]);
+    const n = int(/board of size \*\*(\d) × \1\*\*/.exec(text)[1]);
     const fixedRows = /rows 1, 2 and 3 are down, and two of them attack/.test(text) ? 3 : (/rows 1 and 2 are down, and they attack/.test(text) ? 2 : null);
     assert.ok(fixedRows, text);
     const rest = int(/filling the other (\d) rows/.exec(text)[1]);
@@ -564,10 +570,10 @@ test('parcels: one subset in 32 makes 15 kg, take-first backtracking needs 11 de
   assert.equal(accepted, 1);
 
   const rule = fixed('backtracking', 'prune-rule');
-  assert.deepEqual(rule.options.map((o) => !!o.correct), [true, true, false, false]);
+  assert.deepEqual(rule.options.map((o) => !!o.correct), [true, true, false, true, false]);
   assert.ok(16 > 15 && 6 + 5 < 15 && 9 + 4 + 2 === 15);
   // every option states the load and what is still undecided, so each one can be decided from its own wording:
-  // a branch is dead exactly when the load is over the target, or cannot reach it even with everything still to come
+  // A target inside the range can still be impossible if every available sum is even.
   for (const o of rule.options) {
     const load = int(/The load is (\d+) kg/.exec(o.text)[1]);
     const total = /undecided parcels weigh (\d+) kg in total/.exec(o.text);
@@ -579,11 +585,11 @@ test('parcels: one subset in 32 makes 15 kg, take-first backtracking needs 11 de
     else if (listed) { most = load + sum(ints(listed[1])); reachable = subsetsOf(ints(listed[1])).some((set) => load + sum(set) === 15); }
     else if (single) { most = load + int(single[1]); reachable = [load, most].includes(15); }
     else assert.match(o.text, /two parcels are still undecided/);
-    const dead = load > 15 || (most !== null && most < 15);
+    const dead = load > 15 || (most !== null && most < 15) || reachable === false;
     assert.equal(!!o.correct, dead, o.text);
     if (!o.correct) assert.equal(reachable, true, `${o.text}: 15 kg can still be reached, so the branch must be explored`);
   }
-  assert.match(rule.options[3].why, /11 \+ 4 = 15/);
+  assert.match(rule.options[4].why, /11 \+ 4 = 15/);
 });
 
 /* ======================================================================
@@ -676,41 +682,60 @@ test('coins 1, 3, 4: greedy pays 6 with three coins, two are enough, and both ch
   assert.match(lessons.greedy.recap[2], /pays 6 as 4 \+ 1 \+ 1, although 3 \+ 3 is better/);
 });
 
-test('fewest (generated): the worded greedy payment is what greedy does, and the keyed number is the true minimum', () => {
-  const asked = new Set();
+test('fewest: find the minimum without a giveaway payment, including cases in which greedy is optimal', () => {
+  const asked = new Set(), outcomes = new Set();
   for (const step of variants('greedy', 'fewest', 300)) {
     const text = flat(step.text);
-    const m = /coins of \*\*([\d, and]+)\*\*\. The greedy rule pays \*\*(\d+)\*\* as ([\d +]+): that is (\d+) coins\. What is the \*\*smallest number of coins\*\* that pays (\d+) exactly/.exec(text);
+    const m = /coins of \*\*([\d, and]+)\*\*\. What is the \*\*smallest number of coins\*\* that pays (\d+) exactly/.exec(text);
     assert.ok(m, text);
     const coins = ints(m[1]);
     const amount = Number(m[2]);
-    const quoted = ints(m[3]);
-    assert.equal(Number(m[5]), amount);
-    assert.deepEqual(quoted, greedyCoins(coins, amount), 'the greedy payment in the question');
-    assert.equal(Number(m[4]), quoted.length);
-    assert.equal(sum(quoted), amount);
+    const greedy = greedyCoins(coins, amount);
     const best = fewestCoins(coins, amount);
     assert.equal(step.answer, best, text);
-    assert.ok(best < quoted.length, 'greedy really is beaten here');
+    assert.ok(!(coins[2] === 4 && amount === 6), 'avoid the demonstrated amount');
     soundWrongs(step, 'fewest');
-    assert.deepEqual(step.wrong.map((w) => w[0]), [quoted.length]);
-    // the advice "use fewer of the biggest coin" must be true of every best payment
+    const beaten = best < greedy.length;
+    outcomes.add(`${coins}/${beaten}`);
+    assert.deepEqual(step.wrong.map((w) => w[0]), beaten ? [greedy.length] : []);
     const big = Math.max(...coins);
     const bigIn = (list) => list.filter((c) => c === big).length;
     const optimal = waysToPay(coins, amount, best);
     assert.ok(optimal.length >= 1);
-    for (const way of optimal) assert.ok(bigIn(way) < bigIn(quoted), `${way} uses fewer ${big}s than greedy`);
-    assert.match(step.wrong[0][1], bigIn(quoted) === 1 ? new RegExp(`no ${big} at all`) : new RegExp(`fewer ${big}s`));
-    assert.match(step.hints[0], new RegExp(`Greedy uses ${bigIn(quoted)} coins? of ${big}\\.`));
-    const hinted = /with (no \d+ at all|(\d+) coins? of \d+)/.exec(step.hints[1]);
-    const hintedCount = hinted[2] ? Number(hinted[2]) : 0;
-    assert.ok(optimal.some((way) => bigIn(way) === hintedCount), 'the second hint leads to a best payment');
-    const shown = ints(/^([\d +]+) = /.exec(flat(step.explain))[1]);
-    assert.deepEqual([sum(shown), shown.length], [amount, best], 'the payment shown in the explanation');
+    if (beaten) {
+      for (const way of optimal) assert.ok(bigIn(way) < bigIn(greedy));
+      assert.ok(step.wrong[0][1].includes(greedy.join(' + ')));
+    }
+    const explanation = flat(step.explain);
+    const shown = ints(/^([\d +]+) = /.exec(explanation)[1]);
+    assert.deepEqual([sum(shown), shown.length], [amount, best]);
     assert.ok(shown.every((c) => coins.includes(c)));
+    const minima = ints(/counts are (.+?), respectively/.exec(explanation)[1]);
+    assert.equal(minima.length, bigIn(greedy) + 1);
+    for (const [k, count] of minima.entries()) {
+      assert.equal(count, k + fewestCoins(coins.slice(0, 2), amount - k * big));
+    }
     asked.add(`${coins}/${amount}`);
   }
-  assert.ok(asked.size >= 20, `many different questions (${asked.size})`);
+  assert.equal(outcomes.size, 12, 'a greedy success and failure for every coin set');
+  assert.ok(asked.size >= 30, `many different questions (${asked.size})`);
+});
+
+test('greedy: a swap protects later meetings but the earliest finish can lose income', () => {
+  const swap = fixed('greedy', 'why-finish');
+  assert.equal(correctOf(swap)[0].text, 'The new meeting ends by 11:00.');
+  const outcomes = new Set();
+  for (const step of variants('greedy', 'room-income', 200)) {
+    const fees = [...step.text.matchAll(/£(\d+)/g)].map((m) => Number(m[1]));
+    const choices = [[9, 10], [10, 12], [9.5, 11.5]].map(([start, end], i) => ({ start, end, fee: fees[i] }));
+    const totals = subsetsOf(choices).filter((taken) => taken.every((m, i) =>
+      taken.slice(i + 1).every((other) => !clash(m, other)))).map((taken) => sum(taken.map((m) => m.fee)));
+    assert.equal(step.answer, Math.max(...totals));
+    assert.ok(step.explain.includes(`**£${step.answer}**`));
+    soundWrongs(step, 'income');
+    outcomes.add(step.answer === fees[2]);
+  }
+  assert.equal(outcomes.size, 2);
 });
 
 test('the timetable: 4 meetings is the most, only D, A, F, C does it, and the free-choice check accepts exactly that', () => {
@@ -869,9 +894,12 @@ test('fibonacci: the forgetful recipe really makes 15 calls for fib(6), 109 for 
   assert.match(flat(tree.template), /fib\(4\) is worked out .* times, fib\(3\) .* times and fib\(2\) .* times\. The whole tree has .* calls/);
   assert.equal((tree.figure.content.match(/<circle /g) || []).length, 15, 'the picture has one circle per call');
   for (let k = 1; k <= 6; k++) assert.equal((tree.figure.content.match(new RegExp(`>${k}</text>`, 'g')) || []).length, six.calls[k], `circles labelled ${k}`);
-  assert.match(tree.figure.alt, /15 circles.*fib\(5\) once, fib\(4\) 2 times, fib\(3\) 3 times, fib\(2\) 5 times and fib\(1\) 3 times/);
+  assert.deepEqual(ints(tree.figure.alt.split('bottom, ')[1]), [6, 5, 4, 4, 3, 3, 2, 3, 2, 2, 1, 2, 1, 2, 1]);
   assert.match(flat(tree.explain), /15 calls for fib\(6\)/);
-  assert.match(lessons['dynamic-programming'].recap[2], /fib\(30\): 1,664,079 calls without a memory, 28 additions with a table/);
+  const internal = thirty.total - thirty.calls[1] - thirty.calls[2];
+  assert.equal(internal, 832039);
+  assert.equal(2 * internal + 1, thirty.total);
+  assert.match(lessons['dynamic-programming'].recap[2], /fib\(30\) needs 832,039 additions with plain recursion and 28 with a table/);
   // the model answer of the reflection: "more than doubles every two steps" (mere doubling every two steps would give
   // about 2^14 times the calls of fib(2) by fib(30), tens of thousands, not 1.6 million)
   assert.match(flat(raw('dynamic-programming', 'reflect').model), /the number of calls more than doubles every two steps/);
@@ -903,8 +931,11 @@ test('fib-table: the check accepts the true table only and explains the first wr
     const left = 10 - i;
     assert.equal(step.check(Grid.judge(spec, partial)), `${left} ${left === 1 ? 'cell is' : 'cells are'} still empty.`);
   }
-  assert.match(flat(step.explain), /Eight additions, and fib\(10\) = 55 is in the table\. The forgetful recipe makes 109 calls.*28 additions against 1,664,079 calls/);
-  assert.match(raw('dynamic-programming', 'name-it').text, /Richard Bellman in the 1950s/);
+  const explain = flat(step.explain);
+  assert.match(explain, /Eight additions, and fib\(10\) = 55 is in the table\. The forgetful recipe makes 109 calls/);
+  assert.match(explain, /34 calls to fib\(2\).*109 \+ 68 = 177/);
+  const ten = forgetfulFib(10);
+  assert.equal(ten.total + 2 * ten.calls[2], 177);
 });
 
 test('calls-grow (generated): the quoted call counts are real, and so is the keyed one', () => {
@@ -913,16 +944,18 @@ test('calls-grow (generated): the quoted call counts are real, and so is the key
     const m = /\*\*([\d,]+) calls for fib\((\d+)\)\*\* and \*\*([\d,]+) calls for fib\((\d+)\)\*\*\. How many calls does it need for fib\((\d+)\)/.exec(flat(step.text));
     const [a, na, b, nb, n] = [int(m[1]), Number(m[2]), int(m[3]), Number(m[4]), Number(m[5])];
     assert.deepEqual([na, nb], [n - 2, n - 1]);
-    assert.equal(forgetfulFib(na).total, a);
-    assert.equal(forgetfulFib(nb).total, b);
-    assert.equal(step.answer, forgetfulFib(n).total, `fib(${n})`);
+    const base = /stops at ([01]) and ([12])/.exec(step.text);
+    const calls = (x) => x <= Number(base[2]) ? 1 : 1 + calls(x - 1) + calls(x - 2);
+    assert.equal(calls(na), a);
+    assert.equal(calls(nb), b);
+    assert.equal(step.answer, calls(n), `fib(${n})`);
     soundWrongs(step, 'calls-grow');
     assert.deepEqual(step.wrong.map((w) => w[0]), [a + b, 2 * b, b + 1]);
     assert.ok(flat(step.explain).startsWith(`1 + ${commas(b)} + ${commas(a)} = **${commas(step.answer)}** calls`));
     assert.ok(Math.abs(step.answer / b - 1.6) < 0.05, 'each step multiplies the cost by about 1.6');
-    seen.add(n);
+    seen.add(`${base[1]}/${n}`);
   }
-  assert.equal(seen.size, 7);
+  assert.equal(seen.size, 14);
 });
 
 /** Feedback of a routes table, checked against routes counted by walking them. */
@@ -950,6 +983,11 @@ function checkRoutesTable(step, rows, cols, closed) {
       const leftText = shut(r, c - 1) ? 'the cell to the left is closed (0 routes)' : `the cell to the left holds ${left}`;
       assert.equal(verdict, `Row ${r + 1}, column ${c + 1}: ${upText} and ${leftText}. So ${up} + ${left} = ${truth[i]} routes arrive here, not ${slip}.`);
       assert.equal(up + left, truth[i]);
+      const prior = model.cells[i].reads.find((j) => own.includes(j));
+      if (prior != null) {
+        values[prior] = null;
+        assert.equal(step.check(Grid.judge(spec, values)), '1 cell is still empty.');
+      }
     }
   }
   // nothing entered, and one cell missing
@@ -1272,7 +1310,7 @@ test('negative road: Dijkstra settles B at 2, but the detour costs 1', () => {
   assert.equal(step.answer, Math.min(road.AB, road.AC + road.CB));
   assert.equal(step.answer, 1);
   assert.ok(step.answer < label.B, 'the "final" label was wrong');
-  assert.match(flat(step.text), /settles B first, with the label 2, because 2 is smaller than 5/);
+  assert.match(flat(step.text), /settles B before C, with the label 2, because 2 is smaller than 5/);
   assert.match(flat(step.explain), /5 \+ \(−4\) = \*\*1\*\*.*needs every length to be zero or more/);
   assert.deepEqual(step.wrong.map((w) => w[0]), [2, 9, -4]);
 });
@@ -1370,7 +1408,7 @@ test('every state the two hand-run maps can be in: the check passes exactly when
 
 test('equal-weights: with every road of length 1, Dijkstra settles the places layer by layer, as the stretch question says', () => {
   const step = fixed('weighted-paths', 'equal-weights');
-  assert.match(correctOf(step)[0].text, /^Layer by layer/);
+  assert.equal(correctOf(step)[0].text, 'Both A and B come before C.');
   for (const [name, map] of Object.entries(H.MAPS)) {
     const flatRoads = map.edges.map(([a, b]) => [a, b, 1]);
     for (const start of Object.keys(map.nodes)) {
@@ -1478,15 +1516,16 @@ test('pigeonhole (generated): slots + 1 keys force a collision and slots keys do
     assert.equal(step.answer, slots + 1);
     soundWrongs(step, 'pigeonhole');
     assert.deepEqual(step.wrong.map((w) => w[0]), [slots, 2, 2 * slots]);
-    assert.ok(flat(step.explain).includes(`Key number **${commas(slots + 1)}** finds every slot taken`));
+    assert.ok(flat(step.explain).includes(`key number **${commas(slots + 1)}** has to share`));
   }
   assert.ok(seen.size >= 6);
 });
 
-test('lookup-cost (generated): the keyed number is the word\'s place in its chain of the pictured table', () => {
+test('lookup-cost: scan exactly one chain on hits, misses and empty slots', () => {
   const answers = new Set();
+  const misses = new Set();
   for (const step of variants('hashing', 'lookup-cost', 300)) {
-    const word = /to find ([A-Z]+)\?/.exec(flat(step.text))[1];
+    const word = /Search for \*\*([A-Z]+)\*\*/.exec(flat(step.text))[1];
     const fig = step.figure;
     assert.deepEqual([fig.mode, fig.slots, fig.fn, fig.find], ['view', 7, undefined, undefined], 'the picture does not mark the answer');
     assert.equal(fig.keys.length, 10);
@@ -1499,25 +1538,30 @@ test('lookup-cost (generated): the keyed number is the word\'s place in its chai
     const slot = wordSum(word) % 7;
     const chain = table[slot];
     const position = chain.indexOf(word) + 1;
-    assert.ok(position >= 2, 'the word is not the first of its chain, so there is something to count');
-    assert.equal(step.answer, position, `${word} in ${chain}`);
-    answers.add(position);
+    const comparisons = position || chain.length;
+    assert.equal(step.answer, comparisons, `${word} in ${chain}`);
+    (position ? answers : misses).add(comparisons);
     soundWrongs(step, 'lookup-cost');
     for (const [value, why] of step.wrong) {
-      if (/never searches all/.test(why)) assert.equal(value, 10);
-      else if (/search stops as soon as/.test(why)) { assert.equal(value, chain.length); assert.equal(/The word after it in the chain is never/.test(why), chain.length - position === 1); }
-      else if (/Count [A-Z]+ itself as well/.test(why)) assert.equal(value, position - 1);
-      else if (/is the number of the slot/.test(why)) assert.equal(value, slot);
+      if (/Only the chain/.test(why)) assert.equal(value, 10);
+      else if (/Stop as soon/.test(why)) { assert.equal(value, chain.length); assert.ok(position > 0 && position < chain.length); }
+      else if (/Include the comparison/.test(why)) assert.equal(value, position - 1);
+      else if (/slot number/.test(why)) assert.equal(value, slot);
+      else if (/absent word/.test(why)) { assert.ok(!position && chain.length); assert.equal(value, 0); }
+      else if (/Reaching the end/.test(why)) { assert.ok(!position); assert.equal(value, chain.length + 1); }
       else assert.fail(`unknown feedback: ${why}`);
     }
-    assert.match(step.hints[1], new RegExp(`It is in slot ${slot}\\.`));
+    assert.ok(step.hints[1].includes(`Look in slot ${slot}.`));
     const explain = flat(step.explain);
-    assert.ok(explain.includes(`${word} hashes to slot ${slot}, whose chain is ${chain.join(' → ')}.`), explain);
-    assert.ok(explain.includes(`**${position} comparisons**`));
-    assert.ok(explain.includes(`The other ${10 - chain.length} words in the table are never touched.`));
+    assert.ok(explain.includes(`= ${wordSum(word)}, giving slot ${slot}.`), explain);
+    assert.equal(explain.includes(`${word} is missing.`), !position);
+    assert.ok(explain.includes(`**${comparisons} comparison${comparisons === 1 ? '' : 's'}**`));
+    if (!comparisons) assert.match(explain, /empty/);
+    else assert.deepEqual(explain.split('Compare ')[1].split('.')[0].match(/[A-Z]+/g), chain.slice(0, comparisons));
     assert.ok(Math.max(...table.map((c) => c.length)) <= 4, 'chains stay short enough to draw');
   }
-  assert.ok(answers.has(2) && answers.has(3), `different places in the chain (${[...answers]})`);
+  for (const n of [1, 2, 3]) assert.ok(answers.has(n));
+  for (const n of [0, 1, 2]) assert.ok(misses.has(n));
 });
 
 test('bad-hash: "first letter only" piles six words into slot 2, the letter sum keeps every chain at 2, and the check tells them apart', () => {
@@ -1569,17 +1613,19 @@ test('load-factor (generated): keys divided by slots', () => {
 test('regrow and the rest of the hashing lesson: BED moves from hook 4 to hook 11, and the facts quoted are the checked ones', () => {
   const step = fixed('hashing', 'regrow');
   assert.deepEqual([wordSum('BED'), wordSum('BED') % 7, wordSum('BED') % 14], [11, 4, 11]);
-  assert.match(flat(step.options.map((o) => o.why || '').join(' ')), /look for BED on hook 11 and never see it on hook 4/);
-  assert.match(flat(step.explain), /With 7 hooks its place is 4, because \$11 = 1 \\times 7 \+ 4\$\. With 14 hooks it is 11/);
+  assert.equal(correctOf(step)[0].text, 'Only BED moves.');
+  assert.match(flat(step.explain), /BED moves from hook 4 to hook 11\. CAB stays on hook 6/);
+  assert.deepEqual([wordSum('CAB') % 7, wordSum('CAB') % 14], [6, 6]);
   const wild = raw('hashing', 'in-the-wild').text;
-  assert.match(wild, /\*\*dictionaries\*\* and \*\*sets\*\* are hash tables/);
-  assert.match(wild, /about two-thirds full/);
-  assert.match(wild, /cryptographic/i);
-  assert.equal((wild.match(/cryptographic/gi) || []).length, 1, 'cryptographic hashing gets one note and no more');
+  assert.match(wild, /\*\*dictionaries\*\* and \*\*sets\*\* use hash tables/);
+  assert.match(wild, /insertion order/);
+  assert.match(wild, /probing other slots/);
   const worst = fixed('hashing', 'worst-case');
-  assert.match(correctOf(worst)[0].text, /^No: many keys can still land in the same slot/);
+  assert.equal(correctOf(worst)[0].text, '100 comparisons');
+  const pile = Array.from({ length: 100 }, (_, k) => 'A'.repeat(100 * (k + 1)));
+  assert.equal(Hash.fileAll(pile, 100, 'sum')[0].indexOf(pile.at(-1)) + 1, 100);
   const hookStep = fixed('hashing', 'hook');
-  assert.equal(correctOf(hookStep)[0].text, 'About 1 or 2');
+  assert.equal(correctOf(hookStep)[0].text, 'One or two');
   // "at most 20 looks" for a million sorted names
   let looks = 0;
   for (let n = 1000000; n >= 1; n = Math.floor(n / 2)) looks++;
@@ -1657,7 +1703,10 @@ test('seven towns: 360 round trips, one best of 110 km, and nearest neighbour is
   assert.match(beat.hints[1], /Start A → B → C/);
 
   assert.match(flat(hook.explain), /one of \*\*360\*\* different round trips through these seven towns\. The shortest of them all is 110 km.*the other 359/);
-  assert.match(flat(beat.text), /Find the shortest round trip of all: 110 km/);
+  const length = (s) => loopLength(towns, [...s]);
+  assert.deepEqual([length('ACBEDFG'), length('ABCEDFG'), length('ABCEDGF')], [130, 120, 110]);
+  assert.match(flat(hook.explain), /10 \+ 13 \+ 30 = 53 km.*12 \+ 13 \+ 18 = 43 km/);
+  assert.match(flat(beat.text), /A → B → C → E → D → F → G → A.*Swap two consecutive stops.*Find the shortest round trip of all: 110 km/);
   assert.match(flat(beat.explain), /A → B → C → E → D → G → F → A: 12 \+ 13 \+ 18 \+ 12 \+ 18 \+ 17 \+ 20 = \*\*110 km\*\*.*tried all 360/);
   assert.deepEqual(['AB', 'BC', 'CE', 'ED', 'DG', 'GF', 'FA'].map((leg) => straight(towns, leg[0], leg[1])), [12, 13, 18, 12, 18, 17, 20]);
   assert.match(flat(near.explain), /A → C → B → E → D → F → G → A: \*\*130 km\*\*, after six quick decisions instead of 360 round trips/);
@@ -1719,33 +1768,58 @@ test('tours-count (generated): listing every round trip gives the keyed number',
   assert.deepEqual([...seen].sort(), [4, 5, 6, 7, 8]);
 });
 
-test('verify (generated): the pictured legs add up to the keyed total, and "proved" is keyed exactly when the total is within the claim', () => {
-  let proved = 0;
-  let not = 0;
-  let exact = 0;
+test('verify: check coverage of all required towns, the return to A and the distance limit', () => {
+  const outcomes = new Set();
   for (const step of variants('hard-problems', 'verify', 300)) {
-    const text = flat(step.text);
-    const [, n, limit] = /through these (\d) towns that is at most \*\*(\d+) km\*\* long/.exec(text).map(Number);
+    const [, n, list, km] = /visit all (\d) towns \(([A-Z, ]+)\) exactly once and return to A in at most \*\*(\d+) km\*\*/.exec(flat(step.text));
+    const required = list.split(', ');
+    assert.equal(required.length, Number(n));
+    assert.equal(required.join(''), 'ABCDEFG'.slice(0, Number(n)));
     const legs = ints(/The legs are ([\d km,and ]+) long\./.exec(step.figure.alt)[1]);
-    assert.equal(legs.length, n);
-    assert.match(step.figure.alt, new RegExp(`through ${n} towns`));
-    // the numbers drawn on the ring are the same legs
+    const stops = [...step.figure.content.matchAll(/class="fig-label"[^>]*>([A-Z])<\/text>/g)].map((m) => m[1]);
+    assert.equal(stops[0], 'A');
+    assert.equal(stops.length, required.length);
+    assert.ok(step.figure.alt.includes(`${stops.join(', ')}, then A.`));
+    const roads = stops.map((s, i) => [s, stops[(i + 1) % stops.length]].sort().join(''));
+    assert.ok(distinct(roads), 'no conflicting distances for a repeated road');
+    assert.equal(legs.length, stops.length);
     const drawn = [...step.figure.content.matchAll(/class="fig-label-lg"[^>]*>(\d+)<\/text>/g)].map((m) => Number(m[1]));
     assert.deepEqual(drawn, legs);
-    assert.equal((step.figure.content.match(/<circle /g) || []).length, n);
+    assert.equal((step.figure.content.match(/<circle /g) || []).length, stops.length);
+    const missing = required.find((id) => !stops.includes(id));
     const total = sum(legs);
     const [typed, chosen] = blankValues(step);
     assert.equal(typed, total);
-    assert.equal(chosen, total <= limit ? 'proved' : 'not proved by this trip', `${total} against ${limit}`);
+    assert.equal(chosen, !missing && total <= Number(km) ? 'proved' : 'not proved by this trip');
     assert.deepEqual(step.blanks[1].options, ['proved', 'not proved by this trip']);
     const explain = flat(step.explain);
     assert.ok(explain.startsWith(`${legs.join(' + ')} = **${total} km**.`), explain);
-    if (total < limit) { proved++; assert.ok(explain.includes(`That is less than ${limit} km, so this trip proves the claim.`)); }
-    else if (total === limit) { exact++; assert.ok(explain.includes(`That is exactly ${limit} km, so this trip proves the claim.`)); }
-    else { not++; assert.ok(explain.includes(`That is more than ${limit} km, so this trip proves nothing. (The claim might still be true: a different trip could be shorter.)`)); }
-    assert.ok(explain.includes(`checking meant adding up ${n} numbers`), 'n legs are n numbers (and n − 1 additions)');
+    if (missing) {
+      assert.ok(total <= Number(km), 'short enough, but misses a town');
+      const twice = stops.find((s, i) => stops.indexOf(s) !== i);
+      assert.ok(explain.includes(`${twice} is visited twice and ${missing} is missing`));
+      outcomes.add('miss');
+    } else {
+      const status = Math.sign(total - Number(km));
+      outcomes.add(status);
+      assert.match(explain, status === 1 ? /different trip/ : status === -1 ? /less than/ : /exactly/);
+    }
   }
-  assert.ok(proved > 60 && not > 60 && exact >= 5, `all three cases turn up (${proved}, ${exact}, ${not})`);
+  assert.deepEqual(outcomes, new Set(['miss', -1, 0, 1]));
+});
+
+test('the guaranteed distance gap uses the better trip and a lower bound', () => {
+  const spans = new Set();
+  for (const step of variants('hard-problems', 'practice', 200)) {
+    const [lower, first, better] = ints(step.text);
+    assert.ok(first > better && lower <= better);
+    const gaps = Array.from({ length: better - lower + 1 }, (_, i) => better - (lower + i));
+    assert.equal(step.answer, Math.max(...gaps));
+    assert.ok(step.explain.includes(`**${step.answer} km**`));
+    soundWrongs(step, 'distance gap');
+    spans.add(step.answer);
+  }
+  assert.equal(spans.size, 17);
 });
 
 test('P and NP: the wording stays within what is known', () => {
@@ -1754,27 +1828,19 @@ test('P and NP: the wording stays within what is known', () => {
     const f = resolveStep(s, makeRng(3), s.id);
     return [f.title, f.text, f.explain, f.model, ...(f.hints || []), ...(f.options || []).filter((o) => o.correct || f.type !== 'multi').map((o) => (o.correct ? o.text : '')), ...(f.options || []).map((o) => o.why || '')].join(' ');
   }).join(' ') + lesson.recap.join(' ') + lesson.next);
-  // what the lesson must say
-  assert.match(everything, /Nobody knows/);
-  assert.match(everything, /nobody has proved that none exists/);
+  assert.match(everything, /P versus NP.*question is open/);
   assert.match(everything, /Everything in P is also in NP/);
-  assert.match(everything, /seven Millennium Prize Problems chosen by the Clay Mathematics Institute in 2000\. A correct solution is worth a million dollars/);
-  assert.match(everything, /In 1971 Stephen Cook proved.*Richard Karp extended a year later \(Leonid Levin found it independently in the Soviet Union\)/);
-  assert.match(everything, /a fast method for that one problem could be converted into a fast method for \*\*every\*\* problem in NP/);
-  assert.match(everything, /NP stands for "nondeterministic polynomial time"/);
-  // statements offered as true must not overclaim
+  assert.match(everything, /every yes has evidence of at most polynomial length.*No false yes can pass/);
+  assert.match(everything, /Every question in NP can be translated.*in polynomial time, preserving/);
+  assert.match(everything, /NP stands for “nondeterministic polynomial time”/);
+  assert.doesNotMatch(everything, /usually within a few per cent|no known method avoids/i);
   const careful = fixed('hard-problems', 'careful');
-  assert.deepEqual(careful.options.map((o) => !!o.correct), [true, true, false, false, false]);
-  for (const o of careful.options.filter((x) => !x.correct)) assert.ok(/proved that NP-complete problems cannot|cannot solve NP-complete problems at all|"not polynomial"/.test(o.text), o.text);
-  const falls = fixed('hard-problems', 'one-falls');
-  assert.match(correctOf(falls)[0].text, /Every problem in NP would have a fast method: P and NP would be the same/);
-  const practice = fixed('hard-problems', 'practice');
-  assert.match(correctOf(practice)[0].text, /heuristics/);
-  // the sorting step: three tasks with known fast methods, three that are only known to be fast to check
+  assert.deepEqual(careful.options.map((o) => !!o.correct), [true, false, true, false, false]);
+  assert.match(correctOf(fixed('hard-problems', 'one-falls'))[0].text, /polynomial-time decision method for every input/);
   const sort = fixed('hard-problems', 'sort-p-np');
-  assert.deepEqual(sort.buckets, ['A fast method is known', 'Fast to check, no fast method known']);
-  assert.deepEqual(sort.items.map((it) => it.bucket), [0, 0, 0, 1, 1, 1]);
-  for (const it of sort.items.filter((x) => x.bucket === 1)) { assert.match(it.text, /^(Is there|Can) /, 'a yes/no question, as NP requires'); assert.match(it.why, /No fast way|no fast way/); }
+  assert.deepEqual(sort.buckets, ['Method known', 'No such method known']);
+  assert.deepEqual(sort.items.map((it) => it.bucket), [0, 1, 0, 1, 1, 0]);
+  for (const it of sort.items) assert.match(it.text, /^(Is|Can) .*\?$/, 'a decision problem');
   // nowhere does the lesson's own voice call these problems impossible or unsolvable
   const own = flat(lesson.steps.map((s) => [s.text, s.explain].join(' ')).join(' ') + lesson.recap.join(' '));
   assert.ok(!/cannot be solved|impossible to solve|unsolvable/.test(own), 'the running text never says "cannot be solved"');
@@ -2103,9 +2169,9 @@ test('dp-grid, tap by tap: cells open in order, digits are typed with the keys, 
     assert.equal(w.state().values[i], fibs[i]);
   }
   assert.equal(fibStep.check(w.state()), true);
-  // deleting a cell empties the cells that were worked out from it
+  // Clearing a digit while fixing a mistake must leave later work intact.
   w.tap('dg-cell', 4); key(w, 'back');
-  assert.deepEqual(w.state().values, [1, 1, 2, 3, null, null, null, null, null, null]);
+  assert.deepEqual(w.state().values, [1, 1, 2, 3, null, 8, 13, 21, 34, 55]);
   // a wrong number is taken, and the check names it
   assert.ok(enter(w, 4, 6));
   assert.match(fibStep.check(w.state()), /^fib\(5\) is fib\(4\) \+ fib\(3\) = 3 \+ 2, not 6\.$/);
@@ -2122,6 +2188,7 @@ test('dp-grid, tap by tap: cells open in order, digits are typed with the keys, 
     for (const byColumn of [false, true]) {
       const order = own.slice().sort((a, b) => (byColumn ? a.col - b.col || a.row - b.row : a.index - b.index));
       w = mountWidget(Grid, spec);
+      if (spec.guided === false) assert.equal(w.said(), 'Tap an open cell and enter its value.');
       for (const cell of order) {
         assert.notEqual(step.check(w.state()), true, 'an unfinished table never passes');
         assert.ok(enter(w, cell.index, truth[cell.index]), `row ${cell.row + 1}, column ${cell.col + 1} is open when the cells it reads are filled`);
@@ -2129,9 +2196,13 @@ test('dp-grid, tap by tap: cells open in order, digits are typed with the keys, 
       const st = w.state();
       assert.deepEqual(st.values, truth);
       assert.equal(step.check(st), true);
+      // No correctness signal before Check, even when the last entry changes.
+      const before = w.said();
+      if (spec.guided === false) assert.equal(before, 'Table filled. Check when you’re ready.');
       // one cell off by one: sent back
       const last = order[order.length - 1];
       enter(w, last.index, truth[last.index] + 1);
+      if (spec.guided === false) assert.equal(w.said(), before);
       assert.equal(typeof step.check(w.state()), 'string');
     }
   }
@@ -2334,8 +2405,8 @@ const TEACHING = {
   greedy: [['teach-rule', 'make-change'], ['teach-hold-back', 'fewest'], ['teach-exchange', 'why-finish']],
   'dynamic-programming': [['teach-call-tree', 'call-tree'], ['teach-table', 'fib-table'], ['teach-routes', 'grid-paths'], ['teach-last-coin', 'coins-return']],
   'weighted-paths': [['teach-lengths', 'bfs-wrong'], ['teach-run', 'first-run'], ['teach-final', 'why-closest']],
-  hashing: [['teach-rule', 'place-keys'], ['teach-collisions', 'pigeonhole']],
-  'hard-problems': [['teach-count', 'count-fill'], ['teach-check', 'verify'], ['teach-heuristic', 'practice']],
+  hashing: [['teach-rule', 'place-keys'], ['teach-collisions', 'pigeonhole'], ['teach-load', 'load-factor']],
+  'hard-problems': [['teach-count', 'count-fill'], ['teach-check', 'verify'], ['teach-existence', 'sort-p-np'], ['teach-heuristic', 'practice']],
 };
 const at = (lesson, id) => { raw(lesson, id); return lessons[lesson].steps.findIndex((s) => s.id === id); };
 /** `teach` (an info step) comes before `ask` and its text contains every one of `terms`. */
@@ -2377,7 +2448,7 @@ test('teach before you ask, backtracking: a worked branch of the search, what on
   const safe = (queens) => [0, 1, 2, 3].filter((c) => peaceful([...queens, c])).map((c) => c + 1);
 
   // the worked branch: the queen of row 1 on column 4
-  const undo = teaches(L, 'teach-undo-latest', 'what-next', [/takes back the \*\*latest\*\* queen/, /Only now does the queen in row 1 move/]);
+  const undo = teaches(L, 'teach-undo-latest', 'what-next', [/takes back the \*\*latest\*\* queen/, /Column 4 was the last, so the search is complete/]);
   assert.deepEqual([undo.figure.n, undo.figure.mode, undo.figure.queens, undo.figure.highlight], [4, 'view', [3, 0, 2], 3]);
   assert.deepEqual(safe([3]), [1, 2], 'row 2 has two safe squares, columns 1 and 2, and the leftmost is tried first');
   assert.deepEqual(safe([3, 0]), [3], 'row 3 then has one safe square, column 3');
@@ -2392,7 +2463,7 @@ test('teach before you ask, backtracking: a worked branch of the search, what on
   assert.notDeepEqual(undo.figure.queens.slice(0, 2), fixed(L, 'what-next').figure.queens, 'not the board of the question that follows');
 
   // what a dead end saves: two clashing queens, and 4 × 4 boards below them
-  const prune = teaches(L, 'teach-prune', 'prune-size', [/\*\*pruning\*\*/, /Brute force cannot stop early/, /4 × 4 = \*\*16\*\* complete boards/]);
+  const prune = teaches(L, 'teach-prune', 'prune-size', [/\*\*pruning\*\*/, /stop at its first success/, /4 × 4 = \*\*16\*\* complete boards/]);
   assert.deepEqual([prune.figure.n, prune.figure.mode, prune.figure.queens], [4, 'view', [[0, 0], [1, 1]]]);
   assert.ok(Queens.attacks(0, 0, 1, 1) && !peaceful([0, 1]), 'the two queens of the picture attack each other');
   assert.equal(queensByBruteForce(4).boards / 16, 16, 'of the 256 boards, 16 have their first two queens on those squares');
@@ -2418,7 +2489,13 @@ test('teach before you ask, backtracking: a worked branch of the search, what on
   assert.match(row.figure.alt, /queens in row 1, column 2 and in row 2, column 4\. Row 3 is outlined/);
   for (const step of variants(L, 'next-row', 300)) assert.ok(step.figure.n >= 5, 'the generated boards are bigger than the worked one');
 
-  assert.match(flat(fixed(L, 'match-prune').text), /A Sudoku is one: its empty cells are filled with digits, one by one, so that no digit repeats in a row, a column or a box/);
+  const mixed = fixed(L, 'match-prune');
+  assert.deepEqual(mixed.buckets, ['Rule it out', 'Keep looking']);
+  assert.deepEqual(mixed.items.slice(0, 2).map((o) => o.bucket), [1, 0]);
+  for (const item of mixed.items.slice(2)) {
+    const [load, ...parcels] = ints(item.text);
+    assert.equal(item.bucket, Number(subsetsOf(parcels).some((set) => load + sum(set) === 15)), item.text);
+  }
 });
 
 test('teach before you ask, greedy: the cashier\'s rule run once, a worked trap, and the swap behind earliest finish', () => {
@@ -2437,7 +2514,7 @@ test('teach before you ask, greedy: the cashier\'s rule run once, a worked trap,
   assert.ok(at(L, 'make-change') < at(L, 'name-it') && at(L, 'name-it') < at(L, 'greedy-run'));
   assert.match(raw(L, 'name-it').text, /\*\*greedy algorithm\*\*/);
 
-  const trap = teaches(L, 'teach-hold-back', 'fewest', [/\*\*hold back on the biggest coin\*\*/, /is called a \*\*counterexample\*\*/, /\*\*A greedy rule needs a reason, not just a good feeling\.\*\*/]);
+  const trap = teaches(L, 'teach-hold-back', 'fewest', [/\*\*hold back on the biggest coin\*\*/, /is called a \*\*counterexample\*\*/, /with every set of coins/]);
   assert.ok(at(L, 'beat-greedy') < at(L, 'teach-hold-back'), 'it follows the discovery it explains');
   assert.ok(at(L, 'teach-hold-back') < at(L, 'smallest-fail'), '"counterexample" is explained before the hunt for one');
   const m = /Coins of 1, 5 and 8\. Pay 15\. - Greedy: ([\d +]+)\. \*\*(\d) coins\.\*\* - With no 8 at all: ([\d +]+)\. \*\*(\d) coins\.\*\*/.exec(flat(trap.text));
@@ -2447,10 +2524,10 @@ test('teach before you ask, greedy: the cashier\'s rule run once, a worked trap,
   assert.deepEqual([ints(m[3]), sum(ints(m[3])), fewestCoins([1, 5, 8], 15)], [[5, 5, 5], 15, 3]);
   assert.deepEqual([trap.figure.coins, trap.figure.target, trap.figure.paid, trap.figure.static], [[1, 5, 8], 15, [8, 5, 1, 1], true]);
   for (const step of variants(L, 'fewest', 300)) assert.ok(!/coins of \*\*1, 5 and 8\*\*/.test(flat(step.text)), 'the generated step never uses the coins of the worked example');
-  assert.match(flat(trap.text), /With 1, 5, 10 and 25 the greedy rule has none\. With 1, 3 and 4 it has one at 6/);
+  assert.match(flat(trap.text), /With 1, 3 and 4, paying 7 as 4 \+ 3 is optimal/);
   assert.ok(greedyCoins([1, 3, 4], 6).length > fewestCoins([1, 3, 4], 6));
 
-  const swap = teaches(L, 'teach-exchange', 'why-finish', [/\*\*exchange argument\*\*/, /Swap E for D, the meeting that finishes earliest/, /It can be \*\*proved\*\*/]);
+  const swap = teaches(L, 'teach-exchange', 'why-finish', [/\*\*exchange argument\*\*/, /Swap E for D, the meeting that finishes earliest/, /we can \*\*prove\*\*/]);
   assert.ok(at(L, 'three-rules') < at(L, 'teach-exchange'), 'it follows the three runs it explains');
   const meetings = swap.figure.meetings;
   const by = Object.fromEntries(meetings.map((x) => [x.id, x]));
@@ -2485,7 +2562,12 @@ test('teach before you ask, dynamic programming: a worked count of calls, a work
   assert.match(flat(table.text), /4 additions instead of 15 calls/);
   assert.equal(forgetfulFib(6).total, 15);
   assert.ok(at(L, 'teach-table') < at(L, 'no-overlap') && at(L, 'name-it') < at(L, 'classify'));
-  assert.match(raw(L, 'name-it').text, /\*\*Memoisation\*\*[\s\S]*\*\*Dynamic programming\*\*/);
+  assert.match(raw(L, 'name-it').text, /\*\*dynamic programming\*\*[\s\S]*Top down with memoisation[\s\S]*Bottom up with tabulation/);
+  const why = fixed(L, 'why-add');
+  assert.deepEqual([walkRoutes(4, 3, [], 2, 2), walkRoutes(4, 3, [], 3, 1), walkRoutes(4, 3, [], 3, 2)], [6, 4, 10]);
+  assert.match(why.text, /add 6 and 4/);
+  assert.match(correctOf(why)[0].text, /last step/);
+  assert.deepEqual(fixed(L, 'classify').items.map((it) => it.bucket), [0, 0, 1, 1, 2, 2]);
 
   const routes = teaches(L, 'teach-routes', 'grid-paths', [/\*\*last step\*\*/, /from the cell above or from the cell on the left, never both/, /\*\*routes to a cell = cell above \+ cell on its left\*\*/]);
   assert.ok(at(L, 'teach-routes') < at(L, 'why-add'));
@@ -2495,6 +2577,7 @@ test('teach before you ask, dynamic programming: a worked count of calls, a work
   assert.match(flat(routes.text), /Row 2: 1 \+ 1 = 2, then 1 \+ 2 = 3\. Row 3: 2 \+ 1 = 3, then 3 \+ 3 = \*\*6\*\* routes to the far corner/);
   assert.deepEqual(Grid.tableOf(routes.figure).truth, [1, 1, 1, 1, 2, 3, 1, 3, 6]);
   for (const step of variants(L, 'paths-table')) {
+    assert.equal(step.widget.guided, false, 'the review grid does not supply the addition rule');
     assert.equal(step.widget.closed.length, 1, 'a generated grid always has a closed cell, so it is never the worked grid');
     assert.match(flat(step.text), /no route may pass through it, so it counts as 0\./);
   }
@@ -2557,7 +2640,23 @@ test('teach before you ask, weighted paths: route lengths, a worked run of Dijks
     assert.equal(v.labels[id], via === Infinity ? '∞' : via, `label of ${id}`);
   }
   assert.deepEqual([v.labels.D, v.labels.E, v.labels.F, v.labels.G, truth.D], [8, 12, 13, '∞', 8]);
-  assert.match(flat(fin.text), /A, C and B are settled, and D has the smallest unsettled label: 8\. That is the best way into D straight from a settled place\. Any other route has to pass through another unsettled place first: E \(label 12\) or F \(label 13\)/);
+  assert.match(flat(fin.text), /first unsettled town.*D \(8\), E \(12\) or F \(13\)/);
+  assert.match(flat(fin.text), /Going through D costs 8 \+ 2 = 10/);
+  assert.ok(v.labels.E > truth.E, 'the current label can exceed the true distance');
+  assert.equal(truth.E, 10);
+  // For every actual route, only its prefix up to the first unsettled place
+  // is guaranteed to be at least the label of that first place.
+  const firsts = new Set();
+  for (const { path, cost } of simpleRoutes(v.nodes, v.edges, 'A')) {
+    if (path.at(-1) !== 'D') continue;
+    const first = path.findIndex((place) => !v.settled.includes(place));
+    const prefix = path.slice(1, first + 1).reduce((d, next, i) => d + roadLength(v.edges, path[i], next), 0);
+    const label = v.labels[path[first]];
+    firsts.add(path[first]);
+    assert.ok(8 <= label && label <= prefix && prefix <= cost);
+  }
+  assert.deepEqual([...firsts].sort(), ['D', 'E', 'F']);
+  assert.match(correctOf(fixed(L, 'why-closest'))[0].text, /unsettled town with a label of 7 or less/);
   assert.match(flat(raw(L, 'read-route').text), /Work backwards from G: the route comes in from the neighbour whose label plus its road gives exactly G's label/);
 });
 
@@ -2573,7 +2672,7 @@ test('teach before you ask, hashing: the rule worked on one word, and collisions
   assert.ok(at(L, 'place-keys') < at(L, 'name-it') && at(L, 'name-it') < at(L, 'which-slot'));
   assert.match(raw(L, 'name-it').text, /\*\*hash function\*\*[\s\S]*\*\*hash table\*\*/);
 
-  const chain = teaches(L, 'teach-collisions', 'pigeonhole', [/are a \*\*collision\*\*/, /\*\*chaining\*\*: each slot holds a short list/, /More keys than slots always means a collision: the \*\*pigeonhole principle\*\*/]);
+  const chain = teaches(L, 'teach-collisions', 'pigeonhole', [/are a \*\*collision\*\*/, /\*\*chaining\*\*\. Each slot holds a list/, /More keys than slots always means a collision: the \*\*pigeonhole principle\*\*/]);
   assert.ok(at(L, 'collisions') < at(L, 'teach-collisions') && at(L, 'teach-collisions') < at(L, 'lookup-cost'));
   assert.deepEqual([chain.figure.mode, chain.figure.slots, chain.figure.find, chain.figure.keys], ['view', 7, 'DIG', [...H.FIRST_WORDS, ...H.MORE_WORDS]]);
   const table = Array.from({ length: 7 }, () => []);
@@ -2585,9 +2684,10 @@ test('teach before you ask, hashing: the rule worked on one word, and collisions
   for (const step of variants(L, 'pigeonhole')) assert.ok(!/\*\*3 slots\*\*/.test(flat(step.text)), 'the generated step never asks about the 3 slots of the worked case');
   for (const key of table.flat()) assert.ok(chain.figure.alt.includes(key));
 
-  // the worked line in the load-factor question uses numbers the generator cannot produce
+  const load = teaches(L, 'teach-load', 'load-factor', [/12 keys in 60 slots give 12 ÷ 60 = 0\.2\./]);
+  assert.match(flat(load.text), /other 48 are empty.*other 59 are empty/);
   for (const step of variants(L, 'load-factor')) {
-    assert.match(flat(step.text), /For example, 12 keys in 60 slots give 12 ÷ 60 = 0\.2\./);
+    assert.doesNotMatch(flat(step.text), /keys divided by|÷/);
     assert.ok(Math.abs(step.answer - 0.2) > 0.01 && !/\*\*60 slots\*\*/.test(flat(step.text)));
   }
   assert.equal(12 / 60, 0.2);
@@ -2607,19 +2707,22 @@ test('teach before you ask, hard problems: a worked count, a worked check, the o
   assert.match(flat(count.text), /with 3 other towns the orders are counted 3 × 2 × 1/);
   // three towns are below the range of the generated step: its own test pins that range to 4 … 8
 
-  const check = teaches(L, 'teach-check', 'verify', [/\*\*finding\*\* a shortest round trip/, /\*\*Checking\*\* a trip that somebody proposes/, /the claim is \*\*proved\*\*/]);
+  const check = teaches(L, 'teach-check', 'verify', [/\*\*finding\*\* a shortest round trip/, /\*\*checking\*\* a proposed trip/, /the claim is \*\*proved\*\*/]);
   const towns = check.figure.towns;
   assert.equal(check.figure.tour.join(''), 'ABCEDGF');
   const legs = check.figure.tour.map((id, i) => straight(towns, id, check.figure.tour[(i + 1) % 7]));
   assert.ok(flat(check.text).includes(`"There is a round trip of at most 115 km."`));
   assert.ok(flat(check.text).includes(`Add up its legs: ${legs.join(' + ')} = ${sum(legs)} km. That is within 115 km`), flat(check.text));
   assert.ok(sum(legs) === 110 && sum(legs) <= 115 && 130 > 115);
-  assert.match(flat(check.text), /A trip of 130 km would prove nothing: a different trip might still be short enough/);
+  assert.match(flat(check.text), /trip of 130 km also fails the limit, but a different trip might still fit/);
   assert.ok(Math.max(...legs) > 15, 'the generated step draws legs of 3 to 15 km, so it can never show this trip');
   for (const leg of legs) assert.ok(check.figure.alt.includes(String(leg)));
 
   // the two other hard problems are presented before the sorting step asks about them
-  teaches(L, 'p-np', 'sort-p-np', [/\*\*P\*\* is the class of problems that can be \*solved\* fast/, /\*\*NP\*\* is the class of problems whose proposed answers can be \*checked\* fast/, /Can a map be coloured with three colours so that neighbouring countries differ\?/, /Do these parcels fit into a given number of vans\?/, /no known fast way of \*finding\* an answer/]);
+  teaches(L, 'p-np', 'sort-p-np', [/\*\*yes-or-no questions\*\*/, /polynomial time/, /every yes has evidence/]);
+  const pack = teaches(L, 'teach-existence', 'sort-p-np', [/9 kg/, /6 kg each/, /No polynomial-time decision method is known/]);
+  assert.match(pack.text, /no packing fits/);
+  for (const van of subsetsOf([6, 6, 6])) assert.ok(sum(van) > 9 || 18 - sum(van) > 9);
   assert.ok(at(L, 'teach-check') < at(L, 'p-np'));
   teaches(L, 'np-complete', 'one-falls', [/\*\*NP-complete\*\*/]);
   assert.ok(at(L, 'np-complete') < at(L, 'careful'));
@@ -2629,7 +2732,7 @@ test('teach before you ask, hard problems: a worked count, a worked check, the o
   assert.match(flat(boom.text), /For 15 towns it needs 43,589,145,600 ÷ 1,000,000,000 seconds: about 44 seconds\. A year has about 32 million seconds\./);
   assert.equal(Math.round((365.25 * 86400) / 1e6), 32);
 
-  const heur = teaches(L, 'teach-heuristic', 'practice', [/\*\*heuristic\*\*: quick, usually good, and with no promise of the best answer/, /\*\*greedy\*\* algorithm/, /takes what looks best right now and never goes back/]);
+  const heur = teaches(L, 'teach-heuristic', 'practice', [/\*\*heuristic\*\*/, /\*\*greedy\*\* algorithm/, /105 km.*130 km.*25 km/]);
   assert.ok(at(L, 'nearest') < at(L, 'teach-heuristic'), 'it follows the run it names');
   assert.equal(heur.figure.tour.join(''), 'ACBEDFG');
   const trip = heur.figure.tour.map((id, i) => straight(heur.figure.towns, id, heur.figure.tour[(i + 1) % 7]));
@@ -2645,7 +2748,7 @@ test('teach before you ask, hard problems: a worked count, a worked check, the o
 test('every generated step of the course is re-solved somewhere in this file', () => {
   const generated = [];
   for (const [id, lesson] of Object.entries(lessons)) for (const step of lesson.steps) if (typeof step.gen === 'function') generated.push(`${id}/${step.id}`);
-  assert.equal(generated.length, 17);
+  assert.equal(generated.length, 19);
   const missing = generated.filter((name) => !TESTED.has(name));
   assert.deepEqual(missing, [], `generated steps without a test: ${missing.join(', ')}`);
   for (const name of TESTED) assert.ok(generated.includes(name), `${name} is tested but no longer exists`);

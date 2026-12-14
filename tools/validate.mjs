@@ -25,7 +25,7 @@ import { checkCodeStep } from '../src/lang/check-code-step.js';
 import { normalizeLesson, resolveStep, answerInputMode, GRADED_TYPES } from '../src/player/normalize.js';
 import { makeRng } from '../src/core/rng.js';
 import { extractMath, mathError, mdText } from '../src/core/markdown.js';
-import { markdownToSpoken } from '../src/core/speech-text.js';
+import { markdownToSpoken, spokenOption } from '../src/core/speech-text.js';
 import { equivalent } from '../src/core/mathexpr.js';
 import { coverKeys } from '../src/ui/covers.js';
 import { ICONS } from '../src/ui/icons.js';
@@ -251,16 +251,14 @@ function checkConcreteStep(where, step) {
     case 'multi': {
       const texts = step.options.map((o) => o.text.trim());
       if (new Set(texts).size !== texts.length && !step.options.some((o) => o.figure)) err(where, `duplicate option text: ${JSON.stringify(texts)}`);
-      if (!step.options.some((o) => o.figure)) {
-        // Native voices often ignore case and punctuation. Catch equivalent
-        // wording before the player adds A, B, C or shuffles the choices.
-        const norm = (s) => s.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.?!]$/, '');
-        const spoken = step.options.map((o) => norm(markdownToSpoken(o.spoken || o.text)));
-        const labels = step.options.map((o) => norm(o.spoken || (o.text.includes('$') ? mdText(o.text) : o.text)));
-        for (const [kind, names] of [['Read aloud', spoken], ['accessible name', labels]]) {
-          const i = names.findIndex((s, i) => !s || names.indexOf(s) < i);
-          if (i !== -1) err(where, `option ${i + 1} has an empty or repeated ${kind} (“${names[i]}”)`);
-        }
+      // Native voices often ignore case and punctuation. Catch equivalent
+      // wording before the player adds A, B, C or shuffles the choices.
+      const norm = (s) => s.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.?!]$/, '');
+      const spoken = step.options.map((o) => norm(markdownToSpoken(spokenOption(o))));
+      const labels = step.options.map((o) => norm(o.spoken || (o.text.includes('$') ? mdText(o.text) : o.text) || o.figure?.alt || ''));
+      for (const [kind, names] of [['Read aloud', spoken], ['accessible name', labels]]) {
+        const i = names.findIndex((s, i) => !s || names.indexOf(s) < i);
+        if (i !== -1) err(where, `option ${i + 1} has an empty or repeated ${kind} (“${names[i]}”)`);
       }
       for (const o of step.options) if (o.figure && !widgetExists(o.figure.type)) err(where, `option figure uses unknown widget "${o.figure.type}"`);
       if (step.type === 'choice' && step.options.length > 6) warn(where, `${step.options.length} options is a lot for one question`);
@@ -364,7 +362,7 @@ async function checkLesson(course, meta) {
       // Variety can sit in the wording, the answer, the options, the blanks, or the figure and widget.
       if (isGen) {
         const plain = (v) => { try { return JSON.stringify(v, (key, val) => (typeof val === 'function' ? undefined : val)); } catch { return ''; } };
-        seen.add(JSON.stringify([step.text, step.answer, (step.options || []).map((o) => o.text), step.template, (step.blanks || []).map((b) => b.answers || b.answer),
+        seen.add(JSON.stringify([step.text, step.answer, (step.options || []).map((o) => [o.text, plain(o.figure)]), step.template, (step.blanks || []).map((b) => b.answers || b.answer),
           plain(step.figures), plain(step.widget), step.pairs, step.items, step.solution && plain(step.solution)]));
       }
       if (k === 0) {

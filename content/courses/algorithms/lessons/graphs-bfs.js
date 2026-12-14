@@ -237,22 +237,14 @@ export default {
     {
       id: 'why-shortest',
       type: 'choice',
-      text: `
-        BFS meets node T for the first time while it is exploring a node of layer 3, so it gives T the distance 4.
-
-        **How can we be sure that no route to T has fewer than 4 steps?**
-      `,
+      text: 'A breadth-first search (BFS) first discovers T from a node in layer 3. That gives a four-edge route to T. **Which fact rules out a shorter route?**',
       options: [
-        { text: 'A shorter route would have put T into an earlier layer, and BFS finished those layers first', correct: true },
-        { text: 'BFS tries the longest routes first', why: 'The opposite: it spreads outwards from the start, so short routes are found before long ones.' },
-        { text: 'T has only one edge', why: 'T may have many edges. What matters is which layer its neighbours are in.' },
-        { text: 'We cannot be sure; BFS only finds *a* route', why: 'BFS does better than that: the first time it reaches a node is always along a shortest route.' },
+        { text: 'All nodes through layer 2 have been explored', correct: true },
+        { text: 'Every neighbour of T belongs to layer 3', why: 'T could also have neighbours in layer 4 or 5. The first discovery tells us about the closest possible neighbour.' },
+        { text: 'Only one node in layer 3 can lead to T', why: 'Several four-edge routes could reach T. A tie would still allow the distance to be four.' },
+        { text: 'The search has visited every node in the graph', why: 'Some nodes may still be waiting. We only need to account for possible shorter routes.' },
       ],
-      explain: `
-        If T could be reached in 3 steps, one of its neighbours would be in layer 2, and T would have been found while layer 2 was being explored.
-
-        BFS finishes each layer before it starts the next, so the first time it meets a node is always by a shortest route.
-      `,
+      explain: 'Suppose there were a route of three edges or fewer. Just before T it would visit a neighbour of T in layer 0, 1 or 2. Exploring that neighbour would already have revealed T. All those layers are finished, so no such route exists.',
     },
     {
       id: 'teach-queue',
@@ -277,7 +269,7 @@ export default {
       id: 'queue-trace',
       type: 'choice',
       text: `
-        BFS is running. Its queue holds **C, D, E**, with C at the front. It explores C and finds two new nodes, F and G.
+        BFS is running. Its queue holds **C, D, E**, with C at the front. It explores C and finds two new nodes, first F and then G.
 
         **What does the queue hold now?**
       `,
@@ -300,7 +292,7 @@ export default {
       stretch: true,
       title: 'BFS for a machine',
       text: `
-        Here is breadth-first search in five lines. A "new" neighbour is one that has not been found yet, and "while" repeats its indented lines for as long as its test is true.
+        Here is breadth-first search in five lines. Mark a node as found when it joins the queue, including the start. A "new" neighbour has never joined, and "while" repeats its indented lines for as long as its test is true.
 
         **Put the lines in order.**
       `,
@@ -316,9 +308,9 @@ export default {
         'Inside the loop: first take a node out, then look at its neighbours.',
       ],
       explain: `
-        Take from the front, add to the back, stop when the queue is empty. Every node enters the queue once, and every edge is looked at from each of its two ends.
+        Take from the front and add to the back. Marking nodes as soon as they join prevents duplicates. Each reachable node enters the queue once. An island with no connection to the start will never enter it.
 
-        So the work grows in proportion to the size of the graph: nodes plus edges.
+        With a list of neighbours for each node, we look at each reachable edge from both ends. Count the reachable nodes plus their edges to estimate the work.
       `,
     },
     {
@@ -346,11 +338,11 @@ export default {
     {
       id: 'teach-fewest',
       type: 'info',
-      title: 'Fewest edges, not shortest distance',
+      title: 'When each edge costs the same',
       text: `
-        BFS finds the route with the **fewest edges**. That is the shortest route only when every edge counts the same: one hand-over between friends, one move in a board game, one hop from one computer to the next.
+        BFS finds a route with the **fewest edges** to any reachable node. If each move costs one point, that route also costs the fewest points.
 
-        When edges have different lengths or costs, like the kilometres on these roads, the fewest edges need not be the best route. Then you need a method that adds the lengths up, such as **Dijkstra's algorithm**. It also spreads outwards from the start, but in order of distance instead of layer by layer.
+        When edges have different lengths or costs, a route with more edges may be cheaper. For nonnegative costs we can use **Dijkstra’s algorithm**. It adds up the costs and expands from the start in order of total cost. On these roads a two-edge trip saves 5 km.
       `,
       figure: { ...roadsFigure(), caption: 'Fewest edges: the single road, 12 km. Shortest distance: through C, 7 km.' },
     },
@@ -358,26 +350,22 @@ export default {
       id: 'uses',
       type: 'multi',
       review: true,
-      text: 'Which of these questions can plain BFS answer directly?',
+      text: 'For each network, one link between two places counts as one edge. **Which goals can ordinary breadth-first search guarantee** when a route exists?',
       options: [
-        { text: 'The fewest clicks needed to get from one web page to another', correct: true },
-        { text: 'The fewest introductions needed to reach a stranger through friends of friends', correct: true },
-        { text: 'The fewest stops between two stations on a metro map', correct: true },
-        { text: 'The fastest route by car when roads have different speed limits', why: 'Here the edges cost different amounts of time. BFS treats every edge as one step.' },
-        { text: 'The cheapest combination of flights between two cities', why: 'Ticket prices differ from flight to flight. BFS would only find the route with the fewest flights.' },
+        { text: 'Minimise clicks between pages joined by links', correct: true },
+        { text: 'Minimise travel time on roads with different driving times', why: 'One slow road could take longer than two quick ones.' },
+        { text: 'Minimise introductions along a chain of friends', correct: true },
+        { text: 'Minimise fare on flights with different ticket prices', why: 'One direct flight could cost more than two flights with a change.' },
+        { text: 'Minimise flights when each link is one flight', correct: true },
       ],
-      explain: `
-        Clicks, introductions and stops all count **edges**, and each edge counts once. That is exactly what BFS measures.
-
-        Driving times and ticket prices put a different cost on every edge, and BFS knows nothing about costs.
-      `,
+      explain: 'A click, an introduction or a flight each costs one step in its network. That makes the number of steps the quantity to minimise. Minutes and prices can vary from one edge to the next. Two flights might cost £90 together while a direct flight costs £150.',
     },
   ],
   recap: [
     'A **graph** is a set of nodes joined by edges: people and friendships, towns and roads, pages and links.',
     '**Breadth-first search** explores in layers: the start, its neighbours, their new neighbours, and so on.',
     'A **queue** (first in, first out) keeps the layers in order.',
-    'BFS finds the route with the **fewest edges**. With edges of different lengths, you need a different algorithm.',
+    'BFS minimises the number of edges. For different edge costs, check whether the goal is to minimise steps or total cost.',
   ],
   next: 'That is the end of the course. You can now read an algorithm, run it by hand, and say how its work grows. Next in the path is Python II, where you write longer programs of your own. Algorithms II then picks up where this course stops.',
 };

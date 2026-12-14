@@ -23,6 +23,7 @@
  *   given: [3, 4]          // further cells shown already filled: cell numbers along the row (fib: k, coins: the amount),
  *                          // or [row, col] pairs for paths, or 'edges' (paths: the whole top row and left column)
  *   ordered: true,         // a cell opens only when every cell it reads from is filled
+ *   guided: true,          // false for independent practice: hide dependencies, rules and correctness until Check
  *   mark: true,            // a filled cell that does not follow from the cells it reads is marked once the learner moves on
  *   hide: [7],             // static pictures: cells printed as "?" (same addressing as `given`)
  *   static: false,         // true: a picture with every other cell filled in
@@ -131,7 +132,8 @@ export default function create(spec, env) {
   const { kind, rows, cols, cells, truth } = t;
   const isStatic = !!spec.static || env.compact;
   const ordered = spec.ordered !== false;
-  const marking = spec.mark !== false;
+  const guided = spec.guided !== false;
+  const marking = guided && spec.mark !== false;
   let readOnly = !!env.readOnly;
   let entered = cells.map(() => null);
   let selected = null;
@@ -230,6 +232,9 @@ export default function create(spec, env) {
 
   function hint() {
     const st = getState();
+    if (!guided && !readOnly) {
+      return [st.complete ? 'Table filled. Check when you’re ready.' : 'Tap an open cell and enter its value.', ''];
+    }
     if (st.correct) return ['Every cell is filled, and each one follows from the cells before it.', 'good'];
     if (selected == null) {
       if (marking && cells.some(breaksRule)) return ['A marked cell does not follow from the cells it reads. Tap it and work it out again.', 'bad'];
@@ -251,7 +256,7 @@ export default function create(spec, env) {
   /* --------------------------------------------------------------- render */
   function render() {
     const st = getState();
-    const reads = new Set(selected != null && !isStatic ? cells[selected].reads : []);
+    const reads = new Set(guided && selected != null && !isStatic ? cells[selected].reads : []);
     gLinks.replaceChildren();
     cells.forEach((cell, i) => {
       const el = els[i];
@@ -261,7 +266,7 @@ export default function create(spec, env) {
       const flagged = !isStatic && marking && !isSel && breaksRule(cell);
       let fill = 'var(--surface)';
       if (cell.closed) fill = 'var(--sunken)';
-      else if (st.correct && !isStatic) fill = hue('green', 'soft');
+      else if ((guided || readOnly) && st.correct && !isStatic) fill = hue('green', 'soft');
       else if (flagged) fill = hue('red', 'soft');
       else if (reads.has(i)) fill = hue('blue', 'soft');
       else if (cell.given || isStatic) fill = cell.hidden ? hue('yellow', 'soft') : 'var(--sunken)';
@@ -280,7 +285,7 @@ export default function create(spec, env) {
         el.g.setAttribute('aria-label', `Cell for ${nameOf(cell)}: ${v == null ? (open ? 'empty' : 'not open yet') : v}${flagged ? ', does not follow from the cells it reads' : ''}${isSel ? ', selected' : ''}`);
       }
     });
-    if (selected != null && !isStatic && kind === 'paths') {
+    if (guided && selected != null && !isStatic && kind === 'paths') {
       const to = els[selected];
       for (const i of cells[selected].reads) {
         const from = els[i];
@@ -331,8 +336,8 @@ export default function create(spec, env) {
       if (next > 999) return;
       entered[selected] = next;
     }
-    // a cell that depended on this one may now have to close again
-    if (ordered) for (const cell of cells) if (!cell.given && entered[cell.index] != null && !cell.reads.every((i) => valueAt(i) != null)) entered[cell.index] = null;
+    // Keep later entries through a correction. Cells stay locked while an input
+    // is blank. On refilling it, the learner can inspect any affected entries.
     play('tick');
     changed();
   }

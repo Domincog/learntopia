@@ -9,43 +9,41 @@ export default {
       id: 'hook',
       type: 'choice',
       mode: 'predict',
-      title: 'The 1 hour 30 minutes trap',
+      title: 'A train journey',
       text: `
         A train travels at a steady **80 km/h** for **1 hour and 30 minutes**. How far does it travel?
       `,
       shuffle: false,
       options: [
-        { text: '104 km', why: 'You caught the classic trap: 80 × 1.3 = 104, which treats 30 minutes as 0.3 hours! Because an hour has 60 minutes (not 100), 30 minutes is 0.5 hours.' },
+        { text: '104 km', why: 'Multiplying by 1.3 allows 0.3 × 60 = 18 extra minutes. The train has another 12 minutes to travel.' },
         { text: '110 km', why: '80 + 30 adds speed and minutes directly—they have different units.' },
         { text: '120 km', correct: true },
         { text: '160 km', why: '160 km is 2 full hours at 80 km/h.' },
       ],
-      explain: `
-        **120 km.** An hour has **60 minutes**, not 100—so **30 minutes = 30/60 = 0.5 hours** (half an hour), NOT 0.3 hours! In 1 hour the train goes 80 km; in the extra half hour it goes 40 km: **80 + 40 = 120 km**.
-      `,
+      explain: 'In the first hour the train covers 80 km. The next 30 minutes are half an hour, so add another 40 km. That makes **120 km**.',
     },
     {
       id: 'teach-speed-time',
       type: 'info',
-      title: 'Distance = Speed × Time (and clean minute fractions)',
-      text: r`
-        **Speed** means *distance covered per unit of time* (such as **km/h**, kilometres per hour). The three versions are all the same relationship:
+      title: 'Match the clock to the speed',
+      text: `
+        A van going **60 kilometres per hour** covers 60 km in an hour. The shorthand is **60 km/h**. At that speed, how far does it go in 1 hour 45 minutes?
 
-        $$ \text{Distance} = \text{Speed} \times \text{Time} \qquad \text{Time} = \frac{\text{Distance}}{\text{Speed}} \qquad \text{Speed} = \frac{\text{Distance}}{\text{Time}} $$
+        Use hours because the speed is given per hour. A speed in metres per minute would need minutes instead.
 
-        Before multiplying or dividing, **always convert minutes into a fraction of an hour** (out of 60):
+        | Minutes | Part of an hour |
+        |---|---|
+        | 15 | One quarter |
+        | 20 | One third |
+        | 30 | One half |
+        | 45 | Three quarters |
 
-        | Minutes | Fraction of 1 hour | Decimal |
-        |:--:|:--:|:--:|
-        | 15 min | $\frac{1}{4}$ h | 0.25 h |
-        | 20 min | $\frac{1}{3}$ h | — |
-        | 30 min | $\frac{1}{2}$ h | 0.5 h |
-        | 45 min | $\frac{3}{4}$ h | 0.75 h |
+        **Distance = speed × time.** In the first hour the van covers 60 km. In the last 45 minutes it covers three quarters of 60, another 45 km. Together that is **105 km**.
 
-        :::example
-        - **Finding distance:** At **60 km/h** for **1 hour 45 minutes**, 45 min is $\frac{3}{4}$ hour. $60 \times 1 = 60\text{ km}$, and $\frac{3}{4}$ of $60 = 45\text{ km}$, so total = **$60 + 45 = 105\text{ km}$**.
-        - **Finding time in minutes:** At **90 km/h**, how long to go **30 km**? $\text{Time} = \frac{30}{90} = \frac{1}{3}\text{ hour}$, and $\frac{1}{3}$ of $60\text{ min} =$ **20 minutes**!
-        :::
+        You can work out either of the other quantities too.
+
+        - **Time = distance ÷ speed.** At 90 km/h, 30 km takes 30 ÷ 90 of an hour. A third of 60 minutes is **20 minutes**.
+        - **Average speed = distance ÷ time.** A trip of 150 km in 3 hours averages **50 km/h**.
       `,
     },
     {
@@ -213,22 +211,23 @@ export default {
     {
       id: 'teach-averages',
       type: 'info',
-      title: 'Averages: always jump to the TOTAL first',
-      text: r`
-        The **average** (arithmetic **mean**) of a list of numbers is their **sum divided by how many numbers there are**:
+      title: 'What does the next score have to cover?',
+      text: `
+        The **mean** is the amount each person or item would get if the total were shared equally.
 
-        $$ \text{Average} = \frac{\text{Total}}{\text{Count}} \qquad \text{or rearranged:} \qquad \text{Total} = \text{Average} \times \text{Count} $$
+        **Mean = total ÷ count**
 
-        On aptitude tests, the second form (**Total = Average × Count**) solves missing-score puzzles immediately!
+        If you know the mean, you can undo that division.
 
-        :::example
-        A candidate's average across **4 tests** is **78**. What score on the **5th test** raises their average to **80**?
-        1. Total after 4 tests: **4 × 78 = 312**.
-        2. Target total after 5 tests: **5 × 80 = 400**.
-        3. Needed 5th score: **400 − 312 = 88**!
-        :::
+        **Total = mean × count**
 
-        *(Mental shortcut: to lift 4 older tests by +2 each takes +8, plus the 80 for the 5th test = **88**!)*
+        Suppose your first four test scores average 78. You want an average of 80 after the fifth test. Would scoring 80 be enough?
+
+        - So far you have **4 × 78 = 312** points.
+        - You need **5 × 80 = 400** points.
+        - That leaves **400 − 312 = 88** for the last test.
+
+        The first four scores averaged two points below the target. Your last score needs to cover that eight-point gap as well as its own 80 points.
       `,
     },
     {
@@ -263,24 +262,22 @@ export default {
     {
       id: 'teach-avg-speed-trap',
       type: 'info',
-      title: 'The round-trip average-speed trap',
+      title: 'When can you average two speeds?',
       text: `
-        Never average two speeds directly over a round trip! Always compute **Total Distance ÷ Total Time**.
+        You drive **120 km** at **60 km/h**, then **120 km** at **40 km/h**. The first leg takes **2 hours** and the second takes **3**.
 
-        :::example
-        Suppose you drive **120 km** out at **60 km/h** and **120 km** back at **40 km/h**:
-        - Outward time: **120 ÷ 60 = 2 hours**
-        - Return time: **120 ÷ 40 = 3 hours**
-        - Total distance = **240 km**, total time = **5 hours**
-        - Average speed = **240 ÷ 5 = 48 km/h** — **NOT** 50 km/h!
-        :::
+        Your average speed is **total distance ÷ total time**. You covered 240 km in 5 hours, so you averaged **48 km/h**. You spent longer at the lower speed.
 
-        Why is it lower than the midpoint (50)? Because you spent **more time** (3 hours vs 2 hours) driving at the *slower* speed!
+        Try the same speeds for **one hour each**. You cover 60 km and 40 km in 2 hours. Now you average **50 km/h**, halfway between the two speeds. When the times match, each speed counts equally.
       `,
     },
     {
       id: 'prac-avg-speed-trap',
-      type: 'choice',
+      keyboard: 'full',
+      type: 'numeric',
+      plain: true,
+      unit: 'km/h',
+      review: true,
       gen: (rng) => {
         const cases = [
           { d: 60, v1: 60, v2: 30, avg: 40, naive: 45, t1: 1, t2: 2 },
@@ -291,43 +288,46 @@ export default {
           { d: 150, v1: 75, v2: 50, avg: 60, naive: 62.5, t1: 2, t2: 3 },
         ];
         const c = rng.pick(cases);
-        const totD = 2 * c.d;
-        const totT = c.t1 + c.t2;
+        const equalTime = rng.bool();
+        const h = rng.pick([1, 2, 3]);
+        const t1 = equalTime ? h : c.t1;
+        const t2 = equalTime ? h : c.t2;
+        const dist1 = t1 * c.v1;
+        const dist2 = t2 * c.v2;
+        const avg = equalTime ? c.naive : c.avg;
+        const dur = h === 1 ? '1 hour' : `${h} hours`;
+        const leg = equalTime ? dur : `${c.d} km`;
+        const first = equalTime
+          ? `In ${dur} at ${c.v1} km/h the van covers ${dist1} km. How far does it go in the second part?`
+          : `The first ${c.d} km take ${t1} ${t1 === 1 ? 'hour' : 'hours'}. How long does the second part take?`;
         return {
-          text: `A courier drives **${c.d} km** out at **${c.v1} km/h** and drives the same **${c.d} km** back at **${c.v2} km/h**. What is the **average speed** for the entire round trip?`,
-          options: [
-            { text: `${c.avg} km/h`, correct: true },
-            { text: `${c.naive} km/h`, why: `Classic trap! ${c.naive} is the midpoint of ${c.v1} and ${c.v2}, which only works when you drive for equal *times*, not equal distances.` },
-            { text: `${c.v2} km/h`, why: 'The average speed must lie strictly *between* the slower and faster speeds.' },
-            { text: `${c.v1 + c.v2} km/h`, why: 'You added the two speeds instead of dividing total distance by total time.' },
-          ],
-          hints: [
-            `Outward time = ${c.d} ÷ ${c.v1} = ${c.t1} h; return time = ${c.d} ÷ ${c.v2} = ${c.t2} h.`,
-            `Total distance = ${totD} km, total time = ${totT} h. Divide ${totD} by ${totT}.`,
-          ],
-          explain: `Total distance = **${totD} km**. Total time = **${c.t1} h + ${c.t2} h = ${totT} hours**. Average speed = **${totD} ÷ ${totT} = ${c.avg} km/h** (lower than ${c.naive} because more time is spent going slowly).`,
+          text: `A van travels for **${leg}** at **${c.v1} km/h**, then for **${leg}** at **${c.v2} km/h**. What is its average speed for the whole trip?`,
+          answer: avg,
+          wrong: cleanWrong(avg, [
+            [equalTime ? c.avg : c.naive, equalTime
+              ? 'That would work for equal distances. Here the van spends the same amount of time at each speed.'
+              : `That gives the two speeds equal time. Check how many hours the slower ${c.d} km actually take.`],
+            [dist1 + dist2, 'That is the total distance. How many hours did it take?'],
+          ]),
+          hints: [first, `You have ${dist1 + dist2} km and ${t1 + t2} hours altogether.`],
+          explain: `The van covers **${dist1} + ${dist2} = ${dist1 + dist2} km** in **${t1} + ${t2} = ${t1 + t2} hours**. That gives **${dist1 + dist2} ÷ ${t1 + t2} = ${avg} km/h**. ${equalTime ? 'Both speeds count equally.' : 'The second part takes longer, so the average is closer to the slower speed.'}`,
         };
       },
     },
     {
       id: 'teach-work-rates',
       type: 'info',
-      title: 'Combined work rates: pick a convenient job size',
+      title: 'Two pipes filling one tank',
       text: `
-        What if **two pipes or machines** work together? Never add or average their times—working together must be **faster** than the fastest machine alone!
+        One pipe fills a tank in **3 hours** and another fills it in **6**. Both run at their usual steady rates when open together. How long do they need?
 
-        Instead of wrestling with fractions, **pick a convenient fake size for the job** that both times divide cleanly into (multiplying the two times always works!):
+        Think of the tank as **6 equal parts**. Six is handy because both 3 and 6 divide into it.
 
-        :::example
-        Pipe A fills a tank in **3 hours**. Pipe B fills the same tank in **6 hours**. How long together?
-        1. Imagine the tank holds **6 litres** (a clean multiple of both 3 and 6).
-        2. Pipe A pours **6 ÷ 3 = 2 litres per hour**.
-        3. Pipe B pours **6 ÷ 6 = 1 litre per hour**.
-        4. Together they pour **2 + 1 = 3 litres per hour**.
-        5. Time to fill 6 litres: **6 ÷ 3 = 2 hours**!
-        :::
+        - The first pipe fills **6 ÷ 3 = 2 parts per hour**.
+        - The second fills **6 ÷ 6 = 1 part per hour**.
+        - Together they fill **3 parts per hour**. All 6 parts take **6 ÷ 3 = 2 hours**.
 
-        *(Notice: 2 hours is strictly faster than Pipe A's 3 hours—always run that sanity check!)*
+        The faster pipe alone takes 3 hours. If you got more than that, check whether you added the times instead of the amounts filled in an hour.
       `,
     },
     {
@@ -358,18 +358,18 @@ export default {
           { noun: 'Machine A', noun2: 'Machine B', verb: 'packs a batch', together: 'pack it together', unitName: 'units' },
         ]);
         return {
-          text: `${kind.noun} alone ${kind.verb} in **${a} hours**. ${kind.noun2} alone ${kind.verb} in **${b} hours**. Working together, how many **hours** do they take to ${kind.together}?`,
+          text: `${kind.noun} alone ${kind.verb} in **${a} hours**. ${kind.noun2} alone ${kind.verb} in **${b} hours**. Both keep their usual pace and share one job. How many **hours** do they need to ${kind.together}?`,
           answer: ans,
           unit: 'hours',
           wrong: cleanWrong(ans, [
-            [a + b, `Working together must be *faster* than either one alone—never add their times! Pick a convenient job size and add their per-hour rates instead.`],
-            [(a + b) / 2, `Averaging ${a} and ${b} gives ${(a + b) / 2} hours, which is slower than ${kind.noun} working all by itself (${a} hours)!`],
+            [a + b, `That gives each a whole job in turn. Here they share one job. How much can both do in an hour?`],
+            [(a + b) / 2, `Averaging ${a} and ${b} gives ${(a + b) / 2} hours. Even ${kind.noun} alone takes only ${a} hours.`],
           ]),
           hints: [
             `Pick a convenient job size of ${jobSize} ${kind.unitName}: ${kind.noun} does ${rateA}/h and ${kind.noun2} does ${rateB}/h.`,
             `Together they do ${rateA} + ${rateB} = ${rateA + rateB} ${kind.unitName}/h. Divide ${jobSize} by ${rateA + rateB}.`,
           ],
-          explain: `Imagine the job is **${jobSize} ${kind.unitName}**. ${kind.noun} does **${rateA}/h** and ${kind.noun2} does **${rateB}/h**, so together they do **${rateA + rateB}/h**. Time = **${jobSize} ÷ ${rateA + rateB} = ${ans} hours** (faster than ${a} hours alone!).`,
+          explain: `Imagine the job is **${jobSize} ${kind.unitName}**. ${kind.noun} does **${rateA}/h** and ${kind.noun2} does **${rateB}/h**, so together they do **${rateA + rateB}/h**. Time = **${jobSize} ÷ ${rateA + rateB} = ${ans} hours**.`,
         };
       },
     },
@@ -386,7 +386,7 @@ export default {
           { n1: 2, a1: 85, n2: 8, a2: 65, ans: 69 },
           { n1: 6, a1: 70, n2: 4, a2: 80, ans: 74 },
           { n1: 3, a1: 75, n2: 2, a2: 85, ans: 79 },
-          { n1: 4, a1: 65, n2: 1, a2: 90, ans: 70 },
+          { n1: 8, a1: 65, n2: 2, a2: 90, ans: 70 },
         ];
         const base = rng.pick(templates);
         const shift = rng.pick([-5, 0, 5, 10]);
@@ -417,10 +417,11 @@ export default {
     },
   ],
   recap: [
-    'Convert minutes to **fractions of 60** ($15\\text{ min} = \\frac{1}{4}$, $20\\text{ min} = \\frac{1}{3}$, $30\\text{ min} = \\frac{1}{2}$, $45\\text{ min} = \\frac{3}{4}$)—never treat 30 min as 0.3 hours.',
-    'For two movers, **add** speeds when moving toward each other and **subtract** speeds when one chases the other.',
-    'For missing-value or combined averages, always convert to **Total = Average × Count** first.',
-    'For combined work (pipes, machines, people), **pick a convenient job size** and add per-hour rates—never add or average the times.',
+    'Match the time unit to the speed. At a speed in km/h, 30 minutes counts as half an hour.',
+    'On the same straight road, two vehicles approaching each other close the gap at the sum of their speeds. In a chase the gap closes at the difference.',
+    'For a missing score, find the total you need with mean × count. Subtract the total you already have.',
+    'For **average speed**, divide total distance by total time. The slower leg of a round trip takes longer when the distances are equal.',
+    'When two machines share a job and keep their usual speeds, add the amounts they do per hour.',
   ],
-  next: 'Next: turn tangled word problems into quick mental steps using backsolving, sum-and-difference, age gaps and currency checks.',
+  next: 'Next, use a total and a difference to work out the individual prices of two items.',
 };

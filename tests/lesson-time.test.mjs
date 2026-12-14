@@ -37,6 +37,19 @@ test('count what the learner reads, including feedback and choices, excluding hi
   assert.ok(timing(code).seconds > timing({ ...code, starter: 'a = 1\nb = 2' }).seconds);
   assert.ok(timing({ ...question, stretch: true }).seconds > timing(question).seconds);
   const activity = (widget) => timing({ type: 'interact', widget, target: { done: true } }).seconds;
+  const withTests = { ...code, tests: [{ stdout: '3' }, { stdout: '4' }] };
+  assert.ok(timing(withTests).seconds > timing(code).seconds);
+  assert.equal(timing({ ...withTests, hidden: [{ stdout: '9' }] }).seconds, timing(withTests).seconds);
+  assert.ok(timing({ ...withTests, showGoal: false }).seconds < timing(withTests).seconds);
+  const print = 'print(1)';
+  const duplicate = { type: 'code', solution: [print, print, print].join('\n'), starter: print, expect: '1\n1\n1' };
+  assert.ok(timing(duplicate).seconds > timing({ ...duplicate, starter: print + '\n' + print }).seconds);
+  const example = (n) => ({ type: 'py-trace', code: `for i in range(${n}):\n    print(i)` });
+  const figure = (f) => timing({ type: 'info', figure: f }).seconds;
+  assert.ok(figure(example(5)) > figure(example(1)));
+  assert.ok(activity(example(5)) > activity(example(1)));
+  assert.ok(activity({ ...example(5), ask: 'next' }) > activity(example(5)));
+  assert.ok(figure({ type: 'py-run', code: code.solution }) > figure({ type: 'py-run', code: print }));
   const quiz = (n) => timing({ type: 'interact', target: { done: true }, widget: { type: 'calibration',
     items: Array(n).fill({ text: 'True or false?', why: 'Read this explanation.' }) } });
   assert.equal(quiz(8).words - quiz(6).words, 12);
@@ -44,6 +57,25 @@ test('count what the learner reads, including feedback and choices, excluding hi
   assert.ok(activity({ type: 'paced-breathing', breaths: 6 }) >= 60);
   assert.ok(activity({ type: 'thought-count', seconds: 90 }) >= 90);
   assert.ok(activity({ type: 'memory-span', rounds: [{ seconds: 12 }, { seconds: 16 }] }) > 28);
+});
+
+test('algorithm estimates count decisions and undo actions on the worked route', async () => {
+  const cost = async (lesson, id) => {
+    const { steps } = await loadLesson('algorithms-2', lesson);
+    const step = steps.find((s) => s.id === id);
+    return stepTime(normalizeStep(step)).seconds;
+  };
+  // Counts checked by solving the two boards independently in algorithms-2-course.
+  assert.equal(await cost('backtracking', 'four-queens'), 2 + 12 + 3 * 8 + 2 * 4);
+  assert.equal(await cost('backtracking', 'six-queens'), 2 + 12 + 3 * 31 + 2 * 25);
+  assert.equal(await cost('backtracking', 'parcels'), 2 + 8 + 3 * 11 + 2 * 6);
+  assert.equal(await cost('dynamic-programming', 'fib-table'), 2 + 8 + 8 * 6);
+  assert.equal(await cost('dynamic-programming', 'grid-paths'), 2 + 8 + 9 * 6);
+  assert.ok(await cost('greedy', 'three-rules') > await cost('greedy', 'meetings-free'));
+  assert.ok(await cost('weighted-paths', 'second-run') > await cost('weighted-paths', 'first-run'));
+  const time = (widget) => stepTime(normalizeStep({ type: 'interact', widget, target: { done: true } })).seconds;
+  assert.equal(time({ type: 'merge-lab', piles: [[1, 2], [3, 4]] }), 2 + 7 + 2 * 3 + 4);
+  assert.equal(time({ type: 'merge-lab', values: [1, 3, 2, 4] }), 2 + 7 + 5 * 3 + 2 * 4);
 });
 
 test('the generator samples different examples and does not depend on a lucky run', () => {
@@ -58,7 +90,7 @@ test('the generator samples different examples and does not depend on a lucky ru
   assert.deepEqual(estimateLesson(lesson), first);
 });
 
-test('visible reading after Check is credited once, hidden tabs never, including across the step cap', () => {
+test('visible reading after Check is credited once, hidden tabs never, including across the idle cap', () => {
   const timer = stepTimer(10, true);
   timer.update(6010, false);
   timer.update(1000010, true);
@@ -71,6 +103,20 @@ test('visible reading after Check is credited once, hidden tabs never, including
   assert.equal(hidden.take(300000), 0);
   hidden.update(301000, true);
   assert.equal(hidden.take(304000), 3000);
+});
+
+test('editing extends a long step without recovering idle or background time', () => {
+  const t = stepTimer(0, true);
+  t.interact(120000);
+  t.interact(240000);
+  assert.equal(t.take(300000), 300000);
+  t.update(330000, false);
+  t.interact(350000); // hidden
+  t.update(900000, true);
+  assert.equal(t.take(1200000), 120000); // 3 minutes in all since the last visible action
+  t.interact(1300000);
+  assert.equal(t.take(1305000), 5000);
+  assert.equal(t.take(1305000), 0);
 });
 
 test('a stable pace needs three first completions in this course, without inflating daily time', () => {

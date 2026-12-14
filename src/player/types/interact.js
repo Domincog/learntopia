@@ -42,6 +42,8 @@ export default async function interact(step, env) {
   const widget = await createWidget(step.widget, {
     rng: env.rng,
     onChange: (state) => {
+      // Editing or resetting a program invalidates the last run.
+      if (step.widget.type === 'py-run' && state.ok == null) { env.onReady(false); return; }
       env.onReady(true);
       if (step.auto && !submitted) {
         let ok = false;

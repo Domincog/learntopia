@@ -75,6 +75,14 @@ Each entry of `tests` (and `hidden`) is one of these:
 - `set` replaces values in the program: the first top-level assignment to
   that name stores your value instead of the one written in the code. That is
   how you test a program that has no functions yet with several inputs.
+- Use `calls: ['subtotal', 'discounted']` when the instructions specifically
+  ask for those helpers. The check observes executed Python functions, including
+  calls through aliases. With `call` it observes only that expression. With
+  `stdout` alone it observes the main program. An unreachable call doesn't count.
+- Use `recursive: true` on a nontrivial test if the task specifically requires
+  a function to call itself. Direct recursion in a helper works too. These
+  checks establish that a call ran. Still test the returned value, including
+  cases that distinguish the intended order of operations.
 - Any test may carry its own `message`, shown when it fails, and a `label`.
 
 Without a custom message the learner is told which test failed, what was

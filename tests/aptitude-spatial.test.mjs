@@ -23,7 +23,7 @@ const LESSONS = [
 const GENERATED = {
   'visual-sequences-rules': ['rev-single-rule-seq', 'rev-dot-perimeter', 'rev-two-rule-seq', 'rev-odd-visual', 'stretch-three-rules'],
   'progressive-matrices': ['rev-latin-matrix', 'rev-prog-matrix', 'rev-visual-add', 'rev-xor-matrix', 'stretch-keep-common'],
-  'rotations-reflections': ['rev-find-rotation', 'rev-spot-mirror-odd', 'rev-180-vs-mirror', 'rev-paper-fold'],
+  'rotations-reflections': ['rev-find-rotation', 'rev-spot-mirror-odd', 'rev-180-vs-mirror', 'rev-paper-fold', 'locate-hole'],
   'cube-nets-3d': ['rev-pick-opposite', 'rev-impossible-cube', 'prac-corner-order-check', 'rev-valid-cube-hard', 'rev-z-rule-pair'],
   'test-strategy-mixed': ['prac-triage-pick', 'rev-strategy-elim', 'rev-mixed-numerical', 'mixed-rates-word', 'rev-mixed-sequence', 'mixed-verbal-logic', 'rev-mixed-spatial'],
 };
@@ -119,7 +119,12 @@ test('visual-sequences-rules: 1-rule, dot, 2-rule, odd-one-out and 3-rule sequen
   eachVariant('visual-sequences-rules', 'rev-odd-visual', (s) => {
     assert.equal(s.options.length, 4);
     distinctFigs(s);
-    rightOpt(s);
+    const odd = cleanCell(rightOpt(s).figure.cell);
+    assert.ok(!s.text.includes(odd.shape));
+    const rest = s.options.filter((o) => !o.correct).map((o) => cleanCell(o.figure.cell));
+    const key = (c) => [c.count, c.fill, c.dot != null && c.dot % 2 === 0].join(',');
+    assert.equal(new Set(rest.map(key)).size, 1);
+    assert.notEqual(key(odd), key(rest[0]));
   });
   eachVariant('visual-sequences-rules', 'stretch-three-rules', (s) => {
     assert.equal(s.options.length, 4);
@@ -191,6 +196,24 @@ test('progressive-matrices: Latin square, progression, visual add, XOR and AND r
   }
 });
 
+test('both example rows distinguish all three overlap rules without naming one in the question', () => {
+  for (const [sid, rule] of [['rev-visual-add', 0], ['rev-xor-matrix', 1], ['stretch-keep-common', 2]]) {
+    eachVariant('progressive-matrices', sid, (s) => {
+      const fig = s.figures[0];
+      assert.doesNotMatch(s.text + ' ' + fig.alt, /addition|xor|intersection|common|cancel/i);
+      assert.equal(new Set(s.options.map((o) => o.figure.alt)).size, 4);
+      for (const [a, b, c] of fig.grid) {
+        const union = [...new Set([...a.lines, ...b.lines])].sort();
+        const both = a.lines.filter((x) => b.lines.includes(x)).sort();
+        const once = union.filter((x) => !both.includes(x));
+        assert.ok(both.length && a.lines.length > both.length && b.lines.length > both.length);
+        const result = c || rightOpt(s).figure.cell;
+        assert.deepEqual([...result.lines].sort(), [union, once, both][rule]);
+      }
+    });
+  }
+});
+
 /* ---- Lesson 18: rotations-reflections ---- */
 test('rotations-reflections: chiral signatures, visual flips and paper-folding layers re-verified', () => {
   const sigOf = (fig) => {
@@ -236,8 +259,20 @@ test('rotations-reflections: chiral signatures, visual flips and paper-folding l
       assert.equal(ans.rot, (orig.rot + 180) % 360);
     }
   }, 12);
+  const seen = new Set();
+  eachVariant('rotations-reflections', 'locate-hole', (s) => {
+    const corners = [[0, 0], [0, 1], [1, 1], [1, 0]];
+    const [, quarter] = /just the \*\*(.*?)\*\* quarter/.exec(s.text);
+    const start = s.figures[0].cell.dot;
+    seen.add([quarter, start].join(','));
+    const [row, col] = corners[start / 2];
+    const target = [quarter.startsWith('top') ? 1 - row : row, quarter.endsWith('left') ? 1 - col : col];
+    assert.deepEqual(corners[rightOpt(s).figure.cell.dot / 2], target);
+    assert.deepEqual(s.options.map((o) => o.figure.cell.dot).sort(), [0, 2, 4, 6]);
+  });
+  assert.equal(seen.size, 12);
   eachVariant('rotations-reflections', 'rev-paper-fold', (s) => {
-    const [, folds, holes] = /\*\*(\d+) times?\*\*.*?\*\*(\d+) small holes?/.exec(s.text);
+    const [, folds, holes] = /\*\*(\d+) times?\*\*.*?\*\*(\d+) small (?:separate )?holes?/.exec(s.text);
     assert.equal(s.answer, (2 ** Number(folds)) * Number(holes));
   });
 });
@@ -299,6 +334,44 @@ test('cube-nets-3d: opposite faces, impossible cubes, flat-corner 3D views and Z
 });
 
 /* ---- Lesson 20: test-strategy-mixed ---- */
+test('test strategy: time to return, expected gain, loss and break-even after elimination', () => {
+  eachVariant('test-strategy-mixed', 'prac-triage-pick', (s) => {
+    const [limit, n, keep] = s.text.match(/\d+/g).map(Number);
+    assert.equal(s.answer * n, (limit - keep) * 60);
+  });
+  const outcomes = new Set();
+  eachVariant('test-strategy-mixed', 'rev-strategy-elim', (s) => {
+    const [n, options] = s.text.match(/\d+/g).map(Number);
+    const drop = Number(/rule out \*\*(\d+)/.exec(s.text)?.[1] ?? 0);
+    const penalty = Number(/wrong answer (?:scores|loses) \*\*([\d.]+)/.exec(s.text)[1]);
+    const expected = n * ((1 + penalty) / (options - drop) - penalty);
+    assert.ok(Math.abs(s.answer - expected) < 1e-8);
+    assert.equal(s.keyboard, 'full');
+    for (const [w] of s.wrong) assert.notEqual(s.answer, w);
+    outcomes.add(Math.sign(s.answer));
+  });
+  assert.deepEqual(outcomes, new Set([-1, 0, 1]));
+  const report = lessons['test-strategy-mixed'].steps.find((s) => s.id === 'stretch-capstone-synthesis');
+  const rows = report.text.trim().split('\n').filter((l) => /North|South/.test(l));
+  const changes = rows.map((l) => {
+    const [a, p, b, q] = l.match(/\d+/g).map(Number);
+    assert.ok(p > q);
+    return (b * q - a * p) / 100;
+  });
+  assert.equal(report.answer, changes.reduce((x, y) => x + y));
+});
+
+test('mixed pacing subtracts the completed questions and the time for returns', () => {
+  let seen = 0;
+  eachVariant('test-strategy-mixed', 'mixed-rates-word', (s) => {
+    if (s.unit !== 'seconds') return;
+    const [done, total, minutes, reserve] = s.text.match(/\d+/g).map(Number);
+    assert.equal(s.answer * (total - done), 60 * (minutes - reserve));
+    seen++;
+  });
+  assert.ok(seen > 0);
+});
+
 test('test-strategy-mixed: every interleaved mixed step resolves cleanly with valid answers', () => {
   for (const sid of GENERATED['test-strategy-mixed']) {
     eachVariant('test-strategy-mixed', sid, (s) => {

@@ -89,7 +89,7 @@ export default {
       text: [
         'A `while` loop works like this:',
         '1. Check the condition.\n2. If it is True, run the indented lines (the **body**), then go back to step 1.\n3. If it is False, carry on below the loop.',
-        ':::warn\nSomething in the body has to change, so that the condition turns False one day. Otherwise the loop never ends.\n:::',
+        ':::warn\nWhat makes `n > 0` become False? Line 4 reduces `n`. Take that line out and `n` stays at 2, so the loop never ends.\n:::',
       ].join('\n\n'),
       figure: { ...listing(countdown), caption: 'The countdown again. Line 2 holds the condition; lines 3 and 4 are the body.' },
     },
@@ -97,13 +97,13 @@ export default {
       id: 'forever',
       type: 'choice',
       review: true,
-      text: 'Someone forgot a line. **What does this program do?**',
+      text: 'Trace the first two checks of `n < 5`. If you let this program run, what would it print?',
       figure: listing(forever),
       options: [
-        { text: 'It prints `1` again and again, without end', correct: true },
-        { text: 'It prints 1, 2, 3 and 4', why: 'Nothing in the body changes `n`. It is still 1 on every pass.' },
-        { text: 'It prints `1` once', why: 'After the print, Python goes back to the `while` line — and `1 < 5` is still True.' },
-        { text: 'It prints nothing', why: '`1 < 5` is True the very first time, so the body does run.' },
+        { text: '`1` again and again', correct: true },
+        { text: '`1`, `2`, `3`, then `4`', why: 'Nothing in the body changes `n`. It is still 1 on every pass.' },
+        { text: '`1` once, then stops', why: 'After the print, Python goes back to the `while` line — and `1 < 5` is still True.' },
+        { text: 'Nothing at all', why: '`1 < 5` is True the very first time, so the body does run.' },
       ],
       explain: '`n` never changes, so `n < 5` is True for ever: an **infinite loop**. A real computer would keep printing until someone stopped it.',
     },
@@ -113,7 +113,7 @@ export default {
       title: 'Stop the runaway loop',
       text: [
         'Press **Run** to see what a runaway loop looks like here. (Learntopia stops it after a moment and tells you.)',
-        'Then add the missing line, so that the program prints the numbers 1 to 4.',
+        'Fix the `while` loop. Starting at `n`, it should print each number below 5 in order, one per line. Keep the first line so the checker can change the start.',
       ].join('\n\n'),
       starter: forever,
       solution: py`
@@ -123,6 +123,12 @@ export default {
             n = n + 1
       `,
       expect: '1\n2\n3\n4',
+      tests: [{ set: { n: 3 }, stdout: '3\n4' }],
+      hidden: [
+        { set: { n: 5 }, stdout: '', message: 'Try starting at 5. Check whether the loop body should run at all.' },
+        { set: { n: 0 }, stdout: '0\n1\n2\n3\n4', message: 'Try starting at 0. Print the starting value too.' },
+      ],
+      require: { pattern: 'while', message: 'Repair the `while` loop so the starting value determines how many times it runs.' },
       wrong: [
         ['2\n3\n4\n5', 'Nearly: `n` grows *before* it is printed. Print first, then add 1.'],
         ['1\n2\n3\n4\n5', 'One number too many. Keep the condition `n < 5`, and add 1 once per pass.'],
@@ -140,7 +146,7 @@ export default {
       id: 'for-range',
       type: 'choice',
       mode: 'predict',
-      title: 'Counting made easy',
+      title: 'Where does the count stop?',
       text: 'A `for` loop does the counting for you. **What is the last number this program prints?**',
       figure: listing(py`
         for i in range(5):
@@ -233,8 +239,8 @@ export default {
       type: 'info',
       title: 'The accumulator pattern',
       text: [
-        'What you just watched is a pattern you will use all the time. It is called an **accumulator**.',
-        '1. **Before** the loop, start a variable at 0.\n2. **Inside** the loop, update it from its old value.\n3. **After** the loop, on a line that is not indented, use the result.',
+        'Earlier you added to a running total. A variable that keeps the result so far is called an **accumulator**. Here is how to build a sum.',
+        '1. **Before** the loop, start a variable at 0.\n2. **Inside** the loop, update it from its old value.\n3. **After** the loop, back at the same indentation as `for`, use the result.',
         ':::example\n`saved` starts at 0. `range(4)` makes the body run four times, and each pass adds 5: 5, 10, 15, 20. The `print` is outside the loop, so it runs once and shows `20`.\n:::',
       ].join('\n\n'),
       figure: { type: 'py-run', autorun: true, code: savingExample, alt: 'A four-line program with a for loop that adds 5 four times, in an editor, with its output: 20.' },
@@ -342,10 +348,10 @@ export default {
       id: 'code-rumour',
       type: 'code',
       stretch: true,
-      title: 'How long until everyone knows?',
+      title: 'When does the count pass the target?',
       text: [
         'A rumour starts with 1 person. Every day, the number of people who know it **doubles**.',
-        'Write a loop that finds how many days it takes until **more than** `target` people know, and print the number of days. (This is a job for `while`: you cannot tell in advance how many passes it takes.)',
+        'Use a loop to find the first day that **more than** `target` people know. Print the day number. At day 0, one person already knows. The checker changes `target`.',
       ].join('\n\n'),
       starter: py`
         target = 1000
@@ -366,6 +372,7 @@ export default {
         print(days)
       `,
       rows: 9,
+      require: { pattern: /\b(?:for|while)\b/, message: 'Use a loop to model how the count changes each day.' },
       tests: [
         { set: { target: 1000 }, stdout: '10' },
         { set: { target: 10 }, stdout: '4' },
@@ -375,7 +382,7 @@ export default {
         { set: { target: 0 }, stdout: '0' },
       ],
       hints: ['The loop should keep going while `people` is **not yet** more than `target`.', '`while people <= target:` — and in the body, double `people` and add 1 to `days`.'],
-      explain: 'The loop runs while `people <= target`. Each pass doubles the crowd and counts one day: 2, 4, 8, … 1024 on day 10. Doubling grows fast.',
+      explain: 'The loop runs while `people <= target`. Each pass doubles the crowd and counts one day: 2, 4, 8, … 1024 on day 10. With a target of 8, day 3 only reaches 8. It takes until day 4 to go past it.',
     },
     {
       id: 'match-range',
@@ -393,7 +400,7 @@ export default {
   ],
   recap: [
     'A loop runs its indented **body** again and again. After the last line of the body, Python jumps back to the top of the loop.',
-    '`while` repeats as long as its condition is True. Something in the body must change, or the loop never ends.',
+    '`while` checks its condition before each pass. For a countdown, check that each pass moves the counter toward the stopping point.',
     '`for i in range(a, b)` counts from `a` up to `b - 1`: a range stops **before** its end number.',
     'An **accumulator** starts at 0 and is updated inside the loop: that is how programs add up and count.',
   ],

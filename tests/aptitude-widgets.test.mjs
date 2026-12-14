@@ -9,11 +9,12 @@ import { ALPHABET, EJOTY, letterPos, posLetter, analyzeSeries, examples as sdExa
 import { circleDist, holdsRelation, evaluateEuler, examples as ecExamples } from '../src/widgets/euler-circles.js';
 import { xorLines, addLines, cleanCell, cellsMatch, examples as pmExamples } from '../src/widgets/pattern-matrix.js';
 import {
-  NETS, foldNet, oppositeIndex, isValidCubeView, ROTATE_SHAPES, transformCells, shapeSignature, examples as cnExamples,
+  NETS, hingeFaces, foldNet, describeBlocks, flipDisplayedShape, oppositeIndex, isValidCubeView, ROTATE_SHAPES, transformCells, shapeSignature, examples as cnExamples,
 } from '../src/widgets/cube-net.js';
 import {
   flatVertexTriples, lineName, describeLines, describeCell,
 } from '../content/courses/aptitude/helpers-spatial.js';
+import { strips } from '../content/courses/aptitude/lessons/cube-nets-3d.js';
 
 test('mental-split: bridgePlan preserves exact sum/difference across all strategies', () => {
   for (const [a, op, b] of [[47, '+', 38], [64, '+', 29], [92, '-', 39], [134, '-', 68], [203, '-', 67]]) {
@@ -119,6 +120,104 @@ test('cube-net: all 6 standard nets fold validly with symmetric opposites and 24
   }
   // A 2x3 solid rectangle is NOT a valid cube net!
   assert.equal(foldNet([[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 2]]).valid, false);
+});
+
+test('folding preserves each edge, then closes at eight vertices whichever face stays still', () => {
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-10, `${a} vs ${b}`);
+  const dot = (a, b) => a.reduce((sum, x, j) => sum + x * b[j], 0);
+  const corner = (f, u, v) => f.center.map((x, j) => x + (f.u[j] * u + f.v[j] * v) / 2);
+  for (const coords of Object.values(NETS)) {
+    for (let root = 0; root < 6; root++) {
+      for (let pct = 0; pct <= 100; pct += 5) {
+        const frames = hingeFaces(coords, pct, root);
+        const vertices = new Map();
+        for (const f of frames) {
+          for (const a of [f.u, f.v, f.n]) near(dot(a, a), 1);
+          near(dot(f.u, f.v), 0);
+          near(dot(f.u, f.n), 0);
+          near(dot(f.v, f.n), 0);
+          if (!pct) assert.deepEqual(f.center, [f.c - coords[root][1], f.r - coords[root][0], 0]);
+          for (const g of frames) {
+            const u = g.c - f.c, v = g.r - f.r;
+            if (Math.abs(u) + Math.abs(v) !== 1) continue;
+            near(dot(f.n, g.n), Math.cos(pct * Math.PI / 200));
+            // Both endpoints coincide throughout the fold.
+            for (const k of [-1, 1]) {
+              const a = corner(f, u || k, v || k);
+              const b = corner(g, -u || k, -v || k);
+              a.forEach((x, i) => near(x, b[i]));
+            }
+          }
+          if (pct === 100) {
+            f.center.forEach((x, j) => near(x - f.n[j] / 2, j === 2 ? 0.5 : 0));
+            for (const u of [-1, 1]) for (const v of [-1, 1]) {
+              const key = corner(f, u, v).join(',');
+              vertices.set(key, (vertices.get(key) || 0) + 1);
+            }
+          }
+        }
+        if (pct === 100) {
+          assert.equal(vertices.size, 8);
+          for (const n of vertices.values()) assert.equal(n, 3);
+        }
+      }
+    }
+  }
+});
+
+test('worked paths on every net follow real seams and pair exactly the opposite sides', () => {
+  for (const [name, coords] of Object.entries(NETS)) {
+    const { opposite } = foldNet(name);
+    const pairs = strips[name];
+    const endpoints = new Set();
+    for (const path of pairs) {
+      const first = path[0], last = path.at(-1);
+      assert.equal(opposite[first], last);
+      endpoints.add(first);
+      endpoints.add(last);
+      if (path.length === 2) {
+        assert.equal(endpoints.size, 6, 'the last two can be deduced only after finding two other pairs');
+        continue;
+      }
+      const moves = path.slice(1).map((id, i) => coords[id].map((x, j) => x - coords[path[i]][j]));
+      for (const [x, y] of moves) assert.equal(Math.abs(x) + Math.abs(y), 1);
+      assert.deepEqual(moves[0], moves.at(-1));
+      if (moves.length > 2) {
+        assert.equal(Math.abs(moves[0][0]) + Math.abs(moves[1][0]), 1, 'Z has a right angle');
+        assert.deepEqual(moves[1], moves.at(-2));
+      }
+    }
+    assert.equal(endpoints.size, 6);
+  }
+});
+
+test('the mirror button flips the displayed shape left to right even after a turn', () => {
+  for (const shape of Object.values(ROTATE_SHAPES)) {
+    const cells = [...shape.cells, shape.dot];
+    for (const mirror of [true, false]) for (const rot of [0, 90, 180, 270]) {
+      const reflected = flipDisplayedShape(rot, mirror);
+      const expected = transformCells(cells, rot, mirror).map(([r, c]) => [r, 3 - c]);
+      assert.deepEqual(transformCells(cells, reflected.rot, reflected.mirror), expected);
+      assert.deepEqual(flipDisplayedShape(reflected.rot, reflected.mirror), { rot, mirror });
+    }
+  }
+});
+
+test('spoken rotation choices locate the blocks and dot without disclosing the operation', () => {
+  for (const shape of Object.values(ROTATE_SHAPES)) {
+    const views = new Set();
+    for (const mirror of [true, false]) for (const rot of [0, 90, 180, 270]) {
+      const alt = describeBlocks(shape, rot, mirror);
+      assert.doesNotMatch(alt, /turn|rotat|mirror|flip|°/i);
+      const cells = [...alt.matchAll(/Row (\d), columns? ([^.]+)\./g)]
+        .flatMap(([, r, cols]) => cols.match(/\d/g).map((c) => [r - 1, c - 1]));
+      const { 1: row, 2: col } = alt.match(/Dot in row (\d), column (\d)/);
+      assert.deepEqual(cells.sort(), transformCells(shape.cells, rot, mirror).sort());
+      assert.deepEqual([row - 1, col - 1], transformCells([shape.dot], rot, mirror)[0]);
+      views.add(alt);
+    }
+    assert.equal(views.size, 8);
+  }
 });
 
 test('cube-net: flatVertexTriples yields >= 6 flat-corner triples per net matching 2D clockwise order', () => {

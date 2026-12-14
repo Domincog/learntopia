@@ -18,25 +18,19 @@ export default {
       type: 'choice',
       mode: 'predict',
       shuffle: false,
-      title: 'Same job, same computer',
+      title: 'A model for the cost of comparisons',
       text: `
-        Say a computer carries out about **a billion simple steps every second**.
+        Imagine a computer that makes **one billion comparisons per second**. Count only the time spent comparing numbers. On a million items bubble sort makes about 500 billion comparisons. Use a budget of 20 million for merge sort.
 
-        Sorting a million numbers with bubble sort takes about 500 billion steps: more than **8 minutes**. Merge sort needs about 20 million steps for the same job.
-
-        **How long does merge sort take?**
+        **How much time does that budget allow merge sort?**
       `,
       options: [
-        { text: 'About 4 minutes', why: 'That would be half the steps. Merge sort needs about 25,000 times fewer.' },
-        { text: 'About 20 seconds', why: 'Twenty seconds would be 20 *billion* steps. Merge sort needs 20 million.' },
-        { text: 'About 1 second', why: 'One second is a billion steps. Twenty million is only a fiftieth of that.' },
-        { text: 'About a fiftieth of a second', correct: true },
+        { text: 'About 4 minutes', why: 'That is about half of the bubble sort time. Compare 20 million with 500 billion.' },
+        { text: 'About 20 seconds', why: 'Twenty seconds would allow 20 billion comparisons.' },
+        { text: 'About 1 second', why: 'One second would allow a billion comparisons.' },
+        { text: 'About 0.02 seconds', correct: true },
       ],
-      explain: `
-        Twenty million steps at a billion a second take 0.02 seconds. Same computer, same numbers, same result: one method is finished before you can blink, the other needs 8 minutes.
-
-        What separates them is not speed. It is how the amount of work **grows** when the input grows. That is the subject of this lesson.
-      `,
+      explain: '20 million divided by one billion is 0.02. The comparisons in bubble sort alone would take about 500 seconds, over eight minutes. This model leaves out other work such as copying numbers. A real timing would include both.',
     },
     {
       id: 'teach-growths',
@@ -52,7 +46,7 @@ export default {
         | $n \log_2 n$ | $n$ times $\log_2 n$ | ${GROW_N * GROW_LOG} |
         | $n^2$ | $n$ times $n$ | ${GROW_N * GROW_N} |
 
-        You have met all four. **Binary search** needs about $\log_2 n$ checks: $${GROW_CHAIN}$ is ${GROW_LOG} halvings. **Finding the largest number** takes $n$ looks. **Merge sort** moves all $n$ cards on each of $\log_2 n$ levels. **Bubble sort** compares nearly every pair, which is about half of $n^2$. ($n^2$ is said "$n$ squared", or "the square of $n$".)
+        You have met all four. **Binary search** needs about $\log_2 n$ checks: $${GROW_CHAIN}$ is ${GROW_LOG} halvings. **Finding the largest number** takes $n$ looks. **Merge sort** moves all $n$ cards on each of $\log_2 n$ levels. **Bubble sort** makes $n(n-1)/2$ comparisons, about half of $n^2$. ($n^2$ is said "$n$ squared", or "the square of $n$".)
       `,
       figure: {
         type: 'bars', yMax: 70, yStep: 10, yLabel: `steps for ${GROW_N} items`,
@@ -163,27 +157,31 @@ export default {
     {
       id: 'notation',
       type: 'info',
-      title: 'Big O: a name for the shape',
+      title: 'What Big O tells you',
       text: r`
-        Computer scientists sort algorithms by **how their work grows**, and write the label with a capital O:
+        Big O gives an **upper bound** on growth. For example, $O(n)$ says that for all large enough inputs, the work stays below some fixed multiple of $n$.
 
-        | Label | Read it as |
+        A job that always takes 5 steps also fits $O(n)$, since 5 is less than $n$ once $n$ exceeds 5. The tighter description is $O(1)$. In this lesson choose the **tightest** label offered for the worst case.
+
+        Here are typical counts for each label.
+
+        | Label | Example growth |
         |-------|------------|
         | $O(1)$ | the same work, however big the input |
         | $O(\log n)$ | grows with the number of halvings |
         | $O(n)$ | grows in proportion to $n$: twice the input, twice the work |
-        | $O(n \log n)$ | a little faster than in proportion |
+        | $O(n \log n)$ | $n$ items on each of about $\log_2 n$ levels |
         | $O(n^2)$ | grows with the square of $n$, that is $n$ times $n$ |
         | $O(2^n)$ | doubles with every extra item |
 
-        Big O keeps the shape and drops the details. Bubble sort makes about half of $n^2$ comparisons. Its label is simply $O(n^2)$: whatever fixed number stands in front (here a half), doubling $n$ makes the work about four times bigger. The small 2 of $\log_2$ is left out of a label in the same way.
+        Bubble sort makes about half of $n^2$ comparisons. The fixed factor of a half drops out of the label $O(n^2)$.
       `,
     },
     {
       id: 'match-algorithms',
       type: 'match',
       review: true,
-      text: r`Match each job with the way its work grows as the input size $n$ grows.`,
+      text: r`Match each job with its tightest listed bound on worst-case work as the input size $n$ grows.`,
       pairs: [
         ['Binary search in a sorted list', r`$O(\log n)$`],
         ['Reading every item once', r`$O(n)$`],
@@ -193,7 +191,7 @@ export default {
       ],
       explain: r`
         Binary search halves the list at every step: $O(\log n)$. Reading every item once grows in proportion: $O(n)$.
-        Merge sort does about $n$ work on each of about $\log_2 n$ levels: $O(n \log n)$. Bubble sort compares about every pair: $O(n^2)$.
+        Merge sort does about $n$ work on each of about $\log_2 n$ levels: $O(n \log n)$. Bubble sort makes about half of $n^2$ comparisons, so choose $O(n^2)$.
 
         And looking at one item takes the same time whether the list has ten entries or ten million: $O(1)$.
       `,
@@ -203,17 +201,39 @@ export default {
       type: 'info',
       title: 'Bigger input: how much longer?',
       text: r`
-        The label tells you what happens to the running time when the input grows. Ask two things: *how many times bigger is the input?* And *what does the label do with that factor?*
+        To estimate a time we need an extra assumption. Suppose each step costs the same and the work follows one of the patterns below. Ask *how many times bigger is the input?*
 
         :::example
         An algorithm takes **${SCALE_DEMO.t} seconds** on ${group(SCALE_DEMO.base)} items. How long on ${group(SCALE_DEMO.base * SCALE_DEMO.k)} items? The input is ${SCALE_DEMO.k} times as big.
 
-        - If it is $O(n)$: ${SCALE_DEMO.k} times the work. $${SCALE_DEMO.t} \times ${SCALE_DEMO.k} = ${SCALE_DEMO.t * SCALE_DEMO.k}$ seconds.
-        - If it is $O(n^2)$: $${SCALE_DEMO.k} \times ${SCALE_DEMO.k} = ${SCALE_DEMO.k ** 2}$ times the work. $${SCALE_DEMO.t} \times ${SCALE_DEMO.k ** 2} = ${SCALE_DEMO.t * SCALE_DEMO.k ** 2}$ seconds.
+        - For work proportional to $n$, labelled $O(n)$: ${SCALE_DEMO.k} times the work. $${SCALE_DEMO.t} \times ${SCALE_DEMO.k} = ${SCALE_DEMO.t * SCALE_DEMO.k}$ seconds.
+        - For work proportional to $n^2$, labelled $O(n^2)$: $${SCALE_DEMO.k} \times ${SCALE_DEMO.k} = ${SCALE_DEMO.k ** 2}$ times the work. $${SCALE_DEMO.t} \times ${SCALE_DEMO.k ** 2} = ${SCALE_DEMO.t * SCALE_DEMO.k ** 2}$ seconds.
         :::
 
-        For $O(\log n)$ the factor hardly matters: every doubling of the input adds just one step.
+        In a count of $\log_2 n$, every doubling of the input adds just one step. In $3\log_2 n$ it adds three. Both have the label $O(\log n)$.
       `,
+    },
+    {
+      id: 'same-label',
+      type: 'numeric',
+      review: true,
+      gen: (rng) => {
+        const levels = rng.int(3, 6);
+        const extra = rng.int(1, 3);
+        const cost = rng.int(2, 7);
+        const n = 2 ** levels;
+        return {
+          text: r`A program spends $${cost}$ steps per halving plus 10 steps to start. It halves a pile until one item remains. When the pile grows from ${n} to ${n * 2 ** extra}, **how many extra steps** does the program need?`,
+          answer: cost * extra,
+          wrong: [
+            [extra, 'That counts extra halvings. How many steps does one halving cost?'],
+            [10 + cost * extra, 'Both runs pay the setup cost. Compare their totals.'],
+            [10 + (levels + extra) * cost, 'That is the total on the larger pile. Subtract the original cost.'],
+          ],
+          hints: ['How many halvings take the larger pile down to the original size?'],
+          explain: r`The smaller pile needs ${levels} halvings and the larger one needs ${levels + extra}. The totals are ${10 + levels * cost} and ${10 + (levels + extra) * cost} steps. The difference is **${cost * extra}**. The label $O(\log n)$ alone would not tell us the price of one halving.`,
+        };
+      },
     },
     {
       id: 'scale-up',
@@ -242,17 +262,17 @@ export default {
           unit: `${unit}s`,
           wrong: square
             ? [
-              [t * k, r`That would be right for $O(n)$. Here the work grows with the *square*: ${k} times the input means $${k} \times ${k} = ${k * k}$ times the work.`],
+              [t * k, r`That fits work proportional to $n$. Here the work grows with the *square*: ${k} times the input means $${k} \times ${k} = ${k * k}$ times the work.`],
               [t * 2 * k, r`Squaring is not doubling: ${k} times the input means $${k} \times ${k} = ${k * k}$ times the work.`],
               [t + k * k, 'Multiply the time, do not add to it.'],
             ]
             : [
-              [t * k * k, r`That would be right for $O(n^2)$. Here the work grows *in proportion*: ${k} times the input, ${k} times the work.`],
+              [t * k * k, r`That fits work proportional to $n^2$. Here the work grows *in proportion*: ${k} times the input, ${k} times the work.`],
               [t + k, 'Multiply the time, do not add to it.'],
             ],
           hints: [
             `The input is ${k} times as big as before.`,
-            square ? r`For $O(n^2)$, ${k} times the input means $${k}^2 = ${k * k}$ times the work.` : r`For $O(n)$, ${k} times the input means ${k} times the work.`,
+            square ? r`For the square pattern, ${k} times the input means $${k}^2 = ${k * k}$ times the work.` : r`For proportional growth, ${k} times the input means ${k} times the work.`,
           ],
           explain: square
             ? r`The input is ${k} times bigger, so the work is about $${k}^2 = ${k * k}$ times bigger: $${t} \times ${k * k} = ${answer}$ ${unit}s.`
@@ -282,9 +302,9 @@ export default {
         'A billion is a thousand millions: ten more halvings.',
       ],
       explain: r`
-        $2^{30}$ is about 1.07 billion, so 30 halvings are enough to get from a billion entries down to one.
+        After 29 halvings, at most one entry remains. Count the final check too. Since $2^{30}$ is about 1.07 billion, 30 checks are enough.
 
-        **Thirty steps instead of a billion.** That is what $O(\log n)$ against $O(n)$ means once the input is large.
+        For this list that means at most **30 checks** with binary search and up to **one billion** with linear search.
       `,
     },
     {
@@ -312,7 +332,7 @@ export default {
       attempts: 6,
       title: 'Big O is about big inputs',
       text: r`
-        Algorithm A needs $100n$ steps, which is short for 100 times $n$. Algorithm B needs $n^2$ steps. Big O ranks A as the better one: $O(n)$ grows more slowly than $O(n^2)$. But look at small inputs.
+        Algorithm A needs $100n$ steps, which is short for 100 times $n$. Algorithm B needs $n^2$ steps. A grows more slowly. Does that mean it takes fewer steps for every input size?
 
         **Slide $n$ to the point where the two need exactly the same number of steps.**
       `,
@@ -350,20 +370,20 @@ export default {
         r`100 times $n$ is the same as $n$ times $n$ exactly when $n$ is 100.`,
       ],
       explain: r`
-        At $n = 100$ both need 10,000 steps. Below that, the "worse" algorithm B is actually faster: for 10 items it needs 100 steps against A's 1,000. Above it A wins, and its lead grows without end.
+        At $n = 100$ both need 10,000 steps. For smaller positive inputs B needs fewer steps. For 10 items it needs 100 steps against A's 1,000. Above it A wins, and its lead grows without end.
 
-        Big O tells you who wins **in the long run**. For small inputs, the fixed numbers it ignores, like the 100 here, can matter more.
+        The fixed factor 100 disappears from the growth label. It still matters when you have a particular list to sort.
       `,
     },
     {
       id: 'exponential',
       type: 'choice',
       shuffle: false,
-      title: 'The curve that breaks computers',
+      title: 'Thirty more switches',
       text: r`
-        A safe has $n$ switches, each either up or down. Trying every combination takes $2^n$ steps: every extra switch doubles the number of combinations.
+        A panel has $n$ switches, each either up or down. Trying every combination takes $2^n$ steps: every extra switch doubles the number of combinations.
 
-        With **30 switches** that is about a billion combinations: one second of work for our billion-steps-a-second computer.
+        Suppose the panel can test a billion combinations per second. With **30 switches**, testing all combinations takes about a second.
 
         **How long for 60 switches?**
       `,
@@ -380,21 +400,21 @@ export default {
       explain: r`
         Thirty extra switches double the work thirty times over. Thirty doublings are a factor of about a billion, so the job takes about a billion seconds, and a billion seconds is more than 30 years.
 
-        This is **exponential** growth, $O(2^n)$. It is why some problems stay out of reach however fast computers become.
+        This is **exponential** growth. A machine twice as fast would buy just one extra switch if you still tried every combination.
       `,
     },
     {
       id: 'classify',
       type: 'bucket',
       review: true,
-      text: r`How does the work grow as $n$ grows? Sort each job into its class.`,
+      text: r`Choose the tightest listed bound on worst-case work. In the guessing game, guess the middle every time.`,
       buckets: [r`$O(\log n)$`, r`$O(n)$`, r`$O(n^2)$`],
       items: [
         { text: 'Find a word in a dictionary by halving', bucket: 0, why: r`Every look in the middle throws away half of what is left: that is $O(\log n)$.` },
-        { text: 'The higher / lower guessing game', bucket: 0, why: r`Each guess in the middle halves the range: $O(\log n)$ again.` },
+        { text: 'The higher or lower guessing game', bucket: 0, why: r`Each guess in the middle halves the range: $O(\log n)$ again.` },
         { text: r`Add up $n$ prices`, bucket: 1, why: 'Each price is handled once: twice the prices, twice the work.' },
         { text: r`Find the tallest of $n$ people`, bucket: 1, why: 'One look at each person is enough: the work grows in proportion.' },
-        { text: r`Bubble-sort $n$ cards`, bucket: 2, why: r`Bubble sort compares about every pair of cards: about half of $n^2$ comparisons.` },
+        { text: r`Bubble-sort $n$ cards`, bucket: 2, why: r`The count is $n(n-1)/2$, about half of $n^2$. The same pair can meet more than once.` },
         { text: r`$n$ people all shake hands`, bucket: 2, why: r`Everybody with everybody is one handshake for every pair of people, about half of $n^2$: that grows with the square of $n$.` },
       ],
       explain: r`
@@ -421,7 +441,7 @@ export default {
   recap: [
     'What matters about an algorithm is how its work **grows** with the size of the input.',
     'From slowest-growing to fastest: $O(1)$, $O(\\log n)$, $O(n)$, $O(n \\log n)$, $O(n^2)$, $O(2^n)$.',
-    'Double the input: $O(n)$ doubles, $O(n^2)$ quadruples, $O(\\log n)$ adds one step.',
+    'Big O gives an upper bound. Doubling $n$ doubles $3n$ and quadruples $n^2$. With $3\\log_2 n$ it adds three steps.',
     'At a billion items: about 30 steps for binary search, a billion for checking one by one.',
   ],
   next: 'Next: the last lesson leaves rows and lists behind for networks, and finds the shortest way through them.',

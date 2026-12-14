@@ -39,7 +39,9 @@ export default {
       explain: `
         Your trip was one of **${TRIPS}** different round trips through these seven towns. The shortest of them all is ${BEST.length} km long.
 
-        Did you find it? And if you did: how could you be *sure*, without looking at the other ${TRIPS - 1}?
+        Could you improve one route without trying the other ${TRIPS - 1}? Try swapping adjacent towns.
+
+        A → C → B → E costs 10 + 13 + 30 = 53 km. Swap C and B. Now A → B → C → E costs 12 + 13 + 18 = 43 km. The rest of the trip stays the same. We saved 10 km.
       `,
     },
     {
@@ -47,7 +49,11 @@ export default {
       type: 'interact',
       attempts: 8,
       text: `
-        This is the **travelling salesman problem**, and it is famous for being hard.
+        In the **travelling salesman problem** we want the shortest full trip. This plan takes 120 km.
+
+        **A → B → C → E → D → F → G → A**
+
+        Swap two consecutive stops. See if you can save 10 km. Tap the new order on the map.
 
         **Find the shortest round trip of all: ${BEST.length} km.**
       `,
@@ -65,7 +71,7 @@ export default {
       explain: `
         ${arrow(BEST.order)}: ${legsOf(BEST.order).join(' + ')} = **${BEST.length} km**.
 
-        Adding up seven legs took you a few seconds. Knowing that no other trip is shorter is a different matter: for that, a computer here simply tried all ${TRIPS}.
+        Swapping F and G replaces the final 11 + 17 + 37 km with 18 + 17 + 20 km. A saving of 10 km. That shows an improvement. To confirm this is the best route, the computer tried all ${TRIPS}.
       `,
     },
     {
@@ -99,7 +105,7 @@ export default {
       explain: r`
         $4 \times 3 \times 2 \times 1 = 24$ orders, and $24 \div 2 = 12$ round trips.
 
-        The same works for any number of towns: start with one less than the number of towns, multiply all the way down to 1, then halve. For 6 towns that is $5 \times 4 \times 3 \times 2 \times 1 = 120$ orders, so 60 round trips.
+        For at least three towns, with roads of equal length in either direction, start with one less than the number of towns, multiply all the way down to 1, then halve. For 6 towns that is $5 \times 4 \times 3 \times 2 \times 1 = 120$ orders, so 60 round trips.
       `,
     },
     {
@@ -160,21 +166,21 @@ export default {
       explain: `
         ${group(tourCount(20))} trips at a billion a second take about ${group(Math.round(secondsFor(20) / 1e6))} million seconds: nearly **two years**. For 25 towns it would be about ${Math.round(secondsFor(25) / SECONDS_PER_YEAR / 1e6)} million years.
 
-        Every extra town multiplies the work by the number of towns. That grows even faster than doubling, and no faster computer keeps up with it.
+        Going from 20 towns to 21 multiplies the number of trips by 20. That tells us about trying every trip. A different method might skip many of them.
       `,
     },
     {
       id: 'teach-check',
       type: 'info',
-      title: 'Finding is hard, checking is easy',
+      title: 'What does a short trip prove?',
       text: `
-        You have now seen one job: **finding** a shortest round trip. No known method avoids an explosion of work. **Checking** a trip that somebody proposes is a very different job.
+        Separate **finding** a shortest round trip from **checking** a proposed trip against a limit.
 
         :::example "There is a round trip of at most ${CLAIM} km."
-        As proof, a friend hands you the trip in the picture. Add up its legs: ${legsOf(BEST.order).join(' + ')} = ${BEST.length} km. That is within ${CLAIM} km, so the claim is **proved**.
+        Start and end at A. Mark off B through G as you visit them. Every town occurs once before returning to A. Add up its legs: ${legsOf(BEST.order).join(' + ')} = ${BEST.length} km. That is within ${CLAIM} km, so the claim is **proved**.
         :::
 
-        Seven numbers to add, however long the search for that trip took. A trip of ${NEAR.length} km would prove nothing: a different trip might still be short enough.
+        A short route that skips a town fails the check. A valid trip of ${NEAR.length} km also fails the limit, but a different trip might still fit. Even a successful check does not show that this is the shortest trip.
       `,
       figure: { type: 'tour-builder', mode: 'view', towns: TOWNS, start: 'A', unit: 'km', tour: BEST.order, alt: `The seven towns with the round trip ${arrow(BEST.order)} drawn in. Its legs are ${legsOf(BEST.order).join(', ')} km long.` },
     },
@@ -186,107 +192,103 @@ export default {
         const n = rng.int(5, 7);
         const legs = Array.from({ length: n }, () => rng.int(3, 15));
         const total = legs.reduce((a, b) => a + b, 0);
-        const proved = rng.bool();
-        const limit = proved ? total + rng.int(0, 5) : total - rng.int(1, 5);
+        const towns = [...'ABCDEFG'.slice(0, n)];
+        const order = ['A', ...rng.shuffle(towns.slice(1))];
+        // Separate the repeated stops by three legs so the same road is
+        // never drawn twice with incompatible lengths.
+        if (n >= 6 && rng.bool()) order[4] = order[1];
+        const missed = towns.find((t) => !order.includes(t));
+        const limit = missed || rng.bool() ? total + rng.int(0, 5) : total - rng.int(1, 5);
+        const proved = !missed && total <= limit;
+        const reason = missed
+          ? `The distance fits, but ${order[1]} is visited twice and ${missed} is missing.`
+          : total <= limit
+          ? `The route visits every town once and returns to A. It is ${total === limit ? 'exactly' : 'less than'} ${limit} km, so this trip proves the claim.`
+          : `All the stops are present but the route exceeds ${limit} km. A different trip could still be short enough.`;
         return {
-          text: `
-            A friend claims: *"There is a round trip through these ${n} towns that is at most **${limit} km** long."* As proof, they hand you this trip.
-
-            **Check the claim.**
-          `,
-          figure: ringFigure(legs),
-          template: `The trip is [[${total}]] km long, so the claim is [[${proved ? '*proved' : 'proved'}|${proved ? 'not proved by this trip' : '*not proved by this trip'}]].`,
-          hints: ['Add up the numbers on the legs, then compare the total with the claim.'],
-          explain: `
-            ${legs.join(' + ')} = **${total} km**. ${proved
-    ? `That is ${total === limit ? 'exactly' : 'less than'} ${limit} km, so this trip proves the claim.`
-    : `That is more than ${limit} km, so this trip proves nothing. (The claim might still be true: a different trip could be shorter.)`}
-
-            Either way, checking meant adding up ${n} numbers. Checking a proposed answer is fast, however hard the answer was to find.
-          `,
+          text: `Can a van start at A, visit all ${n} towns (${towns.join(', ')}) exactly once and return to A in at most **${limit} km**? Check this proposal, starting at the top and reading clockwise.`,
+          figure: ringFigure(legs, order),
+          template: `The trip is [[${total}]] km long. The answer “yes” is [[${proved ? '*proved' : 'proved'}|${proved ? 'not proved by this trip' : '*not proved by this trip'}]].`,
+          hints: ['Tick off each required town once. Then total the legs, including the return to A.'],
+          explain: `${legs.join(' + ')} = **${total} km**. ${reason}`,
         };
       },
     },
     {
       id: 'p-np',
       type: 'info',
-      title: 'Fast to solve, fast to check',
+      title: 'What counts as a quick check?',
       text: `
-        Computer scientists sort problems by this difference between finding and checking.
+        Use **yes-or-no questions**. Can a van make the round within a given limit? The input includes the road costs, the towns and the limit.
 
-        - **P** is the class of problems that can be *solved* fast: the work grows only like n, n², n³ … with the size of the input (n³ is n × n × n). Sorting is in P, and so is finding a shortest route with Dijkstra's algorithm.
-        - **NP** is the class of problems whose proposed answers can be *checked* fast. "Is there a round trip of at most 110 km?" is in NP: show me the trip and I add it up.
+        - **P** means we can decide the answer in **polynomial time**. For an input of length n, a fixed power of n, times a constant, bounds the work. Even n³ can be slow.
+        - **NP** means every yes has evidence of at most polynomial length that we can check in polynomial time. No false yes can pass. A list of stops is evidence for a short enough round.
 
-        Two more problems are in NP, and like the round trip they have no known fast way of *finding* an answer. Can a map be coloured with three colours so that neighbouring countries differ? Do these parcels fit into a given number of vans? A proposed colouring is checked border by border, a proposed packing van by van.
+        NP stands for “nondeterministic polynomial time”. Everything in P is also in NP. A checker could solve the question itself. **P versus NP** asks whether every problem in NP is in P. The question is open.
+      `,
+    },
+    {
+      id: 'teach-existence',
+      type: 'info',
+      title: 'Will these parcels fit?',
+      text: `
+        Two vans can each carry 9 kg. Three parcels weigh 6 kg each. The total is 18 kg, exactly the combined capacity. Yet **no packing fits**. Each van can take only one parcel.
 
-        Everything in P is also in NP. The open question, **P versus NP**, is whether the two are really the same: *if an answer can always be checked fast, can it always be found fast?* Nobody knows.
+        If someone gives us a packing, we can check each parcel and each load. For graph colouring, we can check the supplied colours at the ends of every edge.
+
+        The general questions are different. Does *any* packing fit? Can *any* assignment of three colours keep linked nodes different? Like the round trip with a limit, both are in NP. No polynomial-time decision method is known for these general problems.
       `,
     },
     {
       id: 'sort-p-np',
       type: 'bucket',
       review: true,
-      text: 'For each task: is a **fast method known**, or is it only known to be **fast to check** once somebody hands you an answer?',
-      buckets: ['A fast method is known', 'Fast to check, no fast method known'],
+      text: 'For which yes-or-no problems do we know a polynomial-time decision method? Let the input size grow. Road costs and parcel weights are positive integers.',
+      buckets: ['Method known', 'No such method known'],
       items: [
-        { text: 'Sort a million names', bucket: 0, why: 'Merge sort does it in about n log n steps.' },
-        { text: 'Find the shortest route between two towns on a road map', bucket: 0, why: 'Dijkstra\'s algorithm does this fast, even on huge maps.' },
-        { text: 'Find a name in a sorted list', bucket: 0, why: 'Binary search needs about log n looks.' },
-        { text: 'Is there a round trip through these 500 towns of at most 10,000 km?', bucket: 1, why: 'A proposed trip is quickly added up. But no fast way of finding one, or of ruling one out, is known.' },
-        { text: 'Can this map of 1,000 countries be coloured with three colours so that neighbours differ?', bucket: 1, why: 'A proposed colouring is quickly checked border by border. No fast way of finding one is known.' },
-        { text: 'Can these 1,000 parcels be packed into 20 vans?', bucket: 1, why: 'A proposed packing is quickly checked van by van. No fast way of finding one is known.' },
+        { text: 'Is there a route from A to B within a given cost?', bucket: 0, why: 'Find the cheapest route with Dijkstra’s algorithm and compare its cost with the limit.' },
+        { text: 'Is there a round trip within budget visiting each town once?', bucket: 1, why: 'We can check the list of stops and its cost in polynomial time. Finding out whether such a tour exists for arbitrary maps is a harder open case.' },
+        { text: 'Can all parcels fit in one van with a given weight limit?', bucket: 0, why: 'Add their weights and compare the total with the limit.' },
+        { text: 'Can indivisible parcels fit into a given number of vans with equal weight limits?', bucket: 1, why: 'A list of assigned vans lets us check each load. The sum of all weights alone cannot decide this.' },
+        { text: 'Can the given graph be coloured with three colours so linked nodes differ?', bucket: 1, why: 'Given a colouring, check every edge. Deciding if a colouring exists in general is another open case for polynomial time.' },
+        { text: 'Is the supplied colouring of a graph valid for every edge?', bucket: 0, why: 'Check the colours at the two ends of each edge. There is no search for a colouring here.' },
       ],
-      explain: `
-        Sorting, searching and shortest routes are in P: fast methods exist. For the round trip, the map colouring and the vans, a proposed answer can be checked fast, which puts them in NP. Fast methods for *finding* an answer are not known.
+      explain: 'All six are in NP. The distinction is what we know how to decide in polynomial time. Checking one proposed packing is simpler than deciding whether any packing fits. No proof separates P from NP.',
 
-        "Not known" is the honest wording. Nobody has shown that such methods cannot exist.
-      `,
     },
     {
       id: 'np-complete',
       type: 'info',
-      title: 'The hardest problems in NP',
+      title: 'How could one solver help with other problems?',
       text: `
-        In 1971 Stephen Cook proved something remarkable, which Richard Karp extended a year later (Leonid Levin found it independently in the Soviet Union). Many of these stubborn problems are **the same problem in disguise**.
+        Some problems in NP are **NP-complete**. Every question in NP can be translated into one of these problems in polynomial time, preserving the yes or no answer. A translation like this is called a **reduction**.
 
-        Some problems in NP have this property: a fast method for that one problem could be converted into a fast method for **every** problem in NP. Such problems are called **NP-complete**. The round-trip question, the map colouring and the van packing are all NP-complete.
+        For example, the round-trip question with a distance limit is NP-complete. Imagine translating a van-packing question into a map and a limit. A yes on that map must mean the packing fits, and a no must mean it cannot fit.
 
-        So thousands of problems stand or fall together. One fast algorithm for any NP-complete problem would show that P and NP are the same. In more than fifty years nobody has found one, and nobody has proved that none exists.
-
-        :::note
-        P versus NP is one of the seven Millennium Prize Problems chosen by the Clay Mathematics Institute in 2000. A correct solution is worth a million dollars.
-        :::
+        If a solver always decided these maps in polynomial time, we could translate, solve and give back the answer. That would put every problem in NP into P.
       `,
     },
     {
       id: 'one-falls',
       type: 'choice',
       stretch: true,
-      text: `
-        Suppose that tomorrow someone publishes a fast method for one NP-complete problem, say the round-trip question.
-
-        **What would follow?**
-      `,
+      text: 'The round-trip question asks whether a tour exists within a given limit. It is NP-complete. **Which result would establish P = NP?**',
       options: [
-        { text: 'Every problem in NP would have a fast method: P and NP would be the same', correct: true },
-        { text: 'Only the round-trip question would become easy', why: 'NP-complete means more than "hard": a fast method for such a problem can be converted into a fast method for every problem in NP.' },
-        { text: 'Nothing: it has been proved that no such method exists', why: 'That has not been proved. Whether such a method exists is exactly the open question.' },
-        { text: 'Checking answers would become slow instead', why: 'Checking a proposed answer stays as fast as it always was.' },
+        { text: 'A polynomial-time decision method for every input.', correct: true },
+        { text: 'A polynomial-time check of each proposed trip.', why: 'That puts the decision problem in NP. We still have to decide whether at least one trip passes.' },
+        { text: 'An exact solver tested on every map up to 20 towns.', why: 'A limit of 20 leaves out larger cases. The bound must apply as the input grows.' },
+        { text: 'A quick method that finds a tour within 1% of best.', why: 'If the returned tour is just over the limit, a slightly better tour might still fit.' },
       ],
-      explain: `
-        Because the round-trip question is NP-complete, a fast method for it would turn into fast methods for map colouring, van packing and every other problem in NP. The question "P versus NP" would be answered: they are the same.
-
-        Most researchers expect the opposite, that no such method exists. But expecting is not proving, and so the question stays open.
-      `,
+      explain: 'Use the polynomial-time translation for any question in NP and run the proposed exact method. Both steps have polynomial bounds. This would put NP inside P. The other inclusion already holds.',
     },
     {
       id: 'nearest',
       type: 'interact',
       auto: true,
       attempts: 8,
-      title: 'Good enough, and fast',
+      title: 'Nearest neighbour',
       text: `
-        Meanwhile the parcels still have to be delivered. In practice people use rules of thumb that are fast and usually decent. The simplest is **nearest neighbour**: from wherever you are, drive to the nearest town you have not visited yet.
+        The van has to leave soon. Try **nearest neighbour**. From each stop, go to the nearest unvisited town. After the last stop, return to the depot.
 
         **Carry it out from the depot.** The dashed lines show the distances from the town you are in.
       `,
@@ -302,54 +304,54 @@ export default {
     {
       id: 'teach-heuristic',
       type: 'info',
-      title: 'Heuristics',
+      title: 'How far from the best?',
       text: `
-        Nearest neighbour did not find the best trip, but it found a decent one almost at once. A rule like this is called a **heuristic**: quick, usually good, and with no promise of the best answer.
+        Nearest neighbour is a **greedy** algorithm. It commits to a nearby stop even if that leaves a long drive home. It is a **heuristic** for this problem. It can find a usable route without guaranteeing the shortest one.
 
-        It is also a **greedy** algorithm, like the cashier's rule in the lesson on greedy choices: it takes what looks best right now and never goes back. The picture shows the price. The short legs come first, and the long drive home comes last.
+        Here we know the best is 110 km because we checked every trip. The 130 km route is 20 km longer.
 
-        Heuristics are what people turn to when trying everything is out of reach.
+        On a larger map we might know only a **lower bound**. If every trip needs at least 105 km, a valid 130 km trip is at most 25 km longer than the best. We can say that without knowing the exact best distance.
       `,
       figure: { type: 'tour-builder', mode: 'view', towns: TOWNS, start: 'A', unit: 'km', tour: NEAR.order, alt: `The seven towns with the nearest-neighbour trip ${arrow(NEAR.order)} drawn in. Its legs are ${legsOf(NEAR.order).join(', ')} km long, ${NEAR.length} km in all.` },
     },
     {
       id: 'practice',
-      type: 'choice',
-      title: 'What people really do',
-      text: `
-        A courier firm has to plan a round of **80 stops** for tomorrow morning.
-
-        **What is the sensible approach?**
-      `,
-      options: [
-        { text: 'Use heuristics to get a good route quickly, improve it while time allows, and accept that it may not be the very best', correct: true },
-        { text: 'Try every possible route: computers are fast', why: 'Already 25 stops would take a billion-trips-a-second computer millions of years. Eighty is far beyond that.' },
-        { text: 'Give up: the problem cannot be solved', why: 'Hard is not impossible. A good route is easy to find. Only the *guaranteed best* route is out of reach by trying everything.' },
-        { text: 'Wait until P versus NP has been settled', why: 'The vans leave tomorrow. A route that is a few per cent longer than the best is perfectly usable.' },
-      ],
-      explain: `
-        Real planners start from a quick heuristic and then improve the route, for instance by untangling places where it crosses itself. The result is usually within a few per cent of the best possible.
-
-        For many real maps, clever pruning (the idea from the first lesson) even finds a route that is *proved* best. What nobody has is a method that is fast on every map.
-      `,
+      type: 'numeric',
+      review: true,
+      title: 'What can the dispatcher promise?',
+      gen: (rng) => {
+        const lower = rng.int(70, 160);
+        const gap = rng.int(2, 18);
+        const route = lower + gap;
+        const first = route + rng.int(2, 15);
+        return {
+          text: `On a delivery map every round trip visiting all stops must cover at least **${lower} km**. A planner found a valid trip of ${first} km, then a better one of **${route} km**.\n\nAt most how many kilometres longer than the best possible trip could the better route be, based on this evidence?`,
+          answer: gap,
+          unit: 'km',
+          wrong: [
+            [0, 'It could be optimal. The question asks for the largest gap the evidence allows.'],
+            [first - lower, 'That uses the first trip. The dispatcher has a better one now.'],
+            [first - route, 'That is the improvement between the two trips. Compare the better route with the lower bound.'],
+          ].filter(([v]) => v !== gap),
+          hints: ['What is the shortest trip the evidence would allow?'],
+          explain: `The best distance is between ${lower} km and ${route} km. The largest gap the figures allow is ${route} − ${lower} = **${gap} km**. Neither figure proves that the best route actually has length ${lower} km.`,
+        };
+      },
     },
     {
       id: 'careful',
       type: 'multi',
       review: true,
-      text: 'Hard problems attract sloppy claims. **Which of these statements are accurate?**',
+      text: 'The depot asks whether a round visiting each town once fits a 90 km budget. **Which conclusions follow from the stated evidence?**',
       options: [
-        { text: 'A proposed round trip can be checked quickly against a target length', correct: true },
-        { text: 'Nobody has found a fast method for an NP-complete problem, and nobody has proved that there is none', correct: true },
-        { text: 'It has been proved that NP-complete problems cannot be solved fast', why: 'That would settle P versus NP. The question is still open.' },
-        { text: 'A computer cannot solve NP-complete problems at all', why: 'It can: trying every possibility always works. It only takes too long when the input is large, and small cases are solved every day.' },
-        { text: 'NP stands for "not polynomial", so NP problems are the ones outside P', why: 'NP stands for "nondeterministic polynomial time". "Polynomial time" is the technical name for what this lesson calls fast. NP is about fast *checking*, and it includes every problem in P.' },
+        { text: 'A valid 90 km route proves the answer is yes.', correct: true },
+        { text: 'A valid 91 km route proves the answer is no.', why: 'Only this route has been ruled out. A shorter one might fit.' },
+        { text: 'A proved lower bound of 91 km rules out a trip within budget.', correct: true },
+        { text: 'Finding a valid 87 km route proves 87 km is optimal.', why: 'It settles the budget question. A shorter route might exist.' },
+        { text: 'Checking any proposed route quickly puts the decision problem in P.', why: 'The proposed route is evidence for yes. A decision method must answer even when no route is supplied.' },
       ],
-      explain: `
-        The careful version: for NP-complete problems, answers are fast to **check**, no fast way to **find** them is known, and whether one exists is an open question.
+      explain: 'A valid route within budget proves yes. To prove no, rule out all routes within budget. Proving a particular route is shortest requires ruling out every shorter one.',
 
-        "Cannot be solved fast" and "impossible" both claim more than anyone knows.
-      `,
     },
     {
       id: 'reflect',
@@ -360,17 +362,17 @@ export default {
         **Put it right in a few sentences.**
       `,
       model: `
-        It is not impossible. A computer can always try every round trip, and for a handful of towns it does so instantly. The trouble is growth: the number of round trips explodes, so trying them all is hopeless beyond a couple of dozen towns.
+        For the seven towns, checking all 360 possibilities gave us the 110 km optimum. On larger maps a search can prune entire groups of routes. A heuristic can also give us a usable route without proving it is best.
 
-        Nobody knows a method that is fast on every map, and nobody has proved that none exists: that is the open P versus NP question. A proposed trip is quick to check, though, and in practice heuristics find very good routes fast. So: hard to solve *perfectly*, not impossible.
+        What remains open is whether a polynomial-time method can always decide the trip question with a distance limit.
       `,
     },
   ],
   recap: [
     `The travelling salesman problem: ${N} towns already allow ${TRIPS} round trips, 20 towns about ${group(Math.round(Number(tourCount(20)) / 1e15))} thousand trillion.`,
-    '**P**: problems that can be solved fast. **NP**: problems whose answers can be checked fast. Whether these are the same is an open question.',
-    '**NP-complete** problems are the hardest in NP: a fast method for one would give a fast method for all of them.',
-    'In practice, **heuristics** such as nearest neighbour give good answers fast, without a promise that they are the best.',
+    '**P** contains yes-or-no questions decidable in polynomial time. For **NP**, every yes has short evidence checkable in polynomial time. Whether P equals NP remains open.',
+    'Every problem in NP can be translated in polynomial time to any **NP-complete** problem, preserving the answer.',
+    'A valid route sets an upper bound on the shortest distance. Compare it with a proved lower bound to see how much improvement is still possible.',
   ],
-  next: 'That is the end of Algorithms II. You can now back up out of dead ends, tell a safe greedy choice from a trap, trade memory for time, find cheapest routes, file things by hashing, and say honestly where the limits are.',
+  next: 'Return to the room or the map with a different goal. Which parts of your argument still work?',
 };

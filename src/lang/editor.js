@@ -21,24 +21,30 @@
  */
 import { h, addStyles, icon } from '../widgets/kit.js';
 import { highlight } from '../core/highlight.js';
+import { codeOnly } from './minipy.js';
 
 addStyles('py-lang', `
   .py-editor { position: relative; border: var(--bw) solid var(--edge); border-radius: var(--r); background: var(--surface); overflow: hidden; text-align: left; }
   .py-editor:focus-within { border-color: var(--focus); box-shadow: 0 0 0 3px rgba(63, 140, 255, 0.3); }
   .py-editor.is-readonly { background: var(--sunken); }
-  .py-editor-scroll { display: flex; align-items: stretch; overflow: auto; max-height: min(64vh, 34rem); overscroll-behavior-x: contain; }
+  /* The gutter, highlight and textarea must all grow to the full program size.
+     A constrained flex row lets the textarea scroll independently under the highlight. */
+  .py-editor-scroll {
+    display: grid; grid-template-columns: max-content minmax(max-content, 1fr); grid-template-rows: max-content;
+    overflow: auto; max-height: min(64vh, 34rem); overscroll-behavior-x: contain; scroll-padding: 8px 8px 8px calc(2.5em + 12px);
+  }
   .py-editor-gutter, .py-editor-view, .py-editor-input {
     margin: 0; border: 0; font-family: var(--font-mono); font-size: 0.95rem; line-height: 1.6;
     font-variant-ligatures: none; letter-spacing: 0; tab-size: 4; white-space: pre; word-spacing: 0;
   }
   .py-editor-gutter {
-    position: sticky; left: 0; z-index: 2; flex: none; min-width: 2.5em; padding: 12px 0;
+    position: sticky; left: 0; z-index: 2; min-width: 2.5em; padding: 12px 0;
     background: var(--sunken); border-right: 1px solid var(--hair); color: var(--ink-3);
     text-align: right; user-select: none; -webkit-user-select: none;
   }
   .py-editor-gutter span { display: block; padding: 0 8px 0 6px; }
   .py-editor-gutter span.is-error { background: var(--red); color: var(--on-color); font-weight: 700; }
-  .py-editor-body { position: relative; flex: 1 0 auto; min-width: 0; min-height: calc(var(--rows, 5) * 1.6 * 0.95rem + 24px); }
+  .py-editor-body { position: relative; min-width: 0; min-height: calc(var(--rows, 5) * 1.6 * 0.95rem + 24px); }
   /* On a short screen the editor starts no taller than seven lines; it still grows as you type. */
   @media (min-width: 700px) and (max-height: 820px) { .py-editor-body { min-height: calc(min(var(--rows, 5), 7) * 1.6 * 0.95rem + 24px); } }
   .py-editor-view { display: block; width: max-content; min-width: 100%; padding: 12px 0; color: var(--ink); background: none; border-radius: 0; pointer-events: none; overflow: visible; }
@@ -61,8 +67,9 @@ addStyles('py-lang', `
   .py-editor-keys button:first-child { font-family: var(--font-body); font-size: var(--fs-sm); }
   .py-editor-keys button:active { background: var(--yellow-soft); }
   @media (pointer: coarse) {
-    .py-editor-gutter, .py-editor-view, .py-editor-input { font-size: 16px; }
-    .py-editor-body { min-height: calc(var(--rows, 5) * 1.6 * 16px + 24px); }
+    .py-editor-scroll { max-height: min(42vh, 34rem); }
+    .py-editor-gutter, .py-editor-view, .py-editor-input { font-size: max(16px, 0.95rem); }
+    .py-editor-body { min-height: calc(var(--rows, 5) * 1.6 * max(16px, 0.95rem) + 24px); }
     .py-editor:not(.is-readonly) .py-editor-keys { display: flex; }
   }
   @supports (-webkit-touch-callout: none) {
@@ -111,7 +118,13 @@ function typeText(area, text, from = area.selectionStart, to = area.selectionEnd
 const lineStart = (value, pos) => value.lastIndexOf('\n', pos - 1) + 1;
 const lineEnd = (value, pos) => { const i = value.indexOf('\n', pos); return i < 0 ? value.length : i; };
 
-const SYMBOL_KEYS = [['Tab', '    ', 'Indent'], [':', ':'], ['(', '('], [')', ')'], ['"', '"'], ['=', '='], ['[', '['], [']', ']'], ['+', '+'], ['<', '<'], ['>', '>'], ['_', '_'], ['#', '#']];
+const SYMBOL_KEYS = [
+  ['Tab', 'Indent'], [':', 'colon'], ['(', 'open parenthesis'], [')', 'close parenthesis'],
+  ['"', 'double quote'], ['=', 'equals'], ['[', 'open bracket'], [']', 'close bracket'],
+  ['+', 'plus'], ['-', 'minus'], ['*', 'asterisk'], ['/', 'slash'], ['%', 'percent'],
+  ['<', 'less than'], ['>', 'greater than'], ['!', 'exclamation mark'], ['_', 'underscore'],
+  [',', 'comma'], ['.', 'period'], ['#', 'hash'], ['{', 'open brace'], ['}', 'close brace'],
+];
 
 /**
  * An editable code area.
@@ -152,13 +165,49 @@ export function createEditor({ value = '', rows = 5, label = 'Code editor', onIn
     view.innerHTML = body;
   }
 
-  for (const [face, text, name] of SYMBOL_KEYS) {
-    const btn = h('button', { type: 'button', 'aria-label': name || `Insert ${face}`, tabindex: '-1' }, face);
-    // pointerdown + preventDefault keeps the keyboard open and the caret in place
-    btn.addEventListener('pointerdown', (ev) => { ev.preventDefault(); if (!readOnly) typeText(area, text); });
-    btn.addEventListener('click', (ev) => ev.preventDefault());
+  for (const [face, name] of SYMBOL_KEYS) {
+    const label = face === 'Tab' ? 'Tab (indent)' : `Insert ${face} (${name})`;
+    const btn = h('button', { type: 'button', 'aria-label': label, tabindex: '-1' }, face);
+    // Keep focus in the editor. A swipe to reach another key must not insert a symbol.
+    btn.addEventListener('pointerdown', (ev) => ev.preventDefault());
+    btn.addEventListener('click', () => {
+      if (readOnly) return;
+      const col = area.selectionStart - lineStart(area.value, area.selectionStart);
+      typeText(area, face === 'Tab' ? ' '.repeat(4 - col % 4) : face);
+    });
     keys.appendChild(btn);
   }
+
+  // The browser can scroll the caret behind the sticky lesson controls. Keep the
+  // keys with the program if there's room. On a very short screen follow just
+  // the active line. Don't pull a reader back when they scroll to the question.
+  let pending = false;
+  function followCaret() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(() => {
+      pending = false;
+      if (readOnly || document.activeElement !== area || area.selectionStart !== area.selectionEnd) return;
+      const vp = window.visualViewport;
+      const top = Math.max(vp?.offsetTop || 0, document.querySelector('.player-top')?.getBoundingClientRect().bottom || 0) + 8;
+      const bottom = Math.min(vp ? vp.offsetTop + vp.height : innerHeight,
+        document.querySelector('.player-bottom')?.getBoundingClientRect().top ?? innerHeight) - 8;
+      let rect = el.getBoundingClientRect();
+      if (rect.height > bottom - top) {
+        const line = area.value.slice(0, area.selectionStart).split('\n').length - 1;
+        rect = view.children[line]?.getBoundingClientRect();
+        if (!rect || rect.height > bottom - top) return;
+      }
+      const delta = rect.top < top ? rect.top - top : Math.max(0, rect.bottom - bottom);
+      if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' });
+    });
+  }
+  area.addEventListener('focus', () => {
+    window.visualViewport?.addEventListener('resize', followCaret);
+    followCaret();
+  });
+  area.addEventListener('blur', () => window.visualViewport?.removeEventListener('resize', followCaret));
+  area.addEventListener('selectionchange', followCaret);
 
   area.addEventListener('input', () => {
     // Phones and word processors love curly quotes and odd spaces; Python does not.
@@ -170,6 +219,7 @@ export function createEditor({ value = '', rows = 5, label = 'Code editor', onIn
     errorLine = 0;
     paint();
     onInput(area.value);
+    followCaret();
   });
 
   area.addEventListener('keydown', (ev) => {
@@ -210,7 +260,7 @@ export function createEditor({ value = '', rows = 5, label = 'Code editor', onIn
       const first = lineStart(value, a);
       const before = value.slice(first, a);
       let indent = /^ */.exec(before)[0];
-      const code = before.replace(/#.*$/, '').trimEnd();
+      const code = codeOnly(before).trimEnd();
       if (code.endsWith(':')) indent += '    ';
       else if (/^\s*(?:return|break|continue|pass)\b/.test(code) && indent.length >= 4 && a === lineEnd(value, a)) indent = indent.slice(4);
       typeText(area, `\n${indent}`);

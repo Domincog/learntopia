@@ -6,6 +6,7 @@
 import { h, cx } from '../../core/dom.js';
 import { icon } from '../../ui/icon.js';
 import { mdSpan, LETTERS } from '../ui.js';
+import { spokenOption } from '../../core/speech-text.js';
 import { mdText } from '../../core/markdown.js';
 import { play } from '../../core/audio.js';
 import { createWidget } from '../../widgets/index.js';
@@ -190,7 +191,7 @@ export default function choice(step, env) {
       return true;
     },
     picked: () => Array.from(selected),
-    optionTexts: () => order.map((idx) => step.options[idx].spoken || step.options[idx].text),
+    optionTexts: () => order.map((idx) => spokenOption(step.options[idx])),
     solve() { // used by automated tests
       selected.clear();
       step.options.forEach((o, i) => { if (o.correct) selected.add(i); });

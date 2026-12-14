@@ -210,3 +210,19 @@ test('older save documents migrate with sensible speech defaults', () => {
   assert.equal(migrated.settings.speechRate, 1);
   assert.equal(migrated.settings.speechVoice, '');
 });
+
+test('Read aloud describes the diagram and image choices without hidden answers or feedback', () => {
+  const step = {
+    type: 'choice', text: 'Which tile comes next?',
+    figures: [{ alt: 'Row one, two squares.', speakAlt: true }, { alt: 'Unrelated illustration.' }],
+    options: [
+      { text: '', figure: { alt: 'An empty circle.' }, why: 'Missing the dot.' },
+      { text: '', figure: { alt: 'A circle with a dot.' }, correct: true },
+    ],
+  };
+  const spoken = stepToSpeechChunks(step).join(' ');
+  assert.match(spoken, /Row one.*Option A.*empty circle.*Option B.*circle with a dot/);
+  assert.doesNotMatch(spoken, /illustration|missing|correct/i);
+  const reversed = stepToSpeechChunks(step, { optionTexts: ['A circle with a dot.', 'An empty circle.'] }).join(' ');
+  assert.match(reversed, /Option A.*circle with a dot.*Option B.*empty circle/);
+});

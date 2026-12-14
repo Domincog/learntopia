@@ -273,7 +273,7 @@ export default {
       attempts: 6,
       title: 'A second recipe',
       text: `
-        Most people sort differently: **find the smallest**, put it first, then find the smallest of the rest, and so on. This recipe is called **selection sort**.
+        In **selection sort**, **find the smallest** loose bar and swap it with the first loose bar. Lock that position. If the smallest is already there, lock it without swapping.
 
         **Tap the shortest bar that is not locked yet**, again and again. The counter shows how many comparisons a machine needs to *find* each one.
       `,
@@ -281,10 +281,32 @@ export default {
       check: (s) => s.done || 'Keep going: tap the shortest bar that is not locked yet.',
       solution: { done: true },
       explain: `
-        You spot the shortest bar at a glance. A machine has to compare its way along the row: 4 comparisons to be sure of the first one, then 3, then 2, then 1.
+        Start with 4, 5, 2, 1, 3. Swap 1 with 4 to get **1**, 5, 2, 4, 3. Next swap 2 with 5 to get **1, 2**, 5, 4, 3. Notice where 5 went.
 
-        That is **10 comparisons again**: the same bill as bubble sort, though with fewer swaps. A different recipe, the same kind of growth.
+        The machine needs 4 comparisons to find the first minimum, then 3, then 2, then 1. That is **10 comparisons again**. This row took just 3 swaps.
       `,
+    },
+    {
+      id: 'after-two',
+      type: 'fill',
+      review: true,
+      gen: (rng) => {
+        const row = rng.shuffle([1, 2, 3, 4, 5]);
+        const work = row.slice();
+        const log = [];
+        for (let i = 0; i < 2; i++) {
+          const j = work.indexOf(i + 1);
+          const action = i === j ? `${work[i]} is already in place` : `Swap ${work[j]} with ${work[i]}`;
+          [work[i], work[j]] = [work[j], work[i]];
+          log.push(`${action}. The row is **${work.join(', ')}**.`);
+        }
+        return {
+          text: `Run selection sort on **${row.join(', ')}**. Each round swaps the smallest loose number with the first loose number and locks that position. Stop after **two rounds**. What is the order of the three loose numbers?`,
+          template: `Locked 1, 2. Loose [[${work[2]}]], [[${work[3]}]], [[${work[4]}]].`,
+          hints: ['Write the row down. When you move 1 to the front, put the number it displaced in its old spot.', log[0]],
+          explain: log.join(' ') + ' Only the first two positions are locked. The remaining three may still be out of order.',
+        };
+      },
     },
     {
       id: 'recipe',
@@ -322,7 +344,7 @@ export default {
         const answer = pairCount(n);
         return {
           text: `
-            A row of **${n} numbers** stands in exactly the wrong order: biggest first, smallest last.
+            A row of **${n} numbers** is strictly decreasing. Each number is larger than the next.
 
             How many **swaps** does bubble sort make before the row is sorted?
           `,

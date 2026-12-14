@@ -15,7 +15,7 @@ export default {
         **Which tile belongs in the "?" box?**
       `,
       figure: {
-        type: 'pattern-matrix',
+        type: 'pattern-matrix', speakAlt: true,
         sequence: [
           { shape: 'arrow', fill: 'solid', color: 'blue', rot: 0, dot: 0 },
           { shape: 'arrow', fill: 'solid', color: 'blue', rot: 90, dot: 2 },
@@ -27,13 +27,13 @@ export default {
       options: tileOptions(
         { shape: 'arrow', fill: 'solid', color: 'blue', rot: 270, dot: 6 },
         [
-          [{ shape: 'arrow', fill: 'solid', color: 'blue', rot: 270, dot: 4 }, 'Right arrow direction (left), but the orange dot keeps hopping clockwise from corner to corner (top-left → top-right → bottom-right → **bottom-left**)!'],
-          [{ shape: 'arrow', fill: 'solid', color: 'blue', rot: 90, dot: 6 }, 'Right dot corner (bottom-left), but the arrow turns 90° clockwise each step: up → right → down → **left**.'],
-          [{ shape: 'arrow', fill: 'solid', color: 'blue', rot: 0, dot: 0 }, 'That repeats Tile 1 too early! After 3 quarter-turns (270°), the arrow points left and the dot sits at bottom-left.'],
+          [{ shape: 'arrow', fill: 'solid', color: 'blue', rot: 270, dot: 4 }, 'The arrow fits. This dot stays put. Continue the corner pattern one more step.'],
+          [{ shape: 'arrow', fill: 'solid', color: 'blue', rot: 90, dot: 6 }, 'The dot fits. From down, a clockwise quarter-turn points left.'],
+          [{ shape: 'arrow', fill: 'solid', color: 'blue', rot: 0, dot: 0 }, 'The first tile returns after four quarter-turns. Only three have passed here.'],
         ],
       ),
       explain: `
-        Track one piece at a time!
+        The two parts make the same size turn.
         1. **Arrow:** turns **90° clockwise** each step (up → right → down → **left**).
         2. **Orange dot:** hops clockwise around the four corners (top-left → top-right → bottom-right → **bottom-left**).
       `,
@@ -41,36 +41,27 @@ export default {
     {
       id: 'teach-sprsc',
       type: 'info',
-      title: 'The 5-attribute scan: Shape · Position · Rotation · Shading · Count',
+      title: 'Keep one feature in view',
       text: `
-        **Abstract (inductive) reasoning** questions never require math formulas—they test whether you can spot simple rules governing pictures. Never look at the whole tile at once. Scan these **five independent attributes** one by one:
+        Imagine three tiles with one dark circle, two pale circles and three dark circles. A fourth tile has four dark circles. Does it fit?
 
-        1. **Shape:** Does the shape stay fixed, alternate (A, B, A, B), or cycle through three (circle → square → triangle)?
-        2. **Position:** Does a dot or shape step around the corners/edges clockwise (**CW**, like clock hands) or **anticlockwise** (**ACW**, opposite clock hands)?
-        3. **Rotation:** Does an **asymmetric** shape (one that is not identical when turned or flipped, like an arrow) turn **90°** (*ninety degrees*—a quarter-turn) or **45°** (an eighth-turn) each step?
-        4. **Shading (Fill):** Does the fill cycle (empty → soft → solid → empty) or flip back and forth?
-        5. **Count:** Does the number of objects climb (**1, 2, 3, 4**) or drop (**4, 3, 2, 1**)?
+        Counting alone says yes. The shading tells a different story. If it alternates dark, pale, dark, the fourth tile should be **pale**. A match on one feature can hide a mistake on another.
 
-        :::tip Elimination super-power
-        When two attributes change at once, start with **one attribute**. Rule out any options that fail that check, then test the others against the second rule.
-        :::
+        You can track **shape**, **position**, **direction**, **shading** or **count**. Try a rule on every step, then check the features you set aside.
       `,
     },
     {
       id: 'teach-rotation-angles',
       type: 'info',
-      title: 'Quarter-turns (90°) and eighth-turns (45°)',
+      title: 'How far did the arrow turn?',
       text: `
-        Two angle sizes cover almost all rotation puzzles on cognitive tests:
+        A full turn is **360°**. Imagine a clock face with an arrow pointing straight up at 12.
 
-        - A **90° quarter-turn** moves a pointer from **up → right → down → left → up** (4 steps make a full circle of **360°**).
-        - A **45° eighth-turn** moves halfway between compass points (**up → up-right → right → down-right → down…**, 8 steps make a full circle).
-        - **180°** is a **half-turn**—it flips straight to the opposite direction (**up ↔ down**, **left ↔ right**).
+        - Turn clockwise (CW) to 3. That takes a **quarter-turn**, 90°.
+        - Half that step is **45°**. The arrow points up and right, as in the second tile below.
+        - A **half-turn**, 180°, takes the arrow all the way from 12 to 6.
 
-        :::example
-        If an arrow starts pointing **up (0°)** and turns **90° anticlockwise (ACW)** each step:
-        **up → left → down → right**.
-        :::
+        Going anticlockwise (ACW) reverses the direction. With quarter-turns from 12 you pass 9, then 6, then 3. The size of each step stays the same.
       `,
       figure: {
         type: 'pattern-matrix',
@@ -101,7 +92,7 @@ export default {
           const dir = cw ? '90° clockwise' : '90° anticlockwise';
           return {
             text: 'Find the missing 4th tile in this visual sequence.',
-            figure: { type: 'pattern-matrix', sequence: [...seq, null], alt: `Three tiles with an arrow pointing ${seq.map((c) => rotName(c.rot)).join(', ')}, followed by a question mark.` },
+            figure: { type: 'pattern-matrix', speakAlt: true, sequence: [...seq, null], alt: `Three tiles with an arrow pointing ${seq.map((c) => rotName(c.rot)).join(', ')}, followed by a question mark.` },
             options: tileOptions(ans, [
               [{ ...ans, rot: (ansRot + 180) % 360 }, `Wrong spin direction! Check how the arrow turns from tile 1 to tile 3 (**${dir}**) and turn once more from ${rotName(seq[2].rot)}.`],
               [{ ...ans, rot: (ansRot + step) % 360 }, `Too far (or wrong direction): trace one step of **${dir}** from ${rotName(seq[2].rot)}.`],
@@ -120,8 +111,8 @@ export default {
           const ans = { shape: 'arrow', fill: 'soft', color: col, rot: ansRot };
           const dir = cw ? '45° clockwise' : '45° anticlockwise';
           return {
-            text: 'Watch the angle carefully—it is an **eighth-turn (45°)** each step. Which tile comes next?',
-            figure: { type: 'pattern-matrix', sequence: [...seq, null], alt: `Three tiles with an arrow pointing ${seq.map((c) => rotName(c.rot)).join(', ')}, followed by a question mark.` },
+            text: 'Which tile comes next if the step stays the same?',
+            figure: { type: 'pattern-matrix', speakAlt: true, sequence: [...seq, null], alt: `Three tiles with an arrow pointing ${seq.map((c) => rotName(c.rot)).join(', ')}, followed by a question mark.` },
             options: tileOptions(ans, [
               [{ ...ans, rot: (start + 3 * (cw ? 90 : 270)) % 360 }, `That turns 90° instead of 45°! Each step is only an eighth-turn (${dir}).`],
               [{ ...ans, rot: (seq[2].rot + (cw ? 315 : 45)) % 360 }, `Watch the spin direction: trace **${dir}** from ${rotName(seq[2].rot)}.`],
@@ -140,7 +131,7 @@ export default {
           const ans = { shape: sh, fill: 'solid', color: col, count: ansCount };
           return {
             text: 'Find the missing tile in this sequence.',
-            figure: { type: 'pattern-matrix', sequence: [...seq, null], alt: `Three tiles showing ${counts.join(', ')} ${sh}s, followed by a question mark.` },
+            figure: { type: 'pattern-matrix', speakAlt: true, sequence: [...seq, null], alt: `Three tiles showing ${counts.join(', ')} ${sh}s, followed by a question mark.` },
             options: tileOptions(ans, [
               [{ ...ans, count: counts[2] }, `That keeps the count stuck at ${counts[2]} instead of ${up ? 'adding 1' : 'subtracting 1'}.`],
               [{ ...ans, count: up ? 2 : 3 }, `Check the count step (${counts.join(' → ')}): continue changing by **${up ? '+1' : '−1'}**.`],
@@ -155,8 +146,8 @@ export default {
         const seq = [cycle[0], cycle[1], cycle[2]].map((fill) => ({ shape: sh, fill, color: col }));
         const ans = { shape: sh, fill: cycle[0], color: col };
         return {
-          text: 'The shading cycles cleanly through three states (empty, soft, solid) and repeats. Which tile comes 4th?',
-          figure: { type: 'pattern-matrix', sequence: [...seq, null], alt: `Three tiles of a ${sh} with shading ${cycle.join(', ')}, followed by a question mark.` },
+          text: 'Which tile comes next if the pattern repeats every three steps?',
+          figure: { type: 'pattern-matrix', speakAlt: true, sequence: [...seq, null], alt: `Three tiles of a ${sh} with shading ${cycle.join(', ')}, followed by a question mark.` },
           options: tileOptions(ans, [
             [{ ...ans, fill: cycle[1] }, `After completing the 3-step cycle (${cycle.join(' → ')}), tile 4 wraps back to the **first** state of the cycle.`],
             [{ ...ans, fill: cycle[2] }, 'That repeats tile 3 instead of wrapping back to the start of the 3-step cycle.'],
@@ -169,17 +160,13 @@ export default {
     {
       id: 'teach-position',
       type: 'info',
-      title: 'Tracking a moving dot around a perimeter',
+      title: 'Count the places between corners',
       text: `
-        Another classic test motif is a **dot** (or small shape) marching around the **8 perimeter slots** of a square:
+        The dot can sit in a corner or halfway along an edge. That makes **eight positions**.
 
-        - **1 step clockwise:** top-left → top-middle → top-right → right-middle → bottom-right → bottom-middle → bottom-left → left-middle.
-        - **2 steps clockwise:** hops straight from **corner to corner** (top-left → top-right → bottom-right → bottom-left)!
-        - **3 steps clockwise:** jumps a corner-and-a-half each time (count the 8 perimeter slots like a clock face!).
+        Starting at the top left, take one step clockwise. You land in the middle of the top edge. A second step takes you to the top right. A third takes you halfway down the right edge.
 
-        :::example
-        Below, the orange dot moves **1 slot clockwise** on every tile: top-left → top-middle → top-right → **right-middle**!
-        :::
+        Now look at the four tiles. At one step per tile the dot visits every position. At two steps per tile, starting at a corner, it only visits corners.
       `,
       figure: {
         type: 'pattern-matrix',
@@ -197,14 +184,8 @@ export default {
       id: 'interact-build-seq',
       type: 'interact',
       review: true,
-      title: 'Build the missing tile yourself',
-      text: `
-        Here **two** attributes change at once:
-        - The **shape** cycles: circle → square → triangle → repeat!
-        - The **orange dot** hops **clockwise around the four corners** (top-left → top-right → bottom-right → ?).
-
-        **Use the Shape and Move dot buttons** to build the exact 4th tile inside the blue box!
-      `,
+      title: 'Complete the row',
+      text: 'Build the fourth tile. The shapes repeat in groups of three, and the dot moves by a fixed step. Use the Shape and Move dot buttons.',
       widget: {
         type: 'pattern-matrix',
         sequence: [
@@ -250,7 +231,7 @@ export default {
         return {
           text: 'Track the orange dot around the **8 perimeter slots** of the tile. Where does it land in tile 4?',
           figure: {
-            type: 'pattern-matrix',
+            type: 'pattern-matrix', speakAlt: true,
             sequence: [...seq, null],
             alt: `Three tiles with an orange dot at ${dots.map(dotName).join(', ')}, followed by a question mark.`,
           },
@@ -284,9 +265,9 @@ export default {
           const ans = { shape: 'arrow', fill: fills[3], color: 'teal', rot: (r0 + 3 * rotStep) % 360 };
           const dir = rotStep === 90 ? '90° clockwise' : '90° anticlockwise';
           return {
-            text: '**Two rules change together** (rotation AND shading). Solve one rule at a time to pick tile 4:',
+            text: 'Which fourth tile continues both patterns?',
             figure: {
-              type: 'pattern-matrix',
+              type: 'pattern-matrix', speakAlt: true,
               sequence: [...seq, null],
               alt: `Three tiles showing an arrow: ${seq.map((c) => `${c.fill} pointing ${rotName(c.rot)}`).join('; ')}, followed by a question mark.`,
             },
@@ -309,9 +290,9 @@ export default {
         const seq = [0, 1, 2].map((i) => ({ shape: shapes[i], fill: 'solid', color: col, count: i + 1 }));
         const ans = { shape: shapes[3], fill: 'solid', color: col, count: 4 };
         return {
-          text: '**Two rules change together** (shape AND count). Solve one attribute at a time to pick tile 4:',
+          text: 'Which fourth tile continues both patterns?',
           figure: {
-            type: 'pattern-matrix',
+            type: 'pattern-matrix', speakAlt: true,
             sequence: [...seq, null],
             alt: `Three tiles: 1 ${s1}, 2 ${s2}s, 3 ${s1}s, followed by a question mark.`,
           },
@@ -335,53 +316,35 @@ export default {
       gen: (rng) => {
         const kind = rng.pick(['fill', 'count', 'dot']);
         const shapes = rng.sample(['circle', 'square', 'triangle', 'diamond', 'pentagon'], 4);
-        const col = rng.pick(['blue', 'teal', 'violet']);
+        const color = rng.pick(['blue', 'teal', 'violet']);
+        const tile = (i, props) => ({ shape: shapes[i], color, ...props });
+        const question = (odd, others, reason, explain) => ({
+          text: 'Ignore the different shapes. Which tile differs from the other three in shading, count or dot position?',
+          options: tileOptions(tile(0, odd), [1, 2, 3].map((i) => [tile(i, others(i)), reason])),
+          explain,
+        });
         if (kind === 'fill') {
-          const [commonFill, oddFill] = rng.pick([['solid', 'empty'], ['empty', 'solid'], ['soft', 'solid'], ['solid', 'soft']]);
-          const cnt = rng.pick([1, 2]);
-          return {
-            text: `All four tiles below show different shapes (${shapes.join(', ')}) with count ${cnt}. Scan their **other visual attributes** to pick the **odd one out**:`,
-            options: tileOptions(
-              { shape: shapes[0], fill: oddFill, color: col, count: cnt },
-              [
-                [{ shape: shapes[1], fill: commonFill, color: col, count: cnt }, 'This tile shares the same shading as two other tiles—look for the one tile whose shading does not match!'],
-                [{ shape: shapes[2], fill: commonFill, color: col, count: cnt }, 'Three tiles share this exact shading. Check the remaining tiles for the odd shading!'],
-                [{ shape: shapes[3], fill: commonFill, color: col, count: cnt }, 'Ignore the shapes (all four are different)—compare the shading across all four tiles to spot the odd one out.'],
-              ],
-            ),
-            explain: `All four tiles have different shapes and the same count (${cnt}), so look at **shading**: three are **${commonFill}** and only the ${shapes[0]} tile is **${oddFill}**.`,
-          };
+          const [fill, odd] = rng.sample(['solid', 'empty', 'soft'], 2);
+          const count = rng.pick([1, 2]);
+          return question({ fill: odd, count }, () => ({ fill, count }),
+            `Two other tiles use the same shading as this one. The counts match in all four tiles.`,
+            `Each tile has the same count. Three have **${fill}** shading. Only the ${shapes[0]} tile has **${odd}** shading.`);
         }
         if (kind === 'count') {
-          const commonCount = rng.pick([2, 3]);
-          const oddCount = commonCount === 2 ? 3 : 2;
-          return {
-            text: `All four tiles below show different shapes (${shapes.join(', ')}) with the same shading. Scan their **other visual attributes** to pick the **odd one out**:`,
-            options: tileOptions(
-              { shape: shapes[0], fill: 'soft', color: col, count: oddCount },
-              [
-                [{ shape: shapes[1], fill: 'soft', color: col, count: commonCount }, 'This tile has the same number of shapes as two other tiles—compare the counts across all four tiles!'],
-                [{ shape: shapes[2], fill: 'soft', color: col, count: commonCount }, 'Three tiles share this exact count. Look for the single tile with a different number of shapes.'],
-                [{ shape: shapes[3], fill: 'soft', color: col, count: commonCount }, 'Ignore the shapes (all four are different)—check how many shapes sit inside each tile!'],
-              ],
-            ),
-            explain: `Three tiles contain **${commonCount}** shapes, while the odd tile (${shapes[0]}) contains **${oddCount}**.`,
-          };
+          const [count, odd] = rng.sample([1, 2, 3, 4], 2);
+          return question({ fill: 'soft', count: odd }, () => ({ fill: 'soft', count }),
+            `The count here is ${count}. Two other tiles also have that count.`,
+            `Three tiles have a count of **${count}**. The ${shapes[0]} tile has **${odd}**. The shading stays the same.`);
         }
-        // Dot corner vs centre odd-one-out: 3 dots at corners, 1 dot at centre (8)
         const corners = rng.sample([0, 2, 4, 6], 3);
-        return {
-          text: `Four different shapes (${shapes.join(', ')}) each carry an orange dot. Look at **where** each dot sits and pick the **odd one out**:`,
-          options: tileOptions(
-            { shape: shapes[0], fill: 'empty', color: col, dot: 8 },
-            [
-              [{ shape: shapes[1], fill: 'empty', color: col, dot: corners[0] }, 'This dot sits in a corner just like two other tiles—look for the one tile whose dot sits somewhere different!'],
-              [{ shape: shapes[2], fill: 'empty', color: col, dot: corners[1] }, 'Three tiles place the orange dot in a corner. Check where the fourth tile places its dot!'],
-              [{ shape: shapes[3], fill: 'empty', color: col, dot: corners[2] }, 'That dot is in a corner like two others—find the single tile whose dot breaks that rule.'],
-            ],
-          ),
-          explain: `Three tiles place the orange dot in a **corner**, while the odd tile (${shapes[0]}) places the orange dot right in the **centre**.`,
-        };
+        const middles = rng.sample([1, 3, 5, 7], 3);
+        const inCorner = rng.bool();
+        const odd = inCorner ? corners[0] : middles[0];
+        const common = inCorner ? middles : corners;
+        const where = inCorner ? 'halfway along an edge' : 'in a corner';
+        return question({ fill: 'empty', dot: odd }, (i) => ({ fill: 'empty', dot: common[i - 1] }),
+          `The dot sits ${where}, as it does on two other tiles.`,
+          `Three dots sit ${where}. The dot on the ${shapes[0]} is ${inCorner ? 'in a corner' : 'halfway along an edge'}.`);
       },
     },
     {
@@ -405,9 +368,9 @@ export default {
         }));
         const ans = { shape: 'arrow', fill: f1, color: 'blue', rot: (r0 + 270) % 360, dot: mod8(d0 - 6) };
         return {
-          text: '**Three rules run at once** (arrow rotation, corner dot, AND shading). Eliminate wrong options one rule at a time!',
+          text: 'Which fourth tile continues all three patterns?',
           figure: {
-            type: 'pattern-matrix',
+            type: 'pattern-matrix', speakAlt: true,
             sequence: [...seq, null],
             alt: `Three tiles: ${seq.map((c) => `${c.fill} arrow pointing ${rotName(c.rot)} with dot at ${dotName(c.dot)}`).join('; ')}, followed by a question mark.`,
           },
@@ -427,8 +390,8 @@ export default {
     {
       id: 'reflect-visual-seq',
       type: 'reflect',
-      text: 'Why is **solving ONE attribute at a time** (Shape, Position, Rotation, Shading, Count) far faster and safer on a visual reasoning test than staring at the whole tile at once?',
-      model: 'Working memory can only track a few things at once. Locking down a single simple rule (like "shading alternates") immediately rules out 2 of the 4 choices, letting you verify just one remaining attribute between the two survivors.',
+      text: 'In three tiles an arrow points up, right, down. Its shading goes solid, empty, solid. A friend suggests a solid arrow pointing left. Which part fits and which part needs checking?',
+      model: 'Left fits a clockwise quarter-turn. If the shading alternates, the arrow should be empty. The proposed tile follows only the turning rule.',
     },
   ],
   recap: [
@@ -437,5 +400,5 @@ export default {
     'Track moving dots around the **8 perimeter slots** (2 slots = corner to corner).',
     'When two or three rules run at once, check the **easiest attribute first** and rule out options that fail it.',
   ],
-  next: 'Next: scale from 1-row sequences up to full 3×3 Raven-style progressive matrices—including missing-piece distributions, visual addition and overlapping-line cancellation.',
+  next: 'A grid gives you something a single row cannot. You can test your proposed rule on a second row before filling in the blank.',
 };

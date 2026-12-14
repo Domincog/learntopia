@@ -17,12 +17,12 @@ export default {
 
         You check the log and see that **Parcel #42 shipped by freight**.
 
-        **What MUST be true about Parcel #42?** Take a guess!
+        **What does the shipping method tell you about the weight?**
       `,
       columns: 1,
       options: [
-        { text: 'Parcel #42 definitely weighs over 5 kg.', why: 'That reverses the rule (the **converse error**). Could a fragile 2 kg parcel *also* ship by freight?' },
-        { text: 'Parcel #42 definitely weighs under 5 kg.', why: 'Nothing rules out weighing over 5 kg either.' },
+        { text: 'Parcel #42 weighs over 5 kg.', why: 'That reverses the rule (the **converse error**). Could a fragile 2 kg parcel *also* ship by freight?' },
+        { text: 'Parcel #42 weighs 5 kg or less.', why: 'Nothing rules out weighing over 5 kg either.' },
         { text: 'We cannot be sure of its weight from this rule alone.', correct: true },
       ],
       explain: `
@@ -97,7 +97,7 @@ export default {
       gen: (rng) => {
         const sc = rng.pick(CONDITIONALS);
         const kind = rng.pick(['mp', 'mt', 'converse', 'inverse']);
-        const nothingOpt = 'Nothing can be concluded with certainty.';
+        const nothingOpt = 'Either case is possible.';
         if (kind === 'mp') {
           return {
             text: `Rule: **"${sc.rule}"**\n\nFact: **${sc.p}**\n\nWhat MUST be true?`,
@@ -116,10 +116,10 @@ export default {
             columns: 1,
             options: [
               { text: sc.notP, correct: true },
-              { text: sc.p, why: `If ${sc.pShort} were true, the rule would force ${sc.qShort}—contradicting the fact!` },
-              { text: nothingOpt, why: 'Something DOES follow—flip and negate the rule (the **contrapositive**) starting from the fact that Q did not happen!' },
+              { text: sc.p, why: `That would require the other result, “${sc.q}” Check it against the fact.` },
+              { text: nothingOpt, why: 'If the first condition held, the second would have to hold too. The fact rules that out.' },
             ],
-            explain: `**Contrapositive (not Q → not P):** If ${sc.pShort} had been true, then ${sc.qShort} would have been forced. Since ${sc.notQShort}, we know for certain that **${sc.notPShort}**.`,
+            explain: `**Contrapositive (not Q → not P):** The rule would require the second condition. But ${sc.notQShort}. So **${sc.notPShort}**.`,
           };
         }
         if (kind === 'converse') {
@@ -202,7 +202,7 @@ export default {
             stmt: 'The library charges a late fee **UNLESS** the book is returned by Friday.',
             right: 'If the book is NOT returned by Friday, the library charges a late fee.',
             wrongs: [
-              ['If the book IS returned by Friday, the library charges a late fee.', '"P UNLESS Q" means **If NOT Q, then P**—returning by Friday avoids the fee!'],
+              ['If the book IS returned by Friday, the library charges a late fee.', 'The rule guarantees a fee if the book is late. It says nothing about a return by Friday.'],
               ['If the library charges a late fee, the book was definitely returned on Saturday.', 'It could have been returned on Monday or never returned at all.'],
             ],
             exp: '**"P UNLESS Q"** means **If NOT Q, then P**: *Not returned by Friday → Late fee*.',
@@ -228,13 +228,13 @@ export default {
       gen: (rng) => {
         const chains = [
           {
-            r1: 'If the server restarts (A), the backup runs (B).',
-            r2: 'If the backup runs (B), an alert is logged (C).',
+            r1: 'If the server restarts, a backup runs the same day.',
+            r2: 'If a backup runs, an alert is logged the same day.',
             fact: 'No alert was logged today.',
-            right: 'The server did NOT restart today.',
+            right: 'The server did not restart today.',
             wrongs: [
-              ['The server restarted, but the backup failed.', 'If the server restarted, Rule 1 forces the backup to run, and Rule 2 forces an alert—contradiction!'],
-              ['The backup ran without logging an alert.', 'Rule 2 guarantees that whenever the backup runs, an alert is logged.'],
+              ['The server restarted today and no backup ran.', 'If the server restarted, Rule 1 forces the backup to run, and Rule 2 forces an alert—contradiction!'],
+              ['A backup ran today without an alert.', 'Rule 2 guarantees that whenever the backup runs, an alert is logged.'],
               ['Nothing can be concluded about the server.', 'Something DOES follow! Chain A → B → C and walk backwards via the contrapositive from "not C".'],
             ],
             hints: [
@@ -308,20 +308,15 @@ export default {
     {
       id: 'teach-slot-ordering',
       type: 'info',
-      title: 'Ranking & seating puzzles: build a slot diagram first',
+      title: 'Keep track of the open positions',
       text: `
-        Ordering puzzles ("Who finished 2nd?", "Who sits in the middle?") overwhelm working memory if you try to hold all the clues in your head. Use a **slot diagram** (**1st – 2nd – 3rd – 4th**) and place clues in a smart order:
+        Four runners, A, B, C and D, finish a race with no ties. D is last. B beats A and C beats B.
 
-        1. **Anchor fixed positions first** (*"Sam is 4th"*, *"Maya is not 1st"*).
-        2. **Link relative chains next** (*"Ben is ahead of Chloe"* → **B … C**; *"right next to"* → glued block **[A B]**).
-        3. **Test what is left**—and notice whether the order is **completely fixed** or leaves two slots flexible!
+        Put D into fourth place. Link the other clues. **C before B** and **B before A** require **C, B, A** in that order. With only three spaces left, the finish must be **C, B, A, D**.
 
-        :::example
-        Four runners (**A, B, C, D**) finish 1st to 4th:
-        - **Clue 1:** D finished last → **_ · _ · _ · D**
-        - **Clue 2:** B finished ahead of A, and C finished ahead of B → chain **C → B → A**!
-        - Only three slots remain, so the full order is locked: **1st C · 2nd B · 3rd A · 4th D**!
-        :::
+        Change “D is last” to “D is not first”. Now **C, D, B, A** and **C, B, D, A** work too. C is still first, but B can finish second or third.
+
+        “Before” lets other people fit between two runners. “Immediately before” requires adjacent places. “Next to” allows either order unless the clue also names the side.
       `,
     },
     {
@@ -408,28 +403,33 @@ export default {
       type: 'choice',
       review: true,
       gen: (rng) => {
-        const [a, b, c, d, e] = rng.sample(PEOPLE, 5);
-        const askIdx = rng.pick([0, 1, 3]);
-        const slots = ['1st', '2nd', '3rd', '4th', '5th'];
-        const order = [a, b, c, d, e];
-        const ans = order[askIdx];
-        const whyWrong = (person) => {
-          if (person === e) return `Clue 2 already pins **${e}** to the far right (**5th**)!`;
-          if (person === d) return `Clue 3 places **${d}** immediately to the right of ${c} (3rd), which locks ${d} into **4th**!`;
-          return `Check Clue 4: **${a}** sits to the left of **${b}** in the two open left-hand seats (1st and 2nd).`;
-        };
+        // With these two seats filled there is just one free adjacent pair.
+        const [first, second] = rng.pick([[1, 3], [1, 4], [2, 3], [2, 5], [3, 4], [3, 5]]);
+        const people = rng.sample(PEOPLE, 5);
+        const free = [1, 2, 3, 4, 5].filter((n) => n !== first && n !== second);
+        const left = free.find((n) => free.includes(n + 1));
+        const right = left + 1;
+        const single = free.find((n) => n !== left && n !== right);
+        const at = (n) => people[n - 1];
+        const pair = rng.bool()
+          ? `**${at(left)}** sits immediately to the left of **${at(right)}**.`
+          : `**${at(right)}** sits immediately to the right of **${at(left)}**.`;
+        const ask = rng.pick(free);
+        const clues = rng.shuffle([`**${at(first)}** sits in seat ${first}.`, `**${at(second)}** sits in seat ${second}.`, pair]);
         return {
-          text: `Five people sit in a row of seats numbered **1st to 5th** from left to right:\n\n- **${c}** sits in the middle (**3rd**).\n- **${e}** sits at the far right (**5th**).\n- **${d}** sits immediately to the right of **${c}**.\n- **${a}** sits to the left of **${b}**.\n\nWho sits in seat **${slots[askIdx]}**?`,
-          options: [a, b, d, e].map((person) => ({
-            text: person,
-            correct: person === ans,
-            why: person === ans ? undefined : whyWrong(person),
+          text: `${rng.shuffle(people.slice()).join(', ')} sit in seats numbered 1 to 5 from left to right.\n\n- ${clues.join('\n- ')}\n\nWho sits in **seat ${ask}**?`,
+          options: [...free, rng.pick([first, second])].map((seat) => ({
+            text: at(seat),
+            correct: seat === ask,
+            why: seat === ask ? undefined : !free.includes(seat) ? `The clues put ${at(seat)} in seat ${seat}.`
+              : seat === single ? `That would separate ${at(left)} and ${at(right)}. Which empty seats touch?`
+                : `${at(seat)} needs ${seat === left ? at(right) : at(left)} in the very next seat on the ${seat === left ? 'right' : 'left'}. Check whether that works here.`,
           })),
           hints: [
-            `Place the anchored seats first: _ , _ , ${c} (3rd), _ , ${e} (5th).`,
-            `${d} is immediately right of ${c} → seat 4th. Only seats 1st and 2nd remain for ${a} left of ${b}!`,
+            'Draw five seats and cross out the two taken by the clues.',
+            `Seats ${free.join(', ')} remain. Only two are next to each other. Check which person goes on the left.`,
           ],
-          explain: `Filling anchored slots gives **1st ${a} · 2nd ${b} · 3rd ${c} · 4th ${d} · 5th ${e}**, so **${ans}** is in seat **${slots[askIdx]}**.`,
+          explain: `The only open seats next to each other are **${left} and ${right}**. Put ${at(left)} on the left and ${at(right)} on the right. That leaves seat ${single} for ${at(single)}. The row reads **${people.join(', ')}**.`,
         };
       },
     },
@@ -437,42 +437,46 @@ export default {
       id: 'stretch-could-be',
       type: 'choice',
       stretch: true,
-      title: 'Challenge: when the clues do NOT lock every slot',
+      title: 'Several rankings fit',
       gen: (rng) => {
         const [a, b, c, d] = rng.sample(PEOPLE, 4);
-        // Clues: a is ahead of b; a is ahead of c; d is behind c.
-        // Note: a MUST be 1st! (because b, c, and d via c are all behind a!)
-        // Wait: could b be 2nd, 3rd, or 4th? Yes! b vs c and b vs d are NOT fixed!
-        // Valid orders: a-b-c-d, a-c-b-d, a-c-d-b.
+        const reverse = rng.bool();
+        const before = (x, y) => reverse ? `**${y}** ranks ahead of **${x}**.` : `**${x}** ranks ahead of **${y}**.`;
+        const clues = rng.shuffle([before(a, b), before(a, c), before(c, d)]);
+        const candidates = [[a, b, c, d], [a, c, b, d], [a, c, d, b]].map((order) => reverse ? order.reverse() : order);
+        const rank = (i) => ['1st', '2nd', '3rd', '4th'][i];
         return {
-          text: `Four candidates (**${rng.shuffle([a, b, c, d]).join(', ')}**) receive distinct ranks from 1st to 4th:\n\n- **${a}** ranks ahead of **${b}**.\n- **${a}** ranks ahead of **${c}**.\n- **${d}** ranks behind **${c}**.\n\nNotice the clues do **NOT** lock every single slot! Which statement **MUST** be true in *every* valid ranking?`,
+          text: `Four candidates receive different ranks.\n\n- ${clues.join('\n- ')}\n\nWhich statement holds in **every** ranking that fits?`,
           columns: 1,
-          options: [
-            { text: `**${a}** is 1st.`, correct: true },
-            { text: `**${d}** is 4th (last).`, why: `Watch out! ${b} could finish behind ${d} (order: ${a}, ${c}, ${d}, ${b}), so ${d} is NOT forced to be last!` },
-            { text: `**${b}** ranks ahead of **${c}**.`, why: `Nothing compares ${b} with ${c} directly—order ${a}, ${c}, ${b}, ${d} is completely valid.` },
-            { text: `**${c}** is 2nd.`, why: `${b} could sit in 2nd (order: ${a}, ${b}, ${c}, ${d}), pushing ${c} to 3rd.` },
-          ],
+          options: [a, b, c, d].map((person) => {
+            const i = rng.pick(candidates).indexOf(person);
+            const other = candidates.find((order) => order[i] !== person);
+            return {
+              text: `**${person}** is ${rank(i)}.`,
+              correct: !other,
+              why: other ? `That can happen. But **${other.join(', ')}** also fits and puts ${person} in ${rank(other.indexOf(person))} place.` : undefined,
+            };
+          }),
           hints: [
-            `List who is guaranteed to be behind ${a}: ${b} is behind ${a}, ${c} is behind ${a}, and ${d} is behind ${c} (so also behind ${a}!).`,
-            `Check if ${b} could slide all the way to 4th place: does ${a} – ${c} – ${d} – ${b} obey all three clues?`,
+            'Look for two clues that link into an order of three.',
+            `Try every place where ${b} could go. Who stays still?`,
           ],
-          explain: `${b} is behind ${a}, ${c} is behind ${a}, and ${d} is behind ${c} (hence behind ${a} too). With all three others behind **${a}**, **${a} MUST be 1st**! Meanwhile ${b} floats freely (giving valid orders ${a}-${b}-${c}-${d}, ${a}-${c}-${b}-${d}, and ${a}-${c}-${d}-${b}).`,
+          explain: `${a} ranks ${reverse ? 'behind' : 'ahead of'} ${b} and ${c}. Following the clue about ${c} puts ${a} ${reverse ? 'behind' : 'ahead of'} ${d} too. Only **${a}** has a fixed rank, **${reverse ? '4th' : '1st'}**. The three possible orders are ${candidates.map((order) => order.join('–')).join(', ')}.`,
         };
       },
     },
     {
       id: 'reflect-conditionals',
       type: 'reflect',
-      text: 'Given **"If P, then Q"**, state the **contrapositive** (which IS always valid) and the **converse** (which is a trap), using an everyday example of your own.',
-      model: 'Example: "If it is a dog (P), it is a mammal (Q)." Valid contrapositive (flip and negate): "If it is NOT a mammal (not Q), it is NOT a dog (not P)." Invalid converse (just flip): "If it is a mammal (Q), it is a dog (P)"—false for cats and whales!',
+      text: 'Use an everyday example of “If P, then Q” to show why the contrapositive follows and the converse can fail.',
+      model: 'If an animal is a dog, it is a mammal. An animal that is not a mammal cannot be a dog. That is the contrapositive. The converse would make every mammal a dog. A cat rules that out.',
     },
   ],
   recap: [
-    'Given **If P, then Q**: **P → Q** (forward) and **not Q → not P** (**contrapositive**) are ALWAYS valid; **Q → P** (converse) and **not P → not Q** (inverse) are traps.',
-    '**"P only if Q"** means **P → Q**; **"P unless Q"** means **not Q → P**.',
-    'For ordering and seating puzzles, draw numbered **slots**, anchor fixed clues first, then chain relative clues.',
-    'When clues leave slots unfixed, test **multiple valid arrangements** to tell what *must* be true from what only *could* be true.',
+    '“If P, then Q” rules out P with Q false. That is why a false Q rules out P. A true Q alone leaves P open.',
+    '“P only if Q” requires Q whenever P happens. “P unless Q” requires P when Q is false.',
+    'For a seating puzzle, fill fixed places first. “Immediately to the left” requires two seats with no gap.',
+    'One possible order shows what can happen. To prove a rank is fixed, account for every order that fits the clues.',
   ],
-  next: 'Next chapter: step into visual and spatial reasoning—abstract pattern sequences, Raven-style 3×3 matrices, 2D rotations and 3D cube folding.',
+  next: 'Apply the same habit to visual patterns. Check a rule against every tile before predicting the next one.',
 };

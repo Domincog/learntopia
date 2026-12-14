@@ -137,10 +137,18 @@ export function queensTreeFigure() {
   for (let level = 1; level <= n; level++) {
     labels += `<text class="fig-label text-muted" x="2" y="${top + level * rowGap + board / 2 + 5}">row ${level}</text>`;
   }
-  const stats = queensSearch(n);
+  // Describe the boards, leaving the counting to the learner.
+  const levels = [];
+  let row = [root];
+  for (let i = 1; i <= n; i++) {
+    row = row.flatMap((node) => node.kids);
+    const names = row.map(({ queens, dead, solved }) =>
+      queens.map((c) => c + 1).join(' ') + (dead ? ' dead end' : solved ? ' solution' : ''));
+    levels.push(`Level ${i}. ${names.join(', ')}.`);
+  }
   return {
     type: 'svg', viewBox: `0 0 ${width} ${top + n * rowGap + board + 26}`, maxWidth: 560, content: lines + boards + labels,
-    alt: `A tree of small 4 by 4 boards. The empty board is at the top. Under it are the ${stats.perLevel[1]} ways to place the first queen, then ${stats.perLevel[2]} boards with two queens, ${stats.perLevel[3]} with three and ${stats.perLevel[4]} with four. ${stats.deadEnds} boards are dead ends, marked with a cross, and the ${stats.solutions} boards at the bottom are solutions, marked with a tick.`,
+    alt: `Search tree of 4 by 4 boards. Start empty. Each group lists one board’s queen columns from the top row down. ${levels.join(' ')}`,
   };
 }
 
@@ -335,20 +343,18 @@ export function fibTreeFigure(n) {
   place(root);
   let lines = '';
   let discs = '';
-  let count = 0;
+  const rows = [];
   const draw = (node) => {
-    count++;
+    (rows[node.depth] ??= []).push(node.k);
     for (const kid of node.kids) lines += `<path class="stroke-ink-3 fill-none" stroke-width="2.5" stroke-linecap="round" d="M${node.x.toFixed(1)} ${node.y} L${kid.x.toFixed(1)} ${kid.y}"/>`;
     discs += `<circle class="fill-${HUE[node.k] || 'yellow'}${node.k === n ? '' : '-soft'} stroke-ink" stroke-width="2.5" cx="${node.x.toFixed(1)}" cy="${node.y}" r="${R}"/>`;
     discs += `<text class="fig-label" x="${node.x.toFixed(1)}" y="${node.y + 5}" text-anchor="middle">${node.k}</text>`;
     node.kids.forEach(draw);
   };
   draw(root);
-  const repeats = [];
-  for (let k = n - 1; k >= 1; k--) repeats.push(`fib(${k}) ${fibRepeats(n, k) === 1 ? 'once' : `${fibRepeats(n, k)} times`}`);
   return {
     type: 'svg', viewBox: `0 0 ${width} ${2 * R + 12 + deepest * rowGap}`, maxWidth: 520, content: lines + discs,
-    alt: `The call tree of fib(${n}): ${count} circles, each labelled with the number whose Fibonacci number is being worked out. The circle ${n} at the top splits into ${n - 1} and ${n - 2}, and so on down to 2 and 1. In the whole tree, ${listAnd(repeats)} appears.`,
+    alt: `Calls for fib(${n}), one number per call. Each number above 2 branches to the two preceding numbers. From top row to bottom, ${rows.map((r) => r.join(', ')).join('. ')}.`,
   };
 }
 
@@ -577,7 +583,7 @@ export function tourCount(n) {
 }
 
 /** A proposed round trip drawn as a ring of towns with the length of every leg written on it. */
-export function ringFigure(legs) {
+export function ringFigure(legs, order) {
   const n = legs.length;
   const cx = 170;
   const cy = 132;
@@ -599,10 +605,10 @@ export function ringFigure(legs) {
     const lx = mx + ((mx - cx) / out) * 22;
     const ly = my + ((my - cy) / out) * 22;
     signs += `<text class="fig-label-lg" x="${lx.toFixed(1)}" y="${(ly + 7).toFixed(1)}" text-anchor="middle">${legs[i]}</text>`;
-    nodes += `<circle class="fill-surface stroke-ink" stroke-width="3" cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="15"/><text class="fig-label" x="${x1.toFixed(1)}" y="${(y1 + 5).toFixed(1)}" text-anchor="middle">${'ABCDEFGHIJ'[i]}</text>`;
+    nodes += `<circle class="fill-surface stroke-ink" stroke-width="3" cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="15"/><text class="fig-label" x="${x1.toFixed(1)}" y="${(y1 + 5).toFixed(1)}" text-anchor="middle">${order[i]}</text>`;
   }
   return {
     type: 'svg', viewBox: '0 0 340 264', maxWidth: 360, content: lines + signs + nodes,
-    alt: `A round trip through ${n} towns drawn as a ring. The legs are ${listAnd(legs.map((v) => `${v} km`))} long.`,
+    alt: `Proposed stops in order, ${order.join(', ')}, then ${order[0]}. The legs are ${listAnd(legs.map((v) => `${v} km`))} long.`,
   };
 }

@@ -27,22 +27,14 @@ export default {
       type: 'choice',
       mode: 'predict',
       shuffle: false,
-      title: 'Faster than halving?',
-      text: `
-        A million names in a sorted list: binary search finds any one of them in at most 20 looks. That felt unbeatable in the first course.
-
-        There is a way of storing the same million names so that finding one takes far fewer looks on average. **How many, do you think?**
-      `,
+      title: 'Finding one name in a million',
+      text: 'Binary search takes at most 20 checks for a million sorted names. A library tries a different filing rule. A name tells you the drawer, and every drawer holds exactly two names. **How many names must you compare to find a card you know is there?**',
       options: [
-        { text: 'About 1 or 2', correct: true },
-        { text: 'About 10' },
-        { text: 'About 20: nothing beats halving' },
+        { text: 'One or two', correct: true },
+        { text: 'Always two' },
+        { text: 'Up to twenty' },
       ],
-      explain: `
-        **One or two**, and it stays that way whether there are a thousand names or a billion.
-
-        The trick is not to search faster. It is to stop searching: work out where the item must be, and go straight there.
-      `,
+      explain: 'The first card might match. Otherwise you need the second. This counts comparisons after you work out the drawer. The challenge is to find a filing rule that spreads names across the drawers. What if many names land in the same one?',
     },
     {
       id: 'teach-rule',
@@ -99,8 +91,9 @@ export default {
 
         1. Compute the hash of the key.
         2. Go to that slot.
+        3. Compare the key with the entries there. Stop at a match or when that slot’s entries run out.
 
-        No comparing along the way, no halving, and the size of the table does not matter. The work is one small calculation.
+        The calculation can take longer for a longer word. It does not involve reading every word in the table.
 
         The cloakroom's hash function is "sum of the letter numbers, remainder on division by 7". Real ones are more thorough, but they do the same job.
       `,
@@ -163,11 +156,13 @@ export default {
       type: 'info',
       title: 'Collisions and chains',
       text: `
-        Two keys that land in the same slot are a **collision**. The usual cure is **chaining**: each slot holds a short list, and a newcomer joins the end.
+        Two keys that land in the same slot are a **collision**. One way to handle this is **chaining**. Each slot holds a list. In this table a newcomer joins the end.
 
         To find ${CLASH[1]} later, the computer works out its slot, ${slotOf(CLASH[1])}, goes there and compares along the chain: first ${CLASH[0]}, then ${CLASH[1]}. That is **${CLASH.length} comparisons**, and the other ${ALL_WORDS.length - CLASH.length} words are never touched.
 
-        Collisions cannot be avoided for ever. With 3 slots, three keys may be lucky and get a slot each, but a fourth has nowhere new to go. More keys than slots always means a collision: the **pigeonhole principle**.
+        If a word is missing, compare every word on its hook. An empty hook needs zero comparisons.
+
+        With 3 slots, three keys may be lucky and get a slot each, but a fourth has nowhere new to go. More keys than slots always means a collision: the **pigeonhole principle**.
       `,
       figure: { type: 'hash-table', mode: 'view', slots: M, keys: ALL_WORDS, find: CLASH[1], alt: `The cloakroom with all eight words. ${FULL.map((c, i) => `Hook ${i}: ${c.join(', ')}`).join('. ')}. Hook ${slotOf(CLASH[1])} and its chain of two words are highlighted.` },
     },
@@ -192,9 +187,9 @@ export default {
           ],
           hints: [`Imagine the luckiest case: every key so far has a slot of its own. When does the luck have to run out?`],
           explain: `
-            With ${group(m)} keys, each could still sit alone in its slot. Key number **${group(m + 1)}** finds every slot taken and has to share.
+            If the first ${group(m)} keys all occupy separate slots, key number **${group(m + 1)}** has to share. If any two already share, a collision happened sooner.
 
-            That is the pigeonhole principle: more things than boxes means some box holds two. No hash function can get around it, so every hash table needs a plan for collisions.
+            This is the pigeonhole principle. More keys than slots guarantees at least one collision. It says nothing about which keys will collide.
           `,
         };
       },
@@ -204,45 +199,41 @@ export default {
       type: 'numeric',
       review: true,
       gen: (rng) => {
-        let words;
-        let table;
-        let long;
+        let words, table;
         for (let attempt = 0; attempt < 200; attempt++) {
           words = rng.sample(WORD_POOL, 10);
           table = hashAll(words, M, 'sum');
-          long = table.filter((chain) => chain.length >= 2);
-          if (long.length >= 2 && longest(table) <= 4) break;
+          if (longest(table) <= 4) break;
         }
-        const chain = rng.pick(long);
-        const place = rng.int(2, chain.length);
-        const word = chain[place - 1];
-        const slot = table.indexOf(chain);
+        const miss = rng.int(0, 1) === 0;
+        const word = rng.pick(miss ? WORD_POOL.filter((w) => !words.includes(w)) : words);
+        const slot = slotOf(word);
+        const chain = table[slot];
+        const place = miss ? chain.length : chain.indexOf(word) + 1;
+        const checked = chain.slice(0, place);
         return {
-          text: `
-            This hash table uses chaining. To find a word, the computer works out its slot, goes there, and compares the word with the entries of that chain one after another, from the left, until it matches.
-
-            **How many comparisons does it make to find ${word}?** Count the one that matches too.
-          `,
+          text: `Search for **${word}**. The slot is the sum of letter positions (A = 1, B = 2, …), remainder on division by 7. Each chain is read from left to right.\n\n**How many words do you compare** before finding ${word} or deciding it is missing? Count any match.`,
           figure: {
             type: 'hash-table', mode: 'view', slots: M, keys: words,
             alt: `A hash table with 7 slots. ${table.map((c, i) => `Slot ${i}: ${c.length ? c.join(', ') : 'empty'}`).join('. ')}.`,
           },
           answer: place,
           wrong: [
-            [words.length, `It never searches all ${words.length} words. Only the chain in slot ${slot} is looked at.`],
-            [chain.length, `The search stops as soon as ${word} is found. The ${chain.length - place === 1 ? 'word' : 'words'} after it in the chain ${chain.length - place === 1 ? 'is' : 'are'} never looked at.`],
-            [place - 1, `Count ${word} itself as well: the comparison that matches is still a comparison.`],
-            [slot, `${slot} is the number of the slot. Count the words in that chain up to and including ${word}.`],
-          ].filter(([value], i, all) => all.findIndex(([other]) => other === value) === i),
+            [words.length, `Only the chain in slot ${slot} needs checking. The other slots cannot hold ${word}.`],
+            ...(miss ? [
+              [0, 'An absent word still needs to be checked against the entries in its chain.'],
+              [place + 1, 'Reaching the end of a chain is not a comparison with another word.'],
+            ] : [
+              [chain.length, `Stop as soon as ${word} matches. Ignore any later entries.`],
+              [place - 1, `Include the comparison with ${word} itself.`],
+            ]),
+            [slot, `${slot} is the slot number. Count the words checked in that slot.`],
+          ].filter(([v], i, all) => v !== place && all.findIndex(([other]) => other === v) === i),
           hints: [
-            `Find ${word} in the picture. Which slot is it in?`,
-            `It is in slot ${slot}. Count along that chain from the left until you reach ${word}.`,
+            `Add ${sumLine(word)}. What is the remainder when you divide by 7?`,
+            `Look in slot ${slot}. Stop at the first match or at the end of the chain.`,
           ],
-          explain: `
-            ${word} hashes to slot ${slot}, whose chain is ${chain.join(' → ')}. The computer compares with ${listAnd(chain.slice(0, place))}: **${plural(place, 'comparison')}**.
-
-            The other ${words.length - chain.length} words in the table are never touched.
-          `,
+          explain: `${sumLine(word)} = ${letterSum(word)}, giving slot ${slot}. ${checked.length ? `Compare ${listAnd(checked)}.` : 'That slot is empty.'} ${miss ? `${word} is missing.` : `The last comparison finds ${word}.`} That takes **${plural(place, 'comparison')}**.`,
         };
       },
     },
@@ -265,7 +256,22 @@ export default {
       explain: `
         ${CROWD_FIRST[PILE].length} of the twelve words begin with B, and "first letter only" sends them all to slot ${PILE}. Finding ${CROWD_FIRST[PILE][CROWD_FIRST[PILE].length - 1]} there takes ${CROWD_FIRST[PILE].length} comparisons: the table has turned back into a list.
 
-        The letter sum spreads the same words so that no slot holds more than ${longest(CROWD_SUM)}. A good hash function uses **the whole key** and spreads keys **evenly**. (Even the sum is only a toy: ${ANAGRAMS.join(' and ')} have the same letters, so they always collide. Real hash functions also mix in where each letter stands.)
+        The letter sum spreads the same words so that no slot holds more than ${longest(CROWD_SUM)}. That works well for these words. But ${ANAGRAMS.join(' and ')} have the same letters, so the sum always puts them together. Test a new rule on the kinds of keys you actually expect.
+      `,
+    },
+    {
+      id: 'teach-load',
+      type: 'info',
+      title: 'What does an average hide?',
+      text: `
+        The **load factor** is the number of keys divided by the number of slots. For a table with chains, that is the average chain length, including empty slots.
+
+        For example, 12 keys in 60 slots give 12 ÷ 60 = 0.2. Both of these arrangements have that load factor.
+
+        - Twelve slots hold one key each. The other 48 are empty.
+        - One slot holds all 12 keys. The other 59 are empty.
+
+        Finding the last key in the second arrangement takes 12 comparisons. A low average alone cannot prevent a long search.
       `,
     },
     {
@@ -278,22 +284,18 @@ export default {
         const factor = rng.pick([0.25, 0.5, 0.75, 1.5, 2, 2.5]);
         const keys = slots * factor;
         return {
-          text: `
-            The **load factor** of a hash table is the number of keys divided by the number of slots. It says how many keys a slot holds on average. For example, 12 keys in 60 slots give 12 ÷ 60 = 0.2.
-
-            A table with **${group(slots)} slots** holds **${group(keys)} keys**. What is its load factor?
-          `,
+          text: `A table with **${group(slots)} slots** holds **${group(keys)} keys**. What is its load factor?`,
           answer: factor,
           tolerance: 0.001,
           wrong: [
             [slots / keys, `That is slots ÷ keys. The load factor is keys ÷ slots: ${group(keys)} ÷ ${group(slots)}.`],
             [keys - slots, 'Divide, do not subtract: the load factor is an average per slot.'],
           ],
-          hints: [`Divide ${group(keys)} by ${group(slots)}.`],
+          hints: ['How many keys are there per slot on average?', `Divide ${group(keys)} by ${group(slots)}.`],
           explain: `
             ${group(keys)} ÷ ${group(slots)} = **${num(factor)}**.
 
-            With a good hash function, a chain holds about ${num(factor)} ${factor === 1 ? 'key' : 'keys'} on average. That is all a look-up has to go through, whether the table holds a hundred keys or a hundred million.
+            This is the average across all slots. Moving every key into one chain would leave this number unchanged.
           `,
         };
       },
@@ -301,98 +303,74 @@ export default {
     {
       id: 'worst-case',
       type: 'choice',
-      title: 'Average is not a promise',
-      text: `
-        A hash table has a load factor of 1: on average, one key per slot.
-
-        **Is a look-up guaranteed to take about one comparison?**
-      `,
+      title: 'A crowded slot',
+      text: 'This table has 100 slots and 100 different keys. Each slot holds a list. A lookup compares keys from the start of the list until it finds a match. **In the worst case, how many comparisons could a successful lookup take?**',
       options: [
-        { text: 'No: many keys can still land in the same slot, and a look-up there has to walk along the whole chain', correct: true },
-        { text: 'Yes: an average of one means every slot holds exactly one key', why: 'An average of one allows empty slots and crowded ones. Eight words on seven hooks already left some hooks fuller than others.' },
-        { text: 'Yes: below a load factor of 2, collisions cannot happen', why: 'Two keys can share a slot even in a nearly empty table. It only takes two keys with the same hash.' },
-        { text: 'No: a look-up always has to visit every slot', why: 'A look-up visits one slot only: the one the hash function names.' },
+        { text: '1 comparison', why: 'That would work if every slot held exactly one key. A load factor of 1 does not guarantee that.' },
+        { text: '7 comparisons', why: 'Seven checks can suffice for binary search among 100 sorted keys. A chain is scanned in order.' },
+        { text: '50 comparisons', why: 'The required key could be the last one in a chain longer than 50.' },
+        { text: '100 comparisons', correct: true },
       ],
-      explain: `
-        With a good hash function and a modest load factor, a look-up takes about one step **on average**. But nothing rules out an unlucky pile-up: in the very worst case all $n$ keys share one slot, and finding one of them takes $n$ comparisons.
-
-        That is the bargain. Binary search guarantees about $\\log_2 n$ steps every time. A hash table is faster on average, with no guarantee for the unluckiest key.
-      `,
+      explain: 'All 100 keys could share a slot. To find the last one, compare all 100. With a well-distributed hash and enough slots, a lookup usually examines only a few keys. This worst case still exists.',
     },
     {
       id: 'regrow',
       type: 'choice',
       stretch: true,
       title: 'Growing the table',
-      text: `
-        When a hash table gets crowded, it is replaced by a bigger one. Suppose the cloakroom grows from 7 hooks to 14, with the rule "letter sum, remainder on division by the number of hooks".
-
-        **Why does every word have to be hung up again, instead of staying where it was?**
-      `,
+      text: 'A hook number is the remainder when a word’s letter sum is divided by the number of hooks. We expand from 7 hooks to 14. CAB sums to 6 and BED to 11. **Which words change hooks?**',
       options: [
-        { text: 'A word\'s hook is a remainder on division by the number of hooks, and dividing by 14 gives different remainders', correct: true },
-        { text: 'Words do not have to move: look-ups would still find them on their old hooks', why: 'A look-up uses the new rule. It would look for BED on hook 11 and never see it on hook 4.' },
-        { text: 'A bigger table is not allowed to have chains', why: 'Chains are always allowed. A bigger table simply needs them less often.' },
-        { text: 'The letter sums of the words change', why: 'The sums stay the same: BED is still 11. Only the number they are divided by changes.' },
+        { text: 'Only BED moves.', correct: true },
+        { text: 'Only CAB moves.', why: 'Six is smaller than 7 and 14. The remainder stays 6.' },
+        { text: 'Both words move.', why: 'The divisor changes for both words, but a remainder can stay the same. Try 6 divided by 14.' },
+        { text: 'Neither moves.', why: 'After expansion a lookup for BED checks hook 11. Leaving BED on hook 4 would hide it.' },
       ],
-      explain: `
-        BED has the letter sum 11. With 7 hooks its place is 4, because $11 = 1 \\times 7 + 4$. With 14 hooks it is 11. A look-up will calculate with the new size, so the words must be where the new rule says.
-
-        Re-filing everything costs time, but it happens rarely, and afterwards the chains are short again.
-      `,
+      explain: 'BED moves from hook 4 to hook 11. CAB stays on hook 6. Check every key against the new rule even though some keep their slot. Resizing takes work and cannot separate words with identical letter sums.',
     },
     {
       id: 'in-the-wild',
       type: 'info',
-      title: 'Where you have met this',
+      title: 'Looking up Python keys',
       text: `
-        Hash tables are everywhere in software. If you have used Python: its **dictionaries** and **sets** are hash tables. That is why checking whether a word is in a set of a million words takes about as long as in a set of ten.
+        Python’s **dictionaries** and **sets** use hash tables. CPython handles a collision by probing other slots. It uses the key itself to check for a match.
 
-        They look after their own load factor: when the table is about two-thirds full, Python moves everything into a bigger one. (It also settles collisions a little differently, by trying further slots instead of keeping chains. The idea is the same.)
+        A dictionary remembers **insertion order**. Enter \`"Zoe"\` before \`"Ana"\` and their names come back in that order when you list the keys. That does not put them in alphabetical order.
 
-        :::note
-        You may have heard of *cryptographic* hash functions, used for passwords and digital signatures. They must meet a different and much harder demand: nobody should be able to construct two inputs with the same hash on purpose. That is a subject of its own.
-        :::
+        If you repeatedly need all names between two letters, a sorted list keeps them together. For repeated lookups by exact name, a well-distributed hash can save comparisons.
       `,
     },
     {
       id: 'tradeoffs',
       type: 'bucket',
       review: true,
-      text: 'A hash table finds one exact key very fast, but it keeps its keys in no useful order. A sorted list is slower to search, but it is in order. **Which structure suits each job better?**',
+      text: 'Choose a starting point for each repeated task on a large collection. Compare a **well-distributed hash table** with a **list sorted by key**. Assume enough space for either.',
       buckets: ['Hash table', 'Sorted list'],
       items: [
         { text: 'Check whether a username is already taken', bucket: 0, why: 'One exact key, yes or no: compute the hash and look in one slot.' },
         { text: 'Count how often each word occurs in a book', bucket: 0, why: 'Each word is looked up by its exact spelling, again and again. That is what a hash table is best at.' },
-        { text: 'Look up the price for a product code', bucket: 0, why: 'An exact key leads straight to its entry.' },
+        { text: 'Look up the price for a product code', bucket: 0, why: 'Hash the code and check the matching slot.' },
         { text: 'List all names in alphabetical order', bucket: 1, why: 'A hash function scatters the keys on purpose. Alphabetical order is lost.' },
         { text: 'Find every name between "Da" and "Dm"', bucket: 1, why: 'Neighbouring names end up in unrelated slots of a hash table. In a sorted list they sit side by side.' },
-        { text: 'Find the name that comes just before a given one', bucket: 1, why: 'A hash table has no "before" and "after". A sorted list does.' },
+        { text: 'Find the name just before a given one alphabetically', bucket: 1, why: 'The item inserted just before this one might be far away alphabetically. Sorted neighbours answer the question directly.' },
       ],
-      explain: `
-        Hashing wins when you know the exact key. It scatters keys deliberately, so anything that depends on **order** (ranges, neighbours, alphabetical lists) needs a sorted structure instead.
-      `,
+      explain: 'A hash narrows the search to a slot for an exact key. In a sorted list, neighbouring names are next to each other. A dictionary can remember insertion order without maintaining alphabetical order.',
     },
     {
       id: 'reflect',
       type: 'reflect',
-      text: `
-        A friend says: *"Finding one name among a million must take at least twenty steps. You showed me that with binary search."*
-
-        **Explain how a hash table does it in about one step, and what the catch is.**
-      `,
+      text: 'A library expects a million records. A colleague says, “A sort and binary search need at least twenty comparisons per lookup. Hashing always needs one.” **What would you correct in each claim?**',
       model: `
-        Binary search compares its way towards the name. A hash table does not compare at all at first: it runs the name through a hash function, which turns it into a slot number, and looks only in that slot. The size of the table plays no part.
+        Binary search can get lucky on its first comparison. For a million sorted keys it needs at most 20 checks.
 
-        The catch: different names can get the same slot, so each slot holds a short chain that has to be checked. With a good hash function and enough slots the chains stay short, so it is about one step on average. But that is an average, not a guarantee, and the table cannot give you the names in order.
+        A hash picks a slot. It takes work to compute, and several keys can share that slot. The cost then depends on the chain and where the match is. I would test both present and missing keys, including the most crowded slot.
       `,
     },
   ],
   recap: [
-    'A **hash function** turns a key into a slot number, so an item is found by calculating, not by searching.',
-    '**Collisions** are unavoidable (more keys than slots forces one) and are handled by **chaining**.',
-    'A good hash function uses the whole key and spreads keys evenly. The **load factor**, keys ÷ slots, is the average chain length.',
-    'Look-ups take about one step on average, but not in the worst case, and a hash table keeps no order.',
+    'A **hash function** tells you where to look. Check the key itself for a match.',
+    'Different keys can collide. With **chaining**, read the list at that slot until a match or the end.',
+    '**Load factor** is keys ÷ slots. Even with a low average, a chain can be long.',
+    'A hash table can help with repeated exact lookups. A sorted list groups keys in a range.',
   ],
   next: 'Next: the last lesson. Some problems have resisted every clever strategy, and nobody knows whether a fast method exists.',
 };

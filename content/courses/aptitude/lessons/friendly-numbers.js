@@ -142,7 +142,7 @@ export default {
         const b = nearTen - delta;
         const ans = a + b;
         return {
-          text: `Use round-and-adjust to find **${a} + ${b}** mentally.`,
+          text: `Work out **${a} + ${b}** in your head.`,
           answer: ans,
           wrong: cleanWrong(ans, [
             [a + nearTen + delta, `You added ${delta} instead of subtracting it. Since ${b} is ${delta} *less* than ${nearTen}, subtract ${delta} at the end.`],
@@ -263,7 +263,7 @@ export default {
         if (mode === 'round') {
           const mid = a - nearB;
           return {
-            text: `Compute **${a} − ${b}** in your head (use round-and-adjust or count up from ${b}).`,
+            text: `Work out **${a} − ${b}** in your head.`,
             answer: ans,
             wrong: cleanWrong(ans, wrongList),
             hints: [
@@ -278,7 +278,7 @@ export default {
           ? `Count up from ${b} through 100: **${b} → ${nextTen}** (+${hop1}), **${nextTen} → 100** (+${100 - nextTen}), and **100 → ${a}** (+${a - 100}). Total: **${hop1} + ${100 - nextTen} + ${a - 100} = ${ans}**.`
           : `Count up from ${b}: **${b} → ${nextTen}** is **+${hop1}**, and **${nextTen} → ${a}** is **+${hop2}**. Together, **${hop1} + ${hop2} = ${ans}**.`;
         return {
-          text: `Compute **${a} − ${b}** in your head (count up from ${b} through friendly tens).`,
+          text: `Work out **${a} − ${b}** in your head.`,
           answer: ans,
           wrong: cleanWrong(ans, wrongList),
           hints: [
@@ -294,21 +294,13 @@ export default {
     {
       id: 'teach-same-shift',
       type: 'info',
-      title: 'The same-shift trick for messy subtractions',
+      title: 'Moving both ends of a gap',
       text: `
-        There is one more clean trick for subtraction: **shifting BOTH numbers by the same amount never changes the gap between them**.
+        Two people are 35 metres apart on a straight path. Both walk 3 metres towards town. Each has moved, but the gap is still 35 metres.
 
-        If two people stand 35 metres apart and both walk 3 metres forward, they are still 35 metres apart.
+        Use the same idea for **203 − 67**. Move both ends up by 3 to get **206 − 70 = 136**. Moving both ends down works too. For **203 − 71**, subtract 1 from both to get **202 − 70 = 132**.
 
-        :::example
-        Work out **203 − 67**:
-        - Add **3** to *both* numbers so 67 becomes a clean 70:
-        - **203 − 67 = 206 − 70 = 136**!
-        :::
-
-        :::key
-        For subtraction **A − B**, you can add (or subtract) the same small number to **both A and B** to turn B into a round ten or hundred.
-        :::
+        What if you are adding? Move 3 boxes from a pile of 203 to a pile of 67. The total stays the same because one pile shrinks as the other grows. **203 + 67 = 200 + 70 = 270**.
       `,
     },
     {
@@ -379,83 +371,48 @@ export default {
       type: 'choice',
       review: true,
       gen: (rng) => {
-        const kind = rng.pick(['round-add-100', 'same-shift', 'count-up', 'round-add-ten']);
-        if (kind === 'round-add-100') {
-          const a = rng.int(124, 286);
-          const near = rng.pick([100, 200]);
-          const d = rng.pick([1, 2]);
-          const b = near - d;
-          const ans = a + b;
-          return {
-            text: `Which mental shortcut gives the exact answer to **${a} + ${b}** cleanly?`,
-            columns: 1,
-            options: [
-              { text: `Add ${near}, then subtract ${d} (round and adjust)`, correct: true },
-              { text: `Count up from ${b} to ${a}`, why: 'Counting up finds a *difference* (subtraction), not a sum.' },
-              { text: `Add ${near}, then add ${d} more`, why: `${b} is ${d} *less* than ${near}, so adding ${d} more computes ${a} + ${near + d}.` },
-              { text: `Multiply ${a} by ${near}`, why: 'This is an addition problem, not multiplication.' },
-            ],
-            explain: `${b} is ${d} away from ${near}, so **${a} + ${near} − ${d} = ${ans}** avoids any messy carrying.`,
-          };
-        }
-        if (kind === 'same-shift') {
-          const near = rng.pick([100, 200]);
-          const d = rng.pick([2, 3]);
-          const b = near - d;
-          const a = rng.int(near + 45, near + 175);
-          const ans = a - b;
-          return {
-            text: `Which mental shortcut gives the exact answer to **${a} − ${b}** cleanly?`,
-            columns: 1,
-            options: [
-              { text: `Add ${d} to both numbers to make ${a + d} − ${near}`, correct: true },
-              { text: `Subtract ${near}, then subtract ${d} more`, why: `Subtracting ${near} already took away ${d} too much; you must *add* ${d} back, not subtract ${d} more.` },
-              { text: `Add ${d} to ${b} and subtract ${d} from ${a}`, why: `Moving the two numbers in opposite directions changes the gap between them by ${2 * d}.` },
-              { text: `Subtract ${near} and stop there`, why: `You subtracted ${near} instead of ${b}, leaving the result ${d} too low.` },
-            ],
-            explain: `Adding ${d} to both turns ${b} into ${near} without changing the difference: **${a + d} − ${near} = ${ans}**.`,
-          };
-        }
-        if (kind === 'count-up') {
+        if (rng.int(1, 4) === 1) {
           const b = rng.pick([57, 67, 68, 76, 77, 78]);
           const a = rng.int(104, 128);
-          const nextT = Math.ceil(b / 10) * 10;
-          const h1 = nextT - b;
-          const h2 = 100 - nextT;
-          const h3 = a - 100;
-          const ans = a - b;
-          const bTens = Math.floor(b / 10) * 10;
-          const bOnes = b % 10;
+          const next = Math.ceil(b / 10) * 10;
+          const x = next - b;
+          const y = 100 - next;
+          const z = a - 100;
           return {
-            text: `Which mental shortcut gives the exact answer to **${a} − ${b}** cleanly?`,
-            columns: 1,
+            text: `Which sum gives the exact value of **${a} − ${b}**?`,
             options: [
-              { text: `Count up: ${b} → ${nextT} (+${h1}), ${nextT} → 100 (+${h2}), 100 → ${a} (+${h3})`, correct: true },
-              { text: `Subtract ${nextT}, then subtract ${h1} more`, why: `Subtracting ${nextT} takes away ${h1} too much, so you must *add* ${h1} back.` },
-              { text: `Compute ${a} − ${bTens} = ${a - bTens}, then add ${bOnes}`, why: `${b} is ${bTens} + ${bOnes}, so you must subtract ${bOnes} as well, not add it.` },
-              { text: `Add ${h1} to ${b} and leave ${a} unchanged`, why: `Shifting only one number changes the difference by ${h1}.` },
+              { text: `${x} + ${y} + ${z}`, correct: true },
+              { text: `${10 - x} + ${y} + ${z}`, why: `The first jump is the gap from ${b} up to ${next}. You need ${x} for that.` },
+              { text: `${x} + ${y - 10} + ${z}`, why: `The middle jump stops at 90. Count the last ten to 100 as well.` },
+              { text: `${x} + ${y} + ${z + 10}`, why: `After reaching 100 you need only ${z} more to reach ${a}.` },
             ],
-            explain: `Counting up through ${nextT} and 100 avoids borrowing twice across zero: **${h1} + ${h2} + ${h3} = ${ans}**.`,
+            hints: [`Count up from ${b} to the next ten, then to 100, then to ${a}.`],
+            explain: `${b} to ${next} takes ${x}. From there to 100 takes ${y}, then ${z} more reaches ${a}. So the gap is **${x} + ${y} + ${z} = ${a - b}**.`,
           };
         }
-        const a = rng.int(5, 8) * 10 + rng.int(4, 8);
-        const near = rng.pick([30, 40, 50]);
-        const d = rng.pick([1, 2]);
-        const b = near - d;
-        const ans = a + b;
-        const bridge = 10 - (a % 10);
-        const aTens = Math.floor(a / 10) * 10;
-        const bTens = Math.floor(b / 10) * 10;
+        const near = rng.pick([40, 70, 100, 200]);
+        const diff = rng.pick([-3, -2, -1, 1, 2, 3]);
+        const b = near - diff;
+        const a = near + rng.int(23, 96);
+        const sum = rng.bool();
+        const op = sum ? '+' : '−';
+        const shift = sum ? -diff : diff;
+        const change = diff > 0 ? 'increases' : 'decreases';
+        const verb = shift > 0 ? 'increase' : 'decrease';
+        const amount = Math.abs(diff);
+        const reason = sum
+          ? 'To keep a sum unchanged, move the two numbers in opposite directions.'
+          : 'To keep a difference unchanged, move the two numbers in the same direction.';
         return {
-          text: `Which mental shortcut gives the exact answer to **${a} + ${b}** cleanly?`,
-          columns: 1,
+          text: `Which calculation has the same value as **${a} ${op} ${b}**?`,
           options: [
-            { text: `Add ${near}, then subtract ${d} (or add ${bridge} to ${a} to hit ${a + bridge}, then +${b - bridge})`, correct: true },
-            { text: `Add ${near}, then add ${d}`, why: `${b} is ${d} *less* than ${near}, so adding ${d} computes ${a} + ${near + d}.` },
-            { text: `Subtract ${d} from both numbers`, why: `For *addition*, taking ${d} off one number requires *adding* ${d} to the other, not subtracting from both.` },
-            { text: `Add ${aTens} + ${bTens} = ${aTens + bTens} and ignore the ones`, why: `Dropping the ones digits (${a % 10} + ${b % 10} = ${(a % 10) + (b % 10)}) leaves you short.` },
+            { text: `${a + shift} ${op} ${near}`, correct: true },
+            { text: `${a - shift} ${op} ${near}`, why: reason },
+            { text: `${a} ${op} ${near}`, why: `Only the second number changed. That changes the result by ${amount}.` },
+            { text: `${a + 2 * shift} ${op} ${near}`, why: `The first number changed by ${2 * amount} but the second changed by just ${amount}.` },
           ],
-          explain: `${b} is **${near} − ${d}**: **${a} + ${near} − ${d} = ${ans}** (or bridging: **${a} + ${bridge} + ${b - bridge} = ${ans}**).`,
+          hints: [`Moving from ${b} to ${near} ${change} the second number by ${amount}. What has to happen to ${a}?`],
+          explain: `${reason} Changing ${b} to ${near} ${change} the second number by ${amount}. So ${verb} the first by ${amount} to get ${a + shift}. Check both calculations. They each give **${sum ? a + b : a - b}**.`,
         };
       },
     },

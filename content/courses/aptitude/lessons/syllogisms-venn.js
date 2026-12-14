@@ -1,4 +1,5 @@
 // Aptitude & Cognitive Tests · Lesson 14 · Syllogisms & Euler Circle Diagrams
+import { PEOPLE } from '../helpers-mental.js';
 import { NONSENSE_TRIOS, WORK_TRIOS, SYLLOGISMS } from '../helpers-verbal.js';
 
 export default {
@@ -19,8 +20,8 @@ export default {
       `,
       shuffle: false,
       options: [
-        { text: 'Yes — it MUST follow', why: 'Just because Zaps overlap *some* part of Bleeps does not force them to overlap the Gloops part.' },
-        { text: 'No — it does NOT necessarily follow', correct: true },
+        { text: 'Yes, it follows', why: 'Just because Zaps overlap *some* part of Bleeps does not force them to overlap the Gloops part.' },
+        { text: 'No, it may fail', correct: true },
       ],
       explain: `
         **No—it does NOT follow!** Picture a small circle (**Gloops**) sitting inside a big circle (**Bleeps**). Now draw a third circle (**Zaps**) overlapping the *empty right-hand edge* of Bleeps, without ever touching Gloops.
@@ -31,17 +32,17 @@ export default {
     {
       id: 'teach-four-building-blocks',
       type: 'info',
-      title: 'How to draw All, No, and Some as circles',
+      title: 'How to test a conclusion',
       text: `
-        A **syllogism** gives you two (or more) **premises** (facts to assume true) and asks whether a **conclusion** MUST be true. Draw every category as a circle—called an **Euler diagram** (named after mathematician Leonhard Euler):
+        A **syllogism** starts with statements called **premises** and proposes a conclusion. Assume the premises are true. Could the conclusion still be false?
 
-        - **All A are B:** Circle A sits **completely inside** Circle B. *(Notice this does NOT force All B to be A—B can have extra room outside A!)*
-        - **No A are B:** Circles A and B are **completely separate** (they do not touch). *(This works both ways: No B are A too!)*
-        - **Some A are B:** Circles A and B **overlap by at least one member**. *(In logic, **"some"** means **"at least one"**—it could be one, half, or even all!)*
+        Draw the groups as circles. This is an **Euler diagram**.
 
-        :::key The Counterexample Rule
-        A conclusion is **valid** ONLY if it holds in **every** legal circle drawing of the premises. If you can draw even **one** legal picture that breaks the conclusion, the conclusion **does NOT follow**!
-        :::
+        - **All A are B.** Every member of A is inside B. B might have more members, or the groups could coincide.
+        - **No A are B.** The groups share no members.
+        - **Some A are B.** At least one person or thing belongs to both. Mark one in the overlap.
+
+        A **counterexample** keeps all the premises true and makes the conclusion false. One such case is enough to show that the conclusion does not follow.
       `,
       figure: {
         type: 'euler-circles', static: true,
@@ -145,20 +146,18 @@ export default {
     {
       id: 'teach-valid-patterns',
       type: 'info',
-      title: 'The four ironclad patterns that ALWAYS hold',
+      title: 'Track one member through both rules',
       text: `
-        Now compare with the four core two-premise patterns where **no counterexample is possible**—the conclusion is forced by the circles:
-
-        | Premises | Forced conclusion | Why (in circles) |
+        | Premises | What follows | Why |
         |---|---|---|
-        | **All A are B** · **All B are C** | **All A are C** | A sits inside B, which sits inside C |
-        | **All A are B** · **No B are C** | **No A are C** | A sits inside B; C cannot touch B, so it cannot touch A |
-        | **Some A are B** · **All B are C** | **Some A are C** | The member in the overlap of A and B is carried inside C |
-        | **Some A are B** · **No B are C** | **Some A are NOT C** | The member in the overlap of A and B is locked out of C |
+        | All A are B. All B are C. | All A are C. | Each A is in B, so it is in C. |
+        | All A are B. No B are C. | No A are C. | Each A is in B, outside C. |
+        | Some A are B. All B are C. | Some A are C. | The member in both A and B must be in C. |
+        | Some A are B. No B are C. | Some A are outside C. | The member in both A and B cannot be in C. |
 
-        :::warn Two "Some" premises prove NOTHING!
-        **Some A are B** and **Some B are C** NEVER proves *"Some A are C"*—A can overlap the left edge of B while C overlaps the right edge of B, with zero contact between A and C!
-        :::
+        What if **some runners are singers** and **some singers are dancers**? You know at least one singer exists. Must a runner also dance?
+
+        Try two people. Ali runs and sings. Jo sings and dances. Neither does anything else. Both statements hold, yet nobody runs and dances. The word *some* can point to a different person each time.
       `,
       figure: {
         type: 'euler-circles', static: true,
@@ -211,11 +210,11 @@ export default {
         ];
         const c = rng.pick(cases);
         return {
-          text: `Check the four circle patterns above:\n\n1. **${c.p1}**\n2. **${c.p2}**\n\n**Conclusion:** *"${c.claim}"*\n\nDoes this conclusion **logically follow**?`,
+          text: `Assume these two statements hold.\n\n1. **${c.p1}**\n2. **${c.p2}**\n\n**Conclusion:** *"${c.claim}"*\n\nDoes this conclusion **logically follow**?`,
           shuffle: false,
           options: [
-            { text: 'Yes — it MUST follow', correct: c.valid, why: c.valid ? undefined : c.why },
-            { text: 'No — it does NOT necessarily follow', correct: !c.valid, why: !c.valid ? undefined : c.why },
+            { text: 'Yes, it follows', correct: c.valid, why: c.valid ? undefined : c.why },
+            { text: 'No, it may fail', correct: !c.valid, why: !c.valid ? undefined : c.why },
           ],
           explain: `${c.valid ? '**Valid.** ' : '**Does NOT follow.** '}${c.why}`,
         };
@@ -224,14 +223,13 @@ export default {
     {
       id: 'teach-reversibility',
       type: 'info',
-      title: 'Which single sentences can you safely flip backwards?',
+      title: 'When can you switch the groups?',
       text: `
-        Before combining two premises, test writers often flip a **single sentence** backwards to see if you notice. Check all four single-sentence rules:
+        “No runners are singers” and “no singers are runners” both say the groups share nobody. “Some runners are singers” and “some singers are runners” both say they share at least one member.
 
-        - **No A are B** → **No B are A** (**Always valid ✓** — if two circles never touch, flipping their names says the exact same thing.)
-        - **Some A are B** → **Some B are A** (**Always valid ✓** — if two circles overlap, flipping their names says the exact same thing.)
-        - **All A are B** → **All B are A** (**NOT valid ✗** — outer circle B can be bigger than A! However, assuming A is not empty, *All A are B* **DOES** guarantee **"Some B are A"** because every member of A sits inside B ✓.)
-        - **Some A are NOT B** → **Some B are NOT A** (**NOT valid ✗** — *"Some mammals are NOT dogs"* is true, yet *"Some dogs are NOT mammals"* is completely false!)
+        Now try **all**. Every apple is a fruit. A pear shows that the reverse fails. And “some fruits are not apples” does nothing to prove that some apples are not fruits.
+
+        One detail matters in logic. A rule such as “all winners receive a prize” can hold in a contest with **no winners**. To conclude that some prize recipients are winners, you also need evidence of at least one winner.
       `,
     },
     {
@@ -264,11 +262,11 @@ export default {
         const sch = rng.pick(SYLLOGISMS);
         const stripVerdict = (s) => s.replace(/^\*\*[^*]+\*\*\s*/, '');
         return {
-          text: `Assume BOTH premises below are true:\n\n1. **${sch.p1(A, B)}**\n2. **${sch.p2(B, C)}**\n\n**Conclusion:** *"${sch.claim(A, C)}"*\n\nDoes this conclusion **logically follow**?`,
+          text: `Assume these two statements hold.\n\n1. **${sch.p1(A, B)}**\n2. **${sch.p2(B, C)}**\n\n**Conclusion:** *"${sch.claim(A, C)}"*\n\nDoes this conclusion **logically follow**?`,
           shuffle: false,
           options: [
-            { text: 'Yes — it MUST follow', correct: sch.valid, why: sch.valid ? undefined : `Watch out! You can draw a counterexample: ${stripVerdict(sch.explain(A, B, C))}` },
-            { text: 'No — it does NOT necessarily follow', correct: !sch.valid, why: !sch.valid ? undefined : `No counterexample is possible here! ${stripVerdict(sch.explain(A, B, C))}` },
+            { text: 'Yes, it follows', correct: sch.valid, why: sch.valid ? undefined : `Try this counterexample. ${stripVerdict(sch.explain(A, B, C))}` },
+            { text: 'No, it may fail', correct: !sch.valid, why: !sch.valid ? undefined : `${stripVerdict(sch.explain(A, B, C))}` },
           ],
           hints: [
             `Sketch the circles for ${A}, ${B}, and ${C}. Can you satisfy both premises while breaking "${sch.claim(A, C)}"?`,
@@ -317,11 +315,11 @@ export default {
           ];
           const b = rng.pick(biasItems);
           return {
-            text: `Ignore real-world beliefs and assume BOTH premises below are 100% true:\n\n1. **${b.p1}**\n2. **${b.p2}**\n\n**Claim:** *"${b.claim}"*\n\nDoes this claim **logically follow from the premises alone**?`,
+            text: `Assume the two statements hold, even if they sound unlikely.\n\n1. **${b.p1}**\n2. **${b.p2}**\n\n**Claim:** *"${b.claim}"*\n\nDoes this claim **logically follow from the premises alone**?`,
             shuffle: false,
             options: [
-              { text: 'Yes — it MUST follow', correct: b.valid, why: b.valid ? undefined : stripVerdict(b.exp) },
-              { text: 'No — it does NOT necessarily follow', correct: !b.valid, why: !b.valid ? undefined : stripVerdict(b.exp) },
+              { text: 'Yes, it follows', correct: b.valid, why: b.valid ? undefined : stripVerdict(b.exp) },
+              { text: 'No, it may fail', correct: !b.valid, why: !b.valid ? undefined : stripVerdict(b.exp) },
             ],
             hints: ['Replace the real-world nouns with A, B, and C so your real-life assumptions cannot fool you!'],
             explain: b.exp,
@@ -330,11 +328,11 @@ export default {
         const [A, B, C] = rng.pick(WORK_TRIOS);
         const sch = rng.pick(SYLLOGISMS);
         return {
-          text: `Assume BOTH workplace rules below are true:\n\n1. **${sch.p1(A, B)}**\n2. **${sch.p2(B, C)}**\n\n**Claim:** *"${sch.claim(A, C)}"*\n\nDoes this claim **necessarily follow**?`,
+          text: `Use these two workplace rules.\n\n1. **${sch.p1(A, B)}**\n2. **${sch.p2(B, C)}**\n\n**Claim:** *"${sch.claim(A, C)}"*\n\nDoes this claim **necessarily follow**?`,
           shuffle: false,
           options: [
-            { text: 'Yes — it MUST follow', correct: sch.valid, why: sch.valid ? undefined : stripVerdict(sch.explain(A, B, C)) },
-            { text: 'No — it does NOT necessarily follow', correct: !sch.valid, why: !sch.valid ? undefined : stripVerdict(sch.explain(A, B, C)) },
+            { text: 'Yes, it follows', correct: sch.valid, why: sch.valid ? undefined : stripVerdict(sch.explain(A, B, C)) },
+            { text: 'No, it may fail', correct: !sch.valid, why: !sch.valid ? undefined : stripVerdict(sch.explain(A, B, C)) },
           ],
           hints: [
             `Ignore everyday impressions of "${A}", "${B}", and "${C}"—draw the circles strictly from the two sentences.`,
@@ -358,7 +356,7 @@ export default {
               { text: `No ${A} are ${C}.`, correct: true },
               { text: `All ${B} are ${A}.`, why: 'Never reverse "All A are B"—B can be larger than A.' },
               { text: `Some ${A} are ${C}.`, why: `Impossible! ${A} sits inside ${B}, which is completely separate from ${C}.` },
-              { text: `All ${C} are ${A}.`, why: `Impossible! ${A} and ${C} cannot overlap at all.` },
+              { text: `All ${C} are ${A}.`, why: `Any member of ${C} lies outside ${A}. The rules allow members of ${C}, so they cannot guarantee this claim.` },
             ],
             explain: `Since **${A}** sits completely inside **${B}**, and **${B}** never touches **${C}**, **No ${A} are ${C}** must hold.`,
           };
@@ -394,50 +392,27 @@ export default {
       type: 'choice',
       review: true,
       gen: (rng) => {
-        const cases = [
-          {
-            p1: 'All orchids are flowering plants.',
-            p2: 'All roses are flowering plants.',
-            claim: 'Therefore, some orchids are roses.',
-            whyRight: 'Orchids and roses are two separate circles sitting inside the larger "flowering plants" circle (Undistributed Middle).',
-            wrongs: [
-              ['Because "flowering plants" should be inside "orchids".', 'The premise says ALL orchids are flowering plants—so orchids is the *inner* circle, not the outer one.'],
-              ['Because "some" means "all" in logic.', 'In logic, "some" means *at least one*, not *all*.'],
-              ['The conclusion actually IS logically valid.', 'Test it! Are any orchids roses? No—both premises are true, yet the conclusion is false!'],
-            ],
-          },
-          {
-            p1: 'All bicycles have wheels.',
-            p2: 'Some things with wheels have engines.',
-            claim: 'Therefore, some bicycles have engines.',
-            whyRight: 'The "things with engines" circle can overlap the part of "things with wheels" (like cars and trucks) that lies completely outside "bicycles".',
-            wrongs: [
-              ['Because no bicycles have wheels.', 'Premise 1 explicitly states that all bicycles have wheels.'],
-              ['Because "all" is reversible to "all things with wheels are bicycles".', '"All A are B" is NEVER reversible to "All B are A".'],
-              ['The conclusion actually IS logically valid.', 'Even if some electric bikes existed in real life, the *premises* do not prove it—a valid counterexample puts engines only on non-bicycles!'],
-            ],
-          },
-          {
-            p1: 'Some pilots speak French.',
-            p2: 'Some French speakers live in Montreal.',
-            claim: 'Therefore, some pilots live in Montreal.',
-            whyRight: 'The pilots who speak French could be a completely different group of French speakers from the ones living in Montreal.',
-            wrongs: [
-              ['Because no pilots live in Montreal.', 'Not necessarily! The premises leave it *possible*—they just do not *force* it.'],
-              ['Because "some" is not reversible.', '"Some A are B" IS reversible ("Some B are A"). The problem is chaining two separate "some" overlaps through a middle group.'],
-              ['The conclusion actually IS logically valid.', 'Two "Some" premises can overlap opposite sides of the middle circle without ever meeting!'],
-            ],
-          },
-        ];
-        const c = rng.pick(cases);
+        const [a, b, c, d] = rng.sample(PEOPLE, 4);
+        const all = rng.bool();
+        const runners = all ? [a] : [a, b];
+        const runnerText = runners.join(' and ');
+        const rule = all ? 'All runners sing.' : 'Some runners sing.';
+        const names = (pair) => rng.shuffle(pair).join(' and ');
+        const lists = (singers, dancers) => `Singers — ${names(singers)}. Dancers — ${names(dancers)}.`;
         return {
-          text: `Read this flawed argument:\n\n- ${c.p1}\n- ${c.p2}\n- *${c.claim}*\n\n**Why does the conclusion fail the Euler-circle test?**`,
+          text: `The complete list of runners is **${runnerText}**. You are told two facts.\n\n- ${rule}\n- Some singers dance.\n\nWhich lists keep **both facts true** but disprove “Some runners dance”? Each list names everyone in that group.`,
           columns: 1,
           options: [
-            { text: c.whyRight, correct: true },
-            ...c.wrongs.map(([t, why]) => ({ text: t, why })),
+            { text: lists([a, c], [c, d]), correct: true },
+            { text: lists([a, c], [a, d]), why: `${a} runs and dances. That makes the conclusion true.` },
+            { text: lists([c, d], [c, d]), why: 'The singers include no runners. The first fact fails.' },
+            { text: lists([a, b], [c, d]), why: 'No name appears in both lists. The second fact fails.' },
           ],
-          explain: c.whyRight,
+          hints: [
+            'If the conclusion is false, which names cannot appear in the dance list?',
+            `Look for a singer who dances but does not run. Check that ${a} also sings.`,
+          ],
+          explain: `${a} runs and sings. ${c} sings and dances. The only dancers are ${c} and ${d}, so no runner dances. Both facts hold and the conclusion fails.`,
         };
       },
     },
@@ -488,8 +463,8 @@ export default {
   recap: [
     'Draw **All A are B** (A inside B), **No A are B** (separate), and **Some A are B** (at least one overlap).',
     'Test validity by trying to **build a counterexample**: one legal diagram that breaks the conclusion proves it does NOT follow.',
-    '**No** and **Some** can be reversed safely; **All** and **Some … are not** can NEVER be reversed (though *All A are B* guarantees *Some B are A*).',
-    'Ignore real-world familiarity (**belief bias**) and watch for the **Undistributed Middle** (*All A are B, All C are B* proves nothing about A and C).',
+    'You can swap the groups in “no A are B” and “some A are B”. For “all A are B” to guarantee *some B are A*, you also need at least one A.',
+    'If A and C both belong to B, they can still be separate groups. Test the rules even when you already believe the conclusion.',
   ],
   next: 'Next: linear rankings, seating puzzles, deduction grids and If–Then conditional traps.',
 };

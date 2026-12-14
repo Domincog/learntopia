@@ -1,23 +1,8 @@
 // Aptitude & Cognitive Tests · Lesson 13 · Verbal Analogies & Odd-One-Out
-import { ANALOGIES, ODD_ONE_OUT } from '../helpers-verbal.js';
+import { ANALOGIES, ODD_ONE_OUT, analogyStep } from '../helpers-verbal.js';
 
 const FRESH_ANALOGIES = ANALOGIES.filter((x) => !x.example);
 const FRESH_ODD_ONE_OUT = ODD_ONE_OUT.filter((x) => !x.example);
-
-function analogyStep(item) {
-  return {
-    text: `**${item.a} : ${item.b}**  ::  **? : ?**\n\n*(${item.a} is to ${item.b} **as** ? is to ?)* — choose the pair that has the **exact same relationship** and **same direction**.`,
-    options: [
-      { text: `**${item.right[0]} : ${item.right[1]}**`, correct: true },
-      ...item.wrongs.map((w) => ({ text: `**${w.pair[0]} : ${w.pair[1]}**`, why: w.why })),
-    ],
-    hints: [
-      `Build a tight bridge sentence for ${item.a} and ${item.b} (${item.family}).`,
-      `Bridge: "${item.bridge}" — check the direction (first → second)!`,
-    ],
-    explain: `**${item.family}:** *${item.bridge}* Plugging in **${item.right[0]} : ${item.right[1]}** fits both the exact relationship and the exact direction.`,
-  };
-}
 
 export default {
   id: 'analogies-relationships',
@@ -26,7 +11,7 @@ export default {
       id: 'hook',
       type: 'choice',
       mode: 'predict',
-      title: 'Why "vibes" fail on analogies',
+      title: 'What does the first pair have in common?',
       text: `
         Look at this classic cognitive-test analogy (read **":"** as *"is to"* and **"::"** as *"as"*):
 
@@ -49,50 +34,46 @@ export default {
     {
       id: 'teach-bridge',
       type: 'info',
-      title: 'The Bridge-Sentence Method',
+      title: 'What stays the same when the topic changes?',
       text: `
-        Never pick an analogy answer because two words "feel related." Instead, link the first pair with **one crisp, specific sentence**—a **bridge sentence**—and test every choice inside that *exact* sentence:
+        Consider **WHISPER : SHOUT**. Saying “both are sounds” would also fit **BELL : WHISTLE**. That misses something useful. A whisper is quiet and a shout is loud.
 
-        :::example
-        Pair: **WHISPER : SHOUT**
-        - *Too vague:* "Whisper and shout are both ways of talking." (Way too loose—almost any speech pair fits!)
-        - *Sharp bridge:* **"To SHOUT is a much more intense, extreme version of to WHISPER."**
-        - Test **DRIZZLE : DOWNPOUR**: *"A DOWNPOUR is a much more intense, extreme version of a DRIZZLE."* ✓ Exact match!
-        - Test **BLIZZARD : FLURRY**: *"A FLURRY is an extreme version of a BLIZZARD."* ✗ Backwards!
-        :::
+        Try this sentence as a bridge between topics. **The second is more intense than the first.**
 
-        :::key Two checkpoints on every bridge
-        1. **Same relationship** (ignore whether the topic is medical, weather, or tools!).
-        2. **Same direction** (First → Second must stay First → Second!).
-        :::
+        - **DRIZZLE : DOWNPOUR** works. Light rain gives way to heavy rain.
+        - **BLIZZARD : FLURRY** goes the wrong way. The stronger storm comes first.
+
+        Try to say the link before reading the options. If two answers fit, ask what detail your sentence left out.
       `,
     },
     {
       id: 'prac-fill-bridge',
       type: 'fill',
-      title: 'Test a bridge sentence',
-      text: 'Complete the bridge check for **PETAL : FLOWER :: SPOKE : WHEEL** (and spot why **BOOK : CHAPTER** fails):',
-      template: `Bridge: A petal is a single [[*part|whole|tool]] of a flower. In SPOKE : WHEEL, a spoke is a [[*part|whole|cause]] of a wheel. BOOK : CHAPTER fails because it puts the [[*whole|part|degree]] first instead of second.`,
+      title: 'Test the order',
+      text: 'Use the same relationship for **PETAL : FLOWER** and **SPOKE : WHEEL**. Then check **BOOK : CHAPTER**.',
+      template: 'A petal is a [[*part|whole|tool]] of a flower. A spoke is a [[*part|whole|cause]] of a wheel. BOOK : CHAPTER puts the [[*whole|part|tool]] first.',
       hints: ['Which is smaller: a petal or a flower? A book or a chapter?'],
-      explain: 'PETAL : FLOWER is **Part → Whole**. SPOKE : WHEEL keeps the exact same direction (**Part → Whole**), whereas BOOK : CHAPTER reverses it to **Whole → Part**.',
+      explain: 'A chapter is part of a book. **CHAPTER : BOOK** would follow the same order as the first two pairs.',
     },
     {
       id: 'teach-eight-families',
       type: 'info',
-      title: 'Eight common relationships in analogies',
+      title: 'What can link a pair of words?',
       text: `
-        Nearly every verbal analogy on aptitude tests comes from one of **eight classic families**:
+        Try reading each row from left to right. Sometimes the order matters. Sometimes, as with two words of similar meaning, reversing the pair still works.
 
-        | Family | Example | Sharp bridge (First → Second) |
-        |---|---|---|
-        | **1. Synonym / Antonym** | BRIEF : CONCISE / SCARCE : ABUNDANT | Same meaning / Direct opposite |
-        | **2. Degree / Intensity** | WARM : SCORCHING | Mild → Extreme degree |
-        | **3. Part to Whole** | RUNG : LADDER | One physical part of |
-        | **4. Example to Category** | SPARROW : BIRD | Specific type of |
-        | **5. Tool & User / Function** | COMPASS : NAVIGATE | Instrument used to |
-        | **6. Cause & Effect** | SPARK : FIRE | Directly triggers |
-        | **7. Worker & Workplace** | CURATOR : MUSEUM | Person who works at |
-        | **8. Lack / Absence** | ARID : MOISTURE | Defined by a lack of |
+        | Pair | Link |
+        |---|---|
+        | Fast, quick | Similar meanings (synonyms). Hot and cold are opposites (antonyms). |
+        | Quiet, silent | The second is more extreme. |
+        | Page, book | A page is part of a book. |
+        | Oak, tree | An oak is a kind of tree. |
+        | Brush, painter | The painter uses the brush. Brush, paint would link a tool to an action. |
+        | Frost, crop damage | The first can cause the second. |
+        | Baker, bakery | A person and a place they work. |
+        | Empty, contents | The second names what is absent. |
+
+        A page is part of a book, but it is not a kind of book. Check that distinction when you see two nouns.
       `,
     },
     {
@@ -100,17 +81,17 @@ export default {
       type: 'match',
       gen: (rng) => {
         const picked = rng.sample([
-          ['BREEZE : GALE', 'Degree / Intensity'],
-          ['SALMON : FISH', 'Example to Category'],
-          ['SPOKE : WHEEL', 'Part to Whole'],
-          ['DROUGHT : FAMINE', 'Cause & Effect'],
-          ['FRAGILE : STURDY', 'Antonym (Opposites)'],
-          ['LIBRARIAN : LIBRARY', 'Worker & Workplace'],
-          ['SILENT : SOUND', 'Lack / Absence'],
-          ['SCISSORS : CUT', 'Tool & Function'],
+          ['HUNGRY : STARVING', 'Degree / Intensity'],
+          ['LIME : FRUIT', 'Example to Category'],
+          ['HANDLE : MUG', 'Part to Whole'],
+          ['FALL : BRUISE', 'Cause & Effect'],
+          ['WIDE : NARROW', 'Antonym (Opposites)'],
+          ['TEACHER : SCHOOL', 'Worker & Workplace'],
+          ['SLEEVELESS : SLEEVES', 'Lack / Absence'],
+          ['BROOM : SWEEP', 'Tool & Function'],
         ], 4);
         return {
-          text: 'Match each fresh word pair with its analogy relationship family.',
+          text: 'Match each pair to the link between the words.',
           pairs: picked,
           explain: picked.map(([p, f]) => `**${p}** → ${f}`).join(' · '),
         };
@@ -119,10 +100,8 @@ export default {
     {
       id: 'interact-analogy-grid',
       type: 'interact',
-      title: 'Diagnose three classic distractors',
-      text: `
-        Given the stem **COPPER : METAL** (Example → Category), use the grid to match three wrong choices to the exact mistake each one makes!
-      `,
+      title: 'Three ways to miss the link',
+      text: 'Copper is a kind of metal. Each pair in the grid fails to match **COPPER : METAL** for a different reason. Match each pair to the mistake.',
       widget: {
         type: 'logic-grid',
         rows: ['SILVER : GOLD', 'FRUIT : MANGO', 'WIRE : ELECTRICITY'],
@@ -143,7 +122,7 @@ export default {
       },
       solution: { marks: { '0,2': 'yes', '1,0': 'yes', '2,1': 'yes' } },
       hints: ['FRUIT : MANGO is Category : Example → Direction reversed.', 'SILVER and GOLD are both metals → Two items in same group.'],
-      explain: 'Check for **direction reversals** (FRUIT : MANGO), **same-topic decoys** (WIRE : ELECTRICITY) and **peer-to-peer pairs** (SILVER : GOLD).',
+      explain: 'Fruit is the group and mango is the example, so the direction is reversed. Silver and gold are both metals. A wire can carry electricity but it is not a kind of electricity.',
     },
     {
       id: 'rev-analogy-tools-parts',
@@ -160,21 +139,16 @@ export default {
     {
       id: 'teach-odd-one-out',
       type: 'info',
-      title: 'Verbal Odd-One-Out: find the unifying rule FIRST',
+      title: 'What are you comparing?',
       text: `
-        **Odd-One-Out** questions show four (or five) words and ask which one does **not** belong.
+        Consider **sparrow, eagle, penguin, bat**. Which one differs from the other three?
 
-        Never pick a word just because it "feels different" or starts with a different letter! Instead, ask: **what clear, essential property unites THREE of the four words?**
+        - Sort by **animal group**. Three are birds. The **bat** is a mammal.
+        - Sort by **ability to fly**. The **penguin** is the only one that cannot fly.
 
-        :::example
-        **Kilogram · Gram · Tonne · Litre**
-        - Unifying property of three: Kilogram, Gram, and Tonne all measure **mass**.
-        - Odd one out: **Litre** (measures **volume**).
-        :::
+        Both are defensible. Check which property the question asks about. Then test it on all four items.
 
-        :::tip Check for hidden category traps
-        In **Sparrow · Eagle · Penguin · Bat**, beginners sometimes pick *Penguin* ("cannot fly"). Stop and check biology first: Sparrow, Eagle, and Penguin are all **birds**, while **Bat** is a **mammal**! Fundamental category beats a surface quirk.
-        :::
+        For **kilogram, gram, tonne, litre**, compare what the units measure. A litre measures volume. The other three measure mass.
       `,
     },
     {
@@ -184,13 +158,13 @@ export default {
       gen: (rng) => {
         const item = rng.pick(FRESH_ODD_ONE_OUT);
         return {
-          text: 'Which word is the **odd one out**? Find the clear shared property uniting the other three.',
+          text: `${item.compare} Which item differs from the other three?`,
           options: item.items.map((w) => ({
             text: `**${w}**`,
             correct: w === item.odd,
-            why: w === item.odd ? undefined : `**${w}** shares the core category with two other choices—look for the single item that breaks that shared property.`,
+            why: w === item.odd ? undefined : `**${w}** belongs with two others. ${item.hint}`,
           })),
-          hints: ['Look for one fundamental category, group, or measurement that unites three of the four words.'],
+          hints: [item.hint],
           explain: `**${item.odd}** is the odd one out. ${item.rule}`,
         };
       },
@@ -200,8 +174,8 @@ export default {
       type: 'bucket',
       review: true,
       title: 'Same direction or flipped?',
-      text: 'The stem is **AUTHOR : NOVEL** (*Creator → Thing created*). Sort each candidate pair by whether it keeps the **same direction** or **flips it backwards**.',
-      buckets: ['Same direction (Creator → Creation)', 'Flipped backwards (Creation → Creator)'],
+      text: 'Compare each pair with **AUTHOR : NOVEL**. Which pairs express the same relationship in the same direction? Which have the direction reversed?',
+      buckets: ['Same direction', 'Reversed'],
       items: [
         ['COMPOSER : SYMPHONY', 0],
         ['STATUE : SCULPTOR', 1],
@@ -210,7 +184,7 @@ export default {
         ['CHEF : MEAL', 0],
         ['NEST : BIRD', 1],
       ],
-      hints: ['Ask who *makes* whom! Does the creator come first or second?'],
+      hints: ['An author writes a novel. Which comes first in each pair, the maker or the thing made?'],
       explain: 'Creator → Creation: Composer → Symphony, Architect → Blueprint, Chef → Meal. The other three put the finished creation first.',
     },
     {
@@ -278,15 +252,14 @@ export default {
     {
       id: 'reflect-analogy',
       type: 'reflect',
-      text: 'Why do test writers love putting a **same-topic distractor** (like *HOSPITAL : DOCTOR* for *SCALPEL : SURGEON*) and a **direction-reversed distractor** (*PAINTER : BRUSH*) among the choices—and how does a bridge sentence defeat both?',
-      model: 'Same-topic distractors catch people who match by surface theme rather than logic, while direction-reversed distractors catch people who spot the relationship without checking word order. Plugging each option into one rigid bridge sentence ("A [first] is a tool used by a [second]") immediately exposes both errors.',
+      text: 'A learner matches **KEY : LOCK** with **DOOR : HANDLE** because the words belong together. Give a different pair, then use the same sentence to explain both pairs.',
+      model: 'A key opens a lock. A password opens an account. Another answer is possible if the same precise relationship holds in the same direction. A door has a handle, but the door does not open the handle.',
     },
   ],
   recap: [
-    'Turn the given pair into **one sharp, specific bridge sentence**—never guess by vague topic association.',
-    'Check **direction** strictly: *Tool → User* never matches *User → Tool*, and *Part → Whole* never matches *Whole → Part*.',
-    'Know the **8 classic analogy families**: Synonym/Antonym, Degree, Part/Whole, Example/Category, Tool/Function, Cause/Effect, Worker/Workplace, and Lack/Absence.',
-    'On **Odd-One-Out**, name the clear, fundamental property shared by three items before choosing the outsider.',
+    'Describe the link in a sentence. Test both pairs with that sentence, keeping the words in order.',
+    'Check whether the first thing is a part of the second, a kind of it, a tool used by it or a possible cause of it.',
+    'For an odd one out, changing the property can change the answer. Use the comparison the question asks for.',
   ],
-  next: 'Next: draw All, No and Some with logic circles—and disprove invalid syllogisms with a single counterexample.',
+  next: 'What follows when all members of one group belong to another? Draw the groups and test a conclusion.',
 };

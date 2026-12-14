@@ -1,5 +1,4 @@
 // Aptitude & Cognitive Tests · Lesson 7 · Translating Word Problems
-import { r } from '../../../kit.js';
 import { fmt, exact, cleanWrong, SUM_DIFF_STORIES, PEOPLE } from '../helpers-mental.js';
 
 export default {
@@ -199,28 +198,17 @@ export default {
     {
       id: 'teach-ages',
       type: 'info',
-      title: 'Age puzzles: constant gap, double sum growth',
+      title: 'One age gap, two different ratios',
       text: `
-        Two facts help with age puzzles.
-        1. **The age GAP never changes:** both people age by the exact same number of years.
-        2. **The age SUM grows by 2 × years:** in 5 years, *two* people together add **2 × 5 = 10 years** (not 5!).
+        Nadia is three times as old as Ben. In 6 years she will be twice as old as him. How old is Ben today?
 
-        :::example
-        *"Today, Nadia is **3 times** as old as Ben. In **6 years**, Nadia will be **twice** as old as Ben. How old is Ben today?"*
+        Use Ben’s age **today** as one part. Nadia’s age is three parts. The gap is two parts and stays that size because both people gain six years.
 
-        | Time | Ben | Nadia | Gap (Nadia − Ben) |
-        |---|:--:|:--:|:--:|
-        | **Today** | 1 part | 3 parts | **2 parts** |
-        | **In 6 years** | 2 parts | 4 parts | **2 parts** (same gap!) |
+        In six years Nadia will be twice Ben’s age. That means she will be older than Ben by exactly his age at that time. The gap is still two parts, so **Ben will be two parts old**.
 
-        Compare the two rows: Ben grew from **1 part → 2 parts** (+1 part) in **6 years**, so **1 part = 6 years**!
-        - Today: Ben = **6**, Nadia = **18**.
-        - Check in 6 years: Ben = **12**, Nadia = **24** (24 = 2 × 12 ✓)!
-        :::
+        He grew from one part to two in six years. One part is **6 years**. Check both statements. Today they are 6 and 18. In six years they will be 12 and 24.
 
-        :::tip Backsolving choices works wonders too
-        On a multiple-choice age question, plugging a candidate age into both sentences checks it cleanly with zero equations needed!
-        :::
+        What if the question gives the **sum** of their ages in six years? Both gain 6, so take 12 off the future sum to get today’s total.
       `,
     },
     {
@@ -304,21 +292,14 @@ export default {
     {
       id: 'teach-currency',
       type: 'info',
-      title: 'Exchange rates: More-or-Fewer + benchmark fractions',
-      text: r`
-        A currency question may give you a rate like **1 USD = 0.80 EUR** or **1 EUR = 1.25 USD**. Prevent flipping multiply vs divide with a quick **More-or-Fewer check**, and use Lesson 4's benchmark fractions to compute mentally:
+      title: 'Which currency do you start with?',
+      text: `
+        Assume an exchange desk gives **0.80 EUR for 1 USD**, with no fee.
 
-        - **0.80 = $\frac{4}{5}$** (−20%) · **1.20 = $\frac{6}{5}$** (+20%) · **1.25 = $\frac{5}{4}$** (+25%) · **1.50 = $\frac{3}{2}$** (+50%)
+        - With **200 USD** you can buy 200 lots of 0.80 EUR. Multiply to get **160 EUR**. For a mental shortcut, 0.80 is four fifths. One fifth of 200 is 40 and four fifths is 160.
+        - To buy **160 EUR**, count how many lots of 0.80 you need. Divide **160 ÷ 0.80**. If 160 is four fifths, one fifth is 40 and the whole is **200 USD**.
 
-        :::example
-        Rate: **1 USD = 0.80 EUR**.
-        - **USD → EUR (200 USD):** Each 1 USD buys *fewer* EUR (0.80), so **multiply by 0.80** ($\frac{4}{5}$): one fifth of 200 is 40, so four fifths is **160 EUR**.
-        - **EUR → USD (160 EUR):** Each 0.80 EUR buys 1 USD, so you get *more* USD than 160 → **divide by 0.80**! Since 160 EUR is $\frac{4}{5}$ of the USD amount, find $\frac{1}{5}$ (**160 ÷ 4 = 40**) and multiply by 5 (**5 × 40 = 200 USD**)!
-        :::
-
-        :::key One-line rule
-        Look at which currency has the **bigger number** on the rate line. Converting *toward* the bigger number → you get **more**. Converting *toward* the smaller number → you get **less**!
-        :::
+        Check the units. A dollar buys less than one euro here, so you should see a smaller number in euros. At **1 EUR = 1.25 USD**, moving from euros to dollars still gives a larger number, this time by multiplying.
       `,
     },
     {
@@ -338,7 +319,7 @@ export default {
           columns: 1,
           options: [
             { text: c.op, correct: true },
-            { text: c.wrongOp, why: `Check More-or-Fewer on **1 ${c.base} = ${c.rate} ${c.quote}**: moving from ${c.from} to ${c.to} should give **${c.more ? 'more' : 'fewer'}** units than ${c.amt}.` },
+            { text: c.wrongOp, why: `Check the units in **1 ${c.base} = ${c.rate} ${c.quote}**: moving from ${c.from} to ${c.to} should give **${c.more ? 'more' : 'fewer'}** units than ${c.amt}.` },
             { text: `Add ${c.rate} to ${c.amt}`, why: 'Exchange rates scale by multiplying or dividing, never by adding.' },
           ],
           explain: `On **1 ${c.base} = ${c.rate} ${c.quote}**, converting ${c.from} → ${c.to} moves toward the ${c.more ? 'bigger' : 'smaller'} side of the rate, so you expect **${c.more ? 'more' : 'fewer'}** than ${c.amt}. ${c.op}.`,
@@ -371,10 +352,10 @@ export default {
             unit: row.quote,
             answer: ans,
             wrong: cleanWrong(ans, [
-              [wrongDiv, `You divided instead of multiplying! Since 1 ${row.base} = ${row.r.toFixed(2)} ${row.quote}, ${amt} ${row.base} gives **${amt} × ${row.r.toFixed(2)}** ${row.quote}.`],
+              [wrongDiv, `Since 1 ${row.base} = ${row.r.toFixed(2)} ${row.quote}, ${amt} ${row.base} gives **${amt} × ${row.r.toFixed(2)}** ${row.quote}.`],
             ]),
             hints: [
-              `More-or-Fewer check: 1 ${row.base} buys ${row.r < 1 ? 'less' : 'more'} than 1 ${row.quote}, so your answer should be ${row.r < 1 ? 'smaller' : 'larger'} than ${amt}.`,
+              `Each ${row.base} buys ${row.r < 1 ? 'less' : 'more'} than 1 ${row.quote}, so your answer should be ${row.r < 1 ? 'smaller' : 'larger'} than ${amt}.`,
               `Use the benchmark fraction ${row.r.toFixed(2)} = ${row.num}/${row.den}: divide ${amt} by ${row.den} (= ${amt / row.den}), then multiply by ${row.num}.`,
             ],
             explain: `Multiply by **${row.r.toFixed(2)}** (${row.num}/${row.den}): **${amt} ÷ ${row.den} = ${amt / row.den}**, then **× ${row.num} = ${fmt(ans)} ${row.quote}**.`,
@@ -388,10 +369,10 @@ export default {
           unit: row.base,
           answer: baseAns,
           wrong: cleanWrong(baseAns, [
-            [wrongMul, `Check More-or-Fewer! Since 1 ${row.base} = ${row.r.toFixed(2)} ${row.quote}, converting from ${row.quote} back to ${row.base} means **dividing** by ${row.r.toFixed(2)}, not multiplying.`],
+            [wrongMul, `Since 1 ${row.base} = ${row.r.toFixed(2)} ${row.quote}, converting from ${row.quote} back to ${row.base} means **dividing** by ${row.r.toFixed(2)}, not multiplying.`],
           ]),
           hints: [
-            `More-or-Fewer check: ${row.r < 1 ? `Only ${row.r.toFixed(2)} ${row.quote} buys 1 ${row.base}, so you get MORE ${row.base} than ${quoteGiven}.` : `It takes ${row.r.toFixed(2)} ${row.quote} to buy 1 ${row.base}, so you get FEWER ${row.base} than ${quoteGiven}.`}`,
+            `${row.r < 1 ? `Only ${row.r.toFixed(2)} ${row.quote} buys 1 ${row.base}, so you get more ${row.base} than ${quoteGiven}.` : `It takes ${row.r.toFixed(2)} ${row.quote} to buy 1 ${row.base}, so you get fewer ${row.base} than ${quoteGiven}.`}`,
             `Since ${row.r.toFixed(2)} = ${row.num}/${row.den}, ${fmt(quoteGiven)} is ${row.num} parts: divide by ${row.num} (= ${quoteGiven / row.num}), then multiply by ${row.den}.`,
           ],
           explain: `Divide by **${row.r.toFixed(2)}** (${row.num}/${row.den}): **${fmt(quoteGiven)} ÷ ${row.num} = ${quoteGiven / row.num}**, then **× ${row.den} = ${fmt(baseAns)} ${row.base}**.`,
@@ -448,7 +429,7 @@ export default {
     '**Sum-and-Difference:** remove the extra gap from the total, halve what remains for the smaller item, then add the gap back.',
     '**Working backwards:** undo operations in **reverse order** (undo the last change first!).',
     '**Age puzzles:** both people age together, so the **difference** between their ages never changes, while their **sum** grows by 2 years every calendar year.',
-    '**Currency rates:** always run a **More-or-Fewer check** first, then use benchmark fractions (0.80 = 4/5, 1.25 = 5/4, 1.50 = 3/2) to convert cleanly.',
+    '**Currency rates:** check the result using the price of one unit. The rates 0.80, 1.25 and 1.50 are 4/5, 5/4 and 3/2.',
   ],
   next: 'Next: reading real numerical-reasoning tables and charts without falling for unit traps, percentage-point traps, or misleading axes.',
 };
