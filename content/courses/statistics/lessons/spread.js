@@ -11,23 +11,21 @@ export default {
       id: 'hook',
       type: 'choice',
       mode: 'predict',
-      title: 'Would you wade across?',
+      title: 'How deep is the river?',
       text: `
-        A sign by a river says: *average depth 1 metre*.
-
-        You are 1.7 m tall and cannot swim. **Is it safe to walk across?**
+        A surveyor measures the river at five points. Their mean depth
+        is 1 metre. Could one of the readings be 3 metres?
       `,
       shuffle: false,
       options: [
-        { text: 'Yes: 1 m is far below my head' },
-        { text: 'No: it must be deeper than that somewhere' },
-        { text: 'The average alone cannot tell me', correct: true },
+        { text: 'Yes, if the others are shallow enough', correct: true },
+        { text: 'No, the mean sets the deepest point' },
+        { text: 'No, at most twice the mean is possible' },
       ],
       explain: `
-        An average depth of 1 m could be a flat riverbed that is waist-deep all the way.
-        It could also be wide, ankle-deep shallows with a 4-metre channel in the middle.
-
-        The mean tells you where the data is centred. It says nothing about how far the values **spread** around it. That is today's question.
+        Try 0.5, 0.5, 0.5, 0.5 and 3 metres. The total is 5 metres, so the
+        mean is 1 metre. Five readings of exactly 1 metre give the same mean.
+        In the second set the readings have no **spread** at all.
       `,
     },
     {
@@ -36,9 +34,8 @@ export default {
       graded: false,
       title: 'Same mean, different data',
       text: `
-        These five dots all sit at 5, so their mean is 5.
-
-        **Pull the dots apart, as far as you dare, but finish with the mean still at exactly 5.**
+        Five dots sit at 5. Move them so the two furthest apart are at
+        least **6 units apart** and the mean is still **5**.
       `,
       widget: {
         type: 'dot-plot', min: 0, max: 10, values: [5, 5, 5, 5, 5], show: ['mean'], rows: 5,
@@ -46,15 +43,14 @@ export default {
       },
       check: (s) => {
         if (s.mean !== 5) return `The mean has drifted to ${num(s.mean)}. For every step a dot takes to the right, another must take a step to the left.`;
-        if (s.range < 6) return 'The mean is right. Now be bolder: spread the dots much further apart.';
+        if (s.range < 6) return 'The mean is right. Move two dots out in opposite directions until they are at least 6 units apart.';
         return true;
       },
       solution: { values: [1, 3, 5, 7, 9] },
       explain: `
-        You just built a completely different data set with exactly the same mean.
-        To keep the balance, every step to the right had to be paid for with a step to the left.
-
-        The mean cannot tell these data sets apart. We need a second number: one that measures **spread**.
+        Try 1, 3, 5, 7, 9. The total is still 25, and the mean is still 5.
+        The distance from the first to the last dot has gone from zero to 8.
+        That gives us a way to describe the spread.
       `,
     },
     {
@@ -100,13 +96,13 @@ export default {
           if (hi - lo >= 5 && ends !== hi - lo) break;
         }
         return {
-          text: `The simplest measure of spread is the **range**: the largest value minus the smallest.\n\n${scene.what}: **${listOf(values)}**. What is the range?`,
+          text: `${scene.what}: **${listOf(values)}**. What is the range?`,
           answer: hi - lo,
           unit: scene.unit,
           wrong: [
-            [hi, 'That is the largest value. Now subtract the smallest from it.'],
+            ...(lo === 0 ? [] : [[hi, 'That is the largest value. Now subtract the smallest from it.']]),
             [Math.abs(values[6] - values[0]), 'Use the largest and the smallest values, wherever they are in the list.'],
-            [hi + lo, 'Subtract, do not add: the range is the gap between the two extremes.'],
+            ...(lo === 0 ? [] : [[hi + lo, 'The range is the gap between the two extremes. You have added them.']]),
           ],
           hints: [`The largest value is ${hi}. What is the smallest?`],
           explain: `Largest: ${hi}. Smallest: ${lo}. Range: $${hi} - ${lo} = ${hi - lo}$.`,
@@ -133,7 +129,7 @@ export default {
       explain: `
         Without the 18, the times run from 3 to 5: a range of just **2** minutes.
 
-        One person out of seven moved the range from 2 to 15. The range looks only at the two most extreme values, so a single unusual value can take it over.
+        One person out of seven moved the range from 2 to 15. A single slow time moved the upper end. What happened to the middle of the group?
       `,
     },
     {
@@ -141,8 +137,9 @@ export default {
       type: 'info',
       title: 'Look at the middle half',
       text: `
-        To stop one odd value running the show, measure the **middle half** of the data instead.
-        Sort the values. The median splits them into a lower half and an upper half.
+        How much do the times in the **middle half** differ? Sort the times.
+        For an odd count, leave out just the middle entry when making two
+        halves. Keep any other copies of its value.
 
         :::example The puzzle times
         Sorted: 3, 3, 4, **4**, 5, 5, 18. The median is the 4th value, 4.
@@ -152,12 +149,15 @@ export default {
         - **Interquartile range:** IQR = Q3 − Q1 = 5 − 3 = 2, the width of the middle half.
         :::
 
-        A **box plot** draws all of this: a box from Q1 to Q3, a line at the median, and whiskers out to the smallest and largest values.
+        On our **box plot**, the box runs from Q1 to Q3. A line marks
+        the median. Here the whiskers reach the smallest and largest times.
+        Other plots show unusually distant values as separate dots. Check
+        which convention the graph uses.
       `,
       figure: {
         type: 'dot-plot', min: 0, max: 20, major: 2, values: PUZZLE, drag: [6], show: ['box'], rows: 3, readouts: ['range', 'iqr'],
         alt: 'The seven puzzle times with a box plot above them. The box spans 3 to 5; the right whisker reaches the slow friend at 18.',
-        caption: 'The puzzle times again. Drag the slow friend (orange) anywhere you like: the whisker follows, the box stays put.',
+        caption: 'Move the orange dot from 18 to 7. Compare what happens to the right whisker and to the box.',
       },
     },
     {
@@ -172,18 +172,21 @@ export default {
           'Seven flights were delayed by this many minutes',
         ]);
         const sorted = rng.sample(Array.from({ length: 38 }, (_, i) => i + 12), 7).sort((a, b) => a - b);
+        // A value tied with the median still belongs to its half.
+        if (rng.bool()) sorted[rng.pick([2, 4])] = sorted[3];
         const values = rng.shuffle(sorted);
         const d = describe(values);
         return {
           text: `
             ${scene}: **${listOf(values)}**.
 
-            Find the quartiles. Q1 is the median of the values *below* the median; Q3 is the median of the values *above* it.
+            Find the quartiles. When forming the two halves, leave out
+            only the middle entry of the sorted list.
           `,
           template: `Median = [[${d.median}]], Q1 = [[${d.q1}]], Q3 = [[${d.q3}]], so IQR = [[${d.iqr}]].`,
           hints: [
             `Sort first: ${listOf(sorted)}.`,
-            'The median is the 4th of the seven. That leaves three values below it and three above. Take the middle one of each three.',
+            'The median is the 4th of the seven. For Q1 take the middle of the first three. For Q3 take the middle of the last three.',
           ],
           explain: `
             Sorted: ${sorted.slice(0, 3).join(', ')}, **${sorted[3]}**, ${sorted.slice(4).join(', ')}. The median is the 4th value, ${d.median}.
@@ -202,7 +205,8 @@ export default {
       attempts: 6,
       title: 'Wide whiskers, narrow box',
       text: `
-        Range and IQR measure different things, so you can set them separately.
+        Put two dots at the ends of the scale. Which of the remaining dots
+        set the edges of the box?
 
         **Arrange these seven dots so that the range is 10, but the IQR is only 2.**
       `,
@@ -223,26 +227,28 @@ export default {
         'Put one dot at 0 and one at 10. The box then runs from the lowest to the highest of the other five, so make that stretch exactly 2.',
       ],
       explain: `
-        For example: 0, 4, 4, 5, 6, 6, 10. The two outer dots set the range. The box only cares about the middle of the pack.
+        For example: 0, 4, 4, 5, 6, 6, 10. The two outer dots set the range. The second and sixth dots, at 4 and 6, set the edges of the box.
 
-        A wide range with a narrow box means: most values are close together, with a few stragglers.
+        A narrow box tells you the middle half lies close together.
+        The long whiskers here show how far the outer values reach.
       `,
     },
     {
       id: 'sd-idea',
       type: 'info',
-      title: 'How far is typical?',
+      title: 'How far from the mean?',
       text: `
-        Range and IQR each look at just two positions. The **standard deviation (SD)** listens to every value.
-        It answers: *how far, typically, is a value from the mean?*
+        The **standard deviation (SD)** measures spread using the distance of
+        every value from the mean. A value twice as far away contributes
+        four times as much to the sum of squared distances.
 
-        In the figure, each bar is one value's distance from the mean. Some bars are longer than the SD and some are shorter: the SD is a typical one.
-        If every value were exactly 2 away from the mean, the SD would be exactly 2.
+        Each bar below joins a dot to the mean. Try moving one of the outer
+        dots further out. What happens to the SD?
       `,
       figure: {
         type: 'dot-plot', min: 0, max: 10, values: [2, 4, 5, 6, 8], layout: 'rows', show: ['mean', 'deviations', 'sd'],
         alt: 'Five dots at 2, 4, 5, 6 and 8, each joined to the mean at 5 by a bar. A bracket shows the standard deviation, 2.',
-        caption: 'Drag the dots. Bunch them up and the SD shrinks; fling them apart and it grows.',
+        caption: 'Drag the dots. If they all meet at 5, every distance is zero and the SD is zero too.',
       },
     },
     {
@@ -250,7 +256,8 @@ export default {
       type: 'info',
       title: 'Worked example: the standard deviation',
       text: r`
-        The exact recipe has three steps: **square** each distance from the mean, **average** the squares, take the **square root**.
+        We’ll describe the entire set of observations we have. This is
+        called the **population SD**.
 
         :::example
         Four parcels took 1, 7, 7 and 9 days to arrive. Their mean is $24 \div 4 = 6$ days.
@@ -261,35 +268,51 @@ export default {
         4. Take the **square root**: the number that gives 9 when multiplied by itself. It is written $\sqrt{9}$, and $\sqrt{9} = 3$ because $3 \times 3 = 9$. The SD is 3 days.
         :::
 
-        Squaring makes every distance positive and lets far-away values count extra. The square root brings the answer back to days.
+        Averaging the distances directly would give 2.5 days. The SD gives
+        more weight to that first parcel, five days away from the mean.
+        The square root converts days squared back to days.
+
+        For a sample used to estimate a larger population’s spread, the
+        usual **sample SD** divides the sum of squares by $n-1$. In this
+        lesson use $n$, the number of observations.
       `,
       figure: {
         type: 'dot-plot', min: 0, max: 10, values: [1, 7, 7, 9], drag: false, layout: 'rows', show: ['mean', 'deviations', 'sd'],
         alt: 'Four dots at 1, 7, 7 and 9, each joined to the mean at 6 by a bar. The bars are 5, 1, 1 and 3 long. A bracket shows the standard deviation, 3.',
-        caption: 'The four bars are the distances 5, 1, 1 and 3. The SD, 3, is a typical one.',
+        caption: 'The distances are 5, 1, 1 and 3 days. The longest bar contributes 25 of the 36 squared days.',
       },
     },
     {
       id: 'sd-recipe',
       type: 'fill',
-      title: 'The recipe, once',
-      text: r`
-        Now you. Remember the recipe: **square** each distance from the mean, **average** the squares, take the **square root**.
+      title: 'Spread of waiting times',
+      review: true,
+      gen: (rng) => {
+        // Whole-number SDs so the job is choosing and carrying out the method.
+        const changes = rng.pick([
+          [-7, -1, 1, 7], [-3, -1, -1, 5],
+          [-4, 1, 1, 1, 1], [-3, -1, 0, 1, 3], [-7, -2, 3, 3, 3],
+          [-4, 0, 0, 0, 2, 2], [-3, -2, 0, 1, 1, 3], [-6, -1, 0, 2, 2, 3],
+        ]);
+        const m = rng.int(8, 17);
+        const values = rng.shuffle(changes.map((d) => m + d));
+        const distances = values.map((v) => Math.abs(v - m));
+        const squares = distances.map((d) => d * d);
+        const total = sum(squares);
+        const n = values.length;
+        const variance = total / n;
+        return {
+          text: `A clinic recorded every wait this morning, in minutes. The times were **${listOf(values)}** and the mean was **${m} minutes**.\n\nCalculate the population SD for this full set of ${n} waits.`,
+          template: `Sum of squared distances [[${total}]]. Mean square [[${variance}]]. SD [[${Math.sqrt(variance)}]] minutes.`,
+          hints: [
+            `Find the distance of each time from ${m}. The first is ${distances[0]}, whose square is ${squares[0]}.`,
+            `Divide the sum of the squares by ${n}, then take the square root.`,
+          ],
+          explain: r`The distances from ${m} are ${listOf(distances)}. Squaring them gives ${listOf(squares)}, a total of ${total}.
 
-        Try it on 2, 4, 5, 6, 8, whose mean is 5.
-
-        | Value | 2 | 4 | 5 | 6 | 8 |
-        |---|---|---|---|---|---|
-        | Distance from 5 | 3 | 1 | 0 | 1 | 3 |
-        | Squared | 9 | 1 | 0 | 1 | 9 |
-      `,
-      template: 'The squares add up to [[20]]. Their average is [[4]]. So the standard deviation is [[2]].',
-      hints: ['Add the bottom row of the table: 9 + 1 + 0 + 1 + 9.', 'There are five values, so divide the total by 5. Then take the square root.'],
-      explain: r`
-        $9 + 1 + 0 + 1 + 9 = 20$, then $20 \div 5 = 4$, then $\sqrt{4} = 2$.
-
-        Spreadsheets often divide by one less than the count, a correction for data that is only a sample of something bigger. They would report a slightly larger number here.
-      `,
+            Divide by the count to get $${total} \div ${n} = ${variance}$ minutes squared. The SD is $\sqrt{${variance}} = ${Math.sqrt(variance)}$ minutes.`,
+        };
+      },
     },
     {
       id: 'max-spread',
@@ -357,13 +380,13 @@ export default {
     },
     {
       id: 'consistent',
-      type: 'choice',
+      type: 'fill',
       review: true,
       gen: (rng) => {
         const scene = rng.pick([
-          { intro: 'Two machines fill bags that should each hold 500 g of rice. Five bags from each were weighed, in grams', names: ['Machine A', 'Machine B'], centre: 500, q: 'Which machine is more **consistent**?' },
-          { intro: 'Two routes to work both take 30 minutes on average. Here are five recent journey times for each, in minutes', names: ['Route A', 'Route B'], centre: 30, small: 1, q: 'You must not be late. Which route is more **reliable**?' },
-          { intro: 'Two ovens are both set to 180 °C. Each was measured five times', names: ['Oven A', 'Oven B'], centre: 180, q: 'Which oven holds its temperature more **steadily**?' },
+          { intro: 'Two machines fill bags that should each hold 500 g of rice. Five bags from each were weighed, in grams', names: ['Machine A', 'Machine B'], centre: 500, q: 'Which machine gave more **consistent** weights in these readings?' },
+          { intro: 'Two routes to work both take 30 minutes on average. Here are five recent journey times for each, in minutes', names: ['Route A', 'Route B'], centre: 30, small: 1, q: 'Which route varied less in these five journeys?' },
+          { intro: 'Two ovens are both set to 180 °C. Each was measured five times', names: ['Oven A', 'Oven B'], centre: 180, q: 'Which oven varied less in these readings?' },
         ]);
         const shape = rng.pick([[-2, -1, 0, 1, 2], [-3, -1, 0, 1, 3], [-2, -2, 0, 2, 2], [-4, -1, 0, 2, 3]]);
         const small = scene.small || rng.pick([1, 2]);
@@ -384,16 +407,9 @@ export default {
 
             ${scene.q}
           `,
-          options: [
-            { text: `${scene.names[tight]}: its range is ${range(sets[tight])}, against ${range(sets[wide])}`, correct: true },
-            { text: `${scene.names[wide]}: its range is ${range(sets[wide])}, against ${range(sets[tight])}`, why: 'A larger range means the values stray further from each other. That is less consistent, not more.' },
-            { text: `Neither: both have a mean of ${scene.centre}, so they are the same`, why: 'The means match, but the mean says nothing about spread. Compare how far the values stray from it.' },
-          ],
-          columns: 1,
-          explain: `
-            Both sets have a mean of ${sum(a) / 5}. But ${scene.names[tight]} stays within ${range(sets[tight])} from lowest to highest,
-            while ${scene.names[wide]} swings across ${range(sets[wide])}. A smaller spread means more consistent.
-          `,
+          template: `Range A [[${range(a)}]]. Range B [[${range(b)}]]. Smaller spread [[${tightFirst ? '*A|B' : 'A|*B'}|Tie]].`,
+          hints: ['For each set, subtract the minimum from the maximum. Compare the two differences.'],
+          explain: `Both sets have a mean of ${sum(a) / 5}. ${scene.names[tight]} has a range of ${range(sets[tight])}. For ${scene.names[wide]} the range is ${range(sets[wide])}. This comparison describes the observations we have. A larger sample could give a different result.`,
         };
       },
     },
@@ -408,14 +424,14 @@ export default {
         ['Standard deviation', 'Typical distance from the mean'],
         ['Median', 'The middle value: centre, not spread'],
       ],
-      explain: 'The range uses only the two extremes, the IQR ignores the outer quarters, and the standard deviation listens to every value.',
+      explain: 'The range uses the two extremes. The IQR uses two positions in the sorted data. The SD uses the distance of every value from the mean.',
     },
   ],
   recap: [
     'Data sets with the same mean can be completely different. A measure of **spread** tells them apart.',
     '**Range** = largest − smallest. Simple, but one odd value can take it over.',
     '**IQR** = Q3 − Q1, the width of the middle half. A box plot draws it.',
-    '**Standard deviation** is the typical distance of the values from their mean.',
+    'For the **population SD**, square the distances from the mean, average the squares and take the square root.',
   ],
   next: 'Next: from a handful of dots to hundreds. What shape does your data make?',
 };

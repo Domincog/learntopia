@@ -9,8 +9,8 @@
  *   type: 'ramp-roll',
  *   scene: 'ramp',              // 'ramp': a ball on a tilted ramp · 'road': a car on a level road
  *                               // 'none': no picture, only the velocity–time graph (for static figures)
- *   a: 2,                       // acceleration (m/s², negative = slowing down)
- *   v0: 0,                      // starting velocity (m/s, never negative)
+ *   a: 2,                       // acceleration (m/s²)
+ *   v0: 0,                      // starting velocity (m/s, signed in graph-only figures)
  *   duration: 4,                // seconds of motion
  *   length: 17,                 // metres of ramp / road shown
  *   aRange: [-5, 5, 1],         // optional slider for a: [min, max, step]
@@ -22,7 +22,8 @@
  *   predict: [2, 3, 4],         // draggable flags: "where will it be after 2, 3, 4 s?"
  *   guesses: [8, 11, 14],       // where those flags start (m)
  *   graph: false,               // show a live velocity–time graph under the scene
- *   vMax: 16,                   // top of the graph's velocity axis
+ *   vMin: 0, vMax: 16,          // limits of the velocity axis
+ *   vStep: 2,                   // optional step between velocity ticks
  *   target: { t: 4, v: 12 },    // optional point to hit on the graph
  *   points: [{ t: 0, v: 4, label: '(0 s, 4 m/s)' }],   // marked points on the graph (static figures)
  *   button: true,               // show the Go and Reset buttons (false: the run starts only through setState)
@@ -45,11 +46,9 @@
  * (animated when motion is allowed; the state is correct immediately).
  * Motion is analytic: x = v0·t + ½·a·t², so results are exact and repeatable.
  */
-import { frame, plane, drawAxes, handle, sliderRow, button, loop, niceStep, hue, s, h, clamp, snapTo, tidy, addStyles, formatNumber } from './kit.js';
+import { frame, plane, drawAxes, handle, sliderRow, button, loop, niceStep, ticks, hue, s, h, clamp, snapTo, tidy, addStyles, formatNumber } from './kit.js';
 import { play } from '../core/audio.js';
 import { reducedMotion } from '../core/dom.js';
-
-const W = 560;
 
 addStyles('ramp-roll', `
   .widget-ramp-roll .rr-num { font-family: var(--font-body); font-weight: 800; font-size: 13px; fill: var(--orange-text); }
@@ -66,7 +65,9 @@ export default function create(spec, env) {
   const duration = spec.duration || 4;
   const length = spec.length || (scene === 'ramp' ? 17 : 60);
   const isStatic = !!spec.static || !!env.compact;
-  const showGraph = (!!spec.graph || scene === 'none') && !env.compact;
+  const graphOnly = scene === 'none';
+  const W = graphOnly ? 444 : 560;
+  const showGraph = graphOnly || (!!spec.graph && !env.compact);
   const showMarks = spec.marks !== false && scene !== 'none';
   const markLabels = spec.markLabels !== false && showMarks;
   const predictTimes = isStatic ? [] : (spec.predict || []).filter((sec) => sec > 0 && sec <= duration);
@@ -74,7 +75,7 @@ export default function create(spec, env) {
   const aRange = !isStatic && Array.isArray(spec.aRange) ? spec.aRange : null;
   const v0Range = !isStatic && Array.isArray(spec.v0Range) ? spec.v0Range : null;
   const showButtons = spec.button !== false && !isStatic;
-  const initial = { a: spec.a != null ? spec.a : 2, v0: Math.max(0, spec.v0 || 0) };
+  const initial = { a: spec.a != null ? spec.a : 2, v0: graphOnly ? spec.v0 || 0 : Math.max(0, spec.v0 || 0) };
   const startGuesses = predictTimes.map((_, i) => (spec.guesses && spec.guesses[i] != null
     ? spec.guesses[i]
     : snapTo(length * (0.5 + (0.3 * i) / Math.max(1, predictTimes.length - 1 || 1)), 0.5)));
@@ -89,12 +90,14 @@ export default function create(spec, env) {
 
   /* ----------------------------------------------------------- the model */
   function motion() {
-    const brakes = a < 0;
+    // A graph with no road has no end barrier. Its signed velocity may
+    // also pass through zero. The interactive car still stops when braking.
+    const brakes = !graphOnly && a < 0;
     const tRest = brakes ? (v0 > 0 ? -v0 / a : 0) : Infinity;          // when it comes to rest
     const xOf = (time) => { const tt = Math.min(time, tRest); return v0 * tt + 0.5 * a * tt * tt; };
     const vOf = (time) => (time >= tRest ? 0 : v0 + a * time);
     let tOff = Infinity;
-    if (xOf(duration) > length + 1e-9) tOff = Math.abs(a) < 1e-12 ? length / v0 : (-v0 + Math.sqrt(v0 * v0 + 2 * a * length)) / a;
+    if (!graphOnly && xOf(duration) > length + 1e-9) tOff = Math.abs(a) < 1e-12 ? length / v0 : (-v0 + Math.sqrt(v0 * v0 + 2 * a * length)) / a;
     const tEnd = Math.min(duration, tOff);
     const marks = [];
     for (let sec = 0; sec <= tEnd + 1e-9; sec++) marks.push({ t: sec, x: tidy(xOf(sec)), v: tidy(vOf(sec)) });
@@ -110,7 +113,7 @@ export default function create(spec, env) {
   const k = HYP / length;                                              // px per metre
   const Y0 = scene === 'ramp' ? (predictTimes.length ? 104 : 62) : 74;
   const sceneH = scene === 'none' ? 6 : scene === 'ramp' ? Math.round(Y0 + HYP * uy + 58) : 128;
-  const graphH = showGraph ? (scene === 'none' ? 262 : 192) : 0;
+  const graphH = showGraph ? (graphOnly ? 290 : 192) : 0;
   const height = sceneH + graphH;
   /** A point `d` metres along the track and `off` px above it. */
   const at = (d, off = 0) => ({ x: X0 + ux * d * k + uy * off, y: Y0 + uy * d * k - ux * off });
@@ -170,9 +173,17 @@ export default function create(spec, env) {
   let gLine = null;
   let gDot = null;
   if (showGraph) {
-    const vMax = spec.vMax || 16;
-    pl = plane({ x: [0, duration], y: [0, vMax], width: W, height, pad: { l: 54, r: 18, t: sceneH + 10, b: 52 } });
-    svg.appendChild(drawAxes(pl, { xStep: duration <= 10 ? 1 : undefined, yStep: niceStep(vMax, 4) }));
+    const vMin = spec.vMin ?? 0;
+    const vMax = spec.vMax ?? 16;
+    const pad = graphOnly ? { l: 65, r: 22, t: 32, b: 68 } : { l: 54, r: 18, t: sceneH + 10, b: 52 };
+    pl = plane({ x: [0, duration], y: [vMin, vMax], width: W, height, pad });
+    svg.appendChild(drawAxes(pl, { xStep: duration <= 10 ? 1 : undefined, yStep: spec.vStep || niceStep(vMax - vMin, 4), xTicks: !graphOnly }));
+    // Keep time labels below the data, including lines below v = 0.
+    if (graphOnly) {
+      for (const sec of ticks(0, duration, duration <= 10 ? 1 : niceStep(duration))) {
+        svg.appendChild(s('text.tick-label', { x: pl.sx(sec), y: pl.bottom + 39, 'text-anchor': 'middle' }, sec));
+      }
+    }
     const midY = (pl.top + pl.bottom) / 2;
     svg.appendChild(s('text.axis-label', { x: (pl.left + pl.right) / 2, y: height - 8, 'text-anchor': 'middle' }, 'time (s)'));
     svg.appendChild(s('text.axis-label', { x: 15, y: midY, 'text-anchor': 'middle', transform: `rotate(-90 15 ${midY})` }, 'velocity (m/s)'));
@@ -342,11 +353,11 @@ export default function create(spec, env) {
       if (drawn) {
         let d = `M${pl.sx(0).toFixed(1)} ${pl.sy(v0).toFixed(1)}`;
         if (m.tRest < now) d += `L${pl.sx(m.tRest).toFixed(1)} ${pl.sy(0).toFixed(1)}`;
-        d += `L${pl.sx(now).toFixed(1)} ${pl.sy(clamp(m.vOf(now), 0, pl.y1 * 1.2)).toFixed(1)}`;
+        d += `L${pl.sx(now).toFixed(1)} ${pl.sy(clamp(m.vOf(now), pl.y0, pl.y1 * 1.2)).toFixed(1)}`;
         gLine.setAttribute('d', d);
       } else gLine.setAttribute('d', '');
       gDot.setAttribute('cx', pl.sx(drawn ? now : 0));
-      gDot.setAttribute('cy', pl.sy(clamp(drawn ? m.vOf(now) : v0, 0, pl.y1 * 1.2)));
+      gDot.setAttribute('cy', pl.sy(clamp(drawn ? m.vOf(now) : v0, pl.y0, pl.y1 * 1.2)));
     }
 
     if (goBtn) goBtn.lastChild.textContent = ran && !anim.running ? (scene === 'ramp' ? 'Roll again' : 'Go again') : (scene === 'ramp' ? 'Roll' : 'Go');
@@ -386,7 +397,7 @@ export default function create(spec, env) {
       if (!next) return;
       anim.stop();
       if (typeof next.a === 'number') { a = aRange ? clamp(next.a, aRange[0], aRange[1]) : next.a; if (sliders.a) sliders.a.set(a); }
-      if (typeof next.v0 === 'number') { v0 = Math.max(0, next.v0); if (sliders.v0) sliders.v0.set(v0); }
+      if (typeof next.v0 === 'number') { v0 = graphOnly ? next.v0 : Math.max(0, next.v0); if (sliders.v0) sliders.v0.set(v0); }
       if (Array.isArray(next.guesses)) next.guesses.forEach((g, i) => { if (i < guesses.length && typeof g === 'number') { guesses[i] = clamp(g, 0, length); touched[i] = true; } });
       if (next.ran === false) { ran = false; t = 0; render(); return; }
       if (isStatic) { render(); return; }

@@ -86,6 +86,41 @@ function interactiveSeconds(w) {
       if (w.mode === 'path') return 50;
       return 10 + 6 * Object.keys(w.nodes).length + (w.relax === 'tap' ? 3 * w.edges.length : 0);
     }
+    case 'pendulum-lab': {
+      // Comparing mass at fixed angle and angle at fixed mass needs
+      // at least three releases. Allow a full trace and setup per run.
+      if (w.angleRange && w.massRange) return 12 + 3 * (4 + (w.window ?? 6));
+      return 25;
+    }
+    case 'rope-wave': {
+      // Compare the same flick on two ropes. Their stopwatch times
+      // are in simulated seconds. At half speed they take twice as long.
+      if (w.wave !== 'pulse' || !w.ropes?.length) return 25;
+      const seconds = (v) => (w.length ?? 12) / v + (w.flick ?? 0.5) / 2;
+      return 22 + (seconds(w.speed) + seconds(Math.max(...w.ropes))) / (w.timeScale ?? 0.5);
+    }
+    // Budget for the controls the learner actually tunes. A second
+    // parameter needs another adjustment and a check of the result.
+    case 'fit-line': return w.train ? 25 : w.b ? 35 : 25;
+    case 'neuron-lab': return 10 + 10 * (3 - (w.lock?.length || 0));
+    case 'tiny-net': return w.train ? 25 : 10 + 10 * 3 * (w.edit?.length || 1);
+    case 'descent-lab': return w.restartOnRate ? 35 : 25;
+    case 'next-word': {
+      if (!w.restartOnTemperature) return 30;
+      const start = w.start?.trim().split(/\s+/).length || 1;
+      return 10 + 2 * Math.max(0, (w.maxWords ?? 12) - start);
+    }
+    // Two fresh batches per model, with each row read in both columns.
+    case 'overfit-lab': return w.compare?.length ? 10 + w.compare.length * (5 + 2 * 7) : 25;
+    // The diagram collects one answer at a time. Budget as for a numeric
+    // fill question, including every blank in the pass through the network.
+    case 'backprop-net': return w.ask?.length ? 6 + 11 * w.ask.length : 25;
+    case 'softmax-bars': return w.compareLoss ? 40 : 25;
+    case 'loss-curves': {
+      if (w.stop) return 25;
+      // Allow setup, reading the result, and comparing two or more runs.
+      return 10 + 12 * (w.rate?.values ? 3 : 2);
+    }
     case 'logic-grid': return 50;
     case 'photo': case 'world-map': return 20;
     default: return 25;

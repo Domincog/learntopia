@@ -25,14 +25,13 @@
  *   static: false,
  * }
  *
- * State (fit):       { mode, length, wavelength, halves, fits, n, found }
+ * State (fit):       { mode, length, wavelength, halves, fits, n }
  *   halves — how many half-wavelengths lie along the string, 2·length ÷ wavelength
  *   fits   — that is a whole number (the wave is zero at both clamps);  n — that number, or null
- *   found  — every fitting wavelength the learner has landed on so far (largest first)
  * State (harmonics): { mode, length, n, wavelength, frequency, fundamental }
  *   wavelength = 2·length ÷ n;  frequency = speed ÷ wavelength;  fundamental = speed ÷ (2·length)
  *
- * setState accepts { wavelength, found } or { n, length }.
+ * setState accepts { wavelength } or { n, length }.
  */
 import { frame, sliderRow, readout, loop, hue, s, h, clamp, tidy, addStyles, formatNumber } from './kit.js';
 import { play } from '../core/audio.js';
@@ -62,7 +61,6 @@ export default function create(spec, env) {
   let length = spec.length || 1.2;
   let wavelength = spec.wavelength != null ? spec.wavelength : 2;
   let n = spec.n || 1;
-  let found = [];
   let clock = 0;
   let readOnly = !!env.readOnly;
 
@@ -106,11 +104,10 @@ export default function create(spec, env) {
 
   function getState() {
     if (mode === 'fit') {
-      return { mode, length, wavelength, halves: tidy(halves(), 4), fits: fits(), n: loops(), found: found.slice() };
+      return { mode, length, wavelength, halves: tidy(halves(), 4), fits: fits(), n: loops() };
     }
     return { mode, length, n, wavelength: tidy(lambda(), 4), frequency: tidy(speed / lambda(), 2), fundamental: tidy(speed / (2 * length), 2) };
   }
-  const remember = () => { if (mode === 'fit' && fits() && !found.includes(wavelength)) { found.push(wavelength); found.sort((a, b) => b - a); } };
 
   if (!isStatic) {
     if (mode === 'fit') {
@@ -118,7 +115,7 @@ export default function create(spec, env) {
       fr.readouts.appendChild(ro.halves.el);
       const [lo, hi, st] = wlRange;
       wavelength = clamp(wavelength, lo, hi);
-      sliders.wavelength = sliderRow({ label: 'wavelength', min: lo, max: hi, step: st || 0.1, value: wavelength, color: 'blue', unit: 'm', onInput: (v) => { if (readOnly) return; wavelength = tidy(v, 4); remember(); if (fits()) play('pop'); render(); sync(); env.onChange(getState()); } });
+      sliders.wavelength = sliderRow({ label: 'wavelength', min: lo, max: hi, step: st || 0.1, value: wavelength, color: 'blue', unit: 'm', onInput: (v) => { if (readOnly) return; wavelength = tidy(v, 4); render(); sync(); env.onChange(getState()); } });
       fr.controls.appendChild(sliders.wavelength.el);
     } else {
       const wanted = Array.isArray(spec.readouts) ? spec.readouts : ['wavelength', 'frequency'];
@@ -178,19 +175,21 @@ export default function create(spec, env) {
       const yEnd = MID - AMP * shape(length);
       gMarks.appendChild(s('line', { x1: xr, x2: xr, y1: MID, y2: yEnd, stroke: hue('red'), 'stroke-width': 3, 'stroke-linecap': 'round' }));
       gMarks.appendChild(s('circle', { cx: xr, cy: yEnd, r: 6, fill: hue('red'), stroke: 'var(--ink)', 'stroke-width': 2 }));
-      gMarks.appendChild(s('text.sw-tag', { x: clamp((XL + xr) / 2, 120, W - 120), y: 22, 'text-anchor': 'middle', style: `fill:${hue('red', 'text')}` }, 'Does not fit: the far end is clamped, but this wave is not at zero there'));
+      gMarks.appendChild(s('text.sw-tag', { x: clamp((XL + xr) / 2, 120, W - 120), y: 22, 'text-anchor': 'middle', style: `fill:${hue('red', 'text')}` }, 'Misses the clamp on the right'));
     }
-    if (ro.halves) ro.halves.set(formatNumber(halves(), 2));
+    if (ro.halves) {
+      ro.halves.set(formatNumber(halves(), 2));
+      sliders.wavelength.input.setAttribute('aria-valuetext', `${formatNumber(wavelength, 2)} m, ${formatNumber(halves(), 2)} half-wavelengths. ${fits() ? 'Fits' : 'Misses the clamp'}`);
+    }
     if (ro.wavelength) ro.wavelength.set(`${formatNumber(lam, 2)} m`);
     if (ro.frequency) ro.frequency.set(`${formatNumber(speed / lam, 0)} Hz`);
     if (!isStatic) {
       svg.setAttribute('aria-label', mode === 'fit'
         ? `${spec.alt || 'A string clamped at both ends'}, ${formatNumber(length, 2)} metres long. A wave of wavelength ${formatNumber(wavelength, 2)} metres puts ${formatNumber(halves(), 2)} half-wavelengths along it: ${fits() ? 'it fits' : 'it does not fit'}.`
-        : `${spec.alt || 'A string clamped at both ends'}, ${formatNumber(length, 2)} metres long, vibrating in ${n} ${n === 1 ? 'loop' : 'loops'}. Wavelength ${formatNumber(lam, 2)} metres, frequency ${formatNumber(speed / lam, 0)} hertz.`);
+        : `${spec.alt || 'A string clamped at both ends'}, ${formatNumber(length, 2)} metres long, vibrating in ${n} ${n === 1 ? 'loop' : 'loops'}. ${ro.wavelength ? `Wavelength ${formatNumber(lam, 2)} metres.` : ''}${ro.frequency ? ` Frequency ${formatNumber(speed / lam, 0)} hertz.` : ''}`);
     }
   }
 
-  remember();
   render();
   sync();
   if (readOnly) fr.el.classList.add('is-readonly');
@@ -201,9 +200,7 @@ export default function create(spec, env) {
     setState(next) {
       if (!next) return;
       if (mode === 'fit') {
-        if (Array.isArray(next.found)) found = next.found.filter((v) => Math.abs((2 * length) / v - Math.round((2 * length) / v)) < 1e-6).sort((a, b) => b - a);
         if (typeof next.wavelength === 'number') { wavelength = clamp(next.wavelength, wlRange[0], wlRange[1]); if (sliders.wavelength) sliders.wavelength.set(wavelength); }
-        remember();
       } else {
         if (typeof next.n === 'number') { n = nRange ? clamp(Math.round(next.n), nRange[0], nRange[1]) : Math.round(next.n); if (sliders.n) sliders.n.set(n); }
         if (typeof next.length === 'number') { length = lengthRange ? clamp(next.length, lengthRange[0], lengthRange[1]) : next.length; if (sliders.length) sliders.length.set(length); }

@@ -25,16 +25,16 @@ import { pText } from '../src/widgets/many-tests.js';
 import { compare } from '../src/widgets/assign-lab.js';
 import { RAIN, PLANTS, STUDENTS, HACK, DRAWER, FLAVOURS, binomTail } from '../content/courses/inference/helpers.js';
 
-const SEEDS = 250;
+const SEEDS = Number(process.env.INFERENCE_SEEDS) || 250;
 const LESSONS = ['sampling-distributions', 'confidence-intervals', 'hypothesis-tests', 'errors-and-power', 'experiments', 'forking-paths'];
 /** Every generated step of the course. Each one is re-derived by a test below; the last test keeps this list complete. */
 const GENERATED = {
-  'sampling-distributions': ['se-calc', 'bigger-sample', 'band-95'],
-  'confidence-intervals': ['ci-calc', 'poll-margin', 'poll-read', 'meaning-review'],
-  'hypothesis-tests': ['read-p', 'verdict'],
-  'errors-and-power': ['count-errors', 'no-evidence'],
-  experiments: ['ab-read', 'which-design'],
-  'forking-paths': ['expected', 'at-least-one'],
+  'sampling-distributions': ['pairs', 'se-calc', 'bigger-sample', 'band-95'],
+  'confidence-intervals': ['estimate-sd', 'ci-calc', 'poll-margin', 'poll-read', 'meaning-review'],
+  'hypothesis-tests': ['which-tail', 'read-p', 'verdict'],
+  'errors-and-power': ['count-errors', 'no-evidence', 'huge-sample'],
+  experiments: ['two-lotteries', 'ab-read', 'which-design'],
+  'forking-paths': ['expected', 'at-least-one', 'family-cutoff'],
 };
 const tested = new Set();
 const lessons = {};
@@ -62,7 +62,7 @@ function eachVariant(lessonId, stepId, verify) {
   for (let seed = 1; seed <= SEEDS; seed++) {
     const step = resolveStep(raw, makeRng(seed * 7919 + 13), stepId);
     seen.add(step.text);
-    try { verify(step); } catch (err) { err.message = `${lessonId}/${stepId} (seed ${seed}): ${err.message}\n  text: ${step.text.replace(/\s+/g, ' ').trim()}`; throw err; }
+    try { verify(step, seed); } catch (err) { err.message = `${lessonId}/${stepId} (seed ${seed}): ${err.message}\n  text: ${step.text.replace(/\s+/g, ' ').trim()}`; throw err; }
   }
   assert.ok(seen.size >= 4, `${lessonId}/${stepId} has some variety (${seen.size} different texts)`);
 }
@@ -209,7 +209,8 @@ test('sampling-distributions: the city is what the text says it is', () => {
   assert.match(spreads.explain, /6 \\div 2\.5 = 2\.4/);
   near(6 / 2.5, 2.4, 'Mia');
   assert.ok(2 * (1 - Phi(2.4)) < 0.05 && 2 * (1 - Phi(0.6)) > 0.5);
-  assert.match(correctOption(spreads).text, /^Yes/);
+  assert.deepEqual([blank(spreads, 0), blank(spreads, 1)], [40 + 2 * 10, 40 + 2 * (10 / Math.sqrt(16))]);
+  assert.equal(spreads.blanks[2].answer, 'the averages band only');
   assert.equal(spreads.figures[0].spreads, 'exact');
   assert.equal(spreads.figures[0].n, 16);
   // the other two cities really are skewed and two-humped, with the same axis
@@ -221,6 +222,22 @@ test('sampling-distributions: the city is what the text says it is', () => {
   // the hook: two averages of 16 differ by a few minutes (the SD of their difference is about 3.5)
   near(Math.sqrt(2) * 2.5, 3.54, 'difference of two averages', 0.01);
   assert.equal(correctOption(fixed('sampling-distributions', 'hook')).text, 'A few minutes apart');
+});
+
+test('sampling-distributions/pairs: enumerate the ordered samples before counting qualifying means', () => {
+  const seen = new Set();
+  eachVariant('sampling-distributions', 'pairs', (step) => {
+    const [, short, long] = /either (\d+) or (\d+) minutes/.exec(step.text);
+    const [, kind, cut] = /is (exactly|at most|at least|less than|more than) (\d+) minutes/.exec(step.text);
+    const values = [+short, +long];
+    const means = values.flatMap((a) => values.map((b) => (a + b) / 2));
+    const passes = (x) => ({ exactly: x === +cut, 'at most': x <= +cut, 'at least': x >= +cut, 'less than': x < +cut, 'more than': x > +cut })[kind];
+    const count = means.filter(passes).length;
+    assert.deepEqual([0, 1, 2].map((i) => blank(step, i)), [means.length, count, 100 * count / means.length]);
+    assert.ok(step.explain.includes(`${means[0]}, ${means[1]}, ${means[2]} and ${means[3]}`));
+    seen.add(kind);
+  });
+  assert.equal(seen.size, 5);
 });
 
 test('sampling-distributions/se-calc: SD divided by the square root of n', () => {
@@ -328,30 +345,24 @@ test('sampling-distributions: sorting and true-false keys', () => {
   const hundred = fixed('sampling-distributions', 'truths').options[4];
   assert.match(hundred.text, /^The standard error of an average of 100 values is 100 times smaller than the SD/);
   assert.match(hundred.why, /^Ten times/);
-  assert.match(correctOption(fixed('sampling-distributions', 'clt-apply')).text, /^Close to a bell/);
+  assert.match(correctOption(fixed('sampling-distributions', 'clt-apply')).text, /^City A/);
 });
 
-test('sampling-distributions/clt-apply: 2,500 is plenty for incomes up to ten times the usual, and not for giant outliers', () => {
+test('sampling-distributions/clt-apply: same income ratio and sample size, different frequencies', () => {
   const step = fixed('sampling-distributions', 'clt-apply');
-  assert.ok(step.text.includes('a few are ten times as high') && step.text.includes('**2,500 households**'));
-  assert.match(step.explain, /2,500 is plenty here/);
-  assert.match(step.explain, /thousands of times the rest/);
-  // skewness of a population given as [value, weight] pairs; the average of n values has that skewness ÷ √n
-  const skewness = (pairs) => {
-    const total = sum(pairs.map(([, w]) => w));
-    const m = sum(pairs.map(([v, w]) => v * w)) / total;
-    const moment = (k) => sum(pairs.map(([v, w]) => (v - m) ** k * w)) / total;
-    return moment(3) / moment(2) ** 1.5;
-  };
-  // a strongly skewed city: incomes spread like a lognormal (most near 1, the median) and cut off at ten times the median
-  const city = [];
-  for (let v = 0.05; v <= 10; v += 0.05) city.push([v, Math.exp(-0.5 * (Math.log(v) / 0.8) ** 2) / v]);
-  const g = skewness(city);
-  assert.ok(g > 1.5, `the city is strongly skewed (skewness ${g})`);
-  assert.ok(g / Math.sqrt(2500) < 0.1, 'averages of 2,500 households are close to symmetric');
-  // one household in 10,000 with 5,000 times the usual income: the averages stay lopsided
-  const giants = [...city.map(([v, w]) => [v, w * 9999]), [5000, sum(city.map(([, w]) => w))]];
-  assert.ok(skewness(giants) / Math.sqrt(2500) > 1, 'with giant outliers the averages of 2,500 are still clearly skewed');
+  assert.match(step.text, /10% of households/);
+  assert.match(step.text, /1 in 10,000/);
+  assert.match(step.text, /\*\*2,500 households\*\*/);
+  assert.match(step.explain, /250 high incomes/);
+  assert.match(step.explain, /0\.25 high incomes/);
+  assert.equal(2500 * 0.1, 250);
+  assert.equal(2500 / 10000, 0.25);
+  assert.equal(Math.round(100 * (1 - 1 / 10000) ** 2500), 78);
+  assert.match(step.explain, /78%/);
+  // Skewness of the count of high earners, binomial(n, p). The mean
+  // income is an increasing linear transformation of this count.
+  const skew = (p) => (1 - 2 * p) / Math.sqrt(2500 * p * (1 - p));
+  assert.ok(skew(0.1) < 0.1 && skew(1 / 10000) > 1.9);
 });
 
 /* --------------------------------------------------- lesson 2: confidence intervals */
@@ -367,7 +378,9 @@ test('confidence-intervals: the worked sample and the quoted figures', () => {
   assert.match(data.explain, /from 17 to 65 minutes/);
   assert.deepEqual([41 - 2 * 12, 41 + 2 * 12], [17, 65]);
   near(Phi(3 / 12) - Phi(-3 / 12), 0.2, 'share of commuters between 38 and 44', 0.01);
-  assert.match(correctOption(data).text, /^No/);
+  assert.match(correctOption(data).text, /average time for all city commuters/);
+  assert.equal(12 / Math.sqrt(64), 1.5);
+  assert.match(data.explain, /standard error of 12 ÷ 8 = 1.5/);
   // misreading 2: "about 84%" is the chance that a second average lands within 2 SE of the first
   near(2 * Phi(Math.SQRT2) - 1, 0.84, 'next average inside a 95% interval', 0.005);
   assert.match(fixed('confidence-intervals', 'not-the-next').explain, /about 84% of the time/);
@@ -435,7 +448,8 @@ test('confidence-intervals: the hundred fixed intervals are what the two figures
   assert.ok(hit(RAIN[0]), 'it does contain the true mean');
   const inside = RAIN.slice(1).filter(([other]) => Math.abs(other - est) <= 2 * se).length;
   assert.equal(inside, 73);
-  assert.match(correctOption(next).text, /only 73 of the other 99/);
+  assert.match(correctOption(next).text, /fixed mean/);
+  assert.match(next.explain, /Only 73 of the other 99/);
   assert.match(next.explain, /42\.3/);
   // the averages outside her band are almost all below it
   assert.ok(RAIN.slice(1).filter(([other]) => other < est - 2 * se).length >= 24);
@@ -449,7 +463,7 @@ test('confidence-intervals: the hundred fixed intervals are what the two figures
   assert.equal(Math.round(e14 + 2 * s14), 38);
   assert.match(careful.explain, /Nineteen of these intervals contain the truth and one does not/);
   assert.match(careful.explain, /reports 32 to 38/);
-  assert.match(correctOption(careful).text, /success rate of the method/);
+  assert.match(correctOption(careful).text, /Across repeated samples, about 95% of intervals .* will cover the city mean/);
 });
 
 test('confidence-intervals/width-explore: only 95% with samples of 256 gives ± 1.5, and the feedback is true', () => {
@@ -500,6 +514,21 @@ test('confidence-intervals/tradeoff: what each change does to margin = k × SD �
   assert.deepEqual(step.buckets, ['Wider', 'Narrower', 'About the same']);
 });
 
+test('confidence-intervals/estimate-sd: use the actual sample mean, squared deviations and n − 1', () => {
+  const seen = new Set();
+  eachVariant('confidence-intervals', 'estimate-sd', (s) => {
+    const values = bolds(s.text)[0].split(', ').map(Number);
+    const m = mean(values);
+    assert.ok(s.text.includes(`mean is ${m} minutes`));
+    const squared = values.map((x) => (x - m) ** 2);
+    const v = sum(squared) / (values.length - 1);
+    assert.ok(s.explain.includes(squared.join(', ')));
+    assert.deepEqual([0, 1, 2].map((i) => blank(s, i)), [sum(squared), values.length - 1, Math.sqrt(v)]);
+    seen.add(values.length);
+  });
+  assert.deepEqual(seen, new Set([3, 5, 7]));
+});
+
 test('confidence-intervals/ci-calc: estimate ± 2 standard errors', () => {
   eachVariant('confidence-intervals', 'ci-calc', (step) => {
     const [sample, centre, spread] = bolds(step.text);
@@ -523,6 +552,9 @@ test('confidence-intervals/poll-margin: one over the square root of n, in points
     near(step.answer / 100, 2 * Math.sqrt(0.25 / n), 'two standard errors of a percentage');
     slipsAreWrong(step);
     assert.equal(step.unit, 'points');
+    assert.match(step.text, /near 50%/);
+    assert.doesNotMatch(step.text, /\\sqrt|\\div/);
+    assert.match(step.hints[0], /1 \\div \\sqrt\{n\}/);
     assert.ok(step.explain.includes(`**${step.answer} percentage ${step.answer === 1 ? 'point' : 'points'}**`));
   });
   near(1 / Math.sqrt(1000), 0.03, 'the familiar ± 3 points', 0.002);
@@ -564,7 +596,7 @@ test('confidence-intervals/poll-read: where the whole interval lies decides the 
 
 test('confidence-intervals/meaning-review: one correct reading, and the interval is centred on the estimate', () => {
   eachVariant('confidence-intervals', 'meaning-review', (step) => {
-    const m = grab(step.text, /average [a-z' ]+ ([\d.]+) [a-z]+; 95% confidence interval ([\d.]+) to ([\d.]+)\./, 'the estimate and its interval');
+    const m = grab(step.text, /average [a-z' ]+ of ([\d.]+) [a-z]+\. The approximate 95% confidence interval is ([\d.]+) to ([\d.]+) [a-z]+\./, 'the estimate and its interval');
     const [est, lo, hi] = [Number(m[1]), Number(m[2]), Number(m[3])];
     near((lo + hi) / 2, est, 'the estimate is the midpoint', 1e-9);
     assert.ok(lo < est && est < hi);
@@ -619,42 +651,79 @@ test('hypothesis-tests: the coin', () => {
   assert.match(hunt.explain, /5\.8%/); assert.match(hunt.explain, /2\.1%/);
   assert.equal(hunt.check({ observed: hunt.solution.observed, exact: upper(fair, hunt.solution.observed) }), true);
 
-  // The course counts "at least as extreme" in one direction only, and says so where the p-value is defined.
+  // Define direction before looking. Doubling holds for a symmetric coin away from its centre.
   const defined = rawStep('hypothesis-tests', 'name-it').text;
-  assert.match(defined, /"extreme" is counted \*in the direction of the claim\*: 15 heads or more/);
-  assert.match(defined, /both directions, which roughly doubles the p-value/);
+  assert.match(defined, /before\*\* seeing the data/);
+  assert.match(defined, /one-sided test\*\* counts 15 heads or more/);
+  assert.match(defined, /5 or fewer as well as 15 or more/);
+  assert.ok(defined.includes(p15.toFixed(4)) && defined.includes((p15 * 2).toFixed(4)));
   // counting both directions (15 or more heads, or 15 or more tails) exactly doubles the coin's p-value
   near(upper(fair, 15) + (1 - upper(fair, 6)), 2 * p15, 'both directions', 1e-12);
   assert.ok(2 * p15 < 0.05 && 2 * upper(fair, 14) > 0.05, 'and 15 is the smallest significant count either way');
 });
 
-test('hypothesis-tests/read-p: the p-value is the share of null-world runs at least as extreme', () => {
-  eachVariant('hypothesis-tests', 'read-p', (step) => {
-    const [result, runs, count] = bolds(step.text);
+test('hypothesis-tests/which-tail: count every fair sequence for each planned alternative, including ties', () => {
+  const outcomes = new Map();
+  const seen = new Set();
+  eachVariant('hypothesis-tests', 'which-tail', (step) => {
+    const [plan, value, flips] = bolds(step.text);
+    const n = firstNum(flips);
+    const k = firstNum(value);
+    if (!outcomes.has(n)) outcomes.set(n, Array.from({ length: 2 ** n }, (_, i) => i.toString(2).replace(/0/g, '').length));
+    const all = outcomes.get(n);
+    const lo = Math.min(n - k, k);
+    const hi = n - lo;
+    const rows = [...step.text.matchAll(/\| ([^|\n]+) \| ([\d,]+) \|/g)];
+    assert.deepEqual(rows.map((row) => row[1]), [`Fewer than ${lo}`, `Exactly ${lo}`, hi - lo === 2 ? `Exactly ${n / 2}` : `${lo + 1} to ${hi - 1}`, `Exactly ${hi}`, `More than ${hi}`]);
+    const counts = [0, 0, 0, 0, 0];
+    for (const heads of all) counts[heads < lo ? 0 : heads === lo ? 1 : heads < hi ? 2 : heads === hi ? 3 : 4]++;
+    assert.deepEqual(rows.map((row) => firstNum(row[2])), counts);
+    seen.add(plan);
+    const right = all.filter((h) => plan === 'extra heads only' ? h >= k : plan === 'extra tails only' ? h <= k : Math.abs(h - n / 2) >= Math.abs(k - n / 2));
+    assert.equal(step.answer, right.length);
+    near(firstNum(step.explain.split('p ≈ ')[1]), right.length / all.length, 'normalised share', 0.000051);
+    slipsAreWrong(step);
+  });
+  assert.deepEqual(seen, new Set(['extra heads only', 'extra tails only', 'bias in either direction']));
+});
+
+test('hypothesis-tests/read-p: seeded independent runs, include ties, distinguish estimates from exact probability', () => {
+  const seen = new Map();
+  eachVariant('hypothesis-tests', 'read-p', (step, seed) => {
+    const [result, runs, ties, more] = bolds(step.text);
     const [n, p] = /coin/i.test(step.text) ? [50, 0.5] : /die/i.test(step.text) ? [60, 1 / 6] : [40, 0.25];
     assert.ok(step.text.includes(String(n)), 'the number of tries is in the text');
     if (p === 0.25) assert.match(step.text, /four possible answers/);
     const k = firstNum(result);
     const sims = firstNum(runs);
-    const hits = Number(count);
-    assert.ok(step.text.includes(`${k} or more`), 'the event is "k or more"');
+    const hits = Number(ties) + Number(more);
+    assert.ok(step.text.includes(`exactly ${k}`) && step.text.includes(`exceeds ${k}`));
+    const rng = makeRng(seed * 7919 + 13);
+    rng.next(); rng.next(); rng.next(); // situation, observation and run count
+    const distribution = binomial(n, p);
+    const exact = upper(distribution, k);
+    const strict = upper(distribution, k + 1);
+    let above = 0;
+    let included = 0;
+    for (let i = 0; i < sims; i++) {
+      const u = rng.next();
+      above += Number(u < strict);
+      included += Number(u < exact);
+    }
+    assert.deepEqual([Number(ties), Number(more)], [included - above, above]);
+    const group = `${n} ${k} ${sims}`;
+    if (!seen.has(group)) seen.set(group, new Set());
+    seen.get(group).add(hits);
     near(step.answer, hits / sims, 'share of runs');
-    // the invented simulation result is what such a simulation gives on average
-    const exact = upper(binomial(n, p), k);
-    assert.ok(Math.abs(hits - exact * sims) <= 0.5 + 1e-9, `${hits} of ${sims} for a chance of ${exact}`);
-    // the precision asked for is the precision marked: the share itself and its three-place rounding both pass
     assert.match(step.text, /Give a decimal to at least three places/);
     const typed = (v) => numbersMatch(v, step.answer, step.tolerance);
     assert.ok(typed(hits / sims), 'the exact share is accepted');
     assert.ok(typed(Number((hits / sims).toFixed(3))), `${(hits / sims).toFixed(3)} is accepted for ${hits / sims}`);
-    assert.ok(!typed(Number((hits / sims).toFixed(1))), 'one decimal place is too coarse to pass');
     slipsAreWrong(step);
-    // the closing remark fits the size of the p-value, and hedges near the conventional line
-    assert.match(step.explain, step.answer < 0.04 ? /look doubtful/ : step.answer > 0.08 ? /little evidence against/ : /suggestive at most/);
-    assert.ok(step.answer > 0.005 && step.answer < 0.2, 'a p-value worth discussing');
     assert.ok(step.explain.includes(`= ${step.answer}$`));
-    assert.ok(step.explain.includes(`about ${pc(step.answer)}% of experiments`));
+    near(firstNum(step.explain.split('model gives about ')[1]), exact, 'calculated probability', 0.000051);
   });
+  assert.ok([...seen.values()].some((counts) => counts.size > 1), 'the same scenario can have different estimates');
 });
 
 test('hypothesis-tests: the shuffle test on the tomato plants, deal by deal', () => {
@@ -697,7 +766,7 @@ test('hypothesis-tests: the shuffle test on the tomato plants, deal by deal', ()
   assert.equal(shuffle.check(shuffle.solution), true);
   const says = fixed('hypothesis-tests', 'what-p-says');
   assert.ok(says.text.includes('184,756') && says.text.includes('5,679') && says.text.includes('**0.03**'));
-  assert.match(correctOption(says).text, /^If the fertiliser did nothing, a gap this big or bigger would appear in about 3%/);
+  assert.match(correctOption(says).text, /^If the fertiliser did nothing, about 3% of assignments would favour it by 6 cm or more/);
 });
 
 test('hypothesis-tests/base-rate: a thousand experiments, counted', () => {
@@ -711,8 +780,7 @@ test('hypothesis-tests/base-rate: a thousand experiments, counted', () => {
   assert.match(step.explain, /45 of the 900 experiments/);
   assert.match(step.explain, /125 significant results, and \*\*45 of them, 36%, are false alarms\*\*/);
   near(alarms / (found + alarms), 0.36, 'share of false alarms');
-  // "if only 1 idea in 100 were real, most significant results would be false alarms"
-  assert.ok((990 * fpr) / (990 * fpr + 10 * sens) > 0.5);
+  assert.equal(step.graded, false, 'stepping through a demonstration is ungraded');
   for (let stage = 0; stage <= 3; stage++) assert.equal(step.check({ stage }) === true, stage === 3);
   assert.equal(step.check(step.solution), true);
   assert.ok(step.text.includes('(#/learn/probability/bayes)'), 'it links to the base-rate lesson');
@@ -720,14 +788,14 @@ test('hypothesis-tests/base-rate: a thousand experiments, counted', () => {
   assert.ok(step.text.includes(`"${step.widget.words.stages[3]}"`), 'the last button is named in the instruction');
 });
 
-test('hypothesis-tests/verdict: significant, or no evidence either way', () => {
+test('hypothesis-tests/verdict: cutoff decision vs practical importance', () => {
   const seen = new Set();
   eachVariant('hypothesis-tests', 'verdict', (step) => {
     const p = Number(grab(step.text, /p-value of \*\*([\d.]+)\*\*/, 'the p-value')[1]);
     const small = p < 0.05;
     seen.add(small);
     assert.ok(Math.abs(p - 0.05) >= 0.02, 'the p-value is clear of the line');
-    assert.match(correctOption(step).text, small ? /^The result is statistically significant: if .+, a difference at least this large would be rare$/ : /^The experiment has not shown an effect\. It has not shown that there is none, either$/);
+    assert.match(correctOption(step).text, small ? /result is significant, but its practical value is unclear/ : /result misses the cutoff\. A gain remains possible/);
     const backwards = step.options.find((o) => /chance that/.test(o.text));
     assert.ok(backwards && !backwards.correct && backwards.text.includes(`a ${pc(p)}% chance`), 'the backwards reading is offered and is wrong');
     assert.match(backwards.why, /assuming/);
@@ -737,9 +805,9 @@ test('hypothesis-tests/verdict: significant, or no evidence either way', () => {
       near(Number(m[1]) / Number(plain(m[2])), p, 'the "1 in 100" wording matches the p-value');
       assert.ok(step.explain.includes('below 0.05'));
     } else {
-      assert.ok(step.options.find((o) => o.text === 'The result is statistically significant').why.includes(`This one is ${p}.`));
+      assert.ok(step.options.find((o) => o.text.includes('significant because')).why.includes(`This one is ${p}.`));
       assert.ok(step.explain.includes(`about ${pc(p)}% of experiments`));
-      assert.match(step.explain, /is not "nothing is going on"/);
+      assert.match(step.explain, /useful effect could still have been missed/);
     }
   });
   assert.equal(seen.size, 2);
@@ -793,9 +861,10 @@ test('errors-and-power: every quoted rate, worked out with this file\'s normal c
     const threshold = i / 10;
     const s = at(threshold);
     const verdict = drag.check({ threshold, alpha: s.alpha, miss: s.miss, power: s.power });
-    assert.equal(verdict === true, s.alpha <= 0.01, `threshold ${threshold}`);
+    assert.equal(verdict === true, s.alpha <= 0.01 && at(threshold - 0.1).alpha > 0.01, `threshold ${threshold}`);
     if (verdict === true && first == null) first = threshold;
-    if (verdict !== true) {
+    if (threshold > 4.7) assert.match(verdict, /move left/);
+    else if (verdict !== true) {
       assert.ok(verdict.includes(`${pc(s.alpha)}%`), `feedback quotes the rate at ${threshold}: ${verdict}`);
       assert.equal(/right/.test(verdict), true);
       assert.equal(/more common|trouble/.test(verdict), s.alpha > 0.05);
@@ -857,7 +926,7 @@ test('errors-and-power: sorting, the trade-off and the button colours', () => {
   const sort = fixed('errors-and-power', 'classify');
   // [is something really going on?, did the test say so?]
   const stories = [
-    [/smoke alarm/, false, true], [/drug that really works/, true, false], [/lucky charm/, false, true], [/really is biased/, true, false],
+    [/fire alarm/, false, true], [/drug that really works/, true, false], [/lucky charm/, false, true], [/really is biased/, true, false],
     [/useless supplement/, false, false], [/vaccine prevents illness, and it does/, true, true], [/scam email/, true, false],
   ];
   assert.equal(sort.items.length, stories.length);
@@ -869,8 +938,8 @@ test('errors-and-power: sorting, the trade-off and the button colours', () => {
   }
   assert.deepEqual(sort.buckets, ['False alarm (type I)', 'Miss (type II)', 'Correct verdict']);
   const table = rawStep('errors-and-power', 'two-errors').text;
-  assert.match(table, /\| \*\*Nothing is going on\*\* \| \*\*False alarm\*\* \(type I error\) \| Correct \|/);
-  assert.match(table, /\| \*\*The effect is real\*\* \| Correct \| \*\*Miss\*\* \(type II error\) \|/);
+  assert.match(table, /\| \*\*No gain\*\* \| \*\*False alarm\*\* \(type I error\) \| Correct \|/);
+  assert.match(table, /\| \*\*3 points\*\* \| Correct \| \*\*Miss\*\* \(type II error\) \|/);
   const fill = fixed('errors-and-power', 'tradeoff');
   assert.deepEqual(fill.blanks.map((b) => (b.kind === 'select' ? b.answer : b.numbers[0])), ['rarer', 'more common', 5]);
   // a line further right: fewer false alarms, more misses
@@ -890,9 +959,21 @@ test('errors-and-power: sorting, the trade-off and the button colours', () => {
   assert.equal((0.1 - 2 * se).toFixed(2), '0.04');
   assert.equal((0.1 + 2 * se).toFixed(2), '0.16');
   assert.ok(1 - Phi(0.1 / se) < 0.001 && 2 * (1 - Phi(0.1 / se)) < 0.001, 'p is below 0.001');
-  const huge = fixed('errors-and-power', 'huge-sample');
-  assert.ok(huge.text.includes('**0.04 to 0.16 percentage points**') && huge.text.includes('four million'));
-  assert.match(correctOption(huge).text, /^The evidence that the new colour sells more is strong, but the gain is a sliver: between 0\.04 and 0\.16 percentage points$/);
+  const answers = new Set();
+  eachVariant('errors-and-power', 'huge-sample', (step) => {
+    assert.ok(step.text.includes('**0.04 to 0.16 percentage points**') && step.text.includes('four million'));
+    const [, needed, count] = grab(step.text, /(\d+) extra sales per ([\d,]+) visitors/, 'the minimum and number of shoppers');
+    const size = firstNum(count);
+    const lo = 0.04 * size / 100;
+    const hi = 0.16 * size / 100;
+    near(blank(step, 0), lo);
+    near(blank(step, 1), hi);
+    const relation = Number(needed) < lo ? 'entirely above' : Number(needed) > hi ? 'entirely below' : 'on both sides of';
+    assert.equal(step.blanks[2].answer, relation);
+    answers.add(relation);
+    assert.ok(step.explain.includes(relation));
+  });
+  assert.equal(answers.size, 3, 'a small p-value can accompany each decision');
   near(0.001 * 1000, 1, 'a tenth of a point is one sale per 1,000 visitors');
   // the recap does not overstate: a small study of a large effect can have high power (20 per group, effect 10: about 94%)
   assert.ok(lessons['errors-and-power'].recap.some((line) => /Small studies easily miss real effects/.test(line)));
@@ -902,36 +983,41 @@ test('errors-and-power: sorting, the trade-off and the button colours', () => {
 
 test('errors-and-power/count-errors: 5% of the useless ideas, and the power applied to the real ones', () => {
   eachVariant('errors-and-power', 'count-errors', (step) => {
-    const m = grab(step.text, /tests \*\*(\d+)\*\* ideas\. In truth \*\*(\d+)\*\* of them are real effects, and the other (\d+) do nothing/, 'the ideas');
-    const [total, real, useless] = [Number(m[1]), Number(m[2]), Number(m[3])];
+    const m = grab(step.text, /tests \*\*(\d+)\*\* ideas\. In truth \*\*(\d+)\*\* of them are real effects, and the rest do nothing/, 'the ideas');
+    const [total, real] = [Number(m[1]), Number(m[2])];
+    const useless = total - real;
     const power = Number(grab(step.text, /power of \*\*(\d+)%\*\*/, 'the power')[1]);
-    assert.equal(useless, total - real);
+    assert.ok(!step.template.includes('%'), 'the learner has to choose the right denominators');
     const alarms = 0.05 * useless;
     const found = (power / 100) * real;
     near(blank(step, 0), alarms, 'false alarms');
     near(blank(step, 1), found, 'detected');
     near(blank(step, 2), real - found, 'missed');
     for (let i = 0; i < 3; i++) assert.ok(Number.isInteger(blank(step, i)), 'whole numbers');
-    assert.ok(step.explain.includes(`gets ${alarms + found} significant results, and ${alarms} of them are false alarms`));
-    assert.ok(step.template.includes(`${power}% of the ${real}`));
+    assert.ok(step.explain.includes(`expects ${alarms + found} significant results, and ${alarms} of them are false alarms`));
+    near(blank(step, 3), found + alarms, 'all significant results');
   });
 });
 
-test('errors-and-power/no-evidence: a low-powered trial settles nothing', () => {
+test('errors-and-power/no-evidence: distinguish prospective miss rate from what an interval rules out', () => {
+  const seen = new Set();
   eachVariant('errors-and-power', 'no-evidence', (step) => {
-    const p = Number(grab(step.text, /\(p = ([\d.]+)\)/, 'the p-value')[1]);
-    const power = Number(grab(step.text, /was only \*\*(\d+)%\*\*/, 'the power')[1]);
-    assert.ok(p > 0.05, 'the result really is not significant');
-    assert.ok(power <= 30);
-    assert.match(correctOption(step).text, /^No\. A trial this small would probably have missed a real effect/);
-    const [, above, backwards, badly] = step.options;
-    assert.ok(above.why.includes(`${100 - power} times in 100`));
-    assert.ok(backwards.text.includes(`does nothing is ${pc(p, 0)}%`));
-    assert.match(backwards.why, /assuming/);
-    assert.ok(badly.why.includes(`With ${power}% power`) && /most of the time/.test(badly.why) && 100 - power > 50);
-    assert.ok(step.explain.includes(`about ${100 - power} times in 100`));
-    assert.match(step.explain, /No evidence of an effect is not evidence of no effect/);
+    const [worth, size, detection, interval] = bolds(step.text);
+    const n = firstNum(size);
+    const target = firstNum(worth);
+    const power = firstNum(detection);
+    const [, left, right] = grab(interval, /−([\d.]+) to ([\d.]+) points/, 'interval across zero');
+    const [lo, hi] = [-Number(left), Number(right)];
+    const model = experiment({ n, effect: target, alpha: 0.05 });
+    assert.equal(power, Math.round(model.power * 100));
+    assert.equal(blank(step, 0), Math.round(model.miss * 100));
+    near((hi - lo) / 2, 1.96 * 10 * Math.sqrt(2 / n), '95% margin', 0.05001);
+    assert.ok((hi + lo) / 2 < zAbove(0.05) * 10 * Math.sqrt(2 / n), 'below the preplanned cutoff');
+    assert.equal(step.blanks[1].answer, hi >= target ? 'allows' : 'rules out');
+    seen.add(step.blanks[1].answer);
+    assert.match(step.explain, hi >= target ? /also fits/ : /short of 3/);
   });
+  assert.equal(seen.size, 2);
 });
 
 /* ------------------------------------------------------------ lesson 5: experiments */
@@ -948,7 +1034,7 @@ test('experiments: the school, taken apart and simulated', () => {
   assert.deepEqual([0, 1, 2, 3].map((i) => blank(apart, i)), [users, others, users - others, 72 - 72]);
   assert.equal(72 - 72, 57 - 57, 'the gap is the same, zero, in both rows');
   assert.deepEqual([users, others], [69, 60]);
-  assert.match(apart.explain, /80% keen; the other group is 20% keen/);
+  assert.match(apart.explain, /80% keen\. The other group is 20% keen/);
   assert.equal(16 / 20, 0.8);
   assert.match(apart.text, /\| \*\*Keen students\*\* \| 16 students, average 72 \| 4 students, average 72 \|/);
   assert.match(apart.text, /\| \*\*Other students\*\* \| 4 students, average 57 \| 16 students, average 57 \|/);
@@ -995,7 +1081,17 @@ test('experiments: the school, taken apart and simulated', () => {
     }
   }
   assert.equal(coin.check(coin.solution), true);
-  assert.match(correctOption(fixed('experiments', 'why-random')).text, /including traits nobody measured/);
+  assert.match(correctOption(fixed('experiments', 'why-random')).text, /12 to 8 split can happen either way with equal probability/);
+});
+
+test('experiments/two-lotteries: sampling and assignment vary independently', () => {
+  const seen = new Set();
+  eachVariant('experiments', 'two-lotteries', (step) => {
+    const expected = [/full register/.test(step.text), /coin toss/.test(step.text)].map((v) => v ? 'yes' : 'no');
+    assert.deepEqual(step.blanks.map((b) => b.answer), expected);
+    seen.add(expected.join(' '));
+  });
+  assert.equal(seen.size, 4);
 });
 
 test('experiments: the A/B test from start to finish', () => {
@@ -1026,71 +1122,77 @@ test('experiments/ab-read: the interval for the lead, and whether zero is in it'
   eachVariant('experiments', 'ab-read', (step) => {
     const a = grab(step.text, /Version A: ([\d,]+) people, \*\*(\d+)%\*\*/, 'version A');
     const b = grab(step.text, /Version B: ([\d,]+) people, \*\*(\d+)%\*\*/, 'version B');
-    const s = grab(step.text, /B leads by (\d+) percentage points, with a standard error of about \*\*([\d.]+) points\*\*/, 'the lead and its standard error');
+    const s = grab(step.text, /standard error of the difference is \*\*([\d.]+) points\*\*/, 'the standard error');
     const [n, pa, pb] = [Number(plain(a[1])), Number(a[2]) / 100, Number(b[2]) / 100];
     assert.equal(Number(plain(b[1])), n);
-    const lead = Number(s[1]);
-    const se = Number(s[2]);
+    const lead = blank(step, 0);
+    const se = Number(s[1]);
     near(lead, 100 * (pb - pa), 'the lead', 1e-9);
     const exact = 100 * Math.sqrt((pa * (1 - pa)) / n + (pb * (1 - pb)) / n);
     assert.equal(exact.toFixed(1), se.toFixed(1), `the stated standard error ${se} is ${exact} rounded`);
     assert.ok(Math.abs(exact - se) < 0.045, 'and it is not a borderline rounding');
-    const [margin, lo, hi] = [0, 1, 2].map((i) => blank(step, i));
+    const [margin, lo, hi] = [1, 2, 3].map((i) => blank(step, i));
     near(margin, 2 * se, 'margin'); near(lo, lead - 2 * se, 'lower end'); near(hi, lead + 2 * se, 'upper end');
-    assert.ok(Math.abs(lo) > 0.15, 'zero is clearly inside or clearly outside');
-    const choice = step.blanks[3];
+    assert.ok(Math.min(Math.abs(lo), Math.abs(hi)) > 0.15, 'zero is clearly inside or clearly outside');
+    const choice = step.blanks[4];
     assert.equal(choice.kind, 'select');
-    assert.deepEqual(choice.options, ['do', 'do not']);
-    assert.equal(choice.answer, lo > 0 ? 'do' : 'do not');
+    assert.deepEqual(choice.options, ['favours B', 'favours A', 'includes zero']);
+    assert.equal(choice.answer, lo > 0 ? 'favours B' : hi < 0 ? 'favours A' : 'includes zero');
     verdicts.add(choice.answer);
-    assert.match(step.explain, lo > 0 ? /Every value in it is above 0/ : /It includes 0 \(and some negative values\)/);
-    if (lo <= 0) assert.ok(lo < 0);
+    assert.match(step.explain, lo > 0 ? /difference favours B/ : hi < 0 ? /difference favours A/ : /Zero is inside/);
   });
-  assert.equal(verdicts.size, 2, 'both verdicts occur');
+  assert.equal(verdicts.size, 3, 'either sign and intervals overlapping zero');
 });
 
-test('experiments/which-design: the randomised study wins, whatever the sizes', () => {
+test('experiments/which-design: selection by the participants vs assignment by chance, regardless of order', () => {
+  const answers = new Set();
   eachVariant('experiments', 'which-design', (step) => {
-    const watch = grab(step.text, /- Study A [a-z ]+? ([\d,]+) /, 'study A');
-    const assign = grab(step.text, /- Study B took (\d+) /, 'study B');
-    assert.ok(Number(plain(watch[1])) > 10 * Number(assign[1]), 'the observational study is much the larger');
+    const watch = grab(step.text, /- Study ([AB]) (?:followed|surveyed|looked at) ([\d,]+) /, 'the observational study');
+    const assign = grab(step.text, /- Study ([AB]) took (\d+) /, 'the experiment');
+    assert.notEqual(watch[1], assign[1]);
+    assert.ok(Number(plain(watch[2])) > 10 * Number(assign[2]), 'the observational study is much the larger');
     assert.match(step.text, /coin toss|at random|lottery/);
-    assert.match(correctOption(step).text, /^Study B: random assignment/);
+    const answer = correctOption(step).text;
+    assert.ok(answer.startsWith(`Study ${assign[1]}, because chance`));
+    answers.add(assign[1]);
     const big = step.options[1];
-    assert.ok(big.text.includes(watch[1]) && /Size shrinks chance error, not bias/.test(big.why));
+    assert.ok(big.text.includes(watch[2]) && /biased gap/.test(big.why));
     for (const o of step.options) if (!o.correct) assert.ok(o.why);
   });
+  assert.equal(answers.size, 2);
 });
 
 test('experiments: the history and the safeguards', () => {
   const lind = fixed('experiments', 'lind');
-  assert.ok(lind.text.includes('May 1747') && lind.text.includes('12 sailors') && lind.text.includes('each pair'));
-  assert.match(correctOption(lind).text, /^Chance did not decide/);
-  // Lind allocated the remedies himself: the trial is never called randomised, and the story is given as his own account
-  assert.match(lind.text, /^\s*By his own account, in May 1747/);
-  assert.equal(/random/i.test(lind.text), false);
-  assert.match(lind.explain, /he chose who got what, so it was not \*randomised\*/);
-  assert.equal(lind.options.filter((o) => /random/i.test(o.text)).length, 0);
+  assert.ok(lind.text.includes('May 1747') && lind.text.includes('12 sailors') && lind.text.includes('Each pair'));
+  assert.match(correctOption(lind).text, /started out sicker/);
+  assert.match(lind.text, /two of the worst patients/);
+  assert.match(lind.explain, /no basis for assuming a random draw/);
   const salk = rawStep('experiments', 'salk').text;
   assert.match(salk, /\| Vaccine \| 200,745 \| 57 \|/); assert.match(salk, /\| Placebo \| 201,229 \| 142 \|/);
-  assert.ok(salk.includes('1954') && salk.includes('12 April 1955'));
+  assert.ok(salk.includes('1954'));
   near(200745 + 201229, 400000, 'about 400,000 children', 2500);
   assert.ok((57 / 200745) < 0.5 * (142 / 201229), 'the rate in the vaccinated group is less than half');
   // The Francis report's table for the placebo-controlled areas, as [paralytic, non-paralytic, reported but not polio]:
   const francis = { vaccine: [33, 24, 25], placebo: [115, 27, 20] };
   // the lesson's column is the confirmed cases (paralytic + non-paralytic), and it is labelled so; 82 and 162 were *reported*
-  assert.match(salk, /\| \| Children \| Confirmed polio cases \|/);
+  assert.match(salk, /\| Group \| Children \| Confirmed polio cases \|/);
   assert.equal(francis.vaccine[0] + francis.vaccine[1], 57); assert.equal(francis.placebo[0] + francis.placebo[1], 142);
   assert.equal(sum(francis.vaccine), 82); assert.equal(sum(francis.placebo), 162);
-  assert.ok(salk.includes(`paralytic cases, it was ${francis.vaccine[0]} against ${francis.placebo[0]}`));
+  const reported = fixed('experiments', 'case-rate');
+  assert.match(reported.text, /82 reports.*162/);
+  assert.match(reported.text, /ruled out 25 and 20/);
+  for (const [i, [key, n]] of [['vaccine', 200745], ['placebo', 201229]].entries()) {
+    assert.equal(blank(reported, i), Math.round((sum(francis[key]) - francis[key][2]) * 100000 / n));
+  }
   // the rates usually quoted from the same table: 28 and 71 per 100,000
   assert.equal(Math.round((57 / 200745) * 1e5), 28); assert.equal(Math.round((142 / 201229) * 1e5), 71);
   // "a gap far too big for chance": deal the 199 cases between two groups of these sizes
   const share = 200745 / (200745 + 201229);
   assert.ok((57 - 199 * share) / Math.sqrt(199 * share * (1 - share)) < -5, 'more than five standard errors from an even split');
-  assert.match(fixed('experiments', 'why-random').explain, /an observational study on its own cannot/);
+  assert.match(fixed('experiments', 'why-random').explain, /drop out of one group/);
   const pairs = fixed('experiments', 'safeguards').pairs;
-  const want = { 'A control group': /would have got better anyway/, 'Random assignment': /differ before treatment/, 'A placebo': /expect to/, 'Blinding the doctors': /judging/ };
+  const want = { 'A control group': /recovery that happens anyway/, 'Random assignment': /choosing treatment/, 'A placebo': /Expectations/, 'Blinding the doctors': /judging/ };
   assert.equal(pairs.length, 4);
   for (const [left, right] of pairs) assert.match(right, want[left]);
   assert.equal(correctOption(fixed('experiments', 'hook')).text, 'It cannot be told from this comparison');
@@ -1155,14 +1257,34 @@ test('forking-paths: twenty tests of nothing', () => {
   assert.ok(falseAlarms(20, 100000).either > ten.either, 'every further look adds to it');
   near(1 - 0.95 ** 5, 0.23, 'five separate experiments', 0.005);
   const peek = fixed('forking-paths', 'peeking');
-  assert.ok(peek.text.includes('after every 20, five looks in all'), 'the text says what the looks are');
-  assert.match(correctOption(peek).text, /^About 14%/);
-  assert.match(peek.explain, /less than the 23%/);
-  // the explanation says which way of counting each figure belongs to
-  assert.match(peek.explain, /counts a "finding" in either direction/);
-  assert.match(peek.explain, /only the hoped-for direction counts, it is about 13%/);
-  assert.match(peek.explain, /one after every 10 volunteers, the two figures rise to nearly 20% and about 17%/);
-  assert.equal(/almost certain/.test(peek.explain), false, 'no claim that a false alarm becomes almost certain: 100 looks give under 40%');
+  // Reproduce the table: each batch of 20 independent normal scores contributes one
+  // independent standardised sum. A study is counted only at its first crossing.
+  const draws = makeRng(192);
+  const first = [0, 0, 0, 0, 0];
+  let finalOnly = 0;
+  for (let i = 0; i < 100000; i++) {
+    let total = 0;
+    let crossed = false;
+    for (let j = 0; j < first.length; j++) {
+      total += Math.sqrt(-2 * Math.log(Math.max(draws.next(), 1e-12))) * Math.cos(2 * Math.PI * draws.next());
+      if (Math.abs(total) / Math.sqrt(j + 1) <= 1.959964) continue;
+      if (!crossed) first[j]++;
+      crossed = true;
+      if (j === first.length - 1) finalOnly++;
+    }
+  }
+  assert.equal(firstNum(peek.text), 100000);
+  assert.equal(firstNum(peek.text.split('end, gave ')[1]), finalOnly);
+  const rows = [...peek.text.matchAll(/\| (\d+) \| ([\d,]+) \|/g)];
+  assert.deepEqual(rows.map((m) => firstNum(m[1])), [20, 40, 60, 80, 100]);
+  assert.deepEqual(rows.map((m) => firstNum(m[2])), first);
+  near(peek.answer, 100 * sum(first) / 100000);
+  near(peek.answer / 100, five.either, 'separate simulation of false alarms', 0.005);
+  assert.match(peek.explain, /13,966.*14%/);
+  assert.match(peek.explain, /sequential test/);
+  assert.ok(numbersMatch(14, peek.answer, peek.tolerance));
+  slipsAreWrong(peek);
+  assert.match(correctOption(fixed('forking-paths', 'shared-data')).text, /pull the average at 40/);
 });
 
 test('forking-paths: the supplement trial and the hundred labs', () => {
@@ -1210,14 +1332,14 @@ test('forking-paths: the supplement trial and the hundred labs', () => {
   const drawer = fixed('forking-paths', 'file-drawer');
   assert.deepEqual(drawer.figures[0].p, DRAWER);
   assert.ok(drawer.text.includes('**100 labs**') && drawer.text.includes('Six labs') && drawer.text.includes('other 94'));
-  assert.match(correctOption(drawer).text, /^That the charm works/);
+  assert.match(correctOption(drawer).text, /six papers report a gain, but only 6% of the studies/);
   near(100 * 0.05, 5, 'five expected');
 });
 
 test('forking-paths/expected: the number of tests times the threshold', () => {
   eachVariant('forking-paths', 'expected', (step) => {
     const n = firstNum(bolds(step.text)[0]);
-    const alpha = Number(grab(step.text, /threshold of \*\*([\d.]+)\*\*/, 'the threshold')[1]);
+    const alpha = Number(grab(step.text, /false-alarm rate of \*\*([\d.]+)\*\*/, 'the threshold')[1]);
     near(step.answer, n * alpha, 'expected false alarms');
     slipsAreWrong(step);
     assert.ok(step.wrong.some(([v]) => v === n - step.answer), 'counting the quiet tests is anticipated');
@@ -1241,19 +1363,39 @@ test('forking-paths/at-least-one: one minus the chance that every test stays qui
   });
 });
 
+test('forking-paths/family-cutoff: allocate the planned family-wide risk and check the best p-value', () => {
+  const verdicts = new Set();
+  eachVariant('forking-paths', 'family-cutoff', (step) => {
+    const [outcomes, risk, minimum] = bolds(step.text);
+    const n = firstNum(outcomes);
+    const alpha = firstNum(risk) / 100;
+    const p = firstNum(minimum);
+    near(blank(step, 0) * n, alpha, 'family-wide budget');
+    assert.ok(!numbersMatch(0, blank(step, 0), step.tolerance));
+    assert.ok(!numbersMatch(p, blank(step, 0), step.tolerance));
+    const answer = p * n < alpha ? 'passes' : 'misses';
+    assert.equal(step.blanks[1].answer, answer);
+    verdicts.add(answer);
+    assert.ok(step.explain.includes(`${alpha} ÷ ${n} = ${blank(step, 0)}`));
+  });
+  assert.equal(verdicts.size, 2);
+});
+
 test('forking-paths: the published facts are quoted as checked, and the keys are right', () => {
   const rep = rawStep('forking-paths', 'replication').text;
   assert.ok(rep.includes('2015') && rep.includes('**100 studies**') && rep.includes('three psychology journals'));
   assert.match(rep, /\| Statistically significant \| 97% \| 36% \|/);
   assert.match(rep, /about \*\*half the size\*\*/);
   const pre = fixed('forking-paths', 'prereg');
-  assert.ok(pre.text.includes('55 big trials') && pre.text.includes('**17 of 30** (57%)'));
-  assert.equal(Math.round((17 / 30) * 100), 57); assert.equal(Math.round((2 / 25) * 100), 8); assert.equal(30 + 25, 55);
-  assert.equal(correctOption(pre).text, 'Far fewer: 2 of 25');
-  assert.match(pre.explain, /\*\*2 of 25\*\*: just 8%/);
-  assert.match(correctOption(fixed('forking-paths', 'why-shrink')).text, /overestimate the effect/);
+  assert.ok(pre.text.includes('reading test after six weeks') && pre.text.includes('p = 0.42'));
+  assert.match(correctOption(pre).text, /label the attendance finding as exploratory/);
+  const shrink = fixed('forking-paths', 'why-shrink');
+  const values = bolds(shrink.text)[0].replace(/−/g, '-').split(', ').map(Number);
+  near(blank(shrink, 0), mean(values));
+  near(blank(shrink, 1), mean(values.filter((v) => v >= firstNum(bolds(shrink.text)[1]))));
+  assert.ok(blank(shrink, 1) > blank(shrink, 0));
   const sort = fixed('forking-paths', 'checklist');
-  const warning = [/subgroup/, /Dozens of outcomes/, /never how big/, /Forty volunteers/];
+  const warning = [/subgroup/, /Dozens of outcomes/, /never how big/, /stopped at the first/];
   for (const item of sort.items) assert.equal(item.bucket, warning.some((re) => re.test(item.text)) ? 1 : 0, item.text);
   assert.equal(sort.items.filter((it) => it.bucket === 1).length, 4);
   assert.equal(fixed('forking-paths', 'defences').pairs.length, 5);
@@ -1264,7 +1406,7 @@ test('forking-paths: the published facts are quoted as checked, and the keys are
 /** The teaching screens added in the "teach before you ask" revision, each with the first step it serves. */
 const TEACHING = {
   'sampling-distributions': [['example-se', 'se-calc'], ['teach-clt', 'clt-apply'], ['example-band', 'band-95']],
-  'confidence-intervals': [['teach-interval', 'build-one'], ['teach-width', 'tradeoff'], ['teach-polls', 'poll-margin']],
+  'confidence-intervals': [['sample-sd', 'estimate-sd'], ['teach-interval', 'build-one'], ['teach-width', 'tradeoff'], ['teach-polls', 'poll-margin']],
   'hypothesis-tests': [['example-p', 'read-p'], ['teach-not-chance', 'interpret']],
   'errors-and-power': [['teach-power', 'raises-power'], ['example-count', 'count-errors']],
   experiments: [['teach-random', 'why-random'], ['teach-zero', 'ab-read']],
@@ -1311,7 +1453,7 @@ test('teach before you ask: the shape of every lesson', () => {
 
 test('teach before you ask, lesson 1: a worked standard error, the theorem by name, a worked 95% band', () => {
   const L = 'sampling-distributions';
-  teaches(L, 'name-it', 'two-spreads', [/\*\*sampling distribution\*\*/]);
+  teaches(L, 'name-it', ['pairs', 'two-spreads'], [/\*\*sampling distribution\*\*/, /four equally likely pairs/, /Half the pairs/]);
   assert.match(rawStep(L, 'two-spreads').text, /about 95% of the values lie within 2 standard deviations/, 'the rule from the statistics course is recalled where it is first needed');
   teaches(L, 'formula', ['example-se', 'se-calc', 'bigger-sample', 'spreads-sort'], [/\*\*standard error\*\*/, /\\frac\{\\text\{SD\}\}\{\\sqrt\{n\}\}/]);
 
@@ -1326,7 +1468,7 @@ test('teach before you ask, lesson 1: a worked standard error, the theorem by na
   for (const step of variants(L, 'bigger-sample')) assert.notEqual(Number(/: (\d+) times as many/.exec(step.text)[1]), 36, 'no generated survey grows 36-fold');
 
   // the theorem is named on a screen after the exploration and before the question about it, not in an explanation
-  const clt = teaches(L, 'teach-clt', ['clt-apply', 'truths'], [/\*\*Central limit theorem:\*\* averages of large enough random samples are bell-shaped, almost whatever the shape of the data/, /larger the sample has to be/]);
+  const clt = teaches(L, 'teach-clt', ['clt-apply', 'truths'], [/\*\*Central limit theorem:\*\* for independent draws/, /finite, nonzero SD/, /sample size grows/, /no magic sample size/]);
   assert.ok(at(L, 'shape-explore') < at(L, 'teach-clt'));
   assert.equal(/central limit theorem/i.test(rawStep(L, 'shape-explore').explain), false);
   assert.deepEqual([clt.figure.shape, clt.figure.n, clt.figure.static], ['skew', 30, true]);
@@ -1336,6 +1478,8 @@ test('teach before you ask, lesson 1: a worked standard error, the theorem by na
   assert.deepEqual([500 - 2 * 3, 500 + 2 * 3, 500 - 2 * 21, 500 + 2 * 21], [494, 506, 458, 542]);
   assert.ok(band.text.includes('mean of **500 g**'));
   for (const step of variants(L, 'band-95')) {
+    assert.match(step.text, /normal model/);
+    assert.doesNotMatch(step.text, /2 standard deviations|sampling distribution is a bell/);
     const [centre, , sample] = bolds(step.text);
     assert.ok(firstNum(centre) !== 500 && firstNum(sample) !== 49, 'the worked band is not one of the generated ones');
   }
@@ -1343,6 +1487,8 @@ test('teach before you ask, lesson 1: a worked standard error, the theorem by na
 
 test('teach before you ask, lesson 2: the interval, its width and the poll are shown before they are asked for', () => {
   const L = 'confidence-intervals';
+  teaches(L, 'sample-sd', 'estimate-sd', [/sample mean/, /n - 1/, /8 \\div 3/, /8 \\div 2/, /sum zero/]);
+  assert.doesNotMatch(rawStep(L, 'build-one').template, /1\.5[^}]*\$/);
   // the definition and a worked interval come before the first interval the learner builds
   const first = teaches(L, 'teach-interval', ['build-one', 'ci-calc'], [/\*\*interval estimate\*\*/, /\\text\{estimate\} \\pm \\text\{margin\}/, /within \*\*2 standard errors\*\* of the true mean/, /:::example/, /\*\*81 loaves\*\*/, /18 \\div 9 = 2\$ g/, /400 - 4 = 396/, /400 \+ 4 = 404/]);
   near(18 / Math.sqrt(81), 2, 'the baker\'s standard error');
@@ -1350,17 +1496,18 @@ test('teach before you ask, lesson 2: the interval, its width and the poll are s
   assert.deepEqual([first.figure.mean, first.figure.sd, first.figure.n], [400, 18, 81]);
   for (const step of variants(L, 'ci-calc')) {
     assert.notEqual(firstNum(bolds(step.text)[0]), 81, 'no generated sample has 81 members');
-    assert.match(step.text, /a standard error is the SD divided by √n/, 'the review step recalls the standard error');
+    assert.doesNotMatch(step.text, /SD divided by|√n/);
+    assert.match(step.hints[0], /\\text\{SD\} \\div \\sqrt\{n\}/);
   }
 
   // the careful reading is stated before the three misreadings and before the review question on it
-  const meaning = teaches(L, 'meaning', ['not-the-data', 'not-the-next', 'careful-statement', 'meaning-review'], [/describes the \*\*method\*\*/, /about 95% of the time/, /The true mean is one fixed number: your interval either contains it or does not/]);
+  const meaning = teaches(L, 'meaning', ['not-the-data', 'not-the-next', 'careful-statement', 'meaning-review'], [/describes the \*\*method\*\*/, /about 95% of the time/, /The true mean is one fixed number\. Your interval either contains it or misses it/]);
   assert.deepEqual(meaning.figure.fixed, RAIN);
   const hits = RAIN.filter(([est, s]) => Math.abs(est - 40) <= 2 * s).length;
   assert.ok(meaning.figure.caption.includes(`${hits} caught the true mean and ${100 - hits},`), 'the caption counts the hundred intervals correctly');
 
   // the formula for the width, and each row of its table
-  const width = teaches(L, 'teach-width', 'tradeoff', [/margin = \(number of standard errors\) × SD ÷ √n/, /\*\*More confidence\*\*/, /\*\*More data\*\*/, /a larger SD/, /size of the \*population\* is not in the formula/]);
+  const width = teaches(L, 'teach-width', 'tradeoff', [/margin = \(number of standard errors\) × SD ÷ √n/, /\*\*More confidence\*\*/, /\*\*More data\*\*/, /a larger SD/, /large fraction of a small population without replacement/]);
   assert.ok(at(L, 'width-explore') < at(L, 'teach-width'));
   for (const level of rawStep(L, 'width-explore').widget.levels) {
     const row = `| ${level}% | ${MULTIPLIER[level]} | ± ${MULTIPLIER[level] * 1.5} min |`;
@@ -1369,7 +1516,7 @@ test('teach before you ask, lesson 2: the interval, its width and the poll are s
   near(12 / Math.sqrt(64), 1.5, 'the standard error the table uses is the researcher\'s');
 
   // the poll: the shortcut worked once, and the reading against 50%
-  const polls = teaches(L, 'teach-polls', ['poll-margin', 'poll-read'], [/:::example/, /1 \\div \\sqrt\{n\}/, /1 \\div 30 \\approx 0\.033/, /56 - 3\.3 = 52\.7/, /56 \+ 3\.3 = 59\.3/, /whole interval lies above 50%/, /both sides of 50%/, /wholly below 50%/, /set of values the data leave plausible/]);
+  const polls = teaches(L, 'teach-polls', ['poll-margin', 'poll-read'], [/:::example/, /1 \\div \\sqrt\{n\}/, /1 \\div 30 \\approx 0\.033/, /56 - 3\.3 = 52\.7/, /56 \+ 3\.3 = 59\.3/, /whole interval lies above 50%/, /both sides of 50%/, /wholly below 50%/, /compatible with the data under the sampling assumptions/]);
   near(1 / Math.sqrt(900), 0.033, 'the worked margin', 0.0005);
   assert.ok(polls.text.includes('**900**'));
   for (const step of [...variants(L, 'poll-margin'), ...variants(L, 'poll-read')]) assert.equal(/\b900\b/.test(step.text), false, 'no generated poll asks 900 people');
@@ -1377,9 +1524,9 @@ test('teach before you ask, lesson 2: the interval, its width and the poll are s
 
 test('teach before you ask, lesson 3: a worked p-value, and what a p-value is not, before the questions on them', () => {
   const L = 'hypothesis-tests';
-  teaches(L, 'name-it', ['example-p', 'read-p', 'what-p-says', 'test-order', 'tea'], [/\*\*null hypothesis\*\*/, /\*\*p-value\*\*/, /at least as extreme/]);
+  teaches(L, 'name-it', ['which-tail', 'example-p', 'read-p', 'what-p-says', 'test-order', 'tea'], [/\*\*null hypothesis\*\*/, /\*\*p-value\*\*/, /at least as extreme/]);
   // the worked simulation: 11 or more reds in 30 spins of a fair one-in-five spinner, 4,000 runs
-  const example = teaches(L, 'example-p', 'read-p', [/:::example/, /Null hypothesis: the spinner is fair/, /\*\*4,000 times\*\*/, /In \*\*102\*\* of those runs/, /102 \\div 4000 = 0\.0255/, /in about 2\.6% of experiments/]);
+  const example = teaches(L, 'example-p', 'read-p', [/:::example/, /null hypothesis assumes the spinner is fair/, /\*\*4,000 times\*\*/, /In \*\*102\*\* of those runs/, /102 \\div 4000 = 0\.0255/, /in about 2\.6% of experiments/]);
   const spinner = upper(binomial(30, 1 / 5), 11);
   assert.equal(Math.round(spinner * 4000), 102, 'what such a simulation gives on average');
   assert.equal(pc(102 / 4000), '2.6');
@@ -1389,10 +1536,10 @@ test('teach before you ask, lesson 3: a worked p-value, and what a p-value is no
   // "statistically significant" is defined where the learner first uses it, and again on the screen about the convention
   assert.match(rawStep(L, 'threshold-hunt').text, /\*\*statistically significant\*\* when its p-value is below \*\*0\.05\*\*/);
   assert.ok(at(L, 'threshold-hunt') < at(L, 'interpret'));
-  teaches(L, 'convention', 'verdict', [/\*\*statistically significant\*\*/, /It does not mean large, or important/, /No evidence of an effect is not evidence of no effect/]);
+  teaches(L, 'convention', 'verdict', [/\*\*statistically significant\*\*/, /Read the estimate and its interval too/, /leaves a useful gain possible/]);
 
   // what a p-value does not say: stated on a screen after the crowd of experiments, before the two review questions
-  const not = teaches(L, 'teach-not-chance', ['interpret', 'verdict'], [/It is \*\*not\*\* the probability that the null hypothesis is true/, /depends on the base rate as well/, /125 significant results/, /45 of them were false alarms/, /Nor does a p-value say how big an effect is/]);
+  const not = teaches(L, 'teach-not-chance', ['interpret', 'verdict'], [/It is \*\*not\*\* the probability that the null hypothesis is true/, /depends on the base rate as well/, /125 significant results/, /45 of them were false alarms/, /estimates the size of the effect/]);
   assert.ok(at(L, 'base-rate') < at(L, 'teach-not-chance') && at(L, 'what-p-says') < at(L, 'teach-not-chance'));
   const crowd = rawStep(L, 'base-rate').widget;
   assert.deepEqual([not.figure.n, not.figure.base, not.figure.sens, not.figure.fpr], [crowd.n, crowd.base, crowd.sens, crowd.fpr], 'the figure is the crowd the learner has just stepped through');
@@ -1402,12 +1549,12 @@ test('teach before you ask, lesson 3: a worked p-value, and what a p-value is no
 
 test('teach before you ask, lesson 4: what raises power and a worked count of errors', () => {
   const L = 'errors-and-power';
-  teaches(L, 'two-errors', ['classify', 'tradeoff', 'count-errors'], [/type I error/, /type II error/, /5% of experiments on a useless treatment still come out significant/]);
+  teaches(L, 'two-errors', ['classify', 'tradeoff', 'count-errors'], [/type I error/, /type II error/, /false alarms about 5 times in 100/]);
   assert.deepEqual([rawStep(L, 'two-errors').figure.effect, rawStep(L, 'two-errors').figure.n], [3, 20], 'its picture is the first experiment');
   teaches(L, 'power-name', ['power-n', 'effect-size', 'raises-power', 'count-errors', 'no-evidence'], [/\*\*Power\*\* is the probability of a significant result when the effect is real/, /1 minus the miss rate/]);
 
   // every statement of the review question on power has been shown: three things that raise it, one that lowers it
-  const power = teaches(L, 'teach-power', ['raises-power', 'no-evidence', 'huge-sample'], [/\*\*A larger true effect\*\*/, /\*effect size\*/, /\*\*More people in each group\*\*/, /\*\*Less varied measurements\*\* \(a smaller SD\)/, /stricter threshold does the opposite/]);
+  const power = teaches(L, 'teach-power', ['raises-power', 'no-evidence', 'huge-sample'], [/\*\*A larger true effect\*\*/, /\*effect size\*/, /\*\*More people in each group\*\*/, /\*\*Less varied measurements\*\* \(a smaller SD\)/, /stricter threshold moves the line/, /−1 to \+4 points allows it/]);
   assert.ok(at(L, 'power-n') < at(L, 'teach-power') && at(L, 'effect-size') < at(L, 'teach-power'));
   const quoted = /A test with (\d+)% power misses a real effect (\d+) times in 100/.exec(power.text).slice(1).map(Number);
   assert.equal(quoted[0] + quoted[1], 100);
@@ -1424,17 +1571,17 @@ test('teach before you ask, lesson 4: what raises power and a worked count of er
   assert.ok(f.caption.includes('56 detected, 24 missed, 16 false alarms') && f.caption.includes(`${320 - 16} correctly left alone`));
   for (const step of variants(L, 'count-errors')) assert.equal(/\*\*70%\*\*|\*\*80\*\* of them are real/.test(step.text), false, 'the worked lab is not one of the generated ones');
 
-  assert.match(rawStep(L, 'huge-sample').text, /"significant" means \*hard to explain by chance alone\*: it does not mean large, or important/, 'the reading from the lesson before is recalled');
+  for (const step of variants(L, 'huge-sample')) assert.match(step.text, /interval for the gain/, 'compare the range against a practical target');
 });
 
 test('teach before you ask, lesson 5: random assignment and its vocabulary, and reading an interval against zero', () => {
   const L = 'experiments';
   teaches(L, 'confounding', ['which-design'], [/\*\*confounder\*\*/, /\*\*self-selection\*\*/, /\*\*observational study\*\*/]);
-  const random = teaches(L, 'teach-random', ['why-random', 'lind', 'safeguards', 'which-design'], [/\*\*random assignment\*\*/, /balances \*\*everything\*\* at once/, /things nobody has thought of/, /\*\*randomised controlled trial\*\*/, /\*\*control group\*\* goes without the treatment/, /would have got better on their own/]);
+  const random = teaches(L, 'teach-random', ['why-random', 'two-lotteries', 'lind', 'safeguards', 'which-design'], [/\*\*random assignment\*\*/, /groups can still differ/, /\*\*Random sampling\*\*/, /\*\*randomised controlled trial\*\*/, /\*\*control group\*\* gives a comparison/]);
   assert.ok(at(L, 'coin') < at(L, 'teach-random'));
   assert.deepEqual([random.figure.methods, random.figure.effect, random.figure.reveal], [['coin'], 0, 'shown']);
   assert.deepEqual(random.figure.units, STUDENTS);
-  const salk = teaches(L, 'salk', 'safeguards', [/\*\*placebo\*\*/, /\*\*double-blind\*\*/, /doctors who know may judge unclear cases hopefully/]);
+  const salk = teaches(L, 'salk', 'safeguards', [/\*\*placebo\*\*/, /\*\*double-blind\*\*/, /Blinding the doctors reduces the risk/]);
   // each safeguard of the matching question is named on one of the two screens above it
   for (const [left] of fixed(L, 'safeguards').pairs) {
     const word = left.replace(/^A /, '').replace('Blinding the doctors', 'doctors').toLowerCase();
@@ -1453,7 +1600,7 @@ test('teach before you ask, lesson 5: random assignment and its vocabulary, and 
   for (const step of variants(L, 'ab-read')) assert.equal(/(^|[^,\d])600 people/.test(step.text), false, 'no generated test has 600 people per version');
 });
 
-test('teach before you ask, lesson 6: two worked sums for many tests, and only two predictions', () => {
+test('teach before you ask, lesson 6: two worked sums for many tests, and selection under multiple looks', () => {
   const L = 'forking-paths';
   const many = teaches(L, 'teach-many', ['expected', 'at-least-one'], [/:::example/, /300 \\times 0\.05 = 15/, /300 \\times 0\.01 = 3/, /0\.95\^\{8\} \\approx 0\.66/, /1 - 0\.66 = 0\.34\$, or 34%/]);
   assert.ok(at(L, 'wall') < at(L, 'teach-many'));
@@ -1463,28 +1610,24 @@ test('teach before you ask, lesson 6: two worked sums for many tests, and only t
   for (const step of variants(L, 'expected')) assert.notEqual(firstNum(bolds(step.text)[0]), 300, 'no generated team runs 300 tests');
   for (const step of variants(L, 'at-least-one')) assert.equal(/\*\*8 different outcomes\*\*/.test(step.text), false, 'no generated study measures 8 outcomes');
 
-  // the lesson keeps two predictions: the hook, and the result of a study that cannot be taught first
   const predictions = lessons[L].steps.filter((s) => s.mode === 'predict').map((s) => s.id);
-  assert.deepEqual(predictions, ['hook', 'prereg']);
-  // peeking is now a graded evidence question: its prompt gives the two bounds, and one option lies between them
+  assert.deepEqual(predictions, ['hook']);
   const peek = fixed(L, 'peeking');
   assert.equal(peek.graded, true);
-  assert.ok(at(L, 'name-it') < at(L, 'peeking'));
+  assert.ok(at(L, 'name-it') < at(L, 'peeking') && at(L, 'peeking') < at(L, 'shared-data'));
   assert.match(rawStep(L, 'name-it').text, /\*\*When to stop\?\*\*/);
-  assert.match(peek.text, /1 - 0\.95\^\{5\} \\approx 23\\%/);
-  assert.match(peek.text, /Her five looks are not separate/);
-  const shares = peek.options.map((o) => Number((/(\d+)%/.exec(o.text) || [])[1]));
-  assert.deepEqual(shares.filter((v) => v > 5 && v < 23), [14]);
-  for (const o of peek.options) if (!o.correct) assert.ok(o.why && o.why.length > 40, `"${o.text}" says why it is wrong`);
+  assert.match(many.text, /needs independence/);
+  assert.ok(at(L, 'bonferroni') < at(L, 'family-cutoff'));
+  for (const id of ['wall', 'p-hack', 'bonferroni']) assert.equal(rawStep(L, id).graded, false, 'tapping through demonstrations is ungraded');
 
   // every defence of the matching question has been met, and its two terms of art are glossed
   teaches(L, 'name-it', ['peeking', 'defences', 'checklist'], [/\*\*p-hacking\*\*/, /\*\*garden of forking paths\*\*/]);
   teaches(L, 'replication', ['why-shrink', 'defences', 'checklist'], [/repeated \*\*100 studies\*\*/]);
   assert.match(rawStep(L, 'bonferroni').text, /\*\*Bonferroni correction\*\*/);
-  assert.match(rawStep(L, 'prereg').text, /\*\*Pre-registration\*\* means writing down in public, \*before\* collecting any data/);
+  assert.match(rawStep(L, 'prereg').text, /\*\*Pre-registration\*\* means recording a dated plan before seeing the results/);
   assert.match(rawStep(L, 'file-drawer').explain, /\*\*publication bias\*\*, or the \*file-drawer problem\*/);
   for (const id of ['bonferroni', 'prereg', 'file-drawer', 'replication']) assert.ok(at(L, id) < at(L, 'defences'));
-  assert.match(rawStep(L, 'defences').text, /An \*effect size\* says how big an effect is\. A \*null result\* is a study that found nothing\./);
+  assert.match(rawStep(L, 'defences').text, /\*null result\* here means the planned test fell short of significance/);
 });
 
 /* ----------------------------------------------------------------- the whole course */
@@ -1494,7 +1637,7 @@ test('every step: one correct option per choice, no duplicates, nothing "undefin
     const lesson = lessons[id];
     assert.ok(lesson.steps.length >= 13 && lesson.steps.length <= 18, `${id} has ${lesson.steps.length} steps`);
     const reviews = lesson.steps.filter((s) => s.review).length;
-    assert.ok(reviews >= 2 && reviews <= 4, `${id} has ${reviews} review steps`);
+    assert.equal(reviews, 5, `${id} has ${reviews} review steps`);
     const handsOn = lesson.steps.filter((s) => s.type === 'interact' || (s.figure && !s.figure.static && !s.figure.fixed)).length;
     assert.ok(handsOn >= 2, `${id} has ${handsOn} hands-on steps`);
     for (const raw of lesson.steps) {

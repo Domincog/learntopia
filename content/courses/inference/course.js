@@ -1,41 +1,41 @@
 export default {
   id: 'inference',
   title: 'Statistical Inference',
-  tagline: 'How to learn about millions from a sample, and know how sure you are.',
+  tagline: 'How much can one poll or experiment tell you?',
   category: 'data',
   level: 'Intermediate',
   color: 'red',
   cover: 'interval',
   requires: ['statistics', 'probability'],
-  description: 'A poll, a drug trial and an A/B test all face the same question: is this result real, or is it luck? Build the reasoning from the ground up by simulating thousands of samples. Learn what a confidence interval and a p-value do and do not say, and how honest-looking studies go wrong.',
+  description: 'Draw samples of commuters, test a coin for bias and decide whether a checkout change could cover its cost. Use simulations and real trial data to measure uncertainty, compare groups and spot missing evidence.',
   outcomes: [
     'Explain how sample averages vary and why bigger samples vary less',
     'Build and correctly interpret a confidence interval',
     'Carry out a hypothesis test by simulation and say exactly what a p-value means',
     'Tell statistical significance from practical importance, and weigh the two kinds of error',
-    'Recognise what a randomised experiment can show that observational data cannot',
+    'Distinguish random sampling from random assignment and judge a causal comparison',
     'Spot p-hacking and other ways that studies mislead',
   ],
   chapters: [
     {
       title: 'From sample to population',
       lessons: [
-        { id: 'sampling-distributions', title: 'The Dance of the Sample Mean', summary: 'Draw sample after sample and watch their averages form a pattern of their own.', minutes: 17 },
-        { id: 'confidence-intervals', title: 'A Range You Can Trust', summary: 'What "95% confident" really promises, and the popular reading that is wrong.', minutes: 18 },
+        { id: 'sampling-distributions', title: 'The Dance of the Sample Mean', summary: 'Draw sample after sample and watch their averages form a pattern of their own.', minutes: 18 },
+        { id: 'confidence-intervals', title: 'A Range You Can Trust', summary: 'Build intervals for averages and polls, then count how often they cover the true value.', minutes: 19 },
       ],
     },
     {
       title: 'Testing a claim',
       lessons: [
-        { id: 'hypothesis-tests', title: 'Could It Be Chance?', summary: 'Assume nothing is going on, simulate that world, and see how surprising your data is.', minutes: 16 },
-        { id: 'errors-and-power', title: 'Two Ways to Be Wrong', summary: 'False alarms and missed effects, and why "significant" does not mean "important".', minutes: 15 },
+        { id: 'hypothesis-tests', title: 'Could It Be Chance?', summary: 'Simulate fair flips and shuffle plant labels. Check which outcomes count towards a p-value.', minutes: 16 },
+        { id: 'errors-and-power', title: 'Two Ways to Be Wrong', summary: 'False alarms and missed effects, and why "significant" does not mean "important".', minutes: 16 },
       ],
     },
     {
       title: 'Reading studies',
       lessons: [
-        { id: 'experiments', title: 'Which Version Wins?', summary: 'How assigning people to groups by chance helps test cause and effect.', minutes: 17 },
-        { id: 'forking-paths', title: 'How to Find Something in Nothing', summary: 'Test enough things and something will look real. P-hacking, and how to defend against it.', minutes: 16 },
+        { id: 'experiments', title: 'Which Version Wins?', summary: 'How assigning people to groups by chance helps test cause and effect.', minutes: 18 },
+        { id: 'forking-paths', title: 'How to Find Something in Nothing', summary: 'Measure how repeated checks, unreported tests and selective publication affect a claim.', minutes: 17 },
       ],
     },
   ],

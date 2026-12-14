@@ -9,12 +9,13 @@ export default {
       id: 'hook',
       type: 'choice',
       mode: 'predict',
-      title: 'A billionaire walks into a café',
+      title: 'Ten people in a café',
       text: r`
-        Nine people are sitting in a café. Each of them earns about \$40,000 a year.
+        Nine customers each earn \$40,000 a year. A tenth customer earns
+        \$1 billion a year.
 
-        Then someone who earns **\$1 billion** a year walks in and orders a coffee.
-        What is the *average* income in the café now?
+        Imagine sharing their **total** income equally. About how much
+        would each person get?
       `,
       shuffle: false,
       options: [
@@ -24,13 +25,12 @@ export default {
         { text: r`About \$1 billion` },
       ],
       explain: r`
-        Add up all ten incomes and share the total out equally. The nine regulars add only \$360,000
-        to the billionaire's \$1,000,000,000, so the total is just over \$1 billion.
-        Shared among ten people, that is **about \$100 million each**.
+        Nine people contribute \$360,000. The tenth contributes \$1,000,000,000.
+        Divide their total by ten and you get **\$100,036,000** each.
 
-        On paper, the "average" customer is now a multimillionaire. Nobody in the room earns anything like that.
-
-        This lesson is about where that number comes from, and about a second kind of average that is much harder to fool.
+        That number is the **mean**. Nine of the ten people actually earn
+        \$40,000. Which number would you give someone asking about a typical
+        customer?
       `,
     },
     {
@@ -53,7 +53,7 @@ export default {
         : 'Now the left side is heavier. Slide the pivot to the left.'),
       solution: { fulcrum: 4 },
       explain: r`
-        It balances at **4**. Not at 3, the middle weight: the lone weight out at 10 has a lot of leverage.
+        It balances at **4**. The weight at 10 is six units to the right of the pivot. The three to the left are 3, 2 and 1 units away. Those distances add up to six too.
 
         That weight is 6 steps from the pivot, which exactly matches the three weights on the left: $3 + 2 + 1 = 6$ steps in total.
         (The weight at 4 sits on the pivot and pulls neither way.)
@@ -107,7 +107,7 @@ export default {
           unit: scene.unit,
           wrong: [
             [total, `That is the total. The mean shares it out equally: divide by ${n}.`],
-            [med, 'That is the middle value when you sort them. For the mean, add everything up and divide by the count.'],
+            ...(med === m ? [] : [[med, 'That is the middle value when you sort them. For the mean, add everything up and divide by the count.']]),
           ],
           feedback: (v) => (Math.abs(v - total / (n - 1)) < 0.06 ? `Count again: there are ${n} values, so divide by ${n}.` : null),
           hints: ['Add up all the values first.', `The total is ${total}. Share it equally among ${n}.`],
@@ -118,11 +118,12 @@ export default {
     {
       id: 'teach-total',
       type: 'info',
-      title: 'Mean and total: two views of one thing',
+      title: 'Working backwards from a mean',
       text: r`
         The mean is the total shared out equally. Turn that around and you get **total = mean × count**.
 
-        So if you know where a ruler balances, you know what its weights must add up to.
+        For the ruler, the mean tells you where it balances. The total is
+        the sum of the positions marked by the weights.
 
         :::example
         Four weights balance at **6**. Three of them sit at 3, 5 and 8. Where is the fourth?
@@ -194,7 +195,7 @@ export default {
       type: 'info',
       title: 'The median: the one in the middle',
       text: r`
-        To find the **median**, line the values up in order and take the middle one. Half of the data lies below it, half above.
+        To find the **median**, line the values up in order and take the middle one. Keep every copy of a repeated value.
 
         $$ 20,\; 30,\; \violet{40},\; 50,\; 200 $$
 
@@ -206,7 +207,7 @@ export default {
 
         :::example
         A list rarely arrives in order. Take 9, 2, 12, 3, 7. **Sort first:** 2, 3, 7, 9, 12.
-        The middle one, with two values on each side, is **7**. (The 12 in the middle of the unsorted list is not the median.)
+        The middle one, with two values on each side, is **7**. Now replace 9 with another 7. The sorted list becomes 2, 3, **7**, 7, 12. Only one value is strictly above the median, but two positions still lie to its right.
         :::
       `,
     },
@@ -225,24 +226,31 @@ export default {
         ]);
         let values = rng.sample(Array.from({ length: scene.hi - scene.lo + 1 }, (_, i) => scene.lo + i), n);
         const sorted = values.slice().sort((a, b) => a - b);
+        const middle = Math.floor(n / 2);
+        if (rng.bool(0.4)) {
+          sorted[middle - 1] = sorted[middle];
+          values = rng.shuffle(sorted);
+        }
         const answer = median(values);
-        // make sure the list as written does not already have the median in the middle
-        for (let tries = 0; tries < 20 && n % 2 === 1 && values[(n - 1) / 2] === answer; tries++) values = rng.shuffle(values);
+        if (n % 2 && values[middle] === answer) {
+          const i = values.findIndex((v) => v !== answer);
+          [values[middle], values[i]] = [values[i], values[middle]];
+        }
         const even = n % 2 === 0;
         const lo = sorted[n / 2 - 1];
         const hi = sorted[n / 2];
         const m = sum(values) / n;
         return {
-          text: `${scene.what}: **${listOf(values)}**. What is the **median**?${even ? ' (If two values share the middle, give the number halfway between them.)' : ''}`,
+          text: `${scene.what}: **${listOf(values)}**. What is the **median**?`,
           answer,
           wrong: [
-            ...(even
+            ...(even && lo === hi ? [] : even
               ? [[lo, `There are ${n} values, so two share the middle: ${lo} and ${hi}. Give the number halfway between them.`],
                 [hi, `There are ${n} values, so two share the middle: ${lo} and ${hi}. Give the number halfway between them.`]]
               : [[values[(n - 1) / 2], 'That is the middle of the list as it is written. Sort the values first.']]),
           ],
           feedback: (v) => (Math.abs(v - m) < 0.06 && Math.abs(m - answer) > 0.06 ? 'That is the mean. For the median, sort the values and find the middle.' : null),
-          hints: ['Put the values in order, smallest first.', `Sorted: ${listOf(sorted)}. Now find the middle.`],
+          hints: ['Put the values in order, smallest first.', `Sorted: ${listOf(sorted)}. ${even ? 'Find the number halfway between the two middle values.' : 'Now find the middle.'}`],
           explain: even
             ? r`Sorted: ${listOf(sorted)}. The two middle values are ${lo} and ${hi}, so the median is $\frac{${lo} + ${hi}}{2} = ${num(answer)}$.`
             : `Sorted: ${listOf(sorted)}. The middle one, with ${(n - 1) / 2} values on each side, is **${answer}**.`,
@@ -254,7 +262,9 @@ export default {
       type: 'info',
       title: 'Which average should you quote?',
       text: r`
-        The mean and the median are both called *averages*. They part company when there is an **outlier**: a value far away from all the others, like the rich customer.
+        Both the mean and the median are called averages. Suppose one
+        income is an **outlier**, far from the others. Which average helps
+        you plan a budget?
 
         :::example
         Five incomes, in thousands: 20, 30, 40, 50, 60. The mean is 40 and so is the median. Then the 60 becomes **200**.
@@ -263,10 +273,15 @@ export default {
         - The middle value has not changed: the median is still **40**.
         :::
 
-        :::key
-        Every value pulls on the **mean**. An outlier cannot drag the **median** away.
-        So for lopsided data, such as incomes or house prices, the median describes a typical value better.
-        :::
+        For these incomes, **the median describes a typical value better**.
+        Four of the five people earn less than the mean.
+
+        But for a payroll budget you need the whole cost. Multiply the
+        **mean** by five and you get $68 \times 5 = 340$ thousand.
+        Using the median would leave you $340 - 200 = 140$ thousand short.
+
+        The median can change too. If the lowest earner now earns 70, the
+        sorted incomes become 30, 40, 50, 70, 200. The middle moves to 50.
       `,
       figure: {
         type: 'dot-plot', min: 0, max: 200, step: 10, major: 20, values: [20, 30, 40, 50, 200], drag: false, rows: 2,
@@ -276,13 +291,14 @@ export default {
     },
     {
       id: 'which-average',
-      type: 'choice',
+      type: 'numeric',
+      keyboard: 'full',
       review: true,
       gen: (rng) => {
         const scene = rng.pick([
-          { intro: 'Seven houses on one street were sold last year. Their prices, in thousands of dollars', what: 'what a typical house on this street sold for', unit: 10, lo: 18, hi: 34, top: [130, 260] },
-          { intro: 'Seven people work at a small company. Their yearly pay, in thousands of dollars', what: 'what a typical person at this company earns', unit: 2, lo: 14, hi: 24, top: [140, 220] },
-          { intro: 'Seven classmates compare how many followers they have online', what: 'how many followers a typical classmate has', unit: 50, lo: 3, hi: 9, top: [400, 1200] },
+          { intro: 'Seven houses on one street were sold last year. Their prices, in thousands of dollars', what: 'what a typical house on this street sold for', forTotal: 'the total sale price, in thousands of dollars', unit: 10, lo: 18, hi: 34, top: [130, 260] },
+          { intro: 'Seven people work at a small company. Their yearly pay, in thousands of dollars', what: 'what a typical person at this company earns', forTotal: 'the total yearly payroll, in thousands of dollars', unit: 2, lo: 14, hi: 24, top: [140, 220] },
+          { intro: 'Seven classmates compare how many followers they have online', what: 'how many followers a typical classmate has', forTotal: 'the sum of the seven follower counts', unit: 50, lo: 3, hi: 9, top: [400, 1200] },
         ]);
         let base;
         let big;
@@ -294,25 +310,27 @@ export default {
           if (big > 3 * base[5] && meanValue > base[5]) break;
         }
         const med = base[3];
-        const midrange = (base[0] + big) / 2;
         const values = rng.shuffle([...base, big]);
-        const options = [
-          { text: thousands(med), correct: true },
-          { text: thousands(meanValue), why: `${thousands(meanValue)} is the mean. The sum is right, but six of the seven values are below it: one extreme value has dragged it away from where the data sits.` },
-          { text: thousands(big), why: 'That is the one exception, not a typical case.' },
-        ];
-        if (![med, meanValue, big].includes(midrange)) {
-          options.push({ text: thousands(midrange), why: 'That is halfway between the smallest and the largest value. It ignores everything in between.' });
-        }
+        const wantTotal = rng.bool();
+        const ask = wantTotal
+          ? `Which single number could you multiply by seven to get ${scene.forTotal}?`
+          : `Which single number, the mean or the median, better describes ${scene.what}?`;
+        const total = sum(values);
         return {
-          text: `${scene.intro}: **${values.map(thousands).join(' · ')}**.\n\nWhich single number best describes ${scene.what}?`,
-          options,
-          hints: ['Six of the values are close together and one is far away. Which kind of average ignores how far away it is?'],
-          explain: `
-            Sorted, the middle (4th) value is **${thousands(med)}**: the median. That is what a typical case looks like here.
-
-            The mean is ${thousands(meanValue)}, pulled far up by the single value of ${thousands(big)}. For lopsided data such as prices and incomes, the median is the fairer summary.
-          `,
+          text: `${scene.intro}: **${values.map(thousands).join(' · ')}**.\n\n${ask} Give its value in the units shown.`,
+          answer: wantTotal ? meanValue : med,
+          wrong: [
+            [wantTotal ? med : meanValue, wantTotal
+              ? `That is the median. Seven times that is ${thousands(7 * med)}, short of the total of ${thousands(total)}.`
+              : `That is the mean. Six of the seven values lie below it because of the one unusually large value.`],
+            [total, 'That is the sum. Which average serves the purpose here?'],
+          ],
+          hints: [wantTotal
+            ? 'Imagine replacing all seven entries by equal shares, keeping the total fixed.'
+            : 'Sort the values. Is one of the two averages larger than six of the entries?'],
+          explain: wantTotal
+            ? `The sum is ${thousands(total)}. Divide by seven to get the **mean**, ${thousands(meanValue)}. Even the largest entry, ${thousands(big)}, has to be included in full. The median of ${thousands(med)} would give too small a total.`
+            : `In order, ${[...base, big].map(thousands).join(' · ')}. The fourth value, **${thousands(med)}**, is the median. The mean is ${thousands(meanValue)}, above six of the seven entries. The median better describes the middle of this group.`,
         };
       },
     },
@@ -322,21 +340,18 @@ export default {
       review: true,
       gen: (rng) => {
         const m = rng.pick([35, 40, 45, 50]);
-        const k = rng.pick([20, 30, 50, 90]);
-        const top = m + 10 + 5 * k;
+        const pay = [m - 10, m - 5, m, m + 5, m + 10];
+        const old = rng.pick(pay);
+        const raise = rng.bool(0.6);
+        const next = raise ? m + rng.pick([30, 50, 100, 200]) : m - 15;
+        const after = pay.map((v) => v === old ? next : v).sort((a, b) => a - b);
+        const change = Math.abs(next - old);
+        const newMean = sum(after) / 5;
         return {
-          text: `
-            Five people work in a small office. Their yearly pay, in thousands of dollars:
-            **${m - 10}, ${m - 5}, ${m}, ${m + 5}, ${m + 10}**. So the mean is ${m} and the median is ${m}.
-
-            The best-paid person becomes the boss, and their pay jumps from ${m + 10} to **${top}**. What happens to the two averages?
-          `,
-          template: `The mean [[stays the same|*goes up|goes down]], from ${m} to [[${m + k}]]. The median [[*stays the same|goes up|goes down]]: it is now [[${m}]].`,
-          hints: [`The total rises by ${top - (m + 10)}. Shared among five people, how much is that each?`],
-          explain: r`
-            The total rises by $${top} - ${m + 10} = ${5 * k}$, so the mean rises by $${5 * k} \div 5 = ${k}$, to ${m + k}.
-            The middle person is the same as before, so the median is still ${m}.
-          `,
+          text: `Five staff salaries in thousands of dollars are **${listOf(pay)}**. The mean and median are both ${m}.\n\nOne person leaves. Their replacement earns **${next}** instead of **${old}**. Find both new figures in thousands of dollars.`,
+          template: `New mean [[${newMean}]]. New median [[${after[2]}]].`,
+          hints: ['Cross out the old amount and insert the new one. Sort all five salaries again.', 'The change in the mean is the change in the total divided by five.'],
+          explain: `The total ${raise ? 'rises' : 'falls'} by ${change}. The mean ${raise ? 'rises' : 'falls'} by ${change} ÷ 5 = ${change / 5}, to **${newMean}**.\n\nIn order, ${listOf(after)}. The third salary is **${after[2]}**. ${after[2] === m ? 'The change was at the same end of the list.' : 'Changing one salary put a different person in the middle.'}`,
         };
       },
     },
@@ -375,23 +390,27 @@ export default {
     {
       id: 'reflect',
       type: 'reflect',
-      text: `
-        Think back to the café.
+      text: r`
+        Return to the café. Nine people earn \$40,000 each and one earns
+        \$1 billion a year. A reporter says “The mean is accurate, so it tells
+        readers what a typical customer earns.”
 
-        In your own words: **why did the billionaire change the mean income so much, but not the median?**
+        Explain what the mean tells the reporter and give a more useful number
+        for that headline.
       `,
-      model: `
-        The mean shares out the *total*, and the billionaire adds an enormous amount to the total, so everybody's "share" shoots up.
-
-        The median only looks at who stands in the middle when people line up by income. One extra person at the far end hardly shifts the middle, however rich they are.
+      model: r`
+        The mean of \$100,036,000 is each person’s share if the total income
+        were divided equally. Nine people earn \$40,000 each. In the sorted
+        list both middle incomes are \$40,000, so that is the median and a
+        better description of a typical customer.
       `,
     },
   ],
   recap: [
     'The **mean** is the total shared out equally. It is the balance point of the data.',
     'The **median** is the middle value once the data is sorted.',
-    'One extreme value can drag the mean a long way. The median barely notices.',
-    'For lopsided data, such as incomes or house prices, the median describes a typical value better.',
+    'Moving the largest value further up raises the mean. Changing who is in the middle can move the median.',
+    'For a typical income in a lopsided group, try the median. To recover the total, multiply the mean by the count.',
   ],
   next: 'Next: two data sets can share the same mean and still be nothing alike.',
 };

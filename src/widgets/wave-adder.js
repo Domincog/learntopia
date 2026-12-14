@@ -130,7 +130,8 @@ export default function create(spec, env) {
       t = END;
       done[flip ? 'flipped' : 'up'] = true;
       render();
-      note.textContent = 'Both pulses arrive on the far side with the shape and size they set off with.';
+      const together = a(6, END / 2) + b(6, END / 2);
+      note.textContent = `At 2 s the middle was at ${formatNumber(together, 0)} cm. At 4 s pulse A is on the right and pulse B on the left.`;
       if (notify) { play('tick'); env.announce(note.textContent); env.onChange(getState()); }
     };
     const getState = () => ({ mode, time: tidy(t, 2), flip, mid: tidy(a(6, t) + b(6, t), 2), played: done[flip ? 'flipped' : 'up'], playedUp: done.up, playedFlipped: done.flipped });
@@ -150,10 +151,16 @@ export default function create(spec, env) {
       gTags.appendChild(tag(X(xa) - (apart ? 0 : 26), MID - SCALE * hA - 10, 'A', hue('blue', 'text'), 'middle'));
       gTags.appendChild(tag(X(xb) + (apart ? 0 : 26), flip ? MID + SCALE * hB0 + 22 : MID - SCALE * hB0 - 10, 'B', hue('orange', 'text'), 'middle'));
       roMid.set(`${formatNumber(mid, 0)} cm`);
-      if (slider) slider.set(Math.round(t * 20) / 20);
-      if (playBtn) { playBtn.lastChild.textContent = t >= END ? 'Play again' : 'Play'; playBtn.disabled = readOnly; }
+      if (slider) {
+        slider.set(Math.round(t * 20) / 20);
+        slider.input.setAttribute('aria-valuetext', `${formatNumber(t, 2)} s, rope at the middle ${formatNumber(mid, 0)} cm`);
+      }
+      if (playBtn) {
+        playBtn.lastChild.textContent = t >= END ? 'Play again' : reducedMotion() && t === END / 2 ? 'Show finish' : 'Play';
+        playBtn.disabled = readOnly;
+      }
       for (const { el, value } of flipBtns) { el.setAttribute('aria-pressed', String(flip === value)); el.disabled = readOnly; }
-      if (!isStatic) svg.setAttribute('aria-label', `${spec.alt || 'Two pulses on a rope'}. Pulse A is a crest ${hA} centimetres high, moving right. Pulse B is a ${flip ? 'trough' : 'crest'} of ${hB0} centimetres, moving left. After ${formatNumber(t, 1)} seconds the rope at the meeting point is displaced ${formatNumber(mid, 0)} centimetres.`);
+      if (!isStatic) svg.setAttribute('aria-label', `${spec.alt || 'Two pulses on a rope'}. Pulse A is a crest ${hA} centimetres high, moving right. Pulse B is a ${flip ? 'trough' : 'crest'} of ${hB0} centimetres, moving left. After ${formatNumber(t, 2)} seconds the rope at the meeting point is displaced ${formatNumber(mid, 0)} centimetres.`);
     }
 
     if (!isStatic) {
@@ -173,9 +180,16 @@ export default function create(spec, env) {
       playBtn = button('Play', () => {
         if (readOnly) return;
         anim.stop();
+        if (reducedMotion()) {
+          if (t === END / 2) { finished(true); return; }
+          t = END / 2;
+          render();
+          note.textContent = `At 2 s the pulses overlap. The middle is at ${formatNumber(getState().mid, 0)} cm. Choose Show finish to see the pulses separate.`;
+          env.onChange(getState());
+          return;
+        }
         t = 0;
         note.textContent = '';
-        if (reducedMotion()) { finished(true); return; }
         render();
         anim.start();
       }, { icon: 'play', variant: 'primary' });
@@ -307,7 +321,15 @@ export default function create(spec, env) {
       envBottom.setAttribute('d', show ? trace((u) => -env2(u), seconds, ROW[2], 24, 400) : '');
       roA.set(`${formatNumber(freqA, 1)} Hz`);
       roBeat.set(formatNumber(Math.abs(freqA - freqB), 1));
-      if (!isStatic) svg.setAttribute('aria-label', `${spec.alt || 'Two notes and their sum, drawn against time'}. Note A is ${freqA} hertz, note B is ${freqB} hertz. Their sum swells and fades ${formatNumber(Math.abs(freqA - freqB), 1)} times a second.`);
+      if (!isStatic) {
+        const delta = Math.abs(freqA - freqB);
+        const variation = showReadouts
+          ? `Their sum swells and fades ${formatNumber(delta, 1)} times a second.`
+          : delta === 0 ? 'The size of the sum stays constant.'
+            : `The first three widest points of the outline are at 0 s, ${formatNumber(1 / delta, 3)} s and ${formatNumber(2 / delta, 3)} s.`;
+        svg.setAttribute('aria-label', `${spec.alt || 'Two waves and their sum, drawn against time.'} A is ${freqA} hertz, B is ${freqB} hertz. ${variation}`);
+        if (slider) slider.input.setAttribute('aria-valuetext', `${freqB} hertz. ${variation}`);
+      }
     };
     if (!isStatic) {
       fr.readouts.appendChild(roA.el);

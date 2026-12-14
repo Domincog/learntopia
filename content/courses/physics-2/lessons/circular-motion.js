@@ -28,11 +28,11 @@ export default {
       mode: 'predict',
       title: 'Round and round',
       text: `
-        A puck on a string glides round a peg on smooth ice, at a steady
-        **2 m/s**. You are looking down from above. No friction, no air.
+        Seen from above, a puck on a string travels round a peg on level ice
+        at a steady **2 m/s**. Ignore air resistance and friction.
 
-        In *Motion & Forces*, a steady speed meant balanced forces.
-        **Is there a net force on this puck?**
+        A different puck glides straight ahead at 2 m/s with no net force.
+        **Is there a net force on the circling puck?**
       `,
       figure: { ...PUCK, static: true, arrows: false, alt: 'Seen from above: a puck on a string, circling a peg anticlockwise.' },
       shuffle: false,
@@ -43,11 +43,9 @@ export default {
         { text: 'Yes: forwards, along its path' },
       ],
       explain: `
-        There is a net force, and it points **inwards**. The rule from
-        *Motion & Forces* was: no net force means steady speed **in a straight
-        line**. This puck keeps its speed but not its direction.
-
-        To see what the force is doing, take it away.
+        Compare their directions a second later. One puck still moves
+        the same way. The other has turned. Its velocity has changed, so
+        there must be a net force. The string pulls towards the peg.
       `,
     },
     {
@@ -83,14 +81,17 @@ export default {
       `,
       widget: { ...PUCK, readouts: ['force'], alt: 'A puck on a string, circling a peg, with a button that cuts the string.' },
       check: (s) => {
-        if (s.cuts >= 2) return true;
-        if (s.cuts === 1) return 'Tie it back on and cut it once more, somewhere else on the circle. Does it ever head outwards?';
+        if (s.cuts >= 2) return new Set(s.cutAngles).size > 1
+          ? true : 'Both cuts are in the same place. Tie the string back on and choose another part of the circle.';
+        if (s.cuts === 1) return 'Tie it back on and cut it once more, somewhere else on the circle. How does the departure direction change?';
         return 'Press **Cut the string**.';
       },
-      solution: { cuts: 2 },
+      solution: { cuts: 2, cutAngles: [0, 140] },
       explain: `
-        Wherever you cut, the puck goes straight on, and the pale images are
-        evenly spaced: its speed stays the same. It never heads outwards.
+        The puck continues in the direction it was moving at the cut.
+        The gaps between images stay equal, so the speed stays the same.
+        It gets farther from the peg even though it never moves directly
+        along the line of the string.
       `,
     },
     {
@@ -103,9 +104,9 @@ export default {
         straight on, the way it was heading at that instant, at the same
         speed.
 
-        Nothing throws it outwards. With no string there is no force on it,
-        and by Newton's first law it then moves in a straight line at a
-        steady speed.
+        Gravity and the upward push from the ice still balance. Cutting
+        the string removes the only force along the ice. By Newton’s
+        first law, the puck keeps the velocity it had at the cut.
 
         :::example Which way?
         A puck circling **clockwise** is cut loose at the bottom of its
@@ -295,9 +296,10 @@ export default {
         $F = \frac{2 \times 4^2}{1} = 32$ N. That is what the readout showed.
         :::
 
-        Centripetal force is not a new kind of force. It is a **job**, done by
-        whatever force points at the centre: the string for the puck,
-        friction for a car on a bend, gravity for the Moon.
+        The **centripetal force** is the net force towards the centre.
+        It can come from the string for the puck, friction for a car on a bend
+        or gravity for the Moon. If the string provides all 32 N, adding
+        another 32 N for “centripetal force” would count the same pull twice.
       `,
     },
     {
@@ -331,63 +333,51 @@ export default {
     {
       id: 'ice',
       type: 'choice',
-      title: 'Black ice',
+      title: 'A slippery bend',
       text: `
-        A car takes a bend at a steady speed. The only sideways force on it is
-        the friction between its tyres and the road.
+        A car follows a level bend. In this model the only horizontal force
+        is friction. Press **Hit an ice patch** to remove it completely.
 
-        **Press "Hit an ice patch"**: the friction drops to nothing. Which way
-        does the car go?
+        What would have to change for the car to follow **a wider bend in the same direction**
+        at the original speed?
       `,
       figure: { type: 'whirl-ball', body: 'car', speed: 15, radius: 45, mass: 1000, timeScale: 3, readouts: [], alt: 'A car on a circular road, seen from above, with an arrow for the friction that points to the centre of the bend. A button removes the friction.' },
       options: [
-        { text: 'Straight on, along the tangent', correct: true },
-        { text: 'Outwards, directly away from the centre of the bend', why: 'Nothing pushes it outwards. With no sideways force it keeps the velocity it had, and that points along the road.' },
-        { text: 'On round the bend, only wider', why: 'To keep turning at all it would need *some* force towards the centre. On perfect ice there is none.' },
-        { text: 'It stops', why: 'Nothing slows it down either: there is no friction.' },
+        { text: 'Restore a smaller inward force.', correct: true },
+        { text: 'Leave the horizontal force at zero.', why: 'With zero net force the car keeps moving along the tangent. A wider circle still requires a turn.' },
+        { text: 'Restore a larger inward force.', why: 'At a fixed speed, a larger force makes the radius smaller.' },
+        { text: 'Apply an equally strong outward force.', why: 'That would start a turn away from the original centre.' },
       ],
       explain: `
-        No friction means no centripetal force, so the car does what the puck
-        did: it keeps its velocity and leaves along the tangent.
-
-        On a real icy road a little friction remains. The car still curves,
-        but not tightly enough to follow the bend.
+        On the frictionless patch the car travels straight along the
+        tangent. To keep turning the same way it still needs an inward
+        force. At a fixed speed, twice the radius calls for half the force.
       `,
     },
     {
       id: 'passenger',
-      type: 'choice',
+      type: 'fill',
       review: true,
-      text: `
-        You are a passenger in a car that turns sharply **left**. You feel
-        pressed against the right-hand door.
-
-        **What is really happening?**
-      `,
-      options: [
-        { text: 'Your body tends to carry straight on while the car turns; the door pushes you inwards, round the bend', correct: true },
-        { text: 'A centrifugal force pushes you outwards, against the door', why: 'It feels like that from inside the car, but no object is there to push you outwards. Seen from the roadside you are simply going straight on, until the door makes you turn.' },
-        { text: 'The door pulls you towards it', why: 'A door can only push. And it pushes you to the left, towards the centre of the bend.' },
-        { text: 'Friction with the seat drags you to the right', why: 'Friction with the seat acts to the left: it tries to take you round with the car. When it is not enough, you slide across until the door helps.' },
-      ],
-      explain: `
-        Seen from above, the car turns left and at first you do not: you carry
-        on straight, like the puck after the cut. Then the seat and the door
-        push you **towards the centre** of the bend. That inward push is the
-        centripetal force.
-
-        The "force that throws you outwards" is your own **inertia**: the
-        tendency of every object to keep moving in a straight line (Newton's
-        first law).
-      `,
+      gen: (rng) => {
+        const turn = rng.pick(['left', 'right']);
+        const other = turn === 'left' ? 'right' : 'left';
+        const item = rng.pick(['a loose puck', 'a toy block', 'an ice cube']);
+        const side = (d) => d === 'left' ? '*left|right' : 'left|*right';
+        return {
+          text: `A bus starts to turn **${turn}**. A passenger has ${item} at the centre of a level tray with raised edges. The surface is so slippery we can ignore friction. The tray turns with the bus.`,
+          template: `The object slides towards the [[${side(other)}]] edge of the tray. When it meets that edge, the edge pushes it to the [[${side(turn)}]].`,
+          hints: ['Imagine watching from above the road. Which way does the tray turn while the object continues straight?', 'The raised edge pushes the object back towards the inside of the tray.'],
+          explain: `From the road the object keeps moving straight until the edge touches it. The tray turns ${turn} underneath it. The passenger sees it slide ${other} across the tray. The ${other} edge then pushes it ${turn}. The tendency to keep the same velocity is called **inertia**.`,
+        };
+      },
     },
     {
       id: 'example-max-speed',
       type: 'info',
-      title: 'How fast is too fast?',
+      title: 'When the tyres run out of grip',
       text: r`
-        Friction can only pull so hard. The faster a car takes a bend, the
-        more force the turn demands. At the highest safe speed, the demand
+        On a level circular test track the tyres provide the whole inward
+        force. At the limit of grip the demand
         $\frac{m\,v^2}{r}$ is exactly the most the tyres can give.
 
         :::example
@@ -419,7 +409,8 @@ export default {
             **${F} N** of sideways friction. The car comes to a bend of radius
             **${rad} m**.
 
-            What is the highest speed at which it can follow the bend?
+            In this model the road is level and the car neither brakes nor speeds
+            up. At what speed would this bend require all the available grip?
           `,
           answer: v,
           unit: 'm/s',
@@ -431,7 +422,7 @@ export default {
             r`At the highest speed, the force the bend demands, $\frac{m\,v^2}{r}$, is exactly the most the tyres can give.`,
             r`So $v^2 = \frac{F \times r}{m} = \frac{${F} \times ${rad}}{${m}} = ${v * v}$. Which number squared gives that?`,
           ],
-          explain: r`The bend demands $\frac{m\,v^2}{r}$, and the tyres can give ${F} N at most. So $v^2 = \frac{${F} \times ${rad}}{${m}} = ${v * v}$ and $v = ${v}$ m/s. Any faster and the car runs wide.`,
+          explain: r`The bend demands $\frac{m\,v^2}{r}$, and the tyres can give ${F} N at most. So $v^2 = \frac{${F} \times ${rad}}{${m}} = ${v * v}$ and $v = ${v}$ m/s. This is the model’s limit. Actual grip can vary along the road.`,
         };
       },
     },
@@ -458,7 +449,7 @@ export default {
   recap: [
     'Moving in a circle at steady speed is still accelerating: the direction of the velocity keeps changing.',
     'That takes a net force towards the centre, the **centripetal** force. Remove it and the object leaves along the tangent.',
-    r`Its size: $a = \frac{v^2}{r}$ and $F = \frac{m\,v^2}{r}$. Double the speed: four times the force. Double the radius: half.`,
+    r`For circular motion at a steady speed, $a = \frac{v^2}{r}$ and $F = \frac{m\,v^2}{r}$. With the other quantities fixed, doubling speed quadruples the force. Doubling the radius halves it.`,
     'Nothing pushes outwards. The pull you feel in a turning car is your own inertia: your body tends to carry straight on.',
   ],
   next: 'Next: the biggest circle you know. What holds the Moon on its path, and why do astronauts float?',

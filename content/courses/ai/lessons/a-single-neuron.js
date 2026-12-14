@@ -13,11 +13,9 @@ export default {
       mode: 'predict',
       title: 'Ripe or not?',
       text: `
-        A farm measures two things about every mango: how **sweet** it is and how **soft** it is.
-        Each mark is one mango: the further right, the sweeter. The higher up, the softer.
-        The circles turned out to be ripe. The squares were not.
+        A farm scores fruit on two scales, sweetness and softness. These are practice data. The sweeter a mango, the farther right it sits. The softer it is, the higher it sits. The circles are ripe and the squares unripe.
 
-        A new mango arrives: the pink diamond. **Ripe or unripe?**
+        A new mango is marked with a pink diamond. **Which group does it most resemble?**
       `,
       figure: fruitLab(MANGOES, {
         line: false, probe: { x: 7.5, y: 5 },
@@ -30,10 +28,9 @@ export default {
         { text: 'There is no way to tell' },
       ],
       explain: `
-        It sits among the ripe ones, so: probably ripe.
+        It sits among the ripe examples. We can predict “ripe” from this pattern. To find out whether the prediction is right we would still need to check the mango.
 
-        To decide, you pictured a border between the two groups and checked which side the newcomer was on.
-        The basic building block of modern AI decides in the same way: **a border, and a side**.
+        Try drawing a dividing line with numbers.
       `,
     },
     {
@@ -42,11 +39,11 @@ export default {
       graded: false,
       title: 'Slide the border',
       text: r`
-        Meet a **neuron**. It gives every mango a score,
+        This simple **artificial neuron** has one weight for each input. Both start at 1. It adds a bias once, as in the delivery model.
 
         $$ \begin{aligned} \text{score} = {} & 1 \times \text{sweetness} \\ & + 1 \times \text{softness} + \text{bias} \end{aligned} $$
 
-        and says “ripe” when the score is above 0. The striped area is where it says “ripe”.
+        A score **above 0** gives “ripe” in the striped area. A score of 0 or less gives “unripe”.
 
         Right now the bias is 0, so every mango scores above 0. **Lower the bias until all 16 are sorted correctly.**
       `,
@@ -62,9 +59,9 @@ export default {
       },
       solution: { b: -10 },
       explain: `
-        With a bias of −10, the neuron says “ripe” only when sweetness plus softness comes to more than 10.
+        One working bias is −10. Then a mango needs sweetness plus softness **above 10** for a “ripe” prediction. With a sum of exactly 10 the score is zero, so the answer is “unripe”.
 
-        Notice what the bias did: it **slid** the border across the picture without turning it.
+        Changing the bias slides the border without turning it. More than one setting works on these 16 examples.
       `,
     },
     {
@@ -73,10 +70,9 @@ export default {
       attempts: 6,
       title: 'A different fruit',
       text: `
-        These are plums. Look where the ripe ones are now.
+        Now try plums. With weights 1 and 1 and bias −10, the model gets three plums wrong.
 
-        The neuron still has the numbers that worked for mangoes, and it gets three plums wrong.
-        **Change the weights and the bias until all 16 are right.**
+        Each weight multiplies the measurement beside it. **Change the weights and bias to get all 16 right.** Can you do it using only one measurement?
       `,
       widget: fruitLab(PLUMS, {
         w1: { value: 1 }, w2: { value: 1 }, b: { value: -10 },
@@ -91,30 +87,28 @@ export default {
       },
       solution: { w1: 1, w2: 0, b: -5 },
       hints: [
-        'Ripe plums are on the right and unripe ones on the left, whether they are soft or firm. So the border has to stand upright.',
+        'Ripe plums are on the right and unripe ones on the left, whether they are soft or firm. Try an upright border.',
         'A weight of 0 makes the neuron ignore that input. Set the weight on softness to 0.',
         'Now the score is just sweetness + bias. A bias of −5 puts the border at sweetness 5.',
       ],
-      explain: `
-        For plums, softness tells you nothing. The working neuron has a weight of **0** on it, and the border stands upright.
-      `,
+      explain: 'Sweetness alone separates these 16 plums. With weights 1 and 0 and bias −5, anything sweeter than 5 gets a “ripe” prediction. Softness drops out of this score. We would need new plums to check whether that shortcut holds up.',
     },
     {
       id: 'name-it',
       type: 'info',
       title: 'Inside the neuron',
       text: `
-        An **artificial neuron** does two small things.
+        This **artificial neuron** is a mathematical rule for making a yes-or-no decision. A biological nerve cell works differently.
 
         1. **Weighted sum.** Multiply each input by its weight, add them up, then add one more number, the **bias** (the head start $b$ of lesson 1).
-        2. **Threshold.** If the total is above 0, answer “yes”. Otherwise answer “no”.
+        2. **Threshold.** If the total is above 0, answer “yes”. Otherwise answer “no”, including at exactly 0.
 
         :::example Weights 4 and −3, bias 5, inputs 2 and 3
         score = 4 × 2 − 3 × 3 + 5 = 8 − 9 + 5 = **4**. That is above 0, so the neuron says “yes”.
         Without the bias it would be 8 − 9 = −1: one below 0, so “no”.
         :::
 
-        A weight of 0 wipes its input out of the sum. That is how your plum neuron ignored softness.
+        A weight of 0 leaves its input out of the score. A **score** of 0 puts a point on the border. These are different uses of zero.
 
         Drag the pink diamond around and watch the sum being worked out.
       `,
@@ -140,18 +134,19 @@ export default {
           x1 = rng.int(1, 6);
           x2 = rng.int(1, 6);
           score = w1 * x1 + w2 * x2 + b;
-        } while ((score === 0 || Math.abs(score) > 9) && guard++ < 200);
+        } while (Math.abs(score) > 9 && guard++ < 200);
         const sign = (v) => (v < 0 ? '−' : '+');
         const sum = `${w1} × ${x1} ${sign(w2)} ${Math.abs(w2)} × ${x2} ${sign(b)} ${Math.abs(b)}`;
         return {
           text: `
             A neuron has weights **${w1}** and **${w2 < 0 ? '−' : ''}${Math.abs(w2)}** and a bias of **${b < 0 ? '−' : ''}${Math.abs(b)}**.
-            Its two inputs are **${x1}** and **${x2}**. It says “yes” when the score is above 0.
+            Its two inputs are **${x1}** and **${x2}**. It says “yes” when the score is above 0 and “no” otherwise.
 
-            Work out what it does.
+            Work out the score, then apply the rule.
           `,
-          template: `score = ${sum} = [[${score}]], so the neuron says [[${score > 0 ? '*yes|no' : 'yes|*no'}]].`,
-          explain: `${w1} × ${x1} = ${w1 * x1}, and ${w2 < 0 ? '−' : ''}${Math.abs(w2)} × ${x2} = ${w2 * x2 < 0 ? '−' : ''}${Math.abs(w2 * x2)}. Together with the bias: ${score < 0 ? '−' : ''}${Math.abs(score)}. That is ${score > 0 ? 'above 0, so the answer is “yes”' : 'not above 0, so the answer is “no”'}.`,
+          hints: [`Pair each weight with its own input, then add the bias once.`, `The calculation is ${sum}.`],
+          template: `Score [[${score}]]. The neuron says [[${score > 0 ? '*yes|no' : 'yes|*no'}]].`,
+          explain: `${w1} × ${x1} = ${w1 * x1}, and ${w2 < 0 ? '−' : ''}${Math.abs(w2)} × ${x2} = ${w2 * x2 < 0 ? '−' : ''}${Math.abs(w2 * x2)}. Adding the bias gives ${score < 0 ? '−' : ''}${Math.abs(score)}. That is ${score > 0 ? 'above 0, so the answer is “yes”' : score === 0 ? 'exactly on the border, so the answer is “no”' : 'below 0, so the answer is “no”'}.`,
         };
       },
     },
@@ -162,7 +157,7 @@ export default {
       title: 'An input that counts against',
       text: `
         Mangoes again, with a new measurement: **sourness** instead of softness.
-        A ripe mango is sweet and *not* sour.
+        In this batch, ripe mangoes tend to be sweet and low in sourness.
 
         **Tune the neuron to sort all 16.**
       `,
@@ -184,10 +179,7 @@ export default {
         'Give sourness a negative weight, for example −1.',
         'Try weights 1 and −1 with a bias of 0. The score is then sweetness minus sourness.',
       ],
-      explain: `
-        The score is now *sweetness − sourness*: ripe when a mango is sweeter than it is sour.
-        The negative weight makes sourness count *against* ripeness.
-      `,
+      explain: 'One solution uses weights 1 and −1 and a bias of 0. Its score is sweetness minus sourness. The negative weight means that an extra point of sourness takes a point off the score. Other settings can also classify all these mangoes correctly.',
     },
     {
       id: 'teach-weights',
@@ -202,80 +194,103 @@ export default {
         | negative | pushes towards “no” | sourness |
         | 0 | ignored | softness of plums |
 
-        The **sign** (plus or minus) says which way the input pushes. The **size** says how hard.
-        Read a weight as “what one more of this input does to the score”.
+        Read a weight as “what one more of this input does to the score” with other inputs fixed. The **sign** gives the direction and the **size** gives the change per unit. A higher score can still fall short of “yes”.
 
         :::example Water the plant?
         A neuron has a weight of **+2** on *days since watering* and **−5** on *rain today (1 or 0)*.
-        Each dry day adds 2 to the score. Rain takes 5 off: that cancels more than two dry days.
+        An extra day adds 2. Changing rain from 0 to 1 takes off 5. That cancels more than two extra days.
         :::
       `,
     },
     {
       id: 'read-weights',
-      type: 'choice',
+      type: 'fill',
       review: true,
+      keyboard: 'full',
       text: `
-        A neuron flags emails as spam. It says “spam” when its score is above 0. After tuning, its weights are:
+        A mail app starts at 0, adds 2 per link and 0.5 per exclamation mark, then adds −4 if the sender is a contact. It flags a message if its score is **above 0**.
 
-        | Input | Weight |
-        |-------|-------:|
-        | number of links | +2 |
-        | number of exclamation marks | +0.5 |
-        | sender is in your contacts (1 or 0) | −4 |
+        Two flagged messages came from the same sender. A has 2 links and no exclamation marks. B has 3 links and 2 exclamation marks.
 
-        **Which statement fits these weights?**
+        **You add the sender to your contacts. Rescore both messages.**
       `,
-      options: [
-        { text: 'Coming from a contact lowers the score by 4: a strong push towards “not spam”', correct: true },
-        { text: 'One extra exclamation mark raises the score more than one extra link', why: 'Each exclamation mark adds 0.5 to the score. Each link adds 2.' },
-        { text: 'The more links, the less likely the neuron is to say “spam”', why: 'The weight on links is positive: every link pushes the score up, towards “spam”.' },
-        { text: 'The neuron ignores who the sender is', why: 'An ignored input has a weight of 0. This one has −4, the largest weight in the table.' },
-      ],
-      explain: `
-        Read each weight as “what one more of this input does to the score”. Links: +2 each. Exclamation marks: +0.5 each.
-        A known sender: −4, enough to cancel two links.
+      template: `
+        A scores [[0]]. [[flag|*no flag]]
+
+        B scores [[3]]. [[*flag|no flag]]
       `,
+      hints: ['The contact input goes from 0 to 1 in both messages. How much does that change each score?', 'Before the change, A scores 2 × 2. B scores 3 × 2 + 2 × 0.5.'],
+      explain: 'A falls from 4 to 0. Exactly 0 is on the boundary, so the flag goes away. B falls from 7 to 3 and keeps its flag. The same weight changes both scores by −4, but only one crosses into the unflagged group.',
     },
     {
       id: 'teach-border',
       type: 'info',
       title: 'What moves the border',
       text: `
-        On the graph, the three numbers place the border.
+        With two inputs and at least one nonzero weight, the border is where the score equals zero.
 
-        - The **weights** tilt it.
-        - The **bias** slides it without turning it. Raise the bias and more points get a “yes”.
+        - The relative **weights** set the angle.
+        - The **bias** slides the border without turning it. Raising the bias raises every score, though no fruit has to cross the line.
 
-        Only the *balance* of the three matters. **Try it:** set both weights to 2 and the bias to −20.
-        Every score doubles, but a score above 0 stays above 0. The border does not move.
+        Try doubling all three numbers. Starting from 1, 1 and −10, set both weights to 2 and the bias to −20. Every score doubles. Positive scores stay positive, negative scores stay negative and zero stays zero.
+
+        Now change only the bias. Does the line still separate the fruit?
       `,
       figure: fruitLab(MANGOES, {
         w1: { value: 1 }, w2: { value: 1 }, b: { value: -10 },
-        alt: 'The sixteen mangoes and a neuron with weights 1 and 1 and bias −10, all three adjustable. Its border sorts all sixteen.',
+        alt: 'The sixteen mangoes and a neuron with weights 1 and 1 and bias −10, all three adjustable. Follow the correct count as the settings change.',
       }),
     },
     {
       id: 'knobs',
       type: 'match',
-      text: 'Match each change to what it does to a neuron.',
+      text: 'Start from weights 1 and 1 with bias −10. Match each separate change to its effect.',
       pairs: [
-        ['Raise the bias', 'The border slides: more points get a “yes”'],
+        ['Raise the bias', 'Every score increases by the same amount'],
         ['Set a weight to 0', 'That input is ignored'],
         ['Flip the sign of a weight', 'That input now pushes the other way'],
-        ['Double both weights and the bias', 'Nothing: same border, same answers'],
+        ['Double both weights and the bias', 'Scores double and decisions stay the same'],
       ],
-      explain: `
-        The bias slides, a weight of 0 switches its input off, and a flipped sign turns a push into a pull.
-        Doubling everything changes no answer: for the border, only the *balance* between the numbers matters.
-      `,
+      explain: 'A higher bias raises every score. Changing one weight changes how its input counts. Doubling the weights and bias together preserves which side of zero each score falls on.',
+    },
+    {
+      id: 'rescale',
+      type: 'fill',
+      review: true,
+      gen: (rng) => {
+        const factor = rng.pick([2, 3, 4, 5]);
+        const w = rng.int(1, 3);
+        const x = rng.int(1, 5);
+        const y = rng.int(2, 6);
+        const score = rng.pick([-2, -1, 0, 1, 2]);
+        const b = score - w * x - y;
+        const change = rng.bool();
+        const after = change ? score + factor : factor * score;
+        return {
+          text: `
+            Given inputs **${x}** and **${y}**, a neuron uses weights **${w}** and **1** and bias **−${-b}**. It says “yes” only for a positive score.
+
+            ${change ? `Add **${factor}** to the bias only.` : `Multiply both weights and the bias by **${factor}**.`} Keep the fruit measurements fixed.
+          `,
+          template: `
+            Original score [[${score}]]
+
+            New score [[${after}]]
+
+            The decision [[${(score > 0) === (after > 0) ? '*stays the same|changes' : 'stays the same|*changes'}]].
+          `,
+          hints: ['Compute the first score. Does the change apply to the whole sum, or to just one term?'],
+          explain: `The original score is ${w} × ${x} + 1 × ${y} − ${-b} = ${score}. ${change ? `Adding ${factor} to the bias raises the score by ${factor}` : `Scaling all three numbers multiplies the whole score by ${factor}`}, giving ${after}. The decision goes from “${score > 0 ? 'yes' : 'no'}” to “${after > 0 ? 'yes' : 'no'}”.`,
+        };
+      },
+      keyboard: 'full',
     },
     {
       id: 'odd-one-out',
       type: 'interact',
       stretch: true,
       attempts: 6,
-      title: 'Real data are messy',
+      title: 'Can one line sort this batch?',
       text: `
         One more batch of mangoes, measured by sweetness and softness again.
 
@@ -295,68 +310,55 @@ export default {
         'Start from what worked for the first batch: both weights 1, bias −10.',
         'One ripe mango sits in the middle of the unripe ones. No straight border can fetch it without losing others.',
       ],
-      explain: `
-        15 of 16 is the best any straight border can do. One ripe mango sits deep among the unripe ones:
-        perhaps it was mislabelled, perhaps it is just an odd mango.
-      `,
+      explain: 'One line gets 15 out of 16 right. A ripe fruit is surrounded by unripe ones. Look at the next picture to see why another tilt cannot fix the last error without creating a new one.',
     },
     {
       id: 'teach-one-border',
       type: 'info',
-      title: 'One neuron, one straight border',
+      title: 'Why 15 is the limit',
       text: `
-        Whatever its weights, a neuron’s border is a **straight line**: a weighted sum cannot bend.
-        So the odd mango stays on the wrong side, and 15 of 16 is the best one neuron can do.
-        (Curves and corners take several neurons working together.)
+        The dashed triangle joins **three unripe mangoes**. A ripe one lies inside it.
 
-        That is no disgrace. Real data always contain cases like this. A good model gets *most* cases right.
-        It does not twist itself to fit every exception.
+        A **straight line** that puts all three corners on the unripe side also puts the whole triangle on that side. To get the ripe fruit right we would have to lose at least one corner. That’s why 15 of 16 is the best possible here.
 
-        :::key
-        A neuron stores no examples. All it keeps is its weights and its bias: here, three numbers for sixteen mangoes.
-        :::
+        Our neuron stores no examples when making a decision. It uses two weights and a bias. If both weights are zero, the bias alone decides every case and there is no dividing line.
       `,
       figure: fruitLab(MESSY_MANGOES, {
         w1: { value: 1 }, w2: { value: 1 }, b: { value: -10 }, lock: ['w1', 'w2', 'b'],
-        alt: 'The messy batch with the border of a neuron with weights 1 and 1 and bias −10. Fifteen mangoes are on the right side. One ripe mango sits among the unripe ones, on the wrong side.',
+        outline: [[1, 6.5], [5.5, 2], [3, 1.5]],
+        alt: 'Three unripe fruit at (1, 6.5), (5.5, 2) and (3, 1.5) form a triangle around a ripe fruit at (3, 3.4). The line puts all four on the unripe side.',
       }),
     },
     {
       id: 'neuron-facts',
       type: 'multi',
       review: true,
-      text: 'Which of these are true of a single artificial neuron with two inputs?',
+      text: 'For the two-input **threshold neuron** in this lesson, assume at least one weight is nonzero. Which statements hold?',
       options: [
         { text: 'It multiplies each input by a weight, adds the results and adds a bias', correct: true },
         { text: 'On a graph of its two inputs, it says “yes” on one side of a straight line', correct: true },
         { text: 'An input with a weight of 0 has no effect on its answer', correct: true },
         { text: 'It compares a new case with the most similar example it has stored', why: 'A neuron stores no examples at all. It has its weights and its bias, nothing else.' },
-        { text: 'With well-chosen weights its border can be curved', why: 'A weighted sum always gives a straight border. Curves and corners need several neurons working together.' },
+        { text: 'A large enough bias can turn its straight border into a curve', why: 'Changing the bias adds the same amount to each score. That shifts the line without bending it.' },
       ],
-      explain: `
-        Weighted sum, then threshold: a straight border with a “yes” side. That is all one neuron can do.
-        What many of them can do together is the subject of the lesson after next.
-      `,
+      explain: 'A straight line marks score zero. Points above the threshold get “yes”. The sign of the score decides, so scaling all weights and bias by the same positive number keeps every decision.',
     },
     {
       id: 'reflect',
       type: 'reflect',
-      text: `
-        In your own words: **what does one artificial neuron do with its inputs, and what do its weights mean?**
-      `,
+      text: 'A friend doubles both weights and the bias to make a neuron say “yes” more often. **Explain why that fails. What would you change instead?**',
       model: `
-        It multiplies each input by a weight, adds everything up together with a bias, and answers “yes” if the total is above zero.
+        Doubling everything doubles the score. A score of −2 becomes −4, a zero stays at zero and a 3 becomes 6. The yes-or-no answers stay the same.
 
-        Each weight says how much its input counts, and in which direction: positive pushes towards “yes”, negative towards “no”, zero means “ignore”.
-        The bias shifts the cut-off. On a graph, all of this is one straight border with a “yes” side.
+        I could raise just the bias. Adding 3 to the bias takes the first score from −2 to 1, which changes the answer. I’d then check which other examples changed too.
       `,
     },
   ],
   recap: [
-    'A neuron works out a **weighted sum** of its inputs plus a **bias**, and says “yes” when the total is above 0.',
-    'On a graph that is a straight border. The weights tilt it, the bias slides it.',
-    'A weight’s size says how much its input counts; its sign says which way it pushes.',
-    'We simplified: the artificial neurons in today’s networks respond gradually instead of switching sharply, and usually have far more than two inputs. The weighted sum is the same.',
+    'A **threshold neuron** multiplies each input by its weight, adds the products and adds a bias. Here the total must be above zero for “yes”.',
+    'A weight measures how a one-unit increase changes the score, with the other inputs held fixed.',
+    'With two inputs and at least one nonzero weight, the border is straight. The bias slides it.',
+    'Other artificial neurons can give a range of outputs instead of a yes-or-no answer.',
   ],
-  next: 'Next: how a machine finds good weights without anyone turning the knobs.',
+  next: 'How could a machine adjust those numbers for itself?',
 };

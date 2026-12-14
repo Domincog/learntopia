@@ -11,10 +11,10 @@ export default {
       mode: 'predict',
       title: 'After the shove',
       text: `
-        You give a block a shove across a frozen lake and let go. Imagine the
-        ice is **perfectly** slippery: no friction at all, and no air.
+        You give a block a shove across level ice and let go. Imagine there is
+        no friction and no air resistance.
 
-        Nothing is pushing the block any more. What happens to its speed?
+        What happens to its speed after your hand leaves it?
       `,
       shuffle: false,
       options: [
@@ -23,7 +23,10 @@ export default {
         { text: 'It keeps increasing' },
       ],
       answer: 1,
-      explain: 'It never changes. With nothing pushing forwards **and nothing pushing back**, the block glides on at the same speed for as long as the ice lasts. See for yourself on the next screen.',
+      explain: `
+        The ice pushes up as hard as gravity pulls down. With no force along
+        the ice the block keeps its speed and direction.
+      `,
     },
     {
       id: 'ice',
@@ -31,11 +34,12 @@ export default {
       graded: false,
       title: 'Less and less friction',
       text: `
-        A 2 kg block has been shoved and is sliding at 6 m/s. The only force
-        along the ice is friction.
+        A 2 kg block starts at 6 m/s on level ice. The slider sets the
+        backwards force on the sliding block. In each run this force stays
+        constant until the block stops.
 
-        **Press Go. Then turn the friction down, step by step, all the way to
-        zero**, running it again each time.
+        **Press Go** with 3 N. Read the speed after two seconds.
+        What would that reading be with no friction? Set 0 N and try it.
       `,
       widget: {
         type: 'force-cart', body: 'block', mass: 2, v0: 6, push: 0, friction: 3, frictionRange: [0, 4, 1],
@@ -48,10 +52,9 @@ export default {
       },
       solution: { friction: 0 },
       explain: `
-        The less friction, the further the block glides. With none at all, the
-        velocity line is perfectly flat: the block never slows down.
-
-        Nothing is pushing it along. Nothing needs to.
+        With 3 N of friction the block loses 1.5 m/s each second.
+        After 2 s it is moving at 3 m/s. With zero friction the graph stays
+        flat at 6 m/s for the whole run.
       `,
     },
     {
@@ -59,15 +62,18 @@ export default {
       type: 'info',
       title: "Newton's first law",
       text: `
-        An object keeps its velocity, both speed *and* direction, unless a
-        **net force** acts on it: a push or a pull that nothing else cancels.
+        A block sliding straight across level ice and a book resting on a table
+        have something in common. The forces on each can cancel out.
 
-        - At rest, it stays at rest.
-        - Moving, it keeps moving in a straight line at the same speed.
+        Newton’s first law says an object **keeps its velocity** unless a
+        **net force** acts on it. The net force is what remains when all
+        the pushes and pulls on that object are combined.
 
-        Things on Earth slow down because friction and air resistance are
-        **forces**, not because motion "runs out". Take those forces away and
-        the motion simply continues.
+        - With zero net force a book at rest stays at rest.
+        - A moving block keeps its speed **and direction**.
+
+        Even a car taking a bend at a steady speed needs a net force.
+        Its direction changes all the way round.
       `,
     },
     {
@@ -91,6 +97,9 @@ export default {
 
         If the forces cancel exactly, the net force is zero. They are
         **balanced**, and the velocity does not change.
+
+        A net force along the motion speeds the sledge up. A net force
+        against the motion slows it down while it still slides forwards.
       `,
       figure: forceDiagram([{ n: 70, dir: 'right', label: 'dog' }, { n: 20, dir: 'right', label: 'owner' }, { n: 30, dir: 'left', label: 'friction' }], { alt: 'A sledge pulled to the right with 70 newtons and 20 newtons, with 30 newtons of friction to the left.' }),
     },
@@ -186,21 +195,26 @@ export default {
       type: 'choice',
       review: true,
       gen: (rng) => {
-        const c = rng.pick([
-          { text: `A skydiver with her parachute open drifts down at a **steady** ${rng.pick([5, 6, 7])} m/s. Gravity pulls her down with ${rng.pick([600, 700, 800])} N.`, ask: 'How big is the air resistance pushing up on her?', other: 'gravity', extra: 'she would be falling faster and faster', less: 'she would be slowing down' },
-          { text: `A car cruises along a straight motorway at a **steady** ${rng.pick([25, 30])} m/s. Its engine drives it forwards with ${rng.pick([800, 900, 1000])} N.`, ask: 'How big are friction and air resistance together, pushing back on it?', other: 'the driving force', extra: 'the car would be speeding up', less: 'the car would be slowing down' },
-          { text: `A cyclist rides along a flat road at a **steady** ${rng.pick([7, 8, 9])} m/s, driving the bike forwards with ${rng.pick([30, 40, 50])} N.`, ask: 'How big are friction and air resistance together, pushing back on her?', other: 'the driving force', extra: 'she would be speeding up', less: 'she would be slowing down' },
-        ]);
-        const n = Number(/(\d+) N/.exec(c.text)[1]);
+        const weight = rng.pick([400, 600, 800]);
+        const down = rng.bool();
+        const direction = down ? 'down' : 'up';
+        const start = rng.pick([2, 3, 4]);
+        const end = start + rng.int(-1, 1);
+        const change = Math.sign(end - start);
+        const pull = down ? -change : change;
+        const trend = change > 0 ? 'speeds up' : change < 0 ? 'slows down' : 'keeps the same speed';
+        const reason = pull === 0
+          ? `The two forces balance at ${weight} N each way.`
+          : `The net force points ${pull > 0 ? 'up' : 'down'}. The ${pull > 0 ? 'cable pulls harder than gravity' : 'weight exceeds the cable pull'}.`;
         return {
-          text: `${c.text}\n\n${c.ask}`,
+          text: `A crate travels **${direction}** in a straight line on a cable. It starts at **${start} m/s** and two seconds later is moving **${direction} at ${end} m/s**. Two constant forces act on it. Gravity pulls down with ${weight} N. How hard does the cable pull up?`,
           options: [
-            { text: `Exactly ${n} N`, correct: true },
-            { text: `Less than ${n} N`, why: `Then ${c.other} would win and there would be a net force in the direction of motion: ${c.extra}. But the speed is steady.` },
-            { text: `More than ${n} N`, why: `Then the net force would point against the motion and ${c.less}. But the speed is steady.` },
-            { text: 'Zero', why: 'Then nothing would balance the other force, and the speed would keep changing.' },
+            { text: `Less than ${weight} N`, correct: pull < 0, why: 'A weaker pull would leave a net force downwards.' },
+            { text: `Exactly ${weight} N`, correct: pull === 0, why: 'Balanced forces would leave the velocity unchanged.' },
+            { text: `More than ${weight} N`, correct: pull > 0, why: 'A stronger pull would leave a net force upwards.' },
           ],
-          explain: `Steady speed in a straight line means zero net force, so the two forces must cancel exactly: ${n} N each way. A force is needed to *change* a velocity, not to keep one.`,
+          hints: ['Compare the two speeds. Does the crate need a net force along its motion, against it or neither?'],
+          explain: `The crate moves ${direction} and ${trend}. ${reason}`,
         };
       },
     },
@@ -239,7 +253,8 @@ export default {
         divided by the other: 3 N on 1 kg, 6 N on 2 kg, 9 N on 3 kg, 12 N on
         4 kg. Each time, push ÷ mass $= 3$.
 
-        Doubling the push doubles the acceleration. Doubling the mass halves it.
+        For a fixed mass, doubling the push doubles the acceleration. Keep
+        the push fixed and doubling the mass halves the acceleration.
       `,
     },
     {
@@ -247,7 +262,8 @@ export default {
       type: 'info',
       title: "Newton's second law",
       text: r`
-        That ratio, force ÷ mass, is the rule for all motion:
+        For an object of constant mass, acceleration points the same way as
+        the net force. Its size is net force divided by mass.
 
         $$ a = \frac{F_{\text{net}}}{m} \qquad \text{or} \qquad F_{\text{net}} = m \times a $$
 
@@ -290,7 +306,7 @@ export default {
             text: r`A net force of **${F} N** acts on ${c.thing} with a mass of **${m} kg**. What is the acceleration?`,
             answer: a,
             unit: 'm/s²',
-            wrong: [[F * m, 'Multiplying gives something enormous. More mass means *less* acceleration, so divide by the mass.'], [m / F, 'That is upside down: acceleration is net force ÷ mass.']],
+            wrong: [[F * m, 'Try the same push on twice the mass. It should give half the acceleration. Multiplying by mass would double it.'], [m / F, 'That is upside down: acceleration is net force ÷ mass.']],
             hints: [r`$a = \frac{F_{\text{net}}}{m}$`],
             explain: r`$a = \frac{F_{\text{net}}}{m} = \frac{${F}}{${m}} = ${a} \text{ m/s}^2$.`,
           };
@@ -372,7 +388,7 @@ export default {
       type: 'info',
       title: 'Mass and weight',
       text: r`
-        Everyday speech mixes these two up. Physics keeps them apart.
+        Take the same backpack to the Moon. You still have to get just as much mass moving, but you need less force to lift it at a steady speed.
 
         - **Mass**, in kilograms, says how hard an object is to speed up or
           slow down.
@@ -415,7 +431,7 @@ export default {
             `Weight = mass × ${G} N for every kilogram.`,
             r`Then $a = \frac{F_{\text{net}}}{m}$, with the weight as the net force.`,
           ],
-          explain: r`$\frac{${heavy.m * G}}{${heavy.m}} = ${G}$ and $\frac{${light.m * G}}{${light.m}} = ${G}$. The ${heavy.name} is pulled ${ratio} times harder, but it is also ${ratio} times harder to accelerate. The two effects cancel exactly, which is why everything falls together.`,
+          explain: r`$\frac{${heavy.m * G}}{${heavy.m}} = ${G}$ and $\frac{${light.m * G}}{${light.m}} = ${G}$. The ${heavy.name} is pulled ${ratio} times harder, but it is also ${ratio} times harder to accelerate. The two effects cancel exactly, so both objects have the same acceleration in free fall.`,
         };
       },
     },
@@ -430,11 +446,12 @@ export default {
         { text: 'A car cruising at a steady 30 m/s on a straight road', bucket: 0, why: 'Steady speed in a straight line: the driving force and the resistance cancel.' },
         { text: 'A block gliding across frictionless ice', bucket: 0, why: 'No forces along the ice at all, and its velocity never changes.' },
         { text: 'A lift rising at constant speed', bucket: 0, why: 'Constant speed: the cable pulls up exactly as hard as gravity pulls down.' },
+        { text: 'A car taking a bend at a steady 12 m/s', bucket: 1, why: 'Even at constant speed, changing direction changes velocity.' },
         { text: 'A sprinter speeding up at the start of a race', bucket: 1 },
         { text: 'A cyclist braking for a red light', bucket: 1, why: 'Slowing down is a change in velocity, so there must be a net force (backwards).' },
         { text: 'A stone just after it is dropped', bucket: 1, why: 'It is speeding up, pulled by its weight.' },
       ],
-      explain: 'Zero net force means the velocity is not changing: at rest **or** moving steadily in a straight line. Speeding up and slowing down both need a net force.',
+      explain: 'Zero net force means the velocity is not changing: at rest **or** moving steadily in a straight line. Speeding up, slowing down and turning all require a net force.',
     },
     {
       id: 'reflect',
@@ -446,20 +463,19 @@ export default {
         **How would you answer?**
       `,
       model: `
-        Pedalling is not what keeps the bike moving. It is what **cancels**
-        friction and air resistance, which are pushing backwards the whole time.
-        At a steady speed the forward force and the backward forces are equal, so
-        the net force is zero, exactly as Newton's first law says. Stop
-        pedalling and the backward forces are left unbalanced: *that* net force
-        is what slows you down.
+        Pedalling makes up for the backwards forces from the road and air.
+        On a level, straight road at a steady speed these forces balance the
+        forward push, so the net force is zero. Stop pedalling and the
+        backwards forces slow the bike down. With no resistance, it would
+        coast at the same speed.
       `,
     },
   ],
   recap: [
-    '**First law:** with no net force, velocity does not change. Rest stays rest; motion stays the same motion.',
+    '**First law:** with no net force, velocity does not change. Turning at a steady speed changes velocity.',
     'The **net force** is the sum of all the forces, with opposite directions cancelling.',
-    'Balanced forces mean steady velocity, not necessarily rest.',
-    r`**Second law:** $a = \frac{F_{\text{net}}}{m}$. More force, more acceleration; more mass, less.`,
+    'Weight is the pull of gravity in newtons. Mass is measured in kilograms.',
+    r`**Second law:** $a = \frac{F_{\text{net}}}{m}$. At a fixed net force, twice the mass means half the acceleration.`,
   ],
   next: 'Next: launch something sideways and see two motions happen at once.',
 };

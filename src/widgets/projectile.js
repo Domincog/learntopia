@@ -1,5 +1,5 @@
 /**
- * projectile — fire a ball and watch two independent motions happen at once:
+ * projectile — follow a ball and watch two independent motions happen at once:
  * steady sideways, accelerating downwards. Strobe images mark where the ball
  * is at equal time steps. Optionally a second ball is dropped at the same
  * moment, a target waits on the ground, and "shadows" on the ground and on a
@@ -24,13 +24,13 @@
  * }
  *
  * State: { angle, speed, launched, range, time, peak, dropTime, hit, miss, error, shots, best }
- *   launched — the current settings have been fired
+ *   launched — the current settings have been tried
  *   range    — horizontal distance to the landing point (m)
  *   time     — time in the air (s);  peak — greatest height above the ground (m)
  *   dropTime — time the dropped ball takes (null without one)
  *   hit      — the ball lands on the target;  miss — 'short' | 'long' | null
  *   error    — range minus the target's centre (m)
- *   shots    — every shot fired so far: [{ angle, speed, range }]
+ *   shots    — every flight so far: [{ angle, speed, range }]
  *   best     — the longest of them
  * The facts always describe the *current* settings; they do not wait for the animation.
  *
@@ -103,7 +103,7 @@ export default function create(spec, env) {
   const X = (m) => padL + m * k;
   const Y = (m) => GROUND - R - m * k;                                     // ball centre for a height in metres
 
-  const fr = frame({ width: W, height: H, compact: env.compact, label: spec.alt || 'A ball launcher' });
+  const fr = frame({ width: W, height: H, compact: env.compact, label: spec.alt || 'Motion of a ball' });
   const { svg } = fr;
   const clip = clipTo(svg, { left: 0, top: 0, iw: W, ih: GROUND + 1 });
 
@@ -160,13 +160,11 @@ export default function create(spec, env) {
 
   if (spec.shadows) svg.appendChild(s('line', { x1: X(0) - 26, x2: X(0) - 26, y1: GROUND, y2: h0 > 0 ? Y(h0) : 10, stroke: 'var(--ink-3)', 'stroke-width': 2, 'stroke-linecap': 'round' }));
 
-  // launcher barrel (ground launches) and the balls
-  let barrel = null;
-  if (h0 === 0) {
-    barrel = s('rect', { x: -4, y: -7, width: 34, height: 14, rx: 5, fill: 'var(--ink-2)', stroke: 'var(--ink)', 'stroke-width': 2.5 });
-    svg.appendChild(barrel);
-    svg.appendChild(s('circle', { cx: X(0), cy: GROUND - R, r: 11, fill: 'var(--ink-2)', stroke: 'var(--ink)', 'stroke-width': 2.5 }));
-  }
+  // Show the direction of a kick while choosing the angle.
+  const direction = h0 === 0 && !isStatic
+    ? s('path', { d: 'M12 0H58M48 -7L58 0L48 7', fill: 'none', stroke: hue('blue'), 'stroke-width': 3.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })
+    : null;
+  if (direction) svg.appendChild(direction);
   const dropBall = spec.dropBall && h0 > 0
     ? s('circle', { r: R, fill: hue('teal'), stroke: 'var(--ink)', 'stroke-width': 2.5 })
     : null;
@@ -195,7 +193,7 @@ export default function create(spec, env) {
       sliders.speed = sliderRow({ label: 'speed', min: speedRange[0], max: speedRange[1], step: speedRange[2] || 1, value: speed, color: 'blue', unit: 'm/s', onInput: (val) => { speed = val; changed(); } });
       fr.controls.appendChild(sliders.speed.el);
     }
-    goBtn = button(dropBall ? 'Fire and drop' : 'Launch', () => go(true), { icon: 'rocket', variant: 'primary' });
+    goBtn = button(dropBall ? 'Release both' : 'Play', () => go(true), { icon: 'play', variant: 'primary' });
     resetBtn = button('Clear', () => {
       if (readOnly) return;
       anim.stop();
@@ -221,7 +219,7 @@ export default function create(spec, env) {
     const f = flight();
     const where = `It lands ${formatNumber(f.range, 1)} m away after ${formatNumber(f.time, 2)} s`;
     if (X(f.range) > W) return `${where}: out of the picture.`;
-    if (!target) return dropBall ? `Both balls land after ${formatNumber(f.time, 2)} s. The fired one is ${formatNumber(f.range, 1)} m away.` : `${where}.`;
+    if (!target) return dropBall ? `Both balls land after ${formatNumber(f.time, 2)} s. The orange ball is ${formatNumber(f.range, 1)} m away.` : `${where}.`;
     const v = verdict(f.range);
     if (v.hit) return `${where}: on the target.`;
     return `${where}: ${formatNumber(Math.abs(v.error), 1)} m ${v.miss === 'short' ? 'short of' : 'beyond'} the target.`;
@@ -268,7 +266,10 @@ export default function create(spec, env) {
       dropBall.setAttribute('cy', Y(Math.max(0, h0 - 0.5 * g * td * td)));
     }
     if (ledge) ledge.setAttribute('visibility', now > 0 ? 'hidden' : 'visible');
-    if (barrel) barrel.setAttribute('transform', `translate(${X(0)} ${GROUND - R}) rotate(${-angle})`);
+    if (direction) {
+      direction.setAttribute('transform', `translate(${X(0)} ${GROUND - R}) rotate(${-angle})`);
+      direction.setAttribute('visibility', active ? 'hidden' : 'visible');
+    }
 
     clear(gGuides); clear(gPath); clear(gGhosts); clear(gLabels); clear(gOldShots);
 
@@ -318,10 +319,10 @@ export default function create(spec, env) {
     roTime.set(landed ? `${formatNumber(f.time, 2)} s` : '—');
     roRange.set(landed ? `${formatNumber(f.range, 1)} m` : '—');
     roPeak.set(landed ? `${formatNumber(f.peak, 1)} m` : '—');
-    if (goBtn) goBtn.lastChild.textContent = dropBall ? (landed ? 'Again' : 'Fire and drop') : (landed ? 'Launch again' : 'Launch');
+    if (goBtn) goBtn.lastChild.textContent = dropBall ? (landed ? 'Again' : 'Release both') : (landed ? 'Play again' : 'Play');
     if (resetBtn) resetBtn.disabled = readOnly || !shots.length;
     if (!isStatic) {
-      svg.setAttribute('aria-label', `${spec.alt || 'A ball launcher'}. Angle ${formatNumber(angle, 0)} degrees, speed ${formatNumber(speed, 1)} metres per second${h0 ? `, from ${formatNumber(h0, 1)} metres up` : ''}.${landed ? ` ${describe()}` : ''}`);
+      svg.setAttribute('aria-label', `${spec.alt || 'Motion of a ball'}. Angle ${formatNumber(angle, 0)} degrees, speed ${formatNumber(speed, 1)} metres per second${h0 ? `, from ${formatNumber(h0, 1)} metres up` : ''}.${landed ? ` ${describe()}` : ''}`);
     }
   }
 
@@ -374,5 +375,5 @@ export default function create(spec, env) {
 
 export const examples = [
   { title: 'projectile — hit the target', spec: { type: 'projectile', angle: 30, speed: 20, angleRange: [10, 80, 5], speedRange: [10, 30, 5], target: { x: 40, width: 3 }, world: [100, 48] } },
-  { title: 'projectile — dropped and fired from a cliff', spec: { type: 'projectile', height: 20, angle: 0, speed: 10, speedRange: [5, 25, 5], dropBall: true, world: [56, 24] } },
+  { title: 'projectile — two balls released from a ledge', spec: { type: 'projectile', height: 20, angle: 0, speed: 10, speedRange: [5, 25, 5], dropBall: true, world: [56, 24] } },
 ];

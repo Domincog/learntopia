@@ -81,10 +81,13 @@ export function choiceLengths(options) {
   const others = lengths.filter((_, i) => i !== key);
   const best = lengths[key];
   const next = Math.max(...others);
+  const shortest = Math.min(...others);
+  const share = 1 / lengths.filter(n => n === best).length;
   return {
     chance: 1 / options.length,
-    longest: best < next ? 0 : 1 / lengths.filter(n => n === best).length,
-    inspect: best >= next + 12 && best >= 1.25 * next,
+    longest: best < next ? 0 : share,
+    shortest: best > shortest ? 0 : share,
+    inspect: (best >= next + 12 && best >= 1.25 * next) || (shortest >= best + 12 && shortest >= 1.25 * best),
   };
 }
 
@@ -105,14 +108,14 @@ async function lookForCues(courses, reviews) {
         if (!samples.length) continue;
         const inspect = average(samples, 'inspect') >= 0.5;
         if (inspect) console.log(`${course.id}/${lesson.id}/${raw.id}`);
-        results.push({ inspect, longest: average(samples, 'longest'), chance: average(samples, 'chance') });
+        results.push({ inspect, longest: average(samples, 'longest'), shortest: average(samples, 'shortest'), chance: average(samples, 'chance') });
       }
     }
   }
   if (!results.length) return console.log('No eligible questions.');
   const pct = key => (average(results, key) * 100).toFixed(1) + '%';
   console.log(`${results.length} single-answer questions, ${results.filter(r => r.inspect).length} to inspect`);
-  console.log(`Always choose the longest option ${pct('longest')} · Uniform guess ${pct('chance')}`);
+  console.log(`Always choose the longest option ${pct('longest')} · Shortest ${pct('shortest')} · Uniform guess ${pct('chance')}`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

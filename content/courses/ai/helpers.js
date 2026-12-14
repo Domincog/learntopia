@@ -45,7 +45,7 @@ export const SOUR_MANGOES = [
 ];
 
 /** The first batch with one odd mango: ripe, but sitting deep among the unripe ones. No line gets all 16. */
-export const MESSY_MANGOES = MANGOES.map((p) => (p[0] === 3 && p[1] === 5 ? [3, 4, 1] : p));
+export const MESSY_MANGOES = MANGOES.map((p) => (p[0] === 3 && p[1] === 5 ? [3, 3.4, 1] : p));
 
 /** A neuron-lab figure for fruit. */
 export const fruitLab = (points, extra = {}) => ({
@@ -68,6 +68,10 @@ export const PLANTS = [
   [1, 5.5, 0], [2, 8, 0], [3.5, 7.5, 0], [4.6, 9.2, 0],
   [5.5, 1.5, 0], [7, 3, 0], [8.5, 1.2, 0], [9, 4.6, 0],
 ];
+
+// Four disjoint sets of points from PLANTS. In each set the segment
+// joining two circles crosses the segment joining two squares.
+export const PLANT_CROSSES = [[1, 4, 8, 13], [0, 5, 9, 12], [3, 6, 10, 15], [2, 7, 11, 14]];
 
 const PLANT_NAMES = { xLabel: 'sunlight', yLabel: 'water', classes: ['struggles', 'thrives'] };
 

@@ -174,7 +174,7 @@ const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
  *   });
  *   parent.appendChild(hd.el);
  *
- * Arrow keys move it by `keyStep` pixels (Shift = ×5), so every draggable
+ * Arrow keys move by `keyStep` pixels (`keyStepY` vertically, Shift = ×5), so every draggable
  * thing is also usable from the keyboard.
  */
 export function handle(svg, opts) {
@@ -230,7 +230,8 @@ export function handle(svg, opts) {
   };
   const key = (ev) => {
     if (!enabled) return;
-    const step = keyStep * (ev.shiftKey ? 5 : 1);
+    const vertical = ev.key === 'ArrowUp' || ev.key === 'ArrowDown';
+    const step = (vertical ? (opts.keyStepY ?? keyStep) : keyStep) * (ev.shiftKey ? 5 : 1);
     let dx = 0;
     let dy = 0;
     if (ev.key === 'ArrowLeft') dx = -step;
@@ -243,6 +244,12 @@ export function handle(svg, opts) {
     onMove(x + dx, y + dy, ev);
     onEnd();
   };
+  // Chromium can ignore touch-action on the SVG group and cancel a
+  // vertical drag to scroll the page. Keep taps and off-handle pans native.
+  const touchMove = (ev) => {
+    if (drag && ev.touches.length === 1 && ev.cancelable) ev.preventDefault();
+  };
+  g.addEventListener('touchmove', touchMove, { passive: false });
   g.addEventListener('pointerdown', down);
   g.addEventListener('pointermove', move);
   g.addEventListener('pointerup', up);
@@ -259,6 +266,7 @@ export function handle(svg, opts) {
     setEnabled(v) { enabled = !!v; g.setAttribute('tabindex', enabled ? '0' : '-1'); g.style.pointerEvents = enabled ? '' : 'none'; },
     setColor(c) { dot.setAttribute('fill', hue(c)); },
     destroy() {
+      g.removeEventListener('touchmove', touchMove);
       g.removeEventListener('pointerdown', down);
       g.removeEventListener('pointermove', move);
       g.removeEventListener('pointerup', up);

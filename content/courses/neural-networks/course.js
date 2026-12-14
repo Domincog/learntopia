@@ -1,13 +1,13 @@
 export default {
   id: 'neural-networks',
   title: 'Inside Neural Networks',
-  tagline: 'How modern AI actually works, one mechanism at a time.',
+  tagline: 'Trace a prediction from its inputs to its loss, then train the network.',
   category: 'data',
   level: 'Advanced',
   color: 'violet',
   cover: 'layers',
   requires: ['ai', 'linear-algebra'],
-  description: 'How AI Learns showed the big picture. This course opens the machinery: what a bend in a neuron buys you, how a network scores its own guesses, how blame flows backwards to every weight, and the two ideas behind language models: meaning as coordinates, and attention.',
+  description: 'Work through a small network by hand. Turn scores into probabilities, find how each weight affects the loss and decide when to stop training. Then use vectors and attention to see how a language model uses context.',
   outcomes: [
     'Explain why networks need a non-linear step, and build shapes out of ReLU bends',
     'Turn raw scores into probabilities and measure a prediction with cross-entropy',
@@ -20,22 +20,22 @@ export default {
     {
       title: 'What a network computes',
       lessons: [
-        { id: 'activation-functions', title: 'Bending the Line', summary: 'Without a bend, a hundred layers are no better than one. Build curves from ReLU pieces.', minutes: 18 },
-        { id: 'scores-to-probabilities', title: 'Scoring a Guess', summary: 'Softmax turns scores into probabilities. Cross-entropy says how wrong they were.', minutes: 19 },
+        { id: 'activation-functions', title: 'Bending the Line', summary: 'Without a bend, a hundred layers are no better than one. Build curves from ReLU pieces.', minutes: 19 },
+        { id: 'scores-to-probabilities', title: 'Scoring a Guess', summary: 'Softmax turns scores into probabilities. Cross-entropy says how wrong they were.', minutes: 18 },
       ],
     },
     {
       title: 'How it learns',
       lessons: [
-        { id: 'backpropagation', title: 'Passing the Blame Backwards', summary: 'The chain rule, applied layer by layer, tells every weight which way to move.', minutes: 21 },
-        { id: 'training-in-practice', title: 'The Art of Training', summary: 'Batches, learning rates, validation curves and knowing when to stop.', minutes: 18 },
+        { id: 'backpropagation', title: 'How Backpropagation Works', summary: 'Use the chain rule to find how the loss responds to each weight, including weights that affect more than one path.', minutes: 24 },
+        { id: 'training-in-practice', title: 'The Art of Training', summary: 'Batches, learning rates, validation curves and knowing when to stop.', minutes: 19 },
       ],
     },
     {
       title: 'How language models work',
       lessons: [
-        { id: 'embeddings', title: 'Meaning as Coordinates', summary: 'Give every word a position in space, and words used alike end up close together.', minutes: 18 },
-        { id: 'attention', title: 'What to Look At', summary: 'Each token scores all the others, and takes in a weighted average of them.', minutes: 20 },
+        { id: 'embeddings', title: 'Meaning as Coordinates', summary: 'Look up a token’s vector, update its coordinates and test what a nearby word can tell you.', minutes: 17 },
+        { id: 'attention', title: 'How Attention Uses Context', summary: 'Calculate a mix of token vectors and check which words a next-token model can see.', minutes: 19 },
       ],
     },
   ],

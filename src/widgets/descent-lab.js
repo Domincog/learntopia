@@ -13,6 +13,7 @@
  *   drag: false,                   // true: drag the ball (or use the arrow keys) to choose another start
  *   snap: 0.25,                    // grid for dragging
  *   burst: 0,                      // n > 0 adds a "Run n steps" button
+ *   restartOnRate: false,          // true: compare fixed-rate trials from the same start
  *   roll: false,                   // true adds a "Roll" button: keep stepping until the ball settles (40 steps at most)
  *   flat: 0.1,                     // the ball counts as settled when the slope is closer to zero than this
  *   preview: true,                 // show where the next step would land
@@ -172,7 +173,13 @@ export default function create(spec, env) {
   if (rateDef && interactive) {
     slider = sliderRow({
       label: spec.rateLabel || 'learning rate', min: rateDef.min, max: rateDef.max, step: rateDef.step, value: rate, color: 'green',
-      onInput: (v) => { rate = v; render(); env.onChange(getState()); },
+      onInput: (v) => {
+        if (readOnly || v === rate) return;
+        if (spec.restartOnRate) restart();
+        rate = v;
+        render();
+        env.onChange(getState());
+      },
     });
     fr.controls.appendChild(slider.el);
   }
@@ -181,13 +188,14 @@ export default function create(spec, env) {
   const buttons = [];
   const syncButtons = () => {
     const busy = !!timer;
-    buttons.forEach((btn) => { btn.disabled = readOnly || busy || (btn.dataset.kind !== 'reset' && (escaped || path.length > MAX_STEPS)); });
+    const finished = escaped || isSettled() || path.length > MAX_STEPS;
+    buttons.forEach((btn) => { btn.disabled = readOnly || busy || (btn.dataset.kind !== 'reset' && finished); });
     if (slider) slider.setDisabled(readOnly || busy);
   };
   function after() {
     render();
     if (escaped) env.announce('The step was so large that the ball left the chart.');
-    else if (isSettled()) env.announce(`The ball has settled after ${path.length - 1} steps.`);
+    else if (isSettled()) env.announce(`The ball has settled after ${path.length - 1} ${path.length === 2 ? 'step' : 'steps'}.`);
     env.onChange(getState());
   }
   function run(count, untilSettled) {
@@ -269,9 +277,9 @@ export default function create(spec, env) {
     roError.set(escaped ? '—' : f(w));
     rule.classList.toggle('is-off', escaped);
     if (escaped) rule.textContent = 'That step was too big: the ball has left the chart.';
-    else if (settled) rule.innerHTML = `Slope ≈ 0, so the steps have shrunk to nothing. Weight <span class="is-new">${fmt(w)}</span>.`;
-    else rule.innerHTML = `next weight = ${fmt(w)} − <span class="is-rate">${fmt(rate)}</span> × <span class="is-slope">${paren(g)}</span> = <span class="is-new">${fmt(next)}</span>`;
-    svg.setAttribute('aria-label', `${spec.alt ? spec.alt + ' ' : ''}Weight ${fmt(w)}, error ${escaped ? 'off the chart' : fmt(f(w))}, slope ${escaped ? 'unknown' : fmt(g)}, after ${path.length - 1} steps.${settled ? ' The ball has settled.' : ''}`);
+    else if (settled) rule.innerHTML = `Close enough to stop. Weight <span class="is-new">${fmt(w)}</span>.`;
+    else rule.innerHTML = `next weight ≈ ${fmt(w)} − <span class="is-rate">${fmt(rate)}</span> × <span class="is-slope">${paren(g)}</span> ≈ <span class="is-new">${fmt(next)}</span>`;
+    svg.setAttribute('aria-label', `${spec.alt ? spec.alt + ' ' : ''}Weight ${fmt(w)}, error ${escaped ? 'off the chart' : fmt(f(w))}, slope ${escaped ? 'unknown' : fmt(g)}, after ${path.length - 1} ${path.length === 2 ? 'step' : 'steps'}.${settled ? ' The ball has settled.' : ''}`);
     syncButtons();
   }
 

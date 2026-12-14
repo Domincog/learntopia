@@ -104,6 +104,8 @@ export default function create(spec, env) {
     const i = clamp(Math.floor(time / stageLen + 1e-9), 0, vels.length - 1);
     return pos[i] + vels[i] * (time - i * stageLen);
   }
+  const describeTrip = (positions) => positions.map((x, i) => `${stageLen * i} s, ${formatNumber(x, 2)} m`).join('; ');
+  const targetLabel = target ? ` Dashed target (time, position): ${describeTrip(trip(target).pos)}.` : '';
   const endTime = () => { const { crash } = trip(v); return crash ? crash.t : duration; };
 
   /* ------------------------------------------------------------ drawing */
@@ -347,7 +349,7 @@ export default function create(spec, env) {
       });
       goBtn.lastChild.textContent = played && !moving ? 'Go again' : 'Go';
       resetBtn.disabled = readOnly;
-      svg.setAttribute('aria-label', `${spec.alt || 'Position–time graph with a cart on a track'}. Stage velocities: ${v.map((val) => `${formatNumber(val, 2)} metres per second`).join(', ')}.${played ? ` The cart ${crash ? 'hit the end of the track' : `finished at ${formatNumber(pos[n], 1)} metres`}.` : ''}`);
+      svg.setAttribute('aria-label', `${spec.alt || 'Position–time graph with a cart on a track'}.${targetLabel} Stage velocities: ${v.map((val) => `${formatNumber(val, 2)} metres per second`).join(', ')}.${played ? ` The cart ${crash ? 'hit the end of the track' : `passed these marks (time, position): ${describeTrip(pos)}`}.` : ''}`);
     }
   }
 

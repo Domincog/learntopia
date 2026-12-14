@@ -49,12 +49,25 @@
  * setState accepts { rate, batch, decay, epoch }, { run: true } (train with the settings just given) and
  * { runs: [{ rate, batch, decay }, …] } (make these runs one after the other).
  */
-import { frame, sliderRow, readout, button, hue, s, clamp, tidy, loop, formatNumber, addStyles } from './kit.js';
+import { frame, h, sliderRow, readout, button, hue, s, clamp, tidy, loop, formatNumber, addStyles } from './kit.js';
 import { reducedMotion } from '../core/dom.js';
 import { play } from '../core/audio.js';
 
 addStyles('loss-curves', `
   .widget-loss-curves .lc-note { text-align: center; font-size: var(--fs-sm); color: var(--ink-2); font-weight: 600; min-height: 1.5em; }
+  .widget-loss-curves .lc-panels { display: grid; grid-template-columns: 412fr 248fr; align-items: center; }
+  .widget-loss-curves .lc-trials { text-align: left; font-size: var(--fs-sm); line-height: 1.5; font-variant-numeric: tabular-nums; }
+  .widget-loss-curves .lc-trials:empty { display: none; }
+  .widget-loss-curves .lc-trials > div { padding: var(--s2); border-top: 1px solid var(--edge); }
+  .widget-loss-curves .lc-trials strong { display: block; }
+  @container wcanvas (max-width: 540px) {
+    .widget-loss-curves .lc-panels { grid-template-columns: 1fr; }
+    .widget-loss-curves .lc-fit { max-width: 212px; justify-self: center; }
+  }
+  @container wcanvas (max-width: 369px) {
+    .widget-loss-curves .w-canvas :is(.tick-label, .fig-label-sm, .axis-label) { font-size: 18px; }
+    .widget-loss-curves .w-canvas .lc-fit :is(.tick-label, .axis-label) { font-size: 15px; }
+  }
   .widget-loss-curves .lc-note.is-bad { color: var(--red-text); }
 `);
 
@@ -225,8 +238,14 @@ export default function create(spec, env) {
   /* -------------------------------------------------------------- drawing */
   const fr = frame({ width: showFit ? W : 440, height: H, compact: env.compact, maxWidth: showFit ? 680 : 520, label: spec.alt || 'Loss curves of a training run' });
   const { svg } = fr;
-  const C = { l: 46, r: showFit ? 392 : 426, t: 16, b: H - 40 };            // the loss chart
-  const F = { l: 432, r: W - 12, t: 34, b: H - 40 };                         // the fit panel
+  const C = { l: 46, r: showFit ? 388 : 415, t: 16, b: H - 50 };            // the loss chart
+  const F = { l: 432, r: W - 20, t: 34, b: H - 50 };                         // the fit panel
+  const fit = s('svg.lc-fit', { viewBox: '392 0 248 300', role: 'img', 'aria-label':
+    `Predicted harvest in kg by litres of water per week. Circles show training plants.${showVal ? ' Diamonds show validation plants.' : ''}` });
+  if (showFit) {
+    svg.setAttribute('viewBox', '0 0 412 300');
+    fr.canvas.appendChild(h('div.lc-panels', svg, fit));
+  }
   const ex = (e) => C.l + (e / epochs) * (C.r - C.l);
   const ly = (v) => C.b - (clamp(v, 0, yMax * 1.2) / yMax) * (C.b - C.t);
   const fx = (x) => F.l + (x / 10) * (F.r - F.l);
@@ -241,11 +260,11 @@ export default function create(spec, env) {
   const xTick = epochs <= 100 ? 20 : epochs <= 300 ? 100 : 200;
   for (let e = 0; e <= epochs; e += xTick) {
     gAxes.appendChild(s('line.grid-line', { x1: ex(e), x2: ex(e), y1: C.t, y2: C.b }));
-    gAxes.appendChild(s('text.tick-label', { x: ex(e), y: C.b + 16, 'text-anchor': 'middle' }, String(e)));
+    gAxes.appendChild(s('text.tick-label', { x: ex(e), y: C.b + 21, 'text-anchor': 'middle' }, String(e)));
   }
   gAxes.appendChild(s('line.axis-line', { x1: C.l, x2: C.r, y1: C.b, y2: C.b }));
   gAxes.appendChild(s('line.axis-line', { x1: C.l, x2: C.l, y1: C.t, y2: C.b }));
-  gAxes.appendChild(s('text.axis-label', { x: C.r, y: H - 6, 'text-anchor': 'end' }, 'epochs'));
+  gAxes.appendChild(s('text.axis-label', { x: C.r, y: H - 8, 'text-anchor': 'end' }, 'epochs'));
   gAxes.appendChild(s('text.axis-label', { x: C.l + 8, y: C.t + 10 }, 'loss'));
   svg.appendChild(gAxes);
   if (goal != null) {
@@ -255,12 +274,12 @@ export default function create(spec, env) {
   // legend: line style as well as colour
   const legendY = C.t + 12;
   const legend = s('g');
-  const lx = C.r - (showVal ? 196 : 96);
+  const lx = C.r - (showVal ? 226 : 112);
   legend.appendChild(s('line', { x1: lx, x2: lx + 24, y1: legendY, y2: legendY, stroke: hue('blue'), 'stroke-width': 3.5, 'stroke-linecap': 'round' }));
   legend.appendChild(s('text', { class: 'fig-label-sm', x: lx + 30, y: legendY + 4 }, 'training'));
   if (showVal) {
-    legend.appendChild(s('line', { x1: lx + 98, x2: lx + 122, y1: legendY, y2: legendY, stroke: hue('orange'), 'stroke-width': 3.5, 'stroke-dasharray': '7 5' }));
-    legend.appendChild(s('text', { class: 'fig-label-sm', x: lx + 128, y: legendY + 4 }, 'validation'));
+    legend.appendChild(s('line', { x1: lx + 110, x2: lx + 134, y1: legendY, y2: legendY, stroke: hue('orange'), 'stroke-width': 3.5, 'stroke-dasharray': '7 5' }));
+    legend.appendChild(s('text', { class: 'fig-label-sm', x: lx + 140, y: legendY + 4 }, 'validation'));
   }
   const clipId = `lc-clip-${Math.round(C.r)}-${++clipCount}`;
   const clipRect = s('rect', { x: C.l, y: C.t - 4, width: C.r - C.l, height: C.b - C.t + 8 });
@@ -270,17 +289,37 @@ export default function create(spec, env) {
   svg.append(gCurves, legend, gMarks);
   const gFit = s('g');
   if (showFit) {
-    svg.appendChild(s('rect', { x: F.l, y: F.t, width: F.r - F.l, height: F.b - F.t, rx: 8, fill: 'none', stroke: 'var(--hair)', 'stroke-width': 2 }));
-    svg.appendChild(s('text.axis-label', { x: F.r, y: H - 6, 'text-anchor': 'end' }, 'water'));
-    svg.appendChild(s('text.axis-label', { x: F.l, y: F.t - 10 }, 'harvest'));
-    svg.appendChild(gFit);
+    fit.appendChild(s('rect', { x: F.l, y: F.t, width: F.r - F.l, height: F.b - F.t, rx: 8, fill: 'none', stroke: 'var(--hair)', 'stroke-width': 2 }));
+    fit.appendChild(s('text.axis-label', { x: F.r, y: H - 8, 'text-anchor': 'end' }, 'water (L/week)'));
+    fit.appendChild(s('text.axis-label', { x: F.l, y: F.t - 12 }, 'harvest (kg)'));
+    for (const n of [0, 5, 10]) {
+      fit.appendChild(s('text.tick-label', { x: fx(n), y: F.b + 20, 'text-anchor': 'middle' }, String(n)));
+      fit.appendChild(s('text.tick-label', { x: F.l - 8, y: fy(n) + 5, 'text-anchor': 'end' }, String(n)));
+    }
+    fit.appendChild(gFit);
   }
 
   const note = document.createElement('div');
   note.className = 'lc-note';
   if (!env.compact) fr.el.insertBefore(note, fr.readouts);
-  const roTrain = readout('training loss', { digits: 2, color: 'blue' });
-  const roVal = readout('validation loss', { digits: 2, color: 'orange' });
+  const trials = h('div.lc-trials');
+  if (!isStatic && !withStop && goal != null) fr.el.insertBefore(trials, fr.controls);
+  // The chart only fits losses up to yMax. Keep actual peaks and first crossings
+  // available for comparison, including when a curve leaves the picture.
+  function reportRun({ settings, facts, run }, label) {
+    const details = [`rate ${formatNumber(settings.rate, 3)}`, `batch ${settings.batch}`];
+    if (decayToggle) details.push(settings.decay ? 'halving' : 'constant');
+    const summary = facts.diverged
+      ? 'Stopped above the loss limit.'
+      : [
+        facts.reached == null ? 'Goal missed.' : `First below ${formatNumber(goal, 3)} at epoch ${facts.reached}.`,
+        ...(rateDef ? [`Start ${formatNumber(run.train[0], 3)}, peak after start ${formatNumber(facts.peak, 3)}.`] : []),
+        ...(decayToggle ? [`Loss rose ${facts.lateBumps} times in the last 100 epochs.`] : []),
+      ].join(' ');
+    return h('div', h('strong', `${label} · ${details.join(' · ')}`), summary);
+  }
+  const roTrain = readout('training loss', { digits: withStop ? 4 : 2, color: 'blue' });
+  const roVal = readout('validation loss', { digits: withStop ? 4 : 2, color: 'orange' });
   if (!env.compact) { fr.readouts.appendChild(roTrain.el); if (showVal) fr.readouts.appendChild(roVal.el); }
 
   const pathOf = (values, upTo) => {
@@ -316,8 +355,8 @@ export default function create(spec, env) {
         GRID.forEach((x, i) => { d += `${i ? 'L' : 'M'}${fx(x).toFixed(1)} ${fy(curve[i]).toFixed(1)}`; });
         gFit.appendChild(s('path', { d, fill: 'none', stroke: hue('violet'), 'stroke-width': 3.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', opacity: live ? 1 : 0.4 }));
       }
-      roTrain.set(run.train[at]);
-      roVal.set(run.val[at]);
+      roTrain.set(live && !facts.diverged ? run.train[at] : '—');
+      roVal.set(live && !facts.diverged ? run.val[at] : '—');
     } else {
       roTrain.set('—');
       roVal.set('—');
@@ -333,8 +372,17 @@ export default function create(spec, env) {
     else if (current.facts.diverged) { note.textContent = `The loss passed 1000 after ${current.facts.length + 1} ${current.facts.length === 0 ? 'epoch' : 'epochs'}: training was stopped.`; note.classList.add('is-bad'); }
     else if (withStop) note.textContent = `Epoch ${Math.min(epoch, current.facts.length)} of ${current.facts.length}`;
     else note.textContent = `${current.facts.length} epochs, ${Math.ceil(TRAIN.length / batch)} ${Math.ceil(TRAIN.length / batch) === 1 ? 'step' : 'steps'} in each`;
+    if (trials.parentElement && current && (shown >= epochs || !live)) {
+      trials.replaceChildren(reportRun(current, live ? 'Current' : 'Last run'), ...(previous ? [reportRun(previous, 'Previous')] : []));
+    } else trials.replaceChildren();
     const st = getState();
-    svg.setAttribute('aria-label', `${spec.alt ? `${spec.alt} ` : ''}${!current ? 'No run yet.' : st.diverged ? 'The loss blew up.' : `Training loss ended at ${formatNumber(st.finalTrain, 2)}${showVal ? `, validation loss at ${formatNumber(st.finalVal, 2)}, lowest at epoch ${st.bestEpoch}` : ''}.`}`);
+    let description = 'No run yet.';
+    if (current) {
+      description = !live ? 'The settings have changed. Train again.' : st.diverged ? 'Training stopped above the loss limit.'
+        : withStop ? `Epoch ${st.epoch}. Training loss ${formatNumber(st.trainAt, 4)}. Validation loss ${formatNumber(st.valAt, 4)}.`
+          : `Training loss ended at ${formatNumber(st.finalTrain, 2)}${showVal ? `, validation loss at ${formatNumber(st.finalVal, 2)}` : ''}.`;
+    }
+    svg.setAttribute('aria-label', [spec.alt, description].filter(Boolean).join(' '));
   }
 
   /* ------------------------------------------------------------- controls */

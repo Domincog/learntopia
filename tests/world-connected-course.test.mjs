@@ -973,11 +973,11 @@ test('photo steps: the right part of each picture is accepted, the other parts a
   assert.ok(Math.hypot(ren.solution.point.x - v.x, (ren.solution.point.y - v.y) / (ren.widget.width / ren.widget.height)) < v.r, 'the solution point lies inside the ring');
 });
 
-test('Newton\'s cannon: any shot that lands is sent back, any orbit is accepted', () => {
+test('Newton and gravitation: distinguish a satellite orbit from a path to the surface', () => {
   const s = one('new-science', 'newton');
-  assert.equal(s.widget.type, 'orbit-cannon');
+  assert.equal(s.widget.type, 'satellite-orbit');
   const [lo, hi, st] = s.widget.speedRange;
-  // closed form for this widget's mountain (882 km) and planet (6400 km, g = 10): the ball lands when its lowest point is below the ground
+  // closed form for this widget's starting height (882 km) and planet (6400 km, g = 10): the ball lands when its lowest point is below the ground
   const R = 6400e3;
   const r0 = R + 882e3;
   const mu = 10 * R * R;
@@ -995,7 +995,7 @@ test('Newton\'s cannon: any shot that lands is sent back, any orbit is accepted'
     const state = { speed: v, launched: true, lands: lands(v), orbits: !lands(v) };
     if (state.lands) assert.ok(isMessage(s.check(state)), `${v} km/s lands and is sent back`);
     else { assert.equal(s.check(state), true, `${v} km/s stays up and is accepted`); orbits++; }
-    assert.ok(isMessage(s.check({ ...state, launched: false })), 'nothing counts until the cannon is fired');
+    assert.ok(isMessage(s.check({ ...state, launched: false })), 'nothing counts before the satellite moves');
   }
   assert.ok(orbits >= 1 && orbits <= 3, `${orbits} of the slider's speeds give an orbit`);
   assert.equal(lands(s.solution.speed), false, 'the solution speed is an orbit');

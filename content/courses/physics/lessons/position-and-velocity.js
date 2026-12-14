@@ -13,26 +13,23 @@ export default {
       mode: 'predict',
       title: 'Read the picture',
       text: `
-        A cyclist rides along a **flat, straight** road. A tracker records where
-        she is every second and draws this graph.
+        A cyclist rides along a straight road. Her tracker draws a
+        position–time graph.
 
-        What did she do?
+        What can you tell from this graph alone?
       `,
       figure: {
         type: 'motion-graph', static: true, duration: 8, stage: 4, track: 24, xStep: 4, velocities: [5, -5],
         alt: 'A position–time graph shaped like a hill: the line climbs steadily from 0 to 20 metres in 4 seconds, then falls steadily back to 0 by 8 seconds.',
       },
       options: [
-        { text: 'Rode up a hill, then down the other side' },
-        { text: 'Rode away, then turned round and rode back', correct: true },
-        { text: 'Sped up, then slowed down' },
+        { text: 'She went uphill, then downhill.' },
+        { text: 'She rode away, then turned round and rode back.', correct: true },
+        { text: 'She sped up, then slowed down.' },
       ],
       explain: `
-        She rode away and came back. Her distance from the start
-        grows to 20 m and then shrinks back to 0.
-
-        The road was flat the whole time. The hill is in the graph, not in
-        the road.
+        Her distance from the start grows to 20 m and then shrinks back to 0.
+        The tracker records her position along the road. It gives no information about how high the road is.
       `,
     },
     {
@@ -40,17 +37,17 @@ export default {
       type: 'info',
       title: 'What the graph shows',
       text: `
-        A position–time graph is **not a picture of the road**. Its height is
-        the cyclist's **position**: how far along the road she is, measured
-        from the start, in metres.
+        The graph is **not a picture of the road**. Imagine metre marks along
+        the road, starting at 0. The number beside the cyclist is her **position**.
 
-        To read it, pick a time along the bottom and go up to the line. At 2 s
-        she is 10 m from the start, at 4 s she is 20 m away, at 8 s she is back
-        at 0 m.
+        Pick a time along the bottom and read the height of the line. At 2 s
+        she is at the 10 m mark, at 4 s the 20 m mark, at 8 s back at 0 m.
 
-        - Line **climbing**: the position grows. She is moving away.
-        - Line **flat**: the position stays the same. She is standing still.
-        - Line **falling**: the position shrinks. She is coming back.
+        - A **climbing** line means she passes larger numbers.
+        - A **flat** line would mean she stays at one mark.
+        - A **falling** line means she passes smaller numbers.
+
+        The sharp corner at 4 s simplifies the turn. A real cyclist takes time to brake and turn round.
       `,
       figure: {
         type: 'motion-graph', static: true, duration: 8, stage: 4, track: 24, xStep: 4, velocities: [5, -5],
@@ -64,12 +61,12 @@ export default {
       graded: false,
       title: 'Drive the cart',
       text: `
-        This cart obeys you. Its trip has four stages of 2 seconds each.
+        Each stage lasts 2 seconds. Set the cart’s **velocity** in metres per
+        second. A setting of +2 takes it two marks forwards each second.
+        With −2 it moves back the same amount.
 
-        **Give each stage a velocity, then press Go.** The velocity is how many
-        metres the cart moves each second. Make one stage go forwards (+), one
-        stand still (0) and one come back (−), and watch what the graph does
-        each time.
+        Use all three kinds of motion in one trip. Include a stop and
+        movement in both directions. Keep the cart between 0 and 12 m. Press **Go** to watch the line.
       `,
       widget: { type: 'motion-graph', duration: 8, stage: 2, track: 12, vRange: [-3, 3] },
       check: (s) => {
@@ -82,10 +79,9 @@ export default {
       },
       solution: { velocities: [3, 0, -2, 1] },
       explain: `
-        Forwards: the line **climbs**. Standing still: the line is **flat**.
-        Coming back: the line **falls**.
-
-        Did you notice what a bigger velocity does? The line gets steeper.
+        Compare a stage moving forwards with one moving back. Their lines
+        tilt opposite ways. The steeper one covers more ground each second.
+        A stop draws a horizontal line.
       `,
     },
     {
@@ -93,22 +89,23 @@ export default {
       type: 'info',
       title: 'Slope is velocity',
       text: r`
-        The faster something moves, the steeper its line. The steepness of a
-        line is called its **slope**. **Velocity** puts a number on it: how
-        fast the position changes, and which way.
+        On a position–time graph **slope** measures the change in position
+        per second. **Velocity** includes its sign. Take the position at the end
+        of the interval and subtract the position at the start.
 
         $$ v = \frac{\text{change in position}}{\text{time taken}} $$
 
-        The bar means "divided by".
+        This is the **average velocity** over the interval. On a straight
+        section the velocity is the same throughout.
 
         :::example
-        Take two points on the line: (1 s, 3 m) and (4 s, 9 m).
+        Use the points (1 s, 3 m) and (4 s, 9 m).
 
-        - Change in position: $9 - 3 = 6$ m
-        - Time taken: $4 - 1 = 3$ s
+        - Change in position is $9 - 3 = 6$ m.
+        - Time taken is $4 - 1 = 3$ s.
 
-        The position climbs [6 m]{.red} in [3 s]{.green}. So
-        $\mathord{v = \frac{6}{3} = 2}$ metres per second, written **2 m/s**.
+        The line climbs [6 m]{.red} in [3 s]{.green}. Dividing gives
+        $v = \frac{6}{3} = 2$ metres per second, written **2 m/s**.
         :::
       `,
       figure: {
@@ -249,7 +246,7 @@ export default {
             At $t = ${t0}$ s a ${c.thing} is at the **${x0} m** mark of a straight ${c.place}.
             At $t = ${t0 + dt}$ s the ${c.thing} is at the **${x1} m** mark.
 
-            What is the ${c.thing}'s velocity? (Here $t$ is the time on the clock. Moving away from the 0 m mark counts as positive.)
+            What is the ${c.thing}'s **average velocity** over that time? (Here $t$ is the time on the clock. Moving away from the 0 m mark counts as positive.)
           `,
           answer: -speed,
           unit: 'm/s',
@@ -262,7 +259,7 @@ export default {
             r`Change in position = where it ends − where it starts: $${x1} - ${x0}$.`,
             r`That is $${x1 - x0}$ m in ${dt} s.`,
           ],
-          explain: r`The position changes by $${x1} - ${x0} = ${x1 - x0}$ m in ${dt} s, so $v = \frac{${x1 - x0}}{${dt}} = ${-speed}$ m/s. The minus sign says it is moving back towards 0. On a graph, this line would slope **down**.`,
+          explain: r`The position changes by $${x1} - ${x0} = ${x1 - x0}$ m in ${dt} s, so $v = \frac{${x1 - x0}}{${dt}} = ${-speed}$ m/s. The minus sign tells us it ended closer to 0. The line joining the two readings slopes **down**.`,
         };
       },
     },
@@ -343,11 +340,11 @@ export default {
       type: 'info',
       title: 'Speed, distance and time',
       text: r`
-        At a steady speed, three quantities are tied together:
+        At a steady speed a ferry covers the same distance each second.
 
         $$ \text{speed} = \frac{\text{distance}}{\text{time}} $$
 
-        Know any two and you can work out the third.
+        Use the two measurements you have to find the missing one.
 
         :::example
         A ferry crosses a harbour at a steady 7 m/s.
@@ -356,6 +353,13 @@ export default {
         - **Time = distance ÷ speed.** To cover 35 m it needs $\frac{35}{7} = 5$ s.
         - **Speed = distance ÷ time.** 84 m in 12 s is $\frac{84}{12} = 7$ m/s.
         :::
+
+        What if you turn round? On the cyclist’s 8 s trip she rode 20 m
+        each way. **Distance** adds both legs, 40 m. The change in
+        position, called **displacement**, is 0 m because she came back.
+
+        - Average speed uses the whole distance, $40 ÷ 8 = 5$ m/s.
+        - Average velocity uses the displacement, $0 ÷ 8 = 0$ m/s.
       `,
     },
     {
@@ -442,7 +446,7 @@ export default {
       text: `
         No target line this time, only orders:
 
-        - reach the **10 m** mark at exactly **4 s**
+        - be at the **10 m** mark when the clock shows **4 s**
         - wait there for **2 s**
         - be back at **0 m** when the clock shows **8 s**
       `,
@@ -466,23 +470,44 @@ export default {
         One way: $3$ m/s then $2$ m/s covers $6 + 4 = 10$ m in 4 s. Wait with $0$ m/s.
         Then $-10$ m in 2 s needs $v = \frac{-10}{2} = -5$ m/s.
 
-        Any two first velocities that add up to 5 work. Either way the *average*
+        Any two first velocities that add up to 5 work. In each case the *average*
         velocity over those 4 s is $\frac{10}{4} = 2.5$ m/s.
       `,
     },
     {
+      id: 'round-trip',
+      keyboard: 'full',
+      type: 'fill',
+      review: true,
+      gen: (rng) => {
+        const t = rng.pick([4, 6, 8]);
+        const out = rng.int(2, 5);
+        const back = rng.pick([out - 1, out, out + 1]);
+        const start = t * rng.int(1, 3);
+        const turn = start + out * t;
+        const end = turn - back * t;
+        const distance = turn - start + (turn - end);
+        return {
+          text: `A cart starts at the **${start} m** mark. It travels to **${turn} m**, turns once and finishes at **${end} m**. The whole trip takes **${2 * t} s**. Count motion towards larger marks as positive.`,
+          template: `Average speed = [[${distance / (2 * t)}]] m/s. Average velocity = [[${(end - start) / (2 * t)}]] m/s.`,
+          hints: ['For speed, add the lengths of the two legs. For velocity, compare only the final and starting marks.', `The cart goes ${turn - start} m forwards and ${turn - end} m back. Divide each total by ${2 * t} s.`],
+          explain: `The wheels travel ${turn - start} + ${turn - end} = ${distance} m, so the average speed is ${distance} ÷ ${2 * t} = ${distance / (2 * t)} m/s. The change in position is ${end} − ${start} = ${end - start} m. Dividing by ${2 * t} s gives an average velocity of ${(end - start) / (2 * t)} m/s.`,
+        };
+      },
+    },
+    {
       id: 'sort',
       type: 'bucket',
-      text: 'Sort each clue by what the object is doing.',
+      text: 'Each clue describes one straight section of a **position–time** graph. What is the object doing?',
       buckets: ['Moving forwards', 'Standing still', 'Moving back'],
       items: [
         ['The line climbs steeply', 0],
-        ['The line is flat', 1],
+        ['The line stays high and flat', 1],
         ['The line falls gently', 2],
         [r`$v = -3$ m/s`, 2],
         ['Position stays at 7 m', 1],
         ['Position goes from 2 m to 9 m', 0],
-        ['The slope is zero', 1],
+        ['Position goes from 9 m to 2 m', 2],
       ],
       explain: 'A climbing line is a positive velocity: forwards. A flat line is zero velocity: at rest. A falling line is a negative velocity: coming back.',
     },
@@ -490,16 +515,17 @@ export default {
       id: 'reflect',
       type: 'reflect',
       text: `
-        A friend looks at a hill-shaped position–time graph and says:
-        "Easy. It went up a hill and came down again."
+        Two runners start and finish together. One waits halfway along the route
+        while the other keeps moving. A spectator says, “They must have had
+        the same velocity the whole time.”
 
-        **What would you say to put them right?**
+        What can you tell from the start and finish? What would you need to see in between?
       `,
       model: `
-        The graph is not a picture of the path. Its height is the **position**: how
-        far along the track the object is at each moment. A line that climbs and
-        then falls means the position grew and then shrank, so the object moved
-        away and came back. How *steep* the line is tells you how fast.
+        They have the same **average velocity**. The change in position and
+        the time taken match. During the wait one runner has zero velocity
+        while the other is moving. Their position–time graphs would have the
+        same endpoints but different slopes along the way.
       `,
     },
   ],
@@ -507,7 +533,7 @@ export default {
     'A position–time graph shows *where* something is at each moment. It is not a picture of the path.',
     'The slope of the line is the **velocity**: change in position ÷ time taken.',
     'Steeper means faster. Flat means at rest. A falling line means moving back: a negative velocity.',
-    'Speed is the size of the velocity, and distance = speed × time.',
+    'Average speed uses the total distance. Average velocity uses the change in position. Divide each by the total time.',
   ],
   next: 'Next: what does motion look like when the speed itself keeps changing?',
 };

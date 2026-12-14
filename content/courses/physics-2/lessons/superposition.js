@@ -14,35 +14,39 @@ export default {
       mode: 'predict',
       title: 'Head-on',
       text: `
-        Two people hold the ends of a long rope. At the same moment, each
-        flicks a hump towards the other.
-
-        **What happens when the two humps meet in the middle?**
+        A tall pulse travels to the right on a rope. A shorter one travels
+        to the left. What happens after they meet and have time to separate?
       `,
-      figure: { ...PULSES, static: true, time: 0.7, alt: 'A rope with two humps on it. Hump A is on the left, moving right. Hump B is on the right, moving left.' },
+      figure: { ...PULSES, static: true, time: 0.7, heightB: 10, alt: 'Pulse A on the left is taller and moving right. Pulse B on the right is shorter and moving left.' },
       shuffle: false,
       options: [
-        { text: 'They bounce off each other and go back' },
-        { text: 'They cancel out, and the rope lies still' },
-        { text: 'They pass through each other and carry on unchanged', correct: true },
-        { text: 'They join into one big hump' },
+        { text: 'Each hump returns to its starting end' },
+        { text: 'Both humps are gone and the rope is still' },
+        { text: 'Each hump continues to the opposite end', correct: true },
+        { text: 'One larger hump remains in the middle' },
       ],
-      explain: 'They pass straight through, each one as if the other were not there. But while they overlap, something interesting happens in the middle.',
+      explain: `
+        The taller pulse continues to the right. Try a crest and a trough next.
+        The sign of each pulse tells you which one reached which end.
+      `,
     },
     {
       id: 'pulses',
       type: 'interact',
       graded: false,
-      title: 'Run it, twice',
+      title: 'Where does the trough go?',
       text: `
-        **Press Play** and watch the rope at the meeting point. The dashed
-        outlines show each pulse on its own; the black line is the rope.
+        Press **Play** with B as a crest. Repeat with B as a trough.
+        The dashed outlines show the separate pulses. The solid line
+        shows the rope.
 
-        Then turn pulse B into a **trough** and play it again.
+        At **2 s**, read the height in the middle. At **4 s**, find B.
+        Use the time slider to go back or **Show finish** if offered.
       `,
       widget: { ...PULSES, alt: 'A rope with two pulses running towards each other. A time slider and a Play button move them; buttons turn pulse B from a crest into a trough.' },
       check: (s) => {
         if (s.playedUp && s.playedFlipped) return true;
+        if (s.time === 2) return 'The pulses overlap here. Move to 4 s to see which side each pulse reaches.';
         if (!s.playedUp && !s.playedFlipped) return 'Press **Play** and watch the two pulses meet.';
         return s.playedUp ? 'Now choose **B is a trough** and play it again.' : 'Now choose **B is a crest** and play that as well.';
       },
@@ -54,7 +58,8 @@ export default {
         **Crest meets trough:** for a moment the rope is flat. +20 cm and
         −20 cm add up to nothing.
 
-        Either way, both pulses come out the far side unchanged.
+        At 4 s the trough is on the **left**. Even when the rope looked
+        flat, it was still moving. A flat snapshot can hide two pulses.
       `,
     },
     {
@@ -62,7 +67,7 @@ export default {
       type: 'info',
       title: 'Waves add',
       text: r`
-        Where two waves overlap, each point of the medium moves by the **sum**
+        For small waves like these, each point moves by the **sum**
         of what the waves would do to it separately. This is the principle of
         **superposition**. Afterwards each wave carries on as if nothing had
         happened.
@@ -78,7 +83,8 @@ export default {
         level.
         :::
 
-        Two balls cannot be in the same place at once. Two waves can.
+        For sound, add changes in air pressure the same way. Count pressure
+        above normal as positive and below normal as negative.
       `,
       figure: { ...PULSES, static: true, time: 2, alt: 'The rope at the moment the two humps meet in the middle. Dashed outlines show each 20 centimetre hump on its own; the rope itself stands 40 centimetres high there, the two added together.' },
     },
@@ -127,7 +133,8 @@ export default {
           **constructive interference**. Two equal waves make a wave twice
           as tall.
         - Crests arrive on troughs: the sum is smaller. That is
-          **destructive interference**. Two equal waves cancel completely.
+          **destructive interference**. With equal sizes and opposite
+          changes at each instant, the waves cancel completely.
 
         In the picture, [A]{.blue} and [B]{.orange} lie crest on crest, and
         their [sum]{.violet} is twice as tall as either.
@@ -159,60 +166,64 @@ export default {
         on a crest of A. Everywhere, the two cancel: the sum is flat.
 
         With no shift, or with a whole wavelength, crest sits on crest and the
-        sum is twice as tall. Anything in between gives something in between.
+        sum is twice as tall. A quarter-wavelength shift leaves a wave
+        taller than either of the two original waves.
       `,
     },
     {
       id: 'noise',
       type: 'choice',
-      text: `
-        Noise-cancelling headphones have a tiny microphone that listens to the
-        noise around you. A loudspeaker inside then adds a sound of its own.
-
-        **What must the added sound be, to make the noise quieter?**
-      `,
-      options: [
-        { text: 'The noise turned upside down: a trough wherever the noise has a crest', correct: true },
-        { text: 'A louder sound that drowns the noise out', why: 'That only adds more sound. The aim is a sum that is *smaller* than the noise alone.' },
-        { text: 'An exact copy of the noise, crest on crest', why: 'Crest on crest is constructive interference: the noise would get louder.' },
-        { text: 'A steady high-pitched tone', why: 'To cancel, the added wave has to match the noise crest for trough, moment by moment. An unrelated tone just adds to it.' },
-      ],
-      explain: `
-        The added sound is the noise **inverted**, so the two interfere
-        destructively at your ear.
-
-        It works best on steady, low-pitched noise such as the drone of an
-        engine. Sudden or high-pitched sounds change too quickly to be matched
-        well, so some noise always gets through.
-      `,
+      review: true,
+      gen: (rng) => {
+        const a = rng.int(2, 5);
+        const b = rng.int(6, 9);
+        const sign = rng.bool() ? 1 : -1;
+        const changes = [a * sign, -b * sign, -sign];
+        const line = (series) => series.map((v) => v > 0 ? `+${v}` : `−${-v}`).join(', ');
+        const opposite = changes.map((v) => -v);
+        return {
+          text: `A microphone measures the noise at your ear. At three instants the pressure changes, in the same units, are **${line(changes)}**. Positive means above normal pressure.\n\nWhich three changes from a headphone speaker would cancel the noise at all three instants?`,
+          options: [
+            { text: line(opposite), correct: true },
+            { text: line(changes), why: 'That copies every rise and fall. Add the first pair and the pressure change doubles.' },
+            { text: line([opposite[2], opposite[0], opposite[1]]), why: 'The signs have been reversed, but the timing is off. Compare the noise and speaker readings at the first instant.' },
+            { text: line(opposite.map((v) => v * 2)), why: 'The speaker would overshoot. Adding twice the opposite change leaves a fluctuation just as large in the other direction.' },
+          ],
+          hints: ['At each instant, the noise plus the speaker must give zero.'],
+          explain: `Add the two readings at each instant. The speaker needs **${line(opposite)}**. That gives 0, 0, 0 at your ear.\n\nA small delay can spoil the match. This is why steady engine noise is easier for headphones to cancel than a sudden clap.`,
+        };
+      },
     },
     {
       id: 'fit',
       type: 'interact',
       attempts: 6,
-      title: 'A string fixed at both ends',
+      title: 'Which wavelengths fit?',
       text: `
-        A guitar string is clamped at both ends, so those two points can never
-        move. Which waves can live on it?
+        This string is 1.2 m long. Both ends are clamped. A wave pattern
+        fits if it comes back to zero at the far clamp. The red line shows
+        how far it misses.
 
-        This string is 1.2 m long. **Slide the wavelength and find three
-        different wavelengths that fit.**
+        Find the **longest** wavelength that fits and is **shorter than
+        1.2 m**. Leave the slider there.
       `,
       widget: { ...STRING, mode: 'fit', wavelength: 2, alt: 'A string clamped at both ends above a ruler. A slider sets the wavelength of a wave drawn from the left-hand clamp.' },
       check: (s) => {
-        if (s.found.length >= 3) return true;
-        if (!s.found.length) return 'No fit yet. A wave fits when it gets back to zero exactly at the right-hand clamp. Try 2.4 m.';
-        return `${plural(s.found.length, 'fit')} so far (${s.found.map((v) => `${num(v)} m`).join(', ')}). Keep sliding: ${s.found.includes(0.4) ? 'longer' : 'shorter'} wavelengths fit too.`;
+        if (!s.fits) return 'The wave misses the far clamp. Look for a whole number of half-wavelengths.';
+        if (s.wavelength >= s.length) return 'That fits, but we need a wavelength shorter than the string. Try fitting more loops.';
+        if (s.n > 3) return `That fits ${s.n} loops. Look for fewer loops while keeping the wavelength below 1.2 m.`;
+        return true;
       },
-      solution: { wavelength: 0.8, found: [2.4, 1.2, 0.8] },
+      solution: { wavelength: 0.8 },
       hints: ['Watch the readout. How many half-wavelengths lie along the string each time a wave fits?'],
       explain: `
-        On this string, 2.4 m, 1.2 m, 0.8 m, 0.6 m and 0.4 m all fit. Each
+        The longest fit below 1.2 m is **0.8 m**. On this string, 2.4 m, 1.2 m, 0.8 m, 0.6 m and 0.4 m all fit. Each
         time, a **whole number of half-wavelengths** lies along the string:
         1, 2, 3, 4 and 6. (Five fit too, at 0.48 m, between the steps of the
         slider.)
 
-        Any other wavelength would need the clamped end to move.
+        A full wavelength contains two loops. To fit a shorter wavelength
+        into the same length of string, the next choice is three loops.
       `,
     },
     {
@@ -272,16 +283,17 @@ export default {
       type: 'info',
       title: 'Harmonics',
       text: r`
-        One loop is the string's **fundamental**: its longest wave and its
-        lowest note. Two, three, four and more loops are its **harmonics**.
+        One loop gives the string’s **fundamental**, its lowest frequency.
+        This is the first of its **harmonics**. Two loops give the second
+        harmonic, three give the third, and so on.
 
-        Waves run along the string at the same speed whatever the pattern.
-        Since $v = f\lambda$, when $n$ loops make the wavelength $n$ times
-        shorter, the frequency is $n$ times higher.
+        Keep the same string and tension. In this model the speed stays
+        fixed. Since $v = f\lambda$, dividing the wavelength by $n$ makes
+        the frequency $n$ times the fundamental.
 
         :::example
-        A string's fundamental is 150 Hz. In 6 loops its wavelength is 6
-        times shorter, so its frequency is $6 \times 150 = 900$ Hz.
+        A string’s fundamental is 150 Hz. In 6 loops the wavelength
+        drops to one sixth, so its frequency is $6 \times 150 = 900$ Hz.
         :::
 
         Check the pattern on this string. Its fundamental is 110 Hz.
@@ -304,8 +316,8 @@ export default {
             [f1 / n, 'More loops means a shorter wavelength. At the same wave speed, shorter waves have a *higher* frequency.'],
             [f1, 'The wave speed on the string has not changed, but the wavelength has.'],
           ],
-          hints: [`With ${n} loops the wavelength is ${n} times shorter than with one.`, r`The waves travel along it at the same speed as before, and $v = f\lambda$.`],
-          explain: r`${n} loops fit where one did, so the wavelength is ${n} times shorter. The wave speed along it is unchanged, and $v = f\lambda$, so the frequency is ${n} times higher: $${n} \times ${f1} = ${n * f1}$ Hz.`,
+          hints: [`Divide the wavelength for one loop by ${n} to get the wavelength for ${n} loops.`, r`The waves travel along it at the same speed as before, and $v = f\lambda$.`],
+          explain: r`${n} loops fit where one did, so divide the wavelength by ${n}. The wave speed along it is unchanged, and $v = f\lambda$, so multiply the frequency by ${n}. $${n} \times ${f1} = ${n * f1}$ Hz.`,
         };
       },
     },
@@ -315,13 +327,14 @@ export default {
       attempts: 6,
       title: 'Change the note',
       text: `
-        This string sounds its fundamental at **110 Hz**. A guitarist cannot
-        change strings in the middle of a tune. She presses the string down,
-        so that only part of it is free to vibrate.
+        This string sounds its fundamental at **110 Hz**. Pressing it against
+        a fret shortens the part that can vibrate. Assume the tension stays the
+        same.
 
-        **Shorten the string until its fundamental is 220 Hz.**
+        **Shorten the string until its fundamental is 220 Hz.** Use the
+        wavelength reading to decide how far to go.
       `,
-      widget: { ...STRING, mode: 'harmonics', n: 1, lengthRange: [0.4, 1.2, 0.2], alt: 'A string vibrating in one loop above a ruler. A slider shortens the string; readouts give the wavelength and the frequency.' },
+      widget: { ...STRING, mode: 'harmonics', n: 1, lengthRange: [0.4, 1.2, 0.2], readouts: ['wavelength'], alt: 'A string vibrating in one loop above a ruler. A slider shortens the string; a readout gives the wavelength.' },
       check: (s) => {
         if (s.frequency === 220) return true;
         return s.frequency < 220
@@ -345,11 +358,12 @@ export default {
       attempts: 6,
       title: 'Nearly the same note',
       text: `
-        Two notes sound together: [A]{.blue}, at 10 Hz, and [B]{.orange},
-        which you control. (Real notes are far higher. Slow ones are easier to
-        draw.) The [violet]{.violet} curve is their sum, against time.
+        Here are two waves drawn slowly enough to count. [A]{.blue} is
+        at 10 Hz. You control [B]{.orange}. Look at the dashed outline of
+        their [sum]{.violet}.
 
         **Set B so that the sum swells and fades exactly twice a second.**
+        Measure from one wide part of the outline to the next.
       `,
       widget: { type: 'wave-adder', mode: 'beats', freqA: 10, freqB: 10, freqBRange: [6, 14, 1], readouts: false, alt: 'Three rows drawn against time: note A, note B and their sum. A slider sets the frequency of B.' },
       check: (s) => {
@@ -360,11 +374,12 @@ export default {
       solution: { freqB: 12 },
       hints: ['Start with B at 11 Hz and count how many times the sum swells in one second.'],
       explain: `
-        8 Hz or 12 Hz: either way the two notes differ by 2 Hz.
+        8 Hz or 12 Hz, either way the two frequencies differ by 2 Hz.
 
-        They start in step, crest on crest: loud. Then B drifts out of step
-        until crest meets trough: quiet. Half a second after the start they
-        are in step again.
+        At the start both curves cross zero going up. They are in step.
+        At 0.25 s they work against each other and the outline pinches
+        shut. At 0.5 s they are in step again. That makes two swells
+        per second.
       `,
     },
     {
@@ -372,9 +387,9 @@ export default {
       type: 'info',
       title: 'Beats',
       text: r`
-        Two notes of nearly the same frequency drift in and out of step. In
-        step, crest on crest, they add: loud. Out of step, crest on trough,
-        they cancel: quiet. Each swell is a **beat**.
+        Two notes of nearly the same frequency drift in and out of step.
+        You hear the combined sound grow louder and softer. Each swell
+        is a **beat**. Equal amplitudes give the deepest dips.
 
         :::key
         Beats per second = the **difference** between the two frequencies.
@@ -444,7 +459,7 @@ export default {
   ],
   recap: [
     'Where waves overlap, their displacements add. Afterwards each wave carries on unchanged.',
-    'Crest on crest makes a bigger wave (constructive interference). Crest on trough cancels (destructive).',
+    'Crests add (constructive interference). A trough reduces a crest (destructive interference). Complete cancellation needs equal and opposite changes.',
     r`A string fixed at both ends holds a whole number of half-wavelengths: $L = n \times \frac{\lambda}{2}$. Hence the fundamental and its harmonics, and a shorter string plays a higher note.`,
     'Two nearby frequencies together make beats. Beats per second = the difference of the frequencies.',
   ],

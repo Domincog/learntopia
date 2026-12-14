@@ -1,13 +1,13 @@
 // How AI Learns · Lesson 5 · Guess the Next Word
 import { catModel } from '../helpers.js';
 
-const LOOP = ['the', 'cat', 'sat', 'on', 'the', 'cat', 'sat', 'on', 'the', 'cat', 'sat', 'on'];
+const LOOP = ['the', 'cat', 'sat', 'on', 'the', 'cat', 'sat', 'on'];
 
 const TOKEN_DIAGRAM = {
   type: 'svg',
   viewBox: '0 0 360 136',
   maxWidth: 440,
-  alt: 'Two words and their tokens. The common word “the” is a single token. The rarer word “unbelievably” is split into three tokens: “un”, “believ” and “ably”.',
+  alt: 'One possible split. “the” is one token. “unbelievably” is split into three tokens, “un”, “believ” and “ably”.',
   content: `
     <text class="fig-label text-muted" x="62" y="16" text-anchor="middle">word</text>
     <text class="fig-label text-muted" x="248" y="16" text-anchor="middle">tokens</text>
@@ -39,7 +39,7 @@ export default {
       mode: 'predict',
       title: 'Finish the sentence',
       text: `
-        Read this, and notice the word that comes to mind before you have time to think:
+        In a thank-you note, which ending would you expect?
 
         > Thank you very …
       `,
@@ -50,10 +50,9 @@ export default {
         { text: 'green' },
       ],
       explain: `
-        “Much”, at once. Nobody taught you a rule for that. You have simply met so much language that you have a feel for what comes next.
+        “Much” fits a familiar phrase. But put the same word at the end of “In winter the house gets very …” and you might expect “cold”.
 
-        A **language model** is a machine built for exactly this one job: given some text, predict what comes next.
-        Let us build one small enough to see right through.
+        Both gaps follow “very”. Can a model that only sees the last word tell the two apart?
       `,
     },
     {
@@ -61,8 +60,7 @@ export default {
       type: 'info',
       title: 'A model you can read',
       text: `
-        This language model has read five sentences. That is its whole world.
-        To “learn”, it did one thing: for every word, it counted what came next.
+        We built a **one-word context** model from the five sentences below. For every word, we counted what came next, including the full stop.
 
         :::example After “cat”
         “cat” occurs 4 times in the training text. Next comes “sat” twice, “saw” once, and once the sentence ends.
@@ -71,7 +69,7 @@ export default {
         “saw” gets 1 in 4, or 25%.
         :::
 
-        That table of counts **is** the model. There is nothing else inside.
+        That table of counts **is** the model. Both phrases ending in “very” would use the same row if it existed. Here there is no row for “very”.
       `,
       figure: catModel({
         static: true, start: 'cat',
@@ -82,24 +80,20 @@ export default {
       id: 'read-the-bars',
       type: 'choice',
       text: `
-        Now the text so far is “the”, and the bars show what the model counted after it.
+        Compare “dog” with two other possible next words after “the”.
 
-        **According to the model, which word is most likely to come next?**
+        **How likely is the model to pick “mat” or “rug” compared with “dog”?**
       `,
       figure: catModel({
         static: true,
         alt: 'Five training sentences about a cat and a dog, and a bar for each word that follows “the” in them: cat 4 of 10, dog 3 of 10, mat 2 of 10, rug 1 of 10.',
       }),
       options: [
-        { text: 'cat', correct: true },
-        { text: 'dog', why: '“dog” follows “the” 3 times. One word does better.' },
-        { text: 'mat', why: '“mat” follows “the” twice. Look for the longest bar.' },
-        { text: 'sat', why: 'In these five sentences, “sat” never comes straight after “the”. The model gives it no chance at all.' },
+        { text: 'Equally likely', correct: true },
+        { text: 'Less likely than “dog”', why: 'Each alone is less likely. Add the two counts to find the chance of one or the other.' },
+        { text: 'More likely than “dog”', why: 'The number of different words is two, but we need the number of times those words follow “the”.' },
       ],
-      explain: `
-        “the” occurs 10 times in the training text. It is followed by “cat” 4 times, “dog” 3 times, “mat” twice and “rug” once.
-        So after “the”, the model gives “cat” a chance of 4 in 10, or 40%.
-      `,
+      explain: '“Mat” follows twice and “rug” once. That’s 3 out of 10, the same as “dog”. “Cat” alone is still the most frequent, at 4 out of 10.',
     },
     {
       id: 'count-to-chance',
@@ -127,18 +121,16 @@ export default {
             - “${set.nexts[2]}” ${counts[2]} ${counts[2] === 1 ? 'time' : 'times'}.
 
             **What chance does the model give “${set.nexts[which]}” after “${set.word}”?**
-
-            (A count of 3 out of 12 would be a chance of 3 ÷ 12 = 0.25. Times 100: 25%.)
           `,
           answer,
           unit: '%',
           wrong: [
             [counts[which], `${counts[which]} is the count. The chance is that count as a share of all ${total} times “${set.word}” occurs.`],
             [100 / 3, 'The three words are not equally likely: the counts differ.'],
-            [100 - answer, `That is the chance of anything *except* “${set.nexts[which]}”.`],
+            ...(answer === 50 ? [] : [[100 - answer, `That is the chance of anything *except* “${set.nexts[which]}”.`]]),
           ],
           hints: [`How many of the ${total} times is “${set.word}” followed by “${set.nexts[which]}”?`, `${counts[which]} out of ${total}: divide ${counts[which]} by ${total}, then multiply by 100.`],
-          explain: `${counts[which]} ÷ ${total} = ${counts[which] / total}, and times 100 that is ${answer}%. Counting how often each word follows, then dividing by the total: that is all this kind of model does to “learn”.`,
+          explain: `${counts[which]} ÷ ${total} = ${counts[which] / total}, and times 100 that is ${answer}%.`,
         };
       },
     },
@@ -146,11 +138,11 @@ export default {
       id: 'write-something-new',
       type: 'interact',
       attempts: 6,
-      title: 'Write something new',
+      title: 'Can a model write a new line?',
       text: `
-        Now write with it. Tap a bar to add that word, or press “Model picks”: the model then rolls dice weighted like the bars.
+        Tap a bar to add that word. “Model picks” draws one according to the chances on the bars.
 
-        **Write a complete sentence, ending in a full stop, that is *not* one of the five training sentences.**
+        **Make a new line of at least four words, ending with a full stop.** It must differ from all five training sentences. You can use Undo to change a word.
       `,
       widget: catModel({
         temperature: false, starters: false,
@@ -158,8 +150,8 @@ export default {
       }),
       check: (s) => {
         if (s.novel && s.text.length >= 5) return true;
-        if (s.novel) return 'That is new, but it is hardly a sentence. Start over and write one with at least four words.';
-        if (s.copied) return 'That sentence is in the training text, word for word. Start over and take a different turn somewhere.';
+        if (s.novel) return 'That line is new. Undo the full stop and build a line with at least four words.';
+        if (s.copied) return 'That sentence is in the training text, word for word. Use Undo to take a different turn.';
         if (s.full) return 'That one never reached a full stop. Start over.';
         return 'Keep adding words until the sentence ends with a full stop.';
       },
@@ -169,11 +161,9 @@ export default {
         'For example: the · dog · sat · on · the · rug · end.',
       ],
       explain: `
-        Your sentence is nowhere in the training text. Yet every step in it was copied: each pair of neighbouring words occurs somewhere in those five sentences.
+        The model can write “the dog sat on the rug.” Only the cat sat on the rug in the training text. After “the”, either “mat” or “rug” is possible, whoever sat down.
 
-        **The model does not look sentences up. It builds new ones, one likely step at a time.**
-        Some come out fine: “the dog sat on the rug.” Some do not: “the cat sat on the dog saw the mat.”
-        Each step was plausible, and the whole is nonsense. This model looks one word back, so it cannot tell the difference.
+        It can also write “the cat sat on the dog saw the mat.” Every pair of neighbours occurred in the training text. The one-word context loses track of how the sentence began.
       `,
     },
     {
@@ -181,41 +171,41 @@ export default {
       type: 'interact',
       graded: false,
       attempts: 6,
-      title: 'Turn the randomness down',
+      title: 'Follow the most frequent word',
       text: `
-        The new slider sets how adventurous the model’s picks are. Watch the bars as you move it.
+        Set the randomness slider to **0**. This makes the model choose the most frequent next word each time. Moving the slider starts a fresh trial.
 
-        **Set the randomness to 0. Then press “Model picks” again and again until the text stops growing.**
+        **Press “Model picks” until the display reaches eight words.** Watch what happens after the second “the”.
       `,
       widget: catModel({
         temperature: { min: 0, max: 2, step: 0.5, value: 1 }, starters: false,
+        maxWords: LOOP.length, pick: false, restartOnTemperature: true,
         alt: 'The toy language model with a slider for randomness.',
       }),
       check: (s) => {
-        if (s.temperature !== 0) return 'Set the randomness slider to 0 first. Then start over and let the model pick.';
-        if (s.modelPicks >= 6 && (s.repeats || s.full)) return true;
-        return 'Keep pressing “Model picks” until the text stops growing.';
+        if (s.temperature !== 0) return 'Move the slider to 0. That restarts the trial.';
+        if (s.full && s.modelPicks === LOOP.length - 1 && LOOP.every((w, i) => s.text[i] === w)) return true;
+        return 'Keep pressing “Model picks” until you have eight words.';
       },
-      solution: { temperature: 0, text: LOOP, modelPicks: 11 },
+      solution: { temperature: 0, text: LOOP, modelPicks: LOOP.length - 1 },
       explain: `
-        “the cat sat on the cat sat on the cat sat on …”
+        The model repeats “the cat sat on”. Each time it reaches “the” it makes the same decision. The app stops it at eight words. Left to this rule, this particular model would keep looping.
 
-        With no randomness the model always takes the single most likely word. So it walks into a loop, and it can never say anything else.
+        A different table could lead straight to a full stop.
       `,
     },
     {
       id: 'teach-temperature',
       type: 'info',
-      title: 'Temperature',
+      title: 'How to read the slider',
       text: `
-        The slider decides how the model picks from its bars. Take the four words after “the”.
+        The randomness setting is called **temperature**. Start with “the”.
 
-        - **At 0** there is no dice roll. The model takes the most likely word, “cat”, every single time.
-        - **At 1** the picks follow the chances: “cat” about 40 times in 100, “dog” about 30.
-        - **Higher still**, the chances flatten out. Unlikely words such as “rug” catch up, so the text gets more varied, and more likely to go wrong.
+        - **At 0** this app always takes “cat”. This is called greedy decoding. If two words tie, the app uses the one seen first.
+        - **At 1** we sample according to the counts. Across many trials, expect “cat” about 40 times in 100, “dog” about 30.
+        - **Higher still**, the chances get closer together. “Rug” becomes more likely. A missing word still has a count of zero.
 
-        Chatbots have a setting like this, usually called **temperature**. It is one reason why the same question
-        (the same **prompt**, as the text you send is called) can get a different answer each time.
+        In a chatbot, sampling can give different replies to the same **prompt**, the text you supply. Turning the temperature down does nothing to check the facts.
       `,
       figure: catModel({
         static: true,
@@ -224,7 +214,7 @@ export default {
     },
     {
       id: 'zero-randomness',
-      type: 'choice',
+      type: 'fill',
       review: true,
       gen: (rng) => {
         const set = rng.pick([
@@ -233,182 +223,182 @@ export default {
           { lead: 'She opened the', words: ['door', 'window', 'box'] },
         ]);
         const [p1, p2, p3] = rng.pick([[60, 30, 10], [50, 40, 10], [70, 20, 10], [50, 30, 20]]);
-        const [a, b, c] = set.words;
+        const words = rng.shuffle(set.words);
+        const rows = rng.shuffle(words.map((word, i) => [word, [p1, p2, p3][i]]));
+        const [asked, chance] = rng.bool() ? [words[0], p1] : rng.pick([[words[1], p2], [words[2], p3]]);
+        const greedy = chance === p1 ? 100 : 0;
         return {
           text: `
-            After “${set.lead}”, a language model gives these chances for the next word:
+            After “${set.lead}”, the model gives these chances at temperature 1.
 
             | Next word | Chance |
             |-----------|-------:|
-            | ${a} | ${p1}% |
-            | ${b} | ${p2}% |
-            | ${c} | ${p3}% |
+            ${rows.map(([w, p]) => `| ${w} | ${p}% |`).join('\n            ')}
 
-            **With its randomness (temperature) set to 0, what does it write?**
+            **What is the chance of picking “${asked}” at each setting?** At 0 the app uses greedy decoding.
           `,
-          options: [
-            { text: `“${a}”, every single time`, correct: true },
-            { text: `“${a}” about ${p1} times in 100, “${b}” about ${p2}, “${c}” about ${p3}`, why: 'That is what a randomness of 1 does: the picks follow the chances. At 0 there is no dice roll at all.' },
-            { text: 'Each of the three equally often', why: 'That is where a very high randomness leads: the chances flatten out. Zero does the opposite.' },
-            { text: `“${c}”, because it is the most surprising`, why: 'Zero randomness means no surprises: the most likely word wins every time.' },
-          ],
-          explain: `At 0 the model always takes the most likely word: “${a}”. At 1 it would pick “${a}” about ${p1}% of the time. Higher still, and the less likely words catch up.`,
+          template: `At 0 [[${greedy}]]%
+
+            At 1 [[${chance}]]%`,
+          hints: ['Greedy decoding always selects the most likely option. At 1, use the table.'],
+          explain: `At 0, “${words[0]}” wins with the highest entry (${p1}%). The chance of picking “${asked}” is then ${greedy}%. Sampling at 1 gives “${asked}” its original ${chance}%.`,
         };
       },
     },
     {
       id: 'scale-up',
       type: 'info',
-      title: 'Same job, different scale',
+      title: 'How much of the sentence matters?',
       text: `
-        Your model looks one word back, and it shows. A real language model does the same job on another scale:
-        *given the text so far, give every possible next word a chance.*
+        Consider “thank you very …” and “the house gets very …”. A one-word table sees “very” both times. A two-word table can distinguish “you very” from “gets very”. But what if one phrase has never appeared in the training text?
 
-        - **Context.** Not one word back, but thousands of words at once.
-        - **Weights, not counts.** A neural network with billions of weights works out the chances.
-        - **Training.** The weights start out random. Gradient descent, the small downhill steps of lesson 3, tunes them on an enormous amount of text.
+        A table can fall back to a shorter match. If “gets very” is missing, it could use the row for “very”. That loses the clue we wanted.
 
-        :::key
-        A chatbot writes its reply the way you wrote your sentence: predict, pick, add, repeat.
-        :::
-
-        Systems built for chatting get extra training on top, for instance to follow instructions. They still write one piece at a time.
+        A neural language model uses learned weights to turn its **context**, the pieces of text available to it, into chances for what comes next. It can combine clues from different examples even when the exact phrase is new. The amount it can take in at once has a limit.
       `,
     },
     {
       id: 'why-not-a-table',
       type: 'choice',
-      title: 'Why not just a bigger table?',
+      title: 'A phrase the table has never seen',
       text: `
-        To take whole paragraphs into account, why not simply build a bigger table of counts, with a row for every 50-word passage?
+        Suppose these are the only training lines.
 
-        Here is a fact to reason from. Take any 50 words from a book: that exact sequence has probably never been written anywhere else.
+        - we eat red apples
+        - we eat red grapes
+        - we eat green apples
 
-        **So what would go wrong with the table?**
+        The model tries the last two words. If there’s no match, it uses the last word alone.
+
+        **After “they like red”, what chance does it give “grapes”?**
       `,
       options: [
-        { text: 'Almost every 50-word passage has been written only once, so there would be nothing to count', correct: true },
-        { text: 'Counting that many passages would take a computer too long', why: 'Counting is the easy part. The trouble is what the counts would say: next to nothing.' },
-        { text: 'It would work perfectly, but it would not count as AI', why: 'It would not work. Faced with a passage it had never seen, which is nearly every passage, the table would have no row to look up.' },
-        { text: 'Long passages do not help with predicting the next word', why: 'They help a great deal. What comes next often depends on something said sentences earlier.' },
+        { text: '0%, because “like red” is missing', why: 'Look at the fallback rule. Which shorter context does it try?' },
+        { text: 'One third, from the three lines', why: 'Only two lines contain “red”. The model uses those two.' },
+        { text: 'Half, from the two uses of “red”', correct: true },
+        { text: '100%, because only grapes follow “red”', why: 'The first line puts “apples” after “red” too.' },
       ],
-      explain: `
-        A table can only count what repeats. About nearly every context it met, it would have nothing to say.
-
-        So real models keep no counts. They *work out* the chances with a neural network: billions of weights, layer upon layer.
-        That lets them respond sensibly to text they have never seen.
-      `,
+      explain: 'There’s no entry for “like red”. The row for “red” has one “apples” and one “grapes”. Using that row gives each a chance of 1 in 2. With no fallback, the model would have no prediction for this phrase.',
     },
     {
       id: 'teach-tokens',
       type: 'info',
-      title: 'Pieces, not words',
+      title: 'What counts as one piece?',
       text: `
-        One more detail. Language models do not work with whole words but with **tokens**.
+        A **tokenizer** breaks text into pieces called **tokens**. A token can be a word, part of a word, a space or punctuation. The picture shows one possible split.
 
-        - A common word is one token.
-        - A rarer word is split into several pieces: a model might cut “unbelievably” as in the picture.
-        - The list of tokens is fixed before training begins. A typical list has around a hundred thousand pieces, down to single letters.
+        For the next exercise our tokenizer uses a fixed list. It takes the longest piece that matches the start of what remains. With “un”, “believ”, “bel”, “iev” and “ably”, it splits “unbelievably” into **un · believ · ably**.
 
-        With pieces that small, any text can be spelled out: names, typing errors, words invented a second ago.
-
-        So “predict the next word” is shorthand. Strictly, it is “predict the next token”.
-        As a rough guide for English, a token is about three-quarters of a word. It varies from model to model.
+        Other tokenizers use different rules. Some can fall back to tiny pieces called bytes. Some use a special unknown token. The number of tokens in a sentence depends on the system and on the text, including the language.
       `,
       figure: TOKEN_DIAGRAM,
     },
     {
       id: 'tokens',
-      type: 'choice',
-      text: `
-        You type the made-up word **“flurbish”** into a chatbot. It is not on the token list.
+      type: 'fill',
+      review: true,
+      gen: (rng) => {
+        // Every word is possible both ways. Only the named rule selects the key.
+        const [word, short, rest, ending] = rng.pick([
+          ['flurbish', 'fl', 'urb', 'ish'],
+          ['unlocked', 'un', 'lock', 'ed'],
+          ['paperback', 'pa', 'per', 'back'],
+          ['replaying', 're', 'play', 'ing'],
+          ['redescubre', 're', 'des', 'cubre'],
+          ['Haustiere', 'Ha', 'us', 'tiere'],
+        ]);
+        const joined = rng.bool() ? short + rest : rest + ending;
+        const separated = rng.bool();
+        const list = rng.shuffle([short, rest, ending, ...(separated ? [] : [joined])]);
+        const used = separated ? [short, rest, ending] :
+          joined === short + rest ? [joined, ending] : [short, joined];
+        const first = rng.shuffle([short, short + rest, rest, word]).map((t) => t === used[0] ? `*${t}` : t);
+        const repeats = rng.int(2, 5);
+        return {
+          text: `
+            Break **${word}** into tokens. At each step take the longest piece on the list that matches the start of what remains.
 
-        **What happens?**
-      `,
-      options: [
-        { text: 'It is split into smaller pieces that are on the list, such as “fl”, “urb” and “ish”', correct: true },
-        { text: 'The model cannot read your message', why: 'The token list includes very short pieces, down to single letters, so any text at all can be spelled out.' },
-        { text: 'The word is silently left out', why: 'Nothing is dropped. Unfamiliar words just take more tokens to spell.' },
-        { text: '“flurbish” is added to the list as a new token', why: 'The list is fixed before training begins and does not change while you chat.' },
-      ],
-      explain: `
-        Nothing is dropped and nothing is added. “flurbish” is spelled out with pieces that are on the list, just as a rare real word would be.
-        An unfamiliar word simply takes more tokens.
-      `,
+            **List** · ${list.join(' · ')}
+
+            A message repeats this word **${repeats} times**, with one space between copies. Each space costs one extra token. Count the tokens for the entire message.
+          `,
+          template: `First token [[${first.join('|')}]]
+
+            Tokens for one word [[${used.length}]]
+
+            Message total [[${repeats * used.length + repeats - 1}]]`,
+          hints: [
+            'Cross off the letters of each token as you use it. Try the longest available match first.',
+            'Two copies need one space. Three copies need two spaces.',
+          ],
+          explain: `The split is **${used.join(' · ')}**. Each word uses ${used.length} tokens. There are ${repeats - 1} gaps between ${repeats} copies. The total is ${repeats} × ${used.length} + ${repeats - 1} = ${repeats * used.length + repeats - 1}. Other tokenizers can split this differently.`,
+        };
+      },
     },
     {
       id: 'teach-lm-training',
       type: 'info',
-      title: 'One round of training',
+      title: 'What does the network learn?',
       text: `
-        Training a language model is the loop from lesson 3: predict, measure the error, nudge the weights downhill. The training data are text.
+        A common first stage, **pretraining**, uses text as a source of prediction problems.
 
-        :::example One round, on “Thank you very much”
-        1. Take the passage and hide its last token: “Thank you very …”
-        2. The model gives every possible next token a chance. Say “much” gets 20%.
-        3. Compare with what really came next, “much”. The lower the chance it got, the bigger the error.
-        4. Gradient descent nudges all the weights, so that “much” would get a higher chance next time.
+        :::example One prediction in “Thank you very much”
+        1. Give the model “Thank you very”. Keep the next token hidden. Suppose that token is “ much”, including the space.
+        2. The model assigns probabilities to the next token. Say “ much” gets 20%.
+        3. Score the prediction using the probability of the token that really followed. Giving it 20% incurs more loss, or training error, than giving it 80%.
+        4. Average the losses for many predictions. Use gradient descent to update the network’s weights.
         :::
 
-        Then on to the next passage, billions of times over. What is left at the end is the weights, not the text.
-        And notice: no step asks whether the text is *true*.
+        An update aims to lower the average loss. Individual predictions can get worse. This task rewards predicting the recorded text, even if it contains a factual mistake.
+
+        During ordinary generation the model uses its trained weights to choose a token, adds it to the context and predicts again. It may produce a new sentence or repeat one it memorised.
       `,
     },
     {
       id: 'training-a-language-model',
       type: 'order',
       review: true,
-      text: 'Put one round of training a language model in order.',
+      text: 'Arrange one training update for a model predicting the next token at many positions in a batch of text. Begin by preparing examples.',
       items: [
-        'Take a passage of real text and hide what comes next',
-        'The model gives every possible next token a chance',
-        'Compare with the token that really came next: the lower its chance, the bigger the error',
-        'Nudge all the weights slightly downhill, so that token would get a higher chance next time',
-        'Move on to another passage',
+        'Pair each context with the token that follows it in the text',
+        'Pass the contexts through the network to predict token probabilities',
+        'Use the probabilities assigned to the observed tokens to compute average loss',
+        'Calculate how that loss changes with each adjustable weight',
+        'Use those slopes to update the weights',
       ],
       labels: ['First', 'Last'],
       explain: `
-        Hide, predict, compare, nudge: billions of times over.
+        The training text supplies the target tokens. Predictions let us measure loss. The loss lets us calculate slopes for the update.
 
-        Notice what is missing. Nothing in this loop asks whether a sentence is *true*.
-        The only question is: did you give a high chance to what the text said next? Hold on to that for the next lesson.
+        When the trained network generates a reply, it has no answer key for the rest of your conversation. It can choose a new token without updating the weights.
       `,
     },
     {
       id: 'model-facts',
       type: 'multi',
       review: true,
-      text: 'Which of these statements about large language models are accurate?',
+      text: 'A chatbot uses a trained next-token model with no search tools. It writes two different replies to the same question. Which explanations or conclusions fit?',
       options: [
-        { text: 'They write one token at a time, each picked according to predicted chances', correct: true },
-        { text: 'Their weights were tuned by gradient descent to predict the next token in huge amounts of text', correct: true },
-        { text: 'With some randomness switched on, the same prompt can produce different replies', correct: true },
-        { text: 'They keep a copy of their training text and paste in the best-matching passage', why: 'What they keep is weights. A reply is built token by token, which is why it can be a sentence nobody ever wrote.' },
-        { text: 'Every reply is checked against a database of facts before you see it', why: 'Nothing in the model does that. Some products add a search step around the model, but the model’s own output is unchecked prediction.' },
+        { text: 'Sampling can give different first tokens at the same settings.', correct: true },
+        { text: 'A different first token can change the probabilities for the second.', correct: true },
+        { text: 'Different replies show that the model updated its weights between runs.', why: 'Training changes weights. Sampling can change a reply with the same weights.' },
+        { text: 'An exact match to a book passage would rule out next-token generation.', why: 'A model can memorise passages. An exact match can also occur with common phrases.' },
+        { text: 'A more likely next token must make the sentence more accurate.', why: 'A frequent error in the training text can be easy to predict.' },
       ],
-      explain: 'Predict the next token, pick, add, repeat. The weights behind the predictions come from gradient descent on text. No lookup and no fact-check is built in.',
+      explain: 'A first reply might start with “Yes”, a second with “It”. From then on the two contexts differ. The words can change while the network’s weights stay fixed. Establishing which reply is accurate takes separate evidence.',
     },
     {
       id: 'reflect',
       type: 'reflect',
-      text: `
-        A friend asks: **“How does a chatbot actually write its answers?”**
-
-        Explain it in two or three sentences.
-      `,
-      model: `
-        It writes one small piece (a token) at a time. At each step it takes everything so far, your question and what it has already written,
-        and works out a chance for every possible next piece. It picks one, adds it, and repeats.
-
-        The chances come from a huge neural network whose weights were tuned on enormous amounts of text to be good at exactly this prediction.
-      `,
+      text: 'A friend asks how a chatbot can give two different answers without learning anything new in between. Explain in two or three sentences. Include what stays fixed and what can change.',
+      model: 'The network uses its learned weights to predict possible next tokens from the available text. Sampling can pick different tokens from those probabilities. Each pick becomes part of the next prediction’s context, so replies can diverge even with the same weights.',
     },
   ],
   recap: [
-    'A language model does one thing: given the text so far, it gives every possible next token a chance.',
-    'Text is written one token at a time: predict, pick, add, repeat. A randomness setting (**temperature**) controls how adventurous the picks are.',
-    'Real models replace the table of counts by a neural network with billions of weights, tuned by gradient descent on huge amounts of text.',
-    'Training rewards predicting what the text said next. Nothing in it checks what is true.',
+    'A count model may lack an entry for a new phrase. A neural model can combine clues learned from many contexts.',
+    'A **token** is a piece of text. A word may use several tokens.',
+    'Training adjusts weights to reduce prediction errors. Ordinary generation can produce different replies with fixed weights.',
+    '**Temperature** changes how likely tokens are to be picked. It does not measure factual accuracy.',
   ],
   next: 'Next: why a machine that predicts so well can still be confidently wrong.',
 };

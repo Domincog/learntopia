@@ -30,26 +30,26 @@ const AB_THINGS = [
 const DESIGNS = [
   {
     claim: 'drinking green tea prevents colds',
-    watch: (n) => `Study A followed ${n} adults for five years. Those who chose to drink green tea every day had fewer colds than those who did not.`,
-    assign: (n) => `Study B took ${n} volunteers and decided by coin toss who would drink green tea every day and who a look-alike drink. After a year it compared colds.`,
+    watch: (n) => `followed ${n} adults for a year. Those who chose to drink green tea every day had fewer colds than those who did not.`,
+    assign: (n) => `took ${n} volunteers and decided by coin toss who would drink green tea every day and who would get a similar drink without the tea. After a year it compared colds.`,
     chose: 'People who choose to drink green tea every day', other: 'diet, exercise, income',
   },
   {
     claim: 'a meditation app lowers stress',
-    watch: (n) => `Study A surveyed ${n} people. Those who used the app reported less stress than those who did not.`,
-    assign: (n) => `Study B took ${n} volunteers and gave the app to half of them, chosen at random. Two months later it compared stress levels.`,
+    watch: (n) => `surveyed ${n} people. Those who used the app reported less stress than those who did not.`,
+    assign: (n) => `took ${n} volunteers and gave the app to half of them, chosen at random. Two months later it compared stress levels.`,
     chose: 'People who choose to download a meditation app', other: 'free time, health, how stressed they were to begin with',
   },
   {
     claim: 'a standing desk reduces back pain',
-    watch: (n) => `Study A looked at ${n} office workers. Those who had asked for a standing desk reported less back pain.`,
-    assign: (n) => `Study B took ${n} office workers and gave standing desks to half of them, chosen by lottery. Six months later it compared back pain.`,
+    watch: (n) => `looked at ${n} office workers. Those who had asked for a standing desk reported less back pain.`,
+    assign: (n) => `took ${n} office workers and gave standing desks to half of them, chosen by lottery. Six months later it compared back pain.`,
     chose: 'Workers who ask for a standing desk', other: 'age, fitness, how much they move during the day',
   },
   {
     claim: 'extra music lessons improve maths marks',
-    watch: (n) => `Study A looked at ${n} pupils. Those whose families paid for music lessons had better maths marks.`,
-    assign: (n) => `Study B took ${n} pupils and gave free music lessons to half of them, chosen at random. A year later it compared maths marks.`,
+    watch: (n) => `looked at ${n} pupils. Those whose families paid for music lessons had better maths marks.`,
+    assign: (n) => `took ${n} pupils and gave free music lessons to half of them, chosen at random. A year later it compared maths marks.`,
     chose: 'Children whose families pay for music lessons', other: 'family income, parents\' education, support at home',
   },
 ];
@@ -61,7 +61,7 @@ export default {
       id: 'hook',
       type: 'choice',
       mode: 'predict',
-      title: 'The app that adds nine points',
+      title: 'Did the app add nine points?',
       text: `
         A company sells a revision app. It points to a school where students were free to use the app or not. The 20 who used it scored **9 points higher** in the exam, on average, than the 20 who did not.
 
@@ -76,9 +76,9 @@ export default {
         { text: 'It cannot be told from this comparison', correct: true },
       ],
       explain: `
-        It cannot be told: not "all", and not "none" either. The students *chose* whether to use the app, so the two groups may have been different long before the exam.
+        We can measure the nine-point gap. The advert goes further. It claims those same students would have scored nine points less without the app.
 
-        In the next step you can watch that happen.
+        People chose whether to use it. The students who signed up may have started ahead. Try a school where we can see both the scores and the choices.
       `,
     },
     {
@@ -106,7 +106,7 @@ export default {
     {
       id: 'take-apart',
       type: 'fill',
-      title: 'Take the gap apart',
+      title: 'Where did the nine points come from?',
       text: `
         Here is the school from the advert, with the students split by how keen they were the year before.
 
@@ -115,20 +115,20 @@ export default {
         | **Keen students** | 16 students, average 72 | 4 students, average 72 |
         | **Other students** | 4 students, average 57 | 16 students, average 57 |
       `,
-      template: r`
-        Average of all 20 app users: $(16 \times 72 + 4 \times 57) \div 20 =$ [[69]].
+      template: `
+        Average score of all 20 app users [[69]]
 
-        Average of all 20 non-users: $(4 \times 72 + 16 \times 57) \div 20 =$ [[60]].
+        Average score of all 20 non-users [[60]]
 
-        Gap between users and non-users: [[9]] points.
+        Difference in averages, users minus non-users [[9]] points
 
-        Gap between users and non-users *within* either row of the table: [[0]] points.
+        Difference within either row, users minus non-users [[0]] points
       `,
-      hints: [r`$16 \times 72 = 1152$ and $4 \times 57 = 228$.`, 'For the last line, stay inside one row of the table and compare its two averages.'],
-      explain: r`
-        $(1152 + 228) \div 20 = 69$ and $(288 + 912) \div 20 = 60$: a gap of 9. But compare like with like and it vanishes: keen students score 72 with or without the app, and the others 57.
+      hints: ['Multiply each group’s average by its size, add those totals and divide by the number of people in the column.', 'For the last line, stay inside one row of the table and compare its two averages.'],
+      explain: `
+        For the users, the 16 keen students contribute 16 × 72 = 1,152 points and the other 4 contribute 4 × 57 = 228. Divide 1,380 by 20 to get 69. For non-users, (4 × 72 + 16 × 57) ÷ 20 = 60.
 
-        The 9 points come entirely from the **mix**. The app group is 80% keen; the other group is 20% keen.
+        The app group is 80% keen. The other group is 20% keen. This mix accounts for the whole nine-point gap here. In each row the two averages agree.
       `,
     },
     {
@@ -136,25 +136,22 @@ export default {
       type: 'info',
       title: 'Confounding',
       text: `
-        Keenness is a **confounder** here: something that affects both *who gets the treatment* and *the outcome*. You met it in [Do They Move Together?](#/learn/statistics/correlation) as the "third factor".
+        In this example, enthusiasm for revision affects both who uses the app and how well they do on the exam. That makes it a **confounder**, the “third factor” in [Do They Move Together?](#/learn/statistics/correlation).
 
-        When people pick their own treatment it is called **self-selection**, and it is everywhere:
+        When people decide for themselves which group to join, we call it **self-selection**. Think of a library comparing borrowers who turn on reminders with those who don’t. People who plan ahead may both enable reminders and return books on time.
 
-        - people who take vitamins also tend to exercise and eat well;
-        - customers who switch on a new feature are already the most active ones;
-        - patients who ask for a new operation may be the fittest, or the most desperate.
-
-        A study that only *watches* what people choose is an **observational study**. You can adjust for the confounders you have measured, as you just did for keenness. You can never be sure you have thought of them all.
+        In an **observational study**, researchers watch what people choose. Comparing borrowers with similar return histories can help. What if you never measured how organised they were?
       `,
     },
     {
       id: 'coin',
       type: 'interact',
+      graded: false,
       title: 'Let a coin decide',
       text: `
-        Same students, same useless app. Now there are two ways to form the groups.
+        Use the same students and the same app with a true effect of zero.
 
-        **Use each method at least 200 times**: press its button once, then "Repeat 200×". Compare the two piles of differences.
+        Make at least **200 splits by each method**. Press the method, then “Repeat 200×”. Which method gives an average gap closer to the true effect?
       `,
       widget: school({ methods: ['choice', 'coin'], repeat: 200, alt: 'The forty students again, with two buttons: let them choose, or toss a coin for each. Under the picture, the differences between the groups pile up in one strip per method, with a dashed line at the true effect, zero.' }),
       check: (s) => {
@@ -164,25 +161,25 @@ export default {
       },
       solution: { runs: { choice: 201, coin: 201 } },
       explain: `
-        When students choose, the differences pile up around **+9**: wrong every time, and always in the same direction. When a coin decides, they pile up around **0**, the true effect.
+        With self-selection the average difference is around **+9**. A fair coin produces differences centred near **0**.
 
-        A single coin-toss split can still be off by a few points. That is ordinary sampling variation, and a hypothesis test knows how to deal with it. But nothing *pushes* it one way. The bias is gone; only chance is left.
+        A particular split can still be uneven. Repeating the process shows which method favours one group on average.
       `,
     },
     {
       id: 'teach-random',
       type: 'info',
-      title: 'Random assignment',
+      title: 'Two different uses of chance',
       text: `
-        Letting chance form the groups is called **random assignment**.
+        In a **randomised controlled trial**, chance decides who gets the new treatment. This is **random assignment**. The **control group** gives a comparison, such as students using their usual revision materials.
 
         :::key
-        Random assignment balances **everything** at once: keenness, sleep, family background, and things nobody has thought of. Not perfectly in any one experiment, but without favouring either group.
+        Assignment helps us estimate what the treatment caused **among participants**. Each student has the same chance of receiving the app, even if nobody recorded their study habits. The groups can still differ in one trial.
         :::
 
-        So if the groups differ afterwards by more than chance can explain, the treatment is the only explanation left.
+        **Random sampling** decides who enters the study. Drawing names from the school roll helps estimate how common a study habit is **across the school**.
 
-        An experiment built this way is a **randomised controlled trial**. Its **control group** goes without the treatment and shows what would have happened anyway: without one, patients who would have got better on their own look like successes.
+        You can do one without the other. Tossing a coin among volunteers leaves you with volunteers.
       `,
       figure: school({
         methods: ['coin'], repeat: 0, reveal: 'shown',
@@ -195,40 +192,73 @@ export default {
       type: 'choice',
       review: true,
       text: `
-        A coin knows nothing about which students are keen. **So why does tossing it produce groups that are alike in keenness, on average?**
+        Each student gets a fair coin toss to decide whether they receive an app. Of the 20 students keenest on revision, 12 get the app and 8 do not.
+
+        **What does that split tell you?**
       `,
       columns: 1,
       options: [
-        { text: 'Nothing about a student can influence the coin, so every trait is shared out evenly on average, including traits nobody measured', correct: true },
-        { text: 'The coin puts exactly the same number of keen students in each group', why: 'Not exactly: one split might have 12 keen students against 8. But 8 against 12 is just as likely, so there is no tilt either way.' },
-        { text: 'The researcher can move students around afterwards until the groups look alike', why: 'Hand-picking brings back the very problem the coin removed: the picker\'s choices may be tied to the outcome, even without meaning to.' },
-        { text: 'Keen students are a little more likely to get heads', why: 'A coin has no idea who is keen. That ignorance is the whole point.' },
+        { text: 'A 12 to 8 split can happen either way with equal probability', correct: true },
+        { text: 'The coin is biased because ten keen students should be in each group', why: 'Ten is the expected count. Fair tosses can give more or fewer than ten.' },
+        { text: 'Moving two keen students now would preserve the coin-toss design', why: 'A researcher would be choosing which assignments to change. To balance groups by a particular trait, plan that before allocation.' },
+        { text: 'App users were more motivated even before the tosses', why: 'We know where the keenest 20 went. We lack the rest of the motivation scores and the sizes of the groups.' },
       ],
       explain: `
-        Random assignment balances **everything** at once: keenness, sleep, family background, and things nobody has thought of. Not perfectly in any one experiment, but without favouring either group.
+        A 12 to 8 split is as likely as 8 to 12. Assignment prevents students’ enthusiasm from steering who receives the app. Uneven splits still happen, even for traits nobody measured.
 
-        So if the groups differ afterwards by more than chance can explain, the treatment is the only explanation left. That is why a **randomised controlled trial** can show cause and effect, and an observational study on its own cannot.
+        Check what happens after assignment too. If struggling students drop out of one group, comparing only the remaining scores can introduce bias.
       `,
+    },
+    {
+      id: 'two-lotteries',
+      type: 'fill',
+      review: true,
+      gen: (rng) => {
+        const sample = rng.bool();
+        const assign = rng.bool();
+        const subject = rng.pick(['maths', 'history', 'science']);
+        const select = (ok) => ok ? '[[*yes|no]]' : '[[yes|*no]]';
+        return {
+          text: `
+            ${sample ? 'The school draws names from its full register by lottery. Everyone selected joins.' : 'The school invites volunteers. The first students to reply join.'} Everyone reports their usual ${subject} study time.
+
+            ${assign ? 'A coin toss for each student decides who tries a new study guide.' : 'Each student decides whether to try a new study guide.'} Everyone takes the same exam and all scores are recorded.
+          `,
+          template: `
+            Does the way students joined support estimating average study time for the whole school? ${select(sample)}
+
+            Does the design protect the score comparison from students choosing the guide based on their study habits? ${select(assign)}
+          `,
+          hints: ['Who gets into the study? Then, who gets the guide? Check each decision separately.'],
+          explain: `
+            ${sample ? 'The register draw gives all students a chance to be represented.' : 'The quickest volunteers might study more than the school average.'}
+
+            ${assign ? 'The coin assigns the guide independently of study habits. The score comparison can help estimate the effect of being assigned the guide.' : 'Choosing the guide can be tied to exam preparation. That makes the score gap hard to attribute to the guide.'}
+          `,
+        };
+      },
     },
     {
       id: 'lind',
       type: 'choice',
-      title: 'A fair test, 1747',
+      title: 'Who got which remedy?',
       text: `
-        By his own account, in May 1747 the naval surgeon James Lind, aboard HMS *Salisbury*, took 12 sailors with scurvy, chosen to be as alike as possible. He kept them together on the same diet and gave each pair a different daily remedy: cider, vinegar, sea water, oranges and lemons, and two more. After six days one of the two men on citrus was fit for duty and the other almost recovered.
+        In May 1747, James Lind compared remedies for **12 sailors** with scurvy. Each pair received a different remedy. The men shared quarters and ate a common diet.
 
-        It is often called the first clinical trial. **Which feature of a modern trial did it lack?**
+        Lind wrote that “two of the worst patients” received sea water. He also described a symptom those two shared that none of the others had.
+
+        **What problem remains when comparing the groups?**
       `,
       columns: 1,
       options: [
-        { text: 'Chance did not decide who got which remedy: Lind did', correct: true },
-        { text: 'A comparison between treatments', why: 'It had exactly that: six remedies, side by side.' },
-        { text: 'Keeping everything else the same for all the patients', why: 'Lind did that too: similar cases, kept together, on the same diet.' },
+        { text: 'The sea-water pair started out sicker than the others', correct: true },
+        { text: 'Sharing a diet made it harder to compare the remedies', why: 'A common diet reduces differences in what else each pair received.' },
+        { text: 'The symptoms show the sea water made the pair worse', why: 'The symptom was present before the remedy. To judge a change, compare what happened afterwards.' },
       ],
       explain: `
-        Lind's test was a **controlled comparison**: similar patients, the same conditions, different remedies. That was a great step forward. But he chose who got what, so it was not *randomised*, and with two men per remedy luck could have played a large part.
+        The starting difference could affect recovery even if all remedies worked equally well. Lind described a comparison under similar conditions, but his account gives us no basis for assuming a random draw.
 
-        Letting chance form the groups became standard practice only in the twentieth century.
+        With only two sailors per remedy, a single person’s recovery matters a great deal.
       `,
     },
     {
@@ -236,30 +266,53 @@ export default {
       type: 'info',
       title: 'Placebos and blinding',
       text: `
-        Random groups are not quite enough. People who know they are being treated often feel better anyway, and doctors who know may judge unclear cases hopefully. So in a good trial the control group gets a **placebo**, a look-alike with nothing active in it, and neither patients nor doctors know who got which until the end. The trial is **double-blind**.
+        In the randomised part of the 1954 Salk vaccine trial, a **placebo** injection looked like the vaccine but contained no vaccine. The children and the doctors assessing cases did not know who received which injection. That’s **double-blind**.
 
-        A famous example is the 1954 trial of Jonas Salk's polio vaccine in the United States. In the part of it run this way, about 400,000 children were assigned at random to the vaccine or to a placebo injection.
-
-        | | Children | Confirmed polio cases |
+        | Group | Children | Confirmed polio cases |
         |---|---:|---:|
         | Vaccine | 200,745 | 57 |
         | Placebo | 201,229 | 142 |
 
-        Two groups formed by chance, treated alike in every other way, and a gap far too big for chance. (Counting only the paralytic cases, it was 33 against 115.) The results were announced on 12 April 1955.
+        A placebo helps keep expectations similar. Blinding the doctors reduces the risk that knowing the assignment affects how they classify an uncertain case.
+
+        Other trials may compare two active treatments. For a teaching method, students might know which one they got even if the person marking the exam does not.
+      `,
+    },
+    {
+      id: 'case-rate',
+      type: 'fill',
+      title: 'Which reports count?',
+      text: `
+        The trial recorded 82 reports in the vaccine group and 162 in the placebo group. Doctors ruled out 25 and 20 respectively. Use **confirmed cases** and compare rates on the same scale.
+
+        For example, 30 cases among 150,000 children is 30 ÷ 150,000 × 100,000 = 20 per 100,000. Round both rates to whole numbers.
+      `,
+      template: `
+        Vaccine, 200,745 children. [[28]] cases per 100,000.
+
+        Placebo, 201,229 children. [[71]] cases per 100,000.
+      `,
+      hints: ['Subtract the reports ruled out in each group before you divide by the group size.'],
+      explain: `
+        For the vaccine, 82 − 25 = 57 confirmed cases. The rate is 57 ÷ 200,745 × 100,000 ≈ 28.
+
+        For the placebo, 162 − 20 = 142. The rate is 142 ÷ 201,229 × 100,000 ≈ 71.
+
+        The observed rate was lower in the vaccine group. Counting every initial report would inflate both rates.
       `,
     },
     {
       id: 'safeguards',
       type: 'match',
       review: true,
-      text: 'Match each safeguard of a good trial with the problem it removes.',
+      text: 'Match each safeguard with the problem it most directly addresses.',
       pairs: [
-        ['A control group', 'Patients who would have got better anyway'],
-        ['Random assignment', 'Groups that differ before treatment starts'],
-        ['A placebo', 'Feeling better because you expect to'],
-        ['Blinding the doctors', 'Hopeful judging of unclear cases'],
+        ['A control group', 'No comparison for recovery that happens anyway'],
+        ['Random assignment', 'People choosing treatment based on their symptoms'],
+        ['A placebo', 'Expectations that differ because only one group gets a pill'],
+        ['Blinding the doctors', 'Knowing the treatment when judging an uncertain case'],
       ],
-      explain: 'A control group shows what happens without the treatment. Random assignment makes the two groups alike. A placebo and blinding keep expectations, the patients\' and the doctors\', from leaking into the results.',
+      explain: 'Random assignment addresses how groups form. A control group shows what happens under the comparison condition. A placebo can help mask the assignment. Blinding the assessors protects how outcomes are judged.',
     },
     {
       id: 'ab-test',
@@ -267,12 +320,12 @@ export default {
       graded: false,
       title: 'An A/B test, start to finish',
       text: `
-        A website wants more visitors to sign up. For a week each visitor is sent, **at random**, to the old page (A) or to a new one (B).
+        A website plans to test whether a new page (B) gets **more** sign-ups. It assigns 2,000 different visitors at random, half to each page. Each visitor appears once.
 
-        - Page A: 1,000 visitors, **100** sign-ups (10%).
-        - Page B: 1,000 visitors, **130** sign-ups (13%).
+        - Page A gets **100** sign-ups (10%).
+        - Page B gets **130** sign-ups (13%).
 
-        First, the test. If the page made no difference, the 230 sign-ups would be shared out between A and B by chance alone. **Shuffle at least 1,000 times**: how often does chance give B a lead of 3 points or more?
+        Suppose nobody’s decision would change with the page. Keep the 230 sign-ups fixed and **shuffle page assignments at least 1,000 times**. How often does B lead by at least 3 percentage points?
       `,
       widget: {
         type: 'null-sim', kind: 'shuffle', exact: true, buttons: [1, 100, 1000],
@@ -282,9 +335,9 @@ export default {
       check: (s) => s.trials >= 1000 || `${thousands(s.trials)} ${s.trials === 1 ? 'shuffle' : 'shuffles'} so far. Keep going until you have at least 1,000.`,
       solution: { trials: 1000 },
       explain: `
-        Chance alone gives B a lead of 3 points or more in only about **2%** of shuffles (the orange pill has the exact long-run figure: 2.1%). So p ≈ 0.02, below 0.05: the difference is statistically significant.
+        A lead this large or larger occurs in about **2%** of assignments under the no-effect model. The calculated one-sided p-value is about 2.1%.
 
-        And because visitors were assigned at random, the page itself is the only systematic difference between the two groups. If the lead is not luck, it is the page.
+        Random assignment and this low p-value support an effect for these visitors. Still check how sign-ups were recorded. A broken counter on page A could create the same pattern.
       `,
     },
     {
@@ -292,20 +345,20 @@ export default {
       type: 'fill',
       title: 'How big is the improvement?',
       text: `
-        Second, the size. Page B is ahead by 3 percentage points in this sample. The standard error of that difference works out at about **1.4 points**.
+        Page B leads by 13% − 10% = **3 percentage points**. The standard error for the **difference** is about **1.4 points**. Both groups contribute uncertainty.
 
-        Build the 95% confidence interval for B's true lead: estimate ± 2 standard errors.
+        Build an approximate two-sided 95% interval using the rounded standard error and the two-standard-error rule.
       `,
-      template: r`
-        Margin: $2 \times 1.4 =$ [[2.8]] points.
+      template: `
+        Margin [[2.8]] percentage points
 
-        Interval: from [[0.2]] to [[5.8]] points.
+        Interval from [[0.2]] to [[5.8]] percentage points
       `,
       hints: ['Take the margin off 3 for the lower end, and add it on for the upper end.'],
-      explain: r`
-        $3 - 2.8 = 0.2$ and $3 + 2.8 = 5.8$. The data point to a real gain for page B, of somewhere between 0.2 and 5.8 percentage points.
+      explain: `
+        The margin is 2 × 1.4 = 2.8. Subtract that from 3 to get 0.2 and add it to get 5.8. The interval allows both a small gain and a much larger one.
 
-        That is the whole report: **random assignment** (so a real gap must be the page's doing), **a p-value** (how hard the gap is to explain by luck), and **an interval** (how big, and how uncertain, the gain is). Whether a gain that might be as small as 0.2 points is worth the switch is a business decision.
+        The previous shuffle test looked for improvement in one direction. This interval describes uncertainty on both sides of the observed difference.
       `,
     },
     {
@@ -313,14 +366,14 @@ export default {
       type: 'info',
       title: 'Is zero inside the interval?',
       text: r`
-        A confidence interval is the set of values the data leave plausible. For a difference between two groups one value matters most: **0**, which means "no difference at all".
+        A confidence interval gives a set of values the data leave plausible under our assumptions. Check whether the interval for B minus A includes **0**, which means "no difference at all".
 
         :::example
         Version A: 600 people, 22% signed up. Version B: 600 people, 26%. B leads by 4 points, with a standard error of about 2.5 points.
 
         1. Margin: $2 \times 2.5 = 5$ points.
         2. Interval: from $4 - 5 = -1$ to $4 + 5 = 9$ points.
-        3. 0 is inside it, so the data **do not** rule out "no difference at all". That is not proof that the versions are equal: the test was too small to tell.
+        3. 0 is inside it, so the data **do not** rule out "no difference at all". Both a small loss and a gain still fit the data.
 
         Had B scored 29%, a lead of 7, the interval would run from 2 to 12 points. Every value in it is above 0, so the data **do** rule out "no difference".
         :::
@@ -341,33 +394,41 @@ export default {
       gen: (rng) => {
         const t = rng.pick(AB_TESTS);
         const c = rng.pick(AB_THINGS);
-        const lead = t.b - t.a;
+        const [a, b] = rng.bool() ? [t.a, t.b] : [t.b, t.a];
+        const lead = b - a;
         const margin = round(2 * t.se, 1);
         const lo = round(lead - margin, 1);
         const hi = round(lead + margin, 1);
-        const clear = lo > 0;
+        const verdict = lo > 0 ? 0 : hi < 0 ? 1 : 2;
+        const conclusions = ['favours B', 'favours A', 'includes zero'];
         return {
           text: `
-            Two versions of ${c.thing} are tested on people assigned at random. Version A: ${thousands(t.n)} people, **${t.a}%** ${c.did}. Version B: ${thousands(t.n)} people, **${t.b}%** ${c.did}.
+            People are randomly assigned to versions of ${c.thing}.
 
-            B leads by ${lead} percentage points, with a standard error of about **${num(t.se)} points**. Build the 95% confidence interval for B's true lead (2 standard errors).
+            - Version A: ${thousands(t.n)} people, **${a}%** ${c.did}.
+            - Version B: ${thousands(t.n)} people, **${b}%** ${c.did}.
+
+            The standard error of the difference is **${num(t.se)} points**. Use the two-standard-error rule for a rough 95% interval. Keep the sign of **B minus A**.
           `,
           template: `
-            Margin: [[${num(margin)}]] points.
+            Difference [[${lead}]] percentage points
 
-            Interval: from [[${num(lo)}]] to [[${num(hi)}]] points.
+            Margin [[${num(margin)}]] points
 
-            So the data [[${clear ? '*do|do not' : 'do|*do not'}]] rule out "no difference at all".
+            Interval from [[${num(lo)}]] to [[${num(hi)}]] points
+
+            The interval [[${conclusions.map((o, i) => (i === verdict ? '*' : '') + o).join('|')}]].
           `,
           hints: [
-            `The margin is 2 × ${num(t.se)}.`,
-            'Is 0 inside the interval? If it is, "no difference" is still one of the plausible values.',
+            `Start with ${b} − ${a}. The margin is twice the standard error.`,
+            'Subtract the margin from the difference for the lower end. Add the margin for the upper end.',
           ],
           explain: `
-            The margin is 2 × ${num(t.se)} = ${num(margin)}, so the interval runs from ${lead} − ${num(margin)} = ${signedText(num(lo))} to ${lead} + ${num(margin)} = ${num(hi)} points.
-            ${clear
-              ? `Every value in it is above 0: "no difference" is not among the plausible values, which run from a lead of ${num(lo)} points to one of ${num(hi)}.`
-              : `It includes 0 (and some negative values), so the true difference could be nothing at all, or even in A's favour. That is not proof that the versions are equal: the test was simply too small to tell.`}
+            B minus A is ${b} − ${a} = ${signedText(lead)}. The margin is 2 × ${num(t.se)} = ${num(margin)}. This gives ${signedText(lo)} to ${signedText(hi)} points.
+
+            ${verdict === 2
+              ? 'Zero is inside the interval. The results allow either version to do better.'
+              : verdict === 0 ? 'Even the lower end is positive. A positive difference favours B.' : 'Even the upper end is negative. A negative difference favours A.'}
           `,
         };
       },
@@ -380,36 +441,41 @@ export default {
         const d = rng.pick(DESIGNS);
         const big = rng.pick([20000, 30000, 50000]);
         const small = rng.pick([300, 400, 600]);
+        const [observed, assigned] = rng.bool() ? ['A', 'B'] : ['B', 'A'];
+        const studies = [
+          `Study ${observed} ${d.watch(thousands(big))}`,
+          `Study ${assigned} ${d.assign(small)}`,
+        ].sort();
         return {
           text: `
-            Two studies ask whether ${d.claim}.
+            Imagine two studies asking whether ${d.claim}.
 
-            - ${d.watch(thousands(big))}
-            - ${d.assign(small)}
+            - ${studies[0]}
+            - ${studies[1]}
 
-            Both find a difference. **Which is better evidence of cause and effect?**
+            Both follow everyone and measure outcomes equally carefully. Which design better protects the causal comparison from self-selection?
           `,
           columns: 1,
           options: [
-            { text: 'Study B: random assignment makes the groups alike in everything but the treatment', correct: true },
-            { text: `Study A: with ${thousands(big)} people, chance is ruled out`, why: `Size shrinks chance error, not bias. ${d.chose} may differ in other ways (${d.other}), and that problem does not shrink however many people are observed.` },
-            { text: 'They are equally good: both compare people who did with people who did not', why: 'The comparison looks the same, but how the groups were formed is everything. In Study A people sorted themselves; in Study B chance did the sorting.' },
-            { text: 'Neither: statistics can never show cause and effect', why: 'A randomised experiment can. If chance formed the groups, a difference too big for chance has to come from the treatment.' },
+            { text: `Study ${assigned}, because chance determines the groups regardless of preference`, correct: true },
+            { text: `Study ${observed}, because ${thousands(big)} people make the two groups alike`, why: `A large study can measure a biased gap very precisely. ${d.chose} may differ in other ways, such as ${d.other}.` },
+            { text: 'Both equally, because each has a comparison group', why: 'A comparison group alone leaves open the question of how people got into it.' },
+            { text: `Study ${observed}, because people make the choice they would in daily life`, why: 'Natural choices can tell us about real-world use. They can also depend on factors that influence the outcome.' },
           ],
           explain: `
-            ${d.chose} may differ from the rest in many ways: ${d.other}. Any of these could be a confounder, and Study A cannot rule them out, however large it is.
+            ${d.chose} may differ from other people in ${d.other}. These differences could help explain the gap in study ${observed}.
 
-            In Study B a coin, not the people, decided who got the treatment. The groups are alike on average in everything, known and unknown, so a difference between them points to the treatment itself.
+            Study ${assigned} breaks the link between preference and assignment. Its smaller size can still leave a wide interval, and its participants may differ from the wider population.
           `,
         };
       },
     },
   ],
   recap: [
-    'When people choose their own treatment, the groups differ before the treatment starts. A **confounder** can create a gap out of nothing.',
-    '**Random assignment** makes the groups alike on average in everything, known and unknown. That is why a randomised trial can show cause.',
-    'A control group, a placebo and blinding keep recovery-anyway and wishful thinking out of the result.',
-    'A complete report of an experiment: how the groups were formed, a p-value, and the size of the effect with its interval.',
+    'A **confounder** affects both who receives a treatment and the outcome. Check how people entered each group.',
+    '**Random sampling** helps represent a population. **Random assignment** helps estimate a causal effect among participants.',
+    'A control group supplies a comparison. Blinding helps prevent knowledge of the treatment shaping the assessment.',
+    'For an A/B test, report the sign and size of the difference and the range the data support.',
   ],
-  next: 'Next: the last lesson. How honest-looking studies find something in nothing, and how to read the news without being fooled.',
+  next: 'Next, see what happens to a 5% false-alarm rate when a team tries twenty questions.',
 };

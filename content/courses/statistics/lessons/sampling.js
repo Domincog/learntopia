@@ -1,4 +1,4 @@
-// Data & Statistics · Lesson 5 · A Spoonful of Soup
+// Data & Statistics · Lesson 5 · How Much Can a Sample Tell Us?
 import { num } from '../../../kit.js';
 import { thousands } from '../helpers.js';
 
@@ -34,9 +34,9 @@ export default {
       mode: 'predict',
       title: 'How many people do you need to ask?',
       text: `
-        A country has 50 million voters. A polling company wants to know what share of them support a new law, to within about 3 percentage points: if the true share is 54%, the poll should say something between 51% and 57%.
+        A country has 50 million voters. A poll aims to get within about 3 percentage points of the share supporting a law, about 95 times in 100.
 
-        If it picks voters at random, **roughly how many must it ask?**
+        Suppose everyone picked at random answers honestly. **Roughly how many voters does the poll need?**
       `,
       shuffle: false,
       options: [
@@ -46,9 +46,9 @@ export default {
         { text: 'About 5 million' },
       ],
       explain: `
-        About **1,000** is enough. That is one voter in every 50,000, and it is the size of most national opinion polls.
+        About **1,000**, or one voter in every 50,000. If support is 54%, most polls like this should give a result between about 51% and 57%.
 
-        It works for the same reason a cook can judge a whole pot of soup from one spoonful. In this lesson you will see when a small sample can be trusted, and what ruins it.
+        What happens if a different thousand people answer tomorrow?
       `,
     },
     {
@@ -57,18 +57,17 @@ export default {
       graded: false,
       title: 'A spoonful of beads',
       text: `
-        This pot holds 1,000 beads, well stirred. Exactly **60%** of them are teal.
-        One sample is 10 beads picked at random; its share of teal beads lands on the strip underneath.
+        Of 1,000 beads, 600 are teal. Each sample picks 10 beads at random and marks the percentage teal with a dot. We put the beads back before the next sample.
 
-        **Draw at least 8 samples** and watch where they land.
+        **Draw at least 8 samples.** Could any of these dots land at 65%?
       `,
       widget: pot({ rows: [{ n: 10 }], alt: 'A pot of 1,000 beads, 60 percent teal, and a strip where each sample of 10 leaves a dot at its percentage.' }),
       check: (s) => s.counts[0] >= 8 || `You have drawn ${s.counts[0]} so far. Keep going until you have at least 8.`,
       solution: { counts: [8] },
       explain: `
-        No two samples need agree. One says 40% teal, the next says 80%, and a sample of 10 can never say 65%.
+        Each bead is a tenth of your sample. Six teal beads give 60% and seven give 70%. To reach 65% you’d need six and a half beads.
 
-        Still, the dots are not just anywhere. They scatter *around* the true 60%. A sample of 10 is a rough guide: better than nothing, and nothing like certain.
+        Look at the dots. They can land on either side of 60%, and several samples can give exactly the same result.
       `,
     },
     {
@@ -92,10 +91,9 @@ export default {
       },
       solution: { counts: [10, 15, 15], row: 2 },
       explain: `
-        The bigger the sample, the tighter the pile around the true 60%. Samples of 10 land anywhere from about 30% to 90%.
-        Samples of 160 almost all land within about 7 points of it.
+        The results usually cluster more tightly around 60% as samples get larger. Most samples of 10 land between about 30% and 90%. Most samples of 160 land within about 7 points of 60%.
 
-        Every sample still misses a little, and no two agree exactly. But a large random sample cannot miss by much.
+        You may still see a surprising dot. A large random sample makes a big miss less likely.
       `,
     },
     {
@@ -103,13 +101,11 @@ export default {
       type: 'info',
       title: 'Population and sample',
       text: `
-        Statisticians have names for the pot and the spoonful.
+        - The **population** is the whole group you want to describe, such as all 1,000 beads or all 50 million voters.
+        - A **sample** is the part you actually examine.
+        - Here, a **random sample** means every possible set of the required size has the same chance of being drawn. This is called *simple random sampling*.
 
-        - The **population** is the whole group you want to know about: all 1,000 beads, or all 50 million voters.
-        - A **sample** is the part you actually look at: 40 beads, or the people a poll questions.
-        - In a **random sample**, every member of the population has the same chance of being picked. That is the stirring.
-
-        You have seen what random samples do. They wobble around the truth, and bigger ones wobble less.
+        Imagine numbering the voters, shuffling their numbers thoroughly and taking the first thousand. A second shuffle may give a different result. That variation is called **sampling error**.
       `,
       figure: pot({
         rows: [{ n: 40 }], start: [1],
@@ -131,15 +127,15 @@ export default {
         alt: 'Three strips of sample results. The bands are plus or minus 31 points for samples of 10, plus or minus 15 for samples of 40 and plus or minus 7 for samples of 160.',
       }),
       options: [
-        { text: 'It roughly halves', correct: true },
-        { text: 'It shrinks to a quarter', why: 'Check the labels: ±31, then ±15, then ±7. Four times the sample buys less than you might hope.' },
+        { text: 'The width roughly halves each time', correct: true },
+        { text: 'The width falls to one quarter', why: 'Check the labels: ±31, then ±15, then ±7. Four times the sample buys less than you might hope.' },
         { text: 'It shrinks by the same number of points', why: 'From 31 to 15 is a drop of 16 points, but from 15 to 7 is a drop of only 8. Ask instead how many times narrower each band is than the one above.' },
-        { text: 'It stays about the same', why: 'Check the labels: ±31, then ±15, then ±7.' },
+        { text: 'The width stays about the same', why: 'Check the labels: ±31, then ±15, then ±7.' },
       ],
       explain: `
-        From ±31 to ±15 to ±7: each time the sample grows fourfold, the band halves.
+        The bands go from ±31 to ±15 to ±7 points. Each time the sample grows fourfold, the margin roughly halves.
 
-        Four times the work buys only twice the precision.
+        A few of your dots can land outside a band. The band describes what happens over many draws.
       `,
     },
     {
@@ -147,7 +143,7 @@ export default {
       type: 'info',
       title: 'The margin of error',
       text: `
-        That band has a name. A poll's **margin of error** is the distance within which about 95% of random samples land from the truth. Roughly:
+        The **margin of error** is half the width of that band. Here are rough 95% margins for simple random samples from a large population, with support near 50%.
 
         | People asked (at random) | Margin of error |
         |---:|:---:|
@@ -156,30 +152,30 @@ export default {
         | 1,000 | ± 3 points |
         | 10,000 | ± 1 point |
 
-        So "54% support the law, margin of error 3 points" means: the true figure is very probably between 51% and 57%.
+        With 54% support and a margin of 3 points, report 51% to 57%. Across many polls made this way, about 95% of their ranges would cover the true share.
 
-        Notice what the table does not ask: how big the population is. The margin of error depends on how many people are in the sample, and hardly at all on how many people there are altogether.
+        When the sample is a **small fraction** of the population, population size matters little. If you ask everyone, sampling error falls to zero. People could still misunderstand a question.
       `,
     },
     {
       id: 'cauldron',
       type: 'choice',
-      title: 'The pot does not matter',
+      title: 'Surveying the whole school',
       text: `
-        A cook tastes one spoonful from a small saucepan of soup, then one spoonful from a cauldron a hundred times bigger. Both have been stirred well.
+        Two schools each survey 400 students about lunch. One has 400 students and the other has 4,000. The larger school uses a simple random sample. Everyone selected answers.
 
-        **Is the spoonful from the cauldron a worse guide to its soup?**
+        **Which survey has less sampling error?**
       `,
       options: [
-        { text: 'No. What counts is the size of the spoon and the stirring, not the size of the pot', correct: true },
-        { text: 'Yes. A spoonful is a much smaller fraction of the cauldron', why: 'It is a smaller fraction, but that hardly matters. A well-stirred spoonful tastes like the pot it came from, whatever the size of the pot.' },
-        { text: 'Yes. The cook would need a hundred spoonfuls to be fair', why: 'If the soup is well stirred, every spoonful is a fair sample already. The size of the pot does not change that.' },
+        { text: 'The smaller school’s survey', correct: true },
+        { text: 'The larger school’s survey', why: 'A larger school offers more possible groups of 400. Which school has just one possible group?' },
+        { text: 'Both have the same sampling error', why: 'Sample size alone is a good guide when both populations are large compared with the sample. In one school the sample includes everyone.' },
       ],
       columns: 1,
       explain: `
-        A well-stirred spoonful tastes like its pot, whether the pot holds 2 litres or 200.
+        In the smaller school you asked all 400 students. A second group of 400 would have to contain the very same people. There is no sampling error.
 
-        It is the same with surveys: what counts is **how many people are asked**, not how many people there are. That is why 1,000 random voters can speak for 50 million as well as for 5 million.
+        In the larger school, a different set of 400 might give a different answer. A confusing question can still mislead in either school.
       `,
     },
     {
@@ -187,16 +183,16 @@ export default {
       type: 'info',
       title: 'Precision is expensive',
       text: `
-        You saw the band halve each time the sample grew fourfold. The same rule works for any cut:
+        For a simple random sample that stays small compared with the population, the margin shrinks with the square root of the sample size.
 
         :::key
-        To make the margin of error **k times smaller**, you need **k × k times** as many people. Half the margin costs 4 times the sample. A tenth of it costs 100 times.
+        To divide the margin by **k**, multiply the sample by **k × k**. Halving the margin takes 4 times as many people because the square root of 4 is 2.
         :::
 
         :::example
-        A poll of 1,600 people has a margin of error of about ±2.5 points. How many people would cut that to a third, about ±0.8?
+        A national poll of 1,600 people has a margin of about ±2.5 points. How many people would cut it to a third, about ±0.8?
 
-        A third means 3 times smaller, so you need 3 × 3 = 9 times as many: 1,600 × 9 = **14,400 people**.
+        Use 3 × 3 = 9 times the original sample. That takes 1,600 × 9 = **14,400 people**.
         :::
       `,
     },
@@ -210,7 +206,7 @@ export default {
         const words = { 2: 'half', 3: 'a third', 4: 'a quarter', 5: 'a fifth', 10: 'a tenth' };
         return {
           text: `
-            A random sample's margin of error shrinks slowly: to make it ${k} times smaller, you need ${k} × ${k} times as many people.
+            Assume the sample is a small fraction of a much larger population.
 
             A poll of **${thousands(n)}** randomly chosen people has a margin of error of about ±${m} points.
             **How many people would it take to cut that to ${words[k]}** (about ±${num(m / k, 1)} ${m === k ? 'point' : 'points'})?
@@ -231,29 +227,31 @@ export default {
       id: 'digest',
       type: 'choice',
       mode: 'predict',
-      title: 'The poll with 2.4 million answers',
+      title: 'Millions of ballots',
       text: `
-        In 1936 an American magazine, the *Literary Digest*, mailed out mock ballots for the presidential election to its subscribers and to people listed in telephone books and car registrations. About **2.4 million** people sent them back.
+        In 1936 the US magazine *Literary Digest* used subscriber lists, telephone directories and car registrations to mail out about ten million presidential ballots. **More than two million** came back.
 
-        A young pollster, George Gallup, questioned only about **50,000** people, chosen to resemble the whole electorate. The two polls named different winners.
+        George Gallup surveyed tens of thousands. His poll set quotas, aiming for a certain number of people from each of several groups. The two polls predicted different winners.
 
-        **Which poll got it right?**
+        **Which poll picked the winner?**
       `,
       shuffle: false,
       options: [
-        { text: 'The Literary Digest, with 2.4 million answers' },
-        { text: 'Gallup, with about 50,000', correct: true },
+        { text: 'The Literary Digest' },
+        { text: 'Gallup', correct: true },
       ],
       explain: `
-        Gallup. The Digest predicted a comfortable win for Alf Landon. Franklin Roosevelt won 46 of the 48 states.
+        Gallup picked Franklin Roosevelt. The Digest predicted Alf Landon.
 
-        In the middle of the Great Depression, people with telephones, cars and magazine subscriptions were richer than the average voter, and voted differently. And most of the people who were sent a ballot never replied.
-        A mountain of answers from the wrong people gave a confident, wrong result.
+        The Digest’s lists could miss voters without phones or cars. Most people sent a ballot never returned it. If voters for one candidate were more likely to reply, even millions of replies could mislead.
+
+        This result alone can’t tell us how much each problem mattered. Gallup’s quotas could also leave some people out.
       `,
     },
     {
       id: 'unstirred',
       type: 'interact',
+      graded: false,
       title: 'Soup that was never stirred',
       text: `
         This pot has **not** been stirred: the teal beads float towards the top. Overall, 60% of the beads are still teal.
@@ -272,47 +270,40 @@ export default {
       },
       solution: { counts: [10, 10], row: 1 },
       explain: `
-        The big spoon gives nearly the same answer every time: about 90% teal. Consistent, confident and wrong, because it only ever sees the top of the pot.
+        The top four rows contain 180 teal beads out of 200. The big spoon samples only those rows. Its results cluster around **90% teal**, even though the whole pot is 60% teal.
 
-        The small random samples wobble a lot, but they wobble around the true 60%. Taking 200 beads from the top instead of 100 would not help at all.
+        Taking all 200 beads from those rows would give exactly 90%. The smaller spoon reaches the whole pot. Its results vary more but centre on the right number.
       `,
     },
     {
       id: 'teach-bias',
       type: 'info',
-      title: 'Bias: when the stirring is missing',
+      title: 'Who is missing?',
       text: `
-        A way of choosing that favours some members of the population over others is **biased**. Two common sources:
+        A method is **biased** if it tends to miss the truth in a particular direction across repeated samples. Look for two risks.
 
-        - **Some people cannot be picked.** The Digest wrote to people with telephones and cars, who were richer than the average voter.
-        - **People choose themselves.** Most of those who got a ballot never replied. The ones who did were *self-selected*.
+        - **Gaps in the list.** Voters on none of the Digest’s lists could never receive a ballot.
+        - **People choose themselves.** Replies to an open poll are *self-selected*. Even a randomly chosen group can give a biased result if those who reply differ from those who stay silent on the issue being measured.
 
         :::example
-        A café asks its own customers whether they like coffee. Biased: people who dislike coffee are not in the room.
-        :::
-
-        :::key
-        A bigger sample shrinks random wobble. It does nothing about **bias**.
+        A café asks customers whether the town needs more cafés. Its regulars may want more cafés than the town as a whole. Asking more customers at the same counter won’t fix that **bias**.
         :::
       `,
     },
     {
       id: 'fair-or-biased',
       type: 'bucket',
-      text: 'A **random** sample gives everyone the same chance of being picked: that is the stirring. Sort these ways of choosing whom to ask.',
-      buckets: ['Fair: chosen at random', 'Biased'],
+      text: 'For each survey, assume everyone contacted replies. Decide whether the way people are chosen gives a fair sample of the **intended group** or risks bias.',
+      buckets: ['Random sample of target group', 'Risk of bias'],
       items: [
-        { text: 'Draw 500 names by lottery from the full list of residents', bucket: 0, why: 'A lottery over the full list gives every resident the same chance. That is a random sample.' },
-        { text: 'A computer picks 200 customers at random from all customers', bucket: 0, why: 'Every customer has the same chance of being picked. That is a random sample.' },
-        { text: 'An online poll that anyone can click on', bucket: 1, why: 'People choose themselves here, and those with strong opinions click most. The quiet majority is missing.' },
-        { text: 'Ask people leaving a gym how much they exercise', bucket: 1, why: 'Everyone leaving a gym has just exercised. People who never exercise cannot be picked.' },
-        { text: 'A survey about internet use, sent out by email', bucket: 1, why: 'People who are rarely online will rarely answer an email. The sample leans towards heavy users.' },
-        { text: 'The reviews customers chose to post about a product', bucket: 1, why: 'Delighted and furious customers write reviews. The many who were simply satisfied mostly stay silent.' },
+        { text: 'Town opinion from 500 names drawn by lottery from all residents', bucket: 0, why: 'The lottery includes the full target group.' },
+        { text: 'Gym users’ opinions from 200 names drawn by lot from all users', bucket: 0, why: 'Gym users are exactly the population in question.' },
+        { text: 'Town opinion from an open poll on a local news site', bucket: 1, why: 'People who visit the site and choose to click may care more about the issue.' },
+        { text: 'Exercise across town from 200 randomly selected gym users', bucket: 1, why: 'People who never use the gym have no chance of being picked.' },
+        { text: 'Internet access in town from a random sample of email subscribers', bucket: 1, why: 'People without an email subscription are missing. Access itself may affect who subscribes.' },
+        { text: 'Customer satisfaction from product reviews customers opted to post', bucket: 1, why: 'People with extreme experiences may be especially keen to post a review.' },
       ],
-      explain: `
-        In every biased case, some people are more likely to end up in the sample than others, and the reason is tied to the very thing being measured.
-        Asking more gym-goers, or collecting more clicks, only makes the wrong answer look more convincing.
-      `,
+      explain: 'First name the group you want to learn about. Then ask who could actually be picked. A survey at a gym can make sense for gym users. It leaves out other residents when the question is about the whole town.',
     },
     {
       id: 'which-poll',
@@ -327,26 +318,30 @@ export default {
         ]);
         const [n, m] = rng.pick([[400, 5], [625, 4], [1000, 3], [1600, 2.5]]);
         const huge = rng.pick(scene.sizes);
+        const [open, random] = rng.shuffle(['A', 'B']);
+        const describe = (key) => key === random
+          ? `${thousands(n)} ${scene.who} picked at random from ${scene.list}`
+          : `${thousands(huge)} answers from ${scene.big}`;
         return {
           text: `
-            ${scene.place} wants to know what share of ${scene.who} support ${scene.about}. It has two results:
+            ${scene.place} wants to know what share of ${scene.who} support ${scene.about}.
 
-            - **Poll A:** ${thousands(huge)} answers from ${scene.big}.
-            - **Poll B:** ${thousands(n)} ${scene.who} picked at random from ${scene.list}.
+            - **Poll A:** ${describe('A')}.
+            - **Poll B:** ${describe('B')}.
 
-            Which result deserves more trust?
+            Both use the same question. The list covers the whole target group and everyone selected replies. **Which estimate would you use?**
           `,
           options: [
-            { text: 'Poll B: random choice matters more than sheer size', correct: true },
-            { text: `Poll A: ${thousands(huge)} answers must beat ${thousands(n)}`, why: 'Poll A’s people chose themselves, so they are not typical. More answers of that kind only repeat the same bias more confidently.' },
-            { text: 'Neither: Poll B is far too small to mean anything', why: `A random sample of ${thousands(n)} has a margin of error of only about ±${m} points. Small, but honest.` },
-            { text: 'Average the two results', why: 'Mixing a biased figure into an unbiased one just contaminates the good one.' },
+            { text: `Poll ${random} on its own`, correct: true },
+            { text: `Poll ${open} on its own`, why: `Its ${thousands(huge)} respondents chose themselves. Extra responses can repeat the same bias.` },
+            { text: 'Combine all responses', why: `The much larger open poll would dominate. A random sample of ${thousands(n)} has a margin of error of about ±${m} points or less under these assumptions.` },
+            { text: 'Average the two percentages', why: 'Giving the two polls equal weight still lets people who volunteered move the estimate.' },
           ],
           columns: 1,
           explain: `
-            Poll B is a random sample, so its only error is random wobble: about ±${m} points for ${thousands(n)} people.
+            Poll ${random} uses a random sample. Its rough sampling margin is about ±${m} points for ${thousands(n)} people in a large population, with support near 50%.
 
-            Poll A is huge but self-selected: the people who answered are those who cared enough to. No amount of extra answers fixes that.
+            Poll ${open} is self-selected. People with strong views may be more likely to take part. Even the better poll could be affected by a leading question.
           `,
         };
       },
@@ -354,23 +349,19 @@ export default {
     {
       id: 'example-lead',
       type: 'info',
-      title: 'Is the lead real?',
+      title: 'How big is the lead?',
       text: `
-        A poll gives every share with the same margin of error. So before you believe a lead, give both sides their range.
+        Suppose 625 randomly chosen voters must choose **A or B**. A gets 52%, B gets 48%. The printed margin of error is ±4 points for each share.
 
         :::example
-        625 random voters: **52%** for A, **48%** for B. Margin of error: about ±4 points.
+        A’s range is 48% to 56%. B’s is 44% to 52%. The ranges overlap. A tie at 50% each fits both.
 
-        - A is somewhere between 48% and 56%.
-        - B is somewhere between 44% and 52%.
-
-        The ranges overlap, so B may well be in front: too close to call.
-        Had the poll said 60% against 40%, the ranges (56 to 64, and 36 to 44) would be far apart: a real lead.
+        Why? If A drops one point, B gains one. The lead changes by **two** points. A lead of 4 points has a margin of **8 points** here. A could trail by 4 or lead by 12.
         :::
 
-        :::key
-        A lead only counts when it is clearly bigger than the margin of error.
-        :::
+        With 60% against 40%, A’s range would be 56% to 64%, above B’s 36% to 44%.
+
+        Use **twice the margin** for the lead only when the two shares must add to 100%. With undecided voters, more choices or separate surveys the calculation can change.
       `,
       figure: {
         type: 'svg', viewBox: '0 0 360 150', maxWidth: 420, content: LEAD_RANGES,
@@ -380,49 +371,35 @@ export default {
     },
     {
       id: 'too-close',
-      type: 'choice',
+      type: 'fill',
       review: true,
       stretch: true,
       gen: (rng) => {
         const scene = rng.pick([
-          { intro: 'Two candidates are standing for mayor.', a: 'Candidate A', b: 'Candidate B', ahead: 'Candidate A is ahead!' },
-          { intro: 'A town is about to vote on building a new bridge.', a: 'Yes', b: 'No', ahead: 'Yes is ahead!' },
-          { intro: 'A club is choosing between two designs for its new logo.', a: 'the red design', b: 'the blue design', ahead: 'Red is winning!' },
+          { intro: 'Two candidates are standing for mayor.', a: 'Lee', b: 'Pat' },
+          { intro: 'A city is voting on a new bridge.', a: 'Yes', b: 'No' },
+          { intro: 'A national club is choosing its logo.', a: 'Red', b: 'Blue' },
         ]);
         const [n, m] = rng.pick([[400, 5], [1000, 3], [2500, 2]]);
-        const close = rng.bool();
-        const lead = close ? rng.pick(m === 5 ? [2, 4] : [2]) : rng.pick(m === 5 ? [20, 24] : m === 3 ? [12, 16] : [8, 10]);
+        // Include leads larger than one margin yet still compatible with a tie.
+        const lead = rng.pick([2, 2 * m - 2, 2 * m, 2 * m + 2, 2 * m + 6]);
         const a = 50 + lead / 2;
         const b = 50 - lead / 2;
-        const ranges = `${scene.a} is somewhere between about ${a - m}% and ${a + m}%, and ${scene.b} between about ${b - m}% and ${b + m}%`;
+        const tie = a - m <= 50;
         return {
           text: `
             ${scene.intro} A poll of ${thousands(n)} randomly chosen voters finds **${a}% for ${scene.a}** and **${b}% for ${scene.b}**.
-            Its margin of error is about ±${m} points.
+            Everyone chose one of the two. The reported margin of error is about ±${m} points for **each share**.
 
-            A headline announces: *"${scene.ahead}"* **Does the poll justify that?**
+            Use the printed margin. Does a tie fit inside the range, including the ends?
           `,
-          options: [
-            close
-              ? { text: 'Yes: the lead is clearly bigger than the margin of error', why: `Compare the two numbers: the lead is ${lead} points and the margin of error is ${m}. Allowing for the margin, ${ranges}. Those ranges overlap.` }
-              : { text: 'Yes: the lead is clearly bigger than the margin of error', correct: true },
-            close
-              ? { text: 'No: the lead is within the margin of error, so it is too close to call', correct: true }
-              : { text: 'No: the lead is within the margin of error, so it is too close to call', why: `Compare the two numbers: the lead is ${lead} points and the margin of error only ${m}. Allowing for the margin, ${ranges}. Those ranges are far apart.` },
-            { text: `No: ${thousands(n)} people are too few to tell us anything`, why: `A random sample of ${thousands(n)} is accurate to within about ${m} points. That is enough to see a big lead, though not a small one.` },
-          ],
-          shuffle: false,
-          columns: 1,
-          hints: [`How big is the lead, in points? How does that compare with the margin of error of ±${m}?`],
-          explain: close
-            ? `
-              The lead is ${lead} points, no bigger than the margin of error. Allowing for it, ${ranges}.
-              The ranges overlap, so ${scene.b} may well be the one in front. A lead inside the margin of error is no lead at all.
-            `
-            : `
-              The lead is ${lead} points, many times the margin of error. Allowing for it, ${ranges}.
-              The ranges are far apart, so the headline is fair. A lead only counts when it is clearly bigger than the margin of error.
-            `,
+          template: `Lead in the poll: [[${lead}]] points.\n\nMargin on the lead: ±[[${2 * m}]] points.\n\nA tie [[${tie ? '*fits|does not fit' : 'fits|*does not fit'}]].`,
+          hints: [`Subtract ${b} from ${a}. If one side loses ${m} points, how many does the other gain?`, 'Check whether the range of possible leads includes zero.'],
+          explain: `
+            The lead is ${lead} points. Because one share gains each point the other loses, the margin for the lead is 2 × ${m} = ${2 * m} points.
+
+            ${scene.a} ranges from ${a - m}% to ${a + m}% and ${scene.b} from ${b - m}% to ${b + m}%. ${tie ? lead === 2 * m ? 'The ranges just touch at 50%. A tie fits at the endpoint.' : 'Both ranges include 50%. A tie fits.' : 'The first range is entirely above 50%. A tie falls outside the printed range.'}
+          `,
         };
       },
     },
@@ -430,22 +407,21 @@ export default {
       id: 'truths',
       type: 'multi',
       review: true,
-      text: 'Which of these statements about samples are **true**?',
+      text: 'A simple random sample comes from a much larger population. Assume everyone selected answers. **Which statements are true?**',
       options: [
-        { text: 'A random sample of about 1,000 people can estimate a whole country’s opinion to within about 3 points', correct: true },
-        { text: 'To halve the margin of error, you need four times as many people', correct: true },
-        { text: 'Two random samples from the same population usually give slightly different results', correct: true },
-        { text: 'A biased sample becomes accurate if it is made large enough', why: 'Size shrinks random wobble only. A biased method stays just as biased with ten times the answers.' },
-        { text: 'A sample must contain at least 10% of the population to be reliable', why: 'The margin of error depends on how many people are asked, hardly at all on the size of the population. Think of the spoon and the cauldron.' },
+        { text: 'Near 50% support, polling 1,000 people gives a rough 95% margin of 3 points', correct: true },
+        { text: 'Cutting the margin roughly in half takes four times as many people', correct: true },
+        { text: 'Two samples can give the same result even if they contain different people', correct: true },
+        { text: 'A larger sample will correct a question that suggests the answer', why: 'A leading question can influence answers however many people you ask.' },
+        { text: 'The poll needs at least 10% of all voters to estimate support within 5 points', why: 'Near 50% support, even 400 people give a rough margin of 5 points. They can be a tiny fraction of a large country.' },
       ],
-      explain: 'Random samples wobble, and the wobble halves each time the sample grows fourfold, whatever the size of the population. Bias is a different problem: it does not shrink at all.',
+      explain: 'Sampling error describes how estimates vary across repeated draws. Two draws can agree exactly. As the sample grows, large misses get rarer. Question wording is a separate source of error.',
     },
   ],
   recap: [
-    'A **random sample** resembles the population in miniature. Different samples give slightly different answers.',
-    'The **margin of error** shrinks slowly: four times the sample halves it. About 1,000 people give ±3 points.',
-    'The size of the population hardly matters. The size of the sample does.',
-    '**Bias beats size.** A huge sample chosen in a lopsided way is worse than a small random one.',
+    'Different **random samples** can give different estimates. Their spread gets smaller as you ask more people.',
+    'For small sampling fractions, four times the sample roughly halves the margin. It can’t fix missing groups or leading questions.',
+    'With only two choices and no abstentions, the **lead** moves twice as far as either share.',
   ],
-  next: 'Next: the numbers are honest, the chart is not. Learn to spot the tricks.',
+  next: 'Next, how can two charts of the same figures leave opposite impressions?',
 };

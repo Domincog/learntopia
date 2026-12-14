@@ -282,6 +282,20 @@ test('lesson 1: distance, time and speed', () => {
   assert.equal(kinds.size, 3);
 });
 
+test('lesson 1: a reversal separates average speed from signed average velocity', () => {
+  const signs = new Set();
+  for (const step of variants('position-and-velocity', 'round-trip')) {
+    const [x0, turn, end, time] = (step.text.match(/\d+/g) || []).map(Number);
+    assert.ok(x0 < turn && turn > end && end >= 0);
+    const dist = Math.abs(turn - x0) + Math.abs(end - turn);
+    const avg = (end - x0) / time;
+    assert.deepEqual(step.blanks.map((b) => b.numbers[0]), [dist / time, avg]);
+    assert.ok(dist / time > Math.abs(avg));
+    signs.add(Math.sign(avg));
+  }
+  assert.deepEqual(signs, new Set([-1, 0, 1]));
+});
+
 test('lesson 1: which graph tells the story (slow away, stop, fast back)', () => {
   const step = one('position-and-velocity', 'story');
   const paths = [...step.figures[0].content.matchAll(/<path class="stroke-blue[^"]*"[^>]* d="([^"]+)"/g)].map((m) => [...m[1].matchAll(/[ML]([\d.]+) ([\d.]+)/g)].map((p) => [Number(p[1]), Number(p[2])]));
@@ -451,20 +465,33 @@ test('lesson 2: acceleration read from a velocity–time graph', () => {
     assert.equal(p.label, `(0 s, ${p.v} m/s)`);
     assert.equal(q.label, `(${q.t} s, ${q.v} m/s)`);
     assert.ok(step.explain.includes(`$${q.v} - ${p.v} = ${q.v - p.v}$ m/s in ${q.t} s`) && step.explain.includes(`= ${a} \\text{ m/s}^2$`));
-    assert.equal(/Negative: it is slowing down/.test(step.explain), a < 0);
+    assert.equal(/velocity falls towards zero/.test(step.explain), a < 0);
     if (a < 0) slowing++;
   }
   assert.ok(slowing > 40 && slowing < SEEDS - 40);
 });
 
-test('lesson 2: a flat velocity–time line is steady motion', () => {
-  for (const step of variants('acceleration', 'flat-line', 40)) {
+test('lesson 2: a rising velocity line can show slowing down, a falling line can show speeding up', () => {
+  const seen = new Set();
+  for (const step of variants('acceleration', 'flat-line')) {
     const fig = step.figures[0];
-    assert.equal(fig.a, 0);
-    assert.ok(fig.v0 > 0 && fig.v0 <= fig.vMax);
-    assert.equal(correctText(step), `Moving at a steady ${fig.v0} m/s`);
-    assert.ok(step.explain.includes(`stays at ${fig.v0} m/s`));
+    const [p, q] = fig.points;
+    assert.deepEqual([p.t, q.t], [0, fig.duration]);
+    assert.equal(p.v, fig.v0);
+    assert.equal(Math.sign(p.v), Math.sign(q.v));
+    for (const point of [p, q]) {
+      assert.ok(point.v > fig.vMin && point.v < fig.vMax);
+      assert.ok(Number.isInteger(point.v / fig.vStep));
+      assert.ok(fig.alt.includes(`${point.v} metres per second at ${point.t} seconds`));
+    }
+    const a = (q.v - p.v) / (q.t - p.t);
+    assert.equal(fig.a, a);
+    assert.equal(step.blanks[0].numbers[0], a);
+    const change = q.v ** 2 - p.v ** 2;
+    assert.equal(step.blanks[1].answer, change < 0 ? 'falls' : change > 0 ? 'rises' : 'stays constant');
+    seen.add(`${Math.sign(p.v)}/${Math.sign(a)}`);
   }
+  assert.equal(seen.size, 6, 'rising, falling and flat lines in both directions');
   assert.match(correctText(one('acceleration', 'fall-predict')), /land together/);
 });
 
@@ -529,15 +556,21 @@ test('lesson 3: net force from the arrows in the figure', () => {
   assert.equal(scenes.size, 3);
 });
 
-test('lesson 3: steady speed means the forces balance exactly', () => {
+test('lesson 3: work out the sign of the imbalance from motion in either direction', () => {
+  const cases = new Set();
   for (const step of variants('forces-newton', 'steady')) {
-    const text = flat(step.text);
-    assert.match(text, /\*\*steady\*\* \d+ m\/s/);
-    const n = Number(grab(/with (\d+) N\./, text)[0]);
-    assert.equal(correctText(step), `Exactly ${n} N`);
-    assert.deepEqual(step.options.filter((o) => !o.correct).map((o) => o.text).sort(), [`Less than ${n} N`, `More than ${n} N`, 'Zero'].sort());
-    assert.ok(step.explain.includes(`${n} N each way`));
+    const [dir, v0, v1, force] = grab(/travels \*\*(up|down)\*\*.*starts at \*\*(\d+) m\/s\*\*.*moving \*\*\1 at (\d+) m\/s\*\*.*with (\d+) N/, flat(step.text));
+    const a = (dir === 'down' ? -1 : 1) * (v1 - v0) / 2;
+    const mass = Number(force) / g;
+    const pull = mass * a + Number(force);
+    const rel = pull > force ? 'More than' : pull < force ? 'Less than' : 'Exactly';
+    cases.add(dir + rel);
+    assert.equal(correctText(step), `${rel} ${force} N`);
+    assert.equal(step.options.length, 3);
+    if (!a) assert.ok(step.explain.includes(`${force} N each way`));
+    else assert.ok(step.explain.includes(`net force points ${a > 0 ? 'up' : 'down'}`));
   }
+  assert.equal(cases.size, 6);
   assert.equal(one('forces-newton', 'hook').options.findIndex((o) => o.correct), 1);
   assert.match(correctText(one('forces-newton', 'hook')), /stays exactly the same/);
 });
@@ -669,8 +702,9 @@ test('lesson 4: the time in the air depends only on the height', () => {
     near(step.answer, flyNumeric(v, 0, h).time, 1e-5);
     near(step.answer, Math.sqrt((2 * h) / g));
     assert.equal(step.unit, 's');
-    for (const [, d, t] of text.matchAll(/(\d+) m in (\d+) s/g)) near(Number(d), fallen(Number(t)), 1e-6, 'the table of falls in the question');
-    assert.ok(new RegExp(`\\b${h} m in ${step.answer} s`).test(text), 'the needed fall is in the table');
+    assert.doesNotMatch(text, /m in \d+ s|takes \d+ s/, 'the prompt cannot give a lookup for its own answer');
+    assert.ok(step.hints[1].includes(`${h / 5}?`));
+    for (const [mistake] of step.wrong) assert.notEqual(step.answer, mistake);
     assert.ok(step.explain.includes(`${h} m takes ${step.answer} s`) && step.explain.includes(`${v} m/s`));
   }
 });
@@ -681,8 +715,9 @@ test('lesson 4: range of a horizontal launch', () => {
     assert.match(text, /Ignore the air/);
     assert.match(text, /level|horizontally/);
     const v = Number(grab(/at (\d+) m\/s/, text)[0]);
-    const [h, t] = grab(/A fall of (\d+) m takes (\d+) s/, text).map(Number);
-    assert.equal(Number(grab(/(\d+) m (?:above|high)/, text)[0]), h, 'the quoted fall is the height in the story');
+    const h = Number(grab(/(\d+) m (?:above|high)/, text)[0]);
+    assert.doesNotMatch(text, /takes \d+ s|m in \d+ s/);
+    const t = Math.sqrt(2 * h / g);
     const flight = flyNumeric(v, 0, h);
     near(flight.time, t, 1e-5, 'the quoted fall time is right for g = 10');
     near(step.answer, flight.range, 1e-5);
@@ -697,8 +732,8 @@ test('lesson 4: the other angle with the same range', () => {
   for (const step of variants('projectiles', 'pairs')) {
     const text = flat(step.text);
     assert.match(text, /above level ground/);
-    assert.match(text, /same launch speed and no air/);
-    const a = Number(grab(/launched at \*\*(\d+)°\*\*/, text)[0]);
+    assert.match(text, /same starting speed and no air/);
+    const a = Number(grab(/kicked at \*\*(\d+)°\*\*/, text)[0]);
     const others = [];
     for (let b = 1; b <= 89; b++) if (b !== a && Math.abs(rangeAt(b) - rangeAt(a)) < 1e-9) others.push(b);
     assert.deepEqual(others, [step.answer], `launched at ${a}°`);
@@ -729,24 +764,26 @@ test('lesson 4: a kick from level ground', () => {
   }
 });
 
-test('lesson 4: fixed questions about a horizontal launch', () => {
+test('lesson 4: comparing two balls rolling off ledges', () => {
   assert.match(correctText(one('projectiles', 'hook')), /land at the same moment/);
   const cliff = one('projectiles', 'hook').figures[0];
   near(flyNumeric(cliff.speed, 0, cliff.height).time, fallenTime(cliff.height), 1e-5);
 
-  const faster = one('projectiles', 'faster-shot');
-  assert.match(faster.text, /horizontally/);
-  assert.match(faster.text, /Ignoring the air/);
-  const slow = fly(7, 0, 20);
-  const fast = fly(14, 0, 20);
-  const truth = (text) => {
-    if (/twice as far/.test(text)) return Math.abs(fast.range - 2 * slow.range) < 1e-9;
-    if (/just as long/.test(text)) return Math.abs(fast.time - slow.time) < 1e-9;
-    if (/for longer/.test(text)) return fast.time > slow.time + 1e-9;
-    if (/sooner/.test(text)) return fast.time < slow.time - 1e-9;
-    throw new Error(`unexpected option: ${text}`);
-  };
-  for (const o of faster.options) assert.equal(!!o.correct, truth(o.text), o.text);
+  const comparisons = new Set();
+  for (const step of variants('projectiles', 'faster-shot')) {
+    const [h1, v1, h2, v2] = (step.text.match(/\d+/g) || []).map(Number);
+    const a = flyNumeric(v1, 0, h1);
+    const b = flyNumeric(v2, 0, h2);
+    const time = Math.round(b.time / a.time);
+    const distance = Math.round(2 * b.range / a.range) / 2;
+    near(b.time, time * a.time, 1e-5);
+    near(b.range, distance * a.range, 1e-5);
+    const relation = new Map([[0.5, 'half as far'], [1, 'just as far'], [2, 'twice as far'], [4, 'four times as far']]);
+    assert.equal(step.blanks[0].answer, time === 1 ? 'just as long' : 'twice as long');
+    assert.equal(step.blanks[1].answer, relation.get(distance));
+    comparisons.add(time + '/' + distance);
+  }
+  assert.equal(comparisons.size, 4, 'different heights can compensate for a slower roll');
 
   // strobe shadows: equal gaps sideways, growing gaps downwards
   const gaps = one('projectiles', 'gaps');
@@ -798,9 +835,9 @@ test('lesson 4: launcher challenges accept exactly the settings the instructions
   for (const s of shots) {
     const res = max.check(s);
     assert.equal(res === true, s === furthest, `max-range ${s.angle}°`);
-    if (res !== true) assert.match(res, s.angle < furthest.angle ? /aiming higher/ : /aiming lower/);
+    if (res !== true) assert.match(res, s.angle < furthest.angle ? /steeper kick/ : /lower kick/);
     assert.ok(s.range <= max.widget.world[0]);
-    if (s !== furthest) assert.match(max.check({ ...s, best: furthest }), new RegExp(`your ${furthest.angle}° shot went further`));
+    if (s !== furthest) assert.match(max.check({ ...s, best: furthest }), new RegExp(`your ${furthest.angle}° kick went further`));
   }
   assert.equal(max.solution.angle, furthest.angle);
   assert.ok(flat(max.explain).includes(`**${furthest.angle}°** wins, with ${furthest.range} m`));
@@ -812,7 +849,7 @@ test('lesson 4: launcher challenges accept exactly the settings the instructions
   assert.equal(Math.round(ghostRange * 10) / 10, quoted);
   assert.equal(same.widget.target.x, quoted);
   assert.equal(ghost.speed, same.widget.speed);
-  assert.equal(Number(grab(/shot at \*\*(\d+)°\*\*/, flat(same.text))[0]), ghost.angle);
+  assert.equal(Number(grab(/kick at \*\*(\d+)°\*\*/, flat(same.text))[0]), ghost.angle);
   const ok = [];
   for (const deg of stepsOf(...same.widget.angleRange)) {
     const state = shotState(same.widget, deg, same.widget.speed);
@@ -856,7 +893,7 @@ function ride(pts, h0, mu) {
 test('lesson 5: track challenges, from energy conservation', () => {
   const hook = one('energy', 'hook');
   const pts = hook.figures[0].track;
-  const [release, hill] = [Number(grab(/\*\*(\d+) m\*\* up a perfectly smooth track/, flat(hook.text))[0]), Number(grab(/hill \*\*(\d+) m\*\* high/, flat(hook.text))[0])];
+  const [release, hill] = [Number(grab(/\*\*(\d+) m\*\* above the bottom of a track/, flat(hook.text))[0]), Number(grab(/\*\*(\d+) m\*\* hill/, flat(hook.text))[0])];
   assert.equal(hook.figures[0].start, release);
   assert.equal(Math.max(...pts.slice(1, -1).map((p) => p[1])), hill);
   assert.equal(ride(pts, release, 0).finished, false);
@@ -903,7 +940,9 @@ test('lesson 5: track challenges, from energy conservation', () => {
   const bars = one('energy', 'watch-bars');
   assert.match(correctText(bars), /bottom of the valley/);
   const heavier = one('energy', 'heavier');
-  assert.match(correctText(heavier), /energies are bigger, but its speeds and heights are the same/);
+  assert.equal(correctText(heavier), 'Kinetic energy alone');
+  assert.equal(heavier.figures[0].start, 8);
+  assert.ok(heavier.explain.includes('160 J') && heavier.explain.includes('320 J'));
   for (const m of stepsOf(...heavier.figures[0].massRange)) {
     const top = m * g * heavier.figures[0].start;
     near(Math.sqrt((2 * top) / m), Math.sqrt(2 * g * heavier.figures[0].start));      // ½·m·v² = m·g·h: the same speed for every mass
@@ -955,8 +994,18 @@ test('lesson 5: energy bookkeeping and the speed at the bottom', () => {
     assert.equal(step.unit, 'm/s');
     assert.ok(step.explain.includes(`2 \\times 10 \\times ${h} = ${Math.round(2 * g * h)}$`));
   }
+  const outcomes = new Set();
+  for (const step of variants('energy', 'coaster')) {
+    const [initial, thermal, top] = (step.text.match(/\d+/g) || []).map(Number);
+    const bottom = step.blanks[0].numbers[0];
+    assert.equal(bottom + thermal, initial);
+    const remaining = initial - thermal - top;
+    assert.equal(step.blanks[1].answer, remaining < 0 ? 'turns back before the top' : remaining === 0 ? 'has just enough to reach the top' : 'goes over');
+    outcomes.add(Math.sign(remaining));
+  }
+  assert.equal(outcomes.size, 3);
   const match = one('energy', 'match');
-  assert.deepEqual(match.pairs.map((p) => p[1]), ['All potential', 'All kinetic', 'Part kinetic, part potential', 'All turned to heat']);
+  assert.deepEqual(match.pairs.map((p) => p[1]), ['All potential', 'All kinetic', 'Part kinetic, part potential', 'All thermal gain']);
 });
 
 /* ---------------------------------------------------------------- lesson 6 */
@@ -1000,6 +1049,21 @@ test('lesson 6: sticky collisions share the momentum over the total mass', () =>
     assert.equal(step.unit, 'm/s');
     assert.ok(step.explain.includes(`$${m1} \\times ${v1} = ${m1 * v1}$ kg·m/s`) && step.explain.includes(`\\frac{${m1 * v1}}{${m1 + m2}} = ${step.answer}$ m/s`));
   }
+});
+
+test('lesson 6: two moving carts can stop or drift either way, regardless of which one is heavier', () => {
+  const cases = new Set();
+  for (const step of variants('momentum', 'two-moving')) {
+    const [a, right, b, left] = step.text.match(/\d+/g).map(Number);
+    assert.match(step.text, /travels right.*travels left/);
+    const [p, v] = step.blanks.map((b) => b.numbers[0]);
+    assert.equal(p, a * right - b * left);
+    assert.equal(v, collide(a, right, b, -left, 0).u1);
+    assert.equal((a + b) * v, p);
+    cases.add(`${Math.sign(a - b)}/${Math.sign(v)}`);
+    assert.ok(ke(a, right) + ke(b, -left) > ke(a + b, v));
+  }
+  assert.equal(cases.size, 6);
 });
 
 test('lesson 6: force × time = change in momentum', () => {
@@ -1068,7 +1132,7 @@ test('lesson 6: cart challenges accept exactly the settings the instructions des
   const predict = one('momentum', 'bounce-predict');
   const swap = collide(2, 4, 2, 0, 1);
   assert.deepEqual([swap.u1, swap.u2], [0, 4]);
-  assert.equal(correctText(predict), 'A stops dead and B moves off at 4 m/s');
+  assert.equal(correctText(predict), 'A stops and B moves on at 4 m/s');
 
   const bounce = one('momentum', 'bounce-lab');
   assert.equal(bounce.widget.mode, 'bouncy');
@@ -1124,38 +1188,40 @@ const SERVES = [
   ['position-and-velocity', 'example-negative', 'match-target', ['**negative**', ':::example']],
   ['position-and-velocity', 'example-negative', 'moving-back', ['*end − start*', '$3 - 11 = -8$ m', '\\frac{-8}{4} = -2']],
   ['position-and-velocity', 'teach-speed', 'fastest-stage', ['**Speed**', '**steepness**', 'whichever way it', ':::example']],
+  ['position-and-velocity', 'example-distance', 'round-trip', ['displacement', 'Average speed', 'Average velocity', '40 m']],
   ['position-and-velocity', 'example-distance', 'speed-time-distance', ['Distance = speed × time', 'Time = distance ÷ speed', 'Speed = distance ÷ time', ':::example']],
   ['acceleration', 'teach-faster', 'gain', ['keeps getting faster', '**speed**']],
   ['acceleration', 'name-it', 'speed-up', ['**Acceleration**', '\\frac{\\text{change in velocity}}{\\text{time taken}}', '\\text{ m/s}^2', ':::example']],
-  ['acceleration', 'teach-vt-graph', 'read-vt', ['**velocity**', '**acceleration**', '**climbing**', '**falling**', 'Negative acceleration', ':::example']],
-  ['acceleration', 'teach-vt-graph', 'flat-line', ['**flat**', 'steady speed', 'at rest only if the line sits at 0']],
+  ['acceleration', 'teach-vt-graph', 'read-vt', ['**velocity**', '**acceleration**', '**climbing**', '**falling**', 'negative acceleration', ':::example']],
+  ['acceleration', 'teach-vt-graph', 'flat-line', ['**flat**', 'steady speed', 'at rest only if the line sits at 0', 'farther from zero', 'moving backwards']],
   ['acceleration', 'example-v-at', 'v-equals-at', ['v = a \\times t', '**Speed reached:**', '**Time needed:**', '**Acceleration:**', ':::example']],
   ['acceleration', 'free-fall', 'fall-speed', ['10 m/s every second', 'v = g \\times t']],
   ['acceleration', 'example-fall-distance', 'how-far', ['**average**', 'half the final', 'average speed × time', ':::example']],
   ['forces-newton', 'first-law', 'balance', ['**net force**', 'keeps its velocity']],
   ['forces-newton', 'teach-net-force', 'net-force', ['**force**', '**newtons** (N)', '**net force**', 'same direction add', '$70 + 20 = 90$', '$90 - 30 = 60$']],
-  ['forces-newton', 'teach-net-force', 'steady', ['**balanced**', 'the velocity does not change']],
+  ['forces-newton', 'teach-net-force', 'steady', ['**balanced**', 'the velocity does not change', 'against the motion']],
   ['forces-newton', 'second-law', 'f-equals-ma', ['a = \\frac{F_{\\text{net}}}{m}', 'F_{\\text{net}} = m \\times a', '**mass**', '**Acceleration:**', '**Force:**', '**Mass:**']],
   ['forces-newton', 'example-friction', 'with-friction', ['**net** force', 'net force first', '$80 - 20 = 60$ N', '\\frac{60}{15} = 4']],
   ['forces-newton', 'teach-weight', 'falling-together', ['**Mass**', '**Weight**', 'every kilogram', ':::example']],
   ['projectiles', 'two-motions', 'faster-shot', ['**Sideways:**', '**Up and down:**', '**how long**', '**how far**']],
-  ['projectiles', 'example-tower', 'fall-time', ['Only the fall decides', '45 m in 3 s', ':::example']],
+  ['projectiles', 'example-tower', 'fall-time', ['Only the fall decides', '45 m in 3 s', '5t^2', 'divide the height by 5', ':::example']],
   ['projectiles', 'example-tower', 'how-far-out', ['keeps its 9 m/s', '$9 \\times 3 = 27$ m']],
   ['projectiles', 'teach-angles', 'pairs', ['**45°**', 'either side of 45°', '**90°**', ':::example']],
   ['projectiles', 'example-up-and-over', 'kick', ['**upward** speed', 'coming down takes', '\\frac{30}{10} = 3', '$5 \\times 6 = 30$ m']],
-  ['energy', 'teach-same-height', 'lowest-start', ['no higher', '**energy**', '**Potential energy**', '**Kinetic energy**']],
+  ['energy', 'teach-same-height', 'lowest-start', ['starting height', '**energy**', '**Potential energy**', '**Kinetic energy**']],
   ['energy', 'teach-same-height', 'watch-bars', ['**Kinetic energy** is the energy of motion']],
   ['energy', 'name-it', 'potential', ['**joules** (J)', 'E_p = m \\, g \\, h', 'g = 10', ':::example']],
   ['energy', 'teach-kinetic', 'kinetic', ['E_k = \\tfrac{1}{2} \\, m \\, v^2', 'Square the speed first', ':::example']],
   ['energy', 'teach-total', 'bookkeeping', [':::key', 'E_p + E_k', 'total − potential', ':::example']],
-  ['energy', 'teach-heat', 'coaster', ['**heat**', 'cannot lift the ball again']],
-  ['energy', 'teach-heat', 'match', ['**heat**']],
+  ['energy', 'teach-heat', 'coaster', ['**thermal energy**', '100 - 25 = 75', 'zero speed']],
+  ['energy', 'teach-heat', 'match', ['**thermal energy**']],
   ['energy', 'teach-speed', 'speed-at-bottom', ['m \\, g \\, h = \\tfrac{1}{2} \\, m \\, v^2', 'v^2 = 2 \\, g \\, h', 'Which number squared', ':::example']],
   ['momentum', 'name-it', 'find-momentum', ['**momentum**', 'p = m \\times v', 'kg·m/s', 'negative to the left', 'p = 2 \\times (-6) = -12']],
   ['momentum', 'teach-conserved', 'share-it', [':::key', '**total momentum**', '**conserved**']],
   ['momentum', 'teach-conserved', 'sticky-speed', ['combined mass', '$6 + 4 = 10$ kg', '\\frac{30}{10} = 3', ':::example']],
-  ['momentum', 'teach-sticky-bouncy', 'always-true', ['**Sticky:**', '**Perfectly bouncy:**', 'heat and sound', 'the total momentum does not change', 'the other gains']],
-  ['momentum', 'spread-the-stop', 'stop-force', ['Force × time = change in momentum', ':::example', '\\frac{12}{0.1} = 120']],
+  ['momentum', 'teach-conserved', 'two-moving', ['counting left as negative', '30 - 20 = 10', 'combined mass']],
+  ['momentum', 'teach-sticky-bouncy', 'always-true', ['**Sticky:**', '**Perfectly bouncy:**', 'deforming and warming the carts', 'the total momentum does not change', 'the other gains']],
+  ['momentum', 'spread-the-stop', 'stop-force', ['Average net force × time = change in momentum', ':::example', '\\frac{12}{0.1} = 120']],
 ];
 
 test('teach before you ask: shape of every lesson', () => {
@@ -1247,7 +1313,7 @@ test('teach before you ask: every kind of generated question has its method on t
   // lesson 3: the net-force example adds two forces and subtracts a third, as the hardest scene needs
   assert.equal(arrows(one('forces-newton', 'teach-net-force').figures[0]).reduce((sum, f) => sum + f.dir * f.n, 0), 60);
   assert.deepEqual(arrows(one('forces-newton', 'example-friction').figures[0]).map((f) => f.dir * f.n), [80, -20]);
-  // lesson 4: the table of falls in the fall-time question is the one on the worked example, as far as it goes
+  // lesson 4: the worked example gives a calculation and checks the time
   const tower = screenText('projectiles', 'example-tower');
   for (const [, d, t] of tower.matchAll(/(\d+) m in (\d+) s/g)) near(Number(d), fallen(Number(t)), 1e-6, 'the falls quoted on example-tower');
   near(fly(9, 0, 45).time, 3);

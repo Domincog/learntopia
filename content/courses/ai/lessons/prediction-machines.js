@@ -44,22 +44,19 @@ export default {
       mode: 'predict',
       title: 'How long will it take?',
       text: `
-        A food-delivery app has logged eight past orders: how far each one went and how many minutes it took.
+        Suppose a delivery app has records for eight orders. Each dot shows one order. Distance increases from left to right and time increases from bottom to top.
 
-        Each dot is one order. The further right it sits, the longer the trip. The higher up, the more minutes it took.
-
-        A new order comes in from **6 km** away. **How many minutes would you tell the customer?**
+        The dashed line marks a new order, **6 km** away. **How many minutes would you tell the customer?**
       `,
       figure: deliveryLab({
         line: false, probe: 6,
-        alt: 'Eight dots rising from about 9 minutes at 1 km to 32 minutes at 9 km. A dashed line marks 6 km, where there is no dot.',
+        alt: 'Orders in kilometres and minutes. 1 took 9, 2 took 10, 3 took 15, 4 took 17, 5 took 19, 7 took 27, 8 took 28 and 9 took 32. A dashed line marks 6 km.',
       }),
       min: 0, max: 40, step: 1, start: 0, answer: 23, tolerance: 3, unit: 'min',
       explain: `
-        The dots point to about **23 minutes**.
+        About **23 minutes** would fit the trend. A 5 km order took 19 minutes and a 7 km one took 27. Halfway between those times is 23.
 
-        Nobody handed you a formula. You looked at examples, saw a trend and stretched it to a case
-        you had never seen. That is the whole job of a prediction machine, and in this lesson you build one.
+        Could the app make estimates like that for any distance? Try giving it one number to adjust.
       `,
     },
     {
@@ -91,10 +88,9 @@ export default {
       },
       solution: { w: 3.75 },
       explain: r`
-        The best this recipe can do is $w = 3.75$, with an average miss of about 2.3 minutes.
+        Of the settings **on this slider**, $w = 3.75$ gives the smallest average miss, about 2.3 minutes.
 
-        Look at the red bars: the short trips are still under-predicted while the long ones are
-        over-predicted. One knob cannot fix both ends at once.
+        At 1 km the line predicts 3.75 minutes for a trip that took 9. At 8 km it predicts 30 minutes for a trip that took 28. Turning up the rate fixes some of the first miss but makes the second worse.
       `,
     },
     {
@@ -130,7 +126,7 @@ export default {
       ],
       explain: r`
         With $w = 3$ and $b = 5$ the recipe reads: *5 minutes to get going, then 3 minutes for every kilometre*.
-        The average miss drops below a minute.
+        At this setting the average miss is 0.75 minutes. Several settings meet the target, so your line may differ.
 
         It will never reach zero. Real deliveries hit red lights and slow lifts, and no line passes through every dot.
       `,
@@ -138,23 +134,21 @@ export default {
     {
       id: 'name-it',
       type: 'info',
-      title: 'You just built a model',
+      title: 'What does the line store?',
       text: r`
-        A **model** is a recipe with adjustable numbers. It turns an input into a prediction.
+        Our **model** turns one **input**, the distance, into a **prediction**, the travel time in minutes.
 
         $$ \text{minutes} = \blue{w} \times \text{km} + \orange{b} $$
 
-        - The **input** (or *feature*) is what the model is told: the distance.
-        - The **prediction** (or *output*) is what it answers: the minutes.
-        - The **weights** are the adjustable numbers, $\blue{w}$ and $\orange{b}$.
-        - The **error** says how far the predictions miss the real examples.
+        The two adjustable numbers are **parameters**.
+
+        - The **weight** $w$ multiplies distance. Its unit is minutes per kilometre.
+        - The **bias** $b$ is added once per order. Here it represents a starting time in minutes.
+        - We measure **error** by comparing predictions with recorded times.
 
         :::key
-        The model does not keep the eight orders. It keeps two numbers.
-        Every prediction is the recipe, worked out with those numbers.
+        Once you know the line’s two numbers, you can make a prediction without looking up the original orders.
         :::
-
-        Our model has 2 weights. The models behind modern AI systems use the same idea with millions or billions of them.
       `,
     },
     {
@@ -162,7 +156,7 @@ export default {
       type: 'info',
       title: 'Using the recipe',
       text: r`
-        Once the weights are set, a prediction is plain arithmetic. Take the delivery model with $\blue{w} = 3$ and $\orange{b} = 5$.
+        Take the delivery model with $\blue{w} = 3$ and $\orange{b} = 5$.
 
         :::example An order from 2 km away
         Put 2 in place of “km”. Multiply first, then add:
@@ -170,10 +164,12 @@ export default {
         $\blue{3} \times 2 + \orange{5} = 6 + 5 = 11$ minutes.
         :::
 
-        Each weight has its own job.
+        Try changing just one number.
 
         - $\orange{b} = 5$ is the prediction for 0 km: the head start.
-        - $\blue{w} = 3$ is what **each extra kilometre adds**. For 3 km the model says 14 minutes: one kilometre more, 3 minutes more.
+        - $\blue{w} = 3$ is what **each extra kilometre adds**. Going from 2 km to 3 km raises the prediction from 11 to 14 minutes.
+
+        If packing takes 2 minutes longer for every order, change $b$ from 5 to 7. The times become 13 and 16. The three-minute gap stays the same.
       `,
       figure: deliveryLab({
         static: true, misses: false, probe: 2,
@@ -201,7 +197,7 @@ export default {
             [w + x + b, `The weight *multiplies* the input: ${w} × ${x}, not ${w} + ${x}.`],
           ],
           hints: [`Put ${x} in place of “${s.input}”.`, r`$${w} \times ${x} = ${w * x}$. Now add ${b}.`],
-          explain: r`$${w} \times ${x} + ${b} = ${w * x} + ${b} = ${answer}$. A model with fixed weights is just arithmetic.`,
+          explain: r`$${w} \times ${x} + ${b} = ${w * x} + ${b} = ${answer}$. The model adds the starting value once, after multiplying by ${w}.`,
         };
       },
     },
@@ -217,11 +213,45 @@ export default {
           text: `${s.intro}:\n\n${recipe(s, w, b)}\n\n**What does the weight ${w} tell you?**`,
           options: [
             { text: `${s.perUnit} ${w} ${s.unit} to the prediction`, correct: true },
-            { text: `${s.zero} ${w} ${s.unit}`, why: `That is the job of the other weight: with an input of 0, the recipe gives ${b}.` },
+            { text: `${s.zero} ${w} ${s.unit}`, why: `At an input of 0 the prediction equals the bias, ${b}.` },
             { text: `${s.every} ${w} ${s.unit}`, why: `The ${w} is multiplied by the input, so its effect grows as the input grows.` },
             { text: `The predictions are off by ${w} ${s.unit} on average`, why: 'A recipe says nothing about its own error. Error only shows up when you compare predictions with real examples.' },
           ],
-          explain: `The weight ${w} multiplies the input, so every extra unit of input changes the prediction by ${w}. The other weight, ${b}, is what is left when the input is 0.`,
+          explain: `The weight ${w} multiplies the input, so every extra unit of input changes the prediction by ${w}. The bias, ${b}, is what is left when the input is 0.`,
+        };
+      },
+    },
+    {
+      id: 'two-trips',
+      type: 'fill',
+      review: true,
+      gen: (rng) => {
+        const x = rng.int(1, 4);
+        const y = x + rng.int(2, 5);
+        const w = rng.int(3, 5);
+        const b = rng.int(3, 8);
+        const change = rng.pick([-2, -1, 1, 2]);
+        const fixed = rng.bool();
+        const amount = Math.abs(change);
+        const what = fixed ? 'per order' : 'per kilometre';
+        const prompt = `${amount} ${change > 0 ? 'extra ' : ''}minute${amount === 1 ? '' : 's'}${change < 0 ? ' less' : ''} ${what}`;
+        const newW = w + (fixed ? 0 : change);
+        const newB = b + (fixed ? change : 0);
+        return {
+          text: `
+            A courier predicts **${w} minutes per kilometre** plus **${b} minutes per order**. The courier adjusts the model to allow ${prompt}.
+
+            Which number changes, and what are the two new predictions?
+          `,
+          template: `
+            Change the [[${fixed ? 'weight|*bias' : '*weight|bias'}]].
+
+            ${x} km now takes [[${newW * x + newB}]] minutes.
+
+            ${y} km now takes [[${newW * y + newB}]] minutes.
+          `,
+          hints: ['Would the change add the same amount to both trips or would the distance matter?'],
+          explain: `The ${fixed ? 'bias is added once per order' : 'weight is multiplied by each distance'}. With the change, the model gives ${newW} × ${x} + ${newB} = ${newW * x + newB} and ${newW} × ${y} + ${newB} = ${newW * y + newB} minutes.`,
         };
       },
     },
@@ -230,7 +260,7 @@ export default {
       type: 'info',
       title: 'One number for “how wrong?”',
       text: r`
-        The **error** of a model is one number that says how far its predictions miss. Ours is the **average miss**, the average length of the [red bars]{.red}:
+        To compare models we need a measure of **error**. Here we use the **average miss**, also called the **mean absolute error**. It is the average length of the [red bars]{.red}.
 
         1. For each example, find the gap between predicted and actual. A miss is a distance: 3 too high and 3 too low both count as 3.
         2. Average the gaps: add them up, then divide by how many there are.
@@ -287,7 +317,7 @@ export default {
             [signedAvg, 'A miss is a distance, so it is never negative. Count every miss as a plain distance before you average.'],
           ],
           hints: ['For each order, find the gap between predicted and actual. Ignore which one is bigger.', `The three misses are ${misses.join(', ')}. Add them up and divide by 3.`],
-          explain: r`The misses are ${misses.join(', ')} minutes. Their average is $(${misses.join(' + ')}) \div 3 = ${total} \div 3 = ${avg}$ minutes. One number for “how wrong is this model?” is exactly what we need to compare one setting of the weights with another.`,
+          explain: r`The misses are ${misses.join(', ')} minutes. Their average is $(${misses.join(' + ')}) \div 3 = ${total} \div 3 = ${avg}$ minutes. A late delivery and an early one both contribute to the average.`,
         };
       },
     },
@@ -296,39 +326,30 @@ export default {
       type: 'info',
       title: 'Who sets the numbers?',
       text: `
-        Most software follows **rules that a person wrote down**. A parking meter is told: one coin buys 30 minutes. It needs no examples.
+        A parking meter might follow **rules that a person wrote down**. One coin buys 30 minutes. The council sets the price.
 
-        Rules work when a person can spell out every case. Often nobody can. What rule says whether a scribbled shape is a 4 or a 9, in everybody’s handwriting?
-
-        Then we do what you did with the deliveries: a person chooses the recipe, and the weights are **found from examples**. That is what **machine learning** means.
+        In **machine learning**, some part of the decision is **found from examples**. For the delivery estimate we chose the form of the line and a way to measure error. We fitted the weight and bias by comparing predictions with the eight trips. Software can automate that search.
 
         :::key
-        To tell the two apart, ask: did somebody type the rule in, or was it worked out from examples?
+        One app can do both. The app may learn the travel time from past orders and still use a fixed rule to add a delivery fee.
         :::
       `,
     },
     {
       id: 'rules-or-examples',
       type: 'bucket',
-      text: `
-        A rule that a person wrote down, or numbers found from examples?
-
-        **Sort these.**
-      `,
+      text: 'For each particular decision, did someone specify the rule directly or fit it to examples?',
       buckets: ['Rules written by a person', 'Learned from examples'],
       items: [
-        { text: 'A thermostat: “below 19 °C, heating on”', bucket: 0, why: 'Somebody typed in that 19. Nothing was worked out from examples.' },
-        { text: 'A calculator adding two numbers', bucket: 0, why: 'The rules of addition were programmed in. A calculator never needs examples.' },
-        { text: 'A lift obeying its buttons', bucket: 0, why: 'A fixed rule: button 3 means floor 3.' },
-        { text: 'A spam filter that learns from marked junk', bucket: 1, why: 'Each message you mark is a new example. The filter adjusts its numbers to fit them.' },
-        { text: 'A keyboard suggesting your next word', bucket: 1, why: 'Nobody wrote a rule for every phrase. The suggestions come from patterns in a great deal of text.' },
-        { text: 'An app naming a bird from a photo', bucket: 1, why: 'No person could write rules for every bird in every pose and light. It is tuned on many labelled photos.' },
-        { text: 'The delivery model you just tuned', bucket: 1, why: 'Its two weights were set to fit eight examples.' },
+        { text: 'A thermostat switches on below the temperature you select', bucket: 0, why: 'You directly set the cutoff.' },
+        { text: 'A thermostat predicts when to start heating from past warm-up times', bucket: 1, why: 'Its timing adapts to the record of earlier mornings.' },
+        { text: 'A lift goes to the floor whose button you press', bucket: 0, why: 'The button specifies the exact floor.' },
+        { text: 'A mail filter adjusts its scores after users label messages as junk', bucket: 1, why: 'The messages and labels supply examples to fit.' },
+        { text: 'A mail filter blocks addresses on a list you entered', bucket: 0, why: 'A direct list check needs no training data.' },
+        { text: 'A keyboard ranks suggestions by how often word pairs occurred in a collection of stories', bucket: 1, why: 'The ranking depends on patterns in example text.' },
+        { text: 'The delivery model you just tuned', bucket: 1, why: 'You used past trips to set the weight and the bias.' },
       ],
-      explain: `
-        The thermostat, the calculator and the lift do what somebody typed in. Nobody can write down how to spot a robin
-        in every possible photo, or which word you will want next, so those numbers are found from examples.
-      `,
+      explain: 'The same task can be solved either way. Check where the rule or the numbers behind this particular decision came from.',
     },
     {
       id: 'downhill-data',
@@ -375,16 +396,16 @@ export default {
     {
       id: 'teach-far-from-examples',
       type: 'info',
-      title: 'A model answers anything',
+      title: 'When the line runs past the data',
       text: r`
-        The battery examples run from half an hour to 7 hours of use. Now ask the model, with $w = -12$ and $b = 98$, about **12 hours**:
+        The battery examples run from half an hour to 7 hours of use. Try the model with $w = -12$ and $b = 98$ at **12 hours**.
 
         $$ -12 \times 12 + 98 = -46 $$
 
-        Twelve hours at 12 points lost per hour is 144 points lost, and the phone only had 98. That lands 46 below zero. Minus 46 points of charge. No phone can do that, but the recipe does not notice. It answers *any* input in the same matter-of-fact way, whether or not it has seen anything like it.
+        Minus 46 points of charge is impossible. By then the phone would have run out. The line keeps going because its formula has no lower limit.
 
         :::key
-        Near its examples, a prediction is backed by evidence. Far from them the line simply carries on, and nobody has checked that the pattern does.
+        Using a pattern beyond the range of the examples is called **extrapolation**. Check that the pattern still makes sense there and look for new data in that range.
         :::
       `,
       figure: {
@@ -402,24 +423,18 @@ export default {
     {
       id: 'far-from-examples',
       type: 'choice',
-      text: r`
-        The delivery model was tuned on trips of 1 to 9 km. Now someone asks it about a **60 km** delivery.
-        It answers without hesitation: $3 \times 60 + 5 = 185$ minutes.
+      text: `
+        The model that adds 3 minutes per kilometre to a 5-minute start predicts **185 minutes for 60 km**. The eight trips used to fit it went from 1 to 9 km.
 
-        **How far should you trust that?**
+        **Which check would give the best evidence about this new use?**
       `,
       options: [
-        { text: 'Less than its other predictions: it never saw an example anywhere near 60 km', correct: true },
-        { text: 'Just as much: it is the same recipe with the same weights', why: 'Same recipe, yes. But the weights were only ever checked against short trips. Nobody knows whether the straight-line pattern carries on that far.' },
-        { text: 'More: with bigger numbers the pattern is clearer', why: 'The pattern was found between 1 and 9 km. Beyond that there is no evidence either way.' },
-        { text: 'Not at all: a model cannot handle inputs it has not seen', why: 'It can, and that is the point of it: 6 km was new too. What matters is how far the new input is from the examples.' },
+        { text: 'Compare its predictions with actual trips near 60 km', correct: true },
+        { text: 'Measure the average miss again on the original eight trips', why: 'Those trips are all short. A good fit there leaves the long-distance question open.' },
+        { text: 'Try more rates until all the short trips fit within a minute', why: 'A closer fit on the original trips gives no new evidence about long trips.' },
+        { text: 'Ask for 59 and 61 km and check that the times are close', why: 'The line guarantees smooth changes. Compare its answers with observed times to check accuracy.' },
       ],
-      explain: `
-        185 minutes is not absurd, as minus 46 points of charge was. That is what makes it risky: nothing warns you.
-        A 60 km trip might use a motorway, or might not be offered at all. The model cannot know.
-
-        Predictions far from the examples deserve extra doubt. This idea returns in the last lesson.
-      `,
+      explain: 'The estimate of 185 minutes sounds more plausible than minus 46 points of charge. It is still an extrapolation. Motorways might change the minutes per kilometre. Test the existing formula on new long trips before promising customers a time.',
     },
     {
       id: 'vocabulary',
@@ -429,17 +444,18 @@ export default {
       pairs: [
         ['Input (feature)', 'What the model is told'],
         ['Prediction (output)', 'What the model answers'],
-        ['Weight', 'An adjustable number in the recipe'],
+        ['Weight', 'The number that multiplies an input'],
+        ['Bias', 'The number added once to the total'],
         ['Error', 'How far predictions miss real examples'],
       ],
-      explain: 'Input in, prediction out, weights in between, and the error to tell you how well the weights are set.',
+      explain: 'With a weight of 3 and bias of 5, a 2 km order gives a prediction of 11 minutes. If it takes 13, the absolute error is 2 minutes.',
     },
   ],
   recap: [
-    'A **model** is a recipe with adjustable numbers, called **weights**, that turns an input into a prediction.',
-    'The **error** measures how far its predictions miss real examples. Better weights mean a smaller error.',
-    'In machine learning, people choose the recipe; the weights are found from examples.',
-    'A model answers any input with the same confidence. Far from its examples, trust it less.',
+    'This **model** predicts time from distance. The **weight** sets the rate per kilometre and the **bias** adds time once per order.',
+    'The mean absolute error averages the distances between predictions and actual results.',
+    'During training, the model’s parameters are adjusted using examples. Test its predictions on new examples too.',
+    'An estimate beyond the range of the data is an extrapolation. Check it against real cases in that range.',
   ],
-  next: 'Next: a model that answers yes or no — a single artificial neuron.',
+  next: 'How could the same arithmetic answer a yes-or-no question about a piece of fruit?',
 };

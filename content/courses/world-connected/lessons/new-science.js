@@ -308,28 +308,30 @@ export default {
       review: true,
       title: 'One law for apple and Moon',
       text: `
-        In 1687 **Isaac Newton** tied it all together in a book, the
-        *Principia*: the pull that makes an apple fall is the same pull that
-        holds the Moon in its orbit. He pictured a cannon on a mountain above
-        the air, firing level.
+        In 1687 Isaac Newton published the *Principia*. In it he used
+        the same law of gravity to explain an apple falling near Earth’s
+        surface and the Moon’s motion around Earth.
 
-        **Raise the speed and fire, until the ball never lands.**
+        Try his idea in a modern model. A satellite starts above the
+        atmosphere, moving sideways. Change its speed and press **Run**.
+        Find a path that keeps circling Earth under gravity alone.
       `,
-      widget: { type: 'orbit-cannon', speed: 3, speedRange: [1, 8, 0.5], alt: 'The Earth with a cannon on a very high mountain. A slider sets the launch speed.' },
+      widget: { type: 'satellite-orbit', speed: 3, speedRange: [1, 8, 0.5], alt: 'A satellite above Earth. The slider sets its starting speed.' },
       check: (s) => {
-        if (!s.launched) return 'Press **Fire** to test this speed.';
-        if (s.lands) return 'The ball curves down and lands. Fire it faster.';
+        if (!s.launched) return 'Press **Run** to follow the satellite.';
+        if (s.lands) return 'The path reaches the surface. Try a greater sideways speed.';
         return true;
       },
       solution: { speed: 7.5 },
-      hints: ['Each faster shot lands further round the planet. Keep going.'],
+      hints: ['Compare where the paths end as the starting speed increases.'],
       explain: `
-        Fast enough, and the ball falls *around* the Earth for ever: an orbit.
-        The Moon is such a cannonball. Newton's law of gravity explained
-        Kepler's ellipses, the tides and the paths of comets with the same
-        mathematics. (If you have taken *Physics II: Orbits & Waves*, you have
-        fired this cannon before.) His friend Edmond Halley used the law to
-        predict that a comet would return in 1758. It did.
+        Gravity bends the satellite’s path towards Earth. Given enough
+        sideways motion, it falls around the planet. Newton brought the
+        study of falling objects and the study of planets under the same law.
+
+        The law made testable predictions. Edmond Halley used it to
+        predict the return of a comet. Observers saw the comet again in
+        1758.
       `,
     },
     {

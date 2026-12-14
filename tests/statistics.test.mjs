@@ -211,7 +211,7 @@ test('generated arithmetic is what the text says it is', async () => {
     const pick = resolveStep(stepOf(center, 'which-average'), rng(), 'which-average');
     const data = summarize(numbers(pick.text));
     assert.equal(data.n, 7);
-    assert.equal(pick.options.find((o) => o.correct).text.replace(/,/g, ''), String(data.median));
+    assert.equal(pick.answer, pick.text.includes('multiply by seven') ? data.mean : data.median);
     assert.ok(Number.isInteger(data.mean) && data.sorted.filter((v) => v < data.mean).length === 6);
     const range = resolveStep(stepOf(spread, 'range'), rng(), 'range');
     assert.equal(summarize(numbers(range.text)).range, range.answer);
@@ -314,7 +314,7 @@ test('no step shows "undefined" or "NaN"; every choice has one correct option an
       }
     }
   }
-  assert.equal(generated, 17, 'the course has 17 generated steps, each re-solved below');
+  assert.equal(generated, 21, 'the course has 21 generated steps, each re-solved below');
 });
 
 /* ------------------------------------------------------------------ center */
@@ -341,15 +341,16 @@ test('center/mean-calc: the answer is the mean of the listed values', () => {
 test('center/median-calc: odd lists give the middle value, even lists the halfway point', () => {
   let even = 0;
   let odd = 0;
+  let tied = 0;
   for (const s of variants('center', 'median-calc')) {
     const t = flat(s.text);
     const list = grab(/: \*\*([\d, ]+)\*\*\. What is the \*\*median\*\*\?/, t)[1].split(', ').map(Number);
-    assert.equal(new Set(list).size, list.length, `values repeat: ${t}`);
+    if (new Set(list).size < list.length) tied++;
     const sorted = asc(list);
     const n = list.length;
     const expected = n % 2 ? sorted[(n - 1) / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2;
     assert.equal(s.answer, expected, t);
-    assert.equal(/halfway between them/.test(t), n % 2 === 0, `even lists (and only those) say what to do with two middle values: ${t}`);
+    assert.equal(/halfway between/.test(s.hints[1]), n % 2 === 0);
     assert.ok(s.hints[1].includes(`Sorted: ${sorted.join(', ')}.`), s.hints[1]);
     assert.ok(s.explain.includes(`Sorted: ${sorted.join(', ')}.`), s.explain);
     if (n % 2) {
@@ -359,14 +360,17 @@ test('center/median-calc: odd lists give the middle value, even lists the halfwa
     } else {
       even++;
       assert.ok(s.explain.includes(`\\frac{${sorted[n / 2 - 1]} + ${sorted[n / 2]}}{2} = ${expected}$`), s.explain);
-      assert.deepEqual(s.wrong.map((w) => w[0]), [sorted[n / 2 - 1], sorted[n / 2]]);
+      const ends = sorted.slice(n / 2 - 1, n / 2 + 1);
+      assert.deepEqual(s.wrong.map((w) => w[0]), ends.filter((v) => v !== expected));
     }
     if (Math.abs(avg(list) - expected) > 0.06) assert.match(s.feedback(avg(list)), /That is the mean/);
   }
+  assert.ok(tied > 30, 'repeat a middle value as well as using distinct values');
   assert.ok(even > 30 && odd > 30, 'both odd and even lists turn up');
 });
 
-test('center/which-average: the marked option is the median, and the data is as lopsided as the feedback says', () => {
+test('center/which-average: an extreme value does not determine which summary to use', () => {
+  const tasks = new Set();
   for (const s of variants('center', 'which-average')) {
     const t = flat(s.text);
     const list = grab(/: \*\*([\d,· ]+)\*\*\. Which single number/, t)[1].split(' · ').map(plain);
@@ -374,42 +378,41 @@ test('center/which-average: the marked option is the median, and the data is as 
     const sorted = asc(list);
     const median = sorted[3];
     const mean = avg(list);
-    const right = s.options.find((o) => o.correct);
-    assert.equal(plain(right.text), median, t);
-    assert.ok(Number.isInteger(mean), `mean ${mean} is quoted as a whole number: ${t}`);
-    assert.equal(list.filter((v) => v < mean).length, 6, `"six of the seven values are below it": ${t}`);
-    assert.ok(sorted[6] > 3 * sorted[5], `one value far from the rest: ${t}`);
-    const others = s.options.filter((o) => !o.correct).map((o) => plain(o.text));
-    assert.ok(others.includes(mean) && others.includes(sorted[6]), t);
-    for (const v of others) assert.ok([mean, sorted[6], (sorted[0] + sorted[6]) / 2].includes(v), `unexplained distractor ${v}: ${t}`);
-    // "typical": the median is closer to the values, in total, than any other option on offer
-    const off = (c) => add(list.map((v) => Math.abs(v - c)));
-    for (const v of others) assert.ok(off(median) < off(v), t);
-    const e = flat(s.explain);
-    assert.ok(e.includes(`the middle (4th) value is **${right.text}**`), e);
-    assert.ok(e.includes(`The mean is ${mean.toLocaleString('en-US')}, pulled far up by the single value of ${sorted[6].toLocaleString('en-US')}`), e);
+    assert.ok(Number.isInteger(mean) && list.filter((v) => v < mean).length === 6, t);
+    assert.ok(sorted[6] > 3 * sorted[5], t);
+    const total = /multiply by seven/.test(t);
+    if (total) {
+      assert.equal(s.answer * 7, add(list), t);
+      assert.match(s.explain, /short|too small/);
+    } else {
+      assert.match(t, /typical/);
+      assert.equal(s.answer, median, t);
+      const off = (c) => add(list.map((v) => Math.abs(v - c)));
+      assert.ok(off(median) < off(mean), t);
+    }
+    assert.deepEqual(s.wrong.map(([v]) => v), [total ? median : mean, add(list)]);
+    tasks.add([t.split(':')[0], total].join());
   }
+  assert.equal(tasks.size, 6, 'both tasks appear in each of the three settings');
 });
 
-test('center/outlier-effect: the new mean and median', () => {
+test('center/outlier-effect: a replacement can also change who is in the middle', () => {
+  const directions = new Set();
   for (const s of variants('center', 'outlier-effect')) {
-    const t = flat(s.text);
-    const m = grab(/\*\*([\d, ]+)\*\*\. So the mean is (\d+) and the median is (\d+)\./, t);
+    const m = grab(/\*\*([\d, ]+)\*\*\. The mean and median are both (\d+).*earns \*\*(\d+)\*\* instead of \*\*(\d+)\*\*/, flat(s.text));
     const before = m[1].split(', ').map(Number);
     assert.equal(before.length, 5);
-    assert.equal(avg(before), Number(m[2]), t);
-    assert.equal(mid(before), Number(m[3]), t);
-    const jump = grab(/jumps from (\d+) to \*\*(\d+)\*\*/, t);
-    assert.equal(Number(jump[1]), Math.max(...before), t);
-    const after = before.map((v) => (v === Number(jump[1]) ? Number(jump[2]) : v));
-    const word = (a, b) => (b > a ? 'goes up' : b < a ? 'goes down' : 'stays the same');
-    assert.equal(s.blanks.length, 4);
-    assert.equal(s.blanks[0].answer, word(avg(before), avg(after)), t);
-    assert.deepEqual(s.blanks[1].numbers, [avg(after)], t);
-    assert.equal(s.blanks[2].answer, word(mid(before), mid(after)), t);
-    assert.deepEqual(s.blanks[3].numbers, [mid(after)], t);
-    assert.ok(flat(s.explain).includes(`so the mean rises by $${add(after) - add(before)} \\div 5 = ${avg(after) - avg(before)}$, to ${avg(after)}.`), s.explain);
+    assert.equal(avg(before), Number(m[2]));
+    assert.equal(mid(before), Number(m[2]));
+    const after = before.slice();
+    const at = after.indexOf(Number(m[4]));
+    assert.ok(at >= 0);
+    after[at] = Number(m[3]);
+    assert.deepEqual(s.blanks.map((b) => b.numbers[0]), [avg(after), mid(after)]);
+    assert.ok(s.explain.includes(`to **${avg(after)}**`) && s.explain.includes(`salary is **${mid(after)}**`));
+    directions.add(Math.sign(mid(after) - mid(before)));
   }
+  assert.equal(directions.size, 3);
 });
 
 test('center: the café, the balance point and the fixed worked examples', () => {
@@ -460,21 +463,24 @@ test('spread/range: largest minus smallest of the seven values', () => {
   }
 });
 
-test('spread/iqr-calc: quartiles as the medians of the values below and above the median', () => {
+test('spread/iqr-calc: exclude only the middle position, retaining ties', () => {
+  let ties = 0;
   for (const s of variants('spread', 'iqr-calc')) {
     const t = flat(s.text);
     const list = grab(/: \*\*([\d, ]+)\*\*\. Find the quartiles\./, t)[1].split(', ').map(Number);
     assert.equal(list.length, 7, t);
-    assert.equal(new Set(list).size, 7, `repeated values would make "below the median" unclear: ${t}`);
-    const median = mid(list);
-    const q1 = mid(list.filter((v) => v < median));
-    const q3 = mid(list.filter((v) => v > median));
+    const ordered = asc(list);
+    const median = ordered[3];
+    const q1 = ordered[1];
+    const q3 = ordered[5];
+    if (ordered[2] === median || ordered[4] === median) ties++;
     assert.ok(s.blanks.every((b) => b.kind === 'input' && b.numeric && b.numbers.length === 1));
     assert.deepEqual(s.blanks.map((b) => b.numbers[0]), [median, q1, q3, q3 - q1], t);
     const e = flat(s.explain);
     assert.ok(e.includes(`**Q1 = ${q1}**`) && e.includes(`**Q3 = ${q3}**`) && e.includes(`$= ${q3} - ${q1} = ${q3 - q1}$`), e);
     assert.ok(s.hints[0].includes(`Sort first: ${asc(list).join(', ')}.`));
   }
+  assert.ok(ties > 30 && ties < SEEDS - 30);
 });
 
 test('spread/consistent: the marked set is the tighter one by every measure of spread', () => {
@@ -488,12 +494,31 @@ test('spread/consistent: the marked set is the tighter one by every measure of s
     const [a, b] = [sets[tight].values, sets[1 - tight].values];
     const iqr = (v) => { const x = asc(v); return (x[3] + x[4]) / 2 - (x[0] + x[1]) / 2; };
     assert.ok(gap(a) < gap(b) && popSd(a) < popSd(b) && iqr(a) < iqr(b), t);
-    const right = s.options.find((o) => o.correct).text;
-    assert.equal(right, `${sets[tight].name}: its range is ${gap(a)}, against ${gap(b)}`);
-    const centre = Number(grab(/both have a mean of (\d+)/, s.options[2].text)[1]);
-    assert.equal(centre, avg(a));
-    assert.ok(flat(s.explain).startsWith(`Both sets have a mean of ${avg(a)}. But ${sets[tight].name} stays within ${gap(a)} from lowest to highest, while ${sets[1 - tight].name} swings across ${gap(b)}.`), s.explain);
+    assert.deepEqual(s.blanks.slice(0, 2).map((v) => v.numbers[0]), sets.map(({ values }) => gap(values)));
+    assert.equal(s.blanks[2].answer, tight ? 'B' : 'A');
+    assert.ok(flat(s.explain).startsWith(`Both sets have a mean of ${avg(a)}. ${sets[tight].name} has a range of ${gap(a)}. For ${sets[1 - tight].name} the range is ${gap(b)}.`), s.explain);
   }
+});
+
+test('spread/sd-recipe: derive all three entries from raw observations alone', () => {
+  const counts = new Set();
+  const sds = new Set();
+  for (const s of variants('spread', 'sd-recipe')) {
+    const m = grab(/\*\*([\d, ]+)\*\* and the mean was \*\*(\d+) minutes\*\*/, flat(s.text));
+    const waits = m[1].split(', ').map(Number);
+    counts.add(waits.length);
+    assert.equal(avg(waits), Number(m[2]));
+    const sumSquares = add(waits.map((v) => v ** 2)) - waits.length * avg(waits) ** 2;
+    const sd = popSd(waits);
+    assert.ok(Number.isInteger(sd));
+    sds.add(sd);
+    assert.deepEqual(s.blanks.map((b) => b.numbers[0]), [sumSquares, sumSquares / waits.length, sd]);
+    assert.match(s.text, /population SD/);
+    assert.ok(s.explain.includes(`a total of ${sumSquares}`) && s.explain.includes(`= ${sd}$ minutes`));
+    assert.ok(Math.sqrt(sumSquares / (waits.length - 1)) > sd);
+  }
+  assert.deepEqual([...counts].sort(), [4, 5, 6]);
+  assert.deepEqual([...sds].sort(), [2, 3, 4, 5]);
 });
 
 test('spread: fixed steps and the interactive checks', () => {
@@ -501,17 +526,6 @@ test('spread: fixed steps and the interactive checks', () => {
   const times = flaw.figure.values;
   assert.equal(gap(times), 15);
   assert.equal(flaw.answer, gap(asc(times).slice(0, -1)));
-  // sd-recipe: the table in the text and the three blanks
-  const recipe = resolveStep(rawStep('spread', 'sd-recipe'), makeRng(1), 'sd-recipe');
-  const row = (label) => grab(new RegExp(`^\\s*\\| ${label} \\| ([\\d |]+?) \\|\\s*$`, 'm'), recipe.text)[1].split(' | ').map(Number);
-  const values = row('Value');
-  const mean = avg(values);
-  assert.equal(mean, 5);
-  assert.deepEqual(row('Distance from 5'), values.map((v) => Math.abs(v - mean)));
-  assert.deepEqual(row('Squared'), values.map((v) => (v - mean) ** 2));
-  const squares = add(values.map((v) => (v - mean) ** 2));
-  assert.deepEqual(recipe.blanks.map((b) => b.numbers[0]), [squares, squares / values.length, Math.sqrt(squares / values.length)]);
-  assert.ok(Math.sqrt(squares / (values.length - 1)) > 2, 'dividing by n − 1 gives "a slightly larger number"');
   // biggest-sd: same mean, same range, and the marked picture has the largest SD
   const biggest = rawStep('spread', 'biggest-sd');
   const sds = biggest.options.map((o) => popSd(o.figure.values));
@@ -542,12 +556,64 @@ test('spread: fixed steps and the interactive checks', () => {
 
 /* ----------------------------------------------------------- distributions */
 
+test('distributions: all bars count every observation at every available width', () => {
+  const inputs = new Set();
+  for (const raw of lessonsById.distributions.steps) {
+    const steps = raw.gen ? variants('distributions', raw.id, 50) : [resolveStep(raw, makeRng(12), raw.id)];
+    for (const s of steps) {
+      for (const chart of [...s.figures, s.widget, ...(s.options || []).map((o) => o.figure)]) {
+        if (chart?.type !== 'histogram-lab') continue;
+        const { data, min, max, widths = [chart.width] } = chart;
+        inputs.add(data.length);
+        for (const w of widths) {
+          const actual = binCounts(data, min, max, w);
+          assert.equal(actual.reduce((a, b) => a + b), data.length, `${s.id} width ${w}`);
+          for (const [i, count] of actual.entries()) {
+            const left = min + i * w;
+            assert.equal(count, data.filter((v) => v >= left && (v < left + w || (v === max && i === actual.length - 1))).length);
+          }
+        }
+      }
+    }
+  }
+  assert.deepEqual(inputs, new Set([160, 200, 300, 400]));
+  assert.equal(INCOMES.filter((v) => v < 36.5).length, 149);
+  assert.equal(INCOMES.filter((v) => v === 36.5).length, 2);
+  assert.equal(HEIGHTS.filter((v) => v < 144).length, 0);
+  assert.equal(HEIGHTS.filter((v) => v > 187).length, 1);
+});
+
+test('distributions/build-bins: reconstruct all three bars from the stated times and bin edges', () => {
+  const widths = new Set();
+  let empty = false;
+  for (const s of variants('distributions', 'build-bins')) {
+    const data = grab(/\*\*([\d, ]+)\*\*/, s.text)[1].split(', ').map(Number);
+    const bins = Array.from(s.template.matchAll(/(\d+) to under (\d+) min/g), (m) => m.slice(1).map(Number));
+    assert.equal(bins.length, 3);
+    const w = bins[0][1] - bins[0][0];
+    widths.add(w);
+    assert.ok(data.length > new Set(data).size, 'repeated times');
+    for (const [i, [lo, hi]] of bins.entries()) {
+      assert.equal(hi - lo, w);
+      if (i > 0) {
+        assert.equal(lo, bins[i - 1][1]);
+        assert.ok(data.includes(lo), 'the dividing value occurs');
+      }
+    }
+    const actual = binCounts(data, bins[0][0], bins[2][1], w);
+    assert.equal(actual.reduce((a, b) => a + b), data.length);
+    assert.deepEqual(s.blanks.map((b) => b.numbers[0]), actual);
+    if (actual.includes(0)) empty = true;
+  }
+  assert.ok(empty && widths.size === 5);
+});
+
 test('distributions/mean-vs-median: the answer follows from the pictured data', () => {
   const seen = new Set();
   for (const s of variants('distributions', 'mean-vs-median')) {
     const data = s.figures[0].data;
     const drawn = data.filter((v) => v >= s.figures[0].min && v <= s.figures[0].max);
-    assert.ok(drawn.length >= data.length - 1, 'the picture shows (nearly) all the data');
+    assert.equal(drawn.length, data.length, 'the picture shows all the data');
     const pull = (avg(data) - mid(data)) / popSd(data);
     const expected = pull > 0.1 ? 'The mean is larger than the median' : pull < -0.1 ? 'The mean is smaller than the median' : 'They are about the same';
     assert.equal(s.options.find((o) => o.correct).text, expected);
@@ -587,8 +653,8 @@ test('distributions/tail: the one-tail share from the 68–95–99.7 rule', () =
   const seen = new Set();
   for (const s of variants('distributions', 'tail')) {
     const t = flat(s.text);
-    const m = grab(/bell-shaped, with a mean of (\d+) (\S+) and a standard deviation of (\d+) (\S+)\./, t);
-    const q = grab(/about what percentage are (above|below) (\d+) (\S+)\?\*\*/, t);
+    const m = grab(/bell-shaped normal model with a mean of (\d+) (\S+) and a standard deviation of (\d+) (\S+)\./, t);
+    const q = grab(/About what percentage are (above|below) (\d+) (\S+)\?\*\*/, t);
     assert.ok(m[2] === m[4] && m[2] === q[3], t);
     const z = (Number(q[2]) - Number(m[1])) / Number(m[3]);
     assert.ok([1, 2].includes(Math.abs(z)), t);
@@ -676,6 +742,29 @@ test('distributions: fixed steps, pictures and interactive checks', () => {
 
 /* ------------------------------------------------------------- correlation */
 
+test('correlation/plot-day: pair two values from the same day, even with sales first in the table', () => {
+  const cases = new Set();
+  for (const s of variants('correlation', 'plot-day')) {
+    const target = grab(/\*\*(Friday|Saturday)\*\*/, s.text)[1];
+    const rows = Object.fromEntries(Array.from(s.text.matchAll(/\| (Friday|Saturday) \| (\d+) \| (\d+) \|/g), ([, day, n, t]) => [day, [+t, +n]]));
+    const [x, y] = rows[target];
+    const [otherX, otherY] = rows[target === 'Friday' ? 'Saturday' : 'Friday'];
+    const state = (a, b) => ({ points: [...ICE, [a, b]] });
+    assert.deepEqual(s.widget.points.slice(0, -1), ICE);
+    assert.deepEqual(s.widget.drag, [ICE.length]);
+    assert.deepEqual(s.solution, state(x, y));
+    assert.equal(s.check(state(x, y)), true);
+    assert.notEqual(s.check(s.widget), true);
+    assert.match(s.check(state(otherX, otherY)), /Check the day/);
+    assert.match(s.check(state(x, otherY)), /temperature is right/);
+    assert.match(s.check(state(otherX, y)), /Sales are right/);
+    assert.ok(x > s.widget.x[0] && x < s.widget.x[1] && x % s.widget.snap[0] === 0);
+    assert.ok(y > s.widget.y[0] && y < s.widget.y[1] && y % s.widget.snap[1] === 0);
+    cases.add(`${target}-${x > otherX}`);
+  }
+  assert.equal(cases.size, 4);
+});
+
 test('correlation/estimate-r: the quoted r is the correlation of the pictured points', () => {
   const targets = new Set();
   for (const s of variants('correlation', 'estimate-r')) {
@@ -691,7 +780,11 @@ test('correlation/estimate-r: the quoted r is the correlation of the pictured po
     assert.equal(/positive because the cloud climbs/.test(s.explain), r > 0.2);
     assert.equal(/negative because the cloud falls/.test(s.explain), r < -0.2);
     assert.equal(/strong association/.test(s.explain), Math.abs(r) > 0.85);
-    assert.equal(/no association/.test(s.explain), Math.abs(r) < 0.1);
+    assert.equal(/no straight-line trend/.test(s.explain), Math.abs(r) < 0.1);
+    assert.equal(/falls/.test(s.figures[0].alt), r < -0.1);
+    assert.equal(/rises/.test(s.figures[0].alt), r > 0.1);
+    assert.equal(/narrow/.test(s.figures[0].alt), Math.abs(r) > 0.85);
+    assert.equal(/wide/.test(s.figures[0].alt), Math.abs(r) > 0.1 && Math.abs(r) < 0.6);
     targets.add(s.answer);
   }
   assert.equal(targets.size, 7);
@@ -699,12 +792,12 @@ test('correlation/estimate-r: the quoted r is the correlation of the pictured po
 
 test('correlation/scenario: the marked explanation fits the finding', () => {
   const expected = [
-    [/umbrellas/, /^Rain does both/],
-    [/bakeries/, /^Bigger towns have more of everything/],
-    [/private tutor/, /^Struggling students/],
-    [/in hospital last week/, /^Being seriously ill/],
-    [/fitness tracker/, /^People who already like exercise/],
-    [/many books/, /^Homes with many books differ in other ways/],
+    [/umbrella sales/, /days with similar rain/],
+    [/bakeries/, /towns of similar size/],
+    [/private tutor/, /larger before tutoring/],
+    [/visit a clinic/, /before the first visit/],
+    [/fitness tracker/, /just as much before buying/],
+    [/many books/, /similar levels of shared reading/],
   ];
   const seen = new Set();
   for (const s of variants('correlation', 'scenario')) {
@@ -796,7 +889,8 @@ test('sampling/margin-calc: k times smaller needs k² times the sample, and the 
     const cut = grab(/cut that to (half|a third|a quarter|a fifth|a tenth)\*\* \(about ±([\d.]+) (points?)\)/, t);
     const k = words[cut[1]];
     assert.equal(cut[3], Number(cut[2]) === 1 ? 'point' : 'points', t);
-    assert.equal(Number(grab(/to make it (\d+) times smaller, you need (\d+) × (\d+) times/, t)[1]), k, t);
+    assert.doesNotMatch(t, /times as many people/);
+    assert.ok(s.hints[0].includes(`${k} × ${k} = ${k * k}`));
     assert.ok(Math.abs(m - pollMargin(n)) < 0.25, `±${m} for ${n} people (formula: ${pollMargin(n).toFixed(2)})`);
     assert.ok(Math.abs(Number(cut[2]) - m / k) <= 0.05 + 1e-9, t);
     assert.equal(s.answer, n * k * k, t);
@@ -809,20 +903,26 @@ test('sampling/margin-calc: k times smaller needs k² times the sample, and the 
 });
 
 test('sampling/which-poll: the random sample wins, and its quoted margin is right', () => {
+  const seen = new Set();
   for (const s of variants('sampling', 'which-poll')) {
     const t = flat(s.text);
-    const big = plain(grab(/\*\*Poll A:\*\* ([\d,]+) answers from/, t)[1]);
-    const n = plain(grab(/\*\*Poll B:\*\* ([\d,]+) \w+ picked at random from/, t)[1]);
-    assert.ok(big >= 3 * n, t);
-    assert.match(s.options.find((o) => o.correct).text, /^Poll B: random choice/);
+    const open = grab(/\*\*Poll ([AB]):\*\* ([\d,]+) answers from/, t);
+    const random = grab(/\*\*Poll ([AB]):\*\* ([\d,]+) \w+ picked at random from/, t);
+    assert.notEqual(random[1], open[1]);
+    const n = plain(random[2]);
+    assert.ok(plain(open[2]) >= 3 * n, t);
+    assert.equal(s.options.find((o) => o.correct).text, `Poll ${random[1]} on its own`);
     assert.equal(s.options.length, 4);
-    const quoted = Number(grab(/about ±([\d.]+) points for ([\d,]+) people/, s.explain)[1]);
-    assert.ok(Math.abs(quoted - pollMargin(n)) < 0.25, `±${quoted} for ${n}`);
-    assert.ok(s.options[2].why.includes(`sample of ${n.toLocaleString('en-US')} has a margin of error of only about ±${quoted} points`));
+    const quote = grab(/about ±([\d.]+) points for ([\d,]+) people/, s.explain);
+    assert.ok(Math.abs(Number(quote[1]) - pollMargin(n)) < 0.25, t);
+    assert.equal(plain(quote[2]), n);
+    assert.ok(s.explain.includes(`Poll ${open[1]} is self-selected`));
+    seen.add(random[1]);
   }
+  assert.equal(seen.size, 2);
 });
 
-test('sampling/too-close: the verdict follows from the lead and the margin of error', () => {
+test('sampling/too-close: both shares move when one voter switches sides', () => {
   const seen = new Set();
   for (const s of variants('sampling', 'too-close')) {
     const t = flat(s.text);
@@ -835,18 +935,17 @@ test('sampling/too-close: the verdict follows from the lead and the margin of er
     assert.ok(a > b, t);
     assert.ok(Math.abs(m - pollMargin(n)) < 0.25, `±${m} for ${n}`);
     const lead = a - b;
-    const overlap = a - m <= b + m;
-    assert.ok(lead <= m || lead >= 3 * m, `a lead of ${lead} with ±${m} is a grey zone`);
-    assert.equal(overlap, lead <= m);
-    assert.match(s.options.find((o) => o.correct).text, overlap ? /^No: the lead is within the margin of error/ : /^Yes: the lead is clearly bigger/);
+    const least = (a - m) - (b + m);
+    assert.deepEqual(s.blanks.slice(0, 2).map((blank) => blank.numbers[0]), [lead, lead - least]);
+    assert.equal(s.blanks[2].answer, a - m <= 50 ? 'fits' : 'does not fit');
     const e = flat(s.explain);
     assert.ok(e.includes(`The lead is ${lead} points`), e);
-    assert.ok(e.includes(`${shares[2]} is somewhere between about ${a - m}% and ${a + m}%, and ${shares[4]} between about ${b - m}% and ${b + m}%`), e);
-    assert.equal(/The ranges overlap/.test(e), overlap);
-    assert.equal(/far apart/.test(e), !overlap);
-    seen.add(overlap);
+    assert.ok(e.includes(`${shares[2]} ranges from ${a - m}% to ${a + m}% and ${shares[4]} from ${b - m}% to ${b + m}%`), e);
+    assert.equal(/just touch/.test(e), least === 0);
+    assert.equal(/outside/.test(e), least > 0);
+    seen.add(lead <= m ? 'small' : least < 0 ? 'between' : least === 0 ? 'touch' : 'clear');
   }
-  assert.equal(seen.size, 2);
+  assert.deepEqual(seen, new Set(['small', 'between', 'touch', 'clear']));
 });
 
 test('sampling: the margin table, the pot and the fixed claims', () => {
@@ -891,13 +990,15 @@ test('sampling: the margin table, the pot and the fixed claims', () => {
   // the top-100 spoon reaches the top four of twenty layers, which hold 90% teal
   const top = layers(0.6).slice(0, 4).reduce((t, v) => t + v, 0);
   assert.equal((100 * top) / 200, 90);
-  assert.match(unstirred.explain, /about 90% teal/);
+  assert.match(unstirred.explain, /around \*\*90% teal/);
   // 1936: the figures in the Literary Digest step
   const digest = rawStep('sampling', 'digest');
   assert.match(digest.text, /In 1936/);
-  assert.match(digest.text, /2\.4 million/);
-  assert.match(digest.text, /50,000/);
-  assert.match(digest.explain, /46 of the 48 states/);
+  assert.match(digest.text, /More than two million/);
+  assert.match(digest.text, /tens of thousands/);
+  assert.match(digest.text, /quotas/);
+  assert.match(digest.explain, /Roosevelt/);
+  assert.match(digest.explain, /never returned/);
   assert.match(digest.options.find((o) => o.correct).text, /Gallup/);
   assert.deepEqual(rawStep('sampling', 'truths').options.map((o) => !!o.correct), [true, true, true, false, false]);
 });
@@ -907,18 +1008,19 @@ test('sampling: the margin table, the pot and the fixed claims', () => {
 test('misleading-data/drawn-ratio: drawn heights are measured from the start of the axis', () => {
   for (const s of variants('misleading-data', 'drawn-ratio')) {
     const t = flat(s.text);
-    const base = Number(grab(/The axis of the bar chart starts at \*\*(\d+)\*\*, not at 0\./, t)[1]);
-    const bars = grab(/How many times as tall as the "(.+?)" bar is the "(.+?)" bar drawn\?/, t);
+    const base = Number(grab(/The axis of the bar chart starts at \*\*(\d+)\*\*\./, t)[1]);
+    const bars = grab(/How many times as tall is "(.+?)" as "(.+?)" on this chart\?/, t);
     const fig = s.figures[0];
     assert.equal(fig.base, base);
     assert.ok(fig.locked);
+    assert.equal(fig.readouts, false);
     const value = (label) => fig.data.find((d) => d.label === label).value;
-    const short = value(bars[1]);
-    const tall = value(bars[2]);
+    const short = value(bars[2]);
+    const tall = value(bars[1]);
     assert.ok(short > base && tall > short && fig.top >= tall, t);
     assert.equal(s.answer, (tall - base) / (short - base), t);
     assert.ok(Number.isInteger(s.answer) && s.answer >= 2);
-    assert.ok(fig.alt.includes(`starting at ${base}. ${bars[1]}: ${short}. ${bars[2]}: ${tall}.`), fig.alt);
+    assert.ok(fig.alt.includes(`starting at ${base}. ${bars[2]}: ${short}. ${bars[1]}: ${tall}.`), fig.alt);
     const pct = Number(grab(/differ by only about (\d+)%/, s.explain)[1]);
     assert.ok(Math.abs(pct - (tall / short - 1) * 100) <= 0.5 + 1e-9, s.explain);
     assert.ok(flat(s.explain).includes(`$${short} - ${base} = ${short - base}$ and $${tall} - ${base} = ${tall - base}$`), s.explain);
@@ -931,24 +1033,45 @@ test('misleading-data/extra-cases: the absolute change behind a relative headlin
   for (const s of variants('misleading-data', 'extra-cases')) {
     const t = flat(s.text);
     const headline = grab(/headline: \*\*"(.+?)"\*\*/, t)[1];
-    const factor = /\bdoubles? the risk\b/.test(headline) ? 2 : /\btriples? the risk\b/.test(headline) ? 3 : /\braises? the risk .* by 50%/.test(headline) ? 1.5 : null;
+    const factor = /doubles$/.test(headline) ? 2 : /triples$/.test(headline) ? 3 : /up 50%$/.test(headline) ? 1.5 : null;
     assert.ok(factor, headline);
-    const several = /^(Night shifts|Daily energy drinks) /.test(headline);
-    assert.equal(/ (doubles|triples|raises) /.test(headline), !several, `verb agreement: ${headline}`);
-    const small = grab(/normally affects (\d+) in every ([\d,]+) people\./, t);
+    const small = grab(/previous rate was (\d+) in every ([\d,]+) (\w+)\./, t);
     const base = Number(small[1]);
     const size = plain(small[2]);
-    assert.equal(plain(grab(/Among ([\d,]+) people who/, t)[1]), size, t);
+    assert.ok(t.includes(`same number of ${small[3]}`));
     const now = base * factor;
     assert.ok(Number.isInteger(now), t);
     assert.equal(s.answer, now - base, t);
-    assert.ok(s.answer >= 1 && s.answer <= size / 100, `still a rare condition: ${t}`);
+    assert.ok(s.answer >= 1 && s.answer <= size / 100, `still a rare event: ${t}`);
     const e = flat(s.explain);
     assert.ok(e.includes(`The risk goes from ${base} to ${now} in every ${small[2]}: **${now - base} extra ${now - base === 1 ? 'case' : 'cases'}**.`), e);
     assert.ok(e.includes(`"${Math.round((factor - 1) * 100)}% more" is the relative change.`), e);
     seen.add(factor);
   }
   assert.equal(seen.size, 3);
+});
+
+test('misleading-data/compare-routes: derive rates from delivery counts, with and without a reversal', () => {
+  const cases = new Set();
+  for (const s of variants('misleading-data', 'compare-routes')) {
+    const rows = [...s.text.matchAll(/\| (?:Short|Long|All) \| (\d+) of (\d+) \| (\d+) of (\d+) \|/g)].map((m) => m.slice(1).map(Number));
+    const [short, long, total] = rows;
+    assert.deepEqual(total, short.map((v, i) => v + long[i]));
+    for (const row of rows) assert.ok(row[0] <= row[1] && row[2] <= row[3]);
+    const rate = (row) => [100 * row[0] / row[1], 100 * row[2] / row[3]];
+    const leader = (row) => {
+      const [a, b] = rate(row);
+      assert.notEqual(a, b);
+      return a > b ? 'A' : 'B';
+    };
+    assert.equal(leader(short), leader(long));
+    assert.deepEqual(s.blanks.slice(0, 2).map((b) => b.numbers[0]), rate(long));
+    assert.deepEqual(s.blanks.slice(2).map((b) => b.answer), [leader(short), leader(total)]);
+    assert.equal(leader(short) === leader(total), short[1] === short[3]);
+    assert.equal(s.explain.includes('matching mix'), short[1] === short[3]);
+    cases.add(leader(short) + leader(total));
+  }
+  assert.deepEqual(cases, new Set(['AA', 'AB', 'BA', 'BB']));
 });
 
 test('misleading-data: fixed steps recomputed from what the learner is shown', () => {
@@ -999,11 +1122,11 @@ test('misleading-data: fixed steps recomputed from what the learner is shown', (
   const [mild, severe, all] = [cells['Mild cases'], cells['Severe cases'], cells['All patients']];
   assert.ok(mild && severe && all);
   assert.deepEqual(all, [mild[0] + severe[0], mild[1] + severe[1], mild[2] + severe[2], mild[3] + severe[3]]);
-  assert.ok(mild[0] / mild[1] > mild[2] / mild[3] && severe[0] / severe[1] > severe[2] / severe[3], 'Hospital A is better in each group');
-  assert.ok(all[0] / all[1] < all[2] / all[3], 'Hospital B is better overall');
+  assert.ok(mild[0] / mild[1] > mild[2] / mild[3] && severe[0] / severe[1] > severe[2] / severe[3], 'Hospital A records a higher rate within each group');
+  assert.ok(all[0] / all[1] < all[2] / all[3], 'Hospital B records a higher rate overall');
   assert.deepEqual([mild[0] / mild[1], mild[2] / mild[3], severe[0] / severe[1], severe[2] / severe[3]].map((v) => Math.round(v * 100)), [95, 90, 50, 40]);
   assert.match(simpson.text, /80% of its patients recovered, against 59% at Hospital A/);
-  assert.match(simpson.options.find((o) => o.correct).text, /^Hospital A, whether/);
+  assert.match(simpson.text, /same patients.*other hospital/);
   assert.equal(rawStep('misleading-data', 'checklist').text.match(/^\s*\d\. \*\*/gm).length, 6);
 });
 
@@ -1030,7 +1153,7 @@ const SERVES = [
   ['center', 'mean-idea', 'mean-calc', ['**mean**', 'divide by how many there are']],
   ['center', 'teach-total', 'missing-weight', ['total = mean × count']],
   ['center', 'median-idea', 'median-calc', ['**median**', 'Sort first', 'halfway between them']],
-  ['center', 'teach-typical', 'which-average', ['**outlier**', 'the median describes a typical value better']],
+  ['center', 'teach-typical', 'which-average', ['**outlier**', 'the median describes a typical value better', 'payroll budget', 'Multiply the **mean**']],
   ['center', 'teach-typical', 'outlier-effect', ['so the mean rises by', 'the median is still']],
   ['spread', 'teach-range', 'range', ['**range**', 'the largest value minus the smallest']],
   ['spread', 'teach-range', 'consistent', ['**consistent**']],
@@ -1038,13 +1161,15 @@ const SERVES = [
   ['spread', 'iqr-idea', 'box-task', ['**box plot**', 'whiskers']],
   ['spread', 'sd-idea', 'biggest-sd', ['**standard deviation (SD)**', 'from the mean']],
   ['spread', 'example-sd', 'sd-recipe', ['**Square**', '**Average**', '**square root**']],
+  ['distributions', 'name-it', 'build-bins', ['at least 10 but less than 15', 'Count each journey once']],
   ['distributions', 'name-it', 'bins-review', ['**bins**', 'bin width']],
   ['distributions', 'teach-shapes', 'skew-right', ['**Skewed:**', 'named after the side the *tail* is on']],
-  ['distributions', 'teach-shapes', 'shapes-match', ['**Symmetric:**', '**Two peaks**', 'against a maximum', 'a floor near zero and no ceiling']],
-  ['distributions', 'teach-tail', 'mean-vs-median', ['The mean is dragged towards the tail', 'Tail on the right: mean above the median', 'Tail on the left: mean below it', 'No tail: the two are about the same']],
+  ['distributions', 'teach-shapes', 'shapes-match', ['**Symmetric:**', '**Two peaks**', 'the two sides mirror each other', 'a dip between them']],
+  ['distributions', 'teach-tail', 'mean-vs-median', ['rule of thumb', 'A long right tail usually puts the mean above the median', 'A long left tail usually puts it below', 'With near symmetry, expect similar values']],
   ['distributions', 'teach-rule', 'rule-apply', ['**68%**', 'within 1 SD', '**95%**', 'within 2 SDs']],
   ['distributions', 'teach-rule', 'not-normal', ['bell-shaped']],
   ['distributions', 'example-tail', 'tail', ['split equally between the two tails', 'symmetric']],
+  ['correlation', 'teach-scatter', 'plot-day', ['one dot per case', 'bottom axis', 'side axis']],
   ['correlation', 'teach-scatter', 'fit-line', ['**scatter plot**', 'one dot per case']],
   ['correlation', 'teach-direction', 'direction', ['**line of best fit**', '**positive association**', '**negative association**']],
   ['correlation', 'r-explore', 'estimate-r', ['**correlation coefficient**', 'The sign tells you the direction', 'The size tells you the strength']],
@@ -1054,11 +1179,11 @@ const SERVES = [
   ['correlation', 'traps', 'scenario', ['**A third factor**', '**The arrow points the other way.**']],
   ['correlation', 'teach-experiment', 'experiment', ['**by chance**', '**randomised experiment**']],
   ['sampling', 'teach-sample', 'halving', ['**population**', '**sample**', '**random sample**']],
-  ['sampling', 'margin', 'cauldron', ['**margin of error**', 'hardly at all on how many people there are altogether']],
-  ['sampling', 'example-margin', 'margin-calc', ['**k times smaller**', '**k × k times**']],
+  ['sampling', 'margin', 'cauldron', ['**margin of error**', 'If you ask everyone, sampling error falls to zero']],
+  ['sampling', 'example-margin', 'margin-calc', ['divide the margin by **k**', 'multiply the sample by **k × k**']],
   ['sampling', 'teach-bias', 'fair-or-biased', ['**biased**', 'People choose themselves']],
-  ['sampling', 'teach-bias', 'which-poll', ['*self-selected*', 'It does nothing about **bias**']],
-  ['sampling', 'example-lead', 'too-close', ['The ranges overlap', 'far apart', 'clearly bigger than the margin of error']],
+  ['sampling', 'teach-bias', 'which-poll', ['*self-selected*', 'at the same counter won’t fix that **bias**']],
+  ['sampling', 'example-lead', 'too-close', ['The ranges overlap', 'twice the margin', 'must add to 100%']],
   ['sampling', 'teach-sample', 'truths', ['**population**']],
   ['misleading-data', 'teach-bars', 'stretch-axis', ['measured from where the axis starts']],
   ['misleading-data', 'teach-bars', 'drawn-ratio', ['$96 - 95 = 1$', '$98 - 95 = 3$', '3 times as tall']],
@@ -1066,6 +1191,7 @@ const SERVES = [
   ['misleading-data', 'teach-cherry', 'fair-headline', ['**cherry-picking**', 'the whole record']],
   ['misleading-data', 'teach-cherry', 'dual-axes', ['measured against where it *started*', '\\div 242', '\\div 520']],
   ['misleading-data', 'teach-relative', 'extra-cases', ['**relative**', '**absolute**', '"doubles"', '"triples"', '"up 50%"']],
+  ['misleading-data', 'simpson', 'compare-routes', ['within each row', 'divide 19 by 20', 'different mix']],
   ['misleading-data', 'checklist', 'questions', ['Where does the axis start?', 'Percent of what?']],
 ];
 
@@ -1126,11 +1252,14 @@ test('teach before you ask: each teaching screen comes before the step it serves
   // evidence questions carry their evidence in the prompt
   assert.match(flat(rawStep('correlation', 'ice-cream').text), /Both are highest in the hot summer months\./);
   assert.match(flat(rawStep('misleading-data', 'dual-axes').text), /solid line \(revenue\) is read on the left-hand axis, the dotted line \(staff\) on the right-hand one/);
-  // review steps still carry the definition they need when they come back alone
-  assert.match(flat(variants('spread', 'range', 1)[0].text), /\*\*range\*\*: the largest value minus the smallest/);
-  assert.match(flat(variants('spread', 'iqr-calc', 1)[0].text), /Q1 is the median of the values \*below\* the median/);
-  assert.match(flat(variants('distributions', 'rule-apply', 1)[0].text), /about 68% of the values lie within 1 standard deviation of the mean, and about 95% within 2/);
-  assert.match(flat(variants('sampling', 'margin-calc', 1)[0].text), /you need \d+ × \d+ times as many people/);
+  // Ask for recall in the prompt. Keep the local quartile convention explicit.
+  assert.doesNotMatch(flat(variants('spread', 'range', 1)[0].text), /largest value minus/);
+  assert.match(flat(variants('spread', 'iqr-calc', 1)[0].text), /leave out only the middle entry/);
+  const rule = variants('distributions', 'rule-apply', 1)[0];
+  assert.doesNotMatch(rule.text, /68%|95%/);
+  assert.match(rule.hints[0], /68%.*one standard deviation/);
+  assert.match(rule.hints[1], /95%.*two standard deviations/);
+  assert.doesNotMatch(flat(variants('sampling', 'margin-calc', 1)[0].text), /you need \d+ × \d+ times as many people/);
 });
 
 test('teach before you ask: every member of a generated pool is covered by a teaching screen above it', () => {
@@ -1146,7 +1275,7 @@ test('teach before you ask: every member of a generated pool is covered by a tea
     assert.ok(kind && text('correlation', 'traps').includes(kind), s.explain);
   }
   // mean-vs-median: the three shapes, each with its line in the key idea of teach-tail
-  const lines = { 'The mean is larger than the median': 'Tail on the right: mean above the median', 'The mean is smaller than the median': 'Tail on the left: mean below it', 'They are about the same': 'No tail: the two are about the same' };
+  const lines = { 'The mean is larger than the median': 'A long right tail usually puts the mean above the median', 'The mean is smaller than the median': 'A long left tail usually puts it below', 'They are about the same': 'With near symmetry, expect similar values' };
   for (const s of variants('distributions', 'mean-vs-median')) assert.ok(text('distributions', 'teach-tail').includes(lines[s.options.find((o) => o.correct).text]));
   // tail: the generator asks about 1 or 2 SDs, and teach-rule gives the share inside each
   for (const s of variants('distributions', 'tail')) {
@@ -1156,11 +1285,11 @@ test('teach before you ask: every member of a generated pool is covered by a tea
   // extra-cases: every wording of the headline has a row in the table of teach-relative
   for (const s of variants('misleading-data', 'extra-cases')) {
     const headline = grab(/headline: \*\*"(.+?)"\*\*/, flat(s.text))[1];
-    const row = /\bdoubles? the risk/.test(headline) ? '| "doubles" | 2 × the old risk |' : /\btriples? the risk/.test(headline) ? '| "triples" | 3 × the old risk |' : /by 50%/.test(headline) ? '| "up 50%" | the old risk plus half of it |' : null;
+    const row = /doubles$/.test(headline) ? '| "doubles" | 2 × the old risk |' : /triples$/.test(headline) ? '| "triples" | 3 × the old risk |' : /up 50%$/.test(headline) ? '| "up 50%" | the old risk plus half of it |' : null;
     assert.ok(row && text('misleading-data', 'teach-relative').includes(row), headline);
   }
   // which-poll and fair-or-biased: the two sources of bias named in teach-bias cover every biased method
-  assert.ok(text('sampling', 'teach-bias').includes('Some people cannot be picked') && text('sampling', 'teach-bias').includes('People choose themselves'));
+  assert.ok(text('sampling', 'teach-bias').includes('Gaps in the list') && text('sampling', 'teach-bias').includes('People choose themselves'));
   // too-close and which-poll quote margins of error that are in the table of "margin" or follow from it
   const table = Object.fromEntries([...rawStep('sampling', 'margin').text.matchAll(/\| ([\d,]+) \| ± (\d+) points? \|/g)].map((m) => [plain(m[1]), Number(m[2])]));
   assert.deepEqual(table, { 100: 10, 400: 5, 1000: 3, 10000: 1 });
@@ -1186,7 +1315,7 @@ test('teach before you ask: the worked examples are right, and are not questions
   assert.match(text('spread', 'iqr-idea'), /IQR = Q3 − Q1 = 5 − 3 = 2/);
   const parcels = fig('spread', 'example-sd').values;
   assert.deepEqual([parcels, avg(parcels), parcels.map((v) => Math.abs(v - 6)), add(parcels.map((v) => (v - 6) ** 2)), popSd(parcels)], [[1, 7, 7, 9], 6, [5, 1, 1, 3], 36, 3]);
-  assert.notDeepEqual(parcels, [2, 4, 5, 6, 8], 'the worked example is not the data of sd-recipe');
+  for (const s of variants('spread', 'sd-recipe')) assert.ok(!s.text.includes('1, 7, 7, 9'));
   // distributions
   const five = binCounts(JOURNEYS, 0, 45, 5);
   assert.deepEqual([fig('distributions', 'name-it').width, five[2], Math.max(...five)], [5, 41, 41]);

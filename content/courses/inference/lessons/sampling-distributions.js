@@ -40,11 +40,9 @@ export default {
       mode: 'predict',
       title: 'Two researchers, one city',
       text: `
-        A city has two million commuters. Their journeys to work average **40 minutes**, with a standard deviation of **10 minutes**: plenty of people take 30, plenty take 50.
+        In a city with two million commuters, journeys average **40 minutes** with a standard deviation of **10 minutes**. The times are roughly bell-shaped.
 
-        Two researchers each pick **16 commuters at random** and work out the average journey time of their own sample.
-
-        **How far apart do you expect the two averages to be?**
+        Two researchers each take a fresh random sample of **16 commuters** and calculate their own sample mean. **Roughly how far apart would you usually expect those means to be?**
       `,
       shuffle: false,
       columns: 1,
@@ -55,9 +53,9 @@ export default {
         { text: 'Anything from 0 to 80 minutes: it is pure luck' },
       ],
       explain: `
-        Usually just a few minutes. Two samples never agree exactly, but an **average** is far steadier than a single commuter.
+        Usually just a few minutes. The two researchers could even get the same mean from different journeys.
 
-        In [A Spoonful of Soup](#/learn/statistics/sampling) you watched sample percentages scatter around the truth. Averages do the same. In this lesson you find out exactly how much, and that is the key to everything else in this course.
+        In [the polling lesson](#/learn/statistics/sampling), different samples gave different percentages. Now watch what happens to an average.
       `,
     },
     {
@@ -66,17 +64,17 @@ export default {
       graded: false,
       title: 'One sample, one average',
       text: `
-        Here is the city. The top panel shows all its commutes. **Draw 1** picks 16 commuters at random (the orange dots) and drops their average into the bottom panel.
+        The upper panel models individual commute times. **Draw 1** picks 16 times independently, shows them in orange and adds **one** average to the lower panel.
 
-        **Draw at least 10 samples** and watch where their averages land.
+        Draw at least 10 samples. Watch how far that average moves compared with the 16 journeys.
       `,
-      widget: city({ n: 16, buttons: [1, 10], alt: 'A bell-shaped population of commute times from 0 to 80 minutes, centred on 40, and an empty panel underneath where sample averages will pile up.' }),
+      widget: city({ n: 16, buttons: [1, 10], alt: 'Individual commute times from 0 to 80 minutes above. Below, add one average for every group of 16 trips.' }),
       check: (s) => s.count >= 10 || `You have drawn ${s.count} so far. Keep going until you have at least 10.`,
       solution: { count: 10 },
       explain: `
-        No two samples agree: one average comes out near 38, another near 42. That is **sampling variation**, and it never goes away.
+        A long journey can be balanced by a short one. An average near 40 could come from very different combinations of trips.
 
-        But look at the two panels. The orange dots, individual commuters, range from about 20 minutes to about 60. The averages all huddle within a few minutes of 40.
+        The change in the average from one sample to the next is **sampling variation**.
       `,
     },
     {
@@ -89,15 +87,13 @@ export default {
 
         **Draw at least 2,000 samples.** Compare the pile with the population above it: where is its centre, how wide is it, and what shape does it have?
       `,
-      widget: city({ n: 16, start: 10, buttons: [10, 1000], alt: 'The population of commute times, and the pile of sample averages underneath it, with ten averages so far.' }),
+      widget: city({ n: 16, start: 10, buttons: [10, 1000], alt: 'Individual commute times above and averages of groups of 16 below.' }),
       check: (s) => s.count >= 2000 || `${thousands(s.count)} samples so far. Press "Draw 1,000" until you have at least 2,000.`,
       solution: { count: 2000 },
       explain: `
-        The pile has a shape of its own.
+        Look for a narrower bell centred near 40 minutes. Individual trips can easily take 30 or 50 minutes. Nearly every average of 16 lies between 33 and 47.
 
-        - It is **centred on 40**, the true mean of the city.
-        - It is **much narrower** than the population. Nearly every average lies between 33 and 47, while individual commutes run from 10 to 70.
-        - It is **bell-shaped**.
+        The extra draws show the pattern more clearly. Each average still comes from just 16 people.
       `,
     },
     {
@@ -105,44 +101,71 @@ export default {
       type: 'info',
       title: 'The sampling distribution',
       text: `
-        The pile you built is called the **sampling distribution** of the mean. It shows every average you *could* get from a sample of 16, and how often.
+        Imagine all the possible samples of a fixed size. The **sampling distribution** tells us which averages they give and how often each occurs. The lower panel estimates that pattern from the samples you drew.
 
-        In real life you draw **one** sample and get **one** average: a single block of that pile. You never see the rest. All of statistical inference rests on knowing what the pile looks like anyway.
+        :::example
+        A bus trip takes either 10 or 30 minutes, each equally likely. Pick two trips independently. There are four equally likely pairs.
 
-        :::key
-        Averages of random samples are centred on the true mean, vary less than the data do, and pile up in a bell shape.
+        - 10 then 10 gives an average of 10.
+        - 10 then 30, or 30 then 10, gives 20.
+        - 30 then 30 gives 30.
+
+        Half the pairs average 20 minutes, even though **no single trip takes 20**.
         :::
-
-        How *much* less they vary is the next question.
       `,
     },
     {
+      id: 'pairs',
+      type: 'fill',
+      review: true,
+      gen: (rng) => {
+        const a = rng.pick([12, 15, 18, 20, 25]);
+        const b = a + 2 * rng.pick([4, 5, 8, 10, 12]);
+        const m = (a + b) / 2;
+        const [event, count, reason] = rng.pick([
+          [`exactly ${m}`, 2, 'Only the two mixed pairs qualify.'],
+          [`less than ${m}`, 1, 'Only two short trips give a lower average.'],
+          [`more than ${m}`, 1, 'Only two long trips give a higher average.'],
+          [`at least ${m}`, 3, 'Both mixed pairs and the two long trips qualify.'],
+          [`at most ${m}`, 3, 'Both mixed pairs and the two short trips qualify.'],
+        ]);
+        return {
+          text: `Each journey takes either ${a} or ${b} minutes, equally likely. Two journeys are independent. Write the pairs in order, keeping short–long and long–short separate.\n\nWhat is the chance the **average journey time** is ${event} minutes?`,
+          template: `Number of possible ordered pairs: [[4]].\n\nNumber that qualify: [[${count}]].\n\nChance: [[${count * 25}]]%.`,
+          hints: [`Start with ${a} and list both ways the second trip can go. Now do the same starting with ${b}.`, 'Divide the count that qualifies by the total count, then multiply by 100.'],
+          explain: `The four possible pairs give averages of ${a}, ${m}, ${m} and ${b} minutes. ${reason} That gives ${count} in 4, or **${count * 25}%**.`,
+        };
+      },
+    },
+    {
       id: 'two-spreads',
-      type: 'choice',
+      type: 'fill',
+      keyboard: 'full',
       title: 'Two different spreads',
       text: `
-        The picture now marks two standard deviations. [Blue]{.blue}: individual commutes spread about **10 minutes** either side of 40. [Violet]{.violet}: averages of 16 commuters spread only about **2.5 minutes** either side.
+        Back in the city, both panels centre on 40 minutes. Individual journeys have a standard deviation of 10 minutes. Averages of 16 have a standard deviation of 2.5 minutes.
 
-        Remember the 68–95–99.7 rule from [The Shape of Data](#/learn/statistics/distributions): in a bell shape, about 95% of the values lie within 2 standard deviations of the centre.
-
-        Mia asks 16 random commuters and gets an average of **46 minutes**. **Should that surprise her?**
+        For either bell, about 95% of the values lie within 2 standard deviations of the centre. **Find the upper end of each band.** Then decide where 46 minutes would fall outside it.
       `,
       figure: city({ n: 16, start: 2000, spreads: 'exact', static: true, alt: 'The population of commutes with a bracket of 10 minutes either side of 40, and under it the pile of 2,000 sample averages with a bracket of only 2.5 minutes either side.' }),
-      columns: 1,
-      options: [
-        { text: 'Yes: for an average of 16 commuters, 46 is unusually far from 40', correct: true },
-        { text: 'No: 46 is well within 10 minutes of 40', why: 'Ten minutes is how much **individual commuters** vary. Mia has an **average of 16**, and those vary by only about 2.5 minutes. One commuter at 46 is ordinary. An average of 46 is not.' },
-        { text: 'No: any average between 30 and 50 is equally likely', why: 'Look at the violet pile: averages near 40 are common, and averages as far out as 46 are rare.' },
-      ],
-      explain: r`
-        46 is 6 minutes above 40. For one commuter (SD 10) that is nothing. For an average of 16 (SD 2.5) it is $6 \div 2.5 = 2.4$ standard deviations out, and by the 68–95–99.7 rule only about 5% of results land more than 2 away.
+      template: `
+        Individual trips [[60]] minutes
 
-        There are **two spreads**, and they answer different questions. The spread of the *data* says how much people differ from one another. The spread of the *average* says how far a sample's average is likely to be from the truth.
+        Averages of 16 [[45]] minutes
+
+        46 is outside [[the individual band only|*the averages band only|both bands|neither band]]
+      `,
+      hints: ['Start at 40 and move up twice the spread for that panel.'],
+      explain: r`
+        For one trip, 46 is within the 20 to 60 minute band. For an average of 16, the band runs from 35 to 45.
+
+        The difference is 6 minutes either way. That’s only 0.6 standard deviations for an individual journey but $6 \div 2.5 = 2.4$ for an average of 16.
       `,
     },
     {
       id: 'size-explore',
       type: 'interact',
+      graded: false,
       title: 'Bigger samples',
       text: `
         What happens to the pile when each sample is bigger? The violet number is the standard deviation of the averages in the pile.
@@ -176,13 +199,13 @@ export default {
         |---|:---:|:---:|:---:|
         | Standard error | 5 | 2.5 | 1.25 |
 
-        Each one is the SD of the data, 10, divided by $\sqrt{n}$:
+        Each one is the population SD, 10, divided by $\sqrt{n}$:
 
         $$ \text{SE} = \frac{\text{SD}}{\sqrt{n}} $$
 
-        It is the square-root law you met with the margin of error: four times the data, half the error. (Why the square root? That takes some algebra which this course leaves out; your three piles are the evidence.)
+        This formula assumes independent observations with the same distribution. If we take a small random sample from a very large city, that’s a good approximation. When the population SD is unknown, the sample SD gives an estimate.
 
-        Nobody knows the SD of a whole population, so in practice the SD of the sample stands in for it.
+        Why the square root? For independent trips, squared spreads add. Four trips give a total time with SD $\sqrt{4 \times 10^2} = 20$ minutes. Divide the total by four to get the average. Its SD is $20 \div 4 = 5$ minutes.
       `,
     },
     {
@@ -229,7 +252,7 @@ export default {
             [sd * root, 'You multiplied by the square root. Averages vary *less* than single values, so divide.'],
           ],
           hints: [r`$\text{SE} = \text{SD} \div \sqrt{n}$, and $\sqrt{${n}} = ${root}$.`],
-          explain: r`$\text{SE} = \dfrac{${sd}}{\sqrt{${n}}} = \dfrac{${sd}}{${root}} = ${num(answer)}$ ${unitFor(answer, scene.unit)}. Single ${scene.many} differ by about ${sd} ${scene.unit}; averages of ${n} differ by only about ${num(answer)}.`,
+          explain: r`$\text{SE} = \dfrac{${sd}}{\sqrt{${n}}} = \dfrac{${sd}}{${root}} = ${num(answer)}$ ${unitFor(answer, scene.unit)}. The individual SD is ${sd} ${scene.unit}. The smaller spread describes averages of ${n} across repeated samples.`,
         };
       },
     },
@@ -246,7 +269,7 @@ export default {
           text: `
             A survey of **${n}** people estimates an average journey time with a standard error of **${num(se)} ${unitFor(se, 'minutes')}**.
 
-            Next year the survey will ask **${thousands(n * k * k)}** people: ${k * k} times as many. **What standard error should it expect?**
+            With the same sampling method and population spread, the next survey will ask **${thousands(n * k * k)}** people: ${k * k} times as many. **What standard error should it expect?**
           `,
           answer,
           unit: 'minutes',
@@ -264,16 +287,17 @@ export default {
     {
       id: 'shape-explore',
       type: 'interact',
+      graded: false,
       title: 'Does the shape of the city matter?',
       text: `
-        So far the population was a bell. Real data are often lopsided. Here are two more cities: a **skewed** one (most commutes short, a few very long) and one with **two humps** (walkers and train riders).
+        So far the population was a bell. Real data are often lopsided. Here are two more cities: one with mostly short commutes and a few very long ones (**skewed**), and one with **two humps**.
 
         **In each of these two cities, draw at least 1,000 samples of size 1 and 1,000 of size 30.** Watch the shape of the pile.
       `,
       widget: city({
         shapes: ['bell', 'skew', 'twin'], shape: 'skew', shapeLabel: 'City:', shapeLabels: { bell: 'Bell', skew: 'Skewed', twin: 'Two humps' },
         sizes: [1, 2, 5, 30], n: 1, buttons: [10, 1000],
-        alt: 'A skewed population of commute times, with buttons to switch between three cities and four sample sizes, and a panel where sample averages pile up.',
+        alt: 'Switch between three cities and four sample sizes. The lower panel collects averages.',
       }),
       check: (s) => {
         for (const shape of ['skew', 'twin']) {
@@ -289,7 +313,7 @@ export default {
       explain: `
         With samples of 1, the pile simply copies the city: skewed, or two-humped. An "average" of one person is just that person.
 
-        By samples of 30, both piles are narrow and close to a bell, centred on the true mean. The lopsidedness has been averaged away.
+        For samples of 30 in these two cities, the averages tend to form a narrower, roughly bell-shaped pile near the population mean. Try 2 or 5 to see the change in between.
       `,
     },
     {
@@ -297,15 +321,15 @@ export default {
       type: 'info',
       title: 'The central limit theorem',
       text: `
-        What you just watched is one of the most useful facts in statistics.
+        There were just three possible averages for two bus trips. Why do the simulated averages now look so different?
 
         :::key
-        **Central limit theorem:** averages of large enough random samples are bell-shaped, almost whatever the shape of the data.
+        **Central limit theorem:** for independent draws from the same population with a finite, nonzero SD, the distribution of the sample mean approaches a normal shape as the sample size grows.
         :::
 
-        The picture shows the skewed city again: lopsided data on top, and underneath a pile of averages of 30 commuters that is close to a bell. The more lopsided the data, the larger the sample has to be before the bell appears.
+        There’s no magic sample size. If an extreme value occurs once in 10,000 trips, even a sample of 1,000 usually misses it. A few averages may jump when that value appears. Check the original distribution before relying on a bell.
 
-        It is why the bell curve turns up all over statistics. (The proof is beyond this course, and the next step shows the kind of data that needs care.)
+        Drawing more samples of size two would still give only three possible averages for the bus.
       `,
       figure: city({ shape: 'skew', n: 30, start: 2000, static: true, alt: 'A skewed population of commute times, most of them short and a few very long, and under it the pile of 2,000 averages of 30 commuters: narrow, symmetric and close to a bell.' }),
     },
@@ -313,21 +337,21 @@ export default {
       id: 'clt-apply',
       type: 'choice',
       text: `
-        Household incomes in one city are strongly skewed: most are modest and a few are ten times as high. A survey takes a random sample of **2,500 households** and works out their average income.
+        In City A, 10% of households earn ten times the basic income and the rest earn the basic amount. In City B just 1 in 10,000 earns ten times the basic income. All others earn the basic amount.
 
-        Imagine repeating that survey many times. **What would the pile of averages look like?**
+        Take independent random samples of **2,500 households**. Which city’s sample means are likely to look closer to a bell?
       `,
       columns: 1,
       options: [
-        { text: 'Close to a bell, centred on the true average income', correct: true },
-        { text: 'Skewed to the right, like the incomes themselves', why: 'Inside each sample the incomes are skewed. The *averages* of 2,500 households are another matter: with samples this large they pile up in a bell.' },
-        { text: 'It cannot be known without the exact shape of the income distribution', why: 'That is the surprise of the central limit theorem: for large samples, the shape of the data hardly matters.' },
-        { text: 'Flat: every average is equally likely', why: 'Averages cluster around the true mean. Values far from it are rare.' },
+        { text: 'City A, where high incomes occur often', correct: true },
+        { text: 'City B, where incomes vary less', why: 'Most samples in B include no high incomes. The pile has a large spike at the basic amount. Small spread alone doesn’t imply symmetry.' },
+        { text: 'Both, since 2,500 is beyond the usual cutoff', why: 'The theorem gives no universal cutoff. How many high incomes would you expect per sample in each city?' },
+        { text: 'Neither, since both cities have only two incomes', why: 'The count of high incomes can vary from sample to sample. Many different counts can give many different averages.' },
       ],
       explain: `
-        The data are skewed; the sampling distribution of their average is not. The more lopsided the data, the larger the sample has to be before the bell appears, and 2,500 is plenty here. (It would not be if a few incomes were thousands of times the rest: giant outliers can keep the averages lopsided even in large samples.)
+        In A, expect about 250 high incomes per sample. Counts a bit above or below 250 are common, making a roughly symmetric bell.
 
-        So one picture, a bell centred on the truth with the standard error as its width, covers surveys of almost anything.
+        In B, expect only 0.25 high incomes per sample. About 78% of the samples contain none. Most averages sit at the basic income, with a tail to the right. The same sample size can give very different shapes.
       `,
     },
     {
@@ -335,10 +359,10 @@ export default {
       type: 'info',
       title: 'Worked example: where the averages land',
       text: r`
-        A sampling distribution is a bell, and its standard deviation is the standard error. So the 68–95–99.7 rule applies to it: about 95% of sample averages lie within **2 standard errors** of the true mean.
+        When the sample means have a roughly normal distribution, about 95% of sample averages lie within **2 standard errors** of the true mean.
 
         :::example
-        Parcels from one depot have a mean of **500 g** and an SD of **21 g**. Samples of **49 parcels** are taken, again and again.
+        Parcel weights at this depot are nearly normal with a mean of **500 g** and an SD of **21 g**. Samples of **49 parcels** are taken, again and again.
 
         1. Standard error: $21 \div \sqrt{49} = 3$ g.
         2. Two standard errors: $2 \times 3 = 6$ g.
@@ -362,7 +386,7 @@ export default {
         const hi = round(scene.m + 2 * se, 2);
         return {
           text: `
-            In a bell shape, about 95% of the values lie within 2 standard deviations of the centre. A sampling distribution is a bell, and its standard deviation is the standard error.
+            Assume individual measurements follow a normal model. Use the 68–95–99.7 rule.
 
             ${scene.what} ${scene.verb} a mean of **${scene.m} ${scene.unit}** and a standard deviation of **${scene.sd} ${scene.unit}**. Random samples of **${n} ${scene.sample}** are taken, again and again.
           `,
@@ -402,22 +426,22 @@ export default {
       id: 'truths',
       type: 'multi',
       review: true,
-      text: 'Which of these statements are **true**?',
+      text: 'Take independent random samples from the same population with a finite, nonzero SD. Which statements are **true**?',
       options: [
         { text: 'The averages of random samples are centred on the true mean of the population', correct: true },
         { text: 'To halve the standard error you need a sample four times as large', correct: true },
-        { text: 'For large samples the averages are roughly bell-shaped, even when the data are skewed', correct: true },
-        { text: 'A bigger sample makes the individual values less spread out', why: 'People are as varied as ever: the SD of the data stays put. It is the *average* that becomes steadier.' },
+        { text: 'With large enough samples, averages become roughly bell-shaped even for skewed data', correct: true },
+        { text: 'Simulating more samples of 16 shrinks the standard error for a sample of 16', why: 'More repeats give a clearer picture of the spread. The sample size stays at 16, so the spread we are estimating stays the same.' },
         { text: 'The standard error of an average of 100 values is 100 times smaller than the SD of a single value', why: 'Ten times smaller: the standard error is the SD divided by the *square root* of 100.' },
       ],
-      explain: r`Sample averages form a bell centred on the truth, with standard error $\text{SD} \div \sqrt{n}$. More data narrows that bell slowly, and does nothing to the spread of the data themselves.`,
+      explain: r`The sampling distribution is centred on the population mean, with standard error $\text{SD} \div \sqrt{n}$. Increasing the size of each sample makes the means steadier. Increasing the number of repeats only makes the picture clearer.`,
     },
   ],
   recap: [
-    'One sample gives one average. Over many samples the averages form a **sampling distribution**, centred on the true mean.',
+    'One sample gives one average. The probabilities of all possible averages form a **sampling distribution**, centred on the true mean.',
     r`Its spread is the **standard error**: $\text{SE} = \text{SD} \div \sqrt{n}$. Four times the data halves it.`,
     'The SD of the data describes people; the standard error describes how far an estimate is likely to be from the truth.',
-    '**Central limit theorem:** for large samples the averages are bell-shaped, almost whatever the shape of the data. Giant outliers are the exception that needs care.',
+    'For independent draws from the same population with finite, positive SD, averages approach a bell shape as sample size grows. Rare events may require very large samples.',
   ],
   next: 'Next: turn the standard error into a range you can report, and find out what "95% confident" really promises.',
 };

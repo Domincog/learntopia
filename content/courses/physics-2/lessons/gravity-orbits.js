@@ -2,9 +2,9 @@
 import { r, num } from '../../../kit.js';
 import { G, EARTH_RADIUS, grouped, groupedTex, curveDrop, liftScale } from '../helpers.js';
 
-// Newton's mountain: 882 km high, on an Earth of radius 6400 km with g = 10 m/s² at the ground.
-// From its top a ball needs 7.5 km/s to circle the planet; just above the ground it would need 8 km/s.
-const CANNON = { type: 'orbit-cannon', speed: 3 };
+// Starting height 882 km, on an Earth of radius 6400 km with g = 10 m/s² at the ground.
+// The circular speed at this altitude is about 7.5 km/s, compared with 8 km/s at ground level.
+const SATELLITE = { type: 'satellite-orbit', speed: 3 };
 
 /** Landing distances are quoted to the nearest 10 km, as the widget shows them. */
 const km10 = (v) => grouped(Math.round(v / 10) * 10);
@@ -16,80 +16,77 @@ export default {
       id: 'hook',
       type: 'choice',
       mode: 'predict',
-      title: "Newton's cannon",
+      title: 'Will it land?',
       text: `
-        A faster sideways throw lands further away. That was on flat ground,
-        but the Earth is round.
+        A satellite starts high above the atmosphere, moving sideways.
+        Gravity is the only force on it. The dashed curves show two
+        starting speeds. Both paths meet the surface.
 
-        Isaac Newton imagined a cannon on a mountain so high that it stands
-        above the air. It fires horizontally, faster and faster. Two shots are
-        drawn already.
-
-        **What happens as the speed keeps going up?**
+        What could happen with more sideways speed?
       `,
-      figure: { ...CANNON, static: true, show: 'start', ghosts: [3, 5], alt: 'The Earth with a very high mountain on top and a cannon on its peak. Two dashed paths curve from the cannon down to the ground: a slow shot lands close to the mountain, a faster one further round the Earth.' },
+      figure: { ...SATELLITE, static: true, show: 'start', ghosts: [3, 5], alt: 'A satellite above Earth. The dotted paths for starting speeds of 3 and 5 km/s reach the surface, the second farther around the planet.' },
       shuffle: false,
       options: [
-        { text: 'It always lands, only further and further away' },
-        { text: 'At some speed it never lands: it keeps going round the Earth', correct: true },
-        { text: 'At some speed it leaves in a straight line, out into space' },
+        { text: 'It always lands somewhere on Earth.' },
+        { text: 'It circles Earth and never lands.', correct: true },
+        { text: 'It goes straight when gravity switches off.' },
       ],
       explain: `
-        Fast enough, and the ball never comes down. Newton's drawing of this
-        was published in 1728, long before anyone could try it.
-
-        You can. First, a look at what the cannon does.
+        A satellite can keep falling without reaching the ground.
+        Its path curves towards Earth as the surface curves away.
+        Newton sketched the idea in a diagram published in 1728.
+        We’ll try it with a model satellite.
       `,
     },
     {
       id: 'teach-cannon',
       type: 'info',
-      title: 'A throw on a round planet',
+      title: 'The surface curves too',
       text: `
-        In *Motion & Forces*, a ball fired sideways did two things at once:
-        it kept its sideways speed, and it fell. A faster shot fell just the
-        same, but landed further off.
+        In the last course a ball rolled off a ledge. While the ball fell,
+        it kept moving sideways. We treated the ground as flat.
 
-        On a round planet there is a twist. While the ball falls, the ground
-        curves away beneath it. So a faster shot lands further **round** the
-        planet.
+        On a whole planet, the surface **curves away** beneath a satellite.
+        Gravity always points towards the centre, so even “down” changes
+        as the satellite travels.
 
-        Speeds here are in kilometres per second. The solid path is a shot
-        at 5 km/s: it covers 5 km every second, and still comes down, about
-        3,000 km from the mountain.
+        Compare the dashed and solid paths. Speed is in kilometres per second.
+        The solid path starts at 5 km/s. It meets the ground about 3,000 km
+        along the surface from the point below the start.
       `,
-      figure: { ...CANNON, speed: 5, static: true, show: 'end', ghosts: [3], alt: 'The Earth with a cannon on a very high mountain. A dashed path, the slower shot, lands close to the mountain. A solid path, the shot at 5 kilometres per second, curves further round the Earth before it reaches the ground.' },
+      figure: { ...SATELLITE, speed: 5, static: true, show: 'end', ghosts: [3], alt: 'From the same altitude the dashed path begins at 3 kilometres per second. The solid path begins at 5 and reaches Earth farther from the starting point.' },
     },
     {
       id: 'cannon',
       type: 'interact',
       attempts: 8,
-      title: 'Faster, faster',
+      title: 'Find an orbit',
       text: `
-        The mountain here is absurdly high: about 880 km. There is no air, and
-        gravity is the only force on the ball.
+        The satellite starts about 880 km above Earth. The model ignores
+        air resistance. The slider changes its sideways speed at the start.
 
-        **Fire the cannon. Then find the lowest speed on the slider at which
-        the ball never comes down.**
+        Press **Run**. Find the lowest speed **on this slider** at which the
+        satellite keeps going round without reaching the ground.
       `,
-      widget: { ...CANNON, speedRange: [1, 8, 0.5], alt: 'The Earth with a cannon on a very high mountain. A slider sets the launch speed.' },
+      widget: { ...SATELLITE, speedRange: [1, 8, 0.5], alt: 'The satellite starts at the top of the picture. The dot on Earth below it is the reference point for distance along the surface.' },
       check: (s) => {
-        if (!s.launched) return 'Press **Fire** to test this speed.';
-        if (s.lands) return `At ${num(s.speed)} km/s the ball comes down ${km10(s.distance)} km from the foot of the mountain. It needs to go faster.`;
+        if (!s.launched) return 'Press **Run** to test this speed.';
+        if (s.lands) return `At ${num(s.speed)} km/s the satellite comes down ${km10(s.distance)} km along the surface. Try a faster start.`;
         if (s.speed === 7.5) return true;
-        return `At ${num(s.speed)} km/s it never lands, but it swings out to ${km10(s.highest)} km above the ground before coming back. Can a slower shot stay up too?`;
+        return `At ${num(s.speed)} km/s it swings out to ${km10(s.highest)} km above the ground before coming back. Can the next lower setting also give an orbit?`;
       },
       solution: { speed: 7.5 },
       hints: [
-        'Watch the landing point move round the planet as the speed goes up.',
-        'At 7 km/s the ball gets about a quarter of the way round. Go one step faster.',
+        'Watch where the path meets the surface as you increase the starting speed.',
+        'At 7 km/s the satellite gets about a quarter of the way round. Try the next speed.',
       ],
       explain: `
-        At **7.5 km/s** the ball never gets any closer to the ground. It
-        circles the planet and comes back to the cannon after 102 minutes,
-        still doing 7.5 km/s, ready to go round again.
+        At **7.5 km/s** the satellite travels in a nearly circular orbit.
+        It returns to its starting point after 102 minutes. At 8 km/s the
+        path stretches into an oval.
 
-        A faster shot stays up as well, on a stretched loop.
+        We tried a few speeds half a kilometre per second apart. Other
+        speeds between these settings are possible.
       `,
     },
     {
@@ -99,10 +96,11 @@ export default {
       text: r`
         A path that goes round a planet without ever landing is an **orbit**.
 
-        The ball in orbit has not escaped gravity. Gravity is the **only**
-        force on it, and it is falling the whole time. But it moves sideways
-        so fast that the ground curves away beneath it as quickly as it
-        falls. Above the air nothing slows it down, so it needs no engine.
+        The satellite is falling the whole time. Gravity keeps changing
+        the direction of its motion. In a **circular orbit** the ground
+        curves away as fast as the satellite falls. Gravity acts at right
+        angles to the motion, so the speed stays constant. In this
+        model the satellite needs no engine.
 
         Near the ground the numbers are these. In one second a ball falls
         [5 m]{.red} (as before, $g = 10 \text{ m/s}^2$ and no air). And over
@@ -116,7 +114,7 @@ export default {
       type: 'fill',
       title: 'The same answer from circles',
       text: r`
-        An orbit is circular motion, and the centripetal force is gravity.
+        For a **circular** orbit, gravity provides the centripetal force.
         Just above the ground, the acceleration towards the centre is
         $g = 10 \text{ m/s}^2$ and the radius of the circle is the Earth's:
         6,400 km, which is 6,400,000 m.
@@ -130,8 +128,8 @@ export default {
         **8 km/s**, the same as before. (With the measured values,
         $g = 9.8 \text{ m/s}^2$ and $r = 6{,}370$ km, it comes to 7.9 km/s.)
 
-        The cannon needed only 7.5 km/s. It stood 880 km up, and up there
-        gravity is weaker.
+        The earlier satellite started 880 km up, where gravity is weaker.
+        Its circular speed was about 7.5 km/s.
       `,
     },
     {
@@ -233,12 +231,11 @@ export default {
 
         | Distance from the centre (Earth radii) | 1 | 2 | 3 | 4 | 10 |
         |------|:---:|:---:|:---:|:---:|:---:|
-        | Times weaker than at the ground | 1 | 4 | 9 | 16 | 100 |
+        | Divide the surface pull by | 1 | 4 | 9 | 16 | 100 |
         | Pull on each kilogram (N) | 10 | 2.5 | 1.11 | 0.625 | 0.1 |
 
         :::key
-        Go $n$ times as far from the centre, and gravity is $n^2$ times
-        weaker.
+        Go $n$ times as far from the centre. Divide the original pull by $n^2$.
         :::
 
         :::example
@@ -247,7 +244,7 @@ export default {
 
         1. Count from the centre: 6,400 + 25,600 = 32,000 km. That is 5
            Earth radii.
-        2. $5^2 = 25$ times weaker: $\frac{750}{25} = 30$ N.
+        2. Divide by $5^2 = 25$. That gives $\frac{750}{25} = 30$ N.
         :::
       `,
     },
@@ -268,7 +265,7 @@ export default {
         const where = byHeight
           ? `**${grouped(height)} km above the ground**? (The Earth's radius is 6,400 km.)`
           : `**${k} Earth radii from the centre of the Earth**?`;
-        const wrong = [[W / k, `Gravity does not fall in step with the distance, but with its square: ${k} times as far means ${k * k} times weaker.`]];
+        const wrong = [[W / k, `You divided by the distance factor. At ${k} times the distance, divide by ${k * k}.`]];
         if (byHeight && k > 2) wrong.push([W / ((k - 1) * (k - 1)), `Count the distance from the **centre** of the Earth, not from the ground: ${grouped(height)} km up is ${k} Earth radii from the centre.`]);
         if (byHeight && k === 2) wrong.push([W, 'Up there it is twice as far from the centre of the Earth as on the ground, so gravity is weaker.']);
         return {
@@ -277,11 +274,11 @@ export default {
           unit: 'N',
           wrong,
           hints: byHeight
-            ? [`First find the distance from the centre: the Earth's radius plus the height is ${grouped(EARTH_RADIUS)} + ${grouped(height)} = ${grouped(k * EARTH_RADIUS)} km.`, `That is ${k} Earth radii, so gravity is ${k * k} times weaker.`]
-            : [`${k} times as far from the centre: gravity is ${k} × ${k} times weaker.`],
+            ? [`First find the distance from the centre: the Earth's radius plus the height is ${grouped(EARTH_RADIUS)} + ${grouped(height)} = ${grouped(k * EARTH_RADIUS)} km.`, `That is ${k} Earth radii, so divide the pull at the surface by ${k * k}.`]
+            : [`Divide the surface pull by ${k} × ${k}.`],
           explain: byHeight
-            ? r`${grouped(height)} km above the ground is ${grouped(k * EARTH_RADIUS)} km from the centre: ${k} Earth radii. So gravity is $${k}^2 = ${k * k}$ times weaker: $\frac{${W}}{${k * k}} = ${a}$ N.`
-            : r`${k} times as far from the centre means $${k}^2 = ${k * k}$ times weaker: $\frac{${W}}{${k * k}} = ${a}$ N.`,
+            ? r`${grouped(height)} km above the ground is ${grouped(k * EARTH_RADIUS)} km from the centre: ${k} Earth radii. Divide by $${k}^2 = ${k * k}$ to get $\frac{${W}}{${k * k}} = ${a}$ N.`
+            : r`Divide the surface pull by $${k}^2 = ${k * k}$ to get $\frac{${W}}{${k * k}} = ${a}$ N.`,
         };
       },
     },
@@ -303,60 +300,55 @@ export default {
         6,400 km, and $\left(\frac{6400}{6800}\right)^2 \approx 0.89$. (The
         sign $\approx$ means "is about".)
 
-        An astronaut who weighs 700 N on the ground still weighs about 620 N
-        up there. So why does she float?
+        For an astronaut who weighs 700 N on the ground, gravity still
+        pulls with about 620 N up there. So why does she float?
       `,
     },
     {
       id: 'teach-free-fall',
       type: 'info',
-      title: 'What weight feels like',
+      title: 'What a scale measures',
       text: `
-        You never feel gravity itself. What you feel as your weight is the
-        floor pushing up on you.
+        A bathroom scale senses how hard you press on it. That also tells
+        you the force of the floor pushing up on you through the scale.
+        Here the dial shows force in newtons.
 
-        Stand on a bathroom scale in a lift, and it shows your weight. Now
-        imagine the cable snaps. You, the scale and the lift all fall
-        together. Nothing presses on the scale, and it reads **zero**.
+        - In a lift held still, the scale pushes up just enough to balance
+          gravity. A 700 N downward pull gives a 700 N reading.
+        - In **free fall**, gravity accelerates you, the lift and the scale
+          together. You no longer press on it, so the scale reads **zero**.
 
-        That is **free fall**, as for the dropped balls in *Motion & Forces*:
-        gravity is the only force. Your weight is still there. The push of
-        the floor is gone.
+        An orbiting station and its crew fall together too. Astronauts
+        feel weightless even while gravity bends their path around Earth.
       `,
       figure: liftScale({ alt: 'Two lifts, each with a person standing on a bathroom scale. In the first the cable holds, the floor pushes up on the person and the scale reads 700 newtons. In the second the cable has snapped, the lift, the scale and the person all fall together, and the scale reads zero.' }),
     },
     {
       id: 'floating',
-      type: 'choice',
+      type: 'fill',
       review: true,
-      text: `
-        At the height of the International Space Station, gravity is still
-        about 90% as strong as on the ground.
-
-        **Why do the astronauts inside float?**
-      `,
-      options: [
-        { text: 'They are falling around the Earth together with the station, so nothing presses them against its floor', correct: true },
-        { text: 'There is no gravity in space', why: 'At that height gravity is still about 90% as strong as on the ground. It is what holds the station in its orbit.' },
-        { text: 'An outward centrifugal force cancels gravity', why: 'No outward force acts on them. Gravity is the only force, and nothing cancels it: it is exactly what bends their path into a circle.' },
-        { text: 'They are too far from the Earth to have weight', why: 'They are only about 400 km up, a sixteenth of the Earth\'s radius. Their weight is nearly what it is on the ground.' },
-      ],
-      explain: `
-        The station and everyone in it are in **free fall**: they are Newton's
-        cannonball, falling around the Earth. Gravity still pulls on them,
-        but the floor falls just as fast as they do, so it never pushes up on
-        them.
-
-        It is like a lift whose cable has snapped, all the way round the
-        Earth.
-      `,
+      gen: (rng) => {
+        const radii = rng.pick([2, 3, 4]);
+        const pull = rng.pick([3, 5, 8, 10]);
+        const surface = pull * radii ** 2;
+        const free = rng.bool();
+        const motion = free
+          ? 'The cabin and box are coasting together in orbit. Nothing straps the box down.'
+          : 'Engines hold the cabin still above the planet. The box rests on the scale.';
+        return {
+          text: `On a planet’s surface, gravity pulls a box down with **${surface} N**. Now it is in a cabin **${radii} planet radii from the centre**, just touching a scale on the floor. ${motion} The floor is on the side nearest the planet.`,
+          template: `Gravity pulls the box with [[${pull}]] N. The scale reads [[${free ? 0 : pull}]] N.`,
+          hints: ['How does gravity change with the distance from the centre?', 'Does the scale have to support the box against gravity, or can they fall together?'],
+          explain: `At ${radii} radii the pull is ${surface} ÷ ${radii ** 2} = ${pull} N. ${free ? 'The box and scale fall together. Nothing presses them together, so the reading is zero.' : `To keep the box still, the scale must push up with ${pull} N. That is its reading.`}`,
+        };
+      },
     },
     {
       id: 'higher-slower',
       type: 'fill',
       title: 'Higher and slower',
       text: `
-        Real orbits round the Earth. (The Earth itself turns once a day.)
+        Approximate figures for orbits around Earth. Treat each as circular.
 
         | | Distance from the centre | Speed | One lap |
         |------|------:|------:|------:|
@@ -365,15 +357,16 @@ export default {
         | TV satellites | 42,200 km | 3.1 km/s | 1 day |
         | The Moon | 384,000 km | 1.0 km/s | 27.3 days |
       `,
-      template: 'The higher the orbit, the [[faster|*slower]] the satellite moves, and the [[*longer|shorter]] each lap takes. Seen from the turning Earth, a satellite whose lap takes one day seems to [[*hang still in the sky|cross the sky once a day]].',
+      template: 'The higher the orbit, the [[faster|*slower]] the satellite moves, and the [[*longer|shorter]] each lap takes. A satellite circles above the equator in the same direction and time that Earth turns. From the ground it seems to [[*hang still in the sky|cross the sky once a day]].',
       explain: `
-        Further out, gravity is weaker and bends the path more gently, so a
-        lower speed is enough. The circle is longer too.
+        Higher circular orbits have longer paths and lower speeds.
+        Both effects make each lap take longer.
 
-        At 42,200 km from the centre one lap takes exactly as long as the
-        Earth takes to turn once (23 h 56 min). A satellite there, above the
-        equator, stays over the same spot: it is **geostationary**, and a dish
-        on a roof can point at it without ever moving.
+        A **geostationary** satellite follows a circular path above the
+        equator in the same direction as Earth turns. It makes one lap in
+        one rotation of Earth (about 23 h 56 min). A dish on the ground
+        can point at the same spot all day. Tilt the orbit and the satellite
+        would move north and south in the sky.
       `,
     },
     {
@@ -382,15 +375,14 @@ export default {
       stretch: true,
       title: "Newton's test",
       text: r`
-        Newton's bold idea was that one force reaches from the apple on its
-        tree all the way to the Moon, and holds it in its orbit. He could
-        check.
+        Compare two ways of estimating the Moon’s acceleration.
+        Use a circular approximation to its orbit.
 
         The Moon is 60 Earth radii from the Earth's centre. It moves at
         1,020 m/s round a circle of radius 384,000,000 m. (For the last
         blank: $1020^2$ is a little over a million.)
       `,
-      template: r`Out there, gravity should be $60^2 =$ [[3600]] times weaker than at the ground: $10 \div 3600 \approx 0.0028 \text{ m/s}^2$. The Moon's own acceleration towards the Earth is $\frac{v^2}{r} = \frac{1020^2}{384{,}000{,}000} \approx$ [[0.27|0.027|*0.0027]] $\text{m/s}^2$.`,
+      template: r`Divide gravity at the surface by $60^2 =$ [[3600]]. This gives $10 \div 3600 \approx 0.0028 \text{ m/s}^2$. The Moon's own acceleration towards the Earth is $\frac{v^2}{r} = \frac{1020^2}{384{,}000{,}000} \approx$ [[0.27|0.027|*0.0027]] $\text{m/s}^2$.`,
       hints: [
         'Sixty times as far: weaker by sixty squared.',
         r`$1020^2$ is about a million. A million divided by 384 million is about $\frac{1}{384}$.`,
@@ -415,18 +407,18 @@ export default {
         { text: 'It is falling towards the Earth the whole time', bucket: 0, why: 'It falls all the time. It just never gets closer, because the ground curves away as fast as it falls.' },
         { text: 'Its speed stays the same', bucket: 0 },
         { text: 'Its acceleration points at the centre of the Earth', bucket: 0, why: 'Circular motion means an acceleration towards the centre, and gravity pulls exactly that way.' },
-        { text: 'It needs its engine running to keep going', bucket: 1, why: 'Above the air nothing slows it down, so it keeps its speed without any push, as Newton\'s first law says.' },
+        { text: 'It needs its engine running to keep going', bucket: 1, why: 'In a circular orbit gravity pulls at right angles to the motion. With no drag, the satellite keeps its speed.' },
         { text: 'There is no gravity at its height', bucket: 1, why: 'Gravity is weaker up there, but far from zero. Without it the satellite would leave along the tangent.' },
         { text: 'An outward force balances gravity', bucket: 1, why: 'If the forces balanced, it would move in a straight line. Gravity is unbalanced, and that is why the path curves.' },
       ],
-      explain: 'An orbit is circular motion with gravity as the centripetal force, and nothing else: no engine, no outward force. The satellite falls the whole time and never lands.',
+      explain: 'Gravity provides the inward force in this circular orbit. It changes the direction of the satellite’s velocity, keeping its speed constant. If gravity vanished, the satellite would move along a straight tangent.',
     },
   ],
   recap: [
     'An orbit is free fall: the satellite keeps falling, but the ground curves away beneath it just as fast.',
     r`Gravity supplies the centripetal force. Just above the Earth, $\frac{v^2}{r} = g$ gives a speed of about 8 km/s.`,
-    'Gravity weakens with the square of the distance from the centre: twice as far, a quarter of the pull. Higher orbits are slower and take longer.',
-    'Astronauts float because they fall together with their ship, not because gravity is missing.',
+    'Gravity weakens with the square of the distance from the centre: twice as far, a quarter of the pull. Higher circular orbits are slower and take longer.',
+    'Astronauts float because they fall together with their ship. A scale can read zero under a strong pull from gravity.',
   ],
   next: 'Next: motion that comes back the way it went. What sets the rhythm of a swing?',
 };

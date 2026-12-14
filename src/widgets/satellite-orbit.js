@@ -1,32 +1,30 @@
 /**
- * orbit-cannon — Newton's cannon. A gun on a very high mountain fires a ball
- * horizontally. Slow shots curve down and land; faster ones land further round
- * the planet; fast enough, and the ground curves away as quickly as the ball
- * falls, so it never lands: an orbit.
+ * satellite-orbit — compare the paths of satellites starting at the
+ * same height with different sideways speeds, under gravity alone.
  *
  * {
- *   type: 'orbit-cannon',
- *   speed: 3,                    // launch speed (km/s)
+ *   type: 'satellite-orbit',
+ *   speed: 3,                    // starting speed (km/s)
  *   speedRange: [1, 8, 0.5],     // slider [min, max, step]; omit to fix the speed
- *   height: 882,                 // height of the mountain top above the ground (km)
+ *   height: 882,                 // height of the starting point above the ground (km)
  *   radius: 6400,                // radius of the planet (km)
  *   g: 10,                       // gravity at the surface (m/s²); it weakens with distance as 1/r²
- *   keep: 4,                     // how many earlier shots stay visible, faded
+ *   keep: 4,                     // how many earlier paths stay visible, faded
  *   ghosts: [3, 5],              // speeds of reference paths that are always drawn (dashed)
  *   static: false,               // true: a picture without controls…
- *   show: 'start',               // …before firing ('start') or with the finished path ('end')
+ *   show: 'start',               // …at the beginning ('start') or with the finished path ('end')
  * }
  *
  * State: { speed, launched, lands, orbits, escapes, circular, distance, angle, time, lowest, highest, shots }
- *   launched — the current speed has been fired
- *   lands    — the ball comes down;  orbits — it never does, and keeps going round
- *   escapes  — the speed is at least √2 × the circular speed: the ball leaves for good (its path is followed out to 4·r0)
- *   circular — the orbit is a circle (the speed is within 0.2% of the circular speed at the mountain top)
- *   distance — where it lands, measured along the ground from the foot of the mountain (km; null for an orbit)
+ *   launched — the current speed has been tried
+ *   lands    — the satellite comes down;  orbits — it never does, and keeps going round
+ *   escapes  — the speed is at least √2 × the circular speed: the satellite leaves for good (its path is followed out to 4·r0)
+ *   circular — the orbit is a circle (the speed is within 0.2% of the circular speed at the starting point)
+ *   distance — where it lands, measured along the ground from the point below the start (km; null for an orbit)
  *   angle    — how far round the planet that is (degrees; 360 for an orbit)
  *   time     — flight time, or the time for one lap (minutes)
  *   lowest, highest — least and greatest height above the ground along the path (km)
- *   shots    — every shot fired so far: [{ speed, lands }]
+ *   shots    — each previous trial: [{ speed, lands }]
  * The facts always describe the *current* speed; they do not wait for the animation.
  *
  * setState({ speed, shots }) sets the slider and shows the finished flight.
@@ -34,8 +32,8 @@
  * The model is exact, not stepped: with gravity g·R²/r² the path is a conic,
  *   r(φ) = p / (1 + (q − 1)·cos φ),   q = r0·v²/(g·R²),   p = r0·q,
  * where φ is the angle travelled round the centre and r0 = R + height. The
- * circular speed at the mountain top is √(g·R²/r0) (7.5 km/s for the default
- * mountain; just above the ground it would be √(g·R) = 8 km/s). Times come
+ * circular speed at the starting point is √(g·R²/r0) (7.5 km/s for the default
+ * starting height; just above the ground it would be √(g·R) = 8 km/s). Times come
  * from Kepler's second law, dt = r²·dφ / (r0·v), by Simpson's rule. No air.
  */
 import { frame, sliderRow, button, readout, loop, hue, s, h, clamp, tidy, addStyles, formatNumber } from './kit.js';
@@ -46,13 +44,13 @@ const W = 560;
 const H = 400;
 const TIME_SCALE = 900;     // simulated seconds per second of animation
 
-addStyles('orbit-cannon', `
-  .widget-orbit-cannon .oc-tag { font-family: var(--font-body); font-weight: 800; font-size: 13px; fill: var(--orange-text); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
-  .widget-orbit-cannon .oc-planet { font-family: var(--font-body); font-weight: 800; font-size: 15px; fill: var(--blue-text); }
-  @media (max-width: 520px) { .widget-orbit-cannon .oc-tag { font-size: 17px; } .widget-orbit-cannon .oc-planet { font-size: 19px; } }
+addStyles('satellite-orbit', `
+  .widget-satellite-orbit .oc-tag { font-family: var(--font-body); font-weight: 800; font-size: 13px; fill: var(--orange-text); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+  .widget-satellite-orbit .oc-planet { font-family: var(--font-body); font-weight: 800; font-size: 15px; fill: var(--blue-text); }
+  @media (max-width: 520px) { .widget-satellite-orbit .oc-tag { font-size: 17px; } .widget-satellite-orbit .oc-planet { font-size: 19px; } }
 `);
 
-/** The flight of a ball fired horizontally at `v` km/s from r0, round a planet of radius R with surface gravity g (km/s²). */
+/** The path of a satellite moving horizontally at `v` km/s from r0, round a planet of radius R with surface gravity g (km/s²). */
 export function flight(v, { R = 6400, height = 882, g = 10 } = {}) {
   const r0 = R + height;
   const mu = (g / 1000) * R * R;                 // km³/s²
@@ -62,7 +60,7 @@ export function flight(v, { R = 6400, height = 882, g = 10 } = {}) {
   const far = q < 2 ? (r0 * q) / (2 - q) : Infinity;          // distance from the centre on the opposite side of the planet
   const lands = q < 1 && far < R;
   const escapes = q >= 2;
-  // a ball that escapes never comes round again: it is followed until it is 4·r0 from the centre
+  // a satellite that escapes never comes round again: it is followed until it is 4·r0 from the centre
   const phiEnd = lands ? Math.acos(clamp((1 - p / R) / (1 - q), -1, 1)) : escapes ? Math.acos((q / 4 - 1) / (q - 1)) : 2 * Math.PI;
   // time as a function of angle, by Simpson's rule on r²/(r0·v)
   const N = 720;
@@ -117,23 +115,23 @@ export default function create(spec, env) {
   const CY = 18 + r0 * k;
   const pt = (phi, r) => ({ x: CX + r * k * Math.sin(phi), y: CY - r * k * Math.cos(phi) });
 
-  const fr = frame({ width: W, height: H, compact: env.compact, label: spec.alt || 'A cannon on a mountain, firing round a planet' });
+  const fr = frame({ width: W, height: H, compact: env.compact, label: spec.alt || 'A satellite above a planet' });
   const { svg } = fr;
   const Rpx = world.R * k;
   svg.appendChild(s('circle', { cx: CX, cy: CY, r: Rpx, fill: hue('blue', 'soft'), stroke: 'var(--ink)', 'stroke-width': 3 }));
   svg.appendChild(s('text.oc-planet', { x: CX, y: CY + 5, 'text-anchor': 'middle' }, spec.planet || 'Earth'));
-  // the mountain and the gun on its top
-  const peak = pt(0, r0);
-  const baseW = Math.max(7, world.height * k * 0.42);
-  svg.appendChild(s('path', { d: `M${CX - baseW} ${CY - Rpx + 2}L${CX} ${peak.y + 5}L${CX + baseW} ${CY - Rpx + 2}Z`, fill: 'var(--sunken)', stroke: 'var(--ink)', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }));
-  svg.appendChild(s('rect', { x: CX - 9, y: peak.y - 4.5, width: 20, height: 9, rx: 3, fill: 'var(--ink-2)', stroke: 'var(--ink)', 'stroke-width': 2 }));
+  const start = pt(0, r0);
+  // Mark the point used as zero for the distance along the ground.
+  svg.appendChild(s('line', { x1: CX, y1: CY - Rpx, x2: CX, y2: start.y, stroke: 'var(--ink-2)', 'stroke-dasharray': '3 3', 'stroke-width': 2 }));
+  svg.appendChild(s('circle', { cx: CX, cy: CY - Rpx, r: 3.5, fill: 'var(--ink)' }));
+  svg.appendChild(s('circle', { cx: CX, cy: start.y, r: 7, fill: 'var(--surface)', stroke: hue('orange'), 'stroke-width': 2.5 }));
 
   const gGhost = s('g');
   const gOld = s('g');
   const gPath = s('g');
   const gMarks = s('g');
-  const ball = s('circle', { r: 6.5, fill: hue('orange'), stroke: 'var(--ink)', 'stroke-width': 2.5 });
-  svg.append(gGhost, gOld, gPath, gMarks, ball);
+  const satellite = s('circle', { r: 6.5, fill: hue('orange'), stroke: 'var(--ink)', 'stroke-width': 2.5 });
+  svg.append(gGhost, gOld, gPath, gMarks, satellite);
 
   const pathD = (f, upTo) => {
     let d = '';
@@ -164,7 +162,7 @@ export default function create(spec, env) {
       slider = sliderRow({ label: 'speed', min: speedRange[0], max: speedRange[1], step: speedRange[2] || 0.5, value: speed, color: 'orange', unit: 'km/s', onInput: (v) => { if (readOnly) return; speed = v; changed(); } });
       fr.controls.appendChild(slider.el);
     }
-    goBtn = button('Fire', () => go(true), { icon: 'rocket', variant: 'primary' });
+    goBtn = button('Run', () => go(true), { icon: 'play', variant: 'primary' });
     clearBtn = button('Clear', () => { if (readOnly) return; anim.stop(); shots = []; launched = false; t = 0; note.textContent = ''; render(); }, { icon: 'reset', variant: 'ghost' });
     fr.buttons.append(goBtn, clearBtn);
     fr.el.appendChild(note);
@@ -182,9 +180,9 @@ export default function create(spec, env) {
   const minutes = (sec) => (sec < 10800 ? `${formatNumber(sec / 60, 0)} min` : `${formatNumber(sec / 3600, 1)} h`);
   function describe() {
     const f = fl();
-    if (f.lands) return `It comes down ${formatNumber(Math.round(f.distance / 10) * 10, 0)} km from the foot of the mountain, after ${minutes(f.total)}.`;
+    if (f.lands) return `It comes down ${formatNumber(Math.round(f.distance / 10) * 10, 0)} km from the point below the start, after ${minutes(f.total)}.`;
     if (f.escapes) return 'It never lands and never comes back: at this speed gravity cannot hold it, and it escapes into space.';
-    if (f.circular) return `It never lands. It circles the planet and comes back to the cannon after ${minutes(f.total)}.`;
+    if (f.circular) return `It never lands. It circles the planet and comes back to its starting point after ${minutes(f.total)}.`;
     return `It never lands. Its path is a stretched loop that swings out to ${formatNumber(Math.round(f.highest / 10) * 10, 0)} km above the ground; one lap takes ${minutes(f.total)}.`;
   }
 
@@ -222,9 +220,8 @@ export default function create(spec, env) {
     const now = active ? (isStatic ? f.total : t) : 0;
     const phi = f.phiAt(now);
     const p = pt(phi, f.rAt(phi));
-    ball.setAttribute('cx', p.x.toFixed(1));
-    ball.setAttribute('cy', p.y.toFixed(1));
-    ball.setAttribute('visibility', now === 0 ? 'hidden' : 'visible');
+    satellite.setAttribute('cx', p.x.toFixed(1));
+    satellite.setAttribute('cy', p.y.toFixed(1));
 
     clear(gOld); clear(gPath); clear(gMarks);
     const old = shots.slice(0, launched ? -1 : shots.length).slice(-keep);
@@ -244,9 +241,9 @@ export default function create(spec, env) {
 
     roWhere.set(done ? (f.lands ? `${formatNumber(Math.round(f.distance / 10) * 10, 0)} km away` : 'never') : '—');
     roTime.set(done && !f.escapes ? `${minutes(f.total)}${f.lands ? '' : ' a lap'}` : '—');
-    if (goBtn) { goBtn.lastChild.textContent = done ? 'Fire again' : 'Fire'; goBtn.disabled = readOnly; }
+    if (goBtn) { goBtn.lastChild.textContent = done ? 'Run again' : 'Run'; goBtn.disabled = readOnly; }
     if (clearBtn) clearBtn.disabled = readOnly || !shots.length;
-    if (!isStatic) svg.setAttribute('aria-label', `${spec.alt || 'A cannon on a mountain, firing round a planet'}. Launch speed ${formatNumber(speed, 1)} kilometres per second.${done ? ` ${describe()}` : ''}`);
+    if (!isStatic) svg.setAttribute('aria-label', `${spec.alt || 'A satellite above a planet'}. Starting speed ${formatNumber(speed, 1)} kilometres per second.${done ? ` ${describe()}` : ''}`);
   }
 
   function getState() {
@@ -294,5 +291,5 @@ export default function create(spec, env) {
 }
 
 export const examples = [
-  { title: 'orbit-cannon — Newton\'s mountain', spec: { type: 'orbit-cannon', speed: 3, speedRange: [1, 8, 0.5] } },
+  { title: 'satellite-orbit — a satellite above Earth', spec: { type: 'satellite-orbit', speed: 3, speedRange: [1, 8, 0.5] } },
 ];

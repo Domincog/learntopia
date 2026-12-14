@@ -13,8 +13,9 @@ export default {
       mode: 'predict',
       title: 'Over the hill?',
       text: `
-        A ball is let go, from rest, **5 m** up a perfectly smooth track. Ahead
-        of it is a hill **6 m** high.
+        A ball starts from rest **5 m** above the bottom of a track. It
+        slides without spinning. Ignore friction and air resistance.
+        Ahead is a **6 m** hill.
 
         It will pick up a lot of speed on the way down. Is that enough to
         carry it over the hill?
@@ -26,15 +27,15 @@ export default {
         { text: 'Only if it is heavy enough' },
         { text: 'No: it cannot get higher than where it started', correct: true },
       ],
-      explain: 'It cannot. The ball climbs back to 5 m and not a millimetre more, however fast it is going at the bottom.',
+      explain: 'The ball starts from rest at 5 m. It stops climbing when it gets back to 5 m on the other side. It still has a metre to go.',
     },
     {
       id: 'teach-same-height',
       type: 'info',
-      title: 'Never higher than the start',
+      title: 'Where does the ball turn?',
       text: `
-        On a smooth track the ball climbs back to exactly the height it was
-        released from, and no higher. From 5 m it turns round where the dashed
+        Release the ball **from rest**. On this smooth track it climbs
+        back to its starting height. From 5 m it turns round where the dashed
         line meets the hill, short of the 6 m top.
 
         What the ball keeps is its **energy**. It holds it in two forms:
@@ -42,8 +43,8 @@ export default {
         - **Potential energy** is stored by height: the higher, the more.
         - **Kinetic energy** is the energy of motion: the faster, the more.
 
-        Rolling down trades potential energy for kinetic. Climbing trades it
-        back, and it never gets back more than it started with.
+        Going downhill, the ball loses height and gains speed. Coming back
+        up, it slows until all the energy is stored as potential energy again.
       `,
       figure: { ...TRACK, start: 5, static: true, show: 'start', bars: false, alt: 'The track with its 6 metre hill and the ball waiting 5 metres up the first slope. A dashed line marks that release height. It crosses the hill below the top.' },
     },
@@ -218,7 +219,8 @@ export default {
         Kinetic energy = total − potential. So it is $100 - 30 = 70$ J.
         :::
 
-        At the bottom no potential energy is left, so all 100 J is kinetic.
+        We measure height from the bottom, so potential energy is zero
+        there. At that point all 100 J is kinetic.
       `,
     },
     {
@@ -228,7 +230,7 @@ export default {
       review: true,
       gen: (rng) => {
         const total = rng.pick([80, 100, 120, 150, 200, 240]);
-        const pe = rng.pick([0.2, 0.25, 0.4, 0.5, 0.75]) * total;
+        const pe = rng.pick([0.2, 0.25, 0.4, 0.6, 0.75]) * total;
         const c = rng.pick([
           { who: 'A skateboarder', where: 'at the top of a smooth ramp', later: 'Part-way down' },
           { who: 'A marble', where: 'at the top of a smooth bowl', later: 'Part-way down' },
@@ -250,8 +252,8 @@ export default {
       attempts: 8,
       title: 'Now with friction',
       text: `
-        Real tracks rub. **Switch friction on** and release the ball again: a
-        new bar shows the energy that has turned into heat.
+        **Switch friction on** and release the ball again. A red bar shows
+        how much energy has gone into warming the ball and track.
 
         With friction, 7 m is no longer enough. **Find the lowest release
         height that still reaches the flag.**
@@ -262,68 +264,81 @@ export default {
         if (!s.ran) return 'Press **Release** to test this height.';
         if (s.finished && s.start === 9) return true;
         if (s.finished) return `From ${s.start} m it gets there. Could a lower release still make it?`;
-        return `From ${s.start} m it only climbs to ${num(s.climbHeight, 1)} m on the hill. Too much of its energy has turned into heat on the way.`;
+        return `From ${s.start} m it only climbs to ${num(s.climbHeight, 1)} m on the hill. Some of its energy has warmed the ball and track.`;
       },
       solution: { start: 9, friction: true },
       hints: ['Watch the red "energy left" line. The ball can only climb as high as that line, and it keeps sinking.'],
       explain: `
-        With friction the ball needs a head start: 9 m instead of 7 m. Part
-        of its energy turns into heat on the way, and that part cannot lift
-        it over the hill.
+        At the heights offered here, the first successful run starts at
+        9 m instead of 7 m. Compare the red bar as the ball reaches the
+        crest. Energy that warms the track is no longer available to climb.
       `,
     },
     {
       id: 'teach-heat',
       type: 'info',
-      title: 'Where friction puts the energy',
+      title: 'What the red bar measures',
       text: r`
-        Friction does not destroy energy. It turns kinetic energy into
-        **heat** (thermal energy), a little with every metre travelled. The
-        ball and the track end up very slightly warmer.
+        As the ball slides, friction warms it and the track. The red bar
+        shows the increase in their **thermal energy**. The energy in the
+        other two bars can still lift the ball or keep it moving.
 
-        Count the heat in, and the total is still the same:
+        :::example
+        A sliding cart starts with 100 J. By the bottom of the slope,
+        friction has increased the thermal energy of the cart and track by 25 J. That leaves
+        $100 - 25 = 75$ J for motion and climbing.
 
-        $$ E_p + E_k + \text{heat} = \text{total} $$
+        The next hill would require 80 J just to reach the top. Even
+        with a smooth climb the cart will turn back before then.
+        :::
 
-        But heat cannot lift the ball again. With friction, the part of the
-        energy that can still carry it uphill keeps shrinking.
+        If the hill needed exactly 75 J, the cart would have zero speed at
+        the top. To go **over** it needs some kinetic energy left there.
       `,
-      figure: { ...TRACK, start: 9, friction: true, static: true, show: 'end', alt: 'The ball released from 9 metres with friction switched on, at the end of its run by the flag. A red bar shows the part of its energy that has turned into heat; the total bar is unchanged.' },
+      figure: { ...TRACK, start: 9, friction: true, static: true, show: 'end', alt: 'The ball released from 9 metres with friction switched on, at the end of its run by the flag. A red bar shows the increase in thermal energy. The total bar is unchanged.' },
     },
     {
       id: 'coaster',
-      type: 'choice',
+      type: 'fill',
       review: true,
-      text: 'A roller-coaster train is hauled to the top of the first hill and then let go. It has no engine. **Why is the first hill always the tallest of the ride?**',
-      options: [
-        { text: 'The train never has more energy than at the top of the first hill, and friction keeps turning some of it into heat', correct: true },
-        { text: 'Later hills are steeper, so they have to be shorter', why: 'Steepness is not the limit. What matters is height: the train cannot climb higher than its energy allows.' },
-        { text: 'The train gets heavier as it goes round', why: 'Its mass does not change. And mass would not matter anyway: heavy and light trains reach the same heights.' },
-        { text: 'It is only a tradition; any hill could be the tallest', why: 'With no engine, a later hill taller than the first could never be climbed.' },
-      ],
-      explain: 'At the top of the first hill the train has all the energy it will ever have, stored as potential energy. Every later hill has to be lower than that, and lower still because friction and air resistance keep taking a share.',
+      gen: (rng) => {
+        const start = 20 * rng.int(6, 12);
+        const loss = 10 * rng.int(1, 4);
+        const left = start - loss;
+        const cost = left + rng.pick([-20, 0, 20]);
+        const result = cost < left ? 'goes over' : cost > left ? 'turns back before the top' : 'has just enough to reach the top';
+        const options = ['goes over', 'has just enough to reach the top', 'turns back before the top'];
+        const reason = cost < left
+          ? `It still has ${left - cost} J of kinetic energy at the top, enough to keep going.`
+          : cost > left ? `It needs ${cost - left} J more to reach the top, so it turns back.`
+            : 'Reaching the top would use all of that energy, leaving none for motion over the crest.';
+        return {
+          text: `A model coaster starts from rest with **${start} J** of potential energy. On the way down, friction converts **${loss} J** to thermal energy. The next hill has no friction. At its top the car would need **${cost} J** of potential energy. There is no motor or air resistance. Measure heights from the bottom.`,
+          template: `At the bottom the car has [[${left}]] J of kinetic energy. It [[${options.map((s) => (s === result ? '*' : '') + s).join('|')}]].`,
+          hints: ['Subtract the energy that warmed the car and track. Compare what remains with the energy needed at the top.', 'To cross the crest the car needs some speed left there.'],
+          explain: `At the bottom, ${start} − ${loss} = ${left} J remains for the climb. ${reason} The other ${loss} J is in the warmer car and track.`,
+        };
+      },
     },
     {
       id: 'heavier',
       type: 'choice',
       text: `
-        Does a heavier ball behave differently? **Try a few masses**, with no
-        friction, and watch the bars and the speed.
-
-        What changes when the ball is heavier?
+        Release the ball from 8 m with no friction. Try 2 kg, then 4 kg.
+        Compare kinetic energy and speed at the bottom of
+        the valley. Which of these two doubles?
       `,
       figure: { ...TRACK, start: 8, massRange: [1, 5, 1], alt: 'The track with a mass slider from 1 to 5 kilograms.' },
       options: [
-        { text: 'Its energies are bigger, but its speeds and heights are the same', correct: true },
-        { text: 'It goes faster at the bottom', why: 'Check the speed readout at the bottom of the valley for two different masses. It is the same.' },
-        { text: 'It cannot climb as high', why: 'A heavier ball needs more energy to climb, but it also has more, in exactly the same proportion.' },
-        { text: 'Nothing changes at all', why: 'Look at the numbers on the bars: they grow with the mass.' },
+        { text: 'Kinetic energy alone', correct: true },
+        { text: 'Speed alone', why: 'Compare the speed in metres per second on both runs.' },
+        { text: 'Both energy and speed', why: 'The extra energy has to move twice the mass.' },
+        { text: 'Neither quantity', why: 'Read the joules on the bars. Starting at the same height, twice the mass has twice the potential energy.' },
       ],
       explain: `
-        Double the mass and both kinds of energy double. The heavier ball has
-        more energy to spend, but it also needs more to climb and to get
-        moving, in exactly the same proportion. The same thing happened with
-        the falling balls.
+        The 2 kg ball starts with 160 J. The 4 kg ball starts with 320 J.
+        At the bottom this has all become kinetic energy. The speeds match
+        because each kilogram started with the same 80 J.
       `,
     },
     {
@@ -331,8 +346,8 @@ export default {
       type: 'info',
       title: 'Speed from height',
       text: r`
-        With no friction, all the potential energy at the top has become
-        kinetic energy at the bottom:
+        Let a ball slide from rest without spinning or rubbing on the track.
+        Its potential energy at the start becomes kinetic energy at the bottom.
 
         $$ m \, g \, h = \tfrac{1}{2} \, m \, v^2 $$
 
@@ -353,6 +368,7 @@ export default {
       id: 'speed-at-bottom',
       type: 'numeric',
       stretch: true,
+      review: true,
       gen: (rng) => {
         // heights chosen so that 2·g·h is a perfect square
         const scene = rng.pick([
@@ -365,8 +381,9 @@ export default {
         const hh = rng.pick(scene.hs);
         const v = Math.round(Math.sqrt(2 * G * hh));
         const c = scene.say(num(hh));
+        const wheels = /skateboarder|coaster car/.test(c) ? ' Ignore the turning of the wheels too.' : '';
         return {
-          text: r`${c} Ignore friction and air. **${scene.ask}** (Take $g = 10 \text{ m/s}^2$.)`,
+          text: r`${c} Ignore friction and air resistance.${wheels} **${scene.ask}** (Take $g = 10 \text{ m/s}^2$.)`,
           answer: v,
           unit: 'm/s',
           wrong: [[2 * G * hh, 'That is $v^2$. Take the square root to get the speed.'], [G * hh, r`That is $g \times h$, the energy per kilogram. Set it equal to $\tfrac{1}{2} v^2$.`]],
@@ -375,21 +392,21 @@ export default {
             r`$m g h = \tfrac{1}{2} m v^2$. The mass cancels, leaving $v^2 = 2 g h$.`,
             r`$v^2 = 2 \times 10 \times ${num(hh)} = ${num(2 * G * hh)}$. Which number squared gives that?`,
           ],
-          explain: r`$m g h = \tfrac{1}{2} m v^2$, so $v^2 = 2 g h = 2 \times 10 \times ${num(hh)} = ${num(2 * G * hh)}$ and $v = ${v}$ m/s. The mass never mattered.`,
+          explain: r`$m g h = \tfrac{1}{2} m v^2$, so $v^2 = 2 g h = 2 \times 10 \times ${num(hh)} = ${num(2 * G * hh)}$ and $v = ${v}$ m/s. Both sides of the energy equation contain the same mass, so it cancels.`,
         };
       },
     },
     {
       id: 'match',
       type: 'match',
-      text: 'A ball rolls back and forth in a smooth valley, then friction is switched on and it slowly comes to rest. Match each moment to where the energy is.',
+      text: 'A ball slides down a smooth slope and up the other side. Friction is switched on after it turns back. Count height from the lowest point. Match each moment to the energy of the ball and track.',
       pairs: [
         ['Held at the top, about to be let go', 'All potential'],
         ['Racing through the lowest point', 'All kinetic'],
         ['Half-way up the far side, still moving', 'Part kinetic, part potential'],
-        ['At rest at the bottom, a while later', 'All turned to heat'],
+        ['At rest at the bottom, a while later', 'All thermal gain'],
       ],
-      explain: 'Height stores potential energy, speed carries kinetic energy, and friction turns both into heat. Add the three together and the total is the same at every moment.',
+      explain: 'On the first pass the energy shifts between height and motion. If the ball eventually stops at the bottom, the ball and track have gained the original energy as thermal energy.',
     },
     {
       id: 'reflect',
@@ -401,19 +418,18 @@ export default {
         **How would you put that more accurately?**
       `,
       model: `
-        The energy has not gone anywhere; it has changed form. Each bounce and
-        each trip through the air turns some of the ball's kinetic and potential
-        energy into **heat** (and a little sound): the ball, the floor and the
-        air end up very slightly warmer. The total is exactly what it was at the
-        start. What has shrunk is the part that can still lift the ball.
+        The ball and floor deform during the bounce. They warm slightly,
+        and some energy leaves as sound. Air resistance also warms the
+        surrounding air. The ball has less energy for the next climb.
+        To account for the original energy, include the floor and air too.
       `,
     },
   ],
   recap: [
     r`**Potential energy** $E_p = m g h$ belongs to height. **Kinetic energy** $E_k = \tfrac{1}{2} m v^2$ belongs to motion.`,
     'Without friction their sum stays constant: going down trades height for speed, going up trades it back.',
-    'So nothing climbs higher than it started without extra energy.',
-    'Friction does not destroy energy. It turns it into heat, which cannot lift the ball again.',
+    'A ball released from rest can climb back to its starting height on a smooth track. An initial push can take it higher.',
+    'Friction warms the ball and track. Their increase in thermal energy accounts for the drop in energy available for motion and climbing.',
   ],
   next: 'Next: one more quantity that survives, even in a crash.',
 };

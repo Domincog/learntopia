@@ -27,16 +27,16 @@ import { trainRun, summarize, TRAIN, VALIDATION } from '../src/widgets/loss-curv
 import { WORDS as WIDGET_WORDS, rank as widgetRank, nearestTo } from '../src/widgets/word-map.js';
 import { attend } from '../src/widgets/attention-grid.js';
 
-const SEEDS = 240;
+const SEEDS = Number(process.env.NEURAL_SEEDS) || 240;
 const LESSONS = course.chapters.flatMap((c) => c.lessons.map((l) => l.id));
 /** Every generated step of the course. Each one is re-solved by a test below; a guard keeps this list complete. */
 const GENERATED = {
-  'activation-functions': ['compose-gen', 'relu-neuron', 'hinge-sum'],
-  'scores-to-probabilities': ['softmax-gen', 'shift', 'loss-halving'],
-  backpropagation: ['chain-gen', 'one-weight'],
-  'training-in-practice': ['epoch-count', 'early-stop-gen'],
-  embeddings: ['cosine-gen', 'table-size'],
-  attention: ['mix-gen', 'weight-gen'],
+  'activation-functions': ['compose-gen', 'relu-neuron', 'hinge-sum', 'change-slope'],
+  'scores-to-probabilities': ['softmax-gen', 'shift', 'temperature-effects', 'loss-halving'],
+  backpropagation: ['chain-gen', 'two-paths', 'one-weight'],
+  'training-in-practice': ['batch-direction', 'epoch-count', 'early-stop-gen'],
+  embeddings: ['cosine-gen', 'learned', 'table-size'],
+  attention: ['mix-gen', 'weight-gen', 'visible-tokens'],
 };
 const lessons = {};
 for (const id of LESSONS) {
@@ -91,14 +91,14 @@ const slope = (f, x, eps = 1e-6) => (f(x + eps) - f(x - eps)) / (2 * eps);
 
 /* ------------------------------------------------------- the whole course */
 
-test('six lessons of 11 to 18 steps, each with 2 to 4 review steps, at least two hands-on steps, a recap and a teaser', () => {
+test('six lessons of 11 to 18 steps, each with 2 to 5 review steps, at least two hands-on steps, a recap and a teaser', () => {
   assert.deepEqual(LESSONS, ['activation-functions', 'scores-to-probabilities', 'backpropagation', 'training-in-practice', 'embeddings', 'attention']);
   for (const id of LESSONS) {
     const { steps, recap, next } = lessons[id];
     // 11 to 14 before the teaching screens of "teach before you ask" were added; 18 is the authoring guide's ceiling
     assert.ok(steps.length >= 11 && steps.length <= 18, `${id} has ${steps.length} steps`);
     const reviews = steps.filter((s) => s.review).length;
-    assert.ok(reviews >= 2 && reviews <= 4, `${id} has ${reviews} review steps`);
+    assert.ok(reviews >= 2 && reviews <= 5, `${id} has ${reviews} review steps`);
     const handsOn = steps.filter((s) => s.type === 'interact' || [].concat(s.figure || []).some((f) => !f.static && f.type !== 'svg')).length;
     assert.ok(handsOn >= 2, `${id} has ${handsOn} hands-on steps`);
     assert.ok(recap.length >= 3 && recap.length <= 4 && next, `${id} has a recap and a teaser`);
@@ -173,12 +173,20 @@ test('activation-functions: without a bend every setting gives one straight line
     // the widget's own arithmetic agrees
     near(hingeSum([{ at: 0, weight: w1 }, { at: 3, weight: w2 }], 3, 4.5, false), 3 + w1 * 4.5 + w2 * 1.5);
   }
-  // the starting position really has "the left arm already there"
-  const start = builderState(kinks, step.widget.hinges.map((h) => h.weight.value), 3, target, false);
+  const [fixed, adjustable] = step.widget.hinges;
+  assert.equal(fixed.weight, -1);
+  const start = builderState(kinks, [fixed.weight, adjustable.weight.value], 3, target, false);
   for (const x of [0, 1, 2, 3]) near(3 + start.weights[0] * x + start.weights[1] * (x - 3), 3 - x);
-  assert.equal(typeof step.check({ tried: 5 }), 'string');
-  assert.equal(step.check({ tried: 6 }), true);
-  assert.ok(step.solution.tried >= 6);
+  for (const w of SLIDER) {
+    const state = builderState(kinks, [-1, w], 3, target, false);
+    const f = (x) => 3 - x + w * (x - 3);
+    const verdict = step.check(state);
+    assert.equal(verdict === true, [3, 4, 5, 6].every((x) => f(x) === target(x)));
+    if (verdict === true) {
+      assert.deepEqual(step.solution.weights, [-1, w]);
+      assert.equal(f(0), -3);
+    } else assert.match(verdict, w < 2 ? /larger/ : /smaller/);
+  }
 });
 
 test('activation-functions: composing two linear rules by hand', () => {
@@ -206,19 +214,30 @@ test('activation-functions: composing two linear rules by hand', () => {
 
 test('activation-functions: ReLU values and a ReLU unit', () => {
   const s = fixed('activation-functions', 'meet-relu');
-  assert.deepEqual(s.blanks.map((b) => b.numbers[0]), [3, -2, 0.5, -0.1].map(relu));
+  assert.deepEqual(s.blanks.map((b) => b.numbers[0]), [3, -2, 0, 0.5, -0.1].map(relu));
+  const signs = new Set();
   eachVariant('activation-functions', 'relu-neuron', (step) => {
     const [w1, w2, b, x1, x2] = bolds(step.text).map(N);
     const score = w1 * x1 + w2 * x2 + b;
-    assert.notEqual(score, 0, 'the score is not on the edge');
+    signs.add(Math.sign(score));
     assert.equal(blankNumber(step, 0), score, 'score');
     assert.equal(blankNumber(step, 1), relu(score), 'output');
     assert.equal(step.blanks[2].answer, score > 0 ? 'switched on' : 'switched off');
-    // the sum written out in the template is the same sum
-    const written = /score = (.+?) = /.exec(step.template)[1].replace(/×/g, '*').replace(/−/g, '-');
-    near(compile(written, { vars: [] })({}), score);
+    assert.ok(!step.template.includes('×'), 'construct the weighted sum from the inputs');
     assert.ok(step.explain.includes(`= ${String(score).replace('-', '−')}.`), 'the explanation quotes the score');
     assert.match(step.explain, score > 0 ? /switched on and puts out/ : /switched off/);
+  });
+  assert.equal(signs.size, 3, 'negative, positive and zero scores');
+});
+
+test('activation-functions: recover the hinge weight from the slope on each side', () => {
+  eachVariant('activation-functions', 'change-slope', (step) => {
+    const [before, after] = boldNumbers(step.text);
+    const at = N(/ReLU\}\(x - (\d+)\)/.exec(step.text)[1]);
+    const f = (x) => before * x + step.answer * Math.max(0, x - at);
+    near(f(at) - f(at - 1), before);
+    near(f(at + 1) - f(at), after);
+    for (const [wrong] of step.wrong) assert.notEqual(wrong, step.answer);
   });
 });
 
@@ -309,10 +328,12 @@ test('activation-functions: more hinges, a smaller gap; the numbers in the expla
     near(largestGap((x) => hingeSum(fit.units, fit.bias, x), wave, 0, 6, fit.units.map((u) => u.at)), mine, 2e-3, `the widget's gap for ${n} hinges`);
     near(H.hingeGap(wave, 0, 6, n), mine, 2e-3, `the helper's gap for ${n} hinges`);
     const verdict = step.check({ n, gap: round(mine, 3) });
-    assert.equal(verdict === true, mine < 0.1, `${n} hinges`);
+    assert.equal(verdict === true, mine < 0.1 && (n === 1 || gapOf(n - 1) >= 0.1), `${n} hinges`);
     if (verdict === true) accepted.push(n);
   }
-  assert.deepEqual(accepted, [10, 11, 12, 13, 14, 15, 16], 'ten hinges or more');
+  assert.deepEqual(accepted, [10], 'fewest hinges within tolerance');
+  assert.deepEqual([9, 10].map((n) => round(gapOf(n), 3)), [0.113, 0.096]);
+  assert.match(step.explain, /Nine give about 0\.113. Ten give about 0\.096/);
   assert.ok(accepted.includes(step.solution.n));
   const quoted = Array.from(step.explain.matchAll(/(\d+) (?:hinges )?(?:it is|the largest gap was|only) (\d\.\d+)/g), (m) => [Number(m[1]), Number(m[2])]);
   assert.deepEqual(quoted.map((q) => q[0]), [2, 4, 8, 16], 'the explanation quotes 2, 4, 8 and 16 hinges');
@@ -401,7 +422,7 @@ test('scores-to-probabilities: aiming for 0.8 with powers of 2', () => {
       assert.match(verdict, /no whole-number score for cat lands exactly on 0\.8/);
       for (let cat = -40; cat <= 40; cat++) assert.ok(Math.abs(softmaxOf([cat, b, c], 2)[0] - 0.8) > 1e-9, 'and that is true');
     } else {
-      assert.match(verdict, probs[0] < 0.8 ? /not enough\. Widen the gap/ : /too much\. Narrow the gap/);
+      assert.match(verdict, probs[0] < 0.8 ? /Raise the cat score/ : /Lower the cat score/);
     }
   }
   assert.equal(solutions, 6);
@@ -424,8 +445,8 @@ test('scores-to-probabilities: softmax from a table of powers of e', () => {
     const exact = softmaxOf(scores)[which];
     near(step.answer, exact, 0.005 + 1e-9, 'the answer is the exact value to 2 decimals');
     const total = scores.reduce((t, v) => t + E[v], 0);
-    near(E[scores[which]] / total, step.answer, 0.0075, 'a learner working from the table lands inside the tolerance');
-    assert.ok(step.tolerance >= 0.0075);
+    assert.equal(round(E[scores[which]] / total), step.answer, 'working from the table gives the same hundredth');
+    assert.equal(step.tolerance, 0.005);
     assert.ok(step.explain.includes(`${Math.round(total * 100) / 100}`), 'the explanation quotes the total');
     for (const [wrong, why] of step.wrong) if (/raw scores/.test(why)) near(wrong, scores[which] / (scores[0] + scores[1] + scores[2]), 0.0051);
   });
@@ -462,36 +483,50 @@ test('scores-to-probabilities: temperature, on the toy language model of the fir
     probs.forEach((p, i) => near(p, powers[i] / powers.reduce((t, v) => t + v, 0), 1e-12));
     assert.ok(probs[0] > probs[1] && probs[1] > probs[2] && probs[2] > probs[3], 'the order never changes');
     const verdict = step.check({ temperature: T, probs });
-    // judged on the two decimals the bars display: a shown "0.2" is accepted
-    assert.equal(verdict === true, Math.round(probs[3] * 100) >= 20, `temperature ${T}`);
+    const first = probs[3] >= 0.2 && softmaxOf(step.widget.scores, Math.E, T - by)[3] < 0.2;
+    assert.equal(verdict === true, first, `temperature ${T}`);
+    assert.equal(round(probs[3], 3) >= 0.2, probs[3] >= 0.2, 'the displayed probability and the threshold agree');
     if (verdict === true) accepted.push(T);
-    else assert.match(verdict, T < 1 ? /low temperatures favour the front-runner/ : /keep going/);
+    else assert.match(verdict, probs[3] < 0.2 ? /higher temperature/ : /lower setting/);
   }
-  assert.deepEqual(accepted, range(3.4, 5, 0.2), 'a temperature of 3.4 or more shows "0.2" (or more) for rug');
+  assert.deepEqual(accepted, [3.8]);
   assert.ok(accepted.includes(step.solution.temperature));
   assert.equal(round(softmaxOf(step.widget.scores, Math.E, 4)[3], 1), 0.2);
   assert.equal(round(softmaxOf(step.widget.scores, Math.E, 0.2)[0], 2), 0.79);
-  assert.match(step.explain, /“cat” takes 0\.79/);
+  assert.equal(round(softmaxOf(step.widget.scores, Math.E, 0.2)[0], 3), 0.788);
+  assert.match(step.explain, /“cat” takes about 0\.788/);
+  eachVariant('scores-to-probabilities', 'temperature-effects', (s) => {
+    const [a, b, shift, temp] = boldNumbers(s.text);
+    const before = softmaxOf([a, b]);
+    const after = softmaxOf([a + shift, b + shift], Math.E, temp);
+    assert.equal(blankNumber(s, 0), Math.abs((a + shift) / temp - (b + shift) / temp));
+    const drift = Math.abs(after[1] - after[0]) - Math.abs(before[1] - before[0]);
+    assert.equal(s.blanks[1].answer, drift === 0 ? 'unchanged' : drift < 0 ? 'closer together' : 'further apart');
+    assert.equal(s.blanks[2].answer, after[0] === after[1] ? 'tie' : after[0] > after[1] ? 'A' : 'B');
+  });
 });
 
 test('scores-to-probabilities: the loss, confident and right against confident and wrong', () => {
   const step = raw('scores-to-probabilities', 'loss-explore');
   const { min, max, step: by } = step.widget.range;
   assert.equal(step.widget.target, 0);
+  assert.equal(step.widget.compareLoss, true);
+  const lowestLoss = -Math.log(softmaxOf(step.solution.bestScores)[0]);
+  assert.ok(lowestLoss < 0.1);
   let wins = 0;
   for (const cat of range(min, max, by)) for (const dog of range(min, max, by)) {
     const probs = softmaxOf([cat, dog, 0]);
     const loss = -Math.log(probs[0]);
-    const verdict = step.check({ scores: [cat, dog, 0], probs, loss });
+    assert.notEqual(step.check({ scores: [cat, dog, 0], probs, loss, lowestLoss: loss }), true, 'one trial cannot pass');
+    const verdict = step.check({ scores: [cat, dog, 0], probs, loss, lowestLoss });
     assert.equal(verdict === true, loss > 5, `cat ${cat}, dog ${dog}`);
-    // "for a loss above 5 it has to fall below 0.0067" is exact for every setting the sliders allow
-    assert.equal(loss > 5, probs[0] < 0.0067);
+    assert.equal(loss > 5, probs[0] < Math.exp(-5));
     if (verdict === true) wins += 1;
-    else assert.match(verdict, loss < 0.1 ? /confident-and-right corner/ : /has to fall below 0\.0067/);
+    else assert.match(verdict, /Your lowest loss/);
   }
   assert.ok(wins > 20);
   const sol = softmaxOf(step.solution.scores);
-  assert.equal(step.check({ scores: step.solution.scores, probs: sol, loss: -Math.log(sol[0]) }), true);
+  assert.equal(step.check({ scores: step.solution.scores, probs: sol, loss: -Math.log(sol[0]), lowestLoss }), true);
   near(-Math.log(1 / 3), 1.1, 0.005, 'three equal scores: a loss of about 1.1');
   assert.ok(softmaxOf([6, -4, 0])[0] > 0.99 && -Math.log(softmaxOf([6, -4, 0])[0]) < 0.1, 'a loss below 0.1 can be reached');
   // the curve in the next step is −ln(p)
@@ -507,12 +542,12 @@ test('scores-to-probabilities: each halving of the probability adds 0.693 to the
     near(step.answer, exact, 0.005 + 1e-9, 'the answer is −ln(p) to 2 decimals');
     const k = Math.round(Math.log2(1 / p));
     near(2 ** -k, p, 1e-12, 'p is 1 halved a whole number of times');
-    near(k * 0.693, step.answer, step.tolerance, 'the halving rule lands inside the tolerance');
-    near(k * 0.69, step.answer, step.tolerance, 'even with 0.69');
-    assert.ok(step.hints[1].includes(`2^{${k}}`) && step.explain.includes(`halved ${k} times`));
+    assert.equal(round(k * 0.69315), step.answer, 'the supplied value agrees with the exact logarithm at two places');
+    assert.equal(step.tolerance, 0.005);
+    assert.ok(step.hints[2].includes(`2^{${k}}`) && step.explain.includes(`halved ${k} times`));
     for (const [wrong, why] of step.wrong) {
       if (/wrong answers together/.test(why)) near(wrong, 1 - p, 0.0051);
-      if (/Count the halvings/.test(why)) near(wrong, (k - 1) * 0.693, 0.0051);
+      if (/Count the halvings/.test(why)) near(wrong, (k - 1) * Math.LN2, 0.0051);
     }
   });
 });
@@ -631,6 +666,26 @@ test('backpropagation: chains of rates', () => {
   });
 });
 
+test('backpropagation: two uses of an input can reinforce or cancel each other', () => {
+  const outcomes = new Set();
+  eachVariant('backpropagation', 'two-paths', (step) => {
+    const [[a, ga], [b, gb]] = tableRows(step.text).slice(1).map((row) => row.slice(1).map(N));
+    // A possible squared loss with the stated score gradients at x = 0.
+    const loss = (x) => (a * x + ga / 2) ** 2 + (b * x + gb / 2) ** 2;
+    const g = slope(loss, 0);
+    assert.deepEqual([blankNumber(step, 0), blankNumber(step, 1)], [a * ga, b * gb]);
+    near(blankNumber(step, 2), g, 1e-6);
+    const effect = Math.abs(g) < 1e-6 ? 'zero slope' : g > 0 ? 'loss rises' : 'loss falls';
+    assert.equal(step.blanks[3].answer, effect);
+    if (effect === 'zero slope') {
+      assert.ok(loss(0.1) > loss(0), 'a finite move can matter even where the slope is zero');
+      assert.match(step.explain, /cancel/);
+    }
+    outcomes.add(effect);
+  });
+  assert.equal(outcomes.size, 3);
+});
+
 test('backpropagation: nudging one weight, and descending', () => {
   const nudge = fixed('backpropagation', 'nudge-check');
   const by = nudge.figures[0].nudge.by;
@@ -739,18 +794,34 @@ test('training-in-practice: averaging gradients, and counting steps', () => {
   const mean = (list) => list.reduce((t, v) => t + v, 0) / list.length;
   assert.deepEqual(hand.blanks.map((b) => b.numbers[0]), [mean(grads), mean(grads.slice(0, 2)), mean(grads.slice(2))]);
   near(mean([mean(grads.slice(0, 2)), mean(grads.slice(2))]), mean(grads), 1e-12, 'the two estimates average to the true value');
+  const directions = new Set();
+  eachVariant('training-in-practice', 'batch-direction', (step) => {
+    const all = bolds(step.text)[0].split(', ').map(N);
+    assert.equal(all.length, 4);
+    const direction = (g) => g === 0 ? 'stay fixed' : g > 0 ? 'decrease' : 'increase';
+    for (const [index, group] of [[0, all.slice(0, 2)], [2, all]]) {
+      const average = mean(group);
+      assert.equal(blankNumber(step, index), average);
+      assert.equal(step.blanks[index + 1].answer, direction(average));
+    }
+    directions.add(Math.sign(mean(all) * mean(all.slice(0, 2))));
+  });
+  assert.deepEqual(directions, new Set([-1, 0, 1]), 'the batch can point in either direction and the full gradient can vanish');
+  const leftovers = new Set();
   eachVariant('training-in-practice', 'epoch-count', (step) => {
     const [examples, batch, epochs] = boldNumbers(step.text);
     let steps = 0;
     for (let e = 0; e < epochs; e++) for (let seen = 0; seen < examples; seen += batch) steps += 1;   // count them one by one
     assert.equal(step.answer, steps);
-    assert.equal(examples % batch, 0, 'the batches divide the data evenly');
+    leftovers.add(examples % batch > 0);
     for (const [wrong, why] of step.wrong) {
-      if (/That is one epoch/.test(why)) assert.equal(wrong, examples / batch);
+      if (/That is one epoch/.test(why)) assert.equal(wrong, Math.ceil(examples / batch));
+      if (/short batch/.test(why)) assert.equal(wrong, Math.floor(examples / batch) * epochs);
       if (/examples are processed/.test(why)) assert.equal(wrong, examples * epochs);
     }
     assert.ok(step.explain.includes(`= ${steps}$`));
   });
+  assert.deepEqual(leftovers, new Set([true, false]));
 });
 
 test('training-in-practice: the lab is a real training run, and the numbers quoted about it are right', () => {
@@ -870,21 +941,25 @@ test('training-in-practice: when to stop', () => {
   assert.deepEqual(accepted, range(accepted[0], accepted[accepted.length - 1]), 'one unbroken stretch of epochs is accepted');
   assert.ok(accepted[0] >= 60 && accepted[accepted.length - 1] <= 105, `epochs ${accepted[0]} to ${accepted[accepted.length - 1]}`);
   // the generated table
+  const bestPositions = new Set();
   eachVariant('training-in-practice', 'early-stop-gen', (s) => {
     const rows = tableRows(s.text);
-    const epochs = rows[0].slice(1).map(Number);
-    const train = rows[1].slice(1).map(Number);
-    const val = rows[2].slice(1).map(Number);
+    assert.deepEqual(rows[0], ['Epoch', 'Training loss', 'Validation loss']);
+    const epochs = rows.slice(1).map((row) => Number(row[0]));
+    const train = rows.slice(1).map((row) => Number(row[1]));
+    const val = rows.slice(1).map((row) => Number(row[2]));
+    assert.equal(epochs.length, 6);
     const lowest = Math.min(...val);
     assert.equal(val.filter((v) => v === lowest).length, 1, 'one lowest validation loss');
     assert.equal(s.answer, epochs[val.indexOf(lowest)]);
     for (let i = 1; i < 6; i++) assert.ok(train[i] < train[i - 1], 'the training loss keeps falling');
-    for (let i = val.indexOf(lowest) + 1; i < 6; i++) assert.ok(val[i] > val[i - 1], 'the validation loss rises after its lowest point');
+    bestPositions.add(val.indexOf(lowest));
     assert.ok(train.every((v) => v > 0));
-    assert.deepEqual(s.wrong.map((w) => w[0]), [60]);
-    assert.ok(s.wrong[0][1].includes(`rising since epoch ${s.answer}`));
+    assert.deepEqual(s.wrong.map((w) => w[0]), s.answer === epochs[5] ? [] : [epochs[5]]);
+    if (s.wrong.length) assert.ok(s.wrong[0][1].includes(`validation loss of ${val[5].toFixed(2)}`));
     assert.ok(s.explain.includes(`lowest at epoch ${s.answer} (${lowest.toFixed(2)})`));
   });
+  assert.deepEqual([...bestPositions].sort(), range(0, 5), 'an endpoint can win too');
 });
 
 test('training-in-practice: small batches and a schedule, over many random orders', () => {
@@ -915,6 +990,8 @@ test('training-in-practice: small batches and a schedule, over many random order
   assert.match(batchStep.check({ runs: 1, history: [run2] }), /batch size at 12/);
   assert.match(batchStep.check({ runs: 1, history: [run12] }), /batch size down to 2/);
   assert.equal(batchStep.check({ runs: 2, history: [run12, run2] }), true);
+  for (const other of [1, 4, 12]) assert.notEqual(batchStep.check({ runs: 2, history: [run12, { batch: other }] }), true);
+  assert.deepEqual(batchStep.widget.batch.values, [2, 12]);
   assert.deepEqual(batchStep.solution.runs.map((r) => r.batch), [12, 2]);
   assert.match(schedule.check({ runs: 0, history: [] }), /Press “Train” first/);
   assert.match(schedule.check({ runs: 1, history: [{ decay: true }] }), /switched off, for comparison/);
@@ -962,13 +1039,14 @@ test('embeddings: dot products and cosines', () => {
   assert.deepEqual(hand.blanks.map((b) => b.numbers[0]), [3 * 4 + 4 * 3, 3 * 2 + 4 * -4]);
   eachVariant('embeddings', 'cosine-gen', (step) => {
     const [a, b] = vectorsIn(step.text);
-    near(norm(a), 5, 1e-12, 'each of length 5'); near(norm(b), 5, 1e-12);
+    assert.ok([5, 10, 15].includes(norm(a)) && [5, 10, 15].includes(norm(b)));
+    assert.ok(step.explain.includes(`lengths are ${norm(a)} and ${norm(b)}`));
     const cos = dot(a, b) / (norm(a) * norm(b));
     near(step.answer, cos, 1e-9);
     assert.ok(a[0] !== b[0] || a[1] !== b[1], 'two different vectors');
     for (const [wrong, why] of step.wrong) {
       if (/That is the dot product/.test(why)) assert.equal(wrong, dot(a, b));
-      if (/divided by one length/.test(why)) assert.equal(wrong, dot(a, b) / 5);
+      if (/divided by one length/.test(why)) assert.ok([dot(a, b) / norm(a), dot(a, b) / norm(b)].includes(wrong));
     }
     assert.equal(/right angles/.test(step.explain), Math.abs(cos) < 1e-12);
     assert.equal(/opposite directions/.test(step.explain), Math.abs(cos + 1) < 1e-12);
@@ -1010,7 +1088,7 @@ test('embeddings: placing a new word', () => {
   assert.ok(good > 40, `${good} places work`);
   const [sx, sy] = step.solution.positions.tiger;
   assert.equal(step.check({ selected: 'tiger', neighbours: byDistance([sx, sy], MAP).slice(0, 3) }), true);
-  assert.match(step.check({ selected: 'cat', neighbours: [] }), /Tap or drag “tiger”/);
+  assert.match(step.check({ selected: 'cat', neighbours: [] }), /Select “tiger” in the word list or drag it/);
 });
 
 test('embeddings: word arithmetic on the map', () => {
@@ -1050,7 +1128,21 @@ test('embeddings: word arithmetic on the map', () => {
   assert.equal(nearestTo(MAP, where).word, 'bread');
   for (const option of odd.options.filter((o) => !o.correct && /away from the dot/.test(o.why))) near(Number(/(\d+(?:\.\d+)?) away/.exec(option.why)[1]), distance(where, at(option.text)), 0.005);
   near(Number(/“bread”, (\d\.\d+) away/.exec(odd.explain)[1]), distance(where, at('bread')), 0.005);
+  assert.equal(nearestTo(MAP, where, ['apple', 'pear', 'bread']).word, 'cheese');
+  assert.match(odd.explain, /“cheese” becomes the nearest/);
   assert.equal(odd.figures[0].line, false, 'the picture does not give the answer away');
+});
+
+test('embeddings: two occurrences of one token update the same row, another row stays put', () => {
+  let cancellations = 0;
+  eachVariant('embeddings', 'learned', (step) => {
+    const [start, a, b, other, rate] = boldNumbers(step.text);
+    assert.equal(blankNumber(step, 0), a + b);
+    near(blankNumber(step, 1), start - rate * a - rate * b);
+    assert.equal(blankNumber(step, 2), other);
+    if (a === -b) { cancellations++; assert.equal(blankNumber(step, 1), start); }
+  });
+  assert.ok(cancellations > 0, 'some contributions cancel');
 });
 
 test('embeddings: the size of an embedding table', () => {
@@ -1109,7 +1201,9 @@ test('attention: "the river bank" by hand, and with real softmax', () => {
   assert.ok(swap.explain.includes(real.weights[2].map((w) => round(w, 2)).join(', ')), 'the weights with base e');
   assert.ok(real.out[2][1] > real.out[2][0] && withMoney.out[2][0] > withMoney.out[2][1], 'mostly water, then mostly money');
   assert.equal(typeof swap.check({ seen: [0] }), 'string');
-  assert.equal(swap.check({ seen: [0, 1] }), true);
+  assert.notEqual(swap.check({ seen: [0, 1], focus: 1 }), true);
+  assert.equal(swap.check({ seen: [0, 1], focus: 2 }), true);
+  assert.deepEqual(real.weights[2], withMoney.weights[2], 'the bank row scores both context vectors equally');
   // the widget and the helper compute the same thing
   for (const [vectors, base] of [[[the, river, bank], Math.E], [[the, money, bank], Math.E], [[the, river, bank], 2], [[[2, 0], [0, 2], [1.5, -0.5]], Math.E]]) {
     const mine = attentionOf(vectors, base);
@@ -1162,6 +1256,45 @@ test('attention: a weighted average, and weights from dot products', () => {
       if (/2 to the power of the score/.test(why)) assert.equal(wrong, powers[which]);
     }
   });
+});
+
+test('attention: causal rows give no weight to the future, even when its scores are large', () => {
+  const figure = fixed('attention', 'stacking').figures[0];
+  assert.equal(figure.causal, 'toggle');
+  const example = figure.tokens.map((t) => t.v);
+  const masked = attend(example, figure.base, true);
+  assert.deepEqual(masked.scores[1], [1, 4, 2]);
+  assert.deepEqual(masked.weights[1], [2 / 18, 16 / 18, 0]);
+  const rng = makeRng(13);
+  for (const base of [2, Math.E]) for (let trial = 0; trial < 128; trial++) {
+    const vectors = Array.from({ length: 4 }, () => [rng.int(-3, 3), rng.int(-3, 3)]);
+    const result = attend(vectors, base, true);
+    for (let i = 0; i < vectors.length; i++) {
+      const prefix = attentionOf(vectors.slice(0, i + 1), base);
+      const altered = attend(vectors.map((v, j) => j <= i ? v : [50000, 40000]), base, true);
+      const row = result.weights[i];
+      assert.deepEqual(altered.out[i], result.out[i], 'changing later values does not change the output');
+      near(row.reduce((a, b) => a + b), 1, 1e-12);
+      row.forEach((w, j) => j <= i ? near(w, prefix.weights[i][j], 1e-12) : assert.equal(w, 0));
+      result.out[i].forEach((v, k) => near(v, prefix.out[i][k], 1e-12));
+    }
+  }
+  const which = new Set();
+  eachVariant('attention', 'visible-tokens', (step) => {
+    const [tokens, values] = tableRows(step.text);
+    const pos = tokens.indexOf(/“([a-z]+)” row/.exec(step.text)[1]);
+    assert.ok([1, 2].includes(pos));
+    const powers = values.map((n, j) => j <= pos ? 2 ** Number(n) : 0);
+    const total = powers.reduce((a, b) => a + b, 0);
+    assert.equal(blankNumber(step, 0), total);
+    const words = [...step.template.matchAll(/Weight on “([a-z]+)”/g)].map((m) => m[1]);
+    assert.equal(words.length, 2);
+    const indices = words.map((word) => tokens.indexOf(word));
+    assert.equal(indices.filter((j) => j > pos).length, 1);
+    indices.forEach((j, k) => assert.equal(blankNumber(step, k + 1), powers[j] / total));
+    which.add(`${pos}/${indices[0] <= pos}`);
+  });
+  assert.equal(which.size, 4);
 });
 
 test('attention: steering "it" towards "dog"', () => {
@@ -1220,7 +1353,7 @@ test('review: the checks give the same verdicts on the rounded numbers the widge
     const verdict = eighty.check({ scores: [a, b, c], probs });
     assert.equal(verdict === true, a === b + 3 && a === c + 3, `scores ${a}, ${b}, ${c}`);
     if (verdict === true) { hits += 1; continue; }
-    // some other settings print as "0.8" on screen (0.795, 0.798): the feedback has to show the third decimal
+    // At two places 0.795 and 0.798 could look correct. The display and feedback now use three.
     if (printed(probs[0]) === '0.8') assert.match(verdict, /Cat has 0\.79[58]\./, `scores ${a}, ${b}, ${c} print as 0.8 and are refused`);
   }
   assert.equal(hits, 6);
@@ -1228,15 +1361,14 @@ test('review: the checks give the same verdicts on the rounded numbers the widge
   for (const T of range(temp.widget.temperature.min, temp.widget.temperature.max, temp.widget.temperature.step)) {
     const exact = softmaxOf(temp.widget.scores, Math.E, T);
     const verdict = temp.check({ temperature: T, probs: exact.map((p) => tidied(p)) });
-    assert.equal(verdict === true, Math.round(exact[3] * 100) >= 20, `temperature ${T}`);
-    // 3.4 and 3.6 print "0.2" for rug while it is still below 0.2: the feedback quotes three decimals, so the learner can see why
-    if (verdict !== true && printed(exact[3]) === '0.2') assert.ok(verdict.includes(`“rug” has ${printed(exact[3], 3)}.`) && exact[3] < 0.2, `temperature ${T}`);
+    assert.equal(verdict === true, T === 3.8, `temperature ${T}`);
+    if (T === 3.4 || T === 3.6) assert.ok(verdict.includes(`about ${printed(exact[3], 3)}.`) && exact[3] < 0.2, `temperature ${T}`);
   }
   const lossStep = raw('scores-to-probabilities', 'loss-explore');
   for (const cat of range(-4, 6, 0.5)) for (const dog of range(-4, 6, 0.5)) {
     const probs = softmaxOf([cat, dog, 0]);
     const loss = tidied(-Math.log(probs[0]));
-    const verdict = lossStep.check({ scores: [cat, dog, 0], probs: probs.map((p) => tidied(p)), loss });
+    const verdict = lossStep.check({ scores: [cat, dog, 0], probs: probs.map((p) => tidied(p)), loss, lowestLoss: tidied(-Math.log(softmaxOf([6, -4, 0])[0])) });
     assert.equal(verdict === true, probs[0] < Math.exp(-5), `cat ${cat}, dog ${dog}`);
     // no setting prints a loss of exactly "5" and is then refused (or accepted) against what the screen says
     assert.ok(Math.abs(loss - 5) > 0.005, `cat ${cat}, dog ${dog}: the loss ${loss} would print as 5`);
@@ -1259,13 +1391,14 @@ test('review: the checks give the same verdicts on the rounded numbers the widge
   const hinges = raw('activation-functions', 'more-hinges');
   const wave = (x) => 2 + 1.5 * Math.sin(1.2 * x);
   const gaps = range(1, 16).map((n) => { const fit = fitHinges(wave, 0, 6, n); return tidied(largestGap((x) => hingeSum(fit.units, fit.bias, x), wave, 0, 6, fit.units.map((u) => u.at)), 3); });
-  gaps.forEach((gap, i) => assert.equal(hinges.check({ n: i + 1, gap }) === true, i + 1 >= 10, `${i + 1} hinges, gap ${gap}`));
+  gaps.forEach((gap, i) => assert.equal(hinges.check({ n: i + 1, gap }) === true, i + 1 === 10, `${i + 1} hinges, gap ${gap}`));
   assert.ok(gaps[9] < 0.1 && gaps[8] > 0.11, `9 hinges ${gaps[8]}, 10 hinges ${gaps[9]}`);
 });
 
 test('review: squared error goes flat against the scores, not against the probability; cross-entropy does not', () => {
   const explain = fixed('scores-to-probabilities', 'why-not-squared').explain.replace(/\s+/g, ' ');
-  assert.match(explain, /plotted against the scores, its curve goes flat exactly where the network is most wrong/);
+  assert.match(explain, /slope with respect to the \*\*score\*\*/);
+  assert.match(explain, /slope close to −1/);
   // three classes; z is the score of the right answer, the other two scores stay at 0
   const p = (z) => softmaxOf([z, 0, 0])[0];
   const squared = (z) => (1 - p(z)) ** 2;
@@ -1306,8 +1439,8 @@ test('review: the schedule step compares two runs on the same batches', () => {
 
 test('review: the recap of lesson 1 keeps the approximation claim modest', () => {
   const recap = lessons['activation-functions'].recap.join(' ');
-  assert.match(recap, /follow any continuous curve closely over a limited range of inputs/);
-  assert.match(raw('activation-functions', 'more-hinges').explain.replace(/\s+/g, ' '), /any continuous curve over a limited range of inputs/);
+  assert.match(recap, /continuous function on a closed, bounded interval/);
+  assert.match(raw('activation-functions', 'more-hinges').explain.replace(/\s+/g, ' '), /continuous function as closely as desired on a closed, bounded interval/);
   // why the range matters: a fixed sum of hinges is a straight line beyond its last kink, so it cannot follow the wave for ever
   const wave = (x) => 2 + 1.5 * Math.sin(1.2 * x);
   const fit = fitHinges(wave, 0, 6, 16);
@@ -1376,7 +1509,7 @@ test('review: more of each generated step, re-read from its own text', () => {
     });
   }
   again('scores-to-probabilities', 'softmax-gen', (s) => {
-    assert.equal(s.tolerance, 0.01);
+    assert.equal(s.tolerance, 0.005);
     const quoted = /is \$([\d.]+) \\div ([\d.]+) \\approx ([\d.]+)\$/.exec(flat(s.explain));
     assert.ok(quoted, s.explain);
     near(Number(quoted[1]) / Number(quoted[2]), Number(quoted[3]), 0.005 + 1e-9, 'the division in the explanation');
@@ -1385,9 +1518,8 @@ test('review: more of each generated step, re-read from its own text', () => {
   again('scores-to-probabilities', 'loss-halving', (s) => {
     const p = N(bolds(s.text)[0]);
     const k = Math.round(-Math.log2(p));
-    // every fair way of writing the answer is accepted: the rule with 0.693 or 0.69, rounded or cut off, or the logarithm itself
-    for (const typed of [k * 0.693, round(k * 0.693, 2), Math.floor(k * 0.693 * 100) / 100, k * 0.69, round(-Math.log(p), 2), -Math.log(p)]) near(typed, s.answer, s.tolerance + 1e-12, `${typed} is accepted`);
-    near(Number(/= ([\d.]+)\$\.\)/.exec(flat(s.explain))[1]), -Math.log(p), 0.00051, 'the logarithm quoted in the explanation');
+    for (const typed of [k * 0.69315, round(k * 0.69315), round(-Math.log(p)), -Math.log(p)]) near(typed, s.answer, s.tolerance + 1e-12, `${typed} is accepted`);
+    near(Number(/\\approx ([\d.]+)\$\.\)/.exec(flat(s.explain))[1]), -Math.log(p), 0.00051, 'the logarithm quoted in the explanation');
   });
   again('backpropagation', 'chain-gen', (s) => {
     const rates = tableRows(s.text).slice(1).map((row) => N(/\$(-?\d+)\$\s*$/.exec(row[1])[1]));
@@ -1406,17 +1538,19 @@ test('review: more of each generated step, re-read from its own text', () => {
   again('training-in-practice', 'epoch-count', (s) => {
     const [examples, batch, epochs] = boldNumbers(s.text);
     for (const [slip, why] of s.wrong) if (/one step per epoch/.test(why)) assert.equal(slip, epochs);
-    assert.ok(flat(s.explain).includes(`$${examples} \\div ${batch} = ${examples / batch}$`), s.explain);
+    const full = Math.floor(examples / batch);
+    assert.ok(flat(s.explain).includes(`$${full} \\times ${batch} = ${full * batch}$`), s.explain);
+    assert.ok(flat(s.explain).includes(`$${Math.ceil(examples / batch)} \\times ${epochs} = ${s.answer}$`));
   });
   again('training-in-practice', 'early-stop-gen', (s) => {
-    const rows = tableRows(s.text);
-    const train = rows[1].slice(1).map(Number);
-    const val = rows[2].slice(1).map(Number);
-    const best = val.indexOf(Math.min(...val));
-    for (let i = 1; i <= best; i++) assert.ok(val[i] < val[i - 1], 'the validation loss falls all the way to its lowest point');
-    assert.ok(best < 5, 'the lowest validation loss is never at the last epoch, where the training loss is lowest too');
-    assert.equal(train[5], Math.min(...train), '"epoch 60 has the lowest training loss"');
-    assert.ok(s.explain.includes(`rises to ${val[5].toFixed(2)}`) && s.explain.includes(`falling to ${train[5].toFixed(2)}`), s.explain);
+    const rows = tableRows(s.text).slice(1).map((row) => row.map(Number));
+    const winner = rows.reduce((a, b) => a[2] < b[2] ? a : b);
+    assert.equal(winner[0], s.answer);
+    assert.equal(rows[5][1], Math.min(...rows.map((r) => r[1])));
+    if (s.answer === rows[5][0]) assert.match(s.explain, /last save also has the lowest training loss/);
+    else assert.ok(s.explain.includes(`Training loss falls to ${rows[5][1].toFixed(2)} by epoch ${rows[5][0]}`) &&
+      s.explain.includes(`validation loss there is ${rows[5][2].toFixed(2)}`), s.explain);
+    assert.match(s.explain, /separate test set/);
   });
   again('embeddings', 'cosine-gen', (s) => {
     const [a, b] = vectorsIn(s.text);
@@ -1465,7 +1599,7 @@ const SERVES = {
     ['name-it', 'which-bend', ['**linear**', '**activation function**', 'collapses into']],
     ['teach-relu-unit', 'relu-neuron', [EXAMPLE, 'weights · inputs + bias', '**switched on**', '**switched off**'], 'meet-relu'],
     ['teach-hinges', 'hinge-sum', [EXAMPLE, 'work out each ReLU first', 'Switched off', 'Add up'], 'make-v'],
-    ['teach-hinges', 'make-bump', ['Each hinge adds its weight to the slope, from its kink onwards']],
+    ['teach-hinges', 'make-bump', ['Each hinge adds its weight to the slope', 'to the right of its kink']],
   ],
   'scores-to-probabilities': [
     ['teach-recipe', 'by-hand', [EXAMPLE, '**probability**', 'Raise 2 to the power of each score', 'Divide each by the total', 'add up to 1']],
@@ -1484,9 +1618,11 @@ const SERVES = {
     ['teach-backward', 'backward-top', [EXAMPLE, '**gradient**', '2 \\times (y - \\text{target})', 'it multiplies A\'s output'], 'forward'],
     ['teach-backward-hidden', 'backward-hidden', [EXAMPLE, 'reaches $y$ through a weight', 'switched off passes no gradient back'], 'backward-top'],
     ['teach-backward-hidden', 'one-weight', ['passes the gradient back unchanged', 'passes no gradient back']],
+    ['name-it', 'two-paths', [EXAMPLE, '**add their contributions**', '4 + 0 = 4'], 'backward-weights'],
     ['name-it', 'truths', ['**backpropagation**', '**Forward pass:**', '**Backward pass:**'], 'backward-weights'],
   ],
   'training-in-practice': [
+    ['teach-batch-gradient', 'batch-direction', ['**average**', 'negative gradient', 'increase the weight', 'positive one would make it decrease']],
     ['teach-batch-gradient', 'batch-by-hand', [EXAMPLE, '**average**', '**estimate**']],
     ['name-it', 'epoch-count', [EXAMPLE, '**batch**', '**epoch**', 'one pass through the whole training set', '12 \\div 2 = 6'], 'lab-batch'],
     ['teach-curve-shapes', 'read-curves', ['too small', 'too large', 'leaps far above where it started', 'drops fast, then levels off'], 'lab-rate'],
@@ -1498,11 +1634,11 @@ const SERVES = {
     ['name-it', 'explore-map', ['**embedding**', 'distance', 'positions close together']],
     ['teach-cosine', 'cosine-gen', [EXAMPLE, '**cosine similarity**', 'divide the dot product by both lengths', 'right angles'], 'dot-by-hand'],
     ['teach-cosine', 'cosine-map', ['**directions only**']],
-    ['teach-table', 'learned', ['**The embeddings are weights**', 'random numbers', 'gradient descent nudges it'], 'place-word'],
+    ['teach-table', 'learned', ['**The embeddings are weights**', 'random numbers', '**add the contributions**', 'gradient descent gives'], 'place-word'],
     ['teach-table', 'table-size', ['one row for every token', '12 \\times 2 = 24']],
-    ['teach-table', 'truths', ['Nobody decides what any direction means']],
-    ['teach-trained', 'caveat', ['any three words, sensible or not'], 'analogy-map'],
-    ['teach-trained', 'truths', ['**word2vec**', 'near “queen”', 'a tendency, not a law']],
+    ['teach-table', 'truths', ["We don't assign meanings to individual columns"]],
+    ['teach-trained', 'caveat', ['any three words', 'candidates we allow'], 'analogy-map'],
+    ['teach-trained', 'truths', ['**word2vec**', 'near “queen”', 'worked better for some relationships']],
   ],
   attention: [
     ['teach-three-steps', 'scores', [EXAMPLE, '**Score.**', 'dot product']],
@@ -1510,6 +1646,7 @@ const SERVES = {
     ['teach-three-steps', 'average', ['**Mix.**', 'weighted average']],
     ['name-it', 'mix-gen', ['**attention**', 'weighted average of all the vectors'], 'swap'],
     ['name-it', 'weight-gen', ['Softmax turns each token\'s scores into weights that add up to 1']],
+    ['stacking', 'visible-tokens', [EXAMPLE, '**causal mask**', 'Later tokens get zero weight', '2/18 and 16/18']],
     ['teach-pipeline', 'pipeline', ['**Tokens.**', '**Embeddings.**', '**Attention layers.**', 'one score for every token in the vocabulary', '**Softmax**', '**Pick.**'], 'stacking'],
     ['teach-left-out', 'left-out', ['**Positional information.**', '**Query, key and value weights.**', '**Normalisation**', '**Feed-forward layers**']],
   ],
@@ -1653,7 +1790,7 @@ test('teach before you ask: the worked examples are right, and no generated ques
   never('training-in-practice', 'epoch-count', /\*\*12 examples\*\*|batches of \*\*2\*\*|\*\*300 epochs\*\*/, '12 examples, batches of 2, 300 epochs');
   const [crawl, burst] = [0, 1].map((i) => figureOf('training-in-practice', 'teach-curve-shapes', i));
   assert.deepEqual([crawl.type, crawl.static, crawl.rate, crawl.batch, burst.static, burst.rate, burst.batch], ['loss-curves', true, 0.005, 12, true, 0.5, 12]);
-  said('training-in-practice', 'teach-curve-shapes', 'a rate of 0.005: it crawls', 'a rate of 0.5: the loss leaves the chart at once');
+  said('training-in-practice', 'teach-curve-shapes', 'a rate of 0.005 and misses the goal', 'a rate of 0.5 the loss goes off the chart');
   const slow = trainRun({ rate: crawl.rate, batch: 12 }); const slowFacts = summarize(slow, H.LAB.goal);
   assert.ok(!slowFacts.diverged && !slowFacts.spiked && slowFacts.bumps === 0 && slowFacts.reached == null, 'a rate of 0.005 is smooth, and too slow to reach the goal');
   assert.ok(slow.train[300] < slow.train[250] && slow.train[250] < slow.train[200], '"still falling when training ends"');
@@ -1681,7 +1818,15 @@ test('teach before you ask: the worked examples are right, and no generated ques
   said('embeddings', 'teach-cosine', 'u = (3, 4) and v = (8, 6)', '3 \\times 8 + 4 \\times 6 = 48', '\\sqrt{3^2 + 4^2} = 5', '\\sqrt{8^2 + 6^2} = 10', '48 \\div (5 \\times 10) = 0.96');
   const arrows = figureOf('embeddings', 'teach-cosine');
   assert.deepEqual([arrows.static, arrows.vectors.map((a) => [a.x, a.y]), arrows.pair], [true, [u, v], ['u', 'v']]);
-  for (let seed = 1; seed <= SEEDS; seed++) for (const vec of vectorsIn(resolveStep(raw('embeddings', 'cosine-gen'), makeRng(seed * 6007 + 3), 'cosine-gen').text)) near(norm(vec), 5, 1e-12, 'the generated vectors all have length 5; the example has one of length 10');
+  const pairs = new Set();
+  for (let seed = 1; seed <= SEEDS; seed++) {
+    const vectors = vectorsIn(resolveStep(raw('embeddings', 'cosine-gen'), makeRng(seed * 6007 + 3), 'cosine-gen').text);
+    const lengths = vectors.map(norm);
+    assert.notDeepEqual(lengths, [5, 10], 'a generated pair never repeats the worked example');
+    pairs.add(lengths.join('/'));
+  }
+  assert.equal(pairs.size, 5);
+  never('embeddings', 'learned', /starts at \*\*3\*\*\. The two uses/, 'the worked update');
   assert.equal(MAP.length * MAP[0].at.length, 24);
   assert.deepEqual(tableRows(fixed('embeddings', 'teach-table').text).slice(1, 4), ['cat', 'dog', 'kitten'].map((word) => [word, ...at(word).map(String)]));
   said('embeddings', 'teach-table', '12 rows and 2 columns', '12 \\times 2 = 24');

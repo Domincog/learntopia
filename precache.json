@@ -1,5 +1,5 @@
 {
- "version": "1600fb8b97c4",
+ "version": "8c856398bf0f",
  "files": [
   "./",
   "assets/body/back.js",
@@ -708,7 +708,6 @@
   "src/widgets/null-sim.js",
   "src/widgets/number-line.js",
   "src/widgets/op-machine.js",
-  "src/widgets/orbit-cannon.js",
   "src/widgets/outbreak-sim.js",
   "src/widgets/overfit-lab.js",
   "src/widgets/paced-breathing.js",
@@ -751,6 +750,7 @@
   "src/widgets/sales-funnel.js",
   "src/widgets/sample-means.js",
   "src/widgets/sampler.js",
+  "src/widgets/satellite-orbit.js",
   "src/widgets/scale-shape.js",
   "src/widgets/scatter-fit.js",
   "src/widgets/schedule-lab.js",

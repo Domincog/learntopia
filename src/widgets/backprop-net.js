@@ -57,6 +57,24 @@ addStyles('backprop-net', `
   .widget-backprop-net .bn-msg.is-good { color: var(--green-text); }
   .widget-backprop-net .bn-legend { text-align: center; font-size: var(--fs-sm); color: var(--ink-2); font-weight: 600; }
   .widget-backprop-net .bn-legend i { display: inline-block; width: 1.5em; height: 1em; vertical-align: -0.12em; margin-right: 0.3em; border-radius: 6px; border: 2px solid var(--orange); background: var(--orange-soft); }
+  .widget-backprop-net .bn-values, .widget-backprop-net .bn-context {
+    text-align: left; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; line-height: 1.55;
+  }
+  .widget-backprop-net .bn-context {
+    display: flex; flex-wrap: wrap; column-gap: var(--s4);
+    background: var(--surface); border-left: 3px solid var(--edge); padding: var(--s2) var(--s3);
+  }
+  .widget-backprop-net .bn-context strong { white-space: nowrap; }
+  .widget-backprop-net .bn-context:empty { display: none; }
+  .widget-backprop-net .bn-values summary {
+    font-weight: 700; cursor: pointer; padding: var(--s2) 0; min-height: 44px;
+  }
+  .widget-backprop-net .bn-values summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+  .widget-backprop-net .bn-values dl { margin: 0; }
+  .widget-backprop-net .bn-values dl > div {
+    display: flex; justify-content: space-between; gap: var(--s2); border-top: 1px solid var(--edge); padding: 0.2em 0;
+  }
+  .widget-backprop-net .bn-values dd { margin: 0; font-weight: 700; }
   .widget-backprop-net .bn-sub { font-size: 0.7em; }
 `);
 
@@ -223,7 +241,62 @@ export default function create(spec, env) {
     gbA: { x: SPOT.bA.x + 62, y: SPOT.bA.y - 5 }, gbB: { x: SPOT.bB.x + 62, y: SPOT.bB.y - 5 }, gc: { x: SPOT.c.x + 62, y: SPOT.c.y - 5 },
   };
 
+  // Keep the numbers available at text size as well as on the overview diagram.
+  // A hidden or unanswered value must never be printed in either representation.
+  const context = h('div.bn-context');
+  const entries = h('dl');
+  const numbers = h('details.bn-values', h('summary', 'Network in numbers'), entries);
+  if (!env.compact) fr.el.insertBefore(numbers, fr.readouts);
   const visible = (key) => given.has(key) || filled.has(key) || (isStatic && ask.includes(key) && spec.reveal === true);
+
+  function describe(w, f, g, cur, places) {
+    const rows = [['Input x₁', fmt(x[0])], ['Input x₂', fmt(x[1])], ['Target', fmt(target)]];
+    for (const key of WEIGHTS) {
+      const name = WEIGHT_NAMES[key];
+      rows.push([name.includes('bias') ? name : `Weight ${name}`, fmt(w[key], places)]);
+    }
+    for (const key of FORWARD) if (visible(key)) rows.push([NAMES[key], fmt(f[key], places)]);
+    for (const key of BACKWARD) if (visible(key)) rows.push([NAMES[key] + (nudged ? ' before nudge' : ''), fmt(g[key])]);
+    if (!env.compact) entries.replaceChildren(...rows.map(([label, value]) => h('div', h('dt', label), h('dd', value))));
+    const description = rows.map(([label, value]) => `${label}: ${value}.`);
+    if (cur) description.push(`Asked for now: ${NAMES[cur]}.`);
+    svg.setAttribute('aria-label', [spec.alt, ...description].filter(Boolean).join(' '));
+
+    // Bring the known values in this part of the diagram next to the entry box.
+    // Preserve the distinction between a weight, its input and its gradient.
+    const known = [];
+    const pair = (label, value) => known.push(h('span', label, h('strong', ` = ${fmt(value, places)}`)));
+    const add = (key, label) => {
+      if (visible(key)) pair(label, (key.startsWith('g') ? g : f)[key]);
+    };
+    if (cur === 'y' || cur === 'L' || ['gy', 'gc', 'gv1', 'gv2'].includes(cur)) {
+      add('hA', 'A output');
+      add('hB', 'B output');
+      pair('weight A → y', w.v1);
+      pair('weight B → y', w.v2);
+      pair('bias', w.c);
+      add('y', 'y');
+      pair('target', target);
+      add('gy', 'gradient at y');
+    } else if (cur) {
+      const unit = cur.includes('A') ? 'A' : 'B';
+      if (cur.startsWith('gh') || cur.startsWith('gz')) {
+        add('gy', 'gradient at y');
+        pair(`weight ${unit} → y`, w[unit === 'A' ? 'v1' : 'v2']);
+        add(`gh${unit}`, `gradient at ${unit}’s output`);
+      } else {
+        pair('x₁', x[0]);
+        pair('x₂', x[1]);
+        pair(`weight x₁ → ${unit}`, w[`w${unit}1`]);
+        pair(`weight x₂ → ${unit}`, w[`w${unit}2`]);
+        pair(`bias of ${unit}`, w['b' + unit]);
+        add(`gz${unit}`, `gradient at ${unit}’s score`);
+      }
+      add(`z${unit}`, `score of ${unit}`);
+      add(`h${unit}`, `output of ${unit}`);
+    }
+    context.replaceChildren(...known);
+  }
 
   function draw() {
     const w = shownWeights();
@@ -308,13 +381,8 @@ export default function create(spec, env) {
       gLabels.appendChild(text('fig-label text-orange', p.x, p.y + 5, label, asked && !hot ? { opacity: 0.5 } : {}));
     }
 
-    const st = getState();
-    const said = [`Inputs ${fmt(x[0])} and ${fmt(x[1])}, target ${fmt(target)}.`];
-    for (const key of FORWARD) if (visible(key)) said.push(`${NAMES[key]}: ${fmt(f[key], places)}.`);
-    for (const key of BACKWARD) if (visible(key)) said.push(`${NAMES[key]}: ${fmt(g[key])}.`);
-    if (cur) said.push(`Asked for now: ${NAMES[cur]}.`);
-    svg.setAttribute('aria-label', `${spec.alt ? `${spec.alt} ` : ''}${said.join(' ')}`);
-    return st;
+    describe(w, f, g, cur, places);
+    return getState();
   }
 
   /* ------------------------------------------------------- asking blanks */
@@ -324,16 +392,19 @@ export default function create(spec, env) {
   input.dataset.keys = 'own';
   const enter = button('Enter', () => submit(), { variant: 'primary' });
   const msg = h('div.bn-msg', { 'aria-live': 'polite' });
-  const legend = h('div.bn-legend', h('i'), 'gradient: how fast the loss changes when that number goes up');
+  const legend = h('div.bn-legend', h('i'), nudgeDef ? 'gradients before the nudge' : 'gradient of the loss');
   const showsGradients = [...given, ...ask].some((key) => BACKWARD.includes(key));
   if (!env.compact && showsGradients) fr.el.insertBefore(legend, fr.readouts);
   if (!isStatic && ask.length) {
     askBox.append(askLabel, input, enter);
+    fr.el.insertBefore(context, fr.readouts);
     fr.el.insertBefore(askBox, fr.readouts);
     fr.el.insertBefore(msg, fr.readouts);
     inputSeq += 1;
     input.id = `bn-in-${inputSeq}`;
     askLabel.setAttribute('for', input.id);
+    context.id = `bn-context-${inputSeq}`;
+    input.setAttribute('aria-describedby', context.id);
     input.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); submit(); } });
     input.addEventListener('input', () => askBox.classList.remove('is-wrong'));
   }
@@ -357,7 +428,7 @@ export default function create(spec, env) {
     const cur = current();
     if (!cur) return;
     const value = parseNumber(input.value);
-    if (!Number.isFinite(value)) { msg.className = 'bn-msg'; msg.textContent = 'Type a number, then press Enter.'; return; }
+    if (!Number.isFinite(value)) { msg.className = 'bn-msg'; msg.textContent = 'Type a number, then press Enter.'; env.announce(msg.textContent); return; }
     const truth = { ...forward(weights, x, target), ...backward(weights, x, target) }[cur];
     if (Math.abs(value - truth) <= tolerance + 1e-12) {
       filled.add(cur);

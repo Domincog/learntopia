@@ -42,9 +42,9 @@ export default {
       mode: 'predict',
       title: 'Three times better?',
       text: `
-        An advert for the phone company NewWave shows this chart of customer satisfaction. (It is invented, but you have seen adverts like it.)
+        A phone company compares satisfaction scores in this fictional advert. NewWave’s bar is three times as tall as its rival’s.
 
-        The NewWave bar is three times as tall as its rival's. **How much larger is NewWave's score really?**
+        **How much larger is the score itself?**
       `,
       figure: advert({ base: 95, locked: true, readouts: false, alt: 'A bar chart whose axis starts at 95. Rival: 96 percent. NewWave: 98 percent.' }),
       shuffle: false,
@@ -54,18 +54,17 @@ export default {
         { text: 'About 2% larger', correct: true },
       ],
       explain: `
-        Read the numbers, not the bars: 98% against 96%. NewWave's score is about 2% larger.
+        The gap between 98% and 96% is **2 percentage points**. Relative to 96%, that’s 2 divided by 96, or about **2% more**.
 
-        The bars look so different because the axis starts at 95 instead of 0. You are only shown the very tips of two tall bars.
-        Every number on the chart is true, and the picture still misleads. This lesson is a tour of such tricks.
+        Look at where the bars begin. The chart shows only what’s above 95%.
       `,
     },
     {
       id: 'teach-bars',
       type: 'info',
-      title: 'How a bar says its number',
+      title: 'What sets the bar height?',
       text: r`
-        A bar says its number with its **height**, measured from where the axis starts.
+        Here each bar’s **height** is measured from where the axis starts.
 
         :::example The advert
         Its axis starts at 95.
@@ -88,7 +87,7 @@ export default {
       type: 'interact',
       title: 'Now you are the advertiser',
       text: `
-        Here is the honest version again, with the axis starting at 0.
+        Both scores are fixed. The axis starts at zero.
 
         **Move the start of the axis until the NewWave bar is drawn exactly twice as tall as its rival's.**
       `,
@@ -114,13 +113,9 @@ export default {
       type: 'info',
       title: 'The truncated axis',
       text: `
-        An axis that does not start at zero is called **truncated**. On a bar chart it is poison, because a bar says its number with its *length*. Cut the bottom off, and the lengths lie.
+        When the bottom of the scale is cut off, the axis is **truncated**. To compare amounts by bar length, use **zero as the baseline**. Otherwise a small difference in scores can make one bar look several times as long.
 
-        :::key
-        **Bars must start at zero.** Before comparing any shapes, read the numbers on the axis.
-        :::
-
-        Line charts are different: zooming in on the interesting part of a line is often fine. But the same warning applies. A zoomed-in axis makes small wiggles look like cliffs, so read the scale first.
+        In a line chart you usually compare changes in position. Zooming in can help you see a small change, such as a temperature rising from 20 to 21 °C. Check the tick labels before describing how large that change is.
       `,
     },
     {
@@ -143,9 +138,9 @@ export default {
         const pct = round((b / a - 1) * 100, 0);
         return {
           text: `
-            ${scene.what}. The axis of the bar chart starts at **${base}**, not at 0.
+            ${scene.what}. The axis of the bar chart starts at **${base}**.
 
-            **How many times as tall as the "${scene.a}" bar is the "${scene.b}" bar drawn?**
+            **How many times as tall is "${scene.b}" as "${scene.a}" on this chart?**
           `,
           figure: {
             type: 'axis-trick', mode: 'baseline', locked: true, readouts: false, base, top,
@@ -176,14 +171,14 @@ export default {
       text: `
         The sideways axis can be cropped too. Here are the burglaries recorded each year in Milltown, a made-up town, from 2000 to 2024.
 
-        A campaign wants a frightening headline. **Choose a stretch of at least three years in which burglaries rise by 15% or more.**
+        A campaign wants to report a rise of 15% or more. **Pick a window showing at least three annual counts** that would support the headline. Use the rounded percentage shown.
       `,
       widget: milltown({ alt: 'Line chart of burglaries in Milltown from 2000 to 2024, falling from 520 to 284 with a few short rises. Two handles choose which years are shown.' }),
       check: (s) => {
         if (s.span < 2) return 'That window shows only two years. Show at least three.';
         if (Math.round(s.percent) >= 15) return true;   // the readout shows whole percents, so judge what the learner sees
         if (s.percent <= 0) return `In this window burglaries ${s.percent === 0 ? 'do not change' : `fall by ${Math.round(-s.percent)}%`}. Look for a stretch where the line climbs.`;
-        return `Up by ${Math.round(s.percent)}%: not frightening enough. Start the window at the lowest point you can find.`;
+        return `Up by ${Math.round(s.percent)}%. Try starting at a lower count to reach 15%.`;
       },
       solution: { from: 2020, to: 2023 },
       hints: ['The lowest year on the whole chart is 2020. What happens if the window starts exactly there?'],
@@ -220,47 +215,39 @@ export default {
       text: 'Here is the whole record again. **Which headline is the fairest summary of these 25 years?**',
       figure: milltown({ locked: true, alt: 'Burglaries in Milltown: 520 in the year 2000, falling to a low of 242 in 2020, then 284 in 2024.' }),
       options: [
-        { text: 'Burglaries have almost halved since 2000, despite a recent rise', correct: true },
-        { text: 'Burglaries up 22% in three years', why: 'True for 2020 to 2023. But it starts the clock at the lowest point in 25 years and leaves out everything before.' },
-        { text: 'Burglaries at a record high', why: 'The record, 520, was in 2000. The latest figure is little more than half of that.' },
-        { text: 'Burglaries have hardly changed', why: 'From 520 down to 284 is a fall of about 45%. That is a big change.' },
+        { text: 'Burglaries down 45% since 2000, up since 2020', correct: true },
+        { text: 'Burglaries up 22% across the 25-year record', why: 'That compares 2020 with 2023. Check how many burglaries were recorded at the start of the series.' },
+        { text: 'Burglaries halved, with a new low in 2024', why: 'The low point came in 2020 with 242. In 2024 the count was 284.' },
+        { text: 'Burglaries down 45% with a fall every year', why: 'The overall change is right, but several years saw an increase. Look at the stretch from 2020 to 2023.' },
       ],
       columns: 1,
-      explain: 'From 520 to 284 is a fall of about 45%, and the last few years did see a rise. A fair summary gives the long view first and the recent twist second.',
+      explain: 'The count fell from 520 to 284, a drop of about 45%. The 2024 figure is still above the low of 242 in 2020, even though it fell from 296 in 2023.',
     },
     {
       id: 'pill',
       type: 'choice',
       title: 'Double what?',
       text: `
-        In 1995, a health warning in the United Kingdom said that a new kind of contraceptive pill **doubled** the risk of dangerous blood clots. Many women were frightened into stopping the pill.
+        A delivery firm reports that the chance of a parcel arriving damaged **doubled**. Last month 1 in every 7,000 parcels arrived damaged. This month it was 2 in every 7,000.
 
-        The numbers behind the warning: the risk rose from about 1 in 7,000 women to about 2 in 7,000.
-
-        **Which statement describes the very same change?**
+        **What’s the increase for the same number of parcels?**
       `,
       options: [
-        { text: 'About 1 extra case for every 7,000 women', correct: true },
-        { text: 'About 100 extra cases for every 7,000 women', why: '"100% more" means the old number once again on top. The old number was 1 case, so that is 1 more case, not 100.' },
-        { text: 'Half of the women taking the pill were affected', why: '"Doubled" compares the new risk with the old one. It says nothing about the risk being 50%.' },
-        { text: 'The risk rose to 2 in 100', why: 'Check the base: 2 in 7,000 is about 0.03%, far less than 2 in 100.' },
+        { text: '1 extra case for every 7,000 parcels', correct: true },
+        { text: '2 extra cases for every 7,000 parcels', why: 'Two is the new count. Subtract the one case per 7,000 in the previous month.' },
+        { text: '100 extra cases for every 7,000 parcels', why: 'A 100% increase adds the old count again. How large was that count?' },
+        { text: '1 extra case for every 3,500 parcels', why: 'One in 3,500 is the whole new rate. We need the difference between the rates.' },
       ],
       columns: 1,
-      explain: `
-        From 1 in 7,000 to 2 in 7,000 is one more case among 7,000 women. "Doubled" and "one extra case in 7,000" are both true: they describe the very same change.
-
-        When the starting number is tiny, "doubled" sounds far more dramatic than it is. Always ask: *double what?*
-      `,
+      explain: 'Per 7,000 parcels, 2 minus 1 gives **one extra case**. The rate doubled. How different would the impact be if the starting rate had been 100 in 7,000?',
     },
     {
       id: 'teach-relative',
       type: 'info',
       title: 'Relative and absolute change',
       text: `
-        There are two honest ways to report one change.
-
-        - The **relative** change compares the new risk with the old one: "doubled".
-        - The **absolute** change says what actually happens to people: "one extra case in 7,000".
+        - The **relative** change compares the new risk with the old one. Both 1 to 2 and 100 to 200 are increases of 100%.
+        - The **absolute** change subtracts the old rate from the new one. Per 7,000 parcels, the first increase means one extra damaged parcel and the second means 100 extra.
 
         | Headline | New risk |
         |---|---|
@@ -269,7 +256,7 @@ export default {
         | "up 50%" | the old risk plus half of it |
 
         :::example
-        "Raises the risk by 25%!" The small print: normally 8 in every 20,000 people.
+        Suppose 8 in every 20,000 parcels go missing. How many more go missing if the risk rises by 25%?
         A quarter of 8 is 2, so the risk goes from 8 to 10 in every 20,000: **2 extra cases**.
         :::
       `,
@@ -280,38 +267,35 @@ export default {
       review: true,
       gen: (rng) => {
         const scene = rng.pick([
-          { cause: 'Night shifts', many: true, verb: 'work night shifts', ill: 'a rare sleep disorder' },
-          { cause: 'A popular painkiller', many: false, verb: 'take the painkiller', ill: 'a rare stomach bleed' },
-          { cause: 'A common food colouring', many: false, verb: 'eat the colouring', ill: 'a rare allergy' },
-          { cause: 'Daily energy drinks', many: true, verb: 'have a daily energy drink', ill: 'a rare heart rhythm problem' },
+          { event: 'late delivery', unit: 'orders' },
+          { event: 'a double booking', unit: 'reservations' },
+          { event: 'a faulty screen', unit: 'tablets' },
+          { event: 'a leak', unit: 'bottles' },
         ]);
         const size = rng.pick([1000, 10000, 100000]);
         const factor = rng.pick([2, 2, 3, 1.5]);
         const base = factor === 1.5 ? rng.pick([2, 4, 6]) : rng.int(1, 5);
         const now = base * factor;
-        const es = scene.many ? '' : 's';
-        const headline = factor === 2 ? `${scene.cause} double${es} the risk of ${scene.ill}!`
-          : factor === 3 ? `${scene.cause} triple${es} the risk of ${scene.ill}!`
-            : `${scene.cause} raise${es} the risk of ${scene.ill} by 50%!`;
+        const headline = factor === 2 ? `Risk of ${scene.event} doubles`
+          : factor === 3 ? `Risk of ${scene.event} triples`
+            : `Risk of ${scene.event} up 50%`;
         const share = factor === 2 ? '100%' : factor === 3 ? '200%' : '50%';
         return {
           text: `
-            Imagine this headline: **"${headline}"**
+            A fictional company report carries this headline: **"${headline}"**.
 
-            The small print: ${scene.ill} normally affects ${base} in every ${thousands(size)} people.
-
-            **Among ${thousands(size)} people who ${scene.verb}, how many *extra* cases does the headline amount to?**
+            The previous rate was ${base} in every ${thousands(size)} ${scene.unit}. For the same number of ${scene.unit}, **how many extra cases does the new rate imply?**
           `,
           answer: now - base,
           unit: 'extra cases',
           wrong: [
-            [now, `${now} is the new total. ${base} of those cases would have happened anyway, so subtract them.`],
-            [size * (factor - 1), `The headline compares the new risk with the old risk of ${base} in ${thousands(size)}. It does not apply to everybody.`],
+            [now, `${now} is the new total. The original rate already included ${base} per ${thousands(size)}. Subtract that baseline.`],
+            [size * (factor - 1), `The headline compares the new risk with the old risk of ${base} in ${thousands(size)}. Apply the multiplier to ${base}.`],
           ],
-          hints: [`First find the new number of cases per ${thousands(size)} people.`, `The risk goes from ${base} to ${now} in ${thousands(size)}. How many more is that?`],
+          hints: [`First find the new number of cases per ${thousands(size)} ${scene.unit}.`, `The risk goes from ${base} to ${now} in ${thousands(size)}. How many more is that?`],
           explain: `
             The risk goes from ${base} to ${now} in every ${thousands(size)}: **${now - base} extra ${now - base === 1 ? 'case' : 'cases'}**.
-            "${share} more" is the relative change. ${now - base} in ${thousands(size)} is the absolute change, and it is the one that tells you how worried to be.
+            "${share} more" is the relative change. The absolute increase is ${now - base} in ${thousands(size)} ${scene.unit}.
           `,
         };
       },
@@ -342,16 +326,15 @@ export default {
       explain: `
         Staff went from 1,000 to 1,010: ten more people, or **1%**. Revenue went from 20 to 80 million: four times as much.
 
-        The lines only travel together because each has its own, separately chosen axis. With two axes, any two rising lines can be made to overlap, or to cross wherever the designer likes.
+        Each line has its own scale. To compare growth on one scale, start both series at 100. By 2024 staff reaches 101 and revenue reaches 400.
       `,
     },
     {
       id: 'simpson',
-      type: 'choice',
-      stretch: true,
-      title: 'The average that points the wrong way',
+      type: 'info',
+      title: 'When the total reverses the pattern',
       text: `
-        Two hospitals treat the same illness. (The numbers are invented.) Overall, Hospital B looks far better: 80% of its patients recovered, against 59% at Hospital A.
+        In this invented table, Hospital B has the higher overall recovery rate. 80% of its patients recovered, against 59% at Hospital A. Compare patients **within each row**.
 
         | Recovered | Hospital A | Hospital B |
         |---|:---:|:---:|
@@ -359,55 +342,84 @@ export default {
         | Severe cases | 40 of 80 | 8 of 20 |
         | **All patients** | **59 of 100** | **80 of 100** |
 
-        You are about to be admitted. **Which hospital gives you the better chance?**
-      `,
-      options: [
-        { text: 'Hospital A, whether your case is mild or severe', correct: true },
-        { text: 'Hospital B: 80% beats 59%', why: 'Look at the rows above the total. Take the mild cases, then the severe cases: which hospital has the higher recovery rate each time?' },
-        { text: 'Hospital B if your case is severe, Hospital A if it is mild', why: 'Check the severe row: 40 of 80 is 50% at Hospital A, while 8 of 20 is only 40% at Hospital B.' },
-        { text: 'It makes no difference', why: 'It does. Work out the recovery rate in each row, for each hospital.' },
-      ],
-      columns: 1,
-      hints: ['Turn each cell into a percentage: 19 of 20 is 95%, 72 of 80 is 90%, and so on.'],
-      explain: `
-        Hospital A is better for mild cases (95% against 90%) *and* for severe cases (50% against 40%).
+        For mild cases, divide 19 by 20 and 72 by 80. A recorded 95% and B recorded 90%. For severe cases, 40 out of 80 gives A 50%, against 40% for B.
 
-        Its overall figure is worse only because it takes on far more severe cases: 80 of its 100 patients, against 20 at Hospital B.
-        A total over a mixed group can point the opposite way from every group inside it. This is **Simpson's paradox**, and it has turned up in real studies of medical treatments and of university admissions.
+        A had a higher rate in **both** groups, yet treated many more severe cases. The different mix reverses the comparison in the total. This is **Simpson’s paradox**.
+
+        We can describe these patients. We don’t know how the same patients would have done at the other hospital.
       `,
+    },
+    {
+      id: 'compare-routes',
+      type: 'fill',
+      stretch: true,
+      review: true,
+      gen: (rng) => {
+        const short = rng.pick([80, 85, 90]);
+        const long = rng.pick([30, 35, 40]);
+        const gap = rng.pick([5, 10]);
+        const route = (n, add) => {
+          const near = n * (short + add) / 100;
+          const far = (100 - n) * (long + add) / 100;
+          return [near, n, far, 100 - n, near + far];
+        };
+        // Sometimes the routes are mixed equally. Always choosing the
+        // opposite of the overall leader should not pass this review.
+        const mixed = rng.bool();
+        const [a, b] = rng.shuffle([route(20, gap), route(mixed ? 80 : 20, 0)]);
+        const higher = a[2] / a[3] > b[2] / b[3] ? 'A' : 'B';
+        const overall = a[4] > b[4] ? 'A' : 'B';
+        const pick = (key) => key === 'A' ? '*A|B' : 'A|*B';
+        const pct = (row, index) => 100 * row[index] / row[index + 1];
+        return {
+          text: `
+            Two couriers report how often they delivered on time. Compare the **rates** for the two types of route, then compare the totals.
+
+            | On time | A | B |
+            |---|:---:|:---:|
+            | Short | ${a[0]} of ${a[1]} | ${b[0]} of ${b[1]} |
+            | Long | ${a[2]} of ${a[3]} | ${b[2]} of ${b[3]} |
+            | All | ${a[4]} of 100 | ${b[4]} of 100 |
+          `,
+          template: `Long routes: A [[${pct(a, 2)}]]%, B [[${pct(b, 2)}]]%.\n\nHigher rate on short routes: [[${pick(higher)}]].\n\nHigher rate overall: [[${pick(overall)}]].`,
+          hints: ['Divide the on-time count by the number of deliveries in that cell, then multiply by 100.', 'The last row combines every delivery. The two couriers may have different proportions of short routes.'],
+          explain: `
+            On long routes the rates are ${pct(a, 2)}% for A and ${pct(b, 2)}% for B. On short routes they are ${pct(a, 0)}% for A and ${pct(b, 0)}% for B. ${higher} leads on both.
+
+            ${mixed
+              ? `Yet ${overall} leads overall. It handled 80 short routes out of 100. The other courier handled just 20. Both couriers are more often on time on short routes.`
+              : `Each courier handled 20 short routes and 80 long ones. With this matching mix, ${higher} also leads overall.`}
+          `,
+        };
+      },
     },
     {
       id: 'checklist',
       type: 'info',
-      title: 'Six questions for any chart or statistic',
+      title: 'Six checks before sharing a chart',
       text: `
-        You now have a toolkit from this whole course. Before you believe a number, ask:
-
-        1. **Where does the axis start?** Read the scale before the shapes.
-        2. **Why these years?** What happened before and after?
-        3. **Percent of what?** Ask for the actual numbers behind "doubled" or "up 50%".
-        4. **Which average, and who is in it?** A mean can hide a long tail; a total can hide its groups.
-        5. **Who was asked, and how were they chosen?** A biased sample stays biased, however big.
-        6. **Is this a cause, or just a pattern?** Look for a third factor first.
-
-        :::tip
-        Being fooled is not about being bad at maths. It is about not asking. Now you know what to ask.
-        :::
+        1. **Where does the axis start?** If there are two lines, do they share a scale?
+        2. **Why these years?** Check what happened before and after.
+        3. **Percent of what?** Find the original count and the size of the group.
+        4. **Which average?** A few high values can shift a mean. Combining groups can reverse a comparison.
+        5. **Who was asked?** Check the list and who replied.
+        6. **What could cause both?** Look for a shared cause before acting on a link.
       `,
     },
     {
       id: 'questions',
       type: 'match',
       review: true,
-      text: 'Each trick is defused by one simple question. Match them up.',
+      text: 'Match each claim to the evidence you would ask for first.',
       pairs: [
-        ['Bars that begin at 95 instead of 0', 'Where does the axis start?'],
-        ['A chart that begins in the most convenient year', 'What happened before that?'],
-        ['"Risk doubles!" with no numbers given', 'Double what?'],
-        ['Two lines, each with its own scale', 'Do they share an axis?'],
-        ['One average over very different groups', 'What about each group?'],
+        ['“Our bar is twice as high.”', 'Scale and baseline'],
+        ['“Our best growth since last winter.”', 'A longer time series'],
+        ['“The risk has tripled.”', 'Starting rate per thousand'],
+        ['“Nine in ten readers agree.”', 'How respondents were selected'],
+        ['“Our overall recovery rate is higher.”', 'Rates by severity'],
+        ['“A tracker made owners exercise more.”', 'Exercise habits before purchase'],
       ],
-      explain: 'None of these tricks needs a single false number. Each one works by choosing what you see: part of an axis, part of the timeline, a "doubled" without the number that was doubled, or a total without its parts.',
+      explain: 'For the tracker claim, the missing evidence is timing. If the owners already exercised more before buying, the tracker may have changed very little.',
     },
     {
       id: 'reflect',
@@ -430,5 +442,5 @@ export default {
     '"Doubled" is a **relative** change. Ask for the **absolute** numbers: double what?',
     'An overall figure can hide, or even reverse, what happens inside each group.',
   ],
-  next: 'That is the end of the course. You can now choose the right average, describe spread and shape, read a scatter plot without assuming a cause, judge a sample, and question a chart. Next on the path is Probability II: Random Variables. Statistical Inference, after it, builds on this course and on Probability & Chance. The review queue will bring these ideas back just before you forget them.',
+  next: 'How many heads might you get in ten tosses? In Probability II you’ll build a distribution of possible counts. In Statistical Inference you’ll use one to judge a claim.',
 };

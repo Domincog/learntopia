@@ -268,9 +268,11 @@ export default function create(spec, env) {
     for (const btn of drawBtns) btn.disabled = readOnly || full;
     if (resetBtn) resetBtn.disabled = readOnly || !pile.count;
     const [mSeen] = statsOf(pile);
+    const theoretical = spec.spreads === 'exact' ? ` Theoretical standard error ${num(se, 2)}${unit}.` : '';
+    const latest = !isStatic && pile.last ? ` Last sample average ${num(pile.last.mean)}${unit}.` : '';
     svg.setAttribute('aria-label', `${spec.alt ? `${spec.alt} ` : ''}Population: ${names[shape]}, mean ${num(pop.mean)}, standard deviation ${num(pop.sd)}. `
-      + `Sample size ${n}. ${pile.count} ${pile.count === 1 ? 'sample' : 'samples'} drawn`
-      + (mSeen != null ? `; their averages have mean ${num(mSeen)} and standard deviation ${num(sdSeen, 2)}.` : '.'));
+      + `Sample size ${n}. ${pile.count} ${pile.count === 1 ? 'sample' : 'samples'} drawn.${latest}${theoretical}`
+      + (mSeen != null ? ` Simulated averages have mean ${num(mSeen)} and standard deviation ${num(sdSeen, 2)}.` : ''));
   }
 
   /* -------------------------------------------------------------- controls */

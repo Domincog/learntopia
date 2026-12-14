@@ -67,8 +67,8 @@ export default {
       type: 'info',
       title: 'Acceleration',
       text: r`
-        That steady gain has a name. **Acceleration** is how fast the velocity
-        changes:
+        Every second the ball gains the same amount of velocity. **Acceleration**
+        measures how quickly velocity changes. For the whole interval, use
 
         $$ a = \frac{\text{change in velocity}}{\text{time taken}} $$
 
@@ -77,7 +77,7 @@ export default {
         time and a steady acceleration draws a straight line.
 
         :::example
-        A bus speeds up from 5 m/s to 20 m/s in 6 s.
+        A bus speeds up steadily from 5 m/s to 20 m/s in 6 s.
 
         - Change in velocity: $20 - 5 = 15$ m/s
         - Time taken: 6 s
@@ -149,22 +149,24 @@ export default {
       type: 'info',
       title: 'Reading a velocity–time graph',
       text: r`
-        On this kind of graph the height is the **velocity**, and the slope is
-        the **acceleration**.
+        Look at the label on the vertical axis. Now the height gives
+        **velocity** and the slope gives **acceleration**.
 
-        - Line **climbing**: speeding up. Positive acceleration.
-        - Line **falling**: slowing down. Negative acceleration.
-        - Line **flat**: the velocity is not changing. Zero acceleration and a
-          steady speed. It is at rest only if the line sits at 0.
+        - A **climbing** line means positive acceleration.
+        - A **falling** line means negative acceleration.
+        - A **flat** line means zero acceleration and steady speed.
+          The object is at rest only if the line sits at 0.
 
         :::example
-        The line runs from (0 s, 18 m/s) to (6 s, 6 m/s).
-
-        - Change in velocity: $6 - 18 = -12$ m/s
-        - Time taken: 6 s
-
-        So $a = \frac{-12}{6} = -2 \text{ m/s}^2$.
+        The graph goes from 18 m/s to 6 m/s in 6 s. The change is
+        $6 - 18 = -12$ m/s. Divide by 6 s to get $a = -2 \text{ m/s}^2$.
+        The line gets closer to zero, so the object **slows down**.
         :::
+
+        Now imagine a cart reversing. Its velocity goes from −2 to −6 m/s
+        in 2 s. The change is $-6 - (-2) = -4$ m/s. The acceleration is
+        again −2 m/s². This time the line gets **farther from zero**.
+        The cart speeds up from 2 to 6 m/s while moving backwards.
       `,
       figure: {
         type: 'ramp-roll', scene: 'none', static: true, a: -2, v0: 18, duration: 6, length: 80, vMax: 20,
@@ -185,12 +187,12 @@ export default {
         const v0 = slowing ? low + mag * T : low;
         const v1 = slowing ? low : low + mag * T;
         const a = slowing ? -mag : mag;
-        const vMax = Math.max(v0, v1) <= 10 ? 10 : Math.max(v0, v1) <= 16 ? 16 : 24;
+        const vMax = Math.ceil((Math.max(v0, v1) + 2) / 4) * 4;
         return {
           text: `This is the velocity–time graph of a ${rng.pick(['bus', 'scooter', 'lorry', 'motorbike'])} on a straight road. **What is its acceleration?**`,
           figure: {
             type: 'ramp-roll', scene: 'none', static: true, a, v0, duration: T, vMax,
-            points: [{ t: 0, v: v0, label: `(0 s, ${v0} m/s)`, above: !slowing ? v0 > vMax * 0.3 : false }, { t: T, v: v1, label: `(${T} s, ${v1} m/s)`, above: slowing ? true : undefined }],
+            points: [{ t: 0, v: v0, label: `(0 s, ${v0} m/s)`, above: slowing }, { t: T, v: v1, label: `(${T} s, ${v1} m/s)`, above: !slowing }],
             alt: `A straight line on a velocity–time graph from ${v0} metres per second at 0 seconds to ${v1} metres per second at ${T} seconds.`,
           },
           answer: a,
@@ -198,35 +200,43 @@ export default {
           wrong: [
             [-a, slowing ? 'The size is right, but the velocity is *falling*. That makes the acceleration negative.' : 'The velocity is rising, so the acceleration is positive.'],
             [v1 - v0, 'That is the whole change in velocity. Divide it by the time it took.'],
-            [v1 / T, 'Use the *change* in velocity, not just the final velocity.'],
+            ...(v0 === 0 ? [] : [[v1 / T, 'Find how much the velocity changed before dividing by the time.']]),
           ],
           hints: [
             'Acceleration is the slope: change in velocity ÷ time taken.',
             r`The velocity changes by $${v1} - ${v0} = ${v1 - v0}$ m/s in ${T} s.`,
           ],
-          explain: r`The velocity changes by $${v1} - ${v0} = ${v1 - v0}$ m/s in ${T} s, so $a = \frac{${v1 - v0}}{${T}} = ${a} \text{ m/s}^2$.${slowing ? ' Negative: it is slowing down.' : ''}`,
+          explain: r`The velocity changes by $${v1} - ${v0} = ${v1 - v0}$ m/s in ${T} s, so $a = \frac{${v1 - v0}}{${T}} = ${a} \text{ m/s}^2$.${slowing ? ' The velocity falls towards zero, so the vehicle slows down.' : ''}`,
         };
       },
     },
     {
       id: 'flat-line',
-      type: 'choice',
+      keyboard: 'full',
+      type: 'fill',
       review: true,
       gen: (rng) => {
-        const v = rng.pick([4, 6, 8, 12]);
+        const sign = rng.pick([-1, 1]);
+        const v0 = rng.pick([2, 6, 10]) * sign;
+        const v1 = rng.pick([2, 6, 10]) * sign;
+        const a = (v1 - v0) / 4;
+        const speeds = ['falls', 'stays constant', 'rises'];
+        const change = Math.sign(Math.abs(v1) - Math.abs(v0));
+        const options = speeds.map((s, i) => (i === change + 1 ? '*' : '') + s);
+        const reason = change === 0
+          ? `The velocity stays at ${v0} m/s. The cart keeps moving at ${Math.abs(v0)} m/s.`
+          : `The line ends ${change > 0 ? 'farther from' : 'closer to'} zero. The speed goes from ${Math.abs(v0)} to ${Math.abs(v1)} m/s.`;
         return {
-          text: 'Careful, this is a **velocity**–time graph. What is the object doing?',
+          text: 'A cart moves along a straight track. Motion to the right counts as positive. Read this velocity–time graph.',
           figure: {
-            type: 'ramp-roll', scene: 'none', static: true, a: 0, v0: v, duration: 5, vMax: v <= 8 ? 10 : 16,
-            alt: `A flat horizontal line on a velocity–time graph at ${v} metres per second.`,
+            type: 'ramp-roll', scene: 'none', static: true, a, v0, duration: 4,
+            vMin: sign < 0 ? -12 : 0, vMax: sign < 0 ? 0 : 12, vStep: 2,
+            points: [{ t: 0, v: v0 }, { t: 4, v: v1 }],
+            alt: `Velocity against time. A straight line joins ${v0} metres per second at 0 seconds to ${v1} metres per second at 4 seconds.`,
           },
-          options: [
-            { text: `Moving at a steady ${v} m/s`, correct: true },
-            { text: 'Standing still', why: `A flat line means "no change". On this graph the thing that is not changing is the *velocity*, and it is ${v} m/s, not zero.` },
-            { text: 'Speeding up steadily', why: 'Speeding up would make the velocity line climb. This one stays level.' },
-            { text: 'Slowing down', why: 'Slowing down would make the velocity line fall towards zero.' },
-          ],
-          explain: `The velocity stays at ${v} m/s the whole time: steady motion, zero acceleration. Only on a *position*–time graph does a flat line mean "at rest".`,
+          template: `Its acceleration is [[${a}]] m/s². Its speed [[${options.join('|')}]].`,
+          hints: ['Subtract the starting velocity from the final velocity. For speed, compare the distances from the zero line.', `The velocity changes by ${v1 - v0} m/s in 4 s. How much per second?`],
+          explain: `The change in velocity is ${v1} − ${v0 < 0 ? `(${v0})` : v0} = ${v1 - v0} m/s. In 4 s that gives ${a} m/s². ${reason}`,
         };
       },
     },
@@ -235,8 +245,8 @@ export default {
       type: 'info',
       title: 'Starting from rest',
       text: r`
-        Start from rest, and every second adds the same amount of velocity.
-        So after a time $t$ the velocity is
+        With **constant acceleration** each second adds the same amount
+        to the velocity. If the starting velocity is zero, after time $t$ we get
 
         $$ v = a \times t $$
 
@@ -455,9 +465,9 @@ export default {
   ],
   recap: [
     '**Acceleration** is how fast the velocity changes: change in velocity ÷ time, in m/s².',
-    'On a velocity–time graph it is the slope. Slowing down is a negative slope.',
+    'On a velocity–time graph the slope gives acceleration. Moving closer to zero means slowing down, even if the line slopes up.',
     'Starting from rest with steady acceleration, $v = at$ and the distances grow like 1, 4, 9, 16.',
-    'Without air, everything falls with the same acceleration: about 10 m/s², whatever its mass.',
+    'In free fall near Earth’s surface, the acceleration is about 10 m/s² downwards, whatever the mass.',
   ],
   next: 'Next: what makes a velocity change in the first place?',
 };

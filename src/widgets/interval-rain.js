@@ -43,6 +43,7 @@ import { frame, button, hue, s, h, clamp, tidy, formatNumber, niceStep, ticks, c
 import { play } from '../core/audio.js';
 
 addStyles('interval-rain', `
+  .widget-interval-rain .ir-summary { text-align: center; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
   .widget-interval-rain .ir-pick { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s2); }
   .widget-interval-rain .ir-pick-label { font-size: var(--fs-sm); font-weight: 700; color: var(--ink-2); }
   .widget-interval-rain .ir-pick .btn[aria-pressed='true'] { --btn-bg: var(--ink); --btn-fg: var(--paper); }
@@ -60,6 +61,8 @@ const H = 330;
 
 export default function create(spec, env) {
   const compact = !!env.compact;
+  const phone = !compact && typeof matchMedia === 'function' && matchMedia('(max-width: 520px)').matches;
+  const width = phone ? 400 : W;
   const mu = Number(spec.mean != null ? spec.mean : 40);
   const sigma = Math.max(1e-6, Number(spec.sd != null ? spec.sd : 12));
   const fixed = Array.isArray(spec.fixed) ? spec.fixed.map(([est, se]) => ({ est: Number(est), se: Number(se) })) : null;
@@ -115,34 +118,53 @@ export default function create(spec, env) {
   }
 
   /* ------------------------------------------------------------ the figure */
-  const fr = frame({ width: W, height: compact ? 290 : H, compact, label: spec.alt || 'Confidence intervals from repeated samples' });
+  const fr = frame({ width, height: compact ? 290 : H, compact, label: spec.alt || 'Confidence intervals from repeated samples' });
   const { svg } = fr;
-  const reach = 4.4 * sigma / Math.sqrt(Math.min(...sizes));
-  const yr = Array.isArray(spec.y) ? spec.y : [mu - reach, mu + reach];
-  const pl = plane({ x: [0, cap], y: yr, width: W, height: compact ? 290 : H, pad: { l: 46, r: 12, t: 32, b: compact ? 14 : 44 } });
+  const reach = 6 * sigma / Math.sqrt(Math.min(...sizes));
+  const yr = Array.isArray(spec.y) ? [...spec.y] : [mu - reach, mu + reach];
+  const scale = () => plane({ x: [0, cap], y: yr, width, height: compact ? 290 : H, pad: { l: 46, r: phone ? 22 : 16, t: 15, b: compact ? 14 : 44 } });
+  let pl = scale();
   const clip = clipTo(svg, pl);
   const num = (v, d = 1) => formatNumber(v, d);
 
   const gAxes = s('g');
-  for (const v of ticks(yr[0], yr[1], niceStep(yr[1] - yr[0], 5))) {
-    gAxes.appendChild(s('line.grid-line', { x1: pl.left, x2: pl.right, y1: pl.sy(v), y2: pl.sy(v) }));
-    gAxes.appendChild(s('text.tick-label', { x: pl.left - 7, y: pl.sy(v) + 4, 'text-anchor': 'end' }, num(v, 2)));
-  }
-  gAxes.appendChild(s('line.axis-line', { x1: pl.left, x2: pl.left, y1: pl.top, y2: pl.bottom }));
-  gAxes.appendChild(s('line.axis-line', { x1: pl.left, x2: pl.right, y1: pl.bottom, y2: pl.bottom }));
-  if (!compact) {
-    const every = cap <= 20 ? 5 : cap <= 50 ? 10 : 20;
-    for (let i = every; i <= cap; i += every) gAxes.appendChild(s('text.tick-label', { x: pl.sx(i - 0.5), y: pl.bottom + 22, 'text-anchor': 'middle' }, String(i)));
-    gAxes.appendChild(s('text.axis-label', { x: (pl.left + pl.right) / 2, y: H - 6, 'text-anchor': 'middle' }, spec.xLabel || 'sample number'));
+  const widest = Math.max(...levels.map((v) => MULTIPLIER[v]));
+  // Use a common scale for every level. Keep previous limits when
+  // switching samples, and expand only if a full interval needs room.
+  function fitIntervals(pile) {
+    let lo = yr[0];
+    let hi = yr[1];
+    for (const { est, se } of pile) {
+      lo = Math.min(lo, est - widest * se);
+      hi = Math.max(hi, est + widest * se);
+    }
+    if (lo === yr[0] && hi === yr[1] && gAxes.childNodes.length) return;
+    const pad = (hi - lo) * 0.04;
+    if (lo < yr[0]) yr[0] = lo - pad;
+    if (hi > yr[1]) yr[1] = hi + pad;
+    pl = scale();
+    gAxes.replaceChildren();
+    for (const v of ticks(yr[0], yr[1], niceStep(yr[1] - yr[0], 5))) {
+      gAxes.appendChild(s('line.grid-line', { x1: pl.left, x2: pl.right, y1: pl.sy(v), y2: pl.sy(v) }));
+      gAxes.appendChild(s('text.tick-label', { x: pl.left - 7, y: pl.sy(v) + 4, 'text-anchor': 'end' }, num(v, 2)));
+    }
+    gAxes.appendChild(s('line.axis-line', { x1: pl.left, x2: pl.left, y1: pl.top, y2: pl.bottom }));
+    gAxes.appendChild(s('line.axis-line', { x1: pl.left, x2: pl.right, y1: pl.bottom, y2: pl.bottom }));
+    if (!compact) {
+      const every = cap <= 20 ? 5 : cap <= 50 ? 10 : 20;
+      for (let i = every; i <= cap; i += every) gAxes.appendChild(s('text.tick-label', { x: pl.sx(i - 0.5), y: pl.bottom + 22, 'text-anchor': 'middle' }, String(i)));
+      gAxes.appendChild(s('text.axis-label', { x: (pl.left + pl.right) / 2, y: H - 6, 'text-anchor': 'middle' }, spec.xLabel || 'sample number'));
+    }
   }
   const gBand = s('g', { 'clip-path': clip });
   const gLines = s('g', { 'clip-path': clip });
   const gFlags = s('g');
   const gTruth = s('g');
-  const tally = s('text.fig-label', { x: pl.left, y: 20 });
-  const latest = s('text.fig-label-sm', { x: pl.right, y: 20, 'text-anchor': 'end' });
+  const tally = h('b.ir-tally');
+  const latest = h('div.w-hint');
+  const legend = h('div.w-hint');
   svg.append(gAxes, gBand, gLines, gFlags, gTruth);
-  if (!compact) svg.append(tally, latest);
+  if (!compact) fr.readouts.appendChild(h('div.ir-summary', legend, tally, latest));
 
   const levelBtns = [];
   const sizeBtns = [];
@@ -153,6 +175,7 @@ export default function create(spec, env) {
     const pile = pileOf(n);
     const mult = MULTIPLIER[level];
     const state = getState();
+    fitIntervals(pile);
     const known = showTruth();
     const pitch = (pl.right - pl.left) / cap;
     const b = bandIndex();
@@ -187,20 +210,20 @@ export default function create(spec, env) {
     if (known) {
       const y = pl.sy(mu);
       gTruth.appendChild(s('line', { x1: pl.left, x2: pl.right, y1: y, y2: y, stroke: 'var(--ink)', 'stroke-width': 2, 'stroke-dasharray': '6 5' }));
-      if (!compact) gTruth.appendChild(s('text.fig-label-sm', { x: pl.right - 4, y: pl.top + 13, 'text-anchor': 'end' }, `dashed line: ${what} ${num(mu, 2)}${unit}`));
     }
+    legend.textContent = known ? `Dashed line: ${what} ${num(mu, 2)}${unit}` : '';
 
     if (!pile.length) tally.textContent = 'No samples yet';
     else if (b != null) tally.textContent = `Inside the band: ${state.inBand} of the other ${pile.length - 1}`;
-    else if (known) tally.textContent = `Caught the ${what}: ${state.hits} of ${pile.length}`;
+    else if (known) tally.textContent = `${state.hits} of ${pile.length} contain the ${what}`;
     else tally.textContent = `${pile.length} ${pile.length === 1 ? 'interval' : 'intervals'}`;
-    latest.textContent = state.last && !fixed ? `latest: ${num(state.last.lo)} to ${num(state.last.hi)}${unit}` : '';
+    latest.textContent = state.last && !fixed ? `Latest interval: ${num(state.last.lo)} to ${num(state.last.hi)}${unit}` : '';
 
     for (const [key, btn] of levelBtns) btn.setAttribute('aria-pressed', String(key === level));
     for (const [key, btn] of sizeBtns) btn.setAttribute('aria-pressed', String(key === n));
     for (const btn of drawBtns) btn.disabled = readOnly || pile.length >= cap;
     if (resetBtn) resetBtn.disabled = readOnly || !pile.length;
-    svg.setAttribute('aria-label', `${spec.alt ? `${spec.alt} ` : ''}${pile.length} ${pile.length === 1 ? 'interval' : 'intervals'} at ${level} percent confidence from samples of ${n}.`
+    svg.setAttribute('aria-label', `${spec.alt ? `${spec.alt} ` : ''}${pile.length} ${pile.length === 1 ? 'interval' : 'intervals'} at approximately ${level} percent confidence from samples of ${n}.`
       + (known && pile.length ? ` ${state.hits} contain the ${what} of ${num(mu, 2)}, ${state.misses} miss it.` : '')
       + (b != null ? ` Interval ${b + 1} runs from ${num(pile[b].est - mult * pile[b].se)} to ${num(pile[b].est + mult * pile[b].se)}; ${state.inBand} of the other ${pile.length - 1} sample averages lie inside it.` : '')
       + (state.last && !fixed ? ` The latest runs from ${num(state.last.lo)} to ${num(state.last.hi)}.` : ''));
@@ -219,7 +242,7 @@ export default function create(spec, env) {
     fr.controls.appendChild(box);
   };
   if (!compact && !spec.static) {
-    if (levels.length > 1) picker(spec.levelLabel || 'Confidence:', levels.map((v) => [v, `${v}%`]), levelBtns, (v) => { level = v; });
+    if (levels.length > 1) picker(spec.levelLabel || 'Approx. confidence:', levels.map((v) => [v, `${v}%`]), levelBtns, (v) => { level = v; });
     if (sizes.length > 1) picker(spec.sizeLabel || 'Sample size:', sizes.map((k) => [k, String(k)]), sizeBtns, (k) => { n = k; });
   }
   if (!isStatic) {

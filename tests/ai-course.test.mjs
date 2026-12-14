@@ -11,7 +11,7 @@ import { normalizeLesson, resolveStep } from '../src/player/normalize.js';
 import { makeRng } from '../src/core/rng.js';
 import course from '../content/courses/ai/course.js';
 import {
-  DELIVERIES, BATTERY, MANGOES, PLUMS, SOUR_MANGOES, MESSY_MANGOES, PLANTS,
+  DELIVERIES, BATTERY, MANGOES, PLUMS, SOUR_MANGOES, MESSY_MANGOES, PLANTS, PLANT_CROSSES,
   CAT_SENTENCES, DOCTOR_SENTENCES, netCorrect,
 } from '../content/courses/ai/helpers.js';
 
@@ -45,7 +45,7 @@ test('deliveries: the squared-error valley has its lowest tried point at w = 3.7
   const settings = range(2.5, 5, 0.25);
   const best = settings.reduce((a, w) => (mse(DELIVERIES, w, 0) < mse(DELIVERIES, a, 0) ? w : a));
   assert.equal(best, 3.75);
-  assert.equal(settings.length, 11);          // the lesson asks for at least 8 of them
+  assert.equal(settings.length, 11);
 });
 
 test('deliveries: gradient descent on the standardised input reaches an error below 1 within 20 steps', () => {
@@ -136,6 +136,21 @@ test('plants: one neuron sorts at most 12 of 16, whatever its weights', () => {
   assert.equal(sorted(PLANTS, 1, 0, -5), 8, 'the starting position');
 });
 
+test('plants: four disjoint crossings prove the upper bound for every straight border', () => {
+  const side = ([a, b], [x, y], [u, v]) => (x - a) * (v - b) - (y - b) * (u - a);
+  function crosses([p, q, r, s]) {
+    assert.ok(side(p, q, r) * side(p, q, s) < 0);
+    assert.ok(side(r, s, p) * side(r, s, q) < 0);
+  }
+  assert.deepEqual(PLANT_CROSSES.flat().sort((a, b) => a - b), PLANTS.map((_, i) => i));
+  for (const group of PLANT_CROSSES) {
+    const points = group.map((i) => PLANTS[i]);
+    assert.deepEqual(points.map((p) => p[2]), [1, 1, 0, 0]);
+    crosses(points);
+    crosses(points.map(([x, y]) => [Math.round(15 + 13 * x), Math.round(145 - 13 * y)]));
+  }
+});
+
 test('plants: two hidden neurons and an "and" neuron sort all 16', () => {
   const A = { w1: -1, w2: 1, b: 2 };
   const B = { w1: 1, w2: -1, b: 2 };
@@ -208,7 +223,7 @@ test('lopsided text: "doctor said" → he 3, she 1; "nurse said" → she only', 
    wording, every option list is checked, and the lessons' own check functions
    are run against widget states worked out here (not by the widgets).
    ========================================================================== */
-const SEEDS = 200;
+const SEEDS = Number(process.env.AI_SEEDS) || 200;
 const lessons = {};
 for (const chapter of course.chapters) {
   for (const meta of chapter.lessons) {
@@ -230,9 +245,10 @@ test('six lessons; every generated step is listed here and re-solved below', () 
   const generated = [];
   for (const [id, lesson] of Object.entries(lessons)) for (const s of lesson.steps) if (typeof s.gen === 'function') generated.push(`${id}/${s.id}`);
   assert.deepEqual(generated, [
-    'prediction-machines/use-recipe', 'prediction-machines/read-weight', 'prediction-machines/average-miss',
-    'a-single-neuron/work-the-sum', 'learning-by-descent/one-step', 'layers/count-weights',
-    'predicting-words/count-to-chance', 'predicting-words/zero-randomness', 'limits/diagnose',
+    'prediction-machines/use-recipe', 'prediction-machines/read-weight', 'prediction-machines/two-trips', 'prediction-machines/average-miss',
+    'a-single-neuron/work-the-sum', 'a-single-neuron/rescale',
+    'learning-by-descent/compare-errors', 'learning-by-descent/one-step', 'layers/count-weights', 'layers/two-checks',
+    'predicting-words/count-to-chance', 'predicting-words/zero-randomness', 'predicting-words/tokens', 'limits/final-test', 'limits/diagnose',
   ]);
 });
 
@@ -282,8 +298,32 @@ test('prediction-machines/read-weight: only "each extra unit adds w" is true of 
     const right = s.options.find((o) => o.correct);
     assert.match(right.text, new RegExp(`^Each extra (kilometre|week|degree) adds ${w} (min|cm|cones) to the prediction$`));
     for (const o of s.options) if (!o.correct) assert.ok(!/^Each extra/.test(o.text) && o.text.includes(` ${w} `), o.text);
-    assert.ok(s.explain.includes(`The weight ${w} multiplies the input`) && s.explain.includes(`The other weight, ${b}, is what is left when the input is 0`), s.explain);
+    assert.ok(s.explain.includes(`The weight ${w} multiplies the input`) && s.explain.includes(`The bias, ${b}, is what is left when the input is 0`), s.explain);
   }
+});
+
+test('prediction-machines/two-trips: a fixed change adds once, a rate change scales with distance', () => {
+  const cases = new Set();
+  for (const s of variants('prediction-machines', 'two-trips')) {
+    const [, weight, bias, amount, extra, unit] = /(\d+) minutes per kilometre\*\* plus \*\*(\d+) minutes per order\*\*.+allow (\d+) (extra )?minutes?(?: less)? per (\w+)/.exec(s.text);
+    const xs = [...s.template.matchAll(/(\d+) km/g)].map((m) => num(m[1]));
+    const delta = (extra ? 1 : -1) * num(amount);
+    const fixed = unit === 'order';
+    cases.add(`${Math.sign(delta)}/${unit}`);
+    assert.equal(s.blanks[0].answer, fixed ? 'bias' : 'weight');
+    assert.equal(xs.length, 2);
+    assert.ok(xs[1] > xs[0]);
+    xs.forEach((x, i) => {
+      const before = num(weight) * x + num(bias);
+      assert.equal(s.blanks[i + 1].numbers[0] - before, fixed ? delta : x * delta);
+    });
+  }
+  assert.equal(cases.size, 4);
+  const slider = raw('prediction-machines', 'one-knob');
+  assert.ok(miss(DELIVERIES, 3.8, 0) < miss(DELIVERIES, 3.75, 0));
+  assert.match(slider.explain, /on this slider/);
+  assert.equal(slider.widget.w.step, 0.25);
+  for (const w of range(0, 6, 0.25)) assert.equal(slider.check({ w, error: miss(DELIVERIES, w, 0) }) === true, w === 3.75);
 });
 
 test('prediction-machines/average-miss: the mean absolute gap of the table', () => {
@@ -300,6 +340,18 @@ test('prediction-machines/average-miss: the mean absolute gap of the table', () 
   }
 });
 
+test('a-single-neuron/read-weights: a strict threshold distinguishes a score change from a decision change', () => {
+  const [s] = variants('a-single-neuron', 'read-weights', 1);
+  assert.match(s.text, /adds 2 per link and 0.5 per exclamation mark, then adds −4/);
+  assert.match(s.text, /above 0/);
+  assert.match(s.text, /2 links and no exclamation marks.*3 links and 2 exclamation marks/);
+  for (const [i, links, marks] of [[0, 2, 0], [2, 3, 2]]) {
+    const score = 2 * links + 0.5 * marks - 4;
+    assert.deepEqual(s.blanks[i].numbers, [score]);
+    assert.equal(s.blanks[i + 1].answer, score > 0 ? 'flag' : 'no flag');
+  }
+});
+
 test('a-single-neuron/work-the-sum: weighted sum and threshold from the wording', () => {
   const show = (v) => `${v < 0 ? '−' : ''}${Math.abs(v)}`;
   const seen = new Set();
@@ -308,21 +360,77 @@ test('a-single-neuron/work-the-sum: weighted sum and threshold from the wording'
     assert.ok(m, s.text);
     const [w1, w2, b, x1, x2] = m.slice(1).map(num);
     const score = w1 * x1 + w2 * x2 + b;
-    assert.notEqual(score, 0, 'a score of exactly 0 would make "above 0" a trick question');
-    // the sum as it is written out in the template, evaluated on its own
-    const t = /^score = (\d+) × (\d+) ([+−]) (\d+) × (\d+) ([+−]) (\d+) = $/.exec(s.parts[0].text);
-    assert.ok(t, s.parts[0].text);
+    assert.ok(!s.template.includes('×'), 'the learner has to construct the weighted sum');
+    const t = /(\d+) × (\d+) ([+−]) (\d+) × (\d+) ([+−]) (\d+)/.exec(s.hints[1]);
+    assert.ok(t, s.hints[1]);
     assert.equal(num(t[1]) * num(t[2]) + (t[3] === '−' ? -1 : 1) * num(t[4]) * num(t[5]) + (t[6] === '−' ? -1 : 1) * num(t[7]), score);
     assert.deepEqual(s.blanks[0].numbers, [score]);
     assert.deepEqual(s.blanks[1].options, ['yes', 'no']);
     assert.equal(s.blanks[1].answer, score > 0 ? 'yes' : 'no');
-    assert.equal(s.explain, `${w1} × ${x1} = ${w1 * x1}, and ${show(w2)} × ${x2} = ${show(w2 * x2)}. Together with the bias: ${show(score)}. That is ${score > 0 ? 'above 0, so the answer is “yes”' : 'not above 0, so the answer is “no”'}.`);
-    seen.add(score > 0);
+    assert.ok(s.explain.includes(`${w1} × ${x1} = ${w1 * x1}`) && s.explain.includes(`${show(w2)} × ${x2} = ${show(w2 * x2)}`));
+    assert.ok(s.explain.includes(`Adding the bias gives ${show(score)}.`));
+    if (score === 0) assert.match(s.explain, /on the border.*“no”/);
+    seen.add(Math.sign(score));
   }
-  assert.equal(seen.size, 2, 'both answers occur');
+  assert.deepEqual(seen, new Set([-1, 0, 1]));
 });
 
-test('learning-by-descent/one-step: new weight = old weight − learning rate × slope, and it moves downhill', () => {
+test('a-single-neuron/rescale: apply the new numbers and decide again, including ties', () => {
+  const seen = new Set();
+  for (const s of variants('a-single-neuron', 'rescale')) {
+    const [x, y, a, c, b, d] = [...s.text.matchAll(/\*\*(−?\d+)\*\*/g)].map((m) => num(m[1]));
+    const shift = s.text.includes('Add **');
+    const oldScore = a * x + c * y + b;
+    const newScore = shift ? a * x + c * y + (b + d) : (a * d) * x + (c * d) * y + (b * d);
+    assert.deepEqual(s.blanks[0].numbers, [oldScore]);
+    assert.deepEqual(s.blanks[1].numbers, [newScore]);
+    const changes = (oldScore > 0) !== (newScore > 0);
+    assert.equal(s.blanks[2].answer, changes ? 'changes' : 'stays the same');
+    seen.add(`${shift}/${changes}`);
+  }
+  assert.deepEqual(seen, new Set(['false/false', 'true/true', 'true/false']));
+});
+
+test('one straight line cannot put a fruit on one side and all three surrounding examples on the other', () => {
+  const { outline, points } = raw('a-single-neuron', 'teach-one-border').figure;
+  assert.equal(outline.length, 3);
+  for (const [x, y] of outline) assert.ok(points.some(([a, b, ripe]) => a === x && b === y && !ripe));
+  const signs = ([x, y]) => outline.map(([a, b], i) => {
+    const [c, d] = outline[(i + 1) % outline.length];
+    return Math.sign((c - a) * (y - b) - (d - b) * (x - a));
+  });
+  const inside = points.filter((p) => p[2] && Math.abs(signs(p).reduce((s, n) => s + n, 0)) === 3);
+  assert.deepEqual(inside, [[3, 3.4, 1]]);
+});
+
+test('learning-by-descent: compare both endpoints and the lowest setting', () => {
+  const settings = range(2.5, 5, 0.25);
+  const best = 3.75;
+  const trace = raw('learning-by-descent', 'trace-the-valley');
+  for (let mask = 0; mask < 1 << settings.length; mask++) {
+    const visited = settings.filter((_, k) => mask & (1 << k));
+    const complete = visited.length >= 8 && [settings[0], best, settings.at(-1)].every((w) => visited.includes(w));
+    assert.equal(trace.check({ visited }) === true, complete);
+  }
+});
+
+test('learning-by-descent/compare-errors: derive both rankings from the given misses', () => {
+  const cases = new Set();
+  for (const s of variants('learning-by-descent', 'compare-errors')) {
+    const rows = [...s.text.matchAll(/- [AB]: ([\d, ]+)/g)].map((m) => m[1].split(', ').map(Number));
+    assert.deepEqual(rows.map((r) => r.length), [4, 4]);
+    const mse = rows.map((r) => mean(r.map((x) => x ** 2)));
+    const mae = rows.map(mean);
+    const spike = rows.findIndex((r) => r.filter(Boolean).length === 1);
+    assert.equal(s.blanks[0].numbers[0], mse[spike]);
+    const key = ([a, b]) => { assert.notEqual(a, b); return a < b ? 'A' : 'B'; };
+    assert.deepEqual(s.blanks.slice(1).map((b) => b.answer), [key(mae), key(mse)]);
+    cases.add(key(mae) + key(mse));
+  }
+  assert.equal(cases.size, 4, 'either team can win either comparison');
+});
+
+test('learning-by-descent/one-step: new weight = old weight − learning rate × slope, moving against the slope', () => {
   for (const s of variants('learning-by-descent', 'one-step')) {
     const m = /A weight is at \*\*(\d+)\*\*\. The slope of the error there is \*\*(−?\d+)\*\*\. The learning rate is \*\*([\d.]+)\*\*/.exec(s.text);
     assert.ok(m, s.text);
@@ -338,8 +446,26 @@ test('learning-by-descent/one-step: new weight = old weight − learning rate ×
     assert.equal(e[5] === '-', slope > 0);
     assert.equal(e[8] === 'down', slope > 0);
     assert.equal(/positive/.test(s.hints[1]), slope > 0);
-    for (const [value, message] of s.wrong) if (Math.abs(value - (w + rate * slope)) < 1e-9) assert.match(message, /uphill/);
+    for (const [value, message] of s.wrong) {
+      assert.ok(Math.abs(value - answer) > s.tolerance);
+      if (Math.abs(value - (w + rate * slope)) < 1e-9) assert.match(message, /uphill/);
+    }
   }
+});
+
+test('layers/two-checks: both raw sums cancel, but the two thresholded outputs can discriminate', () => {
+  const states = new Set();
+  for (const s of variants('layers', 'two-checks')) {
+    const [x, low, high, bias] = [...s.text.matchAll(/\d+(?:\.\d+)?/g)].map((m) => num(m[0])).filter((_, i) => i !== 1 && i !== 2);
+    assert.ok(low < high);
+    const [a, b, y] = s.blanks.map((v) => v.numbers[0]);
+    assert.deepEqual([a, b], [+(x > low), +(x < high)]);
+    assert.equal(y, +(a + b > bias));
+    assert.equal((x - low) + (high - x), high - low);
+    states.add([x === low, x === high, a, b, y].join());
+  }
+  assert.equal(states.size, 9, 'both boundaries, inside and both extremes, including output zero at equality');
+  assert.equal(raw('layers', 'crossings').answer, PLANT_CROSSES.length);
 });
 
 test('layers/count-weights: counted neuron by neuron', () => {
@@ -381,20 +507,68 @@ test('predicting-words/zero-randomness: chances sum to 100% and the single most 
     const top = Math.max(...rows.map((r) => r[1]));
     const winners = rows.filter((r) => r[1] === top);
     assert.equal(winners.length, 1, 'no tie for the most likely word');
-    assert.equal(s.options.find((o) => o.correct).text, `“${winners[0][0]}”, every single time`);
-    assert.ok(s.explain.includes(`the most likely word: “${winners[0][0]}”`) && s.explain.includes(`about ${top}% of the time`), s.explain);
+    const target = /chance of picking “(\w+)”/.exec(s.text)[1];
+    const original = rows.find(([w]) => w === target)[1];
+    const greedy = original === top ? 100 : 0;
+    assert.deepEqual(s.blanks.map((b) => b.numbers[0]), [greedy, original]);
+    assert.ok(s.explain.includes(`“${winners[0][0]}” wins`) && s.explain.includes(`original ${original}%`), s.explain);
   }
 });
 
-test('limits/diagnose: a small training error and a large fresh error', () => {
-  for (const s of variants('limits', 'diagnose')) {
-    const m = /gets \*\*(\d+)%\*\* wrong on .+?, and \*\*(\d+)%\*\* wrong on /.exec(s.text);
-    assert.ok(m, s.text);
-    const [low, high] = [num(m[1]), num(m[2])];
-    assert.ok(low <= 5 && high >= 4 * low && high >= 20, s.text);
-    assert.match(s.options.find((o) => o.correct).text, /^Overfitting/);
-    assert.ok(s.explain.includes(`the ${high}%`), s.explain);
+test('predicting-words/tokens: split with the displayed list, then count the spaces once', () => {
+  const cases = new Set();
+  for (const s of variants('predicting-words', 'tokens')) {
+    const [, word] = /Break \*\*(\w+)\*\*/.exec(s.text);
+    const list = /List\*\* · (.+)/.exec(s.text)[1].trim().split(' · ');
+    const copies = num(/repeats this word \*\*(\d+)/.exec(s.text)[1]);
+    const used = [];
+    for (let rest = word; rest; ) {
+      const prefix = list.filter((w) => rest.startsWith(w)).sort((a, b) => b.length - a.length)[0];
+      assert.ok(prefix, s.text);
+      used.push(prefix);
+      rest = rest.slice(prefix.length);
+    }
+    assert.equal(s.blanks[0].answer, used[0]);
+    assert.deepEqual(s.blanks.slice(1).map((b) => b.numbers[0]), [used.length, (used.length + 1) * copies - 1]);
+    assert.ok(s.explain.includes(used.join(' · ')));
+    cases.add(used.join('/'));
   }
+  assert.equal(cases.size, 18);
+});
+
+test('limits/final-test: model selected on validation cases, error reported on untouched cases', () => {
+  const keys = new Set();
+  for (const s of variants('limits', 'final-test')) {
+    const rows = [...s.text.matchAll(/\| ([AB]) \| (\d+)% \| (\d+)% \|/g)];
+    assert.equal(rows.length, 2);
+    assert.ok(num(rows[0][2]) < num(rows[1][2]), 'training criterion would always select A');
+    assert.notEqual(rows[0][3], rows[1][3]);
+    const selected = rows.sort((a, b) => num(a[3]) - num(b[3]))[0][1];
+    assert.equal(s.blanks[0].answer, selected);
+    const [, total, errors] = /(\d+) separate test cases\. It gets (\d+) wrong/.exec(s.text);
+    assert.equal(s.blanks[1].numbers[0], 100 * num(errors) / num(total));
+    keys.add(selected + total);
+  }
+  assert.equal(keys.size, 8);
+});
+
+test('limits/diagnose: separate overfitting, a source change and insufficient evidence', () => {
+  const keys = new Set();
+  for (const s of variants('limits', 'diagnose')) {
+    const [train, same, changed] = [...s.text.matchAll(/\*\*(\d+%|unmeasured)\*\*/g)].map((m) => Number.parseInt(m[1], 10));
+    assert.ok(train <= 4 && changed >= 24);
+    const key = s.options.find((o) => o.correct).text;
+    if (Number.isNaN(same)) {
+      assert.match(key, /either explanation/);
+      assert.match(s.explain, /independent sample/);
+    } else {
+      assert.ok(Math.abs(same - train) < 3 || Math.abs(same - changed) < 3);
+      assert.match(key, same - train > changed - same ? /^Overfitting/ : /^The change of source/);
+      assert.ok(s.explain.includes(`${same}%`));
+    }
+    keys.add(key);
+  }
+  assert.equal(keys.size, 3);
 });
 
 /* --------------------------------- the lessons' check functions, state by state */
@@ -504,6 +678,7 @@ test('learning-by-descent: six steps at rate 0.25; rates 0.35 to 0.65 pass; the 
   assert.deepEqual([roll(f, df, { ...valley, rate: 0.5 }).steps, roll(f, df, { ...valley, rate: 0.5 }).w], [1, 4]);
 
   const step = raw('learning-by-descent', 'choose-rate');
+  assert.equal(step.widget.restartOnRate, true);
   const passing = [];
   for (const rate of range(0.05, 1.1, 0.05)) {
     const rest = roll(f, df, { ...valley, rate, steps: 60 });
@@ -614,8 +789,8 @@ test('layers/watch-it-learn: gradient descent on the smooth network sorts all 16
   assert.ok(steps > 100 && steps < 400, `"a few hundred small downhill steps": ${steps}`);
   assert.equal(rises, 0, 'every step went downhill');
   assert.equal(raw('layers', 'watch-it-learn').check({ trained: true, solved: true, steps }), true);
-  assert.equal(raw('layers', 'try-one').check({ best: 12 }), true);
-  assert.notEqual(raw('layers', 'try-one').check({ best: 11 }), true);
+  assert.equal(raw('layers', 'try-one').check({ best: 12, correct: 12 }), true);
+  assert.notEqual(raw('layers', 'try-one').check({ best: 12, correct: 11 }), true);
 });
 
 test('predicting-words/write-something-new: a new sentence passes, a copied or a two-word one does not', () => {
@@ -640,9 +815,22 @@ test('predicting-words/write-something-new: a new sentence passes, a copied or a
   };
   walk(['the']);
   assert.ok(lengths.has(2) && !lengths.has(3), [...lengths].join());
-  // with no randomness the model has made 6 picks and repeated a pair of words well before the 12-word limit
-  assert.equal(raw('predicting-words', 'no-randomness').check({ temperature: 0, modelPicks: 6, repeats: true, full: false }), true);
-  assert.notEqual(raw('predicting-words', 'no-randomness').check({ temperature: 1, modelPicks: 11, repeats: true, full: true }), true);
+  const task = raw('predicting-words', 'no-randomness');
+  const { widget, solution } = task;
+  assert.equal(widget.restartOnTemperature, true);
+  assert.equal(widget.pick, false);
+  assert.equal(solution.text.length, widget.maxWords);
+  const words = [widget.start];
+  for (let i = 1; i < widget.maxWords; i++) {
+    const row = followers(CAT_SENTENCES, words.at(-1));
+    words.push(Object.entries(row).sort((a, b) => b[1] - a[1])[0][0]);
+    const trial = { temperature: 0, modelPicks: i, text: words, full: words.length === widget.maxWords };
+    assert.equal(task.check(trial) === true, trial.full);
+    assert.notEqual(task.check({ ...trial, temperature: 1 }), true);
+  }
+  assert.deepEqual(words, solution.text);
+  assert.equal(task.check({ ...solution, full: true }), true);
+  assert.notEqual(task.check({ ...solution, full: true, text: words.map((w) => w === 'cat' ? 'dog' : w) }), true);
 });
 
 test('limits/what-the-text-says: the two blanks are the shares in the six sentences', () => {
@@ -712,9 +900,14 @@ test('limits: the tomato model. Only 10 weights fit every plant; 3 weights are b
   for (const k of sizes) if (k > 3) assert.ok(fits[k].fresh > fits[k - 1].fresh, `fresh error at ${k} weights`);
   assert.ok(fits[10].fresh > 5 * fits[3].fresh, 'the curve that never misses is by far the worst on fresh data');
   const fresh = raw('limits', 'fresh-data');
+  assert.ok(fresh.widget.errorMax >= Math.max(...sizes.map((k) => fits[k].fresh)), 'show the complete error chart');
+  for (let mask = 0; mask < 1 << sizes.length; mask++) {
+    const tried = sizes.filter((n, i) => mask & (1 << i));
+    assert.equal(fresh.check({ revealed: true, weights: 3, best, tried }) === true, [2, 3, 10].every((k) => tried.includes(k)));
+  }
   assert.match(fresh.check({ revealed: false, weights: 3, best }), /Reveal fresh data/);
   for (const k of sizes) {
-    const verdict = fresh.check({ revealed: true, weights: k, best });
+    const verdict = fresh.check({ revealed: true, weights: k, best, tried: sizes });
     assert.equal(verdict === true, k === 3);
     if (k > 3) assert.match(verdict, /Try fewer weights/);
     if (k < 3) assert.match(verdict, /Try more weights/);
@@ -722,6 +915,11 @@ test('limits: the tomato model. Only 10 weights fit every plant; 3 weights are b
   assert.equal(fresh.solution.weights, 3);
   const batch = raw('limits', 'another-batch');
   assert.equal(batch.check({ sampledAt: batch.solution.sampledAt }), true);
+  assert.deepEqual(batch.widget.compare, [3, 10]);
+  for (const a of sizes) for (const b of sizes) {
+    assert.equal(batch.check({ sampledAt: { [a]: 2, [b]: 2 } }) === true,
+      [a, b].includes(3) && [a, b].includes(10), 'only the two specified model sizes count');
+  }
   assert.match(batch.check({ sampledAt: { 10: 2 } }), /3 weights/);
   assert.match(batch.check({ sampledAt: { 3: 5 } }), /10 weights/);
 });
@@ -738,7 +936,7 @@ const TEACHING = {
   'learning-by-descent': [['example-one-step', 'one-step'], ['teach-learning-rate', 'rate-symptoms'], ['teach-training', 'training-loop'], ['teach-low-point', 'descent-facts']],
   layers: [['teach-band', 'what-is-missing'], ['teach-deeper-layers', 'edges-to-objects']],
   'predicting-words': [['teach-counting', 'read-the-bars'], ['teach-temperature', 'zero-randomness'], ['teach-tokens', 'tokens'], ['teach-lm-training', 'training-a-language-model']],
-  limits: [['teach-skew', 'skewed-in-skewed-out'], ['teach-overfitting', 'diagnose'], ['teach-habits', 'good-habits']],
+  limits: [['teach-skew', 'skewed-in-skewed-out'], ['teach-overfitting', 'final-test'], ['different-source', 'diagnose'], ['teach-habits', 'good-habits']],
 };
 const at = (lesson, id) => { raw(lesson, id); return lessons[lesson].steps.findIndex((s) => s.id === id); };
 const resolved = (lesson, id) => resolveStep(raw(lesson, id), makeRng(1), id);
@@ -777,8 +975,8 @@ test('teach before you ask: the shape of every lesson', () => {
 
 test('teach before you ask, lesson 1: a worked prediction, a worked average miss, rules or examples, far from the examples', () => {
   const L = 'prediction-machines';
-  // the four words of the vocabulary step, and of the lesson, are defined before the first calculation
-  const names = teaches(L, 'name-it', 'use-recipe', [/\*\*model\*\*/, /\*\*input\*\*/, /\*\*prediction\*\*/, /\*\*weights\*\*/, /\*\*error\*\*/]);
+  // the five words of the vocabulary step, and of the lesson, are defined before the first calculation
+  const names = teaches(L, 'name-it', 'use-recipe', [/\*\*model\*\*/, /\*\*input\*\*/, /\*\*prediction\*\*/, /\*\*weight\*\*/, /\*\*bias\*\*/, /\*\*error\*\*/]);
   for (const [word] of raw(L, 'vocabulary').pairs) assert.ok(names.text.toLowerCase().includes(word.split(' ')[0].toLowerCase()), word);
 
   // the worked prediction: w × 2 + b, which the practice step cannot ask (its inputs start at 3)
@@ -788,8 +986,10 @@ test('teach before you ask, lesson 1: a worked prediction, a worked average miss
   assert.deepEqual([m[0] * m[1], m[2], m[0] * m[1] + m[2]], [m[3], m[4], m[5]]);
   assert.deepEqual([use.figure.w.value, use.figure.b.value, use.figure.probe], [m[0], m[2], m[1]]);
   assert.ok(use.text.includes(`An order from ${m[1]} km away`));
-  const more = /For (\d+) km the model says (\d+) minutes/.exec(use.text).slice(1).map(num);
+  const more = /to (\d+) km raises the prediction from \d+ to (\d+) minutes/.exec(use.text).slice(1).map(num);
   assert.deepEqual([more[0], more[1]], [m[1] + 1, m[5] + m[0]], 'one kilometre more, w minutes more');
+  const shift = /times become (\d+) and (\d+)/.exec(use.text).slice(1).map(num);
+  assert.deepEqual(shift, [m[5] + 2, more[1] + 2], 'packing adds time to each prediction');
   assert.ok(close(miss(DELIVERIES, m[0], m[2]), 0.75), 'the model on that screen is the one the learner tuned');
   for (const s of variants(L, 'use-recipe')) {
     const x = num(/\*\*What does it predict for (?:an order|a sunflower that is|a day of) (\d+)\s/.exec(s.text)[1]);
@@ -817,7 +1017,7 @@ test('teach before you ask, lesson 1: a worked prediction, a worked average miss
   for (const item of raw(L, 'rules-or-examples').items) assert.ok(!ml.text.includes(item.text), 'the sorting step asks about new cases');
 
   // far from the examples: the battery line, asked about more hours than any example has
-  const far = teaches(L, 'teach-far-from-examples', 'far-from-examples', [/whether or not it has seen anything like it/, /Far from them/]);
+  const far = teaches(L, 'teach-far-from-examples', 'far-from-examples', [/beyond the range of the examples/, /\*\*extrapolation\*\*/]);
   assert.ok(at(L, 'downhill-data') < at(L, 'teach-far-from-examples'), 'the battery model is tuned first');
   const f = /-(\d+) \\times (\d+) \+ (\d+) = -(\d+)/.exec(far.text).slice(1).map(num);
   assert.equal(-f[0] * f[1] + f[2], -f[3]);
@@ -847,7 +1047,7 @@ test('teach before you ask, lesson 2: a worked weighted sum, what a weight says,
   assert.ok(rain / dry > 2, '"that cancels more than two dry days"');
 
   // the border: the bias slides it, and doubling all three numbers leaves it where it was
-  const border = teaches(L, 'teach-border', 'knobs', [/\*\*weights\*\* tilt/, /\*\*bias\*\* slides/, /more points get a “yes”/, /\*balance\*/]);
+  const border = teaches(L, 'teach-border', 'knobs', [/\*\*weights\*\* set the angle/, /\*\*bias\*\* slides/, /raises every score/, /zero stays zero/]);
   const [w, b] = /set both weights to (\d+) and the bias to −(\d+)/.exec(border.text).slice(1).map(num);
   const fig = border.figure;
   assert.deepEqual([fig.points, fig.lock], [MANGOES, undefined], 'the mangoes, with all three knobs free');
@@ -880,9 +1080,25 @@ test('teach before you ask, lesson 3: a worked step, the learning rate, one roun
   for (const s of variants(L, 'one-step')) assert.ok(!s.text.includes(`The learning rate is **${first[1]}**`), 'the practice step never uses the learning rate of the worked example');
 
   // the picture of a rate that is too large: four leaps, each landing higher, all still on the chart
-  const rates = teaches(L, 'teach-learning-rate', 'rate-symptoms', [/too small \| tiny/, /too large \| leap across the valley/, /height of the ball is the model’s error/, /as large as it can be without bouncing/]);
+  const rates = teaches(L, 'teach-learning-rate', 'rate-symptoms', [/square of the gap/, /each step crosses 4/, /height of the ball is the model’s error/]);
+  const cases = new Set();
+  function classify(sequence, rate) {
+    const [x, y, z] = sequence.split(' → ').map(Number);
+    const step = rate ?? (x - y) / df(x);
+    assert.ok(step > 0 && Math.abs(y - (x - step * df(x))) < 1e-9);
+    assert.ok(Math.abs(z - (y - step * df(y))) < 1e-9);
+    assert.equal(f(x) > f(y), f(y) > f(z));
+    return f(x) <= f(y) ? 2 : df(x) * df(y) < 0 ? 1 : 0;
+  }
+  for (const { text, bucket } of raw(L, 'rate-symptoms').items) {
+    assert.equal(classify(text), bucket, text);
+    cases.add(bucket);
+  }
+  assert.equal(cases.size, 3);
+  const runs = [...rates.text.matchAll(/\| ([\d.]+) \| ([\d. →]+) \|/g)];
+  assert.deepEqual(runs.map(([, rate, path]) => classify(path, Number(rate))), [0, 1, 2]);
   assert.ok(at(L, 'choose-rate') < at(L, 'teach-learning-rate'));
-  const pictured = num(/The picture shows a rate of ([\d.]+)/.exec(rates.text)[1]);
+  const pictured = num(/The picture shows a rate of (\d+\.\d+)/.exec(rates.text)[1]);
   assert.deepEqual([rates.figure.rate, rates.figure.static], [pictured, true]);
   let w = valley.start;
   for (let k = 0; k < rates.figure.steps; k++) {
@@ -892,11 +1108,11 @@ test('teach before you ask, lesson 3: a worked step, the learning rate, one roun
   }
   assert.ok(rates.figure.steps >= 3);
 
-  teaches(L, 'teach-training', 'training-loop', [/\*\*training\*\*/, /\*\*training data\*\*/, /\*\*Predict\.\*\*/, /\*\*Measure\.\*\*/, /\*\*Find the slopes\.\*\*/, /\*\*Nudge\.\*\*/, /The slope decides/]);
+  teaches(L, 'teach-training', 'training-loop', [/\*\*training\*\*/, /\*\*training data\*\*/, /\*\*Predict\.\*\*/, /\*\*Measure\.\*\*/, /\*\*Find the slopes\.\*\*/, /\*\*Update\.\*\*/, /same line/, /played no part/]);
   assert.ok(at(L, 'train-the-line') < at(L, 'teach-training'));
 
   // the picture of the two valleys: the ball of the exploration, at rest in the shallow one
-  const low = teaches(L, 'teach-low-point', 'descent-facts', [/no map/, /not necessarily \*the\* lowest/, /depends on where it starts/]);
+  const low = teaches(L, 'teach-low-point', 'descent-facts', [/local minimum/, /fail to settle/, /depends on where it starts/]);
   assert.ok(at(L, 'two-valleys') < at(L, 'teach-low-point'));
   const lab = raw(L, 'two-valleys').widget;
   assert.deepEqual([low.figure.curve, low.figure.x, low.figure.start, low.figure.rate], [lab.curve, lab.x, lab.start, lab.rate]);
@@ -936,9 +1152,9 @@ test('teach before you ask, lesson 4: why one border fails, a worked count, laye
   }
   assert.equal(seen.size, 4 * 5 - 1, 'every other size from 2 to 5 inputs and 2 to 6 hidden neurons occurs');
 
-  teaches(L, 'teach-deeper-layers', 'edges-to-objects', [/Each layer works with what the layer before it produced/, /borders into regions/, /emerges during training/]);
+  teaches(L, 'teach-deeper-layers', 'edges-to-objects', [/Each layer works with what the layer before it produced/, /borders into regions/, /terms still cancel/, /shape it learns/]);
   assert.ok(at(L, 'watch-it-learn') < at(L, 'teach-deeper-layers'));
-  assert.match(raw(L, 'one-or-many').text, /below 4” takes one level border\.\s+“Yes if it is below 2 or above 8” takes two/);
+  assert.match(raw(L, 'one-or-many').text, /below 4 needs one horizontal border.*below 2 or above 8 needs two/);
   for (const item of raw(L, 'one-or-many').items) assert.ok(!/below (2|4)|above 8/.test(item.text), 'the worked line in the prompt is not one of the items');
 });
 
@@ -956,9 +1172,9 @@ test('teach before you ask, lesson 5: counting, temperature, tokens and one roun
   for (const s of variants(L, 'count-to-chance')) {
     const asked = num(/occurs \*\*(\d+) times\*\*/.exec(s.text)[1]);
     assert.ok(asked !== total && asked !== 12, s.text);
-    assert.ok(s.text.includes('(A count of 3 out of 12 would be a chance of 3 ÷ 12 = 0.25. Times 100: 25%.)'));
+    assert.ok(!s.text.includes('÷'));
+    assert.ok(s.wrong.every(([v]) => v !== s.answer));
   }
-  assert.equal(3 / 12, 0.25);
 
   const temp = teaches(L, 'teach-temperature', 'zero-randomness', [/\*\*At 0\*\*/, /\*\*At 1\*\*/, /\*\*Higher still\*\*/, /\*\*temperature\*\*/, /\*\*prompt\*\*/]);
   assert.ok(at(L, 'no-randomness') < at(L, 'teach-temperature') && at(L, 'teach-temperature') < at(L, 'model-facts'));
@@ -967,12 +1183,17 @@ test('teach before you ask, lesson 5: counting, temperature, tokens and one roun
   assert.equal(Object.keys(the).length, 4, 'four words follow “the”; the practice step always offers three');
 
   assert.ok(at(L, 'scale-up') < at(L, 'why-not-a-table'));
-  assert.match(raw(L, 'scale-up').text, /Weights, not counts/);
-  assert.match(raw(L, 'why-not-a-table').text, /Take any 50 words from a book: that exact sequence has probably never been written anywhere else/);
+  assert.match(raw(L, 'scale-up').text, /learned weights.*\*\*context\*\*/);
+  const fallback = raw(L, 'why-not-a-table');
+  const contexts = [...fallback.text.matchAll(/- we eat (\w+) (\w+)/g)].map((m) => m[0]);
+  assert.equal(contexts.length, 3);
+  assert.ok(contexts.every((w) => !w.includes('like red')));
+  assert.deepEqual(followers(contexts, 'red'), { apples: 1, grapes: 1 });
+  assert.match(fallback.options.find((o) => o.correct).text, /^Half/);
 
-  teaches(L, 'teach-tokens', 'tokens', [/\*\*tokens\*\*/, /A common word is one token/, /split into several pieces/, /fixed before training begins/, /down to single letters/]);
+  teaches(L, 'teach-tokens', 'tokens', [/\*\*tokens\*\*/, /longest piece/, /can fall back/, /unknown token/]);
   assert.ok(!raw(L, 'teach-tokens').text.includes('flurbish'), 'the made-up word is new in the question');
-  teaches(L, 'teach-lm-training', 'training-a-language-model', [/hide its last token/, /gives every possible next token a chance/, /The lower the chance it got, the bigger the error/, /nudges all the weights/, /the weights, not the text/, /no step asks whether the text is \*true\*/]);
+  teaches(L, 'teach-lm-training', 'training-a-language-model', [/next token hidden/, /assigns probabilities/, /20% incurs more loss/, /Average the losses/, /gradient descent/, /factual mistake/, /memorised/]);
   assert.ok(at(L, 'teach-lm-training') < at(L, 'model-facts'));
 });
 
@@ -980,7 +1201,7 @@ test('teach before you ask, lesson 6: where errors cluster, lopsided text, overf
   const L = 'limits';
   teaches(L, 'likely-is-not-true', 'where-errors-cluster', [/a page number/, /a reference/, /a long sum/, /after the training text was collected/]);
 
-  const skew = teaches(L, 'teach-skew', 'skewed-in-skewed-out', [/\*\*these six sentences\*\*/, /whatever patterns its training data contain/, /garbage in, garbage out/]);
+  const skew = teaches(L, 'teach-skew', 'skewed-in-skewed-out', [/\*\*these six sentences\*\*/, /stereotypes/, /cannot tell us the original counts/]);
   assert.ok(at(L, 'what-the-text-says') < at(L, 'teach-skew'));
   const doctor = followers(DOCTOR_SENTENCES, 'doctor said');
   assert.ok(skew.text.includes(`gives “he” a chance of ${(100 * doctor.he) / (doctor.he + doctor.she)}%`));
@@ -988,7 +1209,7 @@ test('teach before you ask, lesson 6: where errors cluster, lopsided text, overf
   assert.ok(!skew.text.includes('engineer'), 'the question after it is a new case');
 
   // the table of errors is what the widget shows for 2, 3 and 10 weights
-  const over = teaches(L, 'teach-overfitting', 'diagnose', [/\*\*2 weights: too simple\.\*\*/, /\*\*10 weights: overfitting\.\*\*/, /tiny training error next to a large error on fresh data/, /\*\*test data\*\*/]);
+  const over = teaches(L, 'teach-overfitting', 'diagnose', [/\*\*Underfitting\.\*\*/, /\*\*Overfitting\.\*\*/, /validation plants/, /\*\*test data\*\*/, /kept out of fitting and selection/]);
   assert.ok(at(L, 'fresh-data') < at(L, 'teach-overfitting'));
   const source = fs.readFileSync(new URL('../src/widgets/overfit-lab.js', import.meta.url), 'utf8');
   const TRAIN = JSON.parse(/const TRAIN = (\[\[.*?\]\]);/.exec(source)[1]);
@@ -1003,5 +1224,5 @@ test('teach before you ask, lesson 6: where errors cluster, lopsided text, overf
   assert.equal(over.figure.weights.value, 10);
   assert.ok(table[0][1] > 5 * table[1][1] && table[0][2] > 3 * table[1][2], 'the straight line does badly on both');
 
-  teaches(L, 'teach-habits', 'good-habits', [/Match the checking to the stakes/, /need no checking/, /independent source/, /must be opened/, /may be kept by the company/]);
+  teaches(L, 'teach-habits', 'good-habits', [/Match the checking to the stakes/, /private details/, /independent source/, /Open any cited work/, /data policy/]);
 });

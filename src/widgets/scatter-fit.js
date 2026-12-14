@@ -11,6 +11,7 @@
  *   xLabel: 'temperature (°C)', yLabel: 'ice creams sold', xStep: 2, yStep: 2,
  *   points: [[1, 2], [2.5, 3.1], …],
  *   drag: false,                             // true: every point · [8]: only these (drawn in orange)
+ *   coordinates: true,                      // show the single dragged point’s x and y below the axes
  *   snap: 0.5,                               // grid that dragged points snap to (or [xSnap, ySnap])
  *   fit: false,                              // least-squares line: true · 'reveal' (appears once the step is resolved)
  *   r: false,                                // readout of r: true · 'reveal'
@@ -107,10 +108,13 @@ export default function create(spec, env) {
   const cloudPoints = () => {
     const cx = (pl.x0 + pl.x1) / 2;
     const cy = (pl.y0 + pl.y1) / 2;
-    const kx = (pl.x1 - pl.x0) / 6.2;
-    const ky = (pl.y1 - pl.y0) / 6.2;
+    // Rescale whole axes. Clipping individual points changes the correlation.
     const mix = Math.sqrt(Math.max(0, 1 - cloudR * cloudR));
-    return base.zx.map((zx, i) => [cx + kx * zx, cy + ky * clamp(cloudR * zx + mix * base.ze[i], -2.9, 2.9)]);
+    const zy = base.zx.map((x, i) => cloudR * x + mix * base.ze[i]);
+    const scale = (span, zs) => span / (2 * Math.max(3.1, ...zs.map((z) => Math.abs(z) + 0.2)));
+    const kx = scale(pl.x1 - pl.x0, base.zx);
+    const ky = scale(pl.y1 - pl.y0, zy);
+    return base.zx.map((zx, i) => [cx + kx * zx, cy + ky * zy[i]]);
   };
   let points = cloudSpec ? cloudPoints() : (spec.points || []).map((p) => [Number(p[0]), Number(p[1])]);
   const dragList = Array.isArray(spec.drag) ? spec.drag : null;
@@ -153,7 +157,7 @@ export default function create(spec, env) {
     gLines.appendChild(userLine);
     for (const key of ['left', 'right']) {
       endHandles[key] = handle(svg, {
-        r: 10, shape: 'square', color: 'orange', label: `${key === 'left' ? 'Left' : 'Right'} end of your line`, keyStep: Math.max(2, lineSnap * pl.ky),
+        r: 10, shape: 'square', color: 'orange', label: `${key === 'left' ? 'Left' : 'Right'} end of your line`, keyStep: lineSnap * pl.ky,
         onMove: (px, py) => {
           if (readOnly) return;
           const v = tidy(clamp(snapTo(pl.uy(py), lineSnap), pl.y0, pl.y1));
@@ -180,7 +184,7 @@ export default function create(spec, env) {
         return { set: (x, y) => { el.setAttribute('cx', x); el.setAttribute('cy', y); } };
       }
       const hd = handle(svg, {
-        r: 9, color: dragList ? 'orange' : color, label: `Point ${i + 1}`, keyStep: Math.max(2, snapX * pl.kx),
+        r: 9, color: dragList ? 'orange' : color, label: `Point ${i + 1}`, keyStep: snapX * pl.kx, keyStepY: snapY * pl.ky,
         onMove: (px, py) => {
           if (readOnly) return;
           const nx = tidy(clamp(snapTo(pl.ux(px), snapX), pl.x0, pl.x1));
@@ -198,6 +202,10 @@ export default function create(spec, env) {
   buildDots();
 
   /* ------------------------------------------------------------ controls */
+  const coordinates = !compact && spec.coordinates && dragList?.length === 1
+    ? [readout(spec.xLabel || 'x', { color: 'orange' }), readout(spec.yLabel || 'y', { color: 'orange' })]
+    : null;
+  if (coordinates) fr.readouts.append(...coordinates.map((r) => r.el));
   const roR = readout('correlation $r$', { digits, color: 'violet' });
   const roGap = readout('typical gap', { digits: 1 });
   const roBest = readout('best possible', { digits: 1, color: 'violet' });
@@ -250,7 +258,16 @@ export default function create(spec, env) {
   function draw() {
     const reg = regress(points);
     const st = lineState(reg);
-    points.forEach((p, i) => dots[i].set(pl.sx(p[0]), pl.sy(p[1])));
+    points.forEach(([x, y], i) => {
+      dots[i].set(pl.sx(x), pl.sy(y));
+      if (dots[i].hd) {
+        dots[i].hd.setLabel(`${spec.xLabel || 'x'} ${formatNumber(x, 2)}, ${spec.yLabel || 'y'} ${formatNumber(y, 2)}`);
+        if (coordinates) {
+          coordinates[0].set(x);
+          coordinates[1].set(y);
+        }
+      }
+    });
     if (fitLine) {
       const on = (spec.fit === true || revealed) && reg.n > 1;
       fitLine.setAttribute('visibility', on ? 'visible' : 'hidden');
@@ -260,8 +277,9 @@ export default function create(spec, env) {
       setLine(userLine, (x) => st.intercept + st.slope * x);
       endHandles.left.set(pl.sx(xa), pl.sy(ends.left));
       endHandles.right.set(pl.sx(xb), pl.sy(ends.right));
-      endHandles.left.setLabel(formatNumber(ends.left, 1));
-      endHandles.right.setLabel(formatNumber(ends.right, 1));
+      for (const [key, x] of [['left', xa], ['right', xb]]) {
+        endHandles[key].setLabel(`${spec.xLabel || 'x'} ${formatNumber(x, 1)}, ${spec.yLabel || 'y'} ${formatNumber(ends[key], 1)}, typical gap ${formatNumber(st.gap, 1)}`);
+      }
       gapLines.forEach((el, i) => {
         const [x, y] = points[i];
         el.setAttribute('x1', pl.sx(x)); el.setAttribute('x2', pl.sx(x));

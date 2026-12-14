@@ -37,6 +37,10 @@ test('count what the learner reads, including feedback and choices, excluding hi
   assert.ok(timing(code).seconds > timing({ ...code, starter: 'a = 1\nb = 2' }).seconds);
   assert.ok(timing({ ...question, stretch: true }).seconds > timing(question).seconds);
   const activity = (widget) => timing({ type: 'interact', widget, target: { done: true } }).seconds;
+  const pendulum = { type: 'pendulum-lab', angleRange: [5, 40, 5], massRange: [0.5, 2, 0.5] };
+  assert.equal(activity({ ...pendulum, window: 8 }) - activity(pendulum), 6);
+  const pulse = { type: 'rope-wave', wave: 'pulse', speed: 4, ropes: [2, 4, 6], flick: 0.5, length: 12 };
+  assert.equal(activity(pulse) - activity({ ...pulse, timeScale: 1 }), 5.5);
   const withTests = { ...code, tests: [{ stdout: '3' }, { stdout: '4' }] };
   assert.ok(timing(withTests).seconds > timing(code).seconds);
   assert.equal(timing({ ...withTests, hidden: [{ stdout: '9' }] }).seconds, timing(withTests).seconds);
@@ -76,6 +80,19 @@ test('algorithm estimates count decisions and undo actions on the worked route',
   const time = (widget) => stepTime(normalizeStep({ type: 'interact', widget, target: { done: true } })).seconds;
   assert.equal(time({ type: 'merge-lab', piles: [[1, 2], [3, 4]] }), 2 + 7 + 2 * 3 + 4);
   assert.equal(time({ type: 'merge-lab', values: [1, 3, 2, 4] }), 2 + 7 + 5 * 3 + 2 * 4);
+});
+
+test('model labs allow time for extra settings, paired harvests and each next-word pick', () => {
+  const time = (widget) => stepTime(normalizeStep({ type: 'interact', widget, target: { done: true } })).seconds;
+  assert.ok(time({ type: 'fit-line', w: {}, b: {} }) > time({ type: 'fit-line', w: {} }));
+  assert.ok(time({ type: 'neuron-lab' }) > time({ type: 'neuron-lab', lock: ['w1', 'w2'] }));
+  assert.ok(time({ type: 'tiny-net', edit: ['B'] }) > time({ type: 'tiny-net', train: true }));
+  const greedy = (maxWords) => time({ type: 'next-word', restartOnTemperature: true, start: 'the', maxWords });
+  assert.equal(greedy(9) - greedy(4), 10);
+  assert.equal(time({ type: 'backprop-net', ask: ['a', 'b', 'c'] }) - time({ type: 'backprop-net', ask: ['a'] }), 22);
+  assert.ok(time({ type: 'softmax-bars', compareLoss: true }) > time({ type: 'softmax-bars' }));
+  assert.ok(time({ type: 'loss-curves', rate: { values: [0.01, 0.02] } }) > time({ type: 'loss-curves', rate: 0.01 }));
+  assert.ok(time({ type: 'overfit-lab', compare: [3, 10] }) > time({ type: 'overfit-lab' }));
 });
 
 test('the generator samples different examples and does not depend on a lucky run', () => {

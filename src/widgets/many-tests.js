@@ -46,7 +46,7 @@
  *
  * setState accepts { batches, alpha, view } (wall) and { opened: [[row, column], …] } (paths).
  */
-import { frame, button, readout, hue, s, h, clamp, formatNumber, addStyles } from './kit.js';
+import { frame, button, readout, hue, h, clamp, formatNumber, addStyles } from './kit.js';
 import { play } from '../core/audio.js';
 
 addStyles('many-tests', `
@@ -54,10 +54,30 @@ addStyles('many-tests', `
   .widget-many-tests .mt-pick-label { font-size: var(--fs-sm); font-weight: 700; color: var(--ink-2); }
   .widget-many-tests .mt-pick .btn[aria-pressed='true'] { --btn-bg: var(--ink); --btn-fg: var(--paper); }
   .widget-many-tests.is-row .mt-pick { justify-content: flex-start; }
-  .widget-many-tests .mt-tile { cursor: pointer; outline: none; }
-  .widget-many-tests .mt-tile:hover .mt-face { stroke-width: 3.5; }
-  .widget-many-tests .mt-tile:focus-visible .mt-face { stroke: var(--focus); stroke-width: 4.5; }
-  .widget-many-tests.is-readonly .mt-tile { cursor: default; pointer-events: none; }
+  .widget-many-tests .mt-board { padding: var(--s2); }
+  .widget-many-tests .mt-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s1); }
+  .widget-many-tests .mt-title, .widget-many-tests .mt-header {
+    font-size: var(--fs-sm); font-weight: 800; margin: 0 0 var(--s1);
+  }
+  .widget-many-tests .mt-group + .mt-group { margin-top: var(--s2); }
+  .widget-many-tests .mt-row {
+    display: grid; gap: 5px; font-size: clamp(14px, var(--fs-sm), 18px);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(5.2em, var(--mt-cell))), 1fr));
+  }
+  .widget-many-tests .mt-tile {
+    display: grid; place-content: center; min-width: 0; min-height: 44px; padding: 4px 1px; border: 1px solid var(--edge);
+    border-radius: var(--r-sm); background: var(--sunken); color: var(--ink); text-align: center;
+    font: inherit; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+  }
+  .widget-many-tests .mt-tile.is-closed { background: var(--surface); border-style: dashed; }
+  .widget-many-tests button.mt-tile.is-closed:not([aria-disabled]) { cursor: pointer; }
+  .widget-many-tests button.mt-tile.is-closed:not([aria-disabled]):hover { background: var(--sunken); }
+  .widget-many-tests button.mt-tile:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+  .widget-many-tests .mt-tile.is-hit { background: ${hue('yellow')}; color: #1D1B26; border-color: var(--edge-strong); }
+  .widget-many-tests .mt-tile.is-faded { opacity: 0.16; }
+  .widget-many-tests .mt-row.is-dense { grid-template-columns: repeat(var(--mt-cols), minmax(0, 1fr)); gap: 3px; }
+  .widget-many-tests .is-dense .mt-tile { min-height: 0; aspect-ratio: 1.35; padding: 0; border-radius: 4px; }
+  .widget-many-tests .is-dense .mt-tile.is-hit { border: 2px solid var(--ink); border-radius: 50%; }
 `);
 
 /**
@@ -71,7 +91,23 @@ export function pText(p) {
   return (Math.floor(p * k + 1e-9) / k).toFixed(places);
 }
 
-const W = 560;
+// Keep labels and values at reading size as the number of columns changes.
+// Compact previews and large walls use a count and unlabelled tiles.
+function boardFrame(compact, label) {
+  const fr = frame({ compact, label });
+  const board = h('div.mt-board', { role: 'group', 'aria-label': label });
+  fr.el.classList.remove('w-fit');
+  fr.canvas.replaceChildren(board);
+  return { ...fr, board };
+}
+
+function tileRow(columns, dense) {
+  const row = h('div.mt-row');
+  row.classList.toggle('is-dense', dense);
+  row.style.setProperty('--mt-cols', columns);
+  row.style.setProperty('--mt-cell', `calc(${100 / columns}% - ${5 * (columns - 1) / columns}px)`);
+  return row;
+}
 
 export default function create(spec, env) {
   const compact = !!env.compact;
@@ -91,21 +127,7 @@ export default function create(spec, env) {
     const initial = (spec.open || []).filter(([r, c]) => valid(r, c)).map(([r, c]) => key(r, c));
     let opened = initial.slice();
 
-    const left = compact ? 8 : 112;
-    const gap = 8;
-    const tw = (W - 8 - left - gap * (cols.length - 1)) / cols.length;
-    const th = 66;                       // 40px tall on a phone: a comfortable touch target
-    const top = compact ? 8 : 34;
-    const H = top + rows.length * th + (rows.length - 1) * gap + 10;
-    const fr = frame({ width: W, height: H, compact, label: spec.alt || 'A grid of possible analyses' });
-    const { svg } = fr;
-    const gTiles = s('g');
-    if (!compact) {
-      svg.appendChild(s('text.fig-label-sm', { x: left - 10, y: 22, 'text-anchor': 'end', style: 'fill:var(--ink-3)' }, 'p-values'));
-      cols.forEach((name, c) => svg.appendChild(s('text.fig-label-sm', { x: left + c * (tw + gap) + tw / 2, y: 22, 'text-anchor': 'middle' }, name)));
-      rows.forEach((name, r) => svg.appendChild(s('text.fig-label-sm', { x: left - 10, y: top + r * (th + gap) + th / 2 + 4, 'text-anchor': 'end' }, name)));
-    }
-    svg.appendChild(gTiles);
+    const fr = boardFrame(compact, spec.alt || 'A grid of possible analyses');
     const roTried = readout('analyses run', { digits: 0 });
     const roBest = readout('smallest p so far', { color: 'orange' });
     if (!compact) fr.readouts.append(roTried.el, roBest.el);
@@ -131,38 +153,42 @@ export default function create(spec, env) {
       draw();
       env.onChange(getState());
     };
-    rows.forEach((rowName, r) => cols.forEach((colName, c) => {
-      const x = left + c * (tw + gap);
-      const y = top + r * (th + gap);
-      const face = s('rect.mt-face', { x, y, width: tw, height: th, rx: 10, 'stroke-width': 2.5 });
-      const big = s('text.fig-label', { x: x + tw / 2, y: y + th / 2 + 6, 'text-anchor': 'middle' });
-      const g = s('g.mt-tile', { tabindex: compact ? null : '0', role: 'button' }, face, big);
-      g.dataset.keys = 'own';
-      g.addEventListener('click', () => reveal(r, c));
-      g.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); reveal(r, c); } });
-      gTiles.appendChild(g);
-      tiles.push({ r, c, g, face, big, rowName, colName });
-    }));
+    rows.forEach((rowName, r) => {
+      const row = tileRow(cols.length, compact);
+      const group = h('div.mt-group', compact ? null : h('div.mt-title', rowName), row);
+      fr.board.appendChild(group);
+      cols.forEach((colName, c) => {
+        const value = h('span');
+        const tile = compact ? h('div.mt-tile') : h('button.mt-tile', { type: 'button' }, h('span', colName), value);
+        if (!compact) {
+          tile.dataset.keys = 'own';
+          tile.addEventListener('click', () => reveal(r, c));
+        }
+        row.appendChild(tile);
+        tiles.push({ r, c, tile, value, rowName, colName });
+      });
+    });
 
     function draw() {
       for (const t of tiles) {
         const isOpen = opened.includes(key(t.r, t.c));
         const p = table[t.r][t.c];
         const hit = isOpen && below(p);
-        t.face.setAttribute('fill', hit ? hue('yellow') : isOpen ? 'var(--sunken)' : 'var(--surface)');
-        t.face.setAttribute('stroke', hit ? 'var(--edge-strong)' : isOpen ? 'var(--hair)' : 'var(--edge)');
-        t.face.setAttribute('stroke-dasharray', isOpen ? 'none' : '5 5');
-        t.big.textContent = isOpen ? `${hit ? '★ ' : ''}${pText(p)}` : '?';
-        t.big.setAttribute('style', hit ? 'fill:#1D1B26; stroke:none' : isOpen ? 'fill:var(--ink-2)' : '');
-        t.g.setAttribute('aria-label', `${t.colName}, ${t.rowName}: ${isOpen ? `p = ${pText(p)}${hit ? ', significant' : ''}` : 'not analysed yet'}`);
-        if (!compact) t.g.setAttribute('tabindex', readOnly ? '-1' : '0');
-        if (isOpen) t.g.setAttribute('aria-disabled', 'true'); else t.g.removeAttribute('aria-disabled');
+        t.tile.classList.toggle('is-hit', hit);
+        t.tile.classList.toggle('is-closed', !isOpen);
+        t.value.textContent = isOpen ? `${hit ? '★ ' : ''}${pText(p)}` : '?';
+        if (!compact) {
+          t.tile.setAttribute('aria-label', `${t.colName}, ${t.rowName}: ${isOpen ? `p = ${pText(p)}${hit ? ', significant' : ''}` : 'not analysed yet'}`);
+          t.tile.tabIndex = readOnly ? -1 : 0;
+          if (isOpen || readOnly) t.tile.setAttribute('aria-disabled', 'true');
+          else t.tile.removeAttribute('aria-disabled');
+        }
       }
       const st = getState();
       roTried.set(`${st.tried} of ${tiles.length}`);
       roBest.set(st.best == null ? '—' : pText(st.best));
       if (resetBtn) resetBtn.disabled = readOnly || opened.length <= initial.length;
-      svg.setAttribute('aria-label', `${spec.alt ? `${spec.alt} ` : ''}${st.tried} of ${tiles.length} analyses run.${st.best != null ? ` Smallest p-value so far: ${pText(st.best)}.` : ''}`);
+      fr.board.setAttribute('aria-label', `${spec.alt ? `${spec.alt} ` : ''}${st.tried} of ${tiles.length} analyses run.${st.best != null ? ` Smallest p-value so far: ${pText(st.best)}.` : ''}`);
     }
     let resetBtn = null;
     if (!compact && !spec.static) {
@@ -191,7 +217,6 @@ export default function create(spec, env) {
   const fixed = Array.isArray(spec.p) ? spec.p.map(Number) : null;
   const tests = fixed ? fixed.length : clamp(Math.round(spec.tests || 20), 1, 400);
   const columns = clamp(Math.round(spec.columns || (tests > 40 ? 10 : 5)), 1, 20);
-  const rowsN = Math.ceil(tests / columns);
   const maxBatches = clamp(Math.round(spec.maxBatches || 500), 1, 5000);
   const noun = spec.noun || 'studies';
   const labels = Array.isArray(spec.labels) ? spec.labels : null;
@@ -201,28 +226,23 @@ export default function create(spec, env) {
   const history = fixed ? [fixed] : [];
   const runBatch = () => { const batch = []; for (let i = 0; i < tests; i++) batch.push(env.rng.next()); history.push(batch); };
 
-  const gap = roomy ? 8 : 5;
-  const tw = (W - 16 - gap * (columns - 1)) / columns;
-  const th = roomy ? 56 : Math.max(22, Math.min(34, tw * 0.62));
-  const top = compact ? 8 : 34;
-  const H = top + rowsN * th + (rowsN - 1) * gap + 10;
-  const fr = frame({ width: W, height: H, compact, label: spec.alt || 'A wall of studies' });
-  const { svg } = fr;
-  const headLeft = s('text.fig-label', { x: 8, y: 22 });
-  const headRight = s('text.fig-label', { x: W - 8, y: 22, 'text-anchor': 'end' });
-  if (!compact) svg.append(headLeft, headRight);
-  const tiles = [];
-  for (let i = 0; i < tests; i++) {
-    const x = 8 + (i % columns) * (tw + gap);
-    const y = top + Math.floor(i / columns) * (th + gap);
-    const face = s('rect', { x, y, width: tw, height: th, rx: roomy ? 10 : 6, 'stroke-width': roomy ? 2.5 : 1.8 });
-    const name = s('text.fig-label-sm', { x: x + tw / 2, y: y + 20, 'text-anchor': 'middle' });
-    const value = s('text.fig-label', { x: x + tw / 2, y: y + (labels ? 42 : th / 2 + 5), 'text-anchor': 'middle' });
-    const g = s('g', {}, face);
-    if (roomy && !compact) { if (labels) g.appendChild(name); g.appendChild(value); }
-    svg.appendChild(g);
-    tiles.push({ g, face, name, value });
-  }
+  const fr = boardFrame(compact, spec.alt || 'A wall of studies');
+  const headLeft = h('span');
+  const headRight = h('span');
+  const dense = !roomy || compact;
+  if (!compact) fr.board.appendChild(h('div.mt-header', headLeft, headRight));
+  const row = tileRow(columns, dense);
+  fr.board.appendChild(row);
+  const tiles = Array.from({ length: tests }, (_, i) => {
+    const tile = h('div.mt-tile');
+    const value = h('span');
+    if (!dense) {
+      if (labels && labels[i] != null) tile.appendChild(h('span', labels[i]));
+      tile.appendChild(value);
+    }
+    row.appendChild(tile);
+    return { tile, value };
+  });
   const roBatches = readout('batches run', { digits: 0 });
   const roAny = readout('batches with a "discovery"', { color: 'orange' });
   if (!compact && !fixed) fr.readouts.append(roBatches.el, roAny.el);
@@ -253,14 +273,10 @@ export default function create(spec, env) {
       const p = now ? now[i] : null;
       const hit = p != null && below(p);
       const hidden = view === 'published' && p != null && !hit;
-      t.face.setAttribute('fill', hit ? hue('yellow') : p == null ? 'var(--surface)' : 'var(--sunken)');
-      t.face.setAttribute('stroke', hit ? 'var(--edge-strong)' : p == null ? 'var(--edge)' : 'var(--hair)');
-      t.face.setAttribute('stroke-width', hit ? (roomy ? 3 : 2.4) : roomy ? 2.5 : 1.5);
-      t.g.setAttribute('opacity', hidden ? 0.16 : 1);
-      t.name.textContent = labels && labels[i] != null ? labels[i] : '';
-      t.name.setAttribute('style', hit ? 'fill:#1D1B26; stroke:none' : 'fill:var(--ink-2)');
+      t.tile.classList.toggle('is-hit', hit);
+      t.tile.classList.toggle('is-closed', p == null);
+      t.tile.classList.toggle('is-faded', hidden);
       t.value.textContent = p == null ? '?' : `${hit ? '★ ' : ''}${pText(p)}`;
-      t.value.setAttribute('style', hit ? 'fill:#1D1B26; stroke:none' : p == null ? '' : 'fill:var(--ink-3)');
     });
     headLeft.textContent = `Significant means p < ${alphaText()}`;
     headRight.textContent = !now ? '' : view === 'published'
@@ -272,7 +288,7 @@ export default function create(spec, env) {
     for (const [key, btn] of viewBtns) btn.setAttribute('aria-pressed', String(key === view));
     for (const btn of runBtns) btn.disabled = readOnly || history.length >= maxBatches;
     if (resetBtn) resetBtn.disabled = readOnly || !history.length;
-    svg.setAttribute('aria-label', `${spec.alt ? `${spec.alt} ` : ''}${tests} ${noun} of effects that do not exist. `
+    fr.board.setAttribute('aria-label', `${spec.alt ? `${spec.alt} ` : ''}${tests} ${noun} of effects that do not exist. `
       + (now ? `In this batch ${st.hits} have a p-value below ${alphaText()}.` : 'Not run yet.')
       + (!fixed && st.batches ? ` ${st.batches} batches run; ${st.batchesWithHit} of them contain at least one such result.` : ''));
   }

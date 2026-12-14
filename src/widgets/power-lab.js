@@ -44,6 +44,9 @@ import { frame, button, readout, sliderRow, handle, hue, s, h, clamp, tidy, form
 import { play } from '../core/audio.js';
 
 addStyles('power-lab', `
+  .widget-power-lab .pw-adjust { display: flex; align-items: center; justify-content: center; gap: var(--s2); }
+  .widget-power-lab .pw-adjust .btn { min-width: 44px; min-height: 44px; font-size: var(--fs-lg); }
+  .widget-power-lab .pw-adjust output { text-align: center; font-size: var(--fs-sm); font-weight: 700; font-variant-numeric: tabular-nums; }
   .widget-power-lab .pw-pick { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s2); }
   .widget-power-lab .pw-pick-label { font-size: var(--fs-sm); font-weight: 700; color: var(--ink-2); }
   .widget-power-lab .pw-pick .btn[aria-pressed='true'] { --btn-bg: var(--ink); --btn-fg: var(--paper); }
@@ -201,7 +204,9 @@ export default function create(spec, env) {
   const roMiss = readout('misses', { color: 'orange' });
   const roPower = readout('power', { color: 'green' });
   if (!compact) fr.readouts.append(roAlpha.el, roMiss.el, roPower.el);
-  const pct = (v) => `${formatNumber(100 * v, v < 0.0995 || v > 0.9005 ? 1 : 0)}%`;
+  // Normal tails remain non-zero for finite cutoffs, even beyond the displayed precision.
+  const pct = (v) => v < 0.0005 ? '< 0.05%' : v > 0.9995 ? '> 99.95%'
+    : `${formatNumber(100 * v, v < 0.0995 || v > 0.9005 ? 1 : 0)}%`;
 
   const density = (v, centre, se) => Math.exp(-0.5 * ((v - centre) / se) ** 2);
   function bellPath(centre, se, from, to, closed) {
@@ -219,6 +224,7 @@ export default function create(spec, env) {
   }
 
   let thrHandle = null;
+  let adjustment = null;
   const sliders = {};
   const alphaBtns = [];
   const worldBtns = [];
@@ -279,6 +285,11 @@ export default function create(spec, env) {
         : `Experiments ${world === 'real' ? 'with the real effect' : 'with no effect'} land here`;
     }
 
+    if (adjustment) {
+      adjustment.value.textContent = `Threshold ${formatNumber(threshold, 4)}${unit}`;
+      adjustment.less.disabled = readOnly || threshold <= xr[0];
+      adjustment.more.disabled = readOnly || threshold >= xr[1];
+    }
     roAlpha.set(pct(st.alpha));
     roMiss.set(pct(st.miss));
     roPower.set(pct(st.power));
@@ -296,9 +307,22 @@ export default function create(spec, env) {
   const changed = () => { draw(); env.onChange(getState()); };
   if (!isStatic) {
     if (dragMode) {
+      // On a narrow screen a tenth of a point can be a single pixel of travel.
+      const moveTo = (value) => {
+        if (readOnly) return;
+        threshold = tidy(clamp(Math.round(value / snap) * snap, xr[0], xr[1]), 6);
+        changed();
+      };
+      const value = h('output');
+      const less = button('−', () => moveTo(threshold - snap));
+      const more = button('+', () => moveTo(threshold + snap));
+      less.setAttribute('aria-label', `Decrease threshold by ${snap}`);
+      more.setAttribute('aria-label', `Increase threshold by ${snap}`);
+      adjustment = { less, value, more };
+      fr.controls.appendChild(h('div.pw-adjust', less, value, more));
       thrHandle = handle(svg, {
         x: sx(threshold), y: BASE, color: 'yellow', label: 'Threshold', keyStep: (snap / (xr[1] - xr[0])) * (X1 - X0),
-        onMove: (pxv) => { if (readOnly) return; threshold = clamp(Math.round(ux(pxv) / snap) * snap, xr[0], xr[1]); threshold = tidy(threshold, 6); changed(); },
+        onMove: (pxv) => moveTo(ux(pxv)),
       });
     }
     if (sizes || nRange) {

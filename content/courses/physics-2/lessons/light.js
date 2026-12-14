@@ -27,28 +27,23 @@ export default {
         { text: 'Deeper than it really is' },
         { text: 'Shallower than it really is', correct: true },
       ],
-      explain: `
-        Shallower. A pool always looks less deep than it is, and a straw in a
-        glass of water seems to bend at the surface.
-
-        Light changes direction where water meets air. To see why, start with
-        the simplest thing light does at a surface.
-      `,
+      explain: 'The bottom looks shallower. Follow the light from the coin to your eye to work out why.',
     },
     {
       id: 'teach-ray',
       type: 'info',
       title: 'Rays and the normal',
       text: `
-        Light travels in straight lines. A **ray** is a line drawn to show
-        the way it goes.
+        In a uniform material, draw the path of light as a straight line.
+        This line is a **ray**.
 
         To say how a ray meets a surface, draw the **normal**: the line at
         right angles to the surface, at the point where the ray hits. Angles
-        are measured from the normal, not from the surface.
+        are measured from the normal.
 
         In the picture the [ray]{.red} arrives at [40°]{.violet} from the
-        normal. A ray that comes straight down the normal arrives at 0°.
+        normal. That leaves 90° − 40° = 50° between the ray and the surface.
+        A ray along the normal arrives at 0°.
       `,
       figure: rayNormal({ alt: 'A ray of light comes down at a slant and meets a flat surface. A dashed line, the normal, stands at right angles to the surface at the point where the ray hits. The angle between the ray and the normal is marked: 40 degrees.' }),
     },
@@ -58,11 +53,10 @@ export default {
       attempts: 6,
       title: 'Off a mirror',
       text: `
-        A ray of light hits a mirror. The dashed line at right angles to the
-        mirror is called the **normal**, and angles are measured from it.
+        The detector sits 35° to the right of the normal. Drag the light source or move the slider to make the
+        reflected ray reach it.
 
-        **Drag the light source, or use the slider, until the reflected ray
-        hits the detector.**
+        Compare the incoming and outgoing angles as you move the source.
       `,
       widget: { type: 'light-ray', mode: 'mirror', angle: 60, angleRange: [10, 80, 5], target: { incidence: 35 }, alt: 'A ray of light strikes a mirror and bounces off. A detector waits on the far side of the normal.' },
       check: (s) => {
@@ -71,32 +65,51 @@ export default {
       },
       solution: { angle: 35 },
       explain: `
-        The ray leaves at the angle it arrived at, on the other side of the
-        normal: **35° in, 35° out**. This is the law of **reflection**.
+        The reflected ray leaves at the same angle to the normal on the
+        opposite side. Here it is **35° in, 35° out**.
 
-        A ball bouncing off a wall does much the same. The next thing light
-        does, a ball cannot copy.
+        For a ray making 20° with the mirror surface, the incoming angle
+        from the normal is 90° − 20° = 70°. The reflected angle from the
+        normal is also 70°. This is the law of **reflection**.
       `,
+    },
+    {
+      id: 'reflection-angle',
+      type: 'numeric',
+      gen: (rng) => {
+        const angle = rng.pick([12, 25, 30, 38, 46, 54, 60, 75]);
+        const surface = rng.bool();
+        return {
+          text: `Light hits a flat mirror. The incoming ray makes an angle of **${angle}°** with the **${surface ? 'mirror surface' : 'normal'}**.\n\nWhat angle does the reflected ray make with the normal?`,
+          answer: surface ? 90 - angle : angle,
+          unit: '°',
+          wrong: [[surface ? angle : 90 - angle, surface
+            ? 'The given angle starts at the surface. The normal makes a right angle to that surface.'
+            : 'That gives the angle from the surface. The given angle is already measured from the normal.']],
+          hints: ['The incoming and reflected rays make equal angles with the normal, the line perpendicular to the mirror.'],
+          explain: surface
+            ? `The angle between the incoming ray and the normal is 90° − ${angle}° = ${90 - angle}°. By reflection the outgoing angle from the normal is also ${90 - angle}°.`
+            : `The incoming angle is already measured from the normal. The outgoing angle from it is the same, ${angle}°. The angle from the surface would be ${90 - angle}°.`,
+        };
+      },
     },
     {
       id: 'into-water',
       type: 'choice',
       title: 'Into water',
       text: `
-        Off the mirror, the ray left at the angle it came in at. That is the
-        law of **reflection**.
+        Water reflects some light. Follow the part that enters the water.
+        Compare the readings at 0°, 20° and 60°.
 
-        Now the ray goes from air into water. (A little of it reflects as
-        well; follow the part that goes in.)
-
-        **Try several angles.** What does the ray do as it enters the water?
+        How does the transmitted ray change direction when it meets the
+        surface **at a slant**?
       `,
-      figure: { ...RAY, angleRange: [0, 80, 10], alt: 'A ray of light passes from air into water and changes direction at the surface. Readouts give its angle from the normal in the air and in the water.' },
+      figure: { ...RAY, angleRange: [0, 80, 10], alt: 'A ray of light passes from air into water. Readouts give its angle from the normal in the air and in the water.' },
       options: [
         { text: 'It bends towards the normal', correct: true },
-        { text: 'It bends away from the normal', why: 'Compare the two readouts: the angle in the water is always the smaller one.' },
+        { text: 'It bends away from the normal', why: 'At 60° in air, the angle in water is just over 40°. Which ray lies closer to the normal?' },
         { text: 'It goes straight on', why: 'Only at 0°, straight down along the normal. At every other angle the ray has a kink at the surface.' },
-        { text: 'It all bounces off, as from a mirror', why: 'Some light does reflect from water, but most of it goes in, and that part changes direction.' },
+        { text: 'It all bounces off, as from a mirror', why: 'Look for the ray below the surface. Some light crosses into the water at every angle shown here.' },
       ],
       explain: `
         The ray **bends towards the normal**. Only a ray along the normal
@@ -112,8 +125,9 @@ export default {
       type: 'info',
       title: 'Why it bends',
       text: `
-        This change of direction, where light passes from one material into
-        another, is called **refraction**.
+        When a wave enters a material where it travels at a different speed,
+        we call the effect **refraction**. At a slant this changes the
+        direction of travel.
 
         Light is a wave, and in water it travels more slowly than in air:
         about 225,000 km/s instead of 300,000 km/s. The lines in the picture
@@ -123,8 +137,8 @@ export default {
         slows down, while the other end is still racing ahead in the air. So
         the crest swings round, and the beam heads off closer to the normal.
 
-        A marching band crossing from pavement into mud at a slant does the
-        same: each row wheels round as it slows.
+        Set the angle to 0°. The crests still get closer together in the
+        water. Why does the direction stay the same?
       `,
       figure: { ...RAY, angle: 50, fronts: true, angleRange: [0, 70, 10], alt: 'A wide beam of light drawn as a series of wave crests. The crests are closer together in the water than in the air, and the beam is tilted closer to the normal there.' },
     },
@@ -133,23 +147,24 @@ export default {
       type: 'info',
       title: 'Slower or faster',
       text: `
-        Which way a ray bends depends only on what happens to its speed.
+        Follow a ray that crosses the surface.
 
-        - It **slows down**, as from air into water: it bends **towards**
-          the normal.
-        - It **speeds up**, as from water into air: the same path backwards.
-          It bends **away from** the normal. Try it in the picture.
-        - It meets the surface **head-on**, along the normal: every part of
-          a crest crosses at the same moment, so nothing turns. It goes
-          straight on, at 0°.
+        - If it **slows down** at a slant, it bends **towards** the normal.
+        - If it **speeds up** at a slant, it bends **away from** the normal.
+        - If it arrives **head-on**, every part of a crest crosses together. Light changes
+          speed and continues straight along the normal.
 
         :::example
-        A ray passes at a slant from a material where light travels at
-        150,000 km/s into one where it travels at 250,000 km/s. It speeds
-        up, so it bends away from the normal.
+        A ray crosses at a slant from a material where light travels at
+        150,000 km/s into one where it travels at 250,000 km/s. It speeds up
+        and bends away from the normal.
         :::
+
+        In this picture the light starts under water. Compare 40° with 50°.
+        At 50° **no ray gets out**. Above about 49° for water to air, all the
+        light reflects back into the water. This is **total internal reflection**.
       `,
-      figure: { ...RAY, from: 'below', angle: 30, angleRange: [0, 40, 10], alt: 'A ray of light rises through water and passes out into the air, bending away from the normal at the surface. A slider sets its angle in the water; readouts give the angle on each side.' },
+      figure: { ...RAY, from: 'below', angle: 30, angleRange: [0, 70, 10], alt: 'A ray of light rises through water towards a flat surface with air above. A slider sets its angle in the water; readouts give the angle on each side.' },
     },
     {
       id: 'which-way',
@@ -163,7 +178,7 @@ export default {
         const speeds = `from ${grouped(SPEED[from])} km/s to ${grouped(SPEED[to])} km/s`;
         const why = (i) => {
           if (headOn) return 'Bending happens because one end of each crest crosses before the other. A ray along the normal meets the surface squarely: every part of a crest crosses at the same moment, so nothing turns.';
-          if (i === 2) return `Its speed changes, ${speeds}, and it meets the surface at a slant. That always bends it.`;
+          if (i === 2) return `Its speed changes, ${speeds}, and it meets the surface at a slant. Compare the speeds to find out which way it turns.`;
           return slows
             ? `Away from the normal is what happens when light speeds up. Here it slows down, ${speeds}.`
             : `Towards the normal is what happens when light slows down. Here it speeds up, ${speeds}.`;
@@ -172,7 +187,7 @@ export default {
           text: `
             Light travels at **${grouped(SPEED[from])} km/s** in ${from} and at
             **${grouped(SPEED[to])} km/s** in ${to}. A ray passes from ${from} into
-            ${to}, meeting the surface ${headOn ? '**head-on, along the normal**' : '**at a slant**'}.
+            ${to}, meeting the surface ${headOn ? '**head-on, along the normal**' : '**at a slant**, 10° from the normal'}.
 
             Which way does it bend?
           `,
@@ -191,7 +206,8 @@ export default {
       title: 'Hit the coin',
       text: `
         A coin lies under water. The dashed line runs straight from the coin
-        through the point where your ray enters the water.
+        through the point where your ray enters the water. To reach it,
+        the ray in the water must be 35.1° from the normal.
 
         **Aim the ray so that it hits the coin.**
       `,
@@ -217,49 +233,55 @@ export default {
       id: 'pool',
       type: 'choice',
       review: true,
-      title: 'The pool, explained',
+      title: 'Tracing light back to the coin',
       text: `
-        Light from a coin under water bends away from the normal as it comes
-        out into the air, and then reaches an eye. The brain takes it for
-        granted that light has travelled in a straight line.
+        You see the coin from the poolside. The solid line shows the path
+        of light from the coin to your eye. The dashed line continues the
+        last part of that path backwards.
 
-        **So where does the coin seem to be?**
+        If you judge depth by that straight line, how will your estimate
+        compare with the true depth?
       `,
-      figure: shallowPool({ alt: 'A coin on the bottom of a pool. A ray from the coin rises to the surface, bends away from the normal and reaches an eye above the water. A dashed line extends the last part of the ray straight back into the water; it passes above the coin.' }),
+      figure: shallowPool({ alt: 'A coin on the bottom of a pool. A ray from the coin rises to the surface, bends away from the normal and reaches an eye above the water. A dashed line extends the final part of the ray backwards. It crosses the vertical through the coin between the surface and the coin.' }),
       options: [
-        { text: 'On the dashed line: higher up than it really is', correct: true },
-        { text: 'Exactly where it really is', why: 'That would need the light to reach the eye in one straight line from the coin. It has a kink at the surface.' },
-        { text: 'Deeper than it really is', why: 'Follow the last, straight part of the ray backwards. It passes above the coin, not below it.' },
+        { text: 'I’ll underestimate the depth', correct: true },
+        { text: 'I’ll get the depth exactly right', why: 'At the surface, the ray turns away from the normal. The dashed line misses the coin.' },
+        { text: 'I’ll overestimate the depth', why: 'That would put the dashed line below the coin. Trace it back from the eye to the point directly above the coin.' },
       ],
       explain: `
-        The eye traces the arriving ray straight back and sees the coin on the
-        dashed line: **shallower** than it is.
+        Light from the coin speeds up as it leaves the water. The ray turns
+        away from the normal. Extending its final direction backwards puts the
+        coin **higher up** than it really is. The water looks **shallower**.
 
-        A straw standing in a glass of water looks bent at the surface for the
-        same reason. The part under water seems to be somewhere it is not.
+        The part of a straw under water also appears displaced. That is why a
+        straight straw can look bent where it enters the water.
       `,
     },
     {
       id: 'colour',
       type: 'info',
-      title: 'Colour is frequency',
-      text: r`
-        Light waves are tiny and fast. Their wavelengths run from about 700
-        billionths of a metre (red) down to about 400 billionths (violet).
+      title: 'One colour or a mixture?',
+      text: `
+        A single **frequency** of visible light gives one colour. In empty space, visible wavelengths range roughly from
+        400 nanometres (violet) to 700 nanometres (red). A nanometre,
+        written nm, is a billionth of a metre.
 
-        What we see as **colour** is the **frequency** of the light. Red has
-        the lowest frequency we can see, then come orange, yellow, green and
-        blue, up to violet with the highest. **White light** is a mixture of
-        them all.
+        All those waves travel through empty space at the same speed,
+        about **300,000 km/s** (more exactly 299,792 km/s).
+        Shorter wavelengths mean higher frequencies. When light enters a
+        material, its **frequency stays the same**. By the wave equation,
+        halving the speed halves the distance between crests.
 
-        In empty space every colour travels at the same speed, the greatest
-        speed there is: about **300,000 km/s** (more exactly 299,792 km/s).
-        Unlike sound, light needs no medium.
+        **White light** can contain many frequencies, as sunlight does.
+        A screen can also look white by mixing red, green and blue light.
 
-        :::note
-        In some experiments light also behaves like a stream of particles.
-        That side of its story is beyond this course.
+        :::example
+        Light takes 600,000 ÷ 300,000 = 2 s to travel 600,000 km through
+        empty space. Unlike sound, it needs no material to carry it.
         :::
+
+        Light also behaves like a stream of particles in experiments such as
+        knocking electrons off metal. Here we use its wave properties.
       `,
     },
     {
@@ -271,23 +293,46 @@ export default {
         out as a fan of colours: a **spectrum**. Spreading light out by
         colour like this is called **dispersion**.
 
-        The more a material slows light down, the more it bends it.
+        In this prism the colours that slow down more also turn more.
         **Put these colours in order of how much the glass slows them down,
         least first.**
       `,
-      figure: prism({ maxWidth: 380, alt: 'A beam of white light enters a triangular glass prism and leaves as a fan of colours. From the top of the fan to the bottom: red, orange, yellow, green, blue, violet. Red is turned the least and violet the most.' }),
+      figure: prism({ maxWidth: 380, alt: 'A beam of white light enters a triangular glass prism and leaves as a fan of colours. The rays in order from the top of the fan down are red, orange, yellow, green, blue and violet. The rays turn downwards from their original direction.' }),
       items: ['Red', 'Yellow', 'Blue', 'Violet'],
       labels: ['Slowed least', 'Slowed most'],
       hints: ['Which colour in the picture has been turned furthest from the direction of the white beam?'],
       explain: `
-        Violet is bent the most, so the glass slows it the most; red is slowed
-        the least. Because each colour is slowed by a slightly different
+        The glass slows violet the most and red the least.
+        Because each colour is slowed by a slightly different
         amount, white light fans out. (The fan is drawn wider than life.)
 
-        A **rainbow** is the same thing done by raindrops: sunlight is
-        refracted on its way into each drop, reflected at the back, and
-        refracted again on its way out.
+        If the speed in a material is half the speed in air, a wave of
+        520 nm in air has a wavelength of 260 nm in that material.
+
+        In a primary **rainbow**, sunlight refracts on the way into a
+        raindrop, reflects at the back, and refracts again on the way out.
       `,
+    },
+    {
+      id: 'colour-change',
+      type: 'numeric',
+      review: true,
+      gen: (rng) => {
+        const [medium, part, whole] = rng.pick([['water', 3, 4], ['glass', 2, 3]]);
+        const air = rng.pick([420, 480, 540, 600, 660]);
+        const inside = air * part / whole;
+        const enters = rng.bool();
+        const before = enters ? air : inside;
+        const after = enters ? inside : air;
+        return {
+          text: `Light travels ${part} metres in ${medium} in the time it travels ${whole} metres in air. The frequency stays the same as it crosses the surface.\n\nIf the wavelength is **${before} nm** in ${enters ? 'air' : medium}, what is it in ${enters ? medium : 'air'}?`,
+          answer: after,
+          unit: 'nm',
+          wrong: [[before, 'The same number of crests cross each second. In the slower material they must be closer together.']],
+          hints: ['Use speed = frequency × wavelength. If the frequency stays fixed, the wavelength changes in the same ratio as speed.'],
+          explain: `At the same frequency, the faster wave travels further between crests. In ${medium} the speed is ${part}/${whole} of the speed in air. The new wavelength is ${before} × ${enters ? part : whole} ÷ ${enters ? whole : part} = ${after} nm.`,
+        };
+      },
     },
     {
       id: 'light-time',
@@ -298,14 +343,14 @@ export default {
         const c = rng.pick([
           { d: 150000000, say: 'The Sun is about **150,000,000 km** from the Earth. How long does sunlight take to get here?', after: 'More than 8 minutes: you see the Sun as it was then.' },
           { d: 384000, say: 'The Moon is about **384,000 km** from the Earth. How long does moonlight take to reach us?', after: 'A little over a second.' },
-          { d: 36000, say: 'A television satellite is about **36,000 km** above the ground. How long does its signal take to come down? (Radio signals travel at the speed of light.)', after: 'About an eighth of a second.' },
+          { d: 36000, say: 'A television satellite is **36,000 km** directly above a receiver. How long does its signal take to come down? (Radio signals travel at the speed of light.)', after: 'About an eighth of a second.' },
           { d: 1500000, say: 'A space telescope sits **1,500,000 km** from the Earth. How long do its radio signals take to reach us? (Radio signals travel at the speed of light.)', after: '' },
-          { d: 90000000, say: 'A rover on Mars sends a radio signal when Mars is **90,000,000 km** from the Earth. How long does the signal take? (Radio signals travel at the speed of light.)', after: 'That is 5 minutes, so nobody can steer a Mars rover by joystick.' },
+          { d: 90000000, say: 'A rover on Mars sends a radio signal when Mars is **90,000,000 km** from the Earth. How long does the signal take? (Radio signals travel at the speed of light.)', after: 'That is 5 minutes each way. A reply to a command would take at least 10 minutes.' },
           { d: 750000000, say: 'A probe near Jupiter sends a radio signal when it is **750,000,000 km** from the Earth. How long does the signal take? (Radio signals travel at the speed of light.)', after: 'That is more than 40 minutes.' },
         ]);
         const t = c.d / LIGHT;
         return {
-          text: `Light travels through space at 300,000 km/s. So 600,000 km takes it 600,000 ÷ 300,000 = 2 s.\n\n${c.say}`,
+          text: `Light travels through space at 300,000 km/s.\n\n${c.say}`,
           answer: t,
           unit: 's',
           wrong: [[LIGHT / c.d, 'That is upside down: time = distance ÷ speed.']],
@@ -347,9 +392,14 @@ export default {
         - **Behind**, they are stretched apart. Fewer arrive each second: a
           lower note.
 
-        This is the **Doppler effect**. It works for light too: the light
-        of distant galaxies arrives shifted towards the red, the
-        low-frequency end, because they are moving away from us.
+        This is the **Doppler effect**. A nearby star moving away from us
+        also shows a shift to lower frequencies, towards the red. We can
+        measure this by comparing lines in the star’s spectrum with the
+        same lines measured on Earth.
+
+        Light from very distant galaxies can shift towards the red for
+        another reason. As the universe expands, the wavelength of light
+        travelling through space stretches.
       `,
       figure: dopplerRings({ moving: 0.5, alt: 'A dot moving to the right, with four circles round it, the crests it has sent out. The circles are bunched together on the right, ahead of the dot, and spread apart on the left, behind it.' }),
     },
@@ -380,8 +430,8 @@ export default {
             ahead ? { text: 'A lower note', why: 'Ahead of the source the crests are squeezed together, so more of them reach the listener each second.' } : { text: 'A lower note', correct: true },
           ],
           explain: ahead
-            ? 'Ahead of a moving source the crests are squeezed together. They still travel at the speed of sound, so more of them arrive each second: a higher frequency, a **higher note**. This is the **Doppler effect**. It works for light as well: the light of distant galaxies arrives shifted towards the red, the low-frequency end, because they are moving away from us.'
-            : 'Behind a moving source the crests are stretched apart. They still travel at the speed of sound, so fewer of them arrive each second: a lower frequency, a **lower note**. This is the **Doppler effect**. It works for light as well: the light of distant galaxies arrives shifted towards the red, the low-frequency end, because they are moving away from us.',
+            ? 'Ahead of a moving source the crests are squeezed together. They still travel at the speed of sound, so more of them arrive each second: a higher frequency, a **higher note**. This change in the frequency you hear is the **Doppler effect**.'
+            : 'Behind a moving source the crests are stretched apart. They still travel at the speed of sound, so fewer of them arrive each second: a lower frequency, a **lower note**. This change in the frequency you hear is the **Doppler effect**.',
         };
       },
     },
@@ -391,18 +441,18 @@ export default {
       text: 'Four things light does. Match each name to what lies behind it.',
       pairs: [
         ['Reflection', 'Angle in equals angle out'],
-        ['Refraction', 'A change of speed bends the ray'],
+        ['Refraction', 'A ray at a slant turns as it changes speed'],
         ['Dispersion', 'Each colour is slowed differently'],
-        ['The Doppler effect', 'A moving source shifts the frequency'],
+        ['The Doppler effect', 'Motion towards or away shifts the frequency'],
       ],
-      explain: 'Each of them is something a wave does. Mirrors, lenses, rainbows and the changing note of a siren all follow from light and sound being waves.',
+      explain: 'A mirror sends light back. A lens changes the path of light passing through it. A prism separates colours already present. A source moving away gives you fewer crests each second.',
     },
   ],
   recap: [
     'Light is a wave. At a mirror, angle in = angle out, both measured from the normal.',
-    'Where its speed changes, light bends (**refraction**): towards the normal when it slows down, away when it speeds up.',
-    'Colour is frequency. White light is a mixture, and a prism or a raindrop spreads it out because each colour is slowed by a different amount.',
-    'In empty space light travels at about 300,000 km/s. A moving source shifts the frequency of its waves: the Doppler effect.',
+    'A ray crossing at a slant bends towards the normal when it slows down, away when it speeds up. Head-on, it keeps its direction.',
+    'A prism spreads sunlight into a spectrum because it slows different colours by different amounts. The frequency of each stays the same.',
+    'In empty space light travels at about 300,000 km/s. Approach raises the frequency you receive. Recession lowers it.',
   ],
-  next: 'That is the course. A puck on a string, the Moon, a swing, a guitar string and a rainbow: circles and waves, and a handful of ideas that explain all of them. Keep predicting before you look.',
+  next: 'Next time you see a straw in water, trace a ray from the submerged end to your eye. Where does the ray turn?',
 };

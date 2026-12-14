@@ -14,6 +14,9 @@ Start with the job the course promises. For example, suppose a learner can calcu
 - [Logic and proof](quality/arguments.md) covers deduction and mathematical proofs.
 - [Aptitude and cognitive tests](quality/aptitude.md) covers arithmetic, data, language, logic, spatial reasoning and mixed practice.
 - [Computing](quality/computing.md) covers both Python courses and both algorithms courses.
+- [Physics](quality/mechanics.md) covers motion, forces, orbits and waves.
+- [Statistics and statistical inference](quality/statistics.md) covers reading data, building charts, checking study designs and judging claims under uncertainty.
+- [Machine learning](quality/machine-learning.md) covers predictions, training, validation, gradients and what a model can see when predicting a token.
 
 Run `node tools/course-audit.mjs` after editing a course or its record. It checks that goals, lessons and step IDs still match, and that questions in the review column can still appear in Review. Follow the links to judge the teaching itself.
 
@@ -51,9 +54,9 @@ Typed input is useful when it elicits the intended work. A map placement may tes
 3. For each distractor, name the mistake that produces it. A wrong base, reversed cause, misplaced decimal or confused definition makes a useful comparison. An absurd claim usually leaves less to think about. Keep safety advice plain even if that makes a safe choice easy.
 4. Run the problem with another seed. If the only change is a name, look for a number, piece of evidence or constraint that changes the reasoning. Rehearse both directions where the course promises both.
 
-Try `node tools/course-audit.mjs --cues logic proofs`, or leave off the course IDs to scan everything. Add `--reviews` for scheduled items alone. The report tests a naive strategy of picking the longest answer, splitting ties equally. It counts characters in the text rendering, which includes words for symbols. It samples 12 seeds per generator, averages within each item and uses one vote per graded single-choice question with text for all answers and no pictures in the choices.
+Try `node tools/course-audit.mjs --cues logic proofs`, or leave off the course IDs to scan everything. Add `--reviews` for scheduled items alone. The report tries picking the longest answer every time, then the shortest, splitting ties equally. It counts characters in the text rendering, which includes words for symbols. It samples 12 seeds per generator, averages within each item and uses one vote per graded single-choice question with text for all answers and no pictures in the choices.
 
-The printed IDs have keys at least 12 characters and 25% longer than the nearest alternative on at least half the variants sampled. These are editing leads. Length can be entirely appropriate. Look for missing reasons, implausible alternatives and content that belongs in the explanation. Padding wrong answers would hide the signal without fixing the question. The uniform-guess comparison adjusts for different numbers of options. Neither percentage measures learning.
+The report prints an ID when the correct choice stands out at either end on at least half the sampled variants. Its length and that of the closest alternative must differ by at least 12 characters and the longer must be at least 1.25 times the shorter. These are editing leads. Length can be entirely appropriate. Look for missing reasons, implausible alternatives and content that belongs in the explanation. Padding wrong answers would hide the signal without fixing the question. The uniform-guess comparison adjusts for different numbers of options. These percentages do not measure learning.
 
 ### Decide how much to schedule
 

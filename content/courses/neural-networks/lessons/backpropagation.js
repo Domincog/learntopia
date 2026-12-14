@@ -1,4 +1,4 @@
-// Inside Neural Networks · Lesson 3 · Passing the Blame Backwards
+// Inside Neural Networks · Lesson 3 · How Backpropagation Works
 import { r, num } from '../../../kit.js';
 import { show, par, roundTo, NET, EXAMPLE_NET, netForward, netBackward, netAfterSteps, netFigure } from '../helpers.js';
 
@@ -23,40 +23,13 @@ export default {
   id: 'backpropagation',
   steps: [
     {
-      id: 'hook',
-      type: 'choice',
-      mode: 'predict',
-      title: 'A million questions',
-      text: `
-        A network has a million weights, and its loss is too high. Before gradient descent can take a
-        step, the same question has to be answered for **every** weight: *if this weight goes up a
-        little, does the loss go up or down, and how fast?*
-
-        The obvious way is to nudge one weight, run the whole network again and see what the loss
-        did. Then the next weight. And the next.
-
-        **A cleverer method answers all million questions together. How many passes through the network does it need?**
-      `,
-      shuffle: false,
-      options: [
-        { text: 'Two: one forwards and one backwards', correct: true },
-        { text: 'About a thousand: one for each layer of weights' },
-        { text: 'About a million: there is no way round one run per weight' },
-      ],
-      explain: `
-        Two. The obvious way would cost a million runs for a single step of gradient descent,
-        and training takes millions of steps.
-
-        The method is called **backpropagation**. It rests on one small idea about rates, which you can find for yourself.
-      `,
-    },
-    {
       id: 'teach-rate',
       type: 'info',
       title: 'How fast does it change?',
       text: r`
-        "If this goes up a little, how fast does that change?" The answer to such a question is a
-        number, called a **rate**.
+        A network misreads a handwritten 7. Which weights should change? Testing a million weights one at a time would take a million runs. **Backpropagation** finds all the slopes in two passes through the network.
+
+        Start with one link. If its weight goes up a little, how fast does its output change? That number is a **rate**.
 
         :::example A link that works out y = 5 × w
         1. At $w = 2$ the result is $y = 10$.
@@ -64,8 +37,9 @@ export default {
         3. Rate: $\;0.5 \div 0.1 = 5$. "$y$ moves 5 times as fast as $w$."
         :::
 
-        A rate is **the change in the result, divided by the small nudge that caused it**. Knowing
-        it, you can say what any small nudge does: nudge × rate. A nudge of 0.02 moves $y$ by
+        A rate is **the change in the result, divided by the small nudge that caused it**. For a straight line, the change is exactly nudge × rate. On a curve we use that rule to estimate a small change from the slope at the starting point.
+
+        Here a nudge of 0.02 moves $y$ by
         $0.02 \times 5 = 0.1$.
 
         A negative rate means "moves the other way": if $y = -5 \times w$, raising $w$ lowers $y$.
@@ -86,7 +60,7 @@ export default {
         type: 'rate-chain', inner: '3*x', outer: '2*u', x: [0, 4], u: [0, 12], y: [0, 24], start: 1, snap: 0.5,
         names: ['weight', 'hidden value', 'output'], symbols: ['w', 'h', 'y'], units: ['', '', ''],
         rates: ['h per w', 'y per h', 'y per w'], show: ['inner', 'outer'],
-        alt: 'Three tracks, one each for the weight w, the hidden value h and the output y. Moving w moves h three times as far, and h moves y twice as far.',
+        alt: 'Three tracks, one each for the weight w, the hidden value h and the output y. Drag the first track to see how the hidden value and output change. The labels give h per unit of w and y per unit of h.',
       },
       template: r`
         When $w$ goes up by 1, $h$ goes up by [[3]].
@@ -136,9 +110,9 @@ export default {
         const answer = roundTo(rate * 0.1, 2);
         return {
           text: r`
-            Inside a network, a weight $w$ is the first link of a chain:
+            A weight $w$ affects the loss through a single chain. Assume these rates stay constant during a small change.
 
-            | Raise this by 1 … | … and this changes by |
+            | Start here | Next value and its rate |
             |---|:-:|
             | the weight $w$ | the score $z$: $${num(a)}$ |
             | the score $z$ | the output $y$: $${num(b)}$ |
@@ -157,7 +131,7 @@ export default {
             r`First the rate of the whole chain: $${num(a)} \times ${par(b)} \times ${par(c)}$.`,
             r`That is $${num(rate)}$ per unit of $w$. Now scale it to a nudge of 0.1.`,
           ],
-          explain: r`The rates multiply: $${num(a)} \times ${par(b)} \times ${par(c)} = ${num(rate)}$. So the loss changes $${num(rate)}$ times as fast as $w$, and a nudge of 0.1 changes it by $0.1 \times ${par(rate)} = ${num(answer)}$.`,
+          explain: r`The rates multiply: $${num(a)} \times ${par(b)} \times ${par(c)} = ${num(rate)}$. A nudge of 0.1 therefore changes the loss by $0.1 \times ${par(rate)} = ${num(answer)}$.`,
         };
       },
     },
@@ -308,7 +282,7 @@ export default {
       type: 'info',
       title: 'Back through a hidden unit',
       text: r`
-        Keep walking back. Every further link is one more multiplication.
+        Follow each path back separately. On a path each link supplies one more factor.
 
         :::example The example network: from y (gradient −4) to the hidden units
         1. **A's output** reaches $y$ through a weight of 2: raise it by 1 and $y$ rises by 2. Gradient: $\mathord{${num(EG.gy)} \times 2 = ${num(EG.ghA)}}$.
@@ -321,6 +295,8 @@ export default {
         A ReLU unit that is switched on passes the gradient back unchanged.
         **A unit that is switched off passes no gradient back.**
         :::
+
+        At a score of exactly zero the ReLU has a corner. Its slope is 0 from the left and 1 from the right. Our network uses 0 there by convention.
       `,
       figure: exampleFigure(['forward', 'gy', 'gc', 'gv1', 'gv2', 'ghA', 'ghB', 'gzA', 'gzB'], 'The example network with four more gradient badges on the hidden units: −8 at A’s output and at A’s score, −20 at B’s output and 0 at B’s score.'),
     },
@@ -394,8 +370,7 @@ export default {
         Into A: $${num(G.gzA)} \times 2 = ${num(G.gwA1)}$ for the weight on $x_1$, $\;${num(G.gzA)} \times 1 = ${num(G.gwA2)}$ for the
         weight on $x_2$, and ${num(G.gbA)} for the bias. Into B: $0 \times 2 = 0$, and the same for its other weight and its bias.
 
-        Every one of the nine weights now has its gradient. Each cost one multiplication, using a
-        number that was already there.
+        All nine parameters now have gradients. The two weights and the bias feeding A all used the same gradient at A’s score. We only had to compute it once.
       `,
     },
     {
@@ -403,21 +378,58 @@ export default {
       type: 'info',
       title: 'Backpropagation',
       text: `
-        You have just done **backpropagation** by hand.
+        In **backpropagation** we save intermediate results and reuse them.
 
-        1. **Forward pass:** work out every value, from the inputs to the loss.
-        2. **Backward pass:** start with the gradient at the output and walk back. At every link, multiply by that link's rate.
+        1. **Forward pass:** compute each value, from inputs to loss.
+        2. **Backward pass:** start at the loss and multiply the rates along each path back. When a value feeds several paths, **add their contributions**.
 
-        The result is one number per weight, its **gradient**: positive means that raising the weight
-        raises the loss, negative means the opposite, and the size says how strongly. Together they
-        are exactly the slopes that gradient descent needs.
+        :::example How sensitive is the loss to the first input?
+        - Through A, the gradient at the score is 4 and the weight on x₁ is 1. This path contributes 4 × 1 = 4.
+        - Through B, the gradient at the score is 0. That path contributes 0 × 1 = 0.
+        - Together the gradient at x₁ is 4 + 0 = 4. A small increase in the input would raise the loss.
+        :::
 
-        Two passes, whether the network has nine weights or billions. The method became widely known through a 1986 paper by
-        David Rumelhart, Geoffrey Hinton and Ronald Williams, although the idea had been found
-        several times before. Nobody does it by hand: software records the forward pass and runs the
-        backward pass by itself, which is called **automatic differentiation**.
+        Software can record these operations and find the slopes automatically. This is one form of **automatic differentiation**. Gradient descent uses the slopes in a separate step to update the weights.
       `,
       figure: netFigure({ given: 'all', static: true, alt: 'The network with every forward value and every gradient filled in. The gradients of B’s two weights and of its bias are zero.' }),
+    },
+    {
+      id: 'two-paths',
+      type: 'fill',
+      review: true,
+      keyboard: 'full',
+      gen: (rng) => {
+        const a = rng.pick([-3, -2, 2, 3]);
+        const ga = rng.pick([-4, -2, 2, 4]);
+        const cancel = rng.bool(0.25);
+        const b = cancel ? -a : rng.pick([-3, -2, 2, 3]);
+        const gb = cancel ? ga : rng.pick([-4, -2, 2, 4]);
+        const left = ga * a;
+        const right = gb * b;
+        const sum = left + right;
+        const effect = sum === 0 ? 'zero slope' : sum > 0 ? 'loss rises' : 'loss falls';
+        return {
+          text: `
+            In another network, the same input x feeds both A and B. These are its only paths to the loss.
+
+            | Unit | Weight on x | Gradient at score |
+            |:--|--:|--:|
+            | A | ${show(a)} | ${show(ga)} |
+            | B | ${show(b)} | ${show(gb)} |
+
+            **Find the gradient at x.** What does it tell you about a small increase in x at this point?
+          `,
+          template: `Through A [[${left}]]
+
+            Through B [[${right}]]
+
+            Total [[${sum}]]
+
+            Effect [[${['loss rises', 'loss falls', 'zero slope'].map((label) => label === effect ? '*' + label : label).join('|')}]]`,
+          hints: ['Consider each unit separately. How quickly does its score change as x rises?', 'Multiply the two numbers in each row. Then add the two results, with their signs.'],
+          explain: r`Through A we get $${num(ga)} \times ${par(a)} = ${num(left)}$. Through B we get $${num(gb)} \times ${par(b)} = ${num(right)}$. The gradient at x is $${num(left)} + ${par(right)} = ${num(sum)}$. ${sum === 0 ? 'The two effects cancel at this point. A zero slope alone cannot tell us whether a larger move will change the loss.' : `A small increase in x would ${sum > 0 ? 'raise' : 'lower'} the loss.`}`,
+        };
+      },
     },
     {
       id: 'nudge-check',
@@ -459,7 +471,7 @@ export default {
 
         $$ \begin{aligned} & \text{new weight} = \text{old weight} \\ & \quad - ${num(RATE)} \times \text{gradient} \end{aligned} $$
 
-        Each press moves all nine weights at once, then runs the forward and backward pass again.
+        Each press applies that update to all nine parameters, then runs both passes again. A zero gradient leaves its parameter unchanged.
 
         **Take steps until the loss is below 0.01.** Keep an eye on B's weights.
       `,
@@ -475,10 +487,9 @@ export default {
       solution: { steps: STEPS_NEEDED },
       explain: r`
         The loss falls from 1 to ${show(lossAfter(1), 2)}, ${show(lossAfter(2), 2)}, ${show(lossAfter(3), 2)} … and after ${STEPS_NEEDED} steps it is below 0.01.
-        As $y$ closes in on its target, every gradient shrinks, and so do the steps.
+        As $y$ closes in on its target here, the nonzero gradients shrink, so the updates get smaller.
 
-        B's three weights never moved: their gradients were 0 all along. A unit that is switched
-        off learns nothing from this example. On other inputs it may be switched on, and then it learns too.
+        B’s two incoming weights and its bias stayed fixed. B’s score stayed negative on this example. Another input could switch B on and produce a nonzero gradient.
       `,
     },
     {
@@ -510,7 +521,7 @@ export default {
           wrong: [
             ...(on ? [] : [[through, `That would be right if the unit were switched on. Its score is ${show(z)}, which is not positive: the ReLU passes no gradient back.`]]),
             ...(on ? [[g * v, `That is the gradient at the unit's score. The weight multiplies an input of ${x}, so there is one more factor.`]] : []),
-            ...(on ? [[g * x, `The unit's output reaches $y$ through a weight of ${show(v)}. That link is part of the chain too.`]] : []),
+            ...(on && x !== v ? [[g * x, `The unit's output reaches $y$ through a weight of ${show(v)}. That link is part of the chain too.`]] : []),
           ],
           hints: [
             'Walk back from $y$: first to the unit’s output (× the weight on that connection), then through the ReLU (× 1 or × 0), then to the weight (× its input).',
@@ -526,22 +537,22 @@ export default {
       id: 'truths',
       type: 'multi',
       review: true,
-      text: 'Which of these are true of **backpropagation**?',
+      text: 'For a single loss and an ordinary gradient descent update, which statements hold?',
       options: [
-        { text: 'It gives every weight a gradient: how fast the loss changes when that weight goes up a little', correct: true },
-        { text: 'It works backwards from the loss, multiplying rates link by link', correct: true },
-        { text: 'A ReLU unit that is switched off passes no gradient back to its incoming weights', correct: true },
-        { text: 'It needs one run of the network for each weight', why: 'That is the slow nudge-and-rerun method. Backpropagation gets all the gradients from one forward and one backward pass.' },
-        { text: 'It changes the weights so that the loss goes down', why: 'Backpropagation only works out the gradients. Changing the weights is gradient descent’s job, and it uses those gradients.' },
+        { text: 'Backpropagation computes slopes before the weights are updated.', correct: true },
+        { text: 'A weight can have zero gradient even if changing it affects two outputs.', correct: true },
+        { text: 'At a negative score the ReLU sends a negative gradient back.', why: 'Every nearby score still gives an output of zero. The slope on that side is zero.' },
+        { text: 'Backpropagation needs a new forward pass for each weight.', why: 'A single backward pass reuses the values from the forward pass.' },
+        { text: 'A positive gradient tells gradient descent to increase that weight.', why: 'A positive slope means a small increase would raise the loss. Gradient descent subtracts the gradient times a positive step size.' },
       ],
-      explain: 'Backpropagation is bookkeeping for the chain rule: one forward pass for the values, one backward pass for the gradients. Gradient descent then moves each weight a small step against its gradient.',
+      explain: 'Backpropagation finds the gradient using the saved forward values. Two paths can pull equally in opposite directions. The update then leaves that weight alone even though both paths respond to it.',
     },
   ],
   recap: [
-    'Rates multiply along a chain (the **chain rule**): if one number drives another, which drives a third, multiply the two rates.',
+    'Rates multiply along a chain (the **chain rule**). When a value feeds several paths, add the contributions coming back from those paths.',
     '**Backpropagation**: one forward pass for every value, then one backward pass that multiplies rates link by link, from the loss back to every weight.',
     'The result is a **gradient** for each weight: which way the loss moves when the weight rises, and how fast. Gradient descent uses exactly these numbers.',
     'A ReLU unit that is switched off passes no gradient back, so its weights do not learn from that example.',
   ],
-  next: 'Next: gradients for one example are only the beginning. How is a network trained on a whole data set, and how do you tell whether the training is going well?',
+  next: 'One example can pull a weight up while another pulls it down. How do we train on a whole batch?',
 };

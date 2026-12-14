@@ -115,20 +115,26 @@ export default {
       title: 'Momentum is conserved',
       text: r`
         :::key
-        In any collision, the **total momentum** of the things colliding is
-        the same afterwards as it was before, as long as nothing outside
-        pushes on them. Momentum is **conserved**.
+        Choose the two carts as the objects to track. If the forces from
+        outside the pair cancel, their **total momentum** stays the same.
+        We say momentum is **conserved**.
         :::
 
-        When two things stick together, that total is shared by their
-        combined mass.
+        On a level track the upward push from the rails balances gravity.
+        With no friction or other outside push, add the two momenta,
+        counting left as negative. If the carts stick, divide that total by
+        their combined mass.
 
         :::example
-        A 6 kg trolley rolls at 5 m/s into a 4 kg trolley at rest. They stick.
+        A 6 kg trolley rolls right at 5 m/s into a 4 kg trolley at rest. They stick.
 
         1. Before: $6 \times 5 = 30$ kg·m/s. The trolley at rest has none.
         2. After: $6 + 4 = 10$ kg share that same 30 kg·m/s.
         3. Speed: $\frac{30}{10} = 3$ m/s.
+
+        If the 4 kg trolley were coming the other way at 5 m/s, the total
+        would be $30 - 20 = 10$ kg·m/s. The pair would move right at just
+        $10 ÷ 10 = 1$ m/s.
         :::
       `,
       figure: { type: 'collision-lab', m1: 6, v1: 5, m2: 4, v2: 0, mode: 'sticky', static: true, show: 'end', alt: 'A 6 kilogram cart and a 4 kilogram cart moving off together at 3 metres per second after colliding. The momentum bars show a total of 30 before the collision and 30 after it.' },
@@ -235,6 +241,28 @@ export default {
       `,
     },
     {
+      id: 'two-moving',
+      type: 'fill',
+      keyboard: 'full',
+      review: true,
+      gen: (rng) => {
+        const m1 = rng.pick([2, 3, 4]);
+        const m2 = rng.pick([2, 3, 4].filter((m) => m !== m1));
+        // Choose positive approach speeds for all three possible outcomes.
+        const drift = rng.pick([-1, 0, 1]);
+        const v1 = m2 + drift;
+        const v2 = m1 - drift;
+        const total = m1 * v1 - m2 * v2;
+        const where = drift > 0 ? 'to the right' : 'to the left';
+        return {
+          text: `On a level track a **${m1} kg** cart travels right at **${v1} m/s**. A **${m2} kg** cart travels left at **${v2} m/s**. They stick together. Ignore friction and take right as positive.`,
+          template: `Total momentum before impact = [[${total}]] kg·m/s. Velocity after impact = [[${drift}]] m/s.`,
+          hints: ['Multiply each mass by its own signed velocity. Add the two results.', `The combined mass is ${m1 + m2} kg. Both carts have the same velocity after impact.`],
+          explain: `The total is ${m1 * v1} − ${m2 * v2} = ${total} kg·m/s. The two carts still have this total after impact. Dividing by ${m1 + m2} kg gives ${drift} m/s. ${drift ? `They move ${where}.` : 'They stop because the two momenta cancel.'}`,
+        };
+      },
+    },
+    {
       id: 'bounce-predict',
       type: 'choice',
       mode: 'predict',
@@ -247,10 +275,10 @@ export default {
         What happens?
       `,
       options: [
-        { text: 'A stops dead and B moves off at 4 m/s', correct: true },
-        { text: 'Both move on together at 2 m/s' },
-        { text: 'A bounces back at 4 m/s and B stays put' },
-        { text: 'A slows to 2 m/s and B moves off at 2 m/s' },
+        { text: 'A stops and B moves on at 4 m/s', correct: true },
+        { text: 'A and B stick and move on at 2 m/s' },
+        { text: 'A reverses at 4 m/s and B stays put' },
+        { text: 'A reverses at 2 m/s and B moves on at 6 m/s' },
       ],
       explain: 'A stops dead and hands **all** its momentum to B. You may have seen this in a row of swinging steel balls, or when one coin slides into another.',
     },
@@ -288,11 +316,11 @@ export default {
       type: 'info',
       title: 'Sticky or bouncy',
       text: r`
-        The two kinds of collision differ in what happens to the kinetic
-        energy, and agree about the momentum.
+        Neither cart has a motor. On the level, frictionless track the
+        only horizontal forces are the ones the carts exert on each other.
 
         - **Sticky:** the carts lock together, and some of the kinetic
-          energy turns into heat and sound.
+          energy goes into deforming and warming the carts and into sound.
         - **Perfectly bouncy:** the carts spring apart, and the total kinetic
           energy is the same afterwards.
         - **Both:** the total momentum does not change. Whatever momentum
@@ -301,7 +329,9 @@ export default {
         :::example
         The first collision of this lesson, 3 kg at 4 m/s sticking to 1 kg:
         the momentum is 12 kg·m/s before and after, but the kinetic energy
-        drops from 24 J to 18 J.
+        drops from 24 J to 18 J. Before impact the moving cart had
+        $\tfrac{1}{2} × 3 × 4^2 = 24$ J. After impact the pair has
+        $\tfrac{1}{2} × 4 × 3^2 = 18$ J.
         :::
       `,
       figure: { ...LAB, energy: true, static: true, show: 'end', alt: 'The 3 kilogram and 1 kilogram carts moving off together at 3 metres per second. The momentum total is 12 before and after; the kinetic energy row shows 24 joules before and 18 joules after.' },
@@ -310,7 +340,7 @@ export default {
       id: 'always-true',
       type: 'multi',
       review: true,
-      text: 'Two carts collide on a frictionless track. Which of these are true for **every** such collision, sticky or bouncy?',
+      text: 'Two carts collide on a level, frictionless track. Nothing outside the pair pushes them horizontally. Which of these are true for **every** such collision, sticky or bouncy?',
       options: [
         { text: 'The total momentum afterwards equals the total momentum before', correct: true },
         { text: 'Whatever momentum one cart loses, the other gains', correct: true },
@@ -318,32 +348,38 @@ export default {
         { text: 'Both carts end up moving in the same direction', why: 'Not always: a light cart can bounce back off a heavy one, and head-on carts can stop dead.' },
         { text: 'The heavier cart ends up with the greater speed', why: 'Not so. When they stick, both end up with the same speed. And when a heavy cart bounces a light one away, it is the light one that shoots off faster.' },
       ],
-      explain: 'Momentum is conserved in every collision. Kinetic energy is not: in a sticky collision part of it becomes heat. That is what makes momentum such a dependable tool for crashes.',
+      explain: `
+        The force on each cart changes its momentum. The changes cancel
+        when we add them. The pair keeps its total momentum in both
+        collisions. Only the perfectly bouncy collision also preserves
+        the pair’s kinetic energy.
+      `,
     },
     {
       id: 'spread-the-stop',
       type: 'info',
-      title: 'Why soft landings are safer',
+      title: 'Catching the same ball two ways',
       text: r`
-        To stop a moving passenger, their momentum must be taken away. A force
-        does that, and the longer it acts, the more momentum it removes:
+        When you catch a ball, the force changes throughout the catch.
+        Use the **average** net force over the time from first contact
+        until the ball stops.
 
         :::key
-        Force × time = change in momentum
+        Average net force × time = change in momentum.
         :::
 
         :::example
-        A 2 kg ball arrives at 6 m/s and is caught. Momentum to remove:
-        $2 \times 6 = 12$ kg·m/s.
+        A 2 kg ball arrives horizontally at 6 m/s. Stopping it removes
+        $2 \times 6 = 12$ kg·m/s of forward momentum.
 
-        - Stiff hands, 0.1 s: $\frac{12}{0.1} = 120$ N of force.
-        - Hands that give, 0.5 s: $\frac{12}{0.5} = 24$ N.
+        - With stiff hands the catch takes 0.1 s. The average stopping
+          force is $\frac{12}{0.1} = 120$ N.
+        - Moving your hands back makes the catch last 0.5 s. The force
+          averages $\frac{12}{0.5} = 24$ N.
         :::
 
-        The change in momentum is fixed by the crash. So if the stop can be
-        made to **take longer**, the force needed is **smaller**. That is the
-        whole job of crumple zones, airbags, seat belts that stretch, cycle
-        helmets and bending your knees when you land.
+        Both forces point against the motion. These numbers give their
+        sizes. They cannot tell us the biggest force at any one instant.
       `,
     },
     {
@@ -360,7 +396,7 @@ export default {
         const F = p * perSecond;
         const hard = p * 100;
         return {
-          text: `In a crash test ${aAn(m)} **${m} kg** dummy is moving at **${v} m/s** when the car hits a wall. The seat belt and airbag bring it to rest in **${t} s**. What average force do they put on the dummy?`,
+          text: `In a crash test ${aAn(m)} **${m} kg** dummy is moving at **${v} m/s** when the car hits a wall. The seat belt and airbag bring it to rest in **${t} s**. How large is their average force against the motion? Assume no other horizontal forces.`,
           answer: F,
           unit: 'N',
           wrong: [
@@ -369,9 +405,9 @@ export default {
           ],
           hints: [
             r`Change in momentum: $${m} \times ${v} = ${num(p)}$ kg·m/s.`,
-            'Force = change in momentum ÷ time.',
+            'Average force = change in momentum ÷ time.',
           ],
-          explain: r`Momentum to remove: $${m} \times ${v} = ${num(p)}$ kg·m/s. Force $= \frac{${num(p)}}{${t}} = ${num(F)}$ N. Stopped by a hard dashboard in 0.01 s, the same dummy would feel $\frac{${num(p)}}{0.01} = ${num(hard)}$ N: ${num(hard / F)} times as much.`,
+          explain: r`Momentum to remove: $${m} \times ${v} = ${num(p)}$ kg·m/s. Force $= \frac{${num(p)}}{${t}} = ${num(F)}$ N. If the same change happened in 0.01 s, the average force would be $\frac{${num(p)}}{0.01} = ${num(hard)}$ N: ${num(hard / F)} times as much.`,
         };
       },
     },
@@ -385,19 +421,19 @@ export default {
         **Explain why a car that crumples protects the people inside better.**
       `,
       model: `
-        In a crash, the passengers' momentum has to drop to zero whatever the
-        car is made of. A rigid car stops almost instantly, so that change in
-        momentum happens in a very short time and needs a huge force. A front
-        that crumples makes the stop last longer. Force × time is the same, so
-        with more time the force on the passengers is much smaller.
+        Compare two passengers who start at the same speed, have the
+        same mass and come to rest. Their changes in momentum are
+        equal. A crumpling front can give the car and a belted passenger
+        longer to stop. The same change spread over more time means a
+        smaller average stopping force.
       `,
     },
   ],
   recap: [
     r`**Momentum** is mass × velocity, $p = m v$, and it has a direction.`,
-    'In every collision the total momentum before equals the total momentum after.',
-    'Sticky collisions lose kinetic energy to heat; perfectly bouncy ones keep it. Momentum is conserved in both.',
-    'Force × time = change in momentum, so a longer stop means a smaller force.',
+    'If the net outside force on a pair is zero, their total momentum stays constant.',
+    'Carts that stick lose some kinetic energy. Perfectly bouncy collisions preserve it.',
+    'Average net force × time = change in momentum. The same change over more time means a smaller average force.',
   ],
-  next: 'That completes the course: motion, forces, energy and momentum. You can now read a motion graph, find a net force and what it does, and follow energy and momentum through a fall or a crash. Physics II: Orbits & Waves takes the same ideas to things that go round and things that swing.',
+  next: 'On a bend, a car can keep its speed while its momentum changes. Which way does the force point? Physics II begins with that turn.',
 };

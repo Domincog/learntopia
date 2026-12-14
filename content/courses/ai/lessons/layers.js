@@ -1,10 +1,34 @@
 // How AI Learns · Lesson 4 · Why Layers Matter
 import { r } from '../../../kit.js';
-import { plantNeuron, plantNet, netCorrect } from '../helpers.js';
+import { PLANTS, PLANT_CROSSES, plantNeuron, plantNet, netCorrect } from '../helpers.js';
 
 /** Where the two hidden neurons sit once the band is fenced in. */
 const A_LOW = { w1: -1, w2: 1, b: 2 };    // fires above the lower line: water > sunlight − 2
 const B_HIGH = { w1: 1, w2: -1, b: 2 };   // fires below the upper line: water < sunlight + 2
+
+// Keep every point at the same sunlight/water coordinates in its panel.
+const CROSSINGS = {
+  type: 'svg', viewBox: '0 0 328 328', maxWidth: 410,
+  alt: 'The same sixteen plants, split into four groups. In each group the segment between two thriving circles crosses the segment between two struggling squares. No plant occurs twice.',
+  content: PLANT_CROSSES.map((group, i) => {
+    const [[a, b], [c, d], [e, f], [g, h]] = group.map((j) => {
+      const [light, water] = PLANTS[j];
+      return [Math.round(15 + 13 * light), Math.round(145 - 13 * water)];
+    });
+    return `
+      <g transform="translate(${(i % 2) * 166} ${Math.floor(i / 2) * 166})">
+        <rect class="stroke-ink-3 fill-none" x="2" y="2" width="156" height="156" rx="10" stroke-width="2"/>
+        <g class="stroke-ink" stroke-width="2.8">
+          <line x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>
+          <line x1="${e}" y1="${f}" x2="${g}" y2="${h}" stroke-dasharray="6 3"/>
+          <circle class="fill-orange" cx="${a}" cy="${b}" r="7.5"/>
+          <circle class="fill-orange" cx="${c}" cy="${d}" r="7.5"/>
+          <rect class="fill-blue" x="${e - 7}" y="${f - 7}" width="14" height="14" rx="2"/>
+          <rect class="fill-blue" x="${g - 7}" y="${h - 7}" width="14" height="14" rx="2"/>
+        </g>
+      </g>`;
+  }).join(''),
+};
 
 const NETWORK_DIAGRAM = {
   type: 'svg',
@@ -80,13 +104,11 @@ export default {
       id: 'hook',
       type: 'choice',
       mode: 'predict',
-      title: 'A plant puzzle',
+      title: 'How much can a straight line separate?',
       text: `
-        A garden centre notes how much **sunlight** and **water** each plant gets, and whether it thrives (circles) or struggles (squares).
+        Here are 16 imaginary plants. Each has a sunlight rating and a water rating. Circles thrive and squares struggle.
 
-        Too little water for its light, and a plant dries out. Too much, and it rots.
-
-        **Could a single neuron sort these plants correctly?**
+        **Can a neuron with one straight border classify all 16?**
       `,
       figure: plantNeuron({
         line: false,
@@ -94,45 +116,39 @@ export default {
       }),
       shuffle: false,
       options: [
-        { text: 'Yes, with the right weights' },
-        { text: 'Only with a very large bias' },
-        { text: 'No, whatever the weights', correct: true },
+        { text: 'Yes, with a positive weight on water' },
+        { text: 'Yes, with a negative weight on water' },
+        { text: 'No, neither direction works', correct: true },
       ],
-      explain: 'Do not take anybody’s word for it. Try.',
+      explain: 'Notice the squares on either side of the diagonal strip of circles. Try to keep all the circles on one side of your line and all the squares on the other.',
     },
     {
       id: 'try-one',
       type: 'interact',
       graded: false,
       attempts: 5,
-      title: 'One neuron against the plants',
+      title: 'Find a line that gets 12 right',
       text: `
-        One neuron and its three knobs, as before. The striped area is where it says “thrives”.
+        A plant on the striped side gets the prediction “thrives”. A red ring marks a mistake.
 
-        **Sort as many plants correctly as you can.**
+        **Leave the line in a position that sorts 12 of the 16 correctly.** You can start by trying to keep the bottom-right squares out of the striped area.
       `,
       widget: plantNeuron({
         w1: { value: 1 }, w2: { value: 0 }, b: { value: -5 },
         alt: 'The sixteen plants with the border of a single neuron.',
       }),
-      check: (s) => s.best >= 12 || `Your best so far is ${s.best} of 16. Keep experimenting: 12 is possible.`,
+      check: (s) => s.correct >= 12 || `Your line gets ${s.correct} of 16 right. Try giving sunlight and water weights of opposite signs, then shift the line with the bias.`,
       solution: { w1: -2, w2: 2, b: 4 },
-      explain: `
-        12 of 16 is the limit, and it is not your fault. No setting of the three knobs does better.
-      `,
+      explain: 'This line gets three quarters right. Could a different angle improve the result?',
     },
     {
       id: 'teach-band',
       type: 'info',
-      title: 'Why 12 is the limit',
+      title: 'Which plants does the line miss?',
       text: `
-        Look at where the plants are. The thriving ones lie in a **band** through the middle,
-        with struggling plants on **both** sides of it.
+        Thriving plants form a **band** with struggling plants on **both** sides. Here is one straight border that gets 12 right.
 
-        A neuron draws one straight border and says “thrives” on one side of it.
-        Here it fences off the strugglers at the bottom right. The four at the top left are then on the “thrives” side, and wrong.
-
-        Turn the border to catch those four instead, and the bottom-right group is wrong. One border cannot do both jobs.
+        Look at the four squares at the top left. The neuron predicts they will thrive. We could reverse the direction of the test and move the border above the band. Then it would miss the four at the bottom right.
       `,
       figure: plantNeuron({
         w1: { value: -2 }, w2: { value: 2 }, b: { value: 4 }, lock: ['w1', 'w2', 'b'],
@@ -140,20 +156,38 @@ export default {
       }),
     },
     {
+      id: 'crossings',
+      type: 'numeric',
+      title: 'Can a new angle help?',
+      text: `
+        Here are the 16 plants in four groups. Each plant appears once.
+
+        In each group, trace the solid line between the circles. If a straight border puts both circles on the “thrives” side, their whole line segment has to be there too.
+
+        The same goes for the squares on the other side. But the **crossing** can’t belong to both sides, so at least one plant in that group must be wrong.
+
+        **What’s the fewest mistakes one neuron can make across all 16 plants?**
+      `,
+      answer: 4,
+      wrong: [
+        [1, 'That accounts for one group. Look at how many separate groups have a crossing.'],
+        [12, 'The question asks how many are wrong. There are 16 plants altogether.'],
+      ],
+      hints: ['Count the crossings. None of these groups shares a plant with any other.'],
+      explain: 'Four separate groups force at least four errors. We already have a line that makes exactly four, so 12 correct is the best possible score.',
+      figure: CROSSINGS,
+    },
+    {
       id: 'what-is-missing',
       type: 'choice',
-      text: 'What would it take to separate the thriving plants from the rest?',
+      text: 'Draw two parallel lines, one along each edge of the band. A plant thrives when it lies strictly inside the band. Which pair of tests should both have to pass?',
       options: [
-        { text: 'Two straight borders, with the thriving plants in between', correct: true },
-        { text: 'One border at exactly the right angle', why: 'You have just tried the angles. Whatever the angle, one border leaves strugglers on the “thrives” side.' },
-        { text: 'Much bigger weights', why: 'Scaling the weights and the bias together does not move the border at all. The trouble is its shape, not its strength.' },
-        { text: 'More example plants', why: 'More plants would fill in the same pattern: a band with strugglers on both sides. The data are not the problem.' },
+        { text: 'Above the lower line and above the upper line', why: 'A plant in the band lies below the upper line.' },
+        { text: 'Below the lower line and above the upper line', why: 'No point can pass both tests. The two lines are parallel.' },
+        { text: 'Above the lower line and below the upper line', correct: true },
+        { text: 'Below the lower line and below the upper line', why: 'That keeps only the plants with the least water for their sunlight.' },
       ],
-      explain: `
-        Two borders: one below the band and one above it. A neuron can only draw one.
-
-        So use **two neurons**, and a third to combine what they say.
-      `,
+      explain: 'One neuron can check the lower bound. A second can check the upper bound. A third neuron can require a “yes” from both.',
     },
     {
       id: 'second-border',
@@ -178,7 +212,7 @@ export default {
         const flipped = { w1: -s.B.w1, w2: -s.B.w2, b: -s.B.b };
         if (netCorrect(s.A, flipped, s.out) === 16) return 'B’s line is in a good place, but B fires on the wrong side of it: its arrow should point *into* the band. Flip the signs of all three of its numbers.';
         if (s.B.w2 >= 0) return 'B has to rule out plants with too much water for their light: the squares at the top left. So more water must push B’s score *down*. Give water a negative weight.';
-        if (s.B.w1 <= 0) return 'A plant in strong light can take more water, so more sunlight should push B’s score *up*. Give sunlight a positive weight.';
+        if (s.B.w1 <= 0) return 'In this example the upper edge rises with sunlight, so more sunlight should push B’s score *up*. Give sunlight a positive weight.';
         return 'Both weights push the right way. Now adjust the bias (and the balance of the two weights) until B’s line runs between the circles and the squares at the top left.';
       },
       solution: { B: B_HIGH },
@@ -199,8 +233,7 @@ export default {
       attempts: 6,
       title: 'The neuron that combines',
       text: r`
-        The third neuron is an ordinary neuron too. Its inputs are not sunlight and water, though.
-        They are the **outputs of A and B**: 1 if that neuron fired, 0 if it did not.
+        The third neuron takes the **outputs of A and B** as inputs. Each is 1 if that neuron fired and 0 otherwise.
 
         We have reset it to weights 1 and 1 and a bias of −0.5. When only A fires, its score is
         $1 \times 1 + 1 \times 0 - 0.5 = 0.5$. That is above 0, so it says “thrives” if *either* A or B fires, which is everywhere.
@@ -259,11 +292,9 @@ export default {
         const answer = hidden * (n + 1) + hidden + 1;
         return {
           text: `
-            Every neuron has **one weight for each of its inputs, plus one bias**.
+            A network has **${n} inputs**, one hidden layer of **${hidden} neurons**, and **1 output neuron** that takes the outputs of all the hidden neurons. Each hidden neuron receives every input.
 
-            A network has **${n} inputs**, one hidden layer of **${hidden} neurons**, and **1 output neuron** that takes the outputs of all the hidden neurons.
-
-            **How many adjustable numbers does it have altogether?**
+            **How many weights and biases are there altogether?**
           `,
           answer,
           wrong: [
@@ -281,7 +312,37 @@ export default {
             `Start with one hidden neuron: ${n} weights and 1 bias, so ${n + 1} numbers.`,
             `Hidden layer: ${hidden} × ${n + 1} = ${hidden * (n + 1)}. Output neuron: ${hidden} weights + 1 bias.`,
           ],
-          explain: r`Hidden layer: $${hidden} \times (${n} + 1) = ${hidden * (n + 1)}$. Output neuron: $${hidden} + 1 = ${hidden + 1}$. Altogether **${answer}**. The plant network had $2 \times 3 + 3 = 9$. Widen the layers and add more of them, and the count climbs fast: large language models have billions.`,
+          explain: r`Hidden layer: $${hidden} \times (${n} + 1) = ${hidden * (n + 1)}$. Output neuron: $${hidden} + 1 = ${hidden + 1}$. Altogether **${answer}**. The plant network had $2 \times 3 + 3 = 9$.`,
+        };
+      },
+    },
+    {
+      id: 'two-checks',
+      type: 'fill',
+      review: true,
+      gen: (rng) => {
+        const low = rng.int(2, 7);
+        const high = low + rng.int(3, 7);
+        const x = rng.pick([low - 1, low, low + 1, high - 1, high, high + 1]);
+        const bias = rng.pick([0.5, 1, 1.5]);
+        const a = +(x > low);
+        const b = +(x < high);
+        const score = a + b - bias;
+        return {
+          text: `
+            Three neurons check a sensor reading of **${x}**. Each emits 1 if its score is positive, 0 otherwise.
+
+            - A scores the reading minus ${low}.
+            - B scores ${high} minus the reading.
+            - The last neuron adds the **outputs** of A and B, then subtracts ${bias}.
+
+            Find all three outputs.
+          `,
+          template: `A [[${a}]] and B [[${b}]]
+
+            Final output [[${+(score > 0)}]]`,
+          hints: ['Convert the two scores into zeros or ones before combining them. A score of zero gives an output of zero.'],
+          explain: `A scores ${x} − ${low} = ${x - low} and emits ${a}. B scores ${high} − ${x} = ${high - x} and emits ${b}. The final score is ${a} + ${b} − ${bias} = ${score}, giving ${+(score > 0)}. ${bias < 1 ? 'Either check alone is enough here.' : 'Both checks have to pass here.'}`,
         };
       },
     },
@@ -289,13 +350,13 @@ export default {
       id: 'watch-it-learn',
       type: 'interact',
       graded: false,
-      title: 'Let the machine find them',
+      title: 'Train the plant network',
       text: `
-        You set those nine numbers by hand. Could gradient descent find them?
+        A switch that jumps from 0 to 1 poses a problem for gradient descent. Small changes to the score usually leave the output unchanged. That gives a slope of zero. Right at the jump there’s no defined slope.
 
-        Here is the same network with a fresh start: two lines in useless places.
+        For training, replace each switch with a smooth curve. Its output rises gradually from near 0 to near 1. The prediction is “thrives” when the final output exceeds 0.5.
 
-        **Press “Train” and watch.**
+        **Note how many plants are correct at the start. Press “Train” and compare the result.**
       `,
       widget: plantNet({
         train: true,
@@ -304,104 +365,88 @@ export default {
       check: (s) => (s.trained && s.solved) || (s.steps === 0 ? 'Press “Train”.' : 'Let the training run to the end.'),
       solution: { trained: true },
       explain: `
-        A few hundred small downhill steps, and the two lines swing round to fence in the band.
-        Nobody told the network “one border below, one above”. It followed the slope of the error.
+        This run goes from 8 to 16 correct. The training code compares each smooth output with the true label, 0 or 1. It uses the mean squared error to adjust all nine numbers.
 
-        Its nine numbers are not the ones you chose, and that is fine: many different settings solve the same task.
-
-        One change was needed. A sharp on/off switch has no slope to follow, so these neurons switch on *gradually* as their score rises.
-        Real networks do something similar, for the same reason.
+        Several settings sort these plants correctly. Whether they work equally well for new plants is a different question.
       `,
     },
     {
       id: 'teach-deeper-layers',
       type: 'info',
-      title: 'Layer upon layer',
+      title: 'What does the next layer get?',
       text: `
-        Each layer works with what the layer before it produced.
-        The first draws straight borders. The next combines borders into regions.
-        Further layers can combine regions into shapes as intricate as you like.
+        Each layer works with what the layer before it produced. In the plant network, the output neuron combines two straight borders into regions because the hidden neurons convert their scores to 0 or 1.
 
-        :::key
-        Simple pieces, combined layer upon layer, make complicated shapes.
-        :::
+        Try skipping that conversion. Take the two tests with opposite weights and a bias of 2 each. For sunlight 3 and water 6 the two scores are 6 − 3 + 2 = 5 and 3 − 6 + 2 = −1. Adding them gives 4. Try any other pair. The sunlight and water terms still cancel, leaving 4. The output can’t tell plants apart.
 
-        Nobody programs what each layer should look for. Like the two lines you just watched swing into place,
-        it emerges during training, because it helps to bring the error down.
+        A larger network can combine many such tests. The shape it learns depends on the data, the design and the training.
       `,
       figure: LAYERS_DIAGRAM,
     },
     {
       id: 'edges-to-objects',
       type: 'order',
-      title: 'From edges to objects',
+      title: 'Recognising a car',
       text: `
-        Researchers have looked inside networks that recognise photos, to see what the neurons in each layer respond to.
-        A typical finding: the deeper the layer, the more complex the pattern.
+        Imagine an image classifier whose layers use the previous layer’s detections as building blocks. Start with local changes in colour. Finish with a prediction about the whole picture.
 
-        **Put these in order, from the first layer to the last.**
+        **In what order could it build these features?**
       `,
       items: [
-        'Edges and patches of colour',
-        'Corners, curves and simple textures',
-        'Parts, such as an eye or a wheel',
-        'Whole objects, such as a face or a car',
+        'Short edges where colours change',
+        'Corners and curves made from nearby edges',
+        'Wheels formed from several curves',
+        'A car with wheels and windows',
       ],
       labels: ['First layer', 'Last layer'],
-      explain: `
-        Each layer builds on the one before: edges combine into corners and textures, those into parts, and parts into objects.
-
-        This picture is tidier than the truth. Real networks are messier, and many of their neurons respond to mixtures that have no neat name.
-      `,
+      explain: 'Two edges meet at a corner. Curves can form a wheel, and wheels help identify a car. This is one possible sequence. Many real units respond to mixtures of features and have no simple label.',
     },
     {
       id: 'why-layers',
       type: 'choice',
       review: true,
       text: `
-        A single neuron cannot pick out a group of points that has the other group on **both** sides of it.
-        A network with a hidden layer can.
+        A sensor should turn a light on only for readings strictly between 3 and 7. The first two neurons score the reading minus 3 and 7 minus the reading.
 
-        **Why?**
+        **What should they send to the next neuron, and what should it check?**
       `,
       options: [
-        { text: 'Each hidden neuron draws its own border, and the output neuron combines them into a region', correct: true },
-        { text: 'It has more weights, and more weights are always better', why: 'More weights only help when they are arranged so that neurons can build on one another. And “always better” is wrong, as the last lesson of this course shows.' },
-        { text: 'Its neurons use a more powerful kind of arithmetic', why: 'Every neuron in it still does the same thing: a weighted sum and a threshold.' },
-        { text: 'It stores each training example separately', why: 'A network keeps weights, not examples. The plant network had nine numbers for sixteen plants.' },
+        { text: 'Raw scores. Check that their sum exceeds 0.', why: 'The raw scores always add to 4. A reading of 10 passes too.' },
+        { text: 'Raw scores. Check that their sum is between 3 and 7.', why: 'That sum is 4 for every reading, even a reading of 0.' },
+        { text: 'On/off outputs. Require both to be on.', correct: true },
+        { text: 'On/off outputs. Require at least one to be on.', why: 'At 8 the first test passes. The light would still be on.' },
       ],
-      explain: 'One neuron, one straight border. A hidden layer supplies several borders, and the next neuron turns them into a region: “above this line *and* below that one”.',
+      explain: 'At 5 both scores are 2, so both neurons switch on. At 8 the scores are 5 and −1. Only the first switches on. Adding the raw scores would give 4 in both cases.',
     },
     {
       id: 'one-or-many',
       type: 'bucket',
       review: true,
       text: `
-        A neuron takes two numbers as inputs. Which of these jobs can **one neuron** do, and which need a **hidden layer**?
+        Two inputs can take any real values. Each neuron outputs 1 for a positive score and 0 otherwise. Which rules can a single neuron implement? Which require one or more hidden layers?
 
-        Ask yourself: would one straight border do? For example, “yes if the second input is below 4” takes one level border.
-        “Yes if it is below 2 or above 8” takes two.
+        A test for a second input below 4 needs one horizontal border. A test for values below 2 or above 8 needs two.
       `,
       buckets: ['One neuron is enough', 'Needs a hidden layer'],
       items: [
         { text: '“Yes” if the two inputs add up to more than 10', bucket: 0, why: 'A sum above a limit is exactly what a neuron works out: weights 1 and 1, bias −10. One border.' },
         { text: '“Yes” if the first input is above 5', bucket: 0, why: 'One upright border at 5, with a weight of 0 on the second input.' },
         { text: '“Yes” if the first input is larger than the second', bucket: 0, why: 'First minus second above 0: weights 1 and −1. One diagonal border.' },
-        { text: '“Yes” if the first input is between 3 and 7', bucket: 1, why: '“Between” means two borders: one at 3 and one at 7.' },
+        { text: '“Yes” if the first input is strictly between 1 and 6', bucket: 1, why: '“Between” means two borders: one at 1 and one at 6.' },
         { text: '“Yes” if the inputs are within 2 of each other', bucket: 1, why: 'That is a diagonal band, like the thriving plants: two borders.' },
         { text: '“Yes” if exactly one of the inputs is above 5', bucket: 1, why: 'The “yes” corners are top left and bottom right, with “no” corners between them. No single line separates those.' },
       ],
       explain: `
-        “More than” and “larger than” each need one border. “Between”, “within” and “exactly one” need two,
-        and so at least two hidden neurons.
+        A sum or a difference can be compared with a single threshold. A band has two edges.
+
+        For “exactly one above 5”, (4, 6) and (6, 4) are yes, while (4, 4) and (6, 6) are no. The two segments cross at (5, 5). One straight border can’t separate the two pairs.
       `,
     },
   ],
   recap: [
-    'One neuron draws one straight border. Some patterns, like a band with the other group on both sides, need more.',
-    'In a **hidden layer**, each neuron draws its own border. The next neuron combines them into a region.',
-    'Deeper layers build complex patterns out of simpler ones. In image networks: edges, then parts, then objects.',
-    'All the weights of a network are found the same way: by gradient descent.',
+    'A single threshold neuron can separate two sides of a line. Crossing pairs show when a single line must make a mistake.',
+    'A **hidden layer** can turn two scores into two yes-or-no tests. An output neuron can then require both.',
+    'A network can learn with gradient descent when its outputs give useful slopes. The plant lab used smooth switches for training.',
   ],
   next: 'Next: point this machinery at language, and predict the next word.',
 };

@@ -10,7 +10,7 @@
 // of sound in air is 340 m/s and the speed of light 300 000 km/s. The
 // mathematics stops at algebra: squares, square roots and proportion.
 //
-// Bespoke widgets: whirl-ball, orbit-cannon, gravity-probe, pendulum-lab,
+// Bespoke widgets: whirl-ball, satellite-orbit, gravity-probe, pendulum-lab,
 // rope-wave, wave-adder, standing-wave, light-ray (src/widgets/). Shared
 // constants and figure builders live in ./helpers.js.
 export default {
@@ -22,7 +22,7 @@ export default {
   color: 'teal',
   cover: 'orbit',
   requires: ['physics'],
-  description: 'Motion & Forces explained things that move in lines and arcs. This course is about motion that comes back: a ball on a string, the Moon around the Earth, a weight on a spring, a ripple on a pond. The same few ideas explain why astronauts float, why a guitar string has a note, and where a rainbow gets its colours.',
+  description: 'Follow the pull on a turning puck and on the Moon. Time a pendulum, change the pitch of a guitar string and trace light through a prism.',
   outcomes: [
     'Explain why moving in a circle needs a force towards the centre, and find its size',
     'Explain orbits and weightlessness as free fall, using gravity\'s inverse-square law',
@@ -34,22 +34,22 @@ export default {
     {
       title: 'Going in circles',
       lessons: [
-        { id: 'circular-motion', title: 'Turning Without Speeding Up', summary: 'Steady speed, changing velocity: the pull towards the centre that every turn needs.', minutes: 15 },
-        { id: 'gravity-orbits', title: 'Falling Around the Earth', summary: 'Fire a cannonball fast enough and it never lands. Gravity, orbits and floating astronauts.', minutes: 15 },
+        { id: 'circular-motion', title: 'Turning Without Speeding Up', summary: 'Trace a puck’s path when the string breaks. Work out the force that kept it turning.', minutes: 15 },
+        { id: 'gravity-orbits', title: 'Falling Around the Earth', summary: 'Gravity still pulls on a space station. Why do the astronauts inside float?', minutes: 16 },
       ],
     },
     {
       title: 'Back and forth',
       lessons: [
-        { id: 'oscillations', title: 'Swings and Springs', summary: 'What sets the rhythm of a pendulum? Not what most people expect.', minutes: 14 },
-        { id: 'waves', title: 'A Disturbance That Travels', summary: 'The wave moves; the water does not. Speed, frequency and wavelength.', minutes: 14 },
+        { id: 'oscillations', title: 'Swings and Springs', summary: 'Change the length, mass and starting angle of a pendulum. Time a full swing.', minutes: 15 },
+        { id: 'waves', title: 'A Disturbance That Travels', summary: 'Track a bead on a rope as a wave passes. What travels and what stays nearby?', minutes: 15 },
       ],
     },
     {
       title: 'When waves meet',
       lessons: [
-        { id: 'superposition', title: 'Adding Waves', summary: 'Two waves in the same place simply add. That one rule gives beats, silence and music.', minutes: 15 },
-        { id: 'light', title: 'Light as a Wave', summary: 'Mirrors, a pool that looks too shallow, and rainbows: what bending and colour tell us about light.', minutes: 13 },
+        { id: 'superposition', title: 'Adding Waves', summary: 'Follow two pulses as they cross. Use the beats between two notes to tune a string.', minutes: 15 },
+        { id: 'light', title: 'Light as a Wave', summary: 'Aim a reflected ray and trace light from a coin under water. Find what happens to each colour inside glass.', minutes: 16 },
       ],
     },
   ],

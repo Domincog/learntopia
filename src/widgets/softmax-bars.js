@@ -1,6 +1,6 @@
 /**
  * softmax-bars — from scores to probabilities, one row per class. Each row
- * shows the working of softmax from left to right:
+ * shows the calculation for each class:
  *
  *     score  →  base to the power of the score  →  its share of the total
  *
@@ -20,7 +20,8 @@
  *   temperature: { min: 0.2, max: 4, step: 0.2, value: 1 },   // a slider: every score is divided by it first
  *                                     //   (a plain number fixes the temperature without a slider)
  *   target: 0,                        // index of the right answer: marks its row and shows the loss
- *   digits: 2,                        // decimals shown
+ *   digits: 3,                        // decimal places for powers and ordinary shares
+ *   compareLoss: true,                // also show the smallest loss observed
  *   static: false,                    // true: a picture without sliders
  * }
  *
@@ -31,27 +32,26 @@
  *   probs      powers ÷ total: the probabilities (they add up to 1)
  *   top        index of the most probable class (the first one, if several tie)
  *   loss       −ln(probs[target]), the natural logarithm whatever the base (null without a target)
+ *   bestScores, lowestLoss   best observed trial, in compareLoss mode
  *   tried      how many different settings the learner has looked at so far
  *
  * setState accepts { scores: [...], shift, temperature }, where `scores` are the scores before the shift is added.
  */
-import { frame, sliderRow, readout, hue, s, clamp, tidy, addStyles, formatNumber } from './kit.js';
+import { h, sliderRow, readout, clamp, tidy, addStyles, formatNumber } from './kit.js';
 import { play } from '../core/audio.js';
 
 addStyles('softmax-bars', `
-  .widget-softmax-bars .sb-sup { font-size: 0.72em; }
+  .widget-softmax-bars .sb-list { display: grid; gap: var(--s2); padding: 0; margin: 0; list-style: none; }
+  .widget-softmax-bars .sb-item { border-bottom: 1px solid var(--hair); padding-bottom: var(--s2); font-variant-numeric: tabular-nums; }
+  .widget-softmax-bars .sb-top, .widget-softmax-bars .sb-work { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--s2); }
+  .widget-softmax-bars .sb-work, .widget-softmax-bars .sb-total { color: var(--ink-2); font-size: var(--fs-sm); font-weight: 600; }
+  .widget-softmax-bars .sb-work sup { line-height: 0; }
+  .widget-softmax-bars .sb-track { display: block; height: 0.5rem; border-radius: var(--r); background: var(--sunken); margin: 0.3rem 0 0.22rem; overflow: hidden; }
+  .widget-softmax-bars .sb-bar { display: block; height: 100%; background: var(--blue); }
+  .widget-softmax-bars .is-target .sb-bar { background: var(--green); }
+  .widget-softmax-bars .is-target .sb-name { color: var(--green-text); }
+  .widget-softmax-bars .sb-total { text-align: end; }
 `);
-
-const W = 500;
-const HEAD = 30;
-const ROW = 48;
-const FOOT = 30;
-const X_NAME = 14;
-const X_SCORE = 136;
-const X_POWER = 240;
-const BAR0 = 312;
-const BAR1 = 428;
-const X_PROB = 490;
 
 /** Softmax of a list of scores: base ^ (score / temperature), divided by the total. */
 export function softmax(scores, { base = Math.E, temperature = 1 } = {}) {
@@ -70,7 +70,7 @@ export default function create(spec, env) {
   const k = classes.length;
   const base = spec.base === 2 ? 2 : Math.E;
   const baseName = spec.base === 2 ? '2' : 'e';
-  const digits = spec.digits != null ? spec.digits : 2;
+  const digits = spec.digits != null ? spec.digits : 3;
   const isStatic = !!spec.static || !!env.compact;
   const range = { min: -3, max: 5, step: 1, ...(spec.range || {}) };
   const sliderIdx = isStatic ? [] : (Array.isArray(spec.sliders) ? spec.sliders.filter((i) => i >= 0 && i < k) : []);
@@ -83,7 +83,20 @@ export default function create(spec, env) {
   let shift = shiftDef ? Number(shiftDef.value) || 0 : 0;
   let temperature = tempDef ? Number(tempDef.value) || 1 : (typeof spec.temperature === 'number' && spec.temperature > 0 ? spec.temperature : 1);
   const seen = new Set();
-  const remember = () => seen.add(JSON.stringify([raw, shift, temperature]));
+  let bestScores = null;
+  let lowestLoss = Infinity;
+  function compare(scores) {
+    if (!spec.compareLoss || target == null) return;
+    const loss = -Math.log(softmax(scores, { base, temperature }).probs[target]);
+    if (loss < lowestLoss) {
+      lowestLoss = loss;
+      bestScores = scores.slice();
+    }
+  }
+  function remember() {
+    seen.add(JSON.stringify([raw, shift, temperature]));
+    compare(raw.map((v) => v + shift));
+  }
 
   const getState = () => {
     const scores = raw.map((v) => tidy(v + shift, 6));
@@ -102,61 +115,58 @@ export default function create(spec, env) {
       target,
       loss: target == null ? null : tidy(-Math.log(sm.probs[target]), 6),
       tried: seen.size,
+      ...(bestScores ? { bestScores: bestScores.slice(), lowestLoss: tidy(lowestLoss, 6) } : {}),
     };
   };
 
   /* -------------------------------------------------------------- drawing */
-  const H = HEAD + k * ROW + FOOT;
-  const fr = frame({ width: W, height: H, compact: env.compact, label: spec.alt || 'Scores turned into probabilities' });
-  const { svg } = fr;
+  // Text can reflow at large font sizes. Keep the bars proportional even
+  // for tiny shares, which have their own printed value above each bar.
   const fmt = (v, d = digits) => formatNumber(v, d);
   const withTemp = !!tempDef || temperature !== 1;
-
-  svg.appendChild(s('text', { class: 'fig-label-sm text-muted', x: X_SCORE, y: 19, 'text-anchor': 'middle' }, withTemp ? 'score ÷ T' : 'score'));
-  svg.appendChild(s('text', { class: 'fig-label-sm text-muted', x: X_POWER, y: 19, 'text-anchor': 'middle' }, `${baseName} to that power`));
-  svg.appendChild(s('text', { class: 'fig-label-sm text-muted', x: (BAR0 + X_PROB) / 2, y: 19, 'text-anchor': 'middle' }, 'share of the total'));
-
   const rows = classes.map((name, i) => {
-    const y = HEAD + i * ROW;
-    const mid = y + ROW / 2;
     const isTarget = i === target;
-    const band = s('rect', { x: 4, y: y + 3, width: W - 8, height: ROW - 6, rx: 10, fill: isTarget ? hue('green', 'soft') : 'none', stroke: isTarget ? hue('green') : 'none', 'stroke-width': 2 });
-    const label = s('text', { class: 'fig-label', x: X_NAME, y: isTarget ? mid - 1 : mid + 5 }, name);
-    const tag = isTarget ? s('text', { class: 'fig-label-sm text-green', x: X_NAME, y: mid + 15 }, 'right answer') : null;
-    const score = s('text', { class: 'fig-label', x: X_SCORE, y: mid + 5, 'text-anchor': 'middle' });
-    const power = s('text', { class: 'fig-label', x: X_POWER, y: mid + 5, 'text-anchor': 'middle' });
-    const track = s('rect', { x: BAR0, y: mid - 9, width: BAR1 - BAR0, height: 18, rx: 9, fill: 'var(--sunken)', stroke: 'var(--edge)', 'stroke-width': 2 });
-    const bar = s('rect', { x: BAR0, y: mid - 9, width: 0, height: 18, rx: 9, fill: hue(isTarget ? 'green' : 'blue'), stroke: 'var(--edge-strong)', 'stroke-width': 2 });
-    const prob = s('text', { class: 'fig-label', x: X_PROB, y: mid + 5, 'text-anchor': 'end' });
-    svg.append(band, label, score, power, track, bar, prob);
-    if (tag) svg.appendChild(tag);
-    return { score, power, bar, prob };
+    const score = h('span');
+    const power = h('span');
+    const bar = h('span.sb-bar');
+    const prob = h('b.sb-prob');
+    const label = h('b.sb-name', name + (isTarget ? ' (correct)' : ''));
+    const item = h('li.sb-item', h('div.sb-top', label, prob),
+      h('span.sb-track', { 'aria-hidden': 'true' }, bar), h('div.sb-work', score, power));
+    if (isTarget) item.classList.add('is-target');
+    return { item, score, power, bar, prob };
   });
-  const footY = HEAD + k * ROW + 19;
-  const totalText = s('text', { class: 'fig-label-sm', x: X_POWER, y: footY, 'text-anchor': 'middle' });
-  const sumText = s('text', { class: 'fig-label-sm', x: X_PROB, y: footY, 'text-anchor': 'end' }, 'these add up to 1');
-  svg.append(totalText, sumText);
-
-  const roLoss = readout('loss = −ln(share of the right answer)', { digits: 2, color: 'green' });
-  if (target != null && !env.compact) fr.readouts.appendChild(roLoss.el);
+  const list = h('ul.sb-list', { 'aria-label': 'Predicted probabilities' }, ...rows.map((row) => row.item));
+  const totalText = h('div.sb-total');
+  const controls = h('div.w-controls');
+  const readouts = h('div.w-readouts');
+  const el = h('div.w-frame', list, totalText, readouts, controls);
+  if (env.compact) el.classList.add('is-compact');
+  const roLoss = readout('loss now', { digits: 3, color: 'green' });
+  const roBest = readout('lowest loss', { digits: 3 });
+  if (target != null && !env.compact) {
+    readouts.appendChild(roLoss.el);
+    if (spec.compareLoss) readouts.appendChild(roBest.el);
+  }
 
   function draw() {
     const st = getState();
     rows.forEach((row, i) => {
-      row.score.textContent = fmt(st.exponents[i]);
+      const exponent = fmt(st.exponents[i]);
+      const power = fmt(st.powers[i]);
+      row.score.textContent = `${withTemp ? 'score ÷ T' : 'score'} ${exponent}`;
       row.power.replaceChildren(
-        s('tspan', {}, baseName),
-        s('tspan', { class: 'sb-sup', dy: -7 }, fmt(st.exponents[i])),
-        s('tspan', { dy: 7 }, ` = ${fmt(st.powers[i])}`),
+        h('span', { 'aria-hidden': 'true' }, baseName, h('sup', exponent), ` ≈ ${power}`),
+        h('span.sr-only', `${baseName} to the power ${exponent}, about ${power}`),
       );
-      const wBar = Math.max(st.probs[i] * (BAR1 - BAR0), st.probs[i] > 0.0005 ? 5 : 0);
-      row.bar.setAttribute('width', wBar.toFixed(2));
-      row.bar.setAttribute('visibility', wBar > 0 ? 'visible' : 'hidden');
-      row.prob.textContent = fmt(st.probs[i]);
+      const p = st.probs[i];
+      row.bar.style.width = `${p * 100}%`;
+      const share = fmt(p, p < 0.01 || p > 0.99 ? 6 : digits);
+      row.prob.textContent = share === '0' ? '<0.000001' : share === '1' ? '>0.999999' : share;
     });
-    totalText.textContent = `total ${fmt(st.total)}`;
-    if (target != null) roLoss.set(fmt(st.loss));
-    svg.setAttribute('aria-label', `${spec.alt ? `${spec.alt} ` : ''}${classes.map((name, i) => `${name}: score ${fmt(st.exponents[i])}, probability ${fmt(st.probs[i])}`).join('; ')}.${target != null ? ` Loss ${fmt(st.loss)}.` : ''}`);
+    totalText.textContent = `Sum of powers ≈ ${fmt(st.total)}`;
+    if (target != null) roLoss.set(st.loss);
+    if (st.lowestLoss != null) roBest.set(st.lowestLoss);
   }
 
   /* ------------------------------------------------------------- controls */
@@ -171,30 +181,30 @@ export default function create(spec, env) {
         label: `score for “${classes[i]}”`, min: range.min, max: range.max, step: range.step, value: raw[i], color: i === target ? 'green' : 'blue',
         onInput: (v) => { if (readOnly) return; raw[i] = v; changed(); },
       });
-      fr.controls.appendChild(scoreRows[i].el);
+      controls.appendChild(scoreRows[i].el);
     }
     if (shiftDef) {
       shiftRow = sliderRow({
         label: 'add to every score', min: shiftDef.min, max: shiftDef.max, step: shiftDef.step, value: shift, color: 'orange',
         onInput: (v) => { if (readOnly) return; shift = v; changed(); },
       });
-      fr.controls.appendChild(shiftRow.el);
+      controls.appendChild(shiftRow.el);
     }
     if (tempDef) {
       tempRow = sliderRow({
         label: 'temperature $T$', min: tempDef.min, max: tempDef.max, step: tempDef.step, value: temperature, color: 'violet',
         onInput: (v) => { if (readOnly) return; temperature = v; changed(); },
       });
-      fr.controls.appendChild(tempRow.el);
+      controls.appendChild(tempRow.el);
     }
   }
 
   remember();
   draw();
-  if (readOnly || isStatic) fr.el.classList.add('is-readonly');
+  if (readOnly || isStatic) el.classList.add('is-readonly');
 
   return {
-    el: fr.el,
+    el,
     getState,
     setState(next) {
       if (!next) return;
@@ -210,12 +220,15 @@ export default function create(spec, env) {
         temperature = tempDef ? clamp(next.temperature, tempDef.min, tempDef.max) : next.temperature;
         if (tempRow) tempRow.set(temperature);
       }
+      if (Array.isArray(next.bestScores) && next.bestScores.length === k && next.bestScores.every(Number.isFinite)) {
+        compare(next.bestScores);
+      }
       remember();
       draw();
     },
     setReadOnly(v) {
       readOnly = !!v;
-      fr.el.classList.toggle('is-readonly', readOnly);
+      el.classList.toggle('is-readonly', readOnly);
       for (const row of [...Object.values(scoreRows), shiftRow, tempRow]) if (row) row.setDisabled(readOnly);
     },
   };

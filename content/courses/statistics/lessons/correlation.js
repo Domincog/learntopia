@@ -11,48 +11,62 @@ const LINE = [[2, 3], [3, 3.5], [3.5, 4.5], [4.5, 5], [5, 6], [6, 6.5]];
 // A perfect U, symmetric about x = 5: plainly a pattern, and r is exactly 0.
 const U_SHAPE = [[1, 9], [2, 5.5], [3, 3], [4, 1.5], [5, 1], [6, 1.5], [7, 3], [8, 5.5], [9, 9]];
 
+// Each distractor supplies evidence too. Distinguish a repeated association
+// from evidence that can explain the association a different way.
 const CASES = [
   {
-    finding: 'On days when a city sells more umbrellas, it also has more car accidents.',
-    claim: 'Umbrellas distract drivers.',
-    right: 'Rain does both: it sells umbrellas and it makes roads slippery',
-    other: ['Accidents make people buy umbrellas', 'Turning the arrow around does not help here. Look for something that could cause both at once.'],
-    explain: 'Rain is a **third factor** behind both numbers. Umbrellas and accidents move together without either causing the other.',
+    finding: 'Days with more umbrella sales have more road accidents.',
+    claim: 'Carrying umbrellas distracts drivers.',
+    right: 'The link disappears on days with similar rain.',
+    other: 'Wet days have higher umbrella sales than dry days.',
+    why: 'That tells us how rain affects purchases. We still need to link rain to accidents. Comparing days with similar rain checks the proposed link directly.',
+    repeat: 'The link recurs in every year of a ten-year study.',
+    explain: 'Rain could be a **third factor**. It can drive umbrella sales and make roads slippery. If the link fades within rainfall groups, the distraction claim loses support.',
   },
   {
-    finding: 'Across a country, towns with more bakeries have more burglaries.',
+    finding: 'Towns with more bakeries report more burglaries.',
     claim: 'Bakeries attract burglars.',
-    right: 'Bigger towns have more of everything, bakeries and burglaries included',
-    other: ['Burglaries make people open bakeries', 'Turning the arrow around does not help here. Look for something that could cause both at once.'],
-    explain: 'The size of the town is a **third factor**. More people means more bakeries and more burglaries, with no link between the two.',
+    right: 'Among towns of similar size, the link vanishes.',
+    other: 'The towns with fewer bakeries also sell less bread.',
+    why: 'Selling less bread tells us little about why burglary counts differ.',
+    repeat: 'The largest bakery counts go with the most break-ins.',
+    explain: 'Population size could be a **third factor**. A bigger town has room for more bakeries and more potential burglary targets. Comparing similar-sized towns helps check this explanation.',
   },
   {
-    finding: 'Students who have a private tutor score lower, on average, than students who do not.',
-    claim: 'Tutoring harms your marks.',
-    right: 'Struggling students are the ones most likely to get a tutor',
-    other: ['It is a coincidence that will vanish next year', 'A pattern like this shows up year after year. There is a real reason for it, just not the one claimed.'],
-    explain: 'The arrow points **the other way**: low marks lead to tutoring, not tutoring to low marks.',
+    finding: 'Students with a private tutor get lower marks on average.',
+    claim: 'Tutoring harms marks.',
+    right: 'The gap was larger before tutoring began.',
+    other: 'Tutored students report doing more homework.',
+    why: 'The homework could be a new assignment from the tutor. It tells us little about the initial gap in marks.',
+    repeat: 'Pupils with tutors also do worse on a second exam.',
+    explain: 'The arrow may point **the other way**. Low marks may prompt families to hire a tutor. If the gap shrank, tutoring might even have helped.',
   },
   {
-    finding: 'People who were in hospital last week are far more likely to die this year than people who were not.',
-    claim: 'Hospitals are bad for your health.',
-    right: 'Being seriously ill is what brings people to hospital in the first place',
-    other: ['It is a coincidence that will vanish next year', 'A pattern like this shows up year after year. There is a real reason for it, just not the one claimed.'],
-    explain: 'The arrow points **the other way**: poor health leads to a hospital stay. The stay is not what makes people ill.',
+    finding: 'Patients who visit a clinic more often miss more days of work.',
+    claim: 'Clinic visits make people miss work.',
+    right: 'Most absences begin before the first visit.',
+    other: 'A visit usually lasts longer than a phone call.',
+    why: 'A longer visit might explain time off work. That fits the proposed explanation.',
+    repeat: 'The same link appears at a new clinic across town.',
+    explain: 'The arrow may point **the other way**. People may seek help because they are already too ill to work. The later visit cannot cause the earlier absence.',
   },
   {
-    finding: 'People who wear a fitness tracker exercise more than people who do not.',
-    claim: 'Hand everyone a tracker and the whole country will exercise more.',
-    right: 'People who already like exercise are the ones who buy a tracker',
-    other: ['Exercise and trackers are unrelated, so the pattern must be a mistake', 'The pattern is real. The question is which way the arrow points.'],
-    explain: 'The arrow may well point **the other way**: a love of exercise leads to buying a tracker. Whether a tracker changes anyone’s habits needs a proper experiment.',
+    finding: 'People wearing a fitness tracker exercise more than other people.',
+    claim: 'A tracker increases exercise.',
+    right: 'Owners exercised just as much before buying.',
+    other: 'Many owners say the reminders motivate them.',
+    why: 'Feeling motivated could fit the claim. Does anyone do more exercise than they used to?',
+    repeat: 'The exercise gap also appears at weekends.',
+    explain: 'The arrow may point **the other way**. People who already exercise a lot may be more likely to buy a tracker.',
   },
   {
-    finding: 'Children who grow up in homes with many books do better at school.',
-    claim: 'Put more books on the shelf and marks will rise.',
-    right: 'Homes with many books differ in other ways too, such as income and how much the family reads together',
-    other: ['Good marks make books appear in the house', 'Turning the arrow around does not help much here. Look for something that could lie behind both.'],
-    explain: 'Family background is a **third factor** that could lie behind both the full bookshelves and the good marks.',
+    finding: 'Children in homes with many books get higher reading scores.',
+    claim: 'Adding books to a shelf raises scores.',
+    right: 'At similar levels of shared reading, the gap shrinks.',
+    other: 'Children often read books from their own shelves.',
+    why: 'This gives a way extra books could help. It does not explain the score gap without the extra books helping.',
+    repeat: 'A national survey finds the same gap in reading scores.',
+    explain: 'A family’s reading habits could be a **third factor**. Families that read together may buy more books and give children more practice. The comparison alone cannot tell us which came first.',
   },
 ];
 
@@ -69,12 +83,12 @@ export default {
 
         Tomorrow's forecast is **30 °C**. About how many ice creams should the kiosk expect to sell?
       `,
-      figure: kiosk({ alt: 'Scatter plot of 14 days. Hotter days sold more ice creams: from about 60 at 16 degrees to about 220 at 33 degrees.' }),
+      figure: kiosk({ alt: 'Scatter plot of 14 days. Sales tend to rise with temperature. The two nearest days were 29 degrees with 170 sales and 31 degrees with 230.' }),
       min: 0, max: 300, step: 10, answer: 200, tolerance: 30, start: 100,
       explain: `
-        There is no dot at exactly 30 °C, and still you could make a sensible guess: the dots climb together, and near 30 °C the climb passes close to **200**.
+        No dot sits at 30 °C. On the 29 °C day the kiosk sold 170 ice creams. At 31 °C it sold 230. A guess of 200 is halfway between them.
 
-        This lesson is about reading the pattern in a cloud of dots, and about not reading too much into it.
+        Sales vary even on days with similar temperatures. Treat 200 as a planning estimate.
       `,
     },
     {
@@ -94,18 +108,50 @@ export default {
       figure: kiosk({ alt: 'The scatter plot of the 14 kiosk days. The dot furthest to the right is at 33 degrees and 215 ice creams; the dot furthest to the left is at 16 degrees and 70 ice creams.' }),
     },
     {
+      id: 'plot-day',
+      type: 'interact',
+      review: true,
+      title: 'Add a day to the chart',
+      gen: (rng) => {
+        const days = ['Friday', 'Saturday'];
+        const cool = [rng.pick([18, 20, 22]), rng.pick([75, 125, 150])];
+        const warm = [rng.pick([26, 28, 30, 32]), rng.pick([200, 225, 250])];
+        const rows = rng.shuffle([cool, warm]);
+        const i = rng.int(0, 1);
+        const [temp, sales] = rows[i];
+        return {
+          text: `The kiosk sends two more records. Plot **${days[i]}** by moving the orange dot.\n\n| Day | Sold | Noon °C |\n|---|---:|---:|\n${rows.map(([x, y], j) => `| ${days[j]} | ${y} | ${x} |`).join('\n')}`,
+          widget: kiosk({
+            points: [...ICE, [24, 50]], drag: [ICE.length], snap: [2, 25], coordinates: true,
+            alt: 'The horizontal axis shows temperature at noon. The vertical axis shows ice creams sold. Use the orange point to add a record.',
+          }),
+          check: (s) => {
+            const [x, y] = s.points[ICE.length];
+            if (x === temp && y === sales) return true;
+            if (x === rows[1 - i][0] && y === rows[1 - i][1]) return `Those two numbers go together, but they describe ${days[1 - i]}. Check the day.`;
+            if (x === temp) return 'The temperature is right. Read the number sold on the same row, then move the dot vertically.';
+            if (y === sales) return 'Sales are right. Move horizontally to the noon temperature for that day.';
+            return 'Follow the temperature along the bottom, then move up to the number sold. Take both numbers from the same row.';
+          },
+          solution: { points: [...ICE, [temp, sales]] },
+          hints: ['Read the axis labels. The columns in the table can be in a different order from the axes.'],
+          explain: `At noon on ${days[i]} it was ${temp} °C, so move across to ${temp}. The kiosk sold ${sales} ice creams, so go up to ${sales}. A dot made from two different rows would describe a day we never observed.`,
+        };
+      },
+    },
+    {
       id: 'fit-line',
       type: 'interact',
       attempts: 6,
       title: 'Draw the trend',
       text: `
-        Make the pattern visible. **Drag the two orange handles until the line runs through the middle of the cloud.**
+        Back to the original 14 days. Move the ends of the line so it passes through the middle of the dots.
 
-        The red bars show how far each day is from your line. Try to keep them short.
+        Each red bar measures how far one day’s sales are above or below your prediction. **Get the typical gap as small as you can.**
       `,
       widget: kiosk({
         line: { left: 150, right: 150 }, fit: 'reveal',
-        alt: 'The ice-cream scatter plot with a movable line and bars showing the gap between each point and the line.',
+        alt: 'Fourteen days. From 16 to 17 degrees, sales run from 50 to 70. From 31 to 33 degrees, sales run from 215 to 230. Adjust the left and right ends to reduce the typical vertical gap.',
       }),
       check: (s) => {
         const { excess, tilt, offset } = s.line;
@@ -118,17 +164,14 @@ export default {
       },
       solution: { line: { left: 50, right: 225 } },
       hints: ['Start with the left handle: put it at the height of the dots on the left. Then do the same on the right.'],
-      explain: `
-        The dashed line that just appeared is the one that keeps the red gaps as small as they can be overall.
-        If yours ran close to it, your eye did the job well.
-      `,
+      explain: 'The dashed line gives the smallest typical gap. Even that line misses individual days. At 29 °C the kiosk sold 170, around 17 fewer than the line predicts.',
     },
     {
       id: 'teach-direction',
       type: 'info',
       title: 'The line of best fit',
       text: r`
-        The dashed line you just saw is the **line of best fit**: of all possible lines, it keeps the gaps to the dots smallest overall. One line now sums up the whole cloud.
+        To measure a typical miss, square each vertical gap, take the mean of those squares and find its square root. Squaring penalises a miss of 20 four times as much as a miss of 10. The **line of best fit** here is the straight line with the smallest such error.
 
         :::example Using the line
         At 20 °C the line is at about 100 ice creams, and it climbs about 10 for every extra degree. So for 30 °C it says about $100 + 10 \times 10 = 200$.
@@ -156,7 +199,7 @@ export default {
       options: [
         { text: '', figure: picture(11, 0.85, 'A cloud of points that climbs from lower left to upper right.'), why: 'This cloud climbs from left to right: as one measurement grows, so does the other. That is a positive association.' },
         { text: '', correct: true, figure: picture(12, -0.85, 'A cloud of points that falls from upper left to lower right.') },
-        { text: '', figure: picture(13, 0, 'A round cloud of points with no direction.'), why: 'This cloud does not lean either way. Knowing one measurement tells you nothing about the other: no association.' },
+        { text: '', figure: picture(13, 0, 'A round cloud of points with no direction.'), why: 'There is no clear straight-line trend. The dots would have to fall from left to right for a negative association.' },
       ],
       explain: 'A falling cloud means that high values of one measurement tend to come with low values of the other. A line of best fit through it would slope downwards.',
     },
@@ -166,7 +209,7 @@ export default {
       title: 'One number for the pattern',
       text: r`
         The **correlation coefficient**, written $r$, measures how closely a cloud of dots follows a straight line.
-        The sign tells you the direction: $+$ climbs, $-$ falls. The size tells you the strength:
+        The sign tells you the direction. A $+$ means the dots climb and a $-$ means they fall. The size tells you the strength of this linear pattern. Use the examples below as visual guides.
 
         | Size of $r$ | The cloud |
         |:---:|---|
@@ -181,7 +224,7 @@ export default {
       figure: {
         type: 'scatter-fit', x: [0, 10], y: [0, 10], numbers: false, cloud: { n: 40, r: 0.6, slider: true },
         alt: 'A cloud of 40 points whose correlation is set by a slider.',
-        caption: 'Slide r from −1 to +1. Stop at 0.9, at 0.5 and at 0.2: a correlation of 0.5 looks weaker than most people expect.',
+        caption: 'Slide from −0.9 to +0.9. Compare the width and direction of the band at those two settings, then try 0.5.',
       },
     },
     {
@@ -196,10 +239,12 @@ export default {
         const strength = size >= 0.85 ? 'The dots hug a line closely: a strong association.'
           : size >= 0.6 ? 'There is a clear trend, with plenty of scatter around it.'
             : size >= 0.3 ? 'The trend is weak: you can tell the direction, but only just.'
-              : 'The cloud leans neither way: no association.';
+              : 'The cloud has no straight-line trend. A curve could still show a relationship.';
+        const band = size > 0.85 ? 'A narrow band of dots' : size > 0.6 ? 'A moderately scattered band' : 'A wide, loosely scattered band';
+        const description = target === 0 ? 'A rounded cloud of dots without an overall tilt.' : `${band} ${target > 0 ? 'rises' : 'falls'} from left to right.`;
         return {
-          text: r`The correlation coefficient $r$ runs from $-1$ (a perfect falling line) through 0 (no trend) to $+1$ (a perfect climbing line). **Estimate $r$ for this scatter plot.**`,
-          figure: { type: 'scatter-fit', x: [0, 10], y: [0, 10], numbers: false, height: 340, points, alt: 'A scatter plot of 36 points.' },
+          text: r`**Estimate the correlation $r$ for this scatter plot.** Aim to get within 0.2.`,
+          figure: { type: 'scatter-fit', x: [0, 10], y: [0, 10], numbers: false, height: 340, points, alt: description },
           min: -1, max: 1, step: 0.1, answer: target, tolerance: 0.2, start: 0, prefix: '$r \\approx$',
           hints: ['First the sign: does the cloud climb (positive) or fall (negative)? Then the size: a tight band is close to 1, a round blob is close to 0.'],
           explain: `${strength} Here $r = ${num(actual, 2)}$${target === 0 ? '' : target > 0 ? ', positive because the cloud climbs' : ', negative because the cloud falls'}. Any estimate within 0.2 counts as a good read.`,
@@ -217,7 +262,7 @@ export default {
       `,
       widget: {
         type: 'scatter-fit', x: [0, 10], y: [0, 10], points: [...LINE, [6.5, 7.5]], drag: [6], snap: 0.5, fit: true, r: true,
-        alt: 'Seven points close to a climbing line, with the best-fit line drawn in. The top right point is orange and can be dragged.',
+        alt: 'Six fixed points run from lower left to upper right. Move the seventh point to change the correlation and the fitted line.',
       },
       check: (s) => {
         if (s.r < 0) return true;
@@ -229,21 +274,21 @@ export default {
       explain: r`
         One point out of seven turned a near-perfect positive correlation into a negative one.
 
-        $r$ is worked out from all the points at once, and a point far from the rest has huge leverage, like the lone weight at the end of a ruler.
+        The six fixed points still climb. Check the record for that seventh point. If it is genuine, report how much your conclusion depends on including it.
       `,
     },
     {
       id: 'teach-r-limits',
       type: 'info',
-      title: 'Look at the plot, not just the number',
+      title: 'What can a zero hide?',
       text: r`
-        $r$ is one number, and one number can be fooled in two ways.
+        The same correlation can describe very different pictures.
 
         - **One unusual point** can change it a great deal, as you just saw. A surprising $r$ may be the work of a single dot.
         - **It only sees straight lines.** The dots in the figure are plainly related: they trace a perfect U. But the falling half cancels the climbing half, and $r = 0$.
 
         :::key
-        Never trust $r$ on its own. **Look at the scatter plot.**
+        Imagine plotting how much heating or cooling a shop needs against the outside temperature. Both very cold and very hot days can be expensive. A straight line could miss that pattern.
         :::
       `,
       figure: {
@@ -255,60 +300,54 @@ export default {
     {
       id: 'ice-cream',
       type: 'choice',
-      title: 'The correlation trap',
+      title: 'A summer pattern',
       text: `
-        Now a pattern from the real world. Month by month, ice-cream sales and the number of drownings rise and fall together: a strong positive correlation.
-        Both are highest in the hot summer months.
+        Imagine a seaside town where weekly ice-cream sales and swimming rescues rise together. Both are highest in the hot summer months.
 
-        **What is the most sensible explanation?**
+        **Which check most directly tests whether heat could explain the link?**
       `,
       options: [
-        { text: 'Hot weather drives both: people buy ice cream, and people go swimming', correct: true },
-        { text: 'Eating ice cream makes swimmers more likely to drown', why: 'Before believing that, ask whether something else could be pushing both numbers up at the same time.' },
-        { text: 'News of drownings makes people buy ice cream', why: 'Turning the arrow around does not help. Ask whether something else could be pushing both numbers up at the same time.' },
-        { text: 'It is pure coincidence', why: 'The pattern returns every single summer, so chance is a poor explanation. Something real is behind it.' },
+        { text: 'Compare sales and rescues within temperature bands', correct: true },
+        { text: 'Collect a second summer of sales and rescue totals', why: 'More weeks can confirm the pattern. Each summer may still include the same mix of hot and cool weeks.' },
+        { text: 'Divide both counts by the town’s population', why: 'This adjusts for town size. The number of swimmers can vary with temperature within a single town.' },
+        { text: 'Check whether sales usually rise before rescues', why: 'The order matters for a causal claim. Heat could push one up earlier than the other.' },
       ],
       columns: 1,
       explain: `
-        Summer heat sends people to the ice-cream stand and into the water. More swimmers means more accidents.
-        The two numbers move together because they share a cause, not because one causes the other.
+        Hot weeks may bring more customers to the kiosk and more swimmers into the water. If the link weakens among weeks with similar temperatures, that supports a role for heat.
+
+        It leaves other questions open. Does a school holiday bring more visitors even when it’s cool?
       `,
     },
     {
       id: 'traps',
       type: 'info',
-      title: 'Correlation is not causation',
+      title: 'What else could explain the link?',
       text: `
-        When two things move together, it is tempting to say that one *causes* the other. There are three other explanations to rule out first.
+        Suppose someone claims that A causes B. Check three other possibilities.
 
-        - **A third factor** drives both. Heat raises ice-cream sales *and* swimming. (Statisticians call it a *confounder*.)
-        - **The arrow points the other way.** Windmills turn faster on windy days, but windmills do not make the wind.
-        - **Coincidence.** Compare enough unrelated numbers and some will line up by chance. In the United States, yearly cheese eating once tracked the number of people who died tangled in their bedsheets, for a whole decade.
+        - **A third factor** could influence both. Heat may affect both ice-cream sales and swimming rescues. A hidden common cause like this is called a *confounder*.
+        - **The arrow points the other way.** A shop with a long queue calls in more cashiers. The queue may have brought in the staff, even if more staff can then shorten the queue.
+        - **Coincidence.** Look through hundreds of sales records for the closest match to your weekly step count. Even if you never enter those shops, some records may line up by chance.
 
-        :::key
-        A correlation tells you *that* two things move together. It cannot tell you *why*.
-        :::
+        Check what came first. Compare similar cases. See if a pattern picked out of old records holds up in new ones.
       `,
     },
     {
       id: 'sort-traps',
       type: 'bucket',
       review: true,
-      text: 'Imagine reading these six findings. Sort each one by its most likely explanation.',
+      text: 'Each line proposes an explanation for a link. Sort **the explanation given**, even if other explanations are possible.',
       buckets: ['A third factor drives both', 'The arrow points the other way', 'Coincidence'],
       items: [
-        { text: 'Children with bigger feet read better', bucket: 0, why: 'Feet do not teach reading. Older children have bigger feet *and* more reading practice: age is behind both.' },
-        { text: 'The more firefighters at a fire, the greater the damage', bucket: 0, why: 'A bigger fire brings more firefighters and does more damage. The size of the fire is behind both.' },
-        { text: 'People who take painkillers often have more headaches', bucket: 1, why: 'The headaches come first: they are the reason for the painkillers.' },
-        { text: 'Students with a private tutor have lower marks', bucket: 1, why: 'Low marks are usually why a tutor is hired in the first place.' },
-        { text: 'A city’s sales of yellow cars tracked the price of bananas abroad', bucket: 2, why: 'Nothing plausibly connects these. Compare enough pairs of numbers and some will match by luck.' },
-        { text: 'Cheese eaten per person tracked deaths by tangled bedsheets', bucket: 2, why: 'Nothing plausibly connects these. Compare enough pairs of numbers and some will match by luck.' },
+        { text: 'Bigger feet go with better reading. Older children have both.', bucket: 0, why: 'Age can explain bigger feet and more reading practice.' },
+        { text: 'Larger fires draw more crews and damage more buildings.', bucket: 0, why: 'Fire size can affect both the crew count and the damage.' },
+        { text: 'Repair crews cause outages? The power failed before the call for repairs.', bucket: 1, why: 'The outage prompted the repair call.' },
+        { text: 'Reminders cause late fees? Overdue bills trigger the reminders.', bucket: 1, why: 'The late payment came first and prompted the message.' },
+        { text: 'Two independent dice matched on four rolls. The next rolls differed.', bucket: 2, why: 'Independent rolls can match just by chance.' },
+        { text: 'Of 500 random charts, one matched a town’s birth figures for a year.', bucket: 2, why: 'Looking through many unrelated charts gives a match more chances to appear.' },
       ],
-      explain: `
-        Age lies behind foot size and reading. The size of the fire lies behind both firefighters and damage.
-        Headaches lead to painkillers, and low marks lead to tutoring: the arrow runs backwards.
-        Cars, bananas, cheese and bedsheets have nothing to do with each other.
-      `,
+      explain: 'Draw the arrows. Age points to two outcomes. A problem can trigger the response blamed for it. Even independent rolls can match. Searching through more charts makes a chance match easier to find.',
     },
     {
       id: 'scenario',
@@ -317,33 +356,29 @@ export default {
       gen: (rng) => {
         const c = rng.pick(CASES);
         return {
-          text: `**${c.finding}**\n\nSomeone concludes: *"${c.claim}"*\n\nWhat is a more likely explanation for the pattern?`,
+          text: `**${c.finding}**\n\nSomeone claims, *“${c.claim}”*\n\nWhich new finding would **most weaken** this claim?`,
           options: [
             { text: c.right, correct: true },
-            { text: c.other[0], why: c.other[1] },
-            { text: 'No other explanation is needed: a clear correlation is proof', why: 'A correlation shows that two things move together. On its own it cannot show which, if either, is the cause.' },
+            { text: c.other, why: c.why },
+            { text: c.repeat, why: 'This supports the pattern. It leaves open what caused it.' },
           ],
           columns: 1,
-          explain: `${c.explain}\n\nBefore accepting "A causes B", always ask: could something else cause both? Could B be causing A? Could it be chance?`,
+          explain: c.explain,
         };
       },
     },
     {
       id: 'teach-experiment',
       type: 'info',
-      title: 'So how do you show a cause?',
+      title: 'A fairer comparison',
       text: `
-        Just watching what happens cannot rule out a third factor. To show a cause, **change one thing yourself** and keep everything else alike:
+        Does a new app help pupils remember words? Volunteers might already study more than their classmates. Here’s one way to handle that.
 
-        1. Split the cases into two groups **by chance**, for example by tossing a coin for each one.
-        2. Give one group the treatment and the other none.
-        3. Compare the two groups afterwards.
+        1. Assign pupils **by chance** to use the app or the usual word cards.
+        2. Give both groups the same words and the same practice time.
+        3. A month later, give everyone the same test without the app or cards.
 
-        Chance makes the groups alike, on average, in everything else, even in things nobody thought of. This is a **randomised experiment**, and it is why new medicines are tested in randomised trials.
-
-        :::example
-        Does a new app help pupils learn words? A coin decides, pupil by pupil, who uses it. A month later, both groups take the same test.
-        :::
+        This is a **randomised experiment**. Chance decides who gets what. Across many trials, prior skill tends to balance out. In any one class the groups could still differ. Check how large the score gap is compared with the variation you’d expect from chance.
       `,
     },
     {
@@ -352,21 +387,22 @@ export default {
       stretch: true,
       title: 'Plan the test',
       text: `
-        A gardener suspects that a new fertiliser makes tomato plants grow taller. She has 40 seedlings.
+        A gardener has 40 tomato seedlings. She wants to find out how much a new fertiliser affects growth. She’ll measure each seedling now and after six weeks.
 
-        **Which plan gives the most trustworthy answer?**
+        **Which plan makes the fairest comparison?**
       `,
       options: [
-        { text: 'Toss a coin for each seedling to decide whether it gets fertiliser, then compare the two groups', correct: true },
-        { text: 'Give fertiliser to the 20 healthiest-looking seedlings and compare them with the rest', why: 'Then the fertilised group had a head start. You could not separate the effect of the fertiliser from the effect of being healthier to begin with.' },
-        { text: 'Give fertiliser to all 40 and see whether they grow tall', why: 'Tall compared with what? Without a group that goes without, there is nothing to compare.' },
-        { text: 'Ask other gardeners whether they use it, and compare their plants', why: 'Gardeners who buy a new fertiliser may differ in other ways: better soil, more sun, more care. That is the third-factor trap again.' },
+        { text: 'Draw 20 labels from a hat for treatment. Give all plants the same care otherwise.', correct: true },
+        { text: 'Give the fertiliser to the 20 shortest plants. Compare their growth with the other 20.', why: 'A plant’s starting size could affect its growth. The groups start with systematically different heights.' },
+        { text: 'Choose 20 plants at random for fertiliser and extra water. Leave the rest on usual care.', why: 'Even with random assignment, the treatment now changes two things. The extra water could account for a difference.' },
+        { text: 'Treat all 40 plants. Compare their growth with last summer’s crop in the same plot.', why: 'Temperature or pests might differ between summers. That would affect growth as well.' },
       ],
       columns: 1,
-      hints: ['The danger is a third factor that differs between the two groups. Which plan makes the groups alike in everything except the fertiliser?'],
+      hints: ['The danger is a third factor that differs between the two groups. Which plan lets chance choose the plants and changes only the fertiliser?'],
       explain: `
-        The coin lets chance decide who gets the treatment. Then the two groups are alike, on average, in everything else: soil, sun, starting size.
-        If the fertilised group still ends up taller, the fertiliser is very likely the cause.
+        Each seedling has the same chance of getting fertiliser. Keeping care alike makes it easier to link a difference in average growth to the fertiliser.
+
+        A tiny difference could easily arise by chance. The gardener should record how much growth varies within the groups as well as the difference between their averages.
       `,
     },
     {
@@ -375,7 +411,7 @@ export default {
       review: true,
       text: r`Which of these statements about the correlation coefficient $r$ are **true**?`,
       options: [
-        { text: r`$r = -0.8$ is a stronger association than $r = 0.5$`, correct: true },
+        { text: r`$r = -0.8$ shows a stronger linear trend than $r = 0.5$`, correct: true },
         { text: r`A single unusual point can change $r$ a great deal`, correct: true },
         { text: r`$r$ is never larger than 1 or smaller than $-1$`, correct: true },
         { text: r`$r = 0.9$ proves that one thing causes the other`, why: 'A strong correlation shows that two things move together. A third factor, a reversed arrow or chance could still explain it.' },
@@ -392,19 +428,17 @@ export default {
         Suggest at least one other explanation for this pattern.
       `,
       model: `
-        A **third factor** is easy to imagine: homes with calm mornings, enough money and regular routines may provide both breakfast and support with schoolwork. Enough sleep could lie behind both, too.
+        Getting enough sleep might affect both. A well-rested pupil might have time for breakfast and find it easier to concentrate.
 
-        The arrow might even point partly **the other way**: teenagers who are doing well at school may find it easier to get up in time to eat.
-
-        To know whether breakfast itself helps, you would need an experiment in which chance decides who gets breakfast.
+        Ask about sleep before comparing grades. If the gap shrinks among pupils who get similar amounts of sleep, that strengthens the sleep explanation. Other differences could remain.
       `,
     },
   ],
   recap: [
     'A **scatter plot** shows how two measurements move together. A line of best fit sums up the trend.',
     'The correlation $r$ runs from −1 to +1. Its sign is the direction; its size is the strength of the straight-line pattern.',
-    'Look at the plot, not just the number: one unusual point can change $r$ completely.',
-    '**Correlation is not causation.** Rule out a third factor, a reversed arrow and coincidence. A randomised experiment settles it.',
+    'Look for curves and unusual points. A U-shaped pattern can have $r = 0$.',
+    '**Correlation alone cannot show cause.** Check for shared causes, a reversed arrow and chance. Random assignment helps separate the effect of a change from pre-existing differences.',
   ],
   next: 'Next: how can a thousand people speak for a whole country?',
 };

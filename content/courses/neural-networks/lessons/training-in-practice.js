@@ -16,24 +16,21 @@ export default {
       mode: 'predict',
       title: 'A million examples',
       text: `
-        In *How AI Learns*, one round of training predicted **every** training example, measured the
-        error, and only then moved the weights one small step.
+        A network has a million training examples. To adjust one weight, we could compute a gradient for each example and average all million.
 
-        Now the data set has a million examples. A tempting shortcut: pick 100 of them at random,
-        work out the gradients from those alone, and step. That is 10,000 times less work per step.
+        Instead, we draw 100 examples uniformly at random and average just their gradients. We keep the weights fixed while calculating the average.
 
-        **What do you expect from the shortcut?**
+        **What can we say about that one estimate?**
       `,
       options: [
-        { text: 'Each step is based on a rougher estimate, so the path downhill is jittery, but it still leads downhill', correct: true },
-        { text: 'Nothing changes: 100 examples give exactly the same gradients as a million' },
-        { text: 'It cannot work: gradients from 100 examples point in a random direction' },
+        { text: 'Its sign can differ from the full average.', correct: true },
+        { text: 'Its size must be smaller by a factor of 10,000.' },
+        { text: 'It points downhill for the full set on every draw.' },
       ],
       explain: `
-        Jittery, but downhill. A hundred examples give a rough estimate of the gradient, a bit
-        different every time, and right on average.
+        Imagine the first 100 examples picked all pull the weight up while most of the million pull it down. That batch would give the wrong direction.
 
-        Nearly every network is trained this way. First, see why the estimate is "right on average".
+        Over repeated uniform draws at the same weights, the average of those estimates tends towards the full average. Each example gets the same chance to contribute.
       `,
     },
     {
@@ -41,15 +38,13 @@ export default {
       type: 'info',
       title: 'One gradient per example',
       text: r`
-        In "Passing the Blame Backwards", backpropagation gave each weight a gradient for **one**
-        training example. A training set has many examples, and each gives the weight a gradient
-        of its own. Some say "go up", others "go down".
+        In "How Backpropagation Works" we found one weight’s gradient for one example. We can repeat the calculation for several examples at the same weights.
 
-        The gradient for a group of examples is the **average** of their gradients.
+        Our lab uses the mean loss, so its gradient is the **average** of those gradients. A negative gradient would make gradient descent increase the weight. A positive one would make it decrease the weight.
 
         :::example Three examples give one weight the gradients 10, −4 and 6
         1. All three: $\;(10 - 4 + 6) \div 3 = 4$. This is the gradient a full step would use.
-        2. Only the first two: $\;(10 - 4) \div 2 = 3$. Not 4, but close, for two thirds of the work.
+        2. Only the first two: $\;(10 - 4) \div 2 = 3$. This pair gives a smaller estimate with the same sign.
         :::
 
         An average over some of the examples is an **estimate** of the average over all of them.
@@ -67,7 +62,7 @@ export default {
         |---|:-:|:-:|:-:|:-:|
         | gradient | 8 | −2 | 4 | −2 |
 
-        The gradient for a group of examples is the **average** of their gradients.
+        Find the gradient of the mean loss in each case.
       `,
       template: `
         All four examples: [[2]]
@@ -80,44 +75,71 @@ export default {
       explain: r`
         All four: $(8 - 2 + 4 - 2) \div 4 = 2$. The first two: $(8 - 2) \div 2 = 3$. The last two: $(4 - 2) \div 2 = 1$.
 
-        Each small group gives an estimate of the true value, 2: one too high, one too low. A step
-        taken with either estimate still moves the weight the right way, at half the cost.
+        Here both pairs give positive estimates, so gradient descent would lower the weight either way. Pick examples 2 and 4 instead and the mean becomes −2. That update would increase the weight.
       `,
+    },
+    {
+      id: 'batch-direction',
+      type: 'fill',
+      review: true,
+      keyboard: 'full',
+      gen: (rng) => {
+        const a = rng.int(1, 4);
+        const b = rng.int(1, 4);
+        const sign = rng.pick([-1, 1]);
+        const first = sign * a;
+        const full = rng.pick([-1, 0, 1]) * b;
+        const second = 2 * full - first;
+        const da = rng.int(1, 5);
+        const db = rng.int(1, 5);
+        const direction = (g) => g > 0 ? 'decrease' : g < 0 ? 'increase' : 'stay fixed';
+        const choices = (g) => ['increase', 'decrease', 'stay fixed'].map((word) => word === direction(g) ? '*' + word : word).join('|');
+        return {
+          text: `
+            At the current weights the gradients for a single weight are **${[first + da, first - da, second + db, second - db].map((g) => show(g)).join(', ')}**, one per example.
+
+            Compare two possible gradient descent updates from that same starting point. Use the mean loss and a positive learning rate.
+          `,
+          template: `First two examples
+
+            Gradient [[${first}]]. Weight will [[${choices(first)}]].
+
+            All four examples
+
+            Gradient [[${full}]]. Weight will [[${choices(full)}]].`,
+          hints: ['Average the gradients in each group separately.', 'The new weight is the old one minus the learning rate times the gradient.'],
+          explain: `The first two sum to ${show(first * 2)}, giving a mean of ${show(first)}. All four sum to ${show(full * 4)}, giving a mean of ${show(full)}. The first update would make the weight ${direction(first)}. With all four it would ${direction(full)}. ${full === 0 ? 'Here the contributions cancel exactly.' : first * full < 0 ? 'This pair points against the full gradient.' : 'The directions agree for this pair.'}`,
+        };
+      },
     },
     {
       id: 'lab-batch',
       type: 'interact',
       graded: false,
       attempts: 6,
-      title: 'Smooth or jagged',
+      title: 'How many updates per pass?',
       text: `
-        A real network, small enough to train in your browser: 1 input, 20 hidden ReLU units, 1 output.
-        The tomato plants are back, a noisier dozen this time, and the network predicts the harvest from the water.
+        This network predicts tomato harvest from water using 20 hidden ReLU units. The 12 training plants are made-up examples. The browser actually trains the model.
 
-        The chart shows the training loss after every **epoch**: one pass through all 12 plants.
-        The dotted line is a goal, a loss of ${num(LAB.goal)}.
+        An **epoch** is one pass through all 12 plants. We record the mean squared error on all 12 after each epoch, using rescaled harvests. A miss of 2 kg counts as a miss of 1 on this scale. The goal is a loss below ${num(LAB.goal)}.
 
-        **Press “Train” with the batch size at 12** (every step uses all the plants). **Then set it to 2 and train again.**
+        **Train with 12 plants per update, then train with 2.** Compare how many epochs it takes to cross the goal. Both runs start from the same weights.
       `,
       widget: lab({
-        rate: 0.01, batch: { values: BATCHES, value: 12 }, goal: LAB.goal, validation: false,
+        rate: 0.01, batch: { values: [2, 12], value: 12 }, goal: LAB.goal, validation: false,
         alt: 'A chart of training loss against epochs with a goal line, and next to it twelve training plants with the curve the network predicts. A slider sets the batch size.',
       }),
       check: (s) => {
         if (s.runs === 0) return 'Press “Train” to run 300 epochs with all 12 plants in every step.';
         if (!s.history.some((run) => run.batch === 12)) return 'Also train once with the batch size at 12, so that you have something to compare with.';
-        if (!s.history.some((run) => run.batch < 12)) return 'Now move the batch size down to 2 and press “Train” again. The first run stays on the chart in grey.';
+        if (!s.history.some((run) => run.batch === 2)) return 'Now move the batch size down to 2 and press “Train” again. The first run stays on the chart in grey.';
         return true;
       },
       solution: { runs: [{ batch: 12 }, { batch: 2 }] },
       explain: `
-        With all 12 plants in every step the curve is perfectly smooth, and it crosses the goal at epoch ${LAB.reach[0.01]}.
+        With 12 plants per update the loss crosses the goal at epoch ${LAB.reach[0.01]}. With 2 per update it takes about 30 epochs here. The smaller batches give a rougher curve.
 
-        With batches of 2 the curve is jagged: every step follows just two plants, and the next step two others.
-        But there are now six steps in each epoch instead of one, and the loss is under the goal after about 30 epochs.
-
-        An epoch costs the same arithmetic either way: 12 plants' worth of gradients. So the jagged run got there
-        with about a sixth of the work.
+        Count the work in two ways. The full batch uses 12 examples for each of ${LAB.reach[0.01]} updates. The smaller batch uses 2 examples for each of about 180 updates. Similar numbers of updates, but about a sixth as many example calculations. Actual running time also depends on the hardware.
       `,
     },
     {
@@ -134,11 +156,10 @@ export default {
         :::
 
         :::key
-        Small batches: rougher steps, but many more of them for the same work.
+        Smaller batches give more updates per epoch. Individual updates can be noisier.
         :::
 
-        In practice the batch size is chosen to suit the hardware. The rough steps are not a
-        flaw to be put up with: a little noise often helps a network find weights that work better on new data.
+        If an epoch ends with a partial batch, our count includes it. With 13 examples and batches of 5 there are three updates, on groups of 5, 5 and 3. Some training programs drop the last group instead.
       `,
     },
     {
@@ -148,24 +169,27 @@ export default {
       gen: (rng) => {
         const batch = rng.pick([20, 25, 50, 100]);
         const perEpoch = rng.pick([12, 30, 40, 60, 120]);
-        const examples = batch * perEpoch;
+        const left = rng.bool() ? 0 : rng.int(1, batch - 1);
+        const examples = batch * perEpoch + left;
         const epochs = rng.int(3, 9);
-        const answer = perEpoch * epochs;
+        const updates = perEpoch + Number(left > 0);
+        const answer = updates * epochs;
         return {
           text: `
-            A training set has **${fmtInt(examples)} examples**. Training uses batches of **${batch}** and runs for **${epochs} epochs**.
+            A training set has **${fmtInt(examples)} examples**. Training uses batches of **${batch}** and runs for **${epochs} epochs**. Keep any short final batch in each pass. Update once per batch.
 
-            **How many steps does gradient descent take altogether?** (An epoch is one pass through all the examples. There is one step per batch.)
+            **How many steps does gradient descent take altogether?**
           `,
           answer,
           unit: 'steps',
           wrong: [
-            [perEpoch, `That is one epoch: ${fmtInt(examples)} ÷ ${batch} batches. Training runs for ${epochs} epochs.`],
+            [updates, `That is one epoch. Training runs for ${epochs} epochs.`],
+            ...(left ? [[perEpoch * epochs, `Remember the last ${left} ${left === 1 ? 'example' : 'examples'} in each epoch. That short batch also gets one update.`]] : []),
             [examples * epochs, 'That is how many examples are processed. A step uses a whole batch of them.'],
             [epochs, 'There is not one step per epoch but one step per batch, and an epoch has many batches.'],
           ],
-          hints: [`How many batches of ${batch} make up ${fmtInt(examples)} examples? That is the number of steps in one epoch.`],
-          explain: r`One epoch is $${examples} \div ${batch} = ${perEpoch}$ batches, so ${perEpoch} steps. Over ${epochs} epochs that makes $${perEpoch} \times ${epochs} = ${answer}$ steps.`,
+          hints: ['Count the full batches in one pass. Are any examples left over?'],
+          explain: r`One epoch has $${perEpoch} \times ${batch} = ${perEpoch * batch}$ examples in full batches. ${left ? `There ${left === 1 ? 'is 1 example' : `are ${left} examples`} left for one more batch.` : 'There are no examples left over.'} That is ${updates} updates per epoch, or $${updates} \times ${epochs} = ${answer}$ steps in total.`,
         };
       },
     },
@@ -174,14 +198,11 @@ export default {
       stretch: true,
       type: 'interact',
       attempts: 8,
-      title: 'The training lab',
+      title: 'Find a rate that works',
       text: `
-        The same network. Now the **learning rate** is yours, and the batch size too.
+        Start with all 12 plants in each batch. Try changing just the learning rate to see what happens. You can adjust the batch size too.
 
-        Leave the batch size at 12 to begin with, and try the smallest and the largest rate, to see what trouble looks like.
-
-        **Then find settings that take the training loss below the goal in fewer than 50 epochs,
-        without the loss ever shooting far above where it started.**
+        **Find settings that get the training loss below ${num(LAB.goal)} before epoch 50 without ever exceeding twice the starting loss.** Check the peak as well as the first crossing. The chart cuts off at the top.
       `,
       widget: lab({
         rate: { values: RATES, value: 0.002 }, batch: { values: BATCHES, value: 12 }, goal: LAB.goal, validation: false,
@@ -210,33 +231,29 @@ export default {
         'Work upwards from the small end until the goal is reached before epoch 50. Stop before the loss starts leaping.',
       ],
       explain: `
-        With all 12 plants in every step, a rate of 0.05 gets under the goal by epoch ${LAB.reach[0.05]}. At 0.01 it takes until epoch ${LAB.reach[0.01]}, and at 0.002 it is nowhere near after 300 epochs.
-        At 0.1 the loss leaps to more than 50 before it recovers, and at 0.5 it blows up within a few epochs.
-        Even 0.05 is close to the edge: look for the bump in its curve a little after epoch 100.
+        With all 12 plants, a rate of 0.05 first crosses the goal at epoch ${LAB.reach[0.05]}. A rate of 0.01 takes ${LAB.reach[0.01]} epochs. At 0.002 it misses the goal even after 300 epochs.
 
-        Smaller batches shift the whole range: with batches of 2 a rate of 0.01 is already enough, because every epoch then has six steps.
+        At 0.1 the loss goes above 50 before it recovers, and at 0.5 the run stops within a few epochs. Even 0.05 has a bump a little after epoch 100.
 
-        This is the lesson of the ball in the valley from *How AI Learns*, on a real network: too small crawls, too large overshoots,
-        and the good range in between has to be found by trying.
+        With batches of 2, a rate of 0.01 already works here. Each epoch then has six updates. The best rate for one setup needn’t work well for another.
       `,
     },
     {
       id: 'teach-curve-shapes',
       type: 'info',
-      title: 'The shape gives the rate away',
+      title: 'Compare runs at different rates',
       text: `
-        You do not need the numbers to judge a learning rate. The shape of the training curve
-        gives it away, as the ball in the valley did in *How AI Learns*.
+        Use the same model, starting weights, examples and training budget. Change just the learning rate.
 
-        | Learning rate | The training curve |
+        | Possible cause | What to look for in this lab |
         |---|---|
-        | too small | smooth and slow: still falling when training ends |
-        | too large | leaps far above where it started, or blows up |
-        | about right | drops fast, then levels off |
+        | too small | slow progress, still falling when training ends |
+        | too large | loss leaps far above where it started or blows up |
+        | useful rate | loss drops fast, then levels off |
 
-        The pictures show two runs of the lab's network, with all 12 plants in every step. First a
-        rate of 0.005: it crawls. Then a rate of 0.5: the loss leaves the chart at once, and training
-        has to be stopped.
+        These patterns suggest an experiment. A slow run could need more epochs. Compare a higher rate over the same number of epochs to find out.
+
+        The first run uses a rate of 0.005 and misses the goal. At a rate of 0.5 the loss goes off the chart and training stops.
       `,
       figure: [
         picture(0.005, 'A training curve at a learning rate of 0.005. It falls smoothly and slowly and is still coming down after 300 epochs.'),
@@ -247,23 +264,14 @@ export default {
       id: 'read-curves',
       type: 'choice',
       title: 'Read the shape',
-      text: `
-        Three training runs of that network, each with a different learning rate. No numbers this time, only shapes.
-
-        **In which run was the learning rate too large?**
-      `,
+      text: 'Three runs start from the same weights and use all 12 plants per update. **Which curve gives the strongest evidence that the rate is too large?**',
       shuffle: false,
       options: [
         { text: '', figure: picture(0.002, 'A training curve that falls smoothly and slowly and is still well above zero after 300 epochs.') },
         { text: '', figure: picture(0.02, 'A training curve that drops quickly at first and then levels off close to zero.') },
         { text: '', correct: true, figure: picture(0.2, 'A training curve that shoots straight off the top of the chart, comes back and then stays stuck at a high loss.') },
       ],
-      explain: `
-        Run **C**. Its loss leaves the chart at once, and when it comes back it is stuck far above the others:
-        the huge early steps threw the weights somewhere bad.
-
-        Run A is the opposite case: smooth, steady and much too slow. Run B drops fast and levels off: that is the shape to look for.
-      `,
+      explain: 'Run **C** jumps above the top of the chart almost immediately. When the loss comes down it stays well above the other runs. A falls slowly. B falls quickly and then levels off. Only the learning rate changed.',
     },
     {
       id: 'validation',
@@ -271,29 +279,27 @@ export default {
       attempts: 6,
       title: 'When to stop',
       text: `
-        A low training loss is not the aim. The aim is to do well on plants the network has **not** trained on.
+        We kept 12 more plants aside. These **validation** examples are shown as diamonds. After each epoch, we measure the loss on them without using them to update the weights.
 
-        So 12 more plants were kept aside: the **validation** data ([diamonds]{.orange}). *How AI Learns*
-        called them fresh data. The network never trains on them. It is only scored on them, after every epoch.
+        Move the marker. The solid curve shows training loss and the dashed curve shows validation loss. Compare the predictions on the two sets of plants.
 
-        Slide the epoch marker and watch both curves, and the network's prediction on the right.
-        **Put the marker where you would stop training.**
+        **Choose an epoch close to the lowest validation loss.** Within 5% of the minimum counts here.
       `,
       widget: lab({
         rate: LAB.stop.rate, batch: 12, run: true, stop: true,
-        alt: 'Training loss and validation loss against epochs. The training loss keeps falling. The validation loss falls, reaches a lowest point and climbs again. A slider moves a marker along the epochs, and a second panel shows the plants with the network’s curve at that epoch.',
+        alt: 'Training loss and validation loss against epochs. A slider moves the epoch marker and updates the two losses. Circles mark training plants and diamonds mark validation plants.',
       }),
       check: (s) => {
         if (s.valAt <= s.bestVal * 1.05) return true;
-        if (s.epoch < s.bestEpoch) return `At epoch ${s.epoch} the validation loss is ${show(s.valAt)} and still falling. Stopping here would be too early: go further.`;
-        return `At epoch ${s.epoch} the validation loss is ${show(s.valAt)}: it has been lower than that. The training loss is still falling here, but only because the network is bending towards its 12 training plants. Go back.`;
+        if (s.epoch < s.bestEpoch) return `At epoch ${s.epoch} the validation loss is ${show(s.valAt, 4)} and still falling. Compare a later epoch.`;
+        return `At epoch ${s.epoch} the validation loss is ${show(s.valAt, 4)} and it has been lower than that. Compare an earlier epoch.`;
       },
       solution: { epoch: LAB.stop.bestEpoch },
       hints: ['Follow the dashed curve. Where is it lowest?'],
       explain: `
-        The validation loss is lowest around epoch ${LAB.stop.bestEpoch}, at ${show(LAB.stop.bestVal)}. After that the training loss keeps falling,
-        from ${show(LAB.stop.trainAtBest)} to ${show(LAB.stop.finalTrain)}, while the validation loss doubles to ${show(LAB.stop.finalVal)}. On the right you can see why:
-        the curve starts to twist towards individual training plants.
+        Validation loss reaches its minimum at epoch ${LAB.stop.bestEpoch}. Between that point and epoch 300, training loss falls from about ${show(LAB.stop.trainAtBest)} to ${show(LAB.stop.finalTrain)}. Validation loss nearly doubles, from about ${show(LAB.stop.bestVal)} to ${show(LAB.stop.finalVal)}.
+
+        The later curve fits the training plants more closely. It predicts the other plants less well on average.
       `,
     },
     {
@@ -301,12 +307,9 @@ export default {
       type: 'info',
       title: 'Early stopping',
       text: `
-        After its best epoch the network went on getting better at its 12 training plants and worse
-        at the others. That widening gap is **overfitting**, the trouble *How AI Learns* showed with
-        fresh data, caught here in the act.
+        Training loss kept falling while validation loss rose. That sustained split suggests **overfitting**. A single bad epoch could just be noise.
 
-        **Early stopping** is the remedy: save the weights as training goes, and keep those from the
-        epoch with the lowest **validation** loss.
+        **Early stopping** can help. Save the weights as you go. After several checks without improvement you can stop and restore the saved weights with the lowest **validation** loss.
 
         :::example Weights saved every 100 epochs
         | epoch | training loss | validation loss |
@@ -319,6 +322,8 @@ export default {
         Keep epoch **200**: its validation loss, 0.40, is the lowest. Epoch 400 has the lowest
         training loss, but that only measures the examples the network trained on.
         :::
+
+        Choosing an epoch uses information from the validation set. For a final estimate, use a separate **test set** kept out of both training and model selection.
       `,
     },
     {
@@ -326,36 +331,34 @@ export default {
       type: 'numeric',
       review: true,
       gen: (rng) => {
-        const best = rng.int(2, 4);                       // index of the checkpoint with the lowest validation loss
-        const epochs = [10, 20, 30, 40, 50, 60];
+        const best = rng.int(0, 5);
+        const spacing = rng.pick([5, 10, 15]);
+        const epochs = Array.from({ length: 6 }, (_, i) => (i + 1) * spacing);
         const cents = (v) => (v / 100).toFixed(2);
         const train = [];
         let t = rng.int(88, 99);
         for (let i = 0; i < 6; i++) { train.push(t); t -= rng.int(8, 14); }
-        const val = new Array(6).fill(0);
-        val[best] = rng.int(38, 46);
-        for (let i = best - 1; i >= 0; i--) val[i] = val[i + 1] + rng.int(6, 12);
-        for (let i = best + 1; i < 6; i++) val[i] = val[i - 1] + rng.int(4, 9);
-        const row = (name, values) => `| ${name} | ${values.map(cents).join(' | ')} |`;
+        const floor = rng.int(38, 46);
+        // Nearby checkpoints can be noisy. Include examples where the last save is best.
+        const val = epochs.map((_, i) => i === best ? floor : floor + Math.abs(i - best) * 3 + rng.int(0, 11));
+        const rows = epochs.map((n, i) => `| ${n} | ${cents(train[i])} | ${cents(val[i])} |`);
         return {
           text: `
-            A network's weights are saved every 10 epochs, together with both losses.
-            The validation loss is measured on examples the network does not train on.
+            We saved these six versions of a network. Each column of losses uses the same examples throughout training.
 
-            | epoch | ${epochs.join(' | ')} |
-            |---|:-:|:-:|:-:|:-:|:-:|:-:|
-            ${row('training loss', train)}
-            ${row('validation loss', val)}
+            | Epoch | Training loss | Validation loss |
+            |--:|--:|--:|
+            ${rows.join('\n            ')}
 
-            **Which epoch's weights should be kept?**
+            **Which saved epoch would you select for predicting new examples?**
           `,
           answer: epochs[best],
           prefix: 'epoch',
-          wrong: [
-            [60, `Epoch 60 has the lowest training loss, but the validation loss has been rising since epoch ${epochs[best]}. From there on, the network is fitting quirks of its training examples.`],
+          wrong: best === 5 ? [] : [
+            [epochs[5], `Epoch ${epochs[5]} has the lowest training loss. Compare its validation loss of ${cents(val[5])} with the earlier saves.`],
           ],
-          hints: ['The network will be used on data it has not seen. Which of the two rows measures that?'],
-          explain: `The validation loss is lowest at epoch ${epochs[best]} (${cents(val[best])}). After that it rises to ${cents(val[5])} while the training loss keeps falling to ${cents(train[5])}: overfitting. Early stopping keeps the weights from epoch ${epochs[best]}.`,
+          hints: ['Find the smallest loss on examples that were kept out of weight updates. Check all six saves.'],
+          explain: `The validation loss is lowest at epoch ${epochs[best]} (${cents(floor)}). ${best === 5 ? 'This time the last save also has the lowest training loss. There is no earlier save with a better validation score.' : `Training loss falls to ${cents(train[5])} by epoch ${epochs[5]}, but its validation loss there is ${cents(val[5])}.`} Use a separate test set to estimate performance after this choice.`,
         };
       },
     },
@@ -364,13 +367,13 @@ export default {
       type: 'interact',
       graded: false,
       attempts: 6,
-      title: 'Fast start, calm finish',
+      title: 'Change the rate during training',
       text: `
-        One learning rate for the whole run is a compromise. A large rate is good at the start, when
-        there is far to go. Near the bottom it keeps the weights bouncing about.
+        The batch size is 4. The starting rate is 0.02. Try two runs with the same starting weights and the same batches in the same order.
 
-        Here the batch size is 4 and the rate 0.02. **Train once as it is. Then switch on “Halve the rate every 50 epochs” and train again.**
-        Compare the second half of the two curves.
+        **Train once at a constant rate. Switch on “Halve the rate every 50 epochs” and train again.**
+
+        In the last 100 epochs of each run, how often does training loss go up from one epoch to the next?
       `,
       widget: lab({
         rate: 0.02, batch: 4, decay: 'toggle', goal: LAB.goal, validation: false, fit: false,
@@ -384,68 +387,64 @@ export default {
       },
       solution: { runs: [{ decay: false }, { decay: true }] },
       explain: `
-        Both runs dive under the goal equally fast: for the first 50 epochs they are the same run.
-        With a constant rate the loss then goes on jumping up and down to the very end. With the rate
-        halved again and again, the jumps die away and the curve settles.
+        Both runs reach the goal together because for the first 50 epochs they are the same run. After that the rate changes in just one of them. With repeated halving there are fewer increases in loss near the end here.
 
-        A plan for changing the learning rate during training is called a **schedule**. Large steps first,
-        smaller ones later: almost every big training run uses some version of that.
+        That plan for changing the learning rate is a **schedule**. Smaller steps can reduce fluctuations. They can also slow progress if the rate drops too soon.
       `,
     },
     {
       id: 'diagnose',
       type: 'bucket',
       review: true,
-      text: 'A network is being trained, and something is not right. **Match each symptom to its most likely cause.**',
-      buckets: ['Learning rate too small', 'Learning rate too large', 'Overfitting'],
+      text: 'These teams all train on one set and check their predictions on a separate set from the same source. **Which diagnosis best fits each comparison?**',
+      buckets: ['Learning rate too small', 'Learning rate too large', 'Overfitting', 'Need more evidence'],
       items: [
-        { text: 'Both losses fall smoothly, and are still falling steadily when training ends', bucket: 0, why: 'Smooth and unfinished: the steps are in the right direction but too short. A larger rate (or more epochs) is needed.' },
-        { text: 'After thousands of steps the weights have barely moved', bucket: 0, why: 'A step is the learning rate times the gradient. Steps this tiny mean the rate is too small.' },
-        { text: 'In the first few epochs the training loss leaps far above where it started', bucket: 1, why: 'Leaping upwards means overshooting: each step lands higher on the far side of the valley.' },
-        { text: 'The loss becomes too large to be a number, and training stops', bucket: 1, why: 'The loss has blown up: every step overshot by more than the one before.' },
-        { text: 'Training loss keeps falling while validation loss climbs', bucket: 2, why: 'The network is still getting better at its training examples and worse at everything else: overfitting.' },
-        { text: 'Training loss 0.02, validation loss 0.90', bucket: 2, why: 'A tiny loss on the training data and a large one on unseen data is the signature of overfitting.' },
-        { text: 'The predictions pass through every training example and swing wildly in between', bucket: 2, why: 'The network has bent itself around the individual examples instead of following the pattern behind them.' },
+        { text: 'Loss barely falls. Doubling the rate alone improves both losses within the same budget.', bucket: 0, why: 'A larger rate made faster progress under otherwise identical conditions.' },
+        { text: 'The loss jumps above its starting point and keeps growing. With a tenth of the rate it falls steadily.', bucket: 1, why: 'Reducing the step size alone stabilised the run.' },
+        { text: 'Across several runs, the last 30 epochs improve training loss while validation loss rises.', bucket: 2, why: 'The extra training consistently hurts predictions on examples kept aside.' },
+        { text: 'The weights barely move. Nobody has checked the gradients.', bucket: 3, why: 'The gradients might be close to zero. A small update alone does not identify a small learning rate.' },
+        { text: 'The validation loss rises at one checkpoint. No later results are available.', bucket: 3, why: 'One increase could be noise. Check whether the losses keep separating.' },
       ],
-      explain: 'Too small: smooth, slow, unfinished. Too large: leaps upwards, or blows up. Overfitting: the training loss looks excellent while the validation loss gets worse.',
+      explain: 'To test a rate, keep other conditions fixed. To check for overfitting, compare both losses across several checkpoints. A single change can have several causes.',
     },
     {
       id: 'truths',
       type: 'multi',
       review: true,
-      text: 'Which of these are true of training a network in practice?',
+      text: `
+        A team tries ten training runs. It picks the run and epoch with the lowest validation loss.
+
+        **Which statements can the team defend?**
+      `,
       options: [
-        { text: 'A step on a small batch uses a rough estimate of the gradient, and costs far less than a step on the whole training set', correct: true },
-        { text: 'An epoch is one pass through the whole training set', correct: true },
-        { text: 'The weights to keep are those with the lowest validation loss, not the lowest training loss', correct: true },
-        { text: 'The training loss going down proves the network is getting better at new examples', why: 'It only proves the network is getting better at its training examples. Once it overfits, the two part ways, and only the validation loss shows it.' },
-        { text: 'The network should also be trained on the validation data, so that no examples are wasted', why: 'Then nothing unseen would be left to judge it by. The whole value of validation data is that the network never trains on them.' },
+        { text: 'That validation set helped select the final model.', correct: true },
+        { text: 'A new test set can check performance after selection.', correct: true },
+        { text: 'The lowest validation loss is an unbiased final estimate.', why: 'Repeated comparisons can favour an unusually lucky result on this set.' },
+        { text: 'Each small batch gives the same update as the full set.', why: 'A batch can even give a gradient with the opposite sign.' },
+        { text: 'Ten runs mean each example was used exactly ten times.', why: 'A run can include several epochs. One pass through all the examples is one epoch.' },
       ],
-      explain: 'Small batches trade smooth steps for many cheap ones. An epoch is one pass through the data. And only data the network has not trained on can say when to stop.',
+      explain: 'The validation examples guided a choice among runs and saved weights. For a new check, freeze that choice and use representative examples kept aside throughout.',
     },
     {
       id: 'reflect',
       type: 'reflect',
       text: `
-        A friend shows you a training run: “Look, the loss went down the whole time. It must be a good model.”
+        A friend shows you a training run. “The loss went down the whole time. It must be a good model.”
 
         **Which two questions would you ask before agreeing?**
       `,
       model: `
-        First: *which* loss? A falling training loss only shows that the network fits the examples it was trained on.
-        I would ask to see the validation loss, measured on examples kept out of training. If that one turned upwards
-        while the training loss kept falling, the network was overfitting and should have been stopped earlier.
+        Which examples did you measure it on? Show me training and validation loss side by side. Steady improvement on the training set could hide worsening predictions on the validation set.
 
-        Second: had the curve levelled off? If the loss was still falling steadily at the end, training was not finished:
-        the learning rate may have been too small, or there were too few epochs.
+        How did you pick this run? If you tried many versions, I’d want to see how the chosen one did on a separate test set drawn from the kind of cases it will face.
       `,
     },
   ],
   recap: [
-    'Networks are trained on **mini-batches**: each step averages the gradients of a few examples. The steps are rougher, and there are many more of them for the same work. One pass through the data is an **epoch**.',
-    'The learning rate shows in the loss curve: too small is smooth and slow, too large leaps upwards or blows up. A **schedule** lowers the rate as training goes on.',
-    '**Validation** data are never trained on. Training loss falling while validation loss rises is overfitting.',
-    '**Early stopping**: keep the weights from the epoch with the lowest validation loss.',
+    'A **mini-batch** estimates the gradient of the mean loss. An **epoch** is one pass through the training set.',
+    'Test a learning rate by changing it while keeping other conditions fixed. A **schedule** changes it during training.',
+    'Falling training loss alongside a sustained rise in validation loss suggests **overfitting**.',
+    'With **early stopping**, restore the weights with the best validation result. Reserve fresh test data for a final check.',
   ],
   next: 'Next: all of this works on numbers. How do you feed a network words?',
 };

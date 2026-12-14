@@ -28,7 +28,7 @@ export default {
       mode: 'predict',
       title: 'Twenty flavours of chewing gum',
       text: `
-        A lab wonders whether chewing gum improves memory. It finds nothing. So it tests each of **20 flavours** separately, each in its own experiment, each with the usual 0.05 rule.
+        A lab tests **20 flavours** of gum for an effect on memory. The experiments are independent, with different volunteers for each flavour. Each test has a 5% false-alarm rate.
 
         Suppose the truth is that **no flavour has any effect**. **How likely is it that at least one of the 20 tests comes out "significant" anyway?**
       `,
@@ -42,7 +42,7 @@ export default {
       explain: r`
         About **64%**: more likely than not. Each test has a 95% chance of *not* raising a false alarm, so all twenty stay quiet with probability $0.95^{20} \approx 0.36$. That leaves a 64% chance of at least one "discovery" about nothing.
 
-        This lesson is about the many ways of running twenty tests without noticing.
+        Compare that chance with the number of false alarms in a batch. Some batches have none and some have more than one.
       `,
     },
     {
@@ -59,9 +59,9 @@ export default {
       check: (s) => s.batches >= 20 || `${s.batches} ${s.batches === 1 ? 'batch' : 'batches'} so far. Run at least 20.`,
       solution: { batches: 20 },
       explain: `
-        Some batches are clean; most are not. In the long run 64% of batches contain at least one starred tile, and the average is **one false alarm per batch**: 20 tests × 0.05.
+        Across many batches, about 64% contain at least one star. Count *all* the stars and expect **one false alarm per batch** on average, since 20 × 0.05 = 1.
 
-        A lab that reports only the starred flavour ("Lemon gum boosts memory, p = 0.03!") is reporting noise.
+        A reader who only sees the starred flavour misses the other 19 tests.
       `,
     },
     {
@@ -69,13 +69,15 @@ export default {
       type: 'info',
       title: 'Many tests, many false alarms',
       text: r`
-        A test of something that does nothing still comes out "significant" with probability 0.05: the false-alarm rate from [Two Ways to Be Wrong](#/learn/inference/errors-and-power). Run many such tests, and two sums tell you what to expect.
+        Suppose every null hypothesis is true and each test has the false-alarm rate from [Two Ways to Be Wrong](#/learn/inference/errors-and-power). We need different calculations for a **count** and a **chance**.
 
         :::example
         **How many false alarms?** A team runs **300** tests at 0.05, and none of the 300 things has any effect. It should expect $300 \times 0.05 = 15$ "significant" results on average. With a threshold of 0.01 it would be $300 \times 0.01 = 3$.
 
-        **At least one?** Another team runs **8** such tests at 0.05. One test stays quiet with probability 0.95, so all eight stay quiet with probability $0.95^{8} \approx 0.66$. The chance of at least one false alarm is $1 - 0.66 = 0.34$, or 34%.
+        **At least one?** Another team runs **8 independent tests** at 0.05. One test stays quiet with probability 0.95, so all eight stay quiet with probability $0.95^{8} \approx 0.66$. The chance of at least one false alarm is $1 - 0.66 = 0.34$, or 34%.
         :::
+
+        We can add expected counts even when tests overlap. Multiplying the chances of staying quiet needs independence. If eight tests are copies of the same one, they all cross together or none do. The chance of at least one false alarm stays at 5%.
       `,
     },
     {
@@ -90,7 +92,7 @@ export default {
         const rate = round(alpha * 100, 2);
         return {
           text: `
-            ${scene.who} ${scene.what(n)}, one test each, with a threshold of **${alpha}**. In truth, none of them has any effect.
+            ${scene.who} ${scene.what(n)}, one test each, each with a false-alarm rate of **${alpha}**. Suppose all the null hypotheses are true.
 
             **How many "significant" results should the team expect, on average?**
           `,
@@ -101,7 +103,7 @@ export default {
             [rate, `${rate}% is the false-alarm rate of one test. Take ${rate}% of the ${n} tests.`],
           ].filter(([v]) => v !== answer),
           hints: [`Each test has a ${rate}% chance of a false alarm. What is ${rate}% of ${n}?`],
-          explain: r`$${n} \times ${alpha} = ${num(answer)}$. With ${n} tests of nothing, about ${num(answer)} will cross the line by chance alone. Every one of them will look like a finding.`,
+          explain: r`$${n} \times ${alpha} = ${num(answer)}$. That is the average number of false alarms across many such batches. A particular batch can give a different count.`,
         };
       },
     },
@@ -116,7 +118,7 @@ export default {
         const answer = 100 * (1 - quiet);
         return {
           text: r`
-            ${study} measures **${k} different outcomes**. In truth the treatment affects none of them. Each outcome is tested at 0.05; treat the tests as independent.
+            ${study} measures **${k} different outcomes**. In truth the treatment affects none of them. Assume independent tests with a false-alarm rate of 0.05 each.
 
             **What is the chance that at least one outcome comes out significant?** Give a percentage, to the nearest whole number.
           `,
@@ -141,13 +143,12 @@ export default {
     {
       id: 'p-hack',
       type: 'interact',
-      title: 'Your turn to cheat',
+      graded: false,
+      title: 'Which result makes the headline?',
       text: `
-        You have run a trial of a herbal supplement: 240 volunteers, half on the supplement, half on a placebo. Your plan was to compare **weight** in **everyone**. Result: p = 0.39. Nothing.
+        A fictional trial compares a supplement with a placebo. The planned test of **weight** in **everyone** gives p = 0.39. The data also cover four other outcomes and several groups.
 
-        But you also recorded four other outcomes, and you could look at women, men or the over-50s separately. (The truth: the supplement does nothing, and all the data are noise.)
-
-        **Tap tiles to run other analyses until you find one with p < 0.05.**
+        In this example the supplement has no effect. **Open analyses until you find a p-value below 0.05.** Keep track of how many results you looked at first.
       `,
       widget: { type: 'many-tests', mode: 'paths', rows: HACK.rows, cols: HACK.cols, p: HACK.p, open: [[0, 0]], alt: 'A grid of twenty possible analyses: four groups of people by five outcomes. Tapping a tile runs that analysis and shows its p-value.' },
       check: (s) => {
@@ -157,125 +158,150 @@ export default {
           : false;
       },
       solution: { opened: [[0, 0], [1, 2]] },
-      hints: ['Keep tapping. With twenty analyses of pure noise, one or two will cross the line.', 'Try the row for women, or the row for the over-50s.'],
+      hints: ['In this example at least one entry crosses the line. Try a different outcome or group.', 'Try the row for women, or the row for the over-50s.'],
       explain: `
-        There are two: **mood in women** (p = 0.026) and **energy in the over-50s** (p = 0.039). Write up either one on its own ("Supplement lifts mood in women, p = 0.03") and it reads like a discovery.
+        Two entries cross 0.05, **mood in women** (p = 0.026) and **energy in the over-50s** (p = 0.039). Neither was the planned test. Reporting one alone hides how many chances there were to find it.
 
-        But it was found by trying up to twenty analyses of pure noise, and one or two "hits" in twenty is exactly what chance delivers.
+        These groups overlap, so we cannot use the exact 64% from twenty independent tests. An unexpected result can suggest a question to test on fresh data.
       `,
     },
     {
       id: 'name-it',
       type: 'info',
-      title: 'P-hacking and the garden of forking paths',
+      title: 'When the data choose the question',
       text: `
-        Hunting through analyses until something crosses 0.05 is called **p-hacking**. It rarely feels like cheating, because each choice sounds reasonable on its own:
+        Trying analyses until a p-value crosses a cutoff is **p-hacking**. A related problem occurs even if you run just one analysis. Seeing the data might change which analysis you choose.
 
-        - **Which outcome?** Weight, mood, sleep…
-        - **Which people?** Everyone, or a subgroup where "it seems to work".
-        - **Which data to drop?** "Outliers", dropouts, a bad day in the lab.
-        - **When to stop?** Add a few more people and test again, until p dips below 0.05.
+        - **Which outcome?** A striking mood difference catches your eye.
+        - **Which people?** The difference looks bigger in one age group.
+        - **When to stop?** The latest results look good enough to publish.
 
-        Each fork multiplies the number of results that *could* have been reported. Statisticians call it the **garden of forking paths**.
+        These possible choices form a **garden of forking paths**.
 
         :::key
-        The 0.05 rule promises a 5% false-alarm rate for **one** test, planned in advance. It promises nothing about the best of twenty.
+        Exploring is useful. Say which comparisons were planned, report the others as exploratory and check a new prediction on independent data.
         :::
       `,
     },
     {
       id: 'peeking',
-      type: 'choice',
-      title: 'Just a quick look',
-      text: r`
-        "When to stop?" is the fork that is easiest to miss. A researcher tests a treatment that does nothing. She plans for 100 volunteers, but she is impatient: she runs the test after every 20, five looks in all, and will stop and publish the moment p drops below 0.05.
+      type: 'numeric',
+      title: 'What if we check early?',
+      text: `
+        We simulated **100,000 studies** of 100 independent scores with a bell-shaped distribution, known spread and no true change. A two-sided test at 0.05, run only at the end, gave 4,969 false alarms.
 
-        Five *separate* experiments would give at least one false alarm with probability $1 - 0.95^{5} \approx 23\%$. Her five looks are not separate: each one uses the data of the looks before it again, so they tend to agree with one another.
+        Now check the same studies after every 20 scores and stop at the first p below 0.05.
 
-        **What is her chance of "finding" an effect?**
+        | Scores so far | First false alarms |
+        |---|---:|
+        | 20 | 4,961 |
+        | 40 | 3,254 |
+        | 60 | 2,367 |
+        | 80 | 1,841 |
+        | 100 | 1,543 |
+
+        **What percentage of studies give a false alarm under this stopping rule?** Round to the nearest whole per cent.
       `,
-      shuffle: false,
+      unit: '%',
+      answer: 13.966,
+      display: '14',
+      tolerance: 0.5,
+      wrong: [
+        [5, 'That is roughly the rate when you use the test only at the end. The new rule counts a false alarm at any of five checks.'],
+        [23, 'That would fit five independent studies. Later checks here reuse the earlier scores. Use the counts in the table.'],
+        [1.54, 'Those are only the studies crossing for the first time at the last check. Include earlier stops too.'],
+      ],
+      hints: ['Each study can appear on only one row. Add those counts, then divide by 100,000.'],
+      explain: `
+        The five rows add to 13,966. That’s about **14%** of 100,000. The 4,969 describe a different rule, so leave them out.
+
+        Repeated checking gives more chances for a false alarm. These five checks share data, so the rate is lower than the 23% for five independent studies.
+
+        A **sequential test** can allow early stopping. Set the timing and adjusted cutoffs in advance to control the overall risk.
+      `,
+    },
+    {
+      id: 'shared-data',
+      type: 'choice',
+      text: 'A team checks the same experiment at 20, 40, 60, 80 and 100 scores. Why would using five independent tests to calculate the chance of a false alarm give the wrong answer?',
       columns: 1,
       options: [
-        { text: 'Still 5%: every look uses the 0.05 rule', why: 'Each look does have a 5% false-alarm rate of its own. But she stops at the first look that crosses the line, so she has five chances, and needs only one.' },
-        { text: 'About 14%, roughly one in seven', correct: true },
-        { text: 'About 25%: five looks at 5% each', why: 'Even five separate experiments give only 23%, and her looks share most of their data, which makes a false alarm less likely than that.' },
-        { text: 'Nearly 100%', why: 'Five looks cannot do more harm than five separate experiments would, and those give 23%.' },
+        { text: 'A high first average can pull the average at 40 up too', correct: true },
+        { text: 'Adding scores automatically raises the significance cutoff', why: 'The team uses the same cutoff each time. What changes is which observations are included.' },
+        { text: 'Each new group of 20 contains some repeat observations', why: 'Each new group of 20 is fresh. The averages reuse scores because the team combines the new and earlier groups.' },
       ],
-      hints: ['More than the 5% of a single look, and less than the 23% of five separate experiments.'],
-      explain: `
-        About **14%**: nearly three times the advertised 5%. Every look is another chance for noise to cross the line, and she needs it to happen only once. (It is less than the 23% that five separate experiments would give, because her five looks share most of their data.)
-
-        That figure counts a "finding" in either direction, as most published tests do; if only the hoped-for direction counts, it is about 13%. With ten looks, one after every 10 volunteers, the two figures rise to nearly 20% and about 17%, and every further look adds to them. Honest trials fix their stopping rule before they start.
-      `,
+      explain: 'The first 20 scores appear in every check. Fresh groups of scores can be independent while the averages calculated so far are linked.',
     },
     {
       id: 'file-drawer',
       type: 'choice',
       title: 'The file drawer',
       text: `
-        Forking paths run through whole fields of research too. Here **100 labs** each test the same idea, which is false: say, that a lucky charm improves exam scores. Six labs happen to get p < 0.05.
+        Suppose **100 labs** test a lucky charm for a gain in exam scores. The charm does nothing. Six labs happen to get p < 0.05 in favour of the charm.
 
-        Journals prefer "positive" findings, so those six are published. The other 94 results go into a drawer. Switch the view to **published only**.
+        Imagine that only those six publish. Switch to **published only** to hide the other 94.
 
-        **What does someone who reads the journals conclude?**
+        **Which statement accurately describes this record?**
       `,
       figure: { type: 'many-tests', p: DRAWER, drawer: true, noun: 'labs', alt: 'A wall of one hundred tiles, one per lab. Six are highlighted as significant. A switch hides the other ninety-four, leaving only the six published results.' },
       columns: 1,
       options: [
-        { text: 'That the charm works: every published study found an effect', correct: true },
-        { text: 'That the charm does nothing, as most labs found', why: 'Most labs did find nothing, but their results were never printed. The reader cannot see into the drawer.' },
-        { text: 'That the evidence is mixed', why: 'It would look mixed if all 100 results were on show. In print there are six successes and no failures.' },
+        { text: 'All six papers report a gain, but only 6% of the studies did so at this cutoff', correct: true },
+        { text: 'Because every published paper reports a gain, the studies together show the charm works', why: 'Which studies got published depended on their result. The other 94 are missing from this view.' },
+        { text: 'The other 94 studies all measured an average difference of exactly zero points', why: 'A result can fall short of significance with either a small positive or a negative difference.' },
       ],
       explain: `
-        Six significant results in 100 is just what chance produces when there is nothing to find: 5 are expected. But the published record shows six out of six.
+        The share depends on the denominator. It is 6 out of 6 in print, compared with 6 out of 100 attempts.
 
-        This is **publication bias**, or the *file-drawer problem*. When only significant results get printed, the journals fill up with flukes, and each one looks solid on its own.
+        This form of **publication bias**, or the *file-drawer problem*, can make a weak body of evidence look consistent.
       `,
     },
     {
       id: 'replication',
       type: 'info',
-      title: 'The replication crisis',
+      title: 'What happens on a repeat?',
       text: `
-        How bad is it? In 2015 a group of about 270 researchers, the Open Science Collaboration, reported what happened when they repeated **100 studies** from three psychology journals, keeping as close to the original methods as they could.
+        In 2015 the Open Science Collaboration reported what happened when teams repeated **100 studies** from three psychology journals. Testing a claim again with new data is called **replication**.
 
-        | | Original studies | Replications |
+        | Result | Original studies | Replications |
         |---|:---:|:---:|
         | Statistically significant | 97% | 36% |
 
-        On average, the effects found in the replications were about **half the size** of the original ones.
+        On average the repeated studies found effects about **half the size** of the originals.
 
-        This does not mean that two-thirds of the original findings were false: a replication can miss a real effect too (remember power). But it showed that a published "p < 0.05" is much weaker evidence than it looks.
+        The 36% measures one outcome in this project. It cannot tell us how many original claims were true. A repeat can miss a real effect, and differences in participants, procedures or what got published can matter.
       `,
     },
     {
       id: 'why-shrink',
-      type: 'choice',
+      type: 'fill',
+      title: 'How a filter changes the average',
       text: `
-        The replications found effects only about half as big as the originals. **Why would published effects tend to be too big, even when the effect is real?**
-      `,
-      columns: 1,
-      options: [
-        { text: 'The studies that happened to overestimate the effect were the ones most likely to reach p < 0.05 and be published', correct: true },
-        { text: 'Effects wear off as the years go by', why: 'Nothing about a real effect changes because somebody measured it once. What changes is *which* measurements we get to see.' },
-        { text: 'The replication teams were less careful than the original researchers', why: 'There is no reason to think so. A replication is planned in advance, which leaves fewer forking paths to wander down, not more.' },
-      ],
-      hints: ['Think of the file drawer. Which studies get printed, and what did luck have to do to their estimates to get them there?'],
-      explain: `
-        A small study of a modest effect only crosses the line when luck pushes its estimate *up*. Print only the ones that cross, and the printed estimates are too big on average. It is the low-power experiment from *Two Ways to Be Wrong*, seen from the other side.
+        Seven equal-sized studies estimate how many extra words people remember after a lesson. The estimates, in words, are **−1, 0, 1, 2, 3, 4, 5**.
 
-        The honest size shows up when somebody repeats the study without that filter.
+        Only gains of **4 or more** pass this journal’s filter. Compare the two means.
+      `,
+      template: `
+        All seven studies [[2]] words
+
+        Published studies [[4.5]] words
+      `,
+      hints: ['The first mean uses seven estimates, including the loss. For the second, first pick which estimates will be published.'],
+      explain: `
+        All seven estimates sum to 14. Their mean is 2. Only 4 and 5 pass, giving a published mean of 4.5.
+
+        A filter favouring big positive estimates can inflate the average. This example shows a possible mechanism. The replication figures alone cannot tell us how much it contributed.
       `,
     },
     {
       id: 'bonferroni',
       type: 'interact',
-      title: 'Defence 1: pay for every test',
+      graded: false,
+      title: 'One cutoff for a set of tests',
       text: r`
-        If you run 20 tests, the simplest fix is to make each one 20 times stricter: demand $p < 0.05 \div 20 = 0.0025$. This is the **Bonferroni correction**.
+        We want at most a 5% chance of **any** false alarm across 20 planned comparisons. The **Bonferroni correction** divides that risk by the number of tests. Use $p < 0.05 \div 20 = 0.0025$ for each.
 
-        Here is the chewing-gum wall again. **Switch the threshold to 0.05 ÷ 20, then run at least 40 batches.** How often does a batch contain a false alarm now?
+        **Run 40 batches or more. Switch between 0.05 and 0.05 ÷ 20.** The same results are scored again. Finish on the stricter setting.
       `,
       widget: wall({ alphas: [0.05, 0.0025], alphaLabels: ['0.05', '0.05 ÷ 20'], alt: 'The wall of twenty chewing-gum studies, with a switch between the usual threshold of 0.05 and the stricter 0.05 divided by 20.' }),
       check: (s) => {
@@ -284,41 +310,65 @@ export default {
       },
       solution: { alpha: 0.0025, batches: 40 },
       explain: r`
-        Now only about 1 batch in 20 contains a false alarm (in the long run, $1 - 0.9975^{20} \approx 4.9\%$). The 5% promise holds again, this time for the whole family of tests.
+        Under independence, the long-run chance of at least one false alarm is $1 - 0.9975^{20} \approx 4.9\%$. With only 40 batches, your share may differ.
 
-        The price is power: a real effect has to clear a much higher bar. There is no free lunch, which is why it pays to test *few* things, chosen in advance.
+        Even when tests overlap, adding the 20 individual risks gives an **upper bound** of 5%. Shared false alarms can be counted twice in the sum. The stricter rule can also miss more real effects.
       `,
+    },
+    {
+      id: 'family-cutoff',
+      type: 'fill',
+      review: true,
+      gen: (rng) => {
+        const count = rng.pick([4, 5, 10, 25]);
+        const risk = rng.pick([0.01, 0.05]);
+        const cutoff = risk / count;
+        const smallest = round(cutoff * rng.pick([0.5, 0.8, 1.2, 1.5]), 6);
+        const meets = smallest < cutoff;
+        return {
+          text: `
+            A school tests **${count} outcomes** in one study and plans a Bonferroni correction. It wants at most a **${risk * 100}%** chance of any false alarm.
+
+            The smallest p-value is **${num(smallest, 6)}**.
+          `,
+          template: `
+            Cutoff per test as a decimal [[${num(cutoff, 6)}]]
+
+            The smallest p-value [[${meets ? '*passes|misses' : 'passes|*misses'}]] the corrected cutoff.
+          `,
+          hints: ['Convert the percentage to a decimal and divide it among all planned tests.'],
+          explain: `${risk} ÷ ${count} = ${num(cutoff, 6)}. The smallest p-value, ${num(smallest, 6)}, is ${meets ? 'below that, so at least one result passes' : 'above that, so no result passes'}. The number of tests comes from the plan, even if only one result makes the headline.`,
+        };
+      },
     },
     {
       id: 'prereg',
       type: 'choice',
-      mode: 'predict',
-      title: 'Defence 2: call your shot',
+      title: 'What was the original question?',
       text: `
-        **Pre-registration** means writing down in public, *before* collecting any data, what you will measure, in whom, and how you will analyse it. That leaves no forks to wander down.
+        **Pre-registration** means recording a dated plan before seeing the results. It can specify the main outcome, who will be included, the stopping rule and how the team will analyse the data. Readers can then compare the plan with the report.
 
-        Around 2000 it became the rule for large clinical trials in the United States to declare their main outcome in a public registry before they began. A 2015 study looked at 55 big trials of treatments for heart disease, all funded by one US agency. Before 2000, **17 of 30** (57%) reported a significant benefit.
+        A school registered a **reading test after six weeks** as its main outcome. That test gave p = 0.42. Later the team noticed that attendance improved among older students, with p = 0.03 before any adjustment.
 
-        **What happened after 2000?**
+        **How should the school report this?**
       `,
-      shuffle: false,
       columns: 1,
       options: [
-        { text: 'About the same: 14 of 25' },
-        { text: 'Somewhat fewer: 9 of 25' },
-        { text: 'Far fewer: 2 of 25', correct: true },
+        { text: 'Report the reading result and label the attendance finding as exploratory', correct: true },
+        { text: 'Make attendance the main result because it is the clearest evidence of change', why: 'That hides the change of question. The attendance difference was picked after seeing several results.' },
+        { text: 'Report only reading because the plan prevents publishing further observations', why: 'An unexpected pattern may suggest a useful follow-up study. Explain how it was found and how many comparisons were made.' },
       ],
       explain: `
-        **2 of 25**: just 8%. The treatments did not suddenly get worse. More likely, having to name the outcome in advance closed the forking paths that had been turning "nothing" into "something".
+        Report the reading scores and interval even though the planned test fell short. Describe how the attendance pattern emerged. A new study could name that as its main question in advance.
 
-        (A before-and-after comparison is observational, so it cannot prove that. The authors of the study said so themselves.)
+        Pre-registration helps a reader spot changes. It cannot turn a weak design into a strong one.
       `,
     },
     {
       id: 'defences',
       type: 'match',
       review: true,
-      text: 'Match each defence with the problem it is aimed at. (An *effect size* says how big an effect is. A *null result* is a study that found nothing.)',
+      text: 'Match each practice with the problem it addresses. A *null result* here means the planned test fell short of significance.',
       pairs: [
         ['Pre-registration', 'Choosing the outcome after seeing the data'],
         ['A stricter threshold for many tests', 'One-in-twenty flukes among many comparisons'],
@@ -326,7 +376,7 @@ export default {
         ['Reporting effect sizes with intervals', 'A trivial effect dressed up as "significant"'],
         ['Publishing null results', 'The file drawer'],
       ],
-      explain: 'Decide the analysis in advance, pay for every extra test, repeat what matters, say how big the effect is, and let the "nothing found" results be seen. None of these needs new mathematics: only honesty about how many paths there were.',
+      explain: 'A recorded plan lets readers see when the question changed. A correction limits false alarms across comparisons. New data test whether the result holds up. Full reporting lets readers weigh both the size of a change and the uncertainty.',
     },
     {
       id: 'checklist',
@@ -336,23 +386,23 @@ export default {
       text: 'A headline says that a study has "found a link". Sort these details from the article: **reassuring**, or a **warning sign**?',
       buckets: ['Reassuring', 'Warning sign'],
       items: [
-        { text: 'People were assigned to the groups at random', bucket: 0, why: 'Random assignment rules out confounding: the groups differ only in the treatment.' },
-        { text: 'The analysis plan was registered before the study began', bucket: 0, why: 'With the plan fixed in advance there were no forking paths to choose from.' },
-        { text: 'An independent team repeated the study and found the same', bucket: 0, why: 'A fluke rarely happens twice. Replication is the strongest check there is.' },
+        { text: 'People were assigned to the groups at random', bucket: 0, why: 'Chance breaks the link between preferences and assignment. Check follow-up too, especially if one group lost more people.' },
+        { text: 'The analysis plan was registered before the study began', bucket: 0, why: 'Compare the results with the plan. The team can still change course, but a reader can check what changed.' },
+        { text: 'An independent team repeated the study and found the same', bucket: 0, why: 'New data provide another check. Look for shared measurement problems that could affect both studies.' },
         { text: 'The effect is reported with a confidence interval', bucket: 0, why: 'An interval says how big the effect may be and how uncertain it is: far more than "significant".' },
-        { text: 'The effect shows up only in a subgroup, found after the data were in', bucket: 1, why: 'Slice the data enough ways and some subgroup will cross 0.05 by chance.' },
-        { text: 'Dozens of outcomes were measured; one reached p = 0.04', bucket: 1, why: 'With dozens of tests, a p-value of 0.04 somewhere is what chance alone would deliver.' },
+        { text: 'The effect shows up only in a subgroup, found after the data were in', bucket: 1, why: 'Searching many groups creates more chances to find a difference. Look for an independent test of this subgroup prediction.' },
+        { text: 'Dozens of outcomes were tested. Only p = 0.04 was shown, with no adjustment', bucket: 1, why: 'It is easier to find one low p-value after many tests. Check the number of comparisons and the planned threshold.' },
         { text: 'It says "significant" but never how big the effect is', bucket: 1, why: 'Significant is not the same as important. Without the size you cannot judge whether it matters.' },
-        { text: 'Forty volunteers, and a surprisingly large effect', bucket: 1, why: 'Small studies have low power, and the ones that do reach significance tend to overstate the effect.' },
+        { text: 'The team tested after each new volunteer and stopped at the first p below 0.05', bucket: 1, why: 'Reusing a fixed-sample cutoff at each look can inflate the false-alarm rate. Ask how the stopping rule was chosen.' },
       ],
       explain: 'Ask of any study: how were the groups formed, was the analysis decided in advance, how many things were tested, how big is the effect, and has anyone repeated it?',
     },
   ],
   recap: [
-    'Test twenty true-null hypotheses at 0.05 and expect one "significant" result. The 5% promise covers one test, planned in advance.',
-    '**P-hacking** (trying outcomes, subgroups and stopping points) and **publication bias** fill the record with flukes and inflated effects.',
-    'Defences: pre-register, correct for multiple tests, replicate, and report effect sizes with intervals.',
-    'Reading a study: Random groups? Plan fixed in advance? How many things tested? How big is the effect? Has it been repeated?',
+    'With 20 independent tests of no effect at 0.05, expect one false alarm on average. The chance of at least one is about 64%.',
+    'Choosing a result after seeing the data can change the false-alarm rate. Ask about unreported outcomes, groups and early checks.',
+    'Bonferroni divides the overall error limit among the comparisons. This protects against false alarms at the cost of more misses.',
+    'Compare the report with the original plan. Look for effect sizes, intervals and independent repeats.',
   ],
-  next: 'That completes Statistical Inference. You can now say how far an estimate can be trusted, what a p-value does and does not claim, why coin tosses reveal causes, and how to tell a finding from a fluke.',
+  next: 'When you next read a claim based on a study, look for the original question and the size of the change that would actually matter.',
 };

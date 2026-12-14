@@ -1,6 +1,6 @@
 // Statistical Inference · Lesson 4 · Two Ways to Be Wrong
 import { r } from '../../../kit.js';
-import { pct } from '../helpers.js';
+import { pct, signedText } from '../helpers.js';
 
 /** An experiment on exam scores (SD 10 points): two groups of n students, compared by the difference of their averages. */
 const lab = (extra) => ({ type: 'power-lab', sd: 10, unit: 'points', ...extra });
@@ -8,11 +8,13 @@ const lab = (extra) => ({ type: 'power-lab', sd: 10, unit: 'points', ...extra })
 // [ideas tested, how many are real]: 5% of the rest is a whole number
 const LABS = [[200, 40], [400, 100], [400, 60], [1000, 200], [1000, 100]];
 
-const TRIALS = [
-  { treatment: 'a new physiotherapy routine for back pain', people: 'patients', headline: 'Physio routine does not help back pain', benefit: 'benefit' },
-  { treatment: 'a vitamin supplement meant to shorten colds', people: 'volunteers', headline: 'Vitamin supplement has no effect on colds', benefit: 'benefit' },
-  { treatment: 'a reading programme for seven-year-olds', people: 'pupils', headline: 'Reading programme makes no difference', benefit: 'improvement' },
-  { treatment: 'a sleep app for people with insomnia', people: 'volunteers', headline: 'Sleep app does not work', benefit: 'benefit' },
+// Normal model in the lesson, SD 10 each side. Power of the one-sided 5% test
+// for a 3-point gain and half-width of a two-sided 95% interval (1.96 SE).
+const DESIGNS = [
+  { n: 20, power: 24, margin: 6.2 },
+  { n: 50, power: 44, margin: 3.9 },
+  { n: 140, power: 81, margin: 2.3 },
+  { n: 320, power: 98, margin: 1.5 },
 ];
 
 export default {
@@ -24,17 +26,15 @@ export default {
       mode: 'predict',
       title: 'A real effect, a small experiment',
       text: `
-        Suppose a new revision method **really does** raise exam scores, by 3 points on average. (Scores vary from student to student with an SD of 10 points.)
+        Suppose a new revision method raises exam scores by **3 points** on average. Two independent groups of **20 students** try the new and old methods. Model their scores as bell-shaped with a known standard deviation of 10 points in each group.
 
-        A school tests it: 20 students use the method, 20 do not, and the two averages are compared using the 0.05 rule.
-
-        **What is the chance that this experiment comes out "statistically significant"?**
+        The school plans a one-sided test for higher scores at the 0.05 level. **What is its chance of detecting this real improvement?**
       `,
       min: 0, max: 100, step: 5, answer: 25, tolerance: 10, unit: '%', start: 50,
       explain: `
-        Only about **24%**. Three times out of four, an experiment of this size *misses* an effect that is really there.
+        The chance is about **24%**. With this many students, normal differences between groups can hide a three-point gain.
 
-        A test can go wrong in two different ways, and this is the one people forget.
+        Try the same study repeatedly to see how often it misses.
       `,
     },
     {
@@ -61,15 +61,15 @@ export default {
       type: 'info',
       title: 'Two ways to be wrong',
       text: `
-        A test gives one of two verdicts, and the truth is one of two things. That makes four cases.
+        Imagine two possibilities. The method makes no difference, or it raises scores by 3 points. Compare what the test says with what is true in each case.
 
-        | | Verdict: significant | Verdict: not significant |
+        | True gain | Significant | Falls short |
         |---|---|---|
-        | **Nothing is going on** | **False alarm** (type I error) | Correct |
-        | **The effect is real** | Correct | **Miss** (type II error) |
+        | **No gain** | **False alarm** (type I error) | Correct |
+        | **3 points** | Correct | **Miss** (type II error) |
 
-        - A **false alarm** announces an effect that is not there. Its rate is set by the threshold: under the 0.05 rule, 5% of experiments on a useless treatment still come out significant.
-        - A **miss** overlooks an effect that is there. Its rate depends on the size of the effect and the size of the experiment.
+        - A **false alarm** reports a gain where none exists. In this model, our planned 0.05 test gives false alarms about 5 times in 100 when the method makes no difference.
+        - A **miss** overlooks a real gain. Its rate depends on the size of that gain, the sample size and how much scores vary.
       `,
       figure: lab({ effect: 3, n: 20, caption: 'The first experiment again. The red sliver of the grey bell is the false-alarm rate, and the striped part of the blue bell is the miss rate.', alt: 'The two bells of the first experiment: grey centred on 0, blue centred on 3 points. To the right of the threshold line a small red sliver of the grey bell is the false-alarm rate; the striped three-quarters of the blue bell to its left is the miss rate.' }),
     },
@@ -77,33 +77,34 @@ export default {
       id: 'classify',
       type: 'bucket',
       review: true,
-      text: 'Sort each story. In every one, "nothing is going on" is the default explanation.',
+      text: 'Treat each alarm or positive test as a claim that something happened. Match the claim to reality. For the studies, use a cutoff of 0.05.',
       buckets: ['False alarm (type I)', 'Miss (type II)', 'Correct verdict'],
       items: [
-        { text: 'A smoke alarm goes off; someone was only making toast', bucket: 0, why: 'There is no fire, and the alarm says there is: a false alarm.' },
+        { text: 'A fire alarm sounds while someone makes toast. There is no fire', bucket: 0, why: 'There is no fire, and the alarm says there is: a false alarm.' },
         { text: 'A trial of a drug that really works reports "no significant benefit"', bucket: 1, why: 'The effect is real and the test did not pick it up: a miss.' },
-        { text: 'A study declares a lucky charm effective (p = 0.04); the charm does nothing', bucket: 0, why: 'Nothing is going on, yet the result came out significant: a false alarm.' },
-        { text: 'A coin that really is biased passes a fairness test', bucket: 1, why: 'There was something to find, and the test did not find it: a miss.' },
+        { text: 'A study finds a gain from a lucky charm (p = 0.04). The charm does nothing', bucket: 0, why: 'Nothing is going on, yet the result came out significant: a false alarm.' },
+        { text: 'A coin that really is biased towards heads passes a test for extra heads', bucket: 1, why: 'There was something to find, and the test did not find it: a miss.' },
         { text: 'A useless supplement is tested and the result is "not significant"', bucket: 2, why: 'Nothing is going on, and the test does not claim otherwise.' },
         { text: 'A large trial finds that a vaccine prevents illness, and it does', bucket: 2, why: 'A real effect, correctly detected.' },
         { text: 'A spam filter lets a scam email through as ordinary mail', bucket: 1, why: 'The default is "ordinary email". This one was not, and the filter failed to flag it: a miss.' },
       ],
-      explain: 'A false alarm sees something where there is nothing. A miss sees nothing where there is something. Which one is worse depends on what is at stake.',
+      explain: 'Check the two facts separately. Was there a real effect or event? Did the test flag one? A false alarm is a flag without an effect. A miss is an effect without a flag.',
     },
     {
       id: 'threshold-drag',
       type: 'interact',
-      title: 'Move the line',
+      title: 'Set a stricter rule',
       text: `
-        A bigger experiment this time: 50 students in each group, and a real effect of 5 points. The line starts where the false-alarm rate is about 5%.
+        Plan a new study with 50 students per group and a true gain of 5 points. The line marks the score gap needed to declare a gain. It starts at 3.3 points.
 
-        A journal editor is tired of false alarms. **Drag the line until the false-alarm rate is 1% or less**, and watch what happens to the misses.
+        **Find the lowest threshold on the graph with a false-alarm rate of 1% or less.** Drag the line or use the − and + buttons. Check the miss rate too.
       `,
       widget: lab({ effect: 5, n: 50, drag: true, threshold: 3.3, alt: 'Two bell curves, centred on 0 and on 5 points, with a threshold line that can be dragged. Readouts give the false-alarm rate, the miss rate and the power.' }),
       check: (s) => {
-        if (s.alpha <= 0.01) return true;
+        if (s.threshold === 4.7) return true;
+        if (s.alpha <= 0.01) return 'That cuts the false-alarm rate enough. Can you move left to miss fewer gains and still stay at or below 1%?';
         return s.alpha > 0.05
-          ? `That way lies trouble: the false-alarm rate is now ${pct(s.alpha)}%. Drag the line to the right.`
+          ? `False alarms are more common now at ${pct(s.alpha)}%. Drag the line to the right.`
           : `The false-alarm rate is ${pct(s.alpha)}%. Move the line further to the right.`;
       },
       solution: { threshold: 4.7 },
@@ -117,13 +118,13 @@ export default {
     {
       id: 'tradeoff',
       type: 'fill',
-      text: 'Sum up what you just saw. The experiment itself (its size, and the size of the effect) stays the same.',
+      text: 'A school keeps the experiment and the true gain fixed, but increases the score gap required to declare an improvement.',
       template: `
-        Moving the threshold to the right makes false alarms [[*rarer|more common]] and misses [[rarer|*more common]].
+        That makes false alarms [[*rarer|more common]] and misses [[rarer|*more common]].
 
-        Under the 0.05 rule, about [[5]] in every 100 experiments on a treatment that does **nothing** still come out significant.
+        In our bell-shaped model, a test set at the 0.05 level gives about [[5]] false alarms per 100 experiments with no true gain.
       `,
-      explain: 'A stricter threshold protects against false alarms and pays for it in misses. And the threshold *is* the false-alarm rate: 0.05 means 5 false alarms per 100 experiments in which nothing is going on.',
+      explain: 'Moving the cutoff to the right leaves fewer results above it under either curve. The no-gain curve gives fewer false alarms. Under the real-gain curve we detect fewer effects and miss more.',
     },
     {
       id: 'power-name',
@@ -136,9 +137,9 @@ export default {
         **Power** is the probability of a significant result when the effect is real and has a given size. It is 1 minus the miss rate.
         :::
 
-        The first experiment in this lesson had a power of 24%. Researchers usually aim for at least **80%**.
+        For a 3-point gain, the first experiment had a power of 24%. Suppose the school can accept missing that gain at most once in five attempts. It needs a power of at least **80%**.
 
-        Loosening the threshold buys power at the price of more false alarms. There are two better ways to get it, and you can try both.
+        Keep the false-alarm rate at 5%. See what happens when you change group size, then when you change the gain you want to detect.
       `,
     },
     {
@@ -200,10 +201,12 @@ export default {
         - **More people in each group** make the standard error smaller, so both bells get narrower.
         - **Less varied measurements** (a smaller SD) make the bells narrower too: less noise, a smaller standard error.
 
-        A stricter threshold does the opposite: fewer false alarms, but more misses and less power.
+        A stricter threshold moves the line while the bells stay put. You get fewer false alarms, more misses and less power.
 
         :::key
-        Low power makes "not significant" tell you little. A test with 24% power misses a real effect 76 times in 100, so that verdict was the likely one whether the effect is there or not.
+        A test with 24% power misses a real effect 76 times in 100. That’s a planning risk. Once you have results, check the interval too.
+
+        If a 3-point gain would matter, an interval from −1 to +4 points allows it. An interval from −1 to +2 rules it out at that confidence level. Both include zero.
         :::
       `,
       figure: lab({
@@ -216,7 +219,7 @@ export default {
       id: 'raises-power',
       type: 'multi',
       review: true,
-      text: 'Which of these make an experiment **more likely to detect** an effect that really exists?',
+      text: 'In the school’s model, change **one thing at a time**. Which changes increase the chance of detecting a real gain?',
       options: [
         { text: 'More people in each group', correct: true },
         { text: 'A larger true effect', correct: true },
@@ -224,34 +227,34 @@ export default {
         { text: 'A stricter threshold: 0.01 instead of 0.05', why: 'A stricter threshold cuts false alarms, but it moves the line further from the bell of the real effect: more misses, less power.' },
         { text: 'Smaller groups, so that each person counts for more', why: 'Smaller groups have larger standard errors. The bells get wider and overlap more, and the power falls.' },
       ],
-      explain: 'Power grows when the two bells overlap less: a bigger effect moves them apart, and more people or less noisy measurements make them narrower. A stricter threshold does the opposite of helping.',
+      explain: 'A larger gain separates the centres. More students or less variation narrows both curves. A stricter cutoff moves the line to the right, leaving less of the gain curve above it.',
     },
     {
       id: 'no-evidence',
-      type: 'choice',
+      type: 'fill',
       review: true,
       gen: (rng) => {
-        const t = rng.pick(TRIALS);
-        const n = rng.pick([12, 15, 20, 25]);
-        const power = rng.pick([15, 20, 25, 30]);
-        const p = rng.pick([0.18, 0.24, 0.31, 0.4]);
+        const { n, power, margin } = rng.pick(DESIGNS);
+        const gain = rng.int(-1, 1);
+        const low = signedText(Number((gain - margin).toFixed(1)));
+        const high = Number((gain + margin).toFixed(1));
+        const allows = high >= 3;
         return {
           text: `
-            A small trial, with ${n} ${t.people} per group, tests ${t.treatment}. The result is not statistically significant (p = ${p}). The trial's power to detect a worthwhile ${t.benefit} was only **${power}%**.
+            A school would switch methods for a gain of **3 points or more**. With **${n} students per group**, its planned test has **${power}% power** for a 3-point gain.
 
-            A headline reads: *"${t.headline}."* **Is the headline justified?**
+            The result falls short of significance. The 95% interval for the change in average score runs from **${low} to ${high} points**.
           `,
-          columns: 1,
-          options: [
-            { text: 'No. A trial this small would probably have missed a real effect, so it settles nothing either way', correct: true },
-            { text: 'Yes. A p-value above 0.05 shows that there is no effect', why: `A p-value above 0.05 means the data are consistent with no effect. With ${power}% power they are consistent with a real one too: a trial like this misses a worthwhile ${t.benefit} ${100 - power} times in 100.` },
-            { text: `Yes. The probability that the treatment does nothing is ${pct(p, 0)}%`, why: 'A p-value is worked out *assuming* the treatment does nothing. It is not the probability of that assumption.' },
-            { text: 'No. A result that is not significant means the trial was badly run', why: `Nothing need have gone wrong. With ${power}% power, a well-run trial of a treatment that works still comes out "not significant" most of the time.` },
-          ],
-          explain: `
-            With a power of ${power}%, this trial would miss a real, worthwhile ${t.benefit} about ${100 - power} times in 100. So "not significant" was the likely result whether the treatment works or not.
+          template: `
+            If the true gain is 3 points, the test misses it in about [[${100 - power}]] runs out of 100.
 
-            **No evidence of an effect is not evidence of no effect.** The honest headline is "small trial fails to settle the question".
+            The reported interval [[${allows ? '*allows|rules out' : 'allows|*rules out'}]] a gain large enough to switch.
+          `,
+          hints: ['Power counts detections. How many are left over?', 'Compare the upper end of the interval with the smallest useful gain.'],
+          explain: `
+            At a true gain of 3, the expected number of misses per 100 runs is 100 − ${power} = ${100 - power}.
+
+            Zero is in the interval. Its upper end is ${high}, so ${allows ? 'a gain of 3 points also fits the data. The school still faces both possibilities' : 'even the largest gain in the interval is short of 3 points. Smaller gains still fit the data'}.
           `,
         };
       },
@@ -261,16 +264,16 @@ export default {
       type: 'info',
       title: 'Worked example: counting a lab\'s errors',
       text: r`
-        The two error rates turn into head counts, as they did for the 1,000 experiments in the last lesson.
+        Use each percentage on the right group. These are expected counts over repeated batches, so a single batch can differ.
 
         :::example
         A lab tests **400** ideas. In truth **80** are real effects and the other 320 do nothing. Every experiment uses the 0.05 rule and has a power of **70%**.
 
-        1. False alarms: 5% of the 320 useless ideas, $0.05 \times 320 = 16$.
+        1. For the 320 with no effect, expect 5% false alarms. $0.05 \times 320 = 16$.
         2. Real effects detected: 70% of the 80, $0.7 \times 80 = 56$.
         3. Real effects missed: $80 - 56 = 24$.
 
-        The lab sees $16 + 56 = 72$ significant results, and 16 of them are false alarms.
+        The lab expects $16 + 56 = 72$ significant results, and 16 of them are false alarms.
         :::
       `,
       figure: {
@@ -279,7 +282,7 @@ export default {
           people: 'ideas', has: 'real effects', not: 'useless', posVerb: 'come out significant',
           tp: 'real effect, detected', fn: 'real effect, missed', fp: 'no effect, false alarm', tn: 'no effect, not significant',
         },
-        caption: 'The 400 ideas after testing: 56 detected, 24 missed, 16 false alarms, and 304 correctly left alone.',
+        caption: 'Expected totals for 400 ideas include 56 detected, 24 missed, 16 false alarms, and 304 correctly left alone.',
         alt: 'Four hundred dots, one per idea. Of the 80 squares for real effects, 56 are marked as detected and 24 as missed. Of the 320 circles for useless ideas, 16 are marked as false alarms.',
       },
     },
@@ -295,56 +298,65 @@ export default {
         const found = (real * power) / 100;
         return {
           text: `
-            A lab tests **${total}** ideas. In truth **${real}** of them are real effects, and the other ${useless} do nothing. Every experiment uses the 0.05 rule and has a power of **${power}%** against the real effects.
+            A lab tests **${total}** ideas. In truth **${real}** of them are real effects, and the rest do nothing. Each test gives false alarms in 5% of cases with no effect and has a power of **${power}%** against the real effects.
 
             **What should the lab expect, on average?**
           `,
           template: `
-            False alarms: 5% of the ${useless} useless ideas = [[${alarms}]].
+            False alarms [[${alarms}]]
 
-            Real effects detected: ${power}% of the ${real} = [[${found}]].
+            Real effects detected [[${found}]]
 
-            Real effects missed: [[${real - found}]].
+            Real effects missed [[${real - found}]]
+
+            Total significant results [[${alarms + found}]]
           `,
           hints: [`5% of ${useless} is ${useless} ÷ 20.`, `What is not detected is missed: ${real} minus the number detected.`],
           explain: `
             False alarms: 0.05 × ${useless} = ${alarms}. Detected: ${power / 100} × ${real} = ${found}. Missed: ${real} − ${found} = ${real - found}.
 
-            So the lab gets ${alarms + found} significant results, and ${alarms} of them are false alarms.
+            So the lab expects ${alarms + found} significant results, and ${alarms} of them are false alarms.
           `,
         };
       },
     },
     {
       id: 'huge-sample',
-      type: 'choice',
-      title: 'Significant is not the same as important',
-      text: `
-        Power has a flip side. Remember that "significant" means *hard to explain by chance alone*: it does not mean large, or important.
+      type: 'fill',
+      title: 'Would a shop cover its costs?',
+      review: true,
+      gen: (rng) => {
+        const scale = rng.pick([1, 2, 5, 10]);
+        const visitors = 10000 * scale;
+        const required = rng.pick([2, 7, 12, 20]) * scale;
+        const result = required < 4 * scale ? 0 : required > 16 * scale ? 2 : 1;
+        const conclusions = ['entirely above', 'on both sides of', 'entirely below'];
+        return {
+          text: `
+            A shop randomly shows a new checkout to half of **four million** visitors. Exactly 10.0% buy with the old checkout and 10.1% with the new one (p < 0.001).
 
-        An online shop tests a new button colour on **four million** visitors, half seeing each version: 10.0% buy with the old colour, 10.1% with the new. With samples this huge, even that gap is highly significant: p is below 0.001.
+            The 95% interval for the gain is **0.04 to 0.16 percentage points**. The shop needs **${required} extra sales per ${visitors.toLocaleString('en-US')} visitors** to cover costs.
+          `,
+          template: `
+            For that many visitors, the interval for expected extra sales runs from [[${4 * scale}]] to [[${16 * scale}]].
 
-        The 95% confidence interval for the improvement runs from **0.04 to 0.16 percentage points**. **What should the report say?**
-      `,
-      columns: 1,
-      options: [
-        { text: 'The evidence that the new colour sells more is strong, but the gain is a sliver: between 0.04 and 0.16 percentage points', correct: true },
-        { text: 'p < 0.001: the new colour is a major improvement', why: 'A tiny p-value says that chance alone would almost never produce a gap like this one. It says nothing about the size of the gap, which is a tenth of a percentage point.' },
-        { text: 'An effect that small cannot be real', why: 'It is small, but with four million visitors chance alone would almost never produce it. Small but real is what the data point to.' },
-        { text: 'Nothing can be said until the test has been repeated', why: 'A repeat is always welcome, but this one experiment already pins the size of the effect down well: about a tenth of a percentage point.' },
-      ],
-      explain: `
-        With enough data, any difference that is not exactly zero becomes statistically significant. So "significant" can never be the whole report.
+            This range falls [[${conclusions.map((c, i) => (i === result ? '*' : '') + c).join('|')}]] the break-even point.
+          `,
+          hints: ['One percentage point means one extra sale per 100 visitors. Convert both endpoints to shares before multiplying.'],
+          explain: `
+            Multiply the visitor count by 0.0004 and 0.0016. The interval runs from ${4 * scale} to ${16 * scale} extra sales. The shop needs ${required}, so this range lies ${conclusions[result]} that target.
 
-        **Say how big the effect is, and give its interval.** Here that is about one extra sale per 1,000 visitors. Perhaps worth a line of code; hardly a headline.
-      `,
+            A small p-value helps answer whether sales rose. Whether the gain pays for the change depends on the cost.
+          `,
+        };
+      },
     },
   ],
   recap: [
     'A **false alarm** (type I error) finds an effect that is not there. A **miss** (type II error) overlooks one that is.',
     'For a given experiment, a stricter threshold means fewer false alarms and more misses.',
     '**Power** is the chance of detecting a real effect of a given size. It grows with the size of the sample and the size of the effect. Small studies easily miss real effects.',
-    'Significant is not the same as important. Report the size of the effect with its confidence interval.',
+    'Compare the confidence interval with the smallest change worth acting on.',
   ],
   next: 'Next: where do the two groups in an experiment come from? The answer decides whether you can talk about cause and effect.',
 };

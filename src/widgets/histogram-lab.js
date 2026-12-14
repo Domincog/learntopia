@@ -154,7 +154,7 @@ export default function create(spec, env) {
     guessLabel = s('text.fig-label', { y: yText, 'text-anchor': 'middle' });
     gMarks.append(guessLine, guessLabel);
     guessHandle = handle(svg, {
-      r: 11, color: 'orange', label: guessSpec.label || 'Marker', keyStep: Math.max(2, kx * guessStep),
+      r: 11, color: 'orange', label: guessSpec.label || 'Marker', keyStep: kx * guessStep,
       onMove: (px) => {
         if (readOnly) return;
         const v = tidy(clamp(snapTo(ux(px), guessStep), min, max));
@@ -291,7 +291,10 @@ export default function create(spec, env) {
       roAbove.set(100 - Math.round(state.below));
     }
 
-    svg.setAttribute('aria-label', `${spec.alt ? `${spec.alt} ` : ''}Histogram of ${st.n} values from ${formatNumber(min, 4)} to ${formatNumber(max, 4)}${unit} in ${counts.length} bins of width ${formatNumber(width, 4)}. Counts: ${counts.join(', ')}.`);
+    const bandText = band
+      ? ` Band from ${formatNumber(st.mean - band * st.sd, 1)} to ${formatNumber(st.mean + band * st.sd, 1)}${unit}, within ${band} SD of the mean, containing ${formatNumber(state.inside, 1)} percent of the data.`
+      : '';
+    svg.setAttribute('aria-label', `${spec.alt ? `${spec.alt} ` : ''}Histogram of ${st.n} values from ${formatNumber(min, 4)} to ${formatNumber(max, 4)}${unit} in ${counts.length} bins of width ${formatNumber(width, 4)}. Counts: ${counts.join(', ')}.${bandText}`);
   }
 
   draw();

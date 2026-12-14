@@ -29,26 +29,18 @@ export default {
       id: 'hook',
       type: 'choice',
       mode: 'predict',
-      title: 'Words into numbers',
+      title: 'What does the token number tell us?',
       text: `
-        Everything so far ran on numbers: scores, weights, gradients. A language model has to start from **words**.
+        A vocabulary gives “cat” the ID 1,834, “catalogue” 1,835 and “kitten” 6,412. These numbers just tell us where to look in a table.
 
-        The simplest fix: number the dictionary. *aardvark* is 1, … *cat* is 1,834, *catalogue* is 1,835, … *kitten* is 6,412.
-
-        **What goes wrong if a network is fed these numbers?**
+        **What goes wrong if we use the distance between IDs as a measure of similar meaning?**
       `,
       options: [
-        { text: 'The numbers make “cat” nearly the same as “catalogue”, and nothing like “kitten”', correct: true },
-        { text: 'Nothing: any way of numbering the words is as good as any other' },
-        { text: 'Networks cannot work with numbers in the thousands' },
+        { text: 'It puts “cat” closer to “catalogue” than to “kitten”.', correct: true },
+        { text: 'It gives “cat” and “kitten” exactly the same ID.' },
+        { text: 'It ranks shorter words closer to one another.' },
       ],
-      explain: `
-        A network treats nearby numbers alike: a weighted sum barely changes when its input goes from 1,834 to 1,835.
-        So a numbering by alphabet tells it that *cat* and *catalogue* are almost the same thing.
-
-        What we want is the opposite: words that are **used alike** should get numbers that are alike.
-        One number per word is not enough room for that. So give each word several.
-      `,
+      explain: 'The ID gap is 1 for “cat” and “catalogue”, and 4,578 for “cat” and “kitten”. Reordering the vocabulary would change both gaps without changing any meaning. We can keep the IDs as row numbers and learn what goes in each row.',
     },
     {
       id: 'name-it',
@@ -63,11 +55,10 @@ export default {
         $(4, 3)$ it is 1 across and 1 down: $\sqrt{1^2 + 1^2} \approx ${num(dist(CAT, DOG), 2)}$, the length of that step.
 
         :::key
-        An embedding gives every word a position. Words used in similar ways get positions close together.
+        Here we put related words at positions close together. Training can produce similar patterns, depending on the task and the text.
         :::
 
-        Real models use hundreds or thousands of numbers per word instead of two. Nobody can draw
-        such a map, but distances and dot products are worked out exactly as on this one.
+        A model can store hundreds of numbers per token. The token might be a word, a part of one or a punctuation mark. The same distance calculation works with more coordinates.
       `,
       figure: wordMap({
         select: 'cat', static: true,
@@ -80,11 +71,9 @@ export default {
       attempts: 6,
       title: 'A map of words',
       text: `
-        The same map, and now it is yours to probe.
+        Select a word to see its three nearest neighbours and their distances.
 
-        Tap a word, and the map lists the three words closest to it, with their distances.
-
-        **Find the word whose closest neighbour is “queen”, and leave it selected.**
+        **Find a word whose closest neighbour is “queen”. Leave that word selected.**
       `,
       widget: wordMap({
         select: 'cat',
@@ -98,12 +87,9 @@ export default {
       },
       solution: { selected: 'king' },
       explain: `
-        “king”: its closest word is “queen”, 2 away. (The closest word to “woman” is “man”.)
+        The answer is “king”. Its nearest neighbour is “queen”, 2 units away. The closest word to “woman” is “man”.
 
-        Look at the whole map. Animals sit together, people sit together, food sits together.
-        Spelling plays no part: “cat” is a long way from “cheese”.
-
-        Two numbers leave room for little more than "animal or not" and "person or not". That is why real models use so many.
+        Here the distances reflect our choices in drawing the map. They tell us nothing about how people actually use the words.
       `,
     },
     {
@@ -136,8 +122,7 @@ export default {
       type: 'info',
       title: 'Direction only',
       text: r`
-        A dot product also grows when the vectors are simply long: double both, and it is four
-        times as large, though they agree no better than before. To compare **directions only**,
+        Double both vectors and the dot product gets multiplied by four, even though neither direction changes. To compare **directions only** for two nonzero vectors,
         divide the dot product by both lengths. The result is the **cosine similarity**.
 
         :::example The arrows u = (3, 4) and v = (8, 6)
@@ -148,7 +133,7 @@ export default {
 
         The result always lies between −1 and 1: **1** when the arrows point the same way,
         **0** when they are at right angles, **−1** when they point in opposite directions.
-        Here it is close to 1.
+        A zero vector has no direction. We cannot compute its cosine similarity because we would have to divide by zero.
       `,
       figure: {
         type: 'vector-plane', x: [-1, 9], y: [-1, 7], static: true, line: false,
@@ -163,34 +148,34 @@ export default {
       keyboard: 'full',
       review: true,
       gen: (rng) => {
-        const a = rng.pick(LENGTH_FIVE);
+        const [m, n] = rng.pick([[1, 1], [1, 3], [3, 1], [2, 3], [3, 2]]);
+        const scaled = (scale) => rng.pick(LENGTH_FIVE).map((entry) => scale * entry);
+        const a = scaled(m);
         let b;
-        do { b = rng.pick(LENGTH_FIVE); } while (b[0] === a[0] && b[1] === a[1]);
+        do { b = scaled(n); } while (b[0] === a[0] && b[1] === a[1]);
         const d = dot(a, b);
-        const answer = d / 25;
+        const den = 25 * m * n;
+        const answer = d / den;
+        const lengths = [...new Set([m * 5, n * 5])];
         return {
           text: r`
-            The dot product also grows when the vectors are simply long. To compare **directions
-            only**, divide it by both lengths. The result is the **cosine similarity**: 1 for the same
-            direction, 0 for a right angle, −1 for opposite directions.
-
-            Two words have these embeddings, each of length 5:
+            Two tokens have these vectors.
 
             $$ ${vecTex(a)} \quad\text{and}\quad ${vecTex(b)} $$
 
-            **What is their cosine similarity?**
+            **What is their cosine similarity?** Give a decimal or a whole number.
           `,
           answer,
           tolerance: 0.005,
-          wrong: [
-            [d, 'That is the dot product. Divide it by both lengths: by 5, and by 5 again.'],
-            [d / 5, 'You divided by one length. Both vectors have length 5, so divide by 5 twice.'],
+          wrong: d === 0 ? [] : [
+            [d, 'That is the dot product. How do you remove the effect of the lengths?'],
+            ...lengths.map((length) => [d / length, `You divided by one length, ${length}. Use the product of both lengths.`]),
           ],
           hints: [
-            r`First the dot product: $${num(a[0])} \times ${b[0] < 0 ? `(${num(b[0])})` : num(b[0])} + ${a[1] < 0 ? `(${num(a[1])})` : num(a[1])} \times ${b[1] < 0 ? `(${num(b[1])})` : num(b[1])}$.`,
-            r`It is $${num(d)}$. Now divide by $5 \times 5 = 25$.`,
+            'Divide the dot product by both lengths. For each length, square the coordinates, add them and take the square root.',
+            r`The dot product is $${num(d)}$. Divide it by $${5 * m} \times ${5 * n} = ${den}$.`,
           ],
-          explain: r`The dot product is $${num(a[0] * b[0])} + ${a[1] * b[1] < 0 ? `(${num(a[1] * b[1])})` : num(a[1] * b[1])} = ${num(d)}$. Dividing by both lengths: $${num(d)} \div (5 \times 5) = ${num(answer)}$.${answer === 0 ? ' The two arrows are at right angles.' : answer === -1 ? ' The two arrows point in exactly opposite directions.' : ''}`,
+          explain: r`The dot product is $${num(a[0] * b[0])} + ${a[1] * b[1] < 0 ? `(${num(a[1] * b[1])})` : num(a[1] * b[1])} = ${num(d)}$. The lengths are ${5 * m} and ${5 * n}. So $${num(d)} \div (${5 * m} \times ${5 * n}) = ${num(answer)}$.${answer === 0 ? ' The two arrows are at right angles.' : answer === -1 ? ' The two arrows point in exactly opposite directions.' : answer === 1 ? ' The arrows have the same direction despite their different lengths.' : ''}`,
         };
       },
     },
@@ -201,7 +186,7 @@ export default {
       text: `
         The map now measures by **cosine similarity**: only the direction of each arrow from the centre counts, not its length.
 
-        Measured by distance, the word closest to “kitten” was “puppy”. **Tap “kitten”. Which word is most similar to it by cosine?**
+        Measured by distance, the word closest to “kitten” was “puppy”. **Select “kitten”. Which word is most similar to it by cosine?**
       `,
       figure: wordMap({
         select: 'cat', measure: 'cosine', arrows: true,
@@ -214,10 +199,9 @@ export default {
         { text: 'queen', why: `“queen” points in quite a different direction: its cosine with “kitten” is only ${show(cosine(KITTEN, vecOf('queen')))}.` },
       ],
       explain: `
-        “cat”. The arrow for kitten ${pair(KITTEN)} points in almost exactly the same direction as the arrow for cat ${pair(CAT)}: it is just longer.
-        Cosine ignores the length, so the two come out as good as identical.
+        On this map the cosine for “cat” and “kitten” is about ${show(cosine(KITTEN, CAT),4)}. The arrows point in almost the same direction. “Puppy” is closer to “kitten” by straight-line distance.
 
-        Both measures are in use. Either way the idea is the same: **alike in use, alike in numbers**.
+        Choose the measure to match the question. Moving a point further along its ray from the origin changes its distance from other points while preserving its direction.
       `,
     },
     {
@@ -235,18 +219,16 @@ export default {
         alt: 'The map of twelve words with a thirteenth, tiger, in the centre. It can be dragged, and its three closest words are listed.',
       }),
       check: (s) => {
-        if (s.selected !== 'tiger') return 'Tap or drag “tiger”, so that the map lists its neighbours.';
+        if (s.selected !== 'tiger') return 'Select “tiger” in the word list or drag it to see its neighbours.';
         const odd = s.neighbours.find((n) => groupOf(n.word) !== 0);
         if (!odd) return true;
         return `One of the three closest words to “tiger” is now “${odd.word}”, and that is ${KINDS[groupOf(odd.word)]}. Move it further into the animals’ corner.`;
       },
       solution: { selected: 'tiger', positions: { tiger: [3, 5] } },
       explain: `
-        You placed it by what you know about tigers. Training has no such knowledge. All it has is text,
-        and in text “tiger” turns up in the same kinds of sentence as “cat” and “dog”: it *prowls*, *sleeps*, *is fed*.
+        You put “tiger” among the animals because you know what it means. A text model can learn a related pattern from sentences such as “the cat stalked its prey” and “the tiger stalked its prey”.
 
-        Words that are followed and surrounded by similar words get pushed towards similar positions.
-        That is all "similar meaning" amounts to here.
+        Even opposites can share contexts. “The tea is hot” and “the tea is cold” have the same words around the adjective. Nearby vectors alone cannot establish that two words mean the same thing.
       `,
     },
     {
@@ -254,9 +236,7 @@ export default {
       type: 'info',
       title: 'A table of weights',
       text: r`
-        In a real model nobody places the words. **The embeddings are weights**, like every other
-        number in the network. They form a table with one row for every token and one column for
-        every number in an embedding:
+        Imagine training a small text model from scratch. **The embeddings are weights** in a table with one row for every token and one column per coordinate. Our hand-drawn map would start like this.
 
         | token | 1st number | 2nd number |
         |---|:-:|:-:|
@@ -267,35 +247,43 @@ export default {
 
         For this lesson's map the table has 12 rows and 2 columns: $12 \times 2 = 24$ weights.
 
-        To read a token, the network looks up its row and feeds it to the first layer. Before
-        training, the rows are random numbers. Then backpropagation gives every number in the table a
-        gradient, and gradient descent nudges it, step after step. Nobody decides what any direction means.
+        Our model starts with random numbers. It looks up a row each time a token appears. Training changes the entries to reduce prediction error. We don't assign meanings to individual columns. Another model might start from an already trained table.
+
+        :::example The same token appears twice
+        One entry in the row starts at 3. The two uses contribute gradients of 5 and −1 to the same loss. As in backpropagation, **add the contributions**. The gradient is 4. With a learning rate of 0.5, gradient descent gives $3 - 0.5 \times 4 = 1$.
+        :::
       `,
     },
     {
       id: 'learned',
-      type: 'choice',
-      title: 'Who writes the numbers?',
-      text: `
-        A real model has an embedding for each of many thousands of tokens, each with hundreds of numbers.
+      type: 'fill',
+      review: true,
+      keyboard: 'full',
+      gen: (rng) => {
+        const [word, other] = rng.shuffle(['rain', 'snow', 'wind']);
+        const initial = rng.pick([-4, -2, 2, 4]);
+        const untouched = rng.pick([-3, -1, 1, 3]);
+        const g1 = rng.pick([-6, -4, -2, 2, 4, 6]);
+        const g2 = rng.pick([-6, -4, -2, 2, 4, 6]);
+        const rate = rng.pick([0.25, 0.5]);
+        const result = initial - rate * (g1 + g2);
+        return {
+          text: `
+            In a small model the token “${word}” occurs twice. Its first coordinate starts at **${show(initial)}**. The two uses contribute **${show(g1)}** and **${show(g2)}** to the gradient of that same coordinate.
 
-        **Where do all those numbers come from?**
-      `,
-      options: [
-        { text: 'They start out random and are adjusted by gradient descent, like every other weight in the network', correct: true },
-        { text: 'Linguists place each word by hand, as on this map', why: 'This map was made by hand, for teaching. With tens of thousands of tokens and hundreds of numbers each, nobody could do that, and nobody does.' },
-        { text: 'They are worked out from the spelling of each word', why: 'Spelling says little about use: “cat” and “catalogue” share letters, not meaning. The numbers come from training.' },
-        { text: 'They are copied from dictionary definitions', why: 'No dictionary is involved. The model learns only from which tokens appear in which surroundings.' },
-      ],
-      explain: `
-        The embeddings **are weights**: a table with one row per token, random at first, then nudged by gradient descent
-        like every other weight in the network.
+            The first coordinate for “${other}” starts at **${show(untouched)}**. Its gradient is zero.
 
-        Nobody decides what any direction means, and most directions have no tidy name. And because the numbers
-        come from text, they pick up its patterns, skews included, as you saw in *How AI Learns*.
+            Take one plain gradient descent step at rate **${rate}**.
+          `,
+          template: `Total gradient for “${word}” [[${g1 + g2}]]
 
-        (Strictly, each row belongs to a token, which may be a piece of a word.)
-      `,
+            New “${word}” coordinate [[${result}]]
+
+            New “${other}” coordinate [[${untouched}]]`,
+          hints: ['Both occurrences use the same row. The contributions belong to one loss.', 'For each coordinate subtract the learning rate times its total gradient.'],
+          explain: `The two uses of “${word}” give a total gradient of ${show(g1 + g2)}. Subtract ${show(rate * (g1 + g2))} from ${show(initial)} to get ${show(result)}. The other row’s coordinate stays at ${show(untouched)} because its gradient is zero.`,
+        };
+      },
     },
     {
       id: 'table-size',
@@ -307,8 +295,6 @@ export default {
         const answer = tokens * size;
         return {
           text: `
-            An embedding table has one row for every token and one column for every number in an embedding.
-
             A model has **${fmtInt(tokens)} tokens**, and each embedding is a list of **${size} numbers**.
 
             **How many weights does the embedding table hold?**
@@ -319,7 +305,7 @@ export default {
             [tokens, `That is one number per token. Each token has ${size} of them.`],
           ],
           hints: [`${fmtInt(tokens)} rows with ${size} numbers in each.`],
-          explain: r`$${fmtInt(tokens).replace(/,/g, '{,}')} \times ${size} = ${fmtInt(answer).replace(/,/g, '{,}')}$ weights, all of them set by training, before the network proper has even begun.`,
+          explain: r`$${fmtInt(tokens).replace(/,/g, '{,}')} \times ${size} = ${fmtInt(answer).replace(/,/g, '{,}')}$ weights in this table alone. Reading the same token again reuses its row.`,
         };
       },
     },
@@ -364,7 +350,7 @@ export default {
       attempts: 6,
       title: 'The same step, somewhere else',
       text: `
-        The arrow now runs from “cat” to “kitten”: roughly, *the young one*.
+        The arrow runs from “cat” at (3, 4) to “kitten” at (4.5, 5.5). “Dog” sits at (4, 3).
 
         **Take the same step from “dog”: drag the square to dog − cat + kitten.**
       `,
@@ -384,27 +370,19 @@ export default {
       explain: `
         ${pair(DOG)} plus ${pair([KITTEN[0] - CAT[0], KITTEN[1] - CAT[1]])} is ${pair(PUPPY_SPOT)}, and there sits “${nearestWord(PUPPY_SPOT)}”.
 
-        On this map the same step means the same thing wherever it starts: from the grown animal to its young.
+        We placed the four animal words so that these two arrows match. The same step from “bread” makes no such prediction.
       `,
     },
     {
       id: 'teach-trained',
       type: 'info',
-      title: 'In trained embeddings',
+      title: 'How well do the arrows transfer?',
       text: `
-        On this map the steps work exactly, because the map was made that way. The surprise is that
-        something like them turns up in embeddings that nobody arranged.
+        We placed “king” and “queen” so that our sum lands exactly on “queen”. In some **word2vec** models trained on text, the result can fall near “queen”. The answer depends on the text, the similarity measure and the candidates we allow.
 
-        “king − man + woman ≈ queen” became famous in 2013, when researchers at Google found steps like this
-        in embeddings that their **word2vec** method had learned from text.
+        Chen, Peterson and Griffiths compared vector models with people’s judgements of word relationships. Matching arrow directions worked better for some relationships than for others. For similarity itself, a short distance could matter more than a shared direction.
 
-        :::key
-        The sign ≈ says *near*, not *on*. In trained embeddings the sum lands near “queen”.
-        Word arithmetic worked for many pairs in the 2013 tests and failed for many others.
-        It is a tendency, not a law.
-        :::
-
-        And the arithmetic never refuses: it can be done with any three words, sensible or not.
+        We can do the arithmetic with any three words. What happens when the question has no clear answer?
       `,
       figure: wordMap({
         select: false, static: true, line: false, offset: { from: 'man', to: 'woman', at: 'king', copy: true },
@@ -414,13 +392,11 @@ export default {
     {
       id: 'caveat',
       type: 'choice',
-      title: 'Not so neat',
+      title: 'When the answer repeats a word',
       text: `
-        The arithmetic can be done with any three words, sensible or not.
-        “apple is to pear as bread is to … ?” has no good answer. The sum bread − apple + pear still lands
-        somewhere: at ${pair(ODD_SPOT)}, the pink dot.
+        Consider “apple is to pear as bread is to … ?” The sum bread − apple + pear lands at ${pair(ODD_SPOT)}, the pink dot.
 
-        **Which word is nearest to that point?**
+        **Which word is nearest by distance if all twelve words are allowed?**
       `,
       figure: wordMap({
         select: false, static: true, line: false, offset: { from: 'apple', to: 'pear', at: 'bread', copy: true }, probe: { at: ODD_SPOT },
@@ -433,48 +409,44 @@ export default {
         { text: 'None: the sum has no answer', why: 'Some word is always nearest. The arithmetic cannot say “that question makes no sense”.' },
       ],
       explain: `
-        “bread”, ${show(dist(ODD_SPOT, BREAD))} away: one of the three words in the question. The sum always lands somewhere, and some word is always nearest.
+        “bread”, ${show(dist(ODD_SPOT, BREAD))} away. The closest result is a word we started with.
 
-        Trained embeddings behave like this too. The usual test of the famous sum does not allow the answer to be
-        one of the three words asked about. Without that rule, the nearest word is often “king” itself.
+        If we exclude the three words in the question, “cheese” becomes the nearest candidate. The arithmetic still gives a result. It cannot tell us whether the relationship makes sense.
       `,
     },
     {
       id: 'truths',
       type: 'multi',
       review: true,
-      text: 'Which of these statements about **embeddings** are accurate?',
+      text: `
+        A model places “hot” and “cold” close together. Another pair of vectors points the same way, but one is twice as long.
+
+        **Which statements follow?**
+      `,
       options: [
-        { text: 'Each token gets a vector, and tokens used in similar ways end up with similar vectors', correct: true },
-        { text: 'The numbers in the vectors are weights: they start random and are set by training', correct: true },
-        { text: 'How alike two embeddings are can be measured with a dot product or a cosine', correct: true },
-        { text: 'Every number in an embedding stands for a property a person chose, such as “is an animal”', why: 'Nobody chooses the directions. Training finds them, and most have no tidy name.' },
-        { text: 'In any trained embedding, king − man + woman lands exactly on queen', why: 'It lands near “queen” in some trained embeddings. Such sums work for many word pairs and fail for many others.' },
+        { text: 'Opposites can appear in similar contexts.', correct: true },
+        { text: 'The second pair has cosine similarity 1.', correct: true },
+        { text: 'The second pair must have distance zero.', why: 'Their directions match, but their lengths differ.' },
+        { text: '“Hot” and “cold” are interchangeable in a recipe.', why: 'Try swapping them in “rinse in cold water”. Similar surroundings can hide a change in meaning.' },
+        { text: 'A direction learned for one word pair must transfer to every pair.', why: 'A new set of words or a different training corpus can change the result.' },
       ],
-      explain: 'An embedding is a learned table of vectors, one per token. Similar use gives similar vectors, similarity is measured with dot products or cosines, and some directions carry meaning, as a tendency.',
+      explain: 'Length affects distance, while cosine compares directions. A close pair of embeddings tells us about the model’s representation. Deciding whether two words can substitute for each other takes context.',
     },
     {
       id: 'reflect',
       type: 'reflect',
       text: `
-        Nobody tells a model that “cat” and “kitten” have something to do with each other.
+        In “we sat on the bank” and “we paid the bank”, suppose “bank” has the same token ID both times.
 
-        **In your own words: why do their embeddings end up close together anyway?**
+        **What would be identical at lookup? What would need to change for the model to tell the uses apart?**
       `,
-      model: `
-        Embeddings are weights. They start out random, and gradient descent adjusts them while the model learns to predict text.
-
-        “cat” and “kitten” appear in very similar surroundings: the same words tend to come before and after them.
-        To predict well, the model has to treat the two in nearly the same way, and the easiest way to do that is to give them nearly the same vector.
-        So training pushes their vectors together, without anyone saying what either word means.
-      `,
+      model: 'The lookup returns the same row for “bank”. The words “sat on” suggest a river edge, while “paid” suggests a financial institution. Later layers need to use information from nearby tokens to produce different representations of “bank” in these sentences.',
     },
   ],
   recap: [
-    'An **embedding** gives every token a vector. Tokens used in similar ways get vectors that are close together.',
-    'How alike two embeddings are is measured by distance, by a dot product, or by cosine similarity, which looks at direction only.',
-    'Embeddings are weights in a table with one row per token. They start random and are set by training, not by hand.',
-    'Some directions carry meaning, as in king − man + woman ≈ queen (word2vec, 2013). That is a tendency in trained embeddings, not a law.',
+    'An **embedding** is a vector. Here a token ID selects a row of a table. Repeated uses of that row can all contribute to its gradient.',
+    'Distance compares positions. A dot product depends on length and direction. Cosine uses only the directions of nonzero vectors.',
+    'Shared contexts can bring even opposite words close together. A nearby vector need not be a synonym or a good answer to an analogy.',
   ],
-  next: 'Next: one vector per word cannot be the whole story. “Bank” means one thing by a river and another in a high street. The fix is called attention.',
+  next: 'How can a model use the words around “bank” to change the vector it passes to the next layer?',
 };

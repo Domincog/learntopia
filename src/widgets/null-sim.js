@@ -424,7 +424,7 @@ export default function create(spec, env) {
     if (resetBtn) resetBtn.disabled = readOnly || !trials;
     svg.setAttribute('aria-label', `${spec.alt ? `${spec.alt} ` : ''}The real result is ${kind === 'coin' ? `${tObs} ${success}` : `a difference of ${signed(show(tObs))}${unit}`}. `
       + (trials ? `${big(trials)} simulated ${many} of the null world: ${big(st.extreme)} of them, ${num(100 * st.share, 1)} percent, gave ${what}.` : 'Nothing simulated yet.')
-      + (spec.exact && st.exact != null ? ` In the long run: ${num(100 * st.exact, 2)} percent.` : ''));
+      + (spec.exact && st.exact != null ? ` In the long run: ${st.exact > 0 && st.exact < 0.0001 ? 'less than 0.01' : num(100 * st.exact, st.exact < 0.1 ? 2 : 1)} percent.` : ''));
   }
 
   /* -------------------------------------------------------------- controls */

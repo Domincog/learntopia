@@ -163,7 +163,9 @@ export default function create(spec, env) {
 
   const line = h('div.rb-line');
   if (!env.compact && spec.formula !== false) fr.el.insertBefore(line, fr.readouts);
-  const roGap = readout('largest gap', { digits: 2, color: 'violet' });
+  // At ten hinges the sampled gap is 0.096. Rounding it to 0.1 would
+  // display the cutoff while the check accepts a strictly smaller value.
+  const roGap = readout('largest gap', { digits: 3, color: 'violet' });
   const roSlope = readout('slope of the sum', { digits: 2 });
   if (!env.compact) {
     if (!bend) fr.readouts.appendChild(roSlope.el);
@@ -249,7 +251,7 @@ export default function create(spec, env) {
     if (st.gap != null) roGap.set(st.gap);
     if (!bend) roSlope.set(st.slope);
     const shape = st.straight ? `one straight line with slope ${num(st.slope)}` : `${st.pieces.length} straight pieces with slopes ${st.pieces.map((p) => num(p.slope)).join(', ')}`;
-    svg.setAttribute('aria-label', `${spec.alt ? `${spec.alt} ` : ''}The sum is ${shape}.${st.gap != null ? ` Largest gap to the dashed target: ${num(st.gap)}.` : ''}`);
+    svg.setAttribute('aria-label', `${spec.alt ? `${spec.alt} ` : ''}The sum is ${shape}.${st.gap != null ? ` Largest gap to the dashed target: ${formatNumber(st.gap, 3)}.` : ''}`);
   }
 
   /* ------------------------------------------------------------- controls */

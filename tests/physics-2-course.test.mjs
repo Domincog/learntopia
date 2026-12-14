@@ -17,7 +17,7 @@ import { makeRng } from '../src/core/rng.js';
 import { compile } from '../src/core/mathexpr.js';
 import course from '../content/courses/physics-2/course.js';
 import { G, EARTH_RADIUS, SOUND, LIGHT, aAn, grouped, groupedTex } from '../content/courses/physics-2/helpers.js';
-import { flight } from '../src/widgets/orbit-cannon.js';
+import { flight } from '../src/widgets/satellite-orbit.js';
 import { pendulumPeriod, springPeriod } from '../src/widgets/pendulum-lab.js';
 import { refractAngle, LIGHT_SPEED } from '../src/widgets/light-ray.js';
 
@@ -26,12 +26,12 @@ const g = 10;                                   // the course's stated value of 
 const LESSONS = ['circular-motion', 'gravity-orbits', 'oscillations', 'waves', 'superposition', 'light'];
 /** Every generated step of the course. Each one is re-derived by a test below; the last test keeps this list complete. */
 const GENERATED = {
-  'circular-motion': ['direction', 'find-accel', 'find-force', 'max-speed'],
-  'gravity-orbits': ['orbit-speed', 'weaker'],
+  'circular-motion': ['direction', 'find-accel', 'find-force', 'passenger', 'max-speed'],
+  'gravity-orbits': ['orbit-speed', 'weaker', 'floating'],
   oscillations: ['pendulum-ratio', 'formula-use', 'spring-ratio', 'read-graph', 'other-world'],
   waves: ['measure-wavelength', 'wave-equation', 'thunder', 'crossing'],
-  superposition: ['add-heights', 'harmonic-wavelength', 'harmonic-frequency', 'beat-frequency'],
-  light: ['which-way', 'light-time', 'doppler'],
+  superposition: ['add-heights', 'noise', 'harmonic-wavelength', 'harmonic-frequency', 'beat-frequency'],
+  light: ['reflection-angle', 'which-way', 'colour-change', 'light-time', 'doppler'],
 };
 const tested = new Set();                       // generated steps that a test below has actually re-derived
 
@@ -201,11 +201,11 @@ test('course shape: six lessons of 12 to 18 steps, each with review steps, hands
   assert.equal(course.id, 'physics-2');
   assert.deepEqual(course.requires, ['physics']);
   assert.deepEqual(course.chapters.flatMap((c) => c.lessons.map((l) => l.id)), LESSONS);
-  const mine = ['whirl-ball', 'orbit-cannon', 'gravity-probe', 'pendulum-lab', 'rope-wave', 'wave-adder', 'standing-wave', 'light-ray'];
+  const mine = ['whirl-ball', 'satellite-orbit', 'gravity-probe', 'pendulum-lab', 'rope-wave', 'wave-adder', 'standing-wave', 'light-ray'];
   for (const [id, lesson] of Object.entries(lessons)) {
     assert.ok(lesson.steps.length >= 12 && lesson.steps.length <= 18, `${id}: ${lesson.steps.length} steps`);
     const reviews = lesson.steps.filter((s) => s.review);
-    assert.equal(reviews.length, id === 'oscillations' ? 5 : 4, `${id}: review coverage`);
+    assert.equal(reviews.length, ['oscillations', 'waves', 'superposition', 'light'].includes(id) ? 5 : 4, `${id}: review coverage`);
     if (id === 'oscillations') assert.ok(reviews.some((s) => s.id === 'other-world'));
     for (const s of reviews) if (s.type === 'numeric') assert.equal(typeof s.gen, 'function', `${id}/${s.id}: numeric review steps are generated`);
     const handsOn = lesson.steps.filter((s) => {
@@ -409,8 +409,9 @@ test('lesson 1: the puck experiments accept exactly what the instructions ask fo
   const cut = one('circular-motion', 'cut-run');
   assert.equal(typeof cut.check(whirlState({ ...cut.widget, cuts: 0 })), 'string');
   assert.match(cut.check(whirlState({ ...cut.widget, cuts: 1 })), /once more/);
-  assert.equal(cut.check(whirlState({ ...cut.widget, cuts: 2 })), true);
-  assert.equal(cut.check(whirlState({ ...cut.widget, ...cut.solution })), true);
+  assert.notEqual(cut.check({ cuts: 2, cutAngles: [90, 90] }), true);
+  assert.equal(cut.check({ cuts: 3, cutAngles: [90, 90, 200] }), true);
+  assert.equal(cut.check({ ...whirlState({ ...cut.widget, ...cut.solution }), ...cut.solution }), true);
 
   const sf = one('circular-motion', 'speed-force');
   const [m0, v0, r0, f0] = grab(/This (\d+) kg puck circles on a (\d+) m string\. At (\d+) m\/s the string pulls with \*\*(\d+) N\*\*/, flat(sf.text)).map(Number).map((x, i, a) => [a[0], a[2], a[1], a[3]][i]);
@@ -448,15 +449,23 @@ test('lesson 1: the puck experiments accept exactly what the instructions ask fo
   const formula = one('circular-motion', 'teach-force').text;      // the worked puck example moved here with F = m·v²/r
   assert.match(formula, /\\frac\{2 \\times 4\^2\}\{1\} = 32\$ N/);
   near((2 * 4 ** 2) / 1, 32);
-  assert.match(correctText(one('circular-motion', 'ice')), /along the tangent/);
-  assert.match(correctText(one('circular-motion', 'passenger')), /carry straight on .* door pushes you inwards/);
+  assert.match(correctText(one('circular-motion', 'ice')), /smaller inward force/);
+  assert.match(flat(one('circular-motion', 'ice').explain), /along the tangent/);
+  const turns = new Set();
+  eachVariant('circular-motion', 'passenger', (step) => {
+    const [dir] = grab(/turn \*\*(left|right)\*\*/, step.text);
+    turns.add(dir);
+    assert.deepEqual(step.blanks.map((b) => b.answer), [dir === 'left' ? 'right' : 'left', dir]);
+    assert.ok(step.explain.includes(`pushes it ${dir}`));
+  });
+  assert.equal(turns.size, 2);
   const match = one('circular-motion', 'match');
   assert.deepEqual(match.pairs.map((p) => p[1]), ['The pull of the string', 'Friction from the road', 'Gravity', 'The push of the drum wall']);
 });
 
 /* ---------------------------------------------------------------- lesson 2 */
 
-/** What the orbit-cannon widget reports for one launch speed, from the stepped orbit above. */
+/** What the satellite-orbit widget reports for one launch speed, from the stepped orbit above. */
 function cannonState(speed, launched = true) {
   const o = orbitNumeric(speed);
   return { speed, launched, lands: o.lands, orbits: !o.lands, distance: o.lands ? o.distance : null, time: o.time / 60, highest: Math.round(o.highest), lowest: Math.round(o.lowest) };
@@ -555,7 +564,7 @@ test('lesson 2: only 7.5 km/s is the lowest speed on the slider that never lands
     const res = cannon.check(state);
     assert.equal(res === true, state.speed === lowest, `cannon ${state.speed}`);
     if (state.lands) {
-      const quoted = number(grab(/comes down ([\d,]+) km from the foot/, res)[0]);
+      const quoted = number(grab(/comes down ([\d,]+) km along the surface/, res)[0]);
       assert.ok(Math.abs(quoted - state.distance) <= 12, `${state.speed} km/s: quoted ${quoted}, stepped ${state.distance}`);
       assert.equal(quoted, Math.round(flight(state.speed).distance / 10) * 10, 'the same number the widget shows');
       assert.match(res, /faster/);
@@ -566,10 +575,10 @@ test('lesson 2: only 7.5 km/s is the lowest speed on the slider that never lands
     assert.equal(typeof cannon.check({ ...state, launched: false }), 'string');
   }
   assert.equal(cannon.solution.speed, lowest);
-  // "At 7 km/s the ball gets about a quarter of the way round"
+  // "At 7 km/s the satellite gets about a quarter of the way round"
   const seven = orbitNumeric(7).distance / (2 * Math.PI * EARTH_RADIUS);
   assert.ok(seven > 0.22 && seven < 0.26, `7 km/s goes ${seven} of the way round`);
-  assert.match(cannon.hints[1], /At 7 km\/s the ball gets about a quarter of the way round/);
+  assert.match(cannon.hints[1], /At 7 km\/s the satellite gets about a quarter of the way round/);
   // "comes back to the cannon after 102 minutes"
   near(Number(grab(/after (\d+) minutes/, flat(cannon.explain))[0]), orbitNumeric(7.5).time / 60, 5e-3);
   assert.match(flat(cannon.text), /about 880 km/);
@@ -646,7 +655,7 @@ test('lesson 2: the inverse-square law, on the probe, in the table and in the qu
 
   const law = one('gravity-orbits', 'law').text;
   const radii = row(law, 'Distance from the centre \\(Earth radii\\)').map(Number);
-  row(law, 'Times weaker than at the ground').map(Number).forEach((w, i) => assert.equal(w, radii[i] ** 2));
+  row(law, 'Divide the surface pull by').map(Number).forEach((w, i) => assert.equal(w, radii[i] ** 2));
   row(law, 'Pull on each kilogram \\(N\\)').map(Number).forEach((p, i) => near(p, g / radii[i] ** 2, 2e-3));
 
   let byHeight = 0;
@@ -671,8 +680,8 @@ test('lesson 2: the inverse-square law, on the probe, in the table and in the qu
     near(step.answer, W / (k * k));
     assert.ok(Number.isInteger(step.answer));
     assert.equal(step.unit, 'N');
-    assert.ok(step.explain.includes(`$${k}^2 = ${k * k}$ times weaker: $\\frac{${W}}{${k * k}} = ${step.answer}$ N`));
-    assert.ok(step.wrong.some((w) => Math.abs(w[0] - W / k) < 1e-9 && w[1].includes(`${k} times as far means ${k * k} times weaker`)));
+    assert.ok(step.explain.includes(`$${k}^2 = ${k * k}$ to get $\\frac{${W}}{${k * k}} = ${step.answer}$ N`));
+    assert.ok(step.wrong.some((w) => Math.abs(w[0] - W / k) < 1e-9 && w[1].includes(`${k} times the distance, divide by ${k * k}`)));
   });
   assert.ok(byHeight > 40 && byHeight < SEEDS - 40);
 });
@@ -684,12 +693,17 @@ test('lesson 2: gravity at the Space Station, real orbits and the Moon', () => {
   assert.match(flat(iss.explain), /\\left\(\\frac\{6400\}\{6800\}\\right\)\^2 \\approx 0\.89/);
   near(fraction, 0.89, 6e-3);
   near(700 * fraction, 620, 2e-3);
-  assert.match(flat(iss.explain), /weighs 700 N on the ground still weighs about 620 N/);
+  assert.match(flat(iss.explain), /weighs 700 N on the ground, gravity still pulls with about 620 N/);
   assert.equal(iss.mode, 'predict');
-  const floating = one('gravity-orbits', 'floating');
-  assert.match(correctText(floating), /falling around the Earth together with the station/);
-  near(400 / EARTH_RADIUS, 1 / 16);
-  assert.ok(floating.options.some((o) => /sixteenth of the Earth's radius/.test(o.why || '')));
+  const seen = new Set();
+  eachVariant('gravity-orbits', 'floating', (step) => {
+    const [ground, radii] = step.text.match(/\d+/g).map(Number);
+    const orbit = step.text.includes('in orbit');
+    const gravity = ground / radii ** 2;
+    assert.deepEqual(step.blanks.map((b) => b.numbers[0]), [gravity, orbit ? 0 : gravity]);
+    seen.add(radii + '/' + orbit);
+  });
+  assert.equal(seen.size, 6, 'the same distance can give two different readings');
 
   // The table of real orbits is consistent with itself and with the measured strength of the Earth's gravity
   // (G·M = 398 600 km³/s²): speed = √(GM/r), and one lap = 2πr ÷ speed.
@@ -709,6 +723,7 @@ test('lesson 2: gravity at the Space Station, real orbits and the Moon', () => {
   assert.deepEqual(table.blanks.map((b) => b.answer), ['slower', 'longer', 'hang still in the sky']);
   near((2 * Math.PI * 42200) / Math.sqrt(GM / 42200) / 3600, 23 + 56 / 60, 5e-3, 'one lap at 42 200 km takes 23 h 56 min');
   assert.match(flat(table.explain), /23 h 56 min/);
+  assert.match(table.template, /above the equator in the same direction and time/);
 
   const moon = one('gravity-orbits', 'moon-test');
   assert.match(flat(moon.text), /60 Earth radii .* 1,020 m\/s round a circle of radius 384,000,000 m/);
@@ -753,7 +768,7 @@ test('lesson 3: the stepped pendulum and spring agree with the widget and with t
 });
 
 test('lesson 3: the pendulum experiments accept exactly what the instructions ask for', () => {
-  assert.match(correctText(one('oscillations', 'hook')), /Cleo: longer ropes/);
+  assert.match(correctText(one('oscillations', 'hook')), /Cleo’s longer string/);
 
   const pt = one('oscillations', 'pendulum-test');
   assert.match(flat(pt.text), /This pendulum is 1 m long/);
@@ -766,20 +781,24 @@ test('lesson 3: the pendulum experiments accept exactly what the instructions as
   assert.match(pt.check(runs([[1, 10], [1, 30]])), /change the mass/);
   assert.equal(pt.check(runs([[1, 10], [2, 10], [2, 30]])), true);
   assert.equal(pt.check(runs(pt.solution.history.map((run) => [run.mass, run.angle]))), true);
-  // every history of up to three runs: accepted exactly when it contains two different masses and two different angles
+  assert.match(pt.check(runs([[1, 10], [2, 30]])), /Keep the angle at 30°/);
+  assert.equal(pt.check(runs([[1, 10], [2, 30], [2, 20], [0.5, 10]])), true);
+  // Every possible pair or triple. Look for two comparisons holding different variables constant.
   const settings = [];
   const periodAt = new Map(stepsOf(...pt.widget.angleRange).map((angle) => [angle, round4(swingPeriod(1, angle))]));
   for (const mass of stepsOf(...pt.widget.massRange)) for (const angle of stepsOf(...pt.widget.angleRange)) settings.push({ length: 1, mass, angle, period: periodAt.get(angle) });
   for (const a of settings) for (const b of settings) for (const c of [null, ...settings]) {
     const history = c ? [a, b, c] : [a, b];
-    const varied = new Set(history.map((run) => run.mass)).size >= 2 && new Set(history.map((run) => run.angle)).size >= 2;
-    assert.equal(pt.check({ history }) === true, varied);
+    const hasPair = (test) => history.some((x) => history.some((y) => test(x, y)));
+    const byMass = hasPair((x, y) => x.mass !== y.mass && x.angle === y.angle);
+    const byAngle = hasPair((x, y) => x.angle !== y.angle && x.mass === y.mass);
+    assert.equal(pt.check({ history }) === true, byMass && byAngle);
   }
   for (const run of pt.solution.history) { assert.ok(stepsOf(...pt.widget.massRange).includes(run.mass)); assert.ok(stepsOf(...pt.widget.angleRange).includes(run.angle)); }
   const said = flat(pt.explain);
   assert.ok(said.includes(`the period is ${shown(swingPeriod(1, pt.widget.angle))} s`));
   assert.equal(round2(swingPeriod(1, pt.widget.angle)), round2(formulaPendulum(1)), 'the starting swing shows the period the formula gives');
-  const [a5, a20, a40] = grab(/From 5° to 20° the period only creeps from ([\d.]+) s to ([\d.]+) s, and even at 40° it is ([\d.]+) s/, said).map(Number);
+  const [a5, a20, a40] = grab(/From 5° to 20° the period rises from ([\d.]+) s to ([\d.]+) s\. At 40° it is ([\d.]+) s/, said).map(Number);
   assert.deepEqual([a5, a20, a40], [round2(swingPeriod(1, 5)), round2(swingPeriod(1, 20)), round2(swingPeriod(1, 40))]);
 
   const lt = one('oscillations', 'length-test');
@@ -860,7 +879,7 @@ test('lesson 3: the pendulum formula with numbers', () => {
 test('lesson 3: the spring experiment, the spring rule and its ratio questions', () => {
   const st = one('oscillations', 'spring-test');
   const [m0, k0, T0] = grab(/With ([\d.]+) kg on a (\d+) N\/m spring, the period is \*\*([\d.]+) s\*\*/, flat(st.text)).map(Number);
-  const T1 = Number(grab(/halves it: ([\d.]+) s/, flat(st.text))[0]);
+  const T1 = Number(grab(/halves it to ([\d.]+) s/, flat(st.text))[0]);
   assert.deepEqual([st.widget.mass, st.widget.stiffness], [m0, k0]);
   assert.equal(round2(bouncePeriod(m0, k0)), T0);
   assert.equal(T1, round2(T0 / 2));
@@ -934,12 +953,13 @@ test('lesson 3: period and frequency read from a position–time graph', () => {
     const T = peaks[1] - peaks[0];
     for (let i = 1; i < peaks.length; i++) near(peaks[i] - peaks[i - 1], T, 1e-3);
     for (const p of peaks) near(p / fig.xStep, Math.round(p / fig.xStep), 1e-3, 'each peak sits on a grid line');
-    const A = f(0);
+    assert.ok(peaks[0] > 0, 'take the difference between two nonzero times');
+    const A = round4(f(peaks[0]));
     assert.ok(A <= fig.y[1] && -A >= fig.y[0], 'the curve stays on the axes');
     const text = flat(step.text);
     if (/What is the period of the motion\?/.test(text)) {
       asks.add('period'); near(step.answer, T, 1e-3); assert.equal(step.unit, 's');
-      assert.ok(step.explain.includes(`the next at ${step.answer} s`));
+      assert.ok(step.explain.includes(`the next at ${round4(peaks[1])} s`));
       assert.ok(step.wrong.some((w) => Math.abs(w[0] - T / 2) < 1e-3));
     } else {
       assert.match(text, /What is its frequency\?/);
@@ -947,7 +967,7 @@ test('lesson 3: period and frequency read from a position–time graph', () => {
       assert.ok(step.explain.includes(`\\frac{1}{${round4(T)}} = ${step.answer}$ Hz`));
     }
     for (const [slip] of step.wrong) assert.notEqual(slip, A === step.answer ? null : step.answer);
-    assert.ok(fig.alt.includes(`peak of ${A} centimetres`) && fig.alt.includes(`${round4(T)} s and ${round4(2 * T)} s after the start`));
+    assert.ok(fig.alt.includes(`peak of ${A} centimetres`) && fig.alt.includes(`at ${round4(peaks[0])} s`) && fig.alt.includes(`${round4(peaks[1])} s and ${round4(peaks[2])} s`));
     assert.equal(fig.xLabel, 'time (s)');
   });
   assert.equal(asks.size, 2);
@@ -966,15 +986,15 @@ test('lesson 3: a pendulum on another world, energy, and what changes the period
     near(step.answer, T * (swingPeriod(L, 2, gNew) / swingPeriod(L, 2, g)), 1e-5);
     assert.equal(step.unit, 's');
     assert.ok(step.explain.includes(`= ${step.answer}$ s`));
-    const ratio = Number(grab(/Gravity there is ([\d.]+) times (weaker|stronger)/, step.hints[1])[0]);
+    const ratio = Number(grab(/L\/g by ([\d.]+)\./, step.hints[1])[0]);
     near(ratio, Math.max(g / gNew, gNew / g));
-    assert.equal(/weaker/.test(step.hints[1]), gNew < g);
+    assert.equal(/multiply/.test(step.hints[1]), gNew < g);
     near(Number(grab(/The square root of [\d.]+ is ([\d.]+)\./, step.hints[1])[0]), Math.sqrt(ratio));
   });
   assert.equal(places.size, 3);
 
   const swap = one('oscillations', 'energy-swap');
-  assert.match(correctText(swap), /lowest point, in the middle/);
+  assert.match(correctText(swap), /lowest point/);
   // kinetic energy = total − m·g·L·(1 − cos θ): greatest where the angle is zero, zero at the release angle
   const fig = swap.figures[0];
   const ke = (deg) => fig.mass * g * fig.length * (Math.cos(deg * D2R) - Math.cos(fig.angle * D2R));
@@ -1026,7 +1046,7 @@ test('lesson 4: the wavelength read from a frozen picture', () => {
 
 test('lesson 4: the rope experiments accept exactly what the instructions ask for', () => {
   assert.match(correctText(one('waves', 'hook')), /Exactly where it started/);
-  assert.match(correctText(one('waves', 'watch-bead')), /Straight up and down/);
+  assert.match(correctText(one('waves', 'watch-bead')), /straight up and down/);
   assert.match(correctText(one('waves', 'slinky')), /To and fro along the spring/);
   assert.equal(one('waves', 'slinky').figures[0].kind, 'longitudinal');
   const pic = one('waves', 'teach-measure');                       // the ruler picture moved here from name-it
@@ -1047,9 +1067,12 @@ test('lesson 4: the rope experiments accept exactly what the instructions ask fo
     if (res === true) ok.push(freq);
     else { assert.ok(res.includes(`At ${freq} Hz`) && res.includes(`${round2(v / freq)} m apart`)); assert.match(res, v / freq > wantedLambda ? /faster shaking/ : /more slowly/); }
   }
+  assert.match(d.check({ freq: d.solution.freq, wavelength: wantedLambda, frozen: false }), /Freeze/);
   assert.deepEqual(ok, [d.solution.freq]);
   assert.equal(d.solution.freq, v / wantedLambda);
-  for (const stepText of [d.explain, one('waves', 'wave-speed').text]) {
+  assert.match(flat(d.explain), /At 4 Hz.*every metre mark.*2 m at 2 Hz/);
+  {
+    const stepText = one('waves', 'wave-speed').text;
     const fs = row(stepText, 'Frequency[^|]*').map(Number);
     const ls = row(stepText, 'Wavelength[^|]*').map(Number);
     assert.equal(fs.length, 4);
@@ -1068,12 +1091,19 @@ test('lesson 4: the rope experiments accept exactly what the instructions ask fo
   const fastRopes = new Set();
   for (const amp of stepsOf(...mt.widget.ampRange)) for (const flick of stepsOf(...mt.widget.flickRange)) for (const speed of mt.widget.ropes) {
     const state = { amp, flick, speed, sent: true, travelTime: round4(far / speed) };
-    const res = mt.check(state);
+    const pulses = [{ speed: mt.widget.speed, amp, flick }, { speed, amp, flick }];
+    const res = mt.check({ ...state, pulses });
     assert.equal(res === true, far / speed === tWanted, `medium-test ${amp} cm, ${flick} s, ${speed} m/s`);
-    if (res === true) fastRopes.add(speed);
-    else if (speed === mt.widget.speed) assert.match(res, amp === mt.widget.amp && flick === mt.widget.flick ? /the 3 s you started with/ : /Still 3 s/);
+    if (res === true) {
+      fastRopes.add(speed);
+      assert.match(mt.check({ ...state, pulses: pulses.slice(1) }), /firm/);
+      for (const size of stepsOf(...mt.widget.ampRange)) for (const duration of stepsOf(...mt.widget.flickRange)) {
+        const pair = [{ speed: mt.widget.speed, amp: size, flick: duration }, pulses[1]];
+        assert.equal(mt.check({ ...state, pulses: pair }) === true, amp === size && flick === duration);
+      }
+    } else if (speed === mt.widget.speed) assert.match(res, /took 3 s/);
     else { assert.ok(far / speed > t0); assert.ok(res.includes(`takes ${far / speed} s`)); }
-    assert.equal(typeof mt.check({ ...state, sent: false }), 'string');
+    assert.equal(typeof mt.check({ ...state, pulses, sent: false }), 'string');
   }
   assert.deepEqual([...fastRopes], [mt.solution.speed]);
   assert.match(flat(mt.explain), /12 m in 2 s is 6 m\/s/);
@@ -1111,7 +1141,7 @@ test('lesson 4: v = f·λ in all three directions', () => {
   assert.equal(kinds.size, 3);
 });
 
-test('lesson 4: thunder, echoes and a crest crossing a pool', () => {
+test('lesson 4: thunder, echoes and a crest on a cord', () => {
   const kinds = new Set();
   eachVariant('waves', 'thunder', (step) => {
     const text = flat(step.text);
@@ -1135,14 +1165,14 @@ test('lesson 4: thunder, echoes and a crest crossing a pool', () => {
 
   eachVariant('waves', 'crossing', (step) => {
     const text = flat(step.text);
-    const L = Number(grab(/pool \*\*(\d+) m\*\* long/, text)[0]);
+    const L = Number(grab(/cord \*\*(\d+) m\*\* long/, text)[0]);
     const lambda = Number(grab(/crests are \*\*([\d.]+) m\*\* apart/, text)[0]);
     const f = /bobs up and down \*\*once every 2 s\*\*/.test(text) ? 1 / 2 : (assert.match(text, /bobs up and down \*\*twice every second\*\*/), 2);
-    // follow one crest: each time the ball completes a bob (1/f seconds) the crest has moved on by one wavelength
+    // follow one crest: each time the point completes a bob (1/f seconds) the crest has moved on by one wavelength
     const bobsNeeded = L / lambda;
     const t = bobsNeeded / f;
     near(step.answer, t);
-    assert.notEqual(step.answer, bobsNeeded, 'the number of wavelengths in the pool is not the answer by accident');
+    assert.notEqual(step.answer, bobsNeeded, 'the number of wavelengths on the cord is not the answer by accident');
     assert.equal(step.unit, 's');
     assert.ok(step.hints[1].includes(`= ${round4(f * lambda)}$ m/s`) && step.hints[0].includes(`${f} Hz`));
     assert.ok(step.explain.includes(`\\frac{${L}}{${round4(f * lambda)}} = ${step.answer}$ s`));
@@ -1178,8 +1208,28 @@ test('lesson 5: displacements add', () => {
   assert.match(flat(pulses.explain), /stands 40 cm high, the two 20 cm humps stacked up/);
   assert.equal(20 + 20, 40);
   assert.match(flat(pulses.explain), /\+20 cm and −20 cm add up to nothing/);
-  assert.match(correctText(one('superposition', 'hook')), /pass through each other and carry on unchanged/);
-  assert.match(correctText(one('superposition', 'noise')), /turned upside down/);
+  const hook = one('superposition', 'hook');
+  assert.match(correctText(hook), /continues to the opposite end/);
+  assert.ok(hook.figures[0].heightB < (hook.figures[0].heightA ?? 20), 'two pulses can be distinguished after meeting');
+});
+
+test('lesson 5: match signed pressure changes at the ear at three different instants', () => {
+  const starts = new Set();
+  eachVariant('superposition', 'noise', (s) => {
+    const numbers = (text) => text.replaceAll('−', '-').split(', ').map(Number);
+    const noise = numbers(grab(/\*\*([^*]+)\*\*/, s.text)[0]);
+    starts.add(Math.sign(noise[0]));
+    const seen = new Set();
+    for (const option of s.options) {
+      const added = numbers(option.text);
+      const total = noise.map((v, i) => v + added[i]);
+      assert.equal(total.every((v) => v === 0), !!option.correct);
+      seen.add(total.join());
+    }
+    assert.equal(seen.size, 4);
+    assert.ok(s.explain.includes(correctText(s)));
+  });
+  assert.equal(starts.size, 2);
 });
 
 test('lesson 5: sliding one wave along the other', () => {
@@ -1215,25 +1265,18 @@ test('lesson 5: which waves fit a string fixed at both ends', () => {
   near((2 * L) / 5, 0.48);
   assert.ok(!stepsOf(...range).includes(0.48));
   assert.ok(!fits.includes(fit.widget.wavelength), 'the starting wavelength does not fit');
-  // The nudge after one or two fits points to wavelengths that are still to be found on this slider:
-  // "shorter" must not be said once the shortest wavelength on the slider has been found.
-  const lowest = Math.min(...stepsOf(...range));
-  assert.ok(fits.includes(lowest));
-  for (const a of fits) for (const b of [null, ...fits]) {
-    if (b === a) continue;
-    const found = (b == null ? [a] : [a, b]).sort((x, y) => y - x);
-    const res = fit.check({ found });
-    const way = grab(/Keep sliding: (shorter|longer) wavelengths fit too\./, res)[0];
-    const left = fits.filter((v) => !found.includes(v));
-    assert.ok(way === 'shorter' ? left.some((v) => v < Math.min(...found)) : left.some((v) => v > Math.min(...found)), `found ${found}: "${res}"`);
-    assert.equal(way === 'longer', found.includes(lowest), `found ${found}: "${res}"`);
+  const best = fits.find((w) => w < L);
+  for (const wavelength of stepsOf(...range)) {
+    const state = { wavelength, length: L, fits: fits.includes(wavelength), n: Math.round(2 * L / wavelength) };
+    // A sweep through every correct length cannot make an unsuitable final setting pass.
+    const res = fit.check({ ...state, found: fits });
+    assert.equal(res === true, wavelength === best);
+    if (!state.fits) assert.match(res, /misses the far clamp/);
+    else if (wavelength >= L) assert.match(res, /shorter/);
+    else if (wavelength < best) assert.match(res, /fewer loops/);
   }
-  assert.match(fit.check({ found: [] }), /No fit yet/);
-  assert.match(fit.check({ found: [2.4] }), /1 fit so far \(2\.4 m\)/);
-  assert.match(fit.check({ found: [2.4, 1.2] }), /2 fits so far \(2\.4 m, 1\.2 m\)/);
-  assert.equal(fit.check({ found: [2.4, 1.2, 0.8] }), true);
-  assert.equal(fit.check(fit.solution), true);
-  for (const lambda of fit.solution.found) assert.ok(fits.includes(lambda));
+  assert.equal(fit.solution.wavelength, best);
+  assert.match(flat(fit.text), /longest.*shorter than 1.2 m/);
 
   const standing = one('superposition', 'standing');
   assert.match(standing.text, /L = n \\times \\frac\{\\lambda\}\{2\}/);
@@ -1289,6 +1332,7 @@ test('lesson 5: harmonics, a shortened string, and beats', () => {
   }
   assert.deepEqual(ok, [fret.widget.length / 2]);
   assert.equal(fret.solution.length, fret.widget.length / 2);
+  assert.deepEqual(fret.widget.readouts, ['wavelength']);
   assert.match(flat(fret.explain), /from 2\.4 m to 1\.2 m/);
   near(2 * fret.widget.length, 2.4); near(2 * fret.solution.length, 1.2);
 
@@ -1309,9 +1353,7 @@ test('lesson 5: harmonics, a shortened string, and beats', () => {
   assert.deepEqual(twice, [8, 12]);
   assert.ok(twice.includes(beats.solution.freqB));
   assert.match(flat(beats.explain), /8 Hz or 12 Hz/);
-  // "They start in step … quiet. Half a second after the start they are in step again": the loudness of the pair
-  // (the length of the two turning arrows added) is greatest at 0 s, all but zero a quarter of a second later,
-  // and back at its greatest half a second after the start; so the quiet moment is NOT half a second before the next loud one.
+  // The envelope starts at its widest, even though the sine waves start at zero.
   const loudness = (fB, t) => Math.hypot(Math.sin(2 * Math.PI * fA * t) + Math.sin(2 * Math.PI * fB * t), Math.cos(2 * Math.PI * fA * t) + Math.cos(2 * Math.PI * fB * t));
   for (const fB of twice) {
     near(loudness(fB, 0), 2, 1e-9);
@@ -1319,8 +1361,7 @@ test('lesson 5: harmonics, a shortened string, and beats', () => {
     near(loudness(fB, 0.5), 2, 1e-9);
     for (let t = 0.01; t < 0.5; t += 0.01) assert.ok(loudness(fB, t) < 2 - 1e-6, `${fB} Hz: not fully in step again before 0.5 s (t = ${t})`);
   }
-  assert.match(flat(beats.explain), /They start in step, crest on crest: loud\..*quiet\. Half a second after the start they are in step again/);
-  assert.ok(!/Half a second later/.test(beats.explain), 'the half second counts from the start, not from the quiet moment');
+  assert.match(flat(beats.explain), /both curves cross zero going up.*At 0\.25 s.*At 0\.5 s they are in step again/);
 
   const kinds = new Set();
   eachVariant('superposition', 'beat-frequency', (step) => {
@@ -1419,6 +1460,39 @@ test('lesson 6: mirror, water and coin accept exactly what the instructions ask 
   assert.ok(flat(coin.explain).includes(`${Math.round(coinAngle * 10) / 10}° in the water`) && flat(coin.explain).includes(`**${aim}°**`));
 });
 
+test('lesson 6: choose the correct reference line for a reflection', () => {
+  const frames = new Set();
+  eachVariant('light', 'reflection-angle', (step) => {
+    const [incoming, reference] = grab(/\*\*(\d+)°\*\* with the \*\*(mirror surface|normal)\*\*/, flat(step.text));
+    const vertical = reference === 'normal';
+    frames.add(reference);
+    const angle = Number(incoming);
+    const alongMirror = vertical ? Math.sin(angle * D2R) : Math.cos(angle * D2R);
+    near(step.answer, Math.asin(alongMirror) / D2R);
+    assert.equal(step.unit, '°');
+    assert.equal(step.wrong[0][0], 90 - step.answer);
+    assert.notEqual(angle, 45, 'reference lines must produce different values');
+    assert.ok(step.explain.includes(`${step.answer}°`));
+  });
+  assert.equal(frames.size, 2);
+});
+
+test('lesson 6: a wavelength on either side of water or glass', () => {
+  const cases = new Set();
+  eachVariant('light', 'colour-change', (step) => {
+    const [part, medium, whole] = grab(/travels (\d+) metres in (water|glass) .*travels (\d+) metres in air/, flat(step.text));
+    near(Number(part) / Number(whole), LIGHT_SPEED[medium] / LIGHT_SPEED.air);
+    const [length, from, to] = grab(/wavelength is \*\*(\d+) nm\*\* in (\w+), what is it in (\w+)\?/, flat(step.text));
+    assert.deepEqual([from, to].sort(), ['air', medium]);
+    cases.add(`${from}-${to}`);
+    near(LIGHT_SPEED[from] / Number(length), LIGHT_SPEED[to] / step.answer);
+    assert.equal(step.unit, 'nm');
+    assert.equal(step.wrong[0][0], Number(length));
+    assert.ok(step.explain.includes(`= ${step.answer} nm`));
+  });
+  assert.equal(cases.size, 4);
+});
+
 test('lesson 6: which way a ray bends', () => {
   const seen = new Set();
   eachVariant('light', 'which-way', (step) => {
@@ -1428,7 +1502,7 @@ test('lesson 6: which way a ray bends', () => {
     assert.equal(number(v1), LIGHT_SPEED[from]);
     assert.equal(number(v2), LIGHT_SPEED[to]);
     const headOn = /head-on, along the normal/.test(text);
-    if (!headOn) assert.match(text, /at a slant/);
+    if (!headOn) assert.match(text, /at a slant.*10° from the normal/);
     // send a ray in (at 10° for a slant, 0° head-on) and see which way it has turned
     const angle = headOn ? 0 : 10;
     const out = snell(angle, number(v1), number(v2));
@@ -1455,7 +1529,7 @@ test('lesson 6: which way a ray bends', () => {
 
 test('lesson 6: the pool and the prism pictures show what the text says', () => {
   const pool = one('light', 'pool');
-  assert.match(correctText(pool), /higher up than it really is/);
+  assert.match(correctText(pool), /underestimate the depth/);
   const svg = pool.figures[0].content;
   const [coinX, coinY, sx, sy, ex, ey] = grab(/class="stroke-red[^"]*"[^>]* d="M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)"/, svg).map(Number);
   // angles from the normal (the vertical) on each side of the surface
@@ -1491,7 +1565,7 @@ test('lesson 6: the pool and the prism pictures show what the text says', () => 
   assert.deepEqual(prism.labels, ['Slowed least', 'Slowed most']);
   for (const colour of order) assert.ok(prism.figures[0].alt.includes(colour));
   assert.match(flat(prism.explain), /drawn wider than life/);
-  assert.match(flat(prism.text), /The more a material slows light down, the more it bends it/);
+  assert.match(flat(prism.text), /In this prism the colours that slow down more also turn more/);
 });
 
 test('lesson 6: light travel times', () => {
@@ -1540,9 +1614,10 @@ test('lesson 6: the Doppler picture and what the listener hears', () => {
     assert.equal(correctText(step), heard > made ? 'A higher note' : 'A lower note');
     assert.deepEqual(step.options.map((o) => o.text), ['A higher note', 'The same note', 'A lower note']);
     assert.match(step.explain, isAhead ? /squeezed together.*more of them arrive each second.*\*\*higher note\*\*/ : /stretched apart.*fewer of them arrive each second.*\*\*lower note\*\*/);
-    assert.match(step.explain, /Doppler effect.*distant galaxies.*towards the red.*moving away/);
+    assert.match(step.explain, /Doppler effect/);
   });
   assert.ok(ahead > 60 && ahead < SEEDS - 60);
+  assert.match(flat(one('light', 'teach-doppler').text), /moving away.*towards the red.*distant galaxies.*universe expands/);
   const match = one('light', 'match');
   assert.deepEqual(match.pairs.map((p) => p[0]), ['Reflection', 'Refraction', 'Dispersion', 'The Doppler effect']);
 });
@@ -1601,7 +1676,7 @@ test('every listed slip is the mistake its message describes', () => {
     const W = Number(grab(/weighs \*\*(\d+) N\*\*/, text)[0]);
     const height = /\*\*([\d,]+) km above the ground\*\*/.exec(text);
     const k = height ? (EARTH_RADIUS + number(height[1])) / EARTH_RADIUS : Number(grab(/\*\*(\d+) Earth radii from the centre/, text)[0]);
-    is(slip(/does not fall in step with the distance/), W / k, 'inverse, not inverse-square');
+    is(slip(/You divided by the distance factor/), W / k, 'inverse, not inverse-square');
     const ground = slip(/Count the distance from the \*\*centre\*\*/);
     if (ground != null) { assert.ok(height); near(ground, W / (k - 1) ** 2); }
     const same = slip(/twice as far from the centre of the Earth as on the ground/);
@@ -1634,9 +1709,9 @@ test('every listed slip is the mistake its message describes', () => {
   variants('oscillations', 'other-world', (s, text, slip) => {
     const T = Number(grab(/takes \*\*([\d.]+) s\*\*/, text)[0]);
     const gNew = Number(grab(/where \$g\$ is \$([\d.]+) \\text/, text)[0]);
-    is(slip(/but the period goes with the square root of that/), T * (g / gNew), 'in step with gravity, no square root');
+    is(slip(/Apply the square root before/), T * (g / gNew), 'in step with gravity, no square root');
     is(slip(/Gravity is what pulls the bob back/), T, 'unchanged');
-    is(slip(gNew < g ? /takes longer, not less long/ : /takes less long, not longer/), T / Math.sqrt(g / gNew), 'the wrong way');
+    is(slip(gNew < g ? /Expect a longer period/ : /Expect a shorter period/), T / Math.sqrt(g / gNew), 'the wrong way');
   });
   variants('waves', 'wave-equation', (s, text, slip) => {
     let m;
@@ -1645,7 +1720,7 @@ test('every listed slip is the mistake its message describes', () => {
       for (const [w, msg] of s.wrong) assert.ok(Math.abs(w - f / lambda) < 1e-9 || Math.abs(w - lambda / f) < 1e-9, `${w}: ${msg}`);
     } else if ((m = /travel at \*\*([\d.]+) m\/s\*\* and have a frequency of \*\*([\d.]+) Hz\*\*/.exec(text))) {
       const [v, f] = [Number(m[1]), Number(m[2])];
-      const [multiplied, upsideDown] = [slip(/Multiplying makes it enormous/), slip(/upside down: wavelength/)];
+      const [multiplied, upsideDown] = [slip(/Multiplying gives metres per second squared/), slip(/upside down: wavelength/)];
       if (multiplied != null) near(multiplied, v * f);
       if (upsideDown != null) near(upsideDown, f / v);
     } else {
@@ -1663,10 +1738,10 @@ test('every listed slip is the mistake its message describes', () => {
     else is(slip(/Multiplying makes it far too long/), grab(/bursts \*\*(\d+) m\*\* away/, text)[0] * SOUND, 'multiplied');
   });
   variants('waves', 'crossing', (s, text, slip) => {
-    const L = Number(grab(/pool \*\*(\d+) m\*\* long/, text)[0]);
+    const L = Number(grab(/cord \*\*(\d+) m\*\* long/, text)[0]);
     const lambda = Number(grab(/crests are \*\*([\d.]+) m\*\* apart/, text)[0]);
     const f = /once every 2 s/.test(text) ? 0.5 : 2;
-    is(slip(/how many wavelengths fit along the pool/), L / lambda, 'number of wavelengths');
+    is(slip(/how many wavelengths fit along the cord/), L / lambda, 'number of wavelengths');
     is(slip(/That is the speed of the waves/), f * lambda, 'the speed');
   });
   variants('superposition', 'add-heights', (s, text, slip) => {
@@ -1729,6 +1804,7 @@ const NEW_TEACHING = {
 const TEACHING = {
   'circular-motion': [
     ['teach-tangent', 'direction', ['**tangent**', 'clockwise', ':::example']],
+    ['teach-tangent', 'passenger', ['keeps the velocity', 'only force along the ice']],
     ['name-it', 'direction', ['**centripetal**', 'points at the centre']],
     ['formula', 'find-accel', ['a = \\frac{v^2}{r}', '**squared**', ':::example']],
     ['teach-force', 'find-force', ['F = \\frac{m\\,v^2}{r}', 'newtons', ':::example']],
@@ -1739,7 +1815,7 @@ const TEACHING = {
     ['teach-cannon', 'cannon', ['kilometres per second', 'curves away']],
     ['falling', 'sort', ['**orbit**', 'falling the whole time', 'needs no engine']],
     ['teach-orbit-speed', 'orbit-speed', ['v^2 = g \\times r', 'in metres', ':::example']],
-    ['law', 'weaker', ['n^2$ times weaker', ':::example', '**above the ground**', 'Count from the centre']],
+    ['law', 'weaker', ['Divide the original pull by $n^2$', ':::example', '**above the ground**', 'Count from the centre']],
     ['teach-free-fall', 'floating', ['**free fall**', 'floor pushing up', 'reads **zero**']],
   ],
   oscillations: [
@@ -1754,20 +1830,24 @@ const TEACHING = {
     ['name-it', 'sort', ['**medium**', '**Transverse**', '**Longitudinal**', '**Sound** is a longitudinal wave']],
     ['teach-measure', 'measure-wavelength', ['**Amplitude**', '**Wavelength**', 'one crest to the next', '**Frequency**']],
     ['teach-wave-equation', 'wave-equation', ['v = f \\times \\lambda', '\\lambda = \\frac{v}{f}', 'f = \\frac{v}{\\lambda}', ':::example']],
+    ['teach-wave-equation', 'crossing', ['v = f \\times \\lambda', ':::example']],
     ['sound', 'thunder', ['set by the **medium**', '**340 m/s**']],
     ['example-echo', 'thunder', ['distance = speed × time', 'time = distance ÷ speed', '**echo**', 'there **and back**', ':::example']],
   ],
   superposition: [
     ['principle', 'add-heights', ['**superposition**', '**displacement**', 'negative below', ':::example']],
     ['teach-interference', 'shift', ['**constructive interference**', '**destructive interference**']],
+    ['principle', 'noise', ['changes in air pressure', 'positive', 'negative']],
     ['teach-interference', 'noise', ['Crests arrive on troughs', 'cancel completely']],
     ['standing', 'harmonic-wavelength', ['**standing wave**', '**loops**', 'half a wavelength', ':::example']],
-    ['teach-harmonics', 'harmonic-frequency', ['**fundamental**', '**harmonics**', 'v = f\\lambda', '$n$ times higher', ':::example']],
+    ['teach-harmonics', 'harmonic-frequency', ['**fundamental**', '**harmonics**', 'v = f\\lambda', '$n$ times the fundamental', ':::example']],
     ['teach-beats', 'beat-frequency', ['**beat**', '**difference** between the two frequencies', ':::example', 'too high']],
     ['teach-beats', 'match', ['nearly the same frequency']],
   ],
   light: [
     ['teach-ray', 'mirror', ['**ray**', '**normal**', 'measured from the normal']],
+    ['teach-ray', 'reflection-angle', ['90° − 40° = 50°', 'measured from the normal']],
+    ['colour', 'colour-change', ['frequency stays the same', 'halving the speed', 'nanometre']],
     ['why-bend', 'which-way', ['**refraction**', 'slows down']],
     ['teach-bend-rule', 'which-way', ['**slows down**', '**towards**', '**speeds up**', '**away from**', '**head-on**', ':::example']],
     ['colour', 'prism', ['**White light**', '**frequency**']],
@@ -1842,7 +1922,7 @@ test('worked examples use numbers that the question after them cannot produce', 
   assert.match(flat(one('gravity-orbits', 'teach-orbit-speed').text), /0\.9 \\times 900\{,\}000 = 810\{,\}000/);
   assert.match(flat(one('gravity-orbits', 'law').text), /6,400 \+ 25,600 = 32,000 km\. That is 5 Earth radii/);
   assert.match(flat(one('waves', 'example-echo').text), /340 \\times 0\.5 = 170\$ m.*170 \\div 2 = 85\$ m/);
-  assert.match(flat(one('light', 'light-time').text), /So 600,000 km takes it 600,000 ÷ 300,000 = 2 s\./);
+  assert.match(flat(one('light', 'colour').text), /600,000 ÷ 300,000 = 2 s/);
   // the pictures on the new screens show what their text says
   assert.equal(one('gravity-orbits', 'teach-cannon').figures[0].speed, 5);
   assert.ok(orbitNumeric(5).lands && Math.abs(orbitNumeric(5).distance - 3000) < 100, 'the 5 km/s shot comes down about 3,000 km away');
@@ -1853,7 +1933,14 @@ test('worked examples use numbers that the question after them cannot produce', 
   near(rootCurve({ x: 0.2 }), swingPeriod(0.2, 5), 5e-3);
   const out = one('light', 'teach-bend-rule').figures[0];
   assert.equal(out.from, 'below');
-  for (const angle of stepsOf(...out.angleRange)) assert.ok(snell(angle, LIGHT_SPEED.water, LIGHT_SPEED.air) != null, `at ${angle}° the ray still gets out of the water`);
+  const limit = Math.asin(LIGHT_SPEED.water / LIGHT_SPEED.air) / D2R;
+  assert.equal(Math.round(limit), 49);
+  for (const angle of [40, 50]) assert.ok(stepsOf(...out.angleRange).includes(angle));
+  for (const angle of stepsOf(...out.angleRange)) {
+    assert.equal(snell(angle, LIGHT_SPEED.water, LIGHT_SPEED.air) == null, angle > limit);
+    assert.equal(refractAngle(angle, LIGHT_SPEED.water, LIGHT_SPEED.air) == null, angle > limit);
+  }
+  assert.match(flat(one('light', 'teach-bend-rule').text), /40° with 50°.*49°.*total internal reflection/);
   assert.equal(one('superposition', 'teach-beats').figures[0].freqB - one('superposition', 'teach-beats').figures[0].freqA, 2);
   assert.equal(beatsPerSecond(10, 12), 2);
 });

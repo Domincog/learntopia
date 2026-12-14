@@ -33,7 +33,7 @@
  *   formula   — 2π√(L/g) for a pendulum, 2π√(m/k) for a spring (s). A spring's period is exactly this;
  *               a pendulum's is slightly longer, the more so the wider it swings
  *   frequency — swings per second, 1 / period
- *   ran       — the current settings have been released
+ *   ran       — at least one period has elapsed, or a time has been selected by hand
  *   time      — where the clock (or the time slider) stands (s);  scrubbed — the learner has moved the time slider
  *   runs      — how many runs so far;  history — each run: { length, mass, angle, period } or { mass, stiffness, pull, period }
  * The facts always describe the *current* settings; they do not wait for the animation.
@@ -244,9 +244,21 @@ export default function create(spec, env) {
   }
 
   /* ----------------------------------------------------------- animation */
+  function measured() {
+    ran = true;
+    const last = history[history.length - 1];
+    if (!last || keys.some((key) => last[key] !== set[key])) history.push({ ...set, period: tidy(periodOf(set), 4) });
+  }
+
   let notifyAtEnd = false;
   const anim = loop((dt) => {
     t = Math.min(windowS, t + dt);
+    // A cancelled release is evidence only after the first complete cycle,
+    // when the bracket and its measured time become visible.
+    if (!ran && t >= simulate().period) {
+      measured();
+      if (notifyAtEnd) env.onChange(getState());
+    }
     if (t >= windowS - 1e-9) { anim.stop(); finish(notifyAtEnd); return; }
     render();
   });
@@ -259,7 +271,7 @@ export default function create(spec, env) {
   const runLabel = (run) => keys.filter((key) => ranges[key]).map((key) => `${formatNumber(run[key], 2)}${meta[key].unit === '°' ? '°' : ` ${meta[key].unit}`}`).join(' · ');
 
   function finish(notify) {
-    ran = true;
+    measured();
     t = windowS;
     render();
     note.textContent = describe();
@@ -274,17 +286,12 @@ export default function create(spec, env) {
     if (count && readOnly) return;
     anim.stop();
     t = 0;
-    ran = true;
+    ran = false;
     note.textContent = '';
-    if (count) {
-      const run = { ...set, period: tidy(periodOf(set), 4) };
-      const last = history[history.length - 1];
-      if (!last || keys.some((key) => last[key] !== run[key])) history.push(run);
-    }
     if (reducedMotion()) { finish(count); return; }
     notifyAtEnd = count;
-    render();
     anim.start();
+    render();
   }
 
   /* -------------------------------------------------------------- render */
@@ -365,6 +372,10 @@ export default function create(spec, env) {
       const scale = (ranges.mass ? ranges.mass[1] : set.mass) * g * (ranges.length ? ranges.length[1] : set.length) * (1 - Math.cos((ranges.angle ? ranges.angle[1] : set.angle) * D2R));
       const pct = (val) => `${clamp((val / scale) * 100, 0, 100).toFixed(2)}%`;
       const joules = (val) => `${formatNumber(val, 2)} J`;
+      if (scrubRow) {
+        const angle = formatNumber(Math.abs(x) / D2R, 1);
+        scrubRow.input.setAttribute('aria-valuetext', `${secs(now)}, ${angle}° from vertical, kinetic ${joules(ke)}, potential ${joules(pe)}, total ${joules(total)}`);
+      }
       bars.ke.fills[0].style.width = pct(ke); bars.ke.value.textContent = joules(ke);
       bars.pe.fills[0].style.width = pct(pe); bars.pe.value.textContent = joules(pe);
       bars.total.fills[0].style.width = pct(ke); bars.total.fills[1].style.width = pct(pe); bars.total.value.textContent = joules(total);
@@ -421,8 +432,6 @@ export default function create(spec, env) {
       if (next.ran === false) { ran = false; t = 0; render(); return; }
       if (isStatic) { render(); return; }
       if (scrub && typeof next.time === 'number') { t = clamp(next.time, 0, windowS); ran = true; scrubbed = true; scrubRow.set(t); render(); return; }
-      const last = history[history.length - 1];
-      if (!last || keys.some((key) => last[key] !== set[key])) history.push({ ...set, period: tidy(periodOf(set), 4) });
       finish(false);
     },
     setReadOnly(val) {

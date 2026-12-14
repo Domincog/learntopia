@@ -41,6 +41,18 @@ import { play } from '../core/audio.js';
 addStyles('word-map', `
   .widget-word-map .wm-line { text-align: center; min-height: 2.8em; display: grid; align-content: center; gap: 2px; font-size: var(--fs-md); }
   .widget-word-map .wm-line small { color: var(--ink-2); font-size: var(--fs-sm); font-weight: 600; }
+  .widget-word-map .wm-list { font-size: var(--fs-sm); text-align: left; }
+  .widget-word-map .wm-list summary { cursor: pointer; font-weight: 700; padding: var(--s2) 0; min-height: 44px; }
+  .widget-word-map .wm-grid { display: grid; gap: var(--s2); grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+  .widget-word-map .wm-grid > * {
+    color: var(--ink); display: flex; gap: var(--s1); align-items: center; flex-wrap: wrap; justify-content: space-between;
+    padding: var(--s1) var(--s2); font: inherit; font-variant-numeric: tabular-nums;
+  }
+  .widget-word-map .wm-grid button {
+    cursor: pointer; background: var(--surface); border: var(--bw) solid var(--edge); border-radius: var(--r-sm); min-height: 44px;
+  }
+  .widget-word-map .wm-grid button[aria-pressed=true] { border-color: var(--blue); background: var(--blue-soft); }
+  .widget-word-map .wm-list :focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
   .widget-word-map .wm-word { cursor: pointer; outline: none; }
   .widget-word-map .wm-word:focus-visible .wm-ring { stroke: var(--focus); stroke-width: 4; opacity: 1; }
   .widget-word-map.is-readonly .wm-word { cursor: default; pointer-events: none; }
@@ -144,6 +156,25 @@ export default function create(spec, env) {
   if (!env.compact && spec.line !== false) fr.el.insertBefore(line, fr.readouts);
 
   const fmt = (v, d = 2) => formatNumber(tidy(v, 6), d);
+  const score = (v) => fmt(v, measure === 'cosine' ? 4 : 2);
+  // Close points can have overlapping tap targets on a phone. Provide
+  // the same coordinates and selections as text, including on static maps.
+  if (!isStatic) svg.setAttribute('role', 'group');
+  const list = h('div.wm-grid');
+  const choices = new Map();
+  if (!env.compact) {
+    for (const w of words) {
+      const coords = h('span');
+      const row = h(isStatic ? 'div' : 'button', h('b', w.text), coords);
+      if (!isStatic) {
+        row.type = 'button';
+        row.addEventListener('click', () => select(w.text));
+      }
+      choices.set(w.text, { row, coords });
+      list.appendChild(row);
+    }
+    fr.el.insertBefore(h('details.wm-list', h('summary', isStatic ? 'Word coordinates' : 'Choose a word by name'), list), fr.readouts);
+  }
   const marker = (group, x, y, r, attrs) => {
     const kind = group % 3;
     if (kind === 1) return s('rect', { x: x - r, y: y - r, width: 2 * r, height: 2 * r, rx: 2, ...attrs });
@@ -169,7 +200,7 @@ export default function create(spec, env) {
   function describe() {
     const st = getState();
     if (!st.selected) return '';
-    return `${measure === 'distance' ? 'Closest to' : 'Most similar to'} ${st.selected}, by ${measureWords[measure]}: ${st.neighbours.map((n) => `${n.word} ${fmt(n.value)}`).join(', ')}.`;
+    return `${measure === 'distance' ? 'Closest to' : 'Most similar to'} ${st.selected}, by ${measureWords[measure]}: ${st.neighbours.map((n) => `${n.word} ${score(n.value)}`).join(', ')}.`;
   }
 
   function draw() {
@@ -211,6 +242,14 @@ export default function create(spec, env) {
       const y = pl.sy(w.at[1]);
       const color = GROUP_COLORS[w.group % GROUP_COLORS.length];
       const isSel = w.text === selected;
+      const entry = choices.get(w.text);
+      if (entry) {
+        entry.coords.textContent = `(${fmt(w.at[0])}, ${fmt(w.at[1])})`;
+        if (!isStatic) {
+          entry.row.setAttribute('aria-pressed', String(isSel));
+          entry.row.disabled = readOnly;
+        }
+      }
       const isNear = near.has(w.text);
       const draggable = dragList.includes(w.text);
       const labelLeft = w.at[0] > range - 1.2;
@@ -261,7 +300,7 @@ export default function create(spec, env) {
     if (selected) {
       const sel = byText(selected);
       const lead = measure === 'distance' ? 'Closest to' : 'Most similar to';
-      rows.push(h('span', { html: mdInline(`${lead} **${selected}** (${fmt(sel.at[0])}, ${fmt(sel.at[1])}): ${st.neighbours.map((n) => `${n.word} ${fmt(n.value)}`).join(' · ')}`) }));
+      rows.push(h('span', { html: mdInline(`${lead} **${selected}** (${fmt(sel.at[0])}, ${fmt(sel.at[1])}): ${st.neighbours.map((n) => `${n.word} ${score(n.value)}`).join(' · ')}`) }));
       rows.push(h('small', `measured by ${measureWords[measure]}: ${measure === 'distance' ? 'smaller is closer' : 'larger is more alike'}`));
     } else if (!probe) {
       rows.push(h('small', 'Tap a word to see its closest neighbours.'));
@@ -328,6 +367,7 @@ export default function create(spec, env) {
       readOnly = !!v;
       fr.el.classList.toggle('is-readonly', readOnly);
       for (const key of Object.keys(handles)) handles[key].setEnabled(!readOnly);
+      if (!isStatic) for (const { row } of choices.values()) row.disabled = readOnly;
     },
     destroy() { for (const key of Object.keys(handles)) handles[key].destroy(); },
   };

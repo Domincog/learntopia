@@ -10,6 +10,7 @@
  *   start: 'the',                 // the text begins with this word (or words: 'the doctor said')
  *   context: 1,                   // how many previous words the model looks at: 1 or 2
  *   temperature: { min: 0, max: 2, step: 0.5, value: 1 },   // the randomness slider (false: none; a number: fixed)
+ *   restartOnTemperature: false, // true: compare draws from the same starting text
  *   maxWords: 12,                 // stop after this many words
  *   starters: true,               // show a row of words to start a new text with (or a list of words or phrases)
  *   showCorpus: true,             // show the training text, with the current word highlighted wherever it occurs
@@ -151,9 +152,8 @@ export default function create(spec, env) {
 
   const startWords = String(spec.start || vocab[0] || '').toLowerCase().split(/\s+/).filter(Boolean);
   let text = startWords.slice();
-  let modelPicks = 0;
-  let ownPicks = 0;
-  let lastAdded = null;
+  // Record each choice with the word it added so Undo reverses the count too.
+  const byModel = [];
 
   /** The context the model uses now, and the table row for it. */
   function lookup(words = text) {
@@ -183,11 +183,10 @@ export default function create(spec, env) {
   const ended = () => text[text.length - 1] === END;
   const full = () => !ended() && text.length >= maxWords;
 
-  function add(word, byModel) {
+  function add(word, automatic) {
     if (readOnly || ended() || full()) return;
     text.push(word);
-    lastAdded = word;
-    if (byModel) modelPicks += 1; else ownPicks += 1;
+    byModel.push(automatic);
     play(word === END ? 'drop' : 'tap');
     render();
     env.announce(word === END ? 'The sentence has ended.' : `Added ${word}.`);
@@ -204,9 +203,7 @@ export default function create(spec, env) {
   function restart(words) {
     if (readOnly) return;
     text = words.slice();
-    modelPicks = 0;
-    ownPicks = 0;
-    lastAdded = null;
+    byModel.length = 0;
     play('select');
     render();
     env.onChange(getState());
@@ -231,16 +228,26 @@ export default function create(spec, env) {
   if (tempDef && interactive) {
     slider = sliderRow({
       label: 'randomness', min: tempDef.min, max: tempDef.max, step: tempDef.step, value: temperature, color: 'violet',
-      onInput: (v) => { temperature = v; render(); env.onChange(getState()); },
+      onInput: (v) => {
+        if (readOnly || temperature === v) return;
+        temperature = v;
+        if (spec.restartOnTemperature && byModel.length) {
+          restart(startWords);
+          env.announce('Temperature changed. Started again with the original text.');
+          return;
+        }
+        render();
+        env.onChange(getState());
+      },
     });
     controls.append(slider.el, tempNote);
     el.appendChild(controls);
   }
   const autoBtn = button('Model picks', () => modelPick(), { icon: 'dice', variant: 'primary' });
   const undoBtn = button('Undo', () => {
-    if (readOnly || text.length <= startWords.length) return;
+    if (readOnly || !byModel.length) return;
     text.pop();
-    lastAdded = null;
+    byModel.pop();
     render();
     env.onChange(getState());
   }, { icon: 'undo', variant: 'ghost' });
@@ -344,16 +351,16 @@ export default function create(spec, env) {
     }
     const stop = readOnly || ended() || full() || !list.length;
     autoBtn.disabled = stop;
-    undoBtn.disabled = readOnly || text.length <= startWords.length;
+    undoBtn.disabled = readOnly || !byModel.length;
     againBtn.disabled = readOnly || (text.length === startWords.length && text.every((w, i) => w === startWords[i]));
     for (const { phrase, btn } of starterBtns) btn.setAttribute('aria-pressed', String(text.join(' ') === phrase));
-    void lastAdded;
   }
 
   function getState() {
     const { list, total } = options();
     const { key } = lookup();
     const sentence = text.join(' ');
+    const modelPicks = byModel.filter(Boolean).length;
     const copied = ended() && sentences.some((words) => words.join(' ') === sentence);
     const pairs = new Set();
     let repeats = false;
@@ -372,7 +379,8 @@ export default function create(spec, env) {
       ended: ended(),
       full: full(),
       modelPicks,
-      ownPicks,
+      ownPicks: byModel.length - modelPicks,
+      byModel: byModel.slice(),
       copied,
       novel: ended() && !copied,
       repeats,
@@ -390,9 +398,12 @@ export default function create(spec, env) {
       if (typeof next.temperature === 'number') { temperature = next.temperature; if (slider) slider.set(temperature); }
       if (Array.isArray(next.text)) {
         text = next.text.map((w) => String(w).toLowerCase());
-        ownPicks = Number.isInteger(next.ownPicks) ? next.ownPicks : Math.max(0, text.length - startWords.length);
-        modelPicks = Number.isInteger(next.modelPicks) ? next.modelPicks : 0;
-        if (Number.isInteger(next.modelPicks) && !Number.isInteger(next.ownPicks)) ownPicks = Math.max(0, text.length - startWords.length - modelPicks);
+        byModel.length = 0;
+        if (Array.isArray(next.byModel)) byModel.push(...next.byModel);
+        else {
+          const count = Math.max(0, text.length - startWords.length);
+          for (let i = 0; i < count; i++) byModel.push(i < (next.modelPicks || 0));
+        }
       }
       render();
     },

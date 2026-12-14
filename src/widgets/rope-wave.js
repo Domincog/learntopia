@@ -28,11 +28,11 @@
  *
  * State: { freq, amp, flick, speed, wavelength, period, frozen, sent, travelTime, pulses }
  *   wavelength — speed ÷ frequency (m);  period — 1 ÷ frequency (s)
- *   frozen     — the learner has frozen the picture
- *   sent       — a pulse with the current settings has been sent
+ *   frozen     — fixed frame (including reduced motion)
+ *   sent       — the pulse at these settings has reached the flag
  *   travelTime — time a pulse takes to cover the rope in view: length ÷ speed (s)
- *   pulses     — every pulse sent so far: [{ amp, flick, speed, travelTime }]
- * The facts always describe the current settings; they do not wait for the animation.
+ *   pulses     — completed trips so far: [{ amp, flick, speed, travelTime }]
+ * travelTime describes the current settings. Wait for sent before using it as a measurement.
  *
  * setState({ freq, amp, flick, speed, pulses }) sets the controls (and, for a pulse, shows it arrived).
  *
@@ -47,13 +47,13 @@ import { reducedMotion } from '../core/dom.js';
 
 const W = 560;
 const X0 = 44;          // the hand
-const X1 = 536;         // the far end of the rope in view
+const X1 = 525;         // the far end of the rope in view
 const TAU = Math.PI * 2;
 
 addStyles('rope-wave', `
   .widget-rope-wave .w-buttons { align-items: center; }
-  .widget-rope-wave .rw-tag { font-family: var(--font-body); font-weight: 800; font-size: 13px; fill: var(--ink-2); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
-  @media (max-width: 520px) { .widget-rope-wave .rw-tag { font-size: 17px; } }
+  .widget-rope-wave .rw-trials { margin: 0; padding-inline-start: 1.6em; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+  @media (max-width: 520px) { .widget-rope-wave .tick-label { font-size: 22px; } }
 `);
 
 export default function create(spec, env) {
@@ -78,7 +78,8 @@ export default function create(spec, env) {
   let flick = spec.flick != null ? spec.flick : 0.5;
   let speed = spec.speed != null ? spec.speed : 4;
   let t = 0;                    // simulated seconds
-  let frozen = false;
+  const manual = !pulseMode && !isStatic && reducedMotion();
+  let frozen = manual;
   let sent = false;             // pulse mode: the current settings have been sent
   let pulses = [];
   let readOnly = !!env.readOnly;
@@ -143,6 +144,8 @@ export default function create(spec, env) {
   const sliders = {};
   const ropeBtns = [];
   let goBtn = null;
+  let scrub = null;
+  const log = ropes ? h('ol.rw-trials', { 'aria-label': 'Pulse times' }) : null;
   const restart = () => {
     anim.stop();
     sent = false;
@@ -178,6 +181,23 @@ export default function create(spec, env) {
     }
     if (pulseMode) {
       goBtn = button('Send a pulse', () => send(true), { icon: 'play', variant: 'primary' });
+      if (!ropes) {
+        // Inspect an intermediate position even when motion is reduced.
+        scrub = sliderRow({ label: 'travel time', min: 0, max: travelTime(), step: 0.05, unit: 's', onInput: (v) => {
+          if (readOnly) return;
+          anim.stop();
+          t = v + flick / 2;
+          sent = v >= travelTime();
+          render();
+        } });
+        fr.controls.appendChild(scrub.el);
+      }
+    } else if (manual) {
+      if (beadAt != null) goBtn = button('Next frame', () => {
+        if (readOnly) return;
+        t += 0.125 / freq;
+        render();
+      });
     } else {
       goBtn = button('Freeze', () => {
         if (readOnly) return;
@@ -188,8 +208,9 @@ export default function create(spec, env) {
         env.onChange(getState());
       }, { icon: 'pause' });
     }
-    fr.buttons.appendChild(goBtn);
+    if (goBtn) fr.buttons.appendChild(goBtn);
     fr.el.appendChild(note);
+    if (log) fr.el.appendChild(log);
   }
 
   /* ----------------------------------------------------------- animation */
@@ -205,6 +226,7 @@ export default function create(spec, env) {
   }
   function arrive(notify) {
     sent = true;
+    if (notify) pulses.push({ amp, flick, speed, travelTime: tidy(travelTime(), 4) });
     t = pulseEnd();
     render();
     note.textContent = describe();
@@ -214,13 +236,12 @@ export default function create(spec, env) {
     if (count && readOnly) return;
     anim.stop();
     t = 0;
-    sent = true;
+    sent = false;
     note.textContent = '';
-    if (count) pulses.push({ amp, flick, speed, travelTime: tidy(travelTime(), 4) });
     if (reducedMotion()) { arrive(count); return; }
     notifyAtEnd = count;
-    render();
     anim.start();
+    render();
   }
 
   /* -------------------------------------------------------------- render */
@@ -228,6 +249,11 @@ export default function create(spec, env) {
 
   function render() {
     const A = ampPx();
+    const lambda = speed / freq;
+    // The manual control can stop between phases. Put the dots above the
+    // current crests, including one exactly on the edge of the ruler.
+    const turns = tidy(t * freq - 0.25, 11);
+    const first = (turns - Math.floor(turns)) * lambda;
     clear(gMedium); clear(gTrack); clear(gMarks);
     if (kind === 'transverse') {
       let d = '';
@@ -246,16 +272,14 @@ export default function create(spec, env) {
       }
       if (!pulseMode && (frozen || isStatic || reducedMotion())) {
         // mark the crests so that their spacing can be read off the ruler
-        const lambda = speed / freq;
-        for (let xc = (spec.crestAt || 0) % lambda; xc <= L + 1e-9; xc += lambda) {
+        for (let xc = first; xc <= L + 1e-9; xc += lambda) {
           gMarks.appendChild(s('line', { x1: X(xc), x2: X(xc), y1: MID - A, y2: RULER, stroke: 'var(--ink-3)', 'stroke-width': 1.5, 'stroke-dasharray': '3 4' }));
           gMarks.appendChild(s('circle', { cx: X(xc), cy: MID - A, r: 4, fill: 'var(--ink)' }));
         }
       }
     } else {
       // a long spring drawn as coils; each coil is displaced along the spring
-      const lambda = speed / freq;
-      const Ax = Math.min(0.34, 0.11 * lambda) * (amp / 20);
+      const Ax = Math.min(amp / 100, 0.14 * lambda);
       const coils = Math.round(L * 4);
       for (let i = 0; i <= coils; i++) {
         const x = (L * i) / coils;
@@ -270,24 +294,52 @@ export default function create(spec, env) {
       hand.setAttribute('transform', `translate(${(X0 - 12 + Ax * k * shape(0, t)).toFixed(1)} ${MID})`);
     }
 
-    const lambda = speed / freq;
     if (ro.wavelength) ro.wavelength.set(`${formatNumber(lambda, 2)} m`);
     if (ro.speed) ro.speed.set(`${formatNumber(speed, 1)} m/s`);
     if (ro.period) ro.period.set(`${formatNumber(1 / freq, 2)} s`);
     if (ro.frequency) ro.frequency.set(`${formatNumber(freq, 2)} Hz`);
     if (ro.clock) {
       const since = t - width() / (2 * speed);                // the clock starts as the top of the hump leaves the hand
-      ro.clock.set(sent && !anim.running ? `${formatNumber(travelTime(), 2)} s` : anim.running ? `${formatNumber(clamp(since, 0, travelTime()), 1)} s` : '—');
+      const secs = clamp(since, 0, travelTime());
+      ro.clock.set(sent ? `${formatNumber(travelTime(), 2)} s` : anim.running || since >= 0 ? `${formatNumber(secs, 2)} s` : '—');
+      if (scrub) {
+        scrub.set(secs);
+        const position = `Crest at ${formatNumber(secs * speed, 2)} m.`;
+        scrub.input.setAttribute('aria-valuetext', `${formatNumber(secs, 2)} s. ${position}`);
+        if (!anim.running && !sent) note.textContent = since >= 0 ? position : '';
+        scrub.setDisabled(readOnly);
+      }
+    }
+    if (log && !anim.running) {
+      clear(log);
+      log.hidden = !pulses.length;
+      for (const run of pulses.slice(-4)) {
+        const name = ropeNames[ropes.indexOf(run.speed)];
+        log.appendChild(h('li', `${name} · ${run.amp} cm in ${run.flick} s → ${run.travelTime} s`));
+      }
     }
     for (const { b, v } of ropeBtns) { b.setAttribute('aria-pressed', String(speed === v)); b.disabled = readOnly; }
     if (goBtn) {
-      goBtn.lastChild.textContent = pulseMode ? (sent && !anim.running ? 'Send another' : 'Send a pulse') : (frozen ? 'Let it run' : 'Freeze');
+      goBtn.lastChild.textContent = pulseMode ? (sent && !anim.running ? 'Send another' : 'Send a pulse') : manual ? 'Next frame' : (frozen ? 'Let it run' : 'Freeze');
       goBtn.disabled = readOnly;
     }
     if (!isStatic) {
-      svg.setAttribute('aria-label', pulseMode
-        ? `${spec.alt || 'A pulse travelling along a rope'}. Wave speed on this rope ${formatNumber(speed, 1)} metres per second.${sent && !anim.running ? ` ${describe()}` : ''}`
-        : `${spec.alt || 'A wave travelling along a rope'}. Frequency ${formatNumber(freq, 2)} hertz, amplitude ${formatNumber(amp, 0)} centimetres. Crests are ${formatNumber(lambda, 2)} metres apart.`);
+      const base = spec.alt || (pulseMode ? 'A pulse travelling along a rope.' : 'A wave travelling along a rope.');
+      if (pulseMode) {
+        svg.setAttribute('aria-label', sent ? `${base} ${describe()}` : base);
+      } else {
+        svg.setAttribute('aria-label', `${base} Frequency ${formatNumber(freq, 2)} hertz, amplitude ${formatNumber(amp, 0)} centimetres.`);
+        if (!frozen) note.textContent = '';
+        else if (beadAt != null) {
+          const along = kind === 'longitudinal';
+          const delta = shape(beadAt, t) * (along ? Math.min(amp, 14 * lambda) : amp);
+          const direction = along ? (delta > 0 ? 'right of' : 'left of') : (delta > 0 ? 'above' : 'below');
+          const place = Math.abs(delta) < 0.01 ? 'at' : `${formatNumber(Math.abs(delta), 1)} cm ${direction}`;
+          note.textContent = `${along ? 'Coil' : 'Bead'} ${place} its resting point.`;
+        } else if (first + lambda <= L + 1e-9) {
+          note.textContent = `First two crests at ${formatNumber(first, 2)} m and ${formatNumber(first + lambda, 2)} m.`;
+        }
+      }
     }
   }
 
@@ -324,7 +376,7 @@ export default function create(spec, env) {
       put('amp', next.amp, (v) => { amp = v; });
       put('flick', next.flick, (v) => { flick = v; });
       if (typeof next.speed === 'number' && (!ropes || ropes.includes(next.speed))) speed = next.speed;
-      if (typeof next.frozen === 'boolean') frozen = next.frozen;
+      if (typeof next.frozen === 'boolean') frozen = manual || next.frozen;
       if (pulseMode) {
         if (Array.isArray(next.pulses)) pulses = next.pulses.map((p) => { const sp = p.speed != null ? p.speed : speed; return { amp: p.amp != null ? p.amp : amp, flick: p.flick != null ? p.flick : flick, speed: sp, travelTime: tidy(L / sp, 4) }; });
         if (next.sent === false) { sent = false; t = 0; render(); return; }

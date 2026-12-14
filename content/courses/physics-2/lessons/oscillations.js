@@ -17,25 +17,29 @@ export default {
       id: 'hook',
       type: 'choice',
       mode: 'predict',
-      title: 'Three ideas',
+      title: 'A slower swing',
       text: `
-        Three children want their swing to take **longer** for each trip
-        there and back.
+        Three friends time a model swing, a small weight hanging from a string.
+        It starts 10° from the vertical. They want each trip there and back
+        to take **twice as long**.
 
-        - Ada swings **higher**, through a bigger arc.
-        - Ben puts on a **heavy** backpack.
-        - Cleo makes the ropes **longer**.
+        - Ada would pull it back to 20°.
+        - Ben would double the mass on the end.
+        - Cleo would use a string four times as long.
 
-        Whose idea works?
+        Whose change would come closest?
       `,
       shuffle: false,
       options: [
-        { text: 'Ada: swing higher' },
-        { text: 'Ben: add weight' },
-        { text: 'Cleo: longer ropes', correct: true },
-        { text: 'All three' },
+        { text: 'Ada’s larger angle' },
+        { text: 'Ben’s heavier weight' },
+        { text: 'Cleo’s longer string', correct: true },
+        { text: 'All three tie' },
       ],
-      explain: 'Only Cleo\'s makes a real difference. A swing is a pendulum, and the next two screens let you test all three ideas yourself.',
+      explain: `
+        Cleo’s swing takes twice as long. Ada’s does take a little longer.
+        Can you see the difference on a timer that shows hundredths of a second?
+      `,
     },
     {
       id: 'pendulum-test',
@@ -43,29 +47,40 @@ export default {
       graded: false,
       title: "Ada's and Ben's ideas",
       text: `
-        This pendulum is 1 m long. **Release it** and read its **period**: the
-        time for one full swing, there and back.
+        This pendulum is 1 m long. Press **Release**. The **period** is
+        the time for one full swing, there and back.
 
-        Then change the **mass** and release it again. Then change the
-        **release angle**.
+        1. Keep the angle fixed. Change the mass and release again.
+        2. Keep the mass fixed. Change the release angle and release again.
+
+        Compare the times in the log. If both settings changed at once,
+        how could you tell which one mattered?
       `,
       widget: { ...PEND, massRange: [0.5, 2, 0.5], angleRange: [5, 40, 5], alt: 'A pendulum 1 metre long beside a graph of its position against time. Sliders set the mass of the bob and the release angle.' },
       check: (s) => {
-        const masses = new Set(s.history.map((run) => run.mass));
-        const angles = new Set(s.history.map((run) => run.angle));
-        if (masses.size >= 2 && angles.size >= 2) return true;
+        // Use any pair of logged runs, including a return to an earlier setting.
+        function changed(vary, hold) {
+          const seen = new Map();
+          return s.history.some((run) => {
+            if (seen.has(run[hold])) return seen.get(run[hold]) !== run[vary];
+            seen.set(run[hold], run[vary]);
+            return false;
+          });
+        }
         if (!s.history.length) return 'Press **Release** to time the first swing.';
-        if (masses.size < 2) return 'Now change the mass and release it again. Does the period change?';
-        return 'Now change the release angle and release it again.';
+        const last = s.history[s.history.length - 1];
+        if (!changed('mass', 'angle')) return `Keep the angle at ${last.angle}°, change the mass from ${last.mass} kg and release again. Compare the two times.`;
+        if (!changed('angle', 'mass')) return `Keep ${last.mass} kg, change the release angle from ${last.angle}° and release again.`;
+        return true;
       },
       solution: { mass: 2, angle: 30, history: [{ mass: 1, angle: 10 }, { mass: 2, angle: 10 }, { mass: 2, angle: 30 }] },
       explain: `
-        **Mass:** no effect at all. With 0.5 kg or with 2 kg, the period is
-        1.99 s. Heavy and light things fall together, and a pendulum is a
-        kind of falling.
+        At 10°, the period is 1.99 s for both 0.5 kg and 2 kg. The heavier
+        weight feels a greater pull, but it also takes proportionally more force
+        to accelerate it. The acceleration at a given angle is the same.
 
-        **Angle:** hardly any. From 5° to 20° the period only creeps from
-        1.99 s to 2.00 s, and even at 40° it is 2.05 s.
+        From 5° to 20° the period rises from 1.99 s to 2.00 s. At 40° it
+        is 2.05 s. That small change matters for a clock.
       `,
     },
     {
@@ -106,10 +121,13 @@ export default {
       type: 'info',
       title: 'What sets the period',
       text: r`
+        For small swings in the same place, with negligible air resistance,
+        compare three changes.
+
         - **Mass:** no effect. Heavy and light **bobs** (the weight on the
           end) swing together.
         - **Angle:** hardly any, as long as the swing is small.
-        - **Length:** the one thing that counts. Four times the length gives
+        - **Length:** four times the length gives
           twice the period, and a quarter of the length gives half. The
           period goes with the **square root** of the length.
 
@@ -170,8 +188,8 @@ export default {
       type: 'info',
       title: 'The pendulum formula',
       text: r`
-        For a pendulum of length $L$ (in metres) the period $T$, in seconds,
-        is
+        For **small swings** measure the length $L$ in metres from the pivot
+        to the centre of the bob. Estimate the period $T$ in seconds with
 
         $$ T = 2\pi\sqrt{\frac{L}{g}} $$
 
@@ -189,8 +207,8 @@ export default {
         3. $T = 2 \times 3.14 \times 0.7 \approx 4.40$ s.
         :::
 
-        The formula is for **small swings**. Wide ones take a little longer,
-        as you saw.
+        For a wide swing this estimate comes out low. The real trip takes
+        a little longer.
       `,
     },
     {
@@ -211,7 +229,8 @@ export default {
         if (L !== 10) wrong.push([round2((2 * 3.14 * L) / G), r`Take the square root of $\frac{L}{g}$ before multiplying by $2\pi$.`]);
         return {
           text: r`
-            ${scene}, and swings gently.
+            ${scene}, and swings gently. Use the stated length as the distance
+            from the pivot to the centre of the swinging object.
 
             Use $T = 2\pi\sqrt{\frac{L}{g}}$ with $g = 10 \text{ m/s}^2$ to find the
             period. Take $\pi = 3.14$ and round to two decimal places.
@@ -234,11 +253,12 @@ export default {
       attempts: 8,
       title: 'A mass on a spring',
       text: `
-        Another back-and-forth: a mass bobbing on a spring. A **stiffer**
-        spring pulls back with more newtons for each metre of stretch.
+        Hang a mass from a spring, pull it down, then let go. In this model,
+        each extra centimetre of stretch adds the same amount of force.
+        A **stiffer** spring gains more force per centimetre.
 
         With 0.4 kg on a 10 N/m spring, the period is **1.26 s**.
-        **Find a setting that halves it: 0.63 s.** Try every slider.
+        **Find one setting that halves it to 0.63 s.**
       `,
       widget: { ...SPRING, massRange: [0.1, 0.4, 0.1], stiffnessRange: [10, 40, 10], pullRange: [2, 8, 2], alt: 'A mass hanging on a spring beside a graph of its position against time. Sliders set the mass, the stiffness of the spring and how far the mass is pulled down before release.' },
       check: (s) => {
@@ -264,7 +284,8 @@ export default {
         **a quarter of the mass** (0.1 kg). (Half the mass on a spring twice
         as stiff works as well.)
 
-        How far you pulled it down made no difference at all.
+        The period is also 0.63 s for 0.3 kg on 30 N/m. Divide the mass
+        by the stiffness in each solution. What do you notice?
       `,
     },
     {
@@ -277,14 +298,16 @@ export default {
 
         $$ T = 2\pi\sqrt{\frac{m}{k}} $$
 
-        Check: 0.4 kg on 10 N/m gives $2\pi\sqrt{0.04} = 2\pi \times 0.2 \approx 1.26$ s.
+        Each solution just found has $m/k = 0.01$, so $T \approx 0.63$ s.
+        For comparison, 0.4 kg on 10 N/m gives $2\pi\sqrt{0.04} = 2\pi \times 0.2 \approx 1.26$ s.
 
         - More mass is harder to accelerate: a **longer** period.
         - A stiffer spring pulls back harder: a **shorter** period.
-        - The **amplitude**, the size of the swing, is in neither formula. A
-          bigger swing has further to go but moves faster, and the two
-          cancel. That steadiness is why pendulums and springs were used to
-          run clocks.
+        - The **amplitude** is the furthest the mass moves from its rest position.
+          Release it from twice as far down. The spring pulls it back
+          twice as hard. The mass covers twice the distance at twice the
+          speed at corresponding points, so the period stays the same.
+          For a pendulum this works well only for small swings.
 
         :::example
         A mass bobs with a period of 0.9 s. On a spring **nine** times as
@@ -331,24 +354,23 @@ export default {
         [kinetic]{.green} and [potential]{.blue} energy, as in
         *Energy Never Disappears*.
 
-        **Drag the time slider** and watch them. Where is the kinetic energy
+        **Move the time slider** and watch them. Where is the kinetic energy
         greatest?
       `,
       figure: { ...PEND, angle: 30, bars: true, scrub: true, window: 4, alt: 'A pendulum with bars for its kinetic, potential and total energy. A time slider moves it through its swing.' },
       options: [
-        { text: 'At the lowest point, in the middle of the swing', correct: true },
-        { text: 'At the two ends of the swing', why: 'At each end the bob stops for an instant: no speed, so no kinetic energy. It is at its highest there, so the energy is all potential.' },
-        { text: 'Half-way between the middle and an end', why: 'There it has some of each. The kinetic bar is longest where the bob is lowest.' },
-        { text: 'It is the same everywhere', why: 'That is the *total*. The kinetic bar grows and shrinks twice in every swing.' },
+        { text: 'Passing the lowest point', correct: true },
+        { text: 'At either turning point', why: 'At an end the bob stops for an instant. Its kinetic energy is zero there.' },
+        { text: 'Halfway up either side', why: 'The bob is already slowing on its way up. Compare the green bar there and at the bottom.' },
+        { text: 'Equal throughout the swing', why: 'The total stays constant. Watch how much of that total is kinetic as the bob moves.' },
       ],
       explain: `
-        At the ends the bob is highest and for an instant at rest: all
-        **potential**. Through the middle it is lowest and fastest: all
-        **kinetic**. The total never changes, just as on the smooth track.
+        Measure height from the bottom. At either end the bob stops for
+        an instant. All its energy is potential. At the bottom it moves
+        fastest and the energy is all kinetic.
 
-        An oscillation is energy passed back and forth between two stores.
-        For a mass on a spring, they are the moving mass and the stretched
-        spring.
+        In a full swing the bob passes the bottom twice, once each way.
+        Look for two peaks in kinetic energy per period.
       `,
     },
     {
@@ -357,7 +379,7 @@ export default {
       title: 'Reading the wave',
       text: r`
         The graph beside the pendulum was a position–time graph, as in
-        *Motion & Forces*. Anything that swings draws a smooth wave.
+        *Motion & Forces*. A trip there and back traces one cycle on the graph.
 
         - **Period** $T$: the time from one peak to the **next peak**.
         - **Frequency** $f$: the number of swings each second,
@@ -372,7 +394,7 @@ export default {
         The height of a peak, here 3 cm, is the amplitude.
       `,
       figure: {
-        type: 'plot', height: 280, x: [0, 0.6], y: [-6, 6], xStep: 0.1, yStep: 2, xLabel: 'time (s)', yLabel: 'position (cm)',
+        type: 'plot', width: 400, height: 280, x: [0, 0.6], y: [-6, 6], xStep: 0.1, yStep: 2, xLabel: 'time (s)', yLabel: 'position (cm)',
         fns: [{ expr: '3*cos(2*pi*x/0.2)', color: 'blue' }],
         vlines: [{ x: 0.2, dashed: true }, { x: 0.4, dashed: true }],
         labels: [{ x: 0.1, y: -4.8, text: 'one period' }],
@@ -391,15 +413,19 @@ export default {
           ? [[0.4, 0.2, 1.2], [0.8, 0.2, 2], [1, 0.5, 3], [1.5, 0.5, 4], [2, 1, 6], [2.5, 0.5, 6], [4, 1, 10]]
           : [[0.4, 0.2, 1.2], [0.5, 0.25, 1.5], [2, 1, 6], [2.5, 0.5, 6], [4, 1, 10]]);
         const A = rng.pick([2, 3, 4, 5].filter((v) => v !== T && v !== T / 2));   // so that the amplitude cannot be mistaken for a time on the other axis
+        // A peak need not coincide with the moment the recording starts.
+        const start = xStep;
+        const next = round2(start + T);
         const f = 1 / T;
         return {
           text: ask === 'period'
             ? `This is the position–time graph of a ${what}: a smooth, repeating wave.\n\n**What is the period of the motion?**`
             : `This is the position–time graph of a ${what}: a smooth, repeating wave.\n\n**What is its frequency?** (Find the period first.)`,
           figure: {
-            type: 'plot', height: 300, x: [0, xMax], y: [-6, 6], xStep, yStep: 2, xLabel: 'time (s)', yLabel: 'position (cm)',
-            fns: [{ expr: `${A}*cos(2*pi*x/${T})`, color: 'blue' }],
-            alt: `A smooth wave-shaped graph of position against time. It starts at a peak of ${A} centimetres at time zero; the next peaks come ${num(T)} s and ${num(2 * T)} s after the start.`,
+            type: 'plot', width: 400, height: 300, x: [0, xMax], y: [-6, 6], xStep, yStep: 2, xLabel: 'time (s)', yLabel: 'position (cm)',
+            vlines: [{ x: start, dashed: true }, { x: next, dashed: true }],
+            fns: [{ expr: `${A}*cos(2*pi*(x-${start})/${T})`, color: 'blue' }],
+            alt: `A smooth wave-shaped graph of position against time. The first peak of ${A} centimetres is at ${num(start)} s. The next two peaks are at ${num(next)} s and ${num(next + T)} s.`,
           },
           answer: ask === 'period' ? T : f,
           unit: ask === 'period' ? 's' : 'Hz',
@@ -410,8 +436,8 @@ export default {
             ? ['Find two neighbouring peaks and read off their times.']
             : ['Find two neighbouring peaks and read off the time between them: that is the period.', r`Then $f = \frac{1}{T}$.`],
           explain: ask === 'period'
-            ? `One peak is at 0 s and the next at ${num(T)} s, so one full swing takes ${num(T)} s.`
-            : r`The peaks are ${num(T)} s apart, so $T = ${num(T)}$ s and $f = \frac{1}{${num(T)}} = ${num(f)}$ Hz.`,
+            ? `One peak is at ${num(start)} s and the next at ${num(next)} s. One full swing takes ${num(next)} − ${num(start)} = ${num(T)} s.`
+            : r`The time between peaks is $T = ${num(next)} - ${num(start)} = ${num(T)}$ s and $f = \frac{1}{${num(T)}} = ${num(f)}$ Hz.`,
         };
       },
     },
@@ -429,27 +455,27 @@ export default {
           { place: 'a huge imaginary planet where $g$ is $40 \\text{ m/s}^2$', gNew: 40, mult: 0.5, weaker: false },
         ]);
         const ratio = w.weaker ? G / w.gNew : w.gNew / G;
+        const operation = w.weaker ? 'multiply' : 'divide';
         const answer = round2(T * w.mult);
         return {
           text: `
             On Earth, a pendulum takes **${T} s** for each small swing. It is
             taken to ${w.place}. (On Earth, take $g = 10 \\text{ m/s}^2$.)
 
-            **What is its period there?** For comparison: gravity 9 times
-            weaker would make the period $\\sqrt{9} = 3$ times longer.
+            **What is its period there?** The string and bob stay the same.
           `,
           answer,
           unit: 's',
           wrong: [
-            [round2(w.weaker ? T * ratio : T / ratio), `Gravity is ${num(ratio)} times ${w.weaker ? 'weaker' : 'stronger'}, but the period goes with the square root of that.`],
+            [round2(w.weaker ? T * ratio : T / ratio), `Apply the square root before using the factor ${num(ratio)} to scale the time.`],
             [T, 'Gravity is what pulls the bob back towards the middle. Change it, and the timing changes.'],
-            [round2(T / w.mult), w.weaker ? 'Weaker gravity pulls the bob back more gently, so each swing takes longer, not less long.' : 'Stronger gravity pulls the bob back harder, so each swing takes less long, not longer.'],
+            [round2(T / w.mult), w.weaker ? 'Weaker gravity pulls the bob back more gently. Expect a longer period.' : 'Stronger gravity pulls the bob back harder. Expect a shorter period.'],
           ],
           hints: [
             r`In $T = 2\pi\sqrt{\frac{L}{g}}$ only $g$ changes.`,
-            `Gravity there is ${num(ratio)} times ${w.weaker ? 'weaker' : 'stronger'}. The square root of ${num(ratio)} is ${num(Math.sqrt(ratio))}.`,
+            `At the same length, ${operation} the old value of L/g by ${num(ratio)}. The square root of ${num(ratio)} is ${num(Math.sqrt(ratio))}.`,
           ],
-          explain: r`Gravity there is $\frac{${w.weaker ? G : w.gNew}}{${w.weaker ? w.gNew : G}} = ${num(ratio)}$ times ${w.weaker ? 'weaker' : 'stronger'}, so $\frac{L}{g}$ is ${num(ratio)} times ${w.weaker ? 'bigger' : 'smaller'} and its square root ${num(Math.sqrt(ratio))} times ${w.weaker ? 'bigger' : 'smaller'}. The period is $${T} ${w.weaker ? r`\times` : r`\div`} ${num(Math.sqrt(ratio))} = ${num(answer)}$ s.`,
+          explain: r`The change in gravity means we ${operation} $\frac{L}{g}$ by $\frac{${w.weaker ? G : w.gNew}}{${w.weaker ? w.gNew : G}} = ${num(ratio)}$. For the period, ${operation} by $\sqrt{${num(ratio)}} = ${num(Math.sqrt(ratio))}$. The period is $${T} ${w.weaker ? r`\times` : r`\div`} ${num(Math.sqrt(ratio))} = ${num(answer)}$ s.`,
         };
       },
     },
@@ -468,14 +494,14 @@ export default {
         { text: 'A pendulum: heavier bob', bucket: 2, why: 'The mass of the bob does not appear in the pendulum formula. Heavy and light bobs swing together.' },
         { text: 'A spring: pulled further before release', bucket: 2, why: 'Further to go, but faster on the way: the period of a spring does not depend on the amplitude.' },
       ],
-      explain: r`Pendulum: $T = 2\pi\sqrt{\frac{L}{g}}$, so only length and gravity count. Spring: $T = 2\pi\sqrt{\frac{m}{k}}$, so only mass and stiffness count. The size of the swing is in neither.`,
+      explain: r`Pendulum: $T = 2\pi\sqrt{\frac{L}{g}}$, for small swings. Spring: $T = 2\pi\sqrt{\frac{m}{k}}$, so only mass and stiffness count. The size of the swing is in neither.`,
     },
   ],
   recap: [
     r`The **period** $T$ is the time for one full swing. The **frequency** $f = \frac{1}{T}$ counts swings per second, in hertz.`,
     r`Pendulum, small swings: $T = 2\pi\sqrt{\frac{L}{g}}$. Four times the length, twice the period. The mass does not matter.`,
     r`Mass on a spring: $T = 2\pi\sqrt{\frac{m}{k}}$. More mass is slower, a stiffer spring is quicker.`,
-    'The amplitude hardly matters. Energy swaps between kinetic and potential, and the position–time graph is a smooth wave.',
+    'A pendulum passes its lowest point twice each period. Each time the kinetic energy reaches its maximum.',
   ],
-  next: 'Next: join a row of oscillators together, and the motion starts to travel.',
+  next: 'How can a pulse travel across a rope when each part just moves up and down?',
 };

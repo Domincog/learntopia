@@ -144,9 +144,11 @@ function baseline(spec, env) {
 
     const tall = data[values.indexOf(high)].label;
     const short = data[values.indexOf(low)].label;
-    roLooks.set(st.looks == null ? `${short} has no bar left at all` : `${tall} looks ${formatNumber(st.looks, 2)}× as tall`);
+    const looks = st.looks == null ? `${short} has no bar left at all` : `${tall} looks ${formatNumber(st.looks, 2)}× as tall`;
+    roLooks.set(looks);
     roTruly.set(st.truly == null ? '—' : `${formatNumber(st.truly, 2)}× as large`);
-    svg.setAttribute('aria-label', `${spec.alt ? `${spec.alt} ` : ''}Bar chart: ${data.map((d) => `${d.label} ${withUnit(d.value)}`).join(', ')}. The axis starts at ${withUnit(base)}, so the ${tall} bar is drawn ${st.looks == null ? 'infinitely many' : formatNumber(st.looks, 1)} times as tall as the ${short} bar.`);
+    const ratio = spec.readouts === false || compact ? '' : ` ${looks}.`;
+    svg.setAttribute('aria-label', `${spec.alt ? `${spec.alt} ` : ''}Bar chart: ${data.map((d) => `${d.label} ${withUnit(d.value)}`).join(', ')}. The axis starts at ${withUnit(base)}.${ratio}`);
   }
 
   draw();

@@ -16,6 +16,7 @@
  *   lock: ['w1', 'w2'],                       // knobs that are shown but cannot be moved (lock all three: no knobs)
  *   line: true,                               // false: only the examples (no neuron, no knobs)
  *   formula: true,                            // show the live weighted sum
+ *   outline: [[1, 4], [4, 5], [3, 1]],     // optional triangle joining data points
  *   probe: { x: 6, y: 5, drag: true },        // a test point; its score is worked out live
  * }
  *
@@ -129,6 +130,10 @@ export default function create(spec, env) {
   const boundary = s('line', { stroke: 'var(--ink)', 'stroke-width': 4, 'stroke-linecap': 'round', 'clip-path': clip });
   const gRings = s('g');
   const gPts = s('g');
+  if (spec.outline) {
+    const points = spec.outline.map(([x, y]) => `${pl.sx(x)},${pl.sy(y)}`).join(' ');
+    svg.appendChild(s('polygon', { points, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2.8, 'stroke-dasharray': '8 5' }));
+  }
   svg.append(boundary, gRings, gPts);
 
   const rings = pts.map((p) => {
@@ -152,7 +157,7 @@ export default function create(spec, env) {
       const snap = spec.probe.snap || 0.5;
       probeHandle = handle(svg, {
         color: 'pink', shape: 'square', r: 9, label: 'Test point. Drag it to see its score change.',
-        keyStep: snap * Math.sqrt(pl.kx * pl.ky),     // one arrow press = one snap step, across or up
+        keyStep: snap * pl.kx, keyStepY: snap * pl.ky,
         onMove: (px, py) => {
           if (readOnly) return;
           const nx = tidy(clamp(snapTo(pl.ux(px), snap), xWin[0], xWin[1]));
@@ -253,7 +258,7 @@ export default function create(spec, env) {
     if (probe) {
       const px = pl.sx(probe.x);
       const py = pl.sy(probe.y);
-      if (probeHandle) { probeHandle.set(px, py); probeHandle.setLabel(`${xName} ${num(probe.x)}, ${yName} ${num(probe.y)}`); } else { probeMark.setAttribute('x', px - 8.5); probeMark.setAttribute('y', py - 8.5); probeMark.setAttribute('transform', `rotate(45 ${px} ${py})`); }
+      if (probeHandle) { probeHandle.set(px, py); probeHandle.setLabel(`${xName} ${num(probe.x)}, ${yName} ${num(probe.y)}${showLine ? `, score ${num(score(probe.x, probe.y))}` : ''}`); } else { probeMark.setAttribute('x', px - 8.5); probeMark.setAttribute('y', py - 8.5); probeMark.setAttribute('transform', `rotate(45 ${px} ${py})`); }
       const sc = score(probe.x, probe.y);
       probeLabel.textContent = showLine ? `score ${num(sc)}` : (spec.probe.label || '?');
       if (!showLine) probeLabel.setAttribute('class', 'fig-label-lg');
@@ -272,7 +277,7 @@ export default function create(spec, env) {
       } else {
         formula.innerHTML = `${general}<small>the neuron says “${classes[1]}” when the score is above 0</small>`;
       }
-      svg.setAttribute('aria-label', `${spec.alt ? spec.alt + ' ' : ''}Neuron: ${signed(st.w1, true)} times ${xName} ${signed(st.w2)} times ${yName} ${signed(st.b)}. ${correct} of ${pts.length} examples are on the right side of its line.`);
+      svg.setAttribute('aria-label', `${spec.alt ? spec.alt + ' ' : ''}Neuron: ${signed(st.w1, true)} times ${xName} ${signed(st.w2)} times ${yName} ${signed(st.b)}. ${correct} of ${pts.length} examples are classified correctly.`);
     }
   }
 

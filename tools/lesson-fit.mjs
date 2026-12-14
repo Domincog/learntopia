@@ -144,6 +144,294 @@ async function editPython(fontScale) {
   await page.locator('.player-bottom[data-state="correct"]').waitFor({ timeout: 3000 });
 }
 
+async function hingeGap() {
+  await openStep('neural-networks', 'activation-functions', 'more-hinges');
+  const lab = page.locator('.widget-relu-builder');
+  const slider = lab.locator('input[type=range]');
+  await slider.press('Home');
+  for (let i = 1; i < 9; i++) await slider.press('ArrowRight');
+  assert.match(await lab.locator('.w-readouts').innerText(), /0\.113/);
+  await slider.press('ArrowRight');
+  assert.match(await lab.locator('.w-readouts').innerText(), /0\.096/);
+  assert.match(await lab.locator('svg[aria-label]').first().getAttribute('aria-label'), /gap .*0\.096/);
+  await page.locator('.player-primary').tap();
+  assert.equal(await page.locator('.player-bottom').getAttribute('data-state'), 'correct');
+}
+
+async function attentionMask() {
+  await openStep('neural-networks', 'attention', 'stacking');
+  const lab = page.locator('.widget-attention-grid');
+  await fits('.widget-attention-grid table');
+  const rows = lab.locator('tbody tr');
+  const toggle = lab.getByRole('button', { name: /Block later tokens/ });
+  const masked = await rows.allTextContents();
+  assert.match(masked[0], /the1——/);
+  assert.match(masked[1], /river0\.110\.89—/);
+  await toggle.tap();
+  const visible = await rows.allTextContents();
+  assert.equal(visible[2], masked[2], 'the final token can already see all tokens');
+  assert.ok(!visible[0].includes('—') && !visible[1].includes('—'));
+  await lab.getByRole('button', { name: 'the', exact: true }).tap();
+  await toggle.tap();
+  assert.deepEqual(await rows.allTextContents(), masked);
+  assert.match(await lab.locator('.ag-line').innerText(), /the 0\.5 · river blocked · bank blocked/);
+}
+
+async function stopTraining() {
+  await openStep('neural-networks', 'training-in-practice', 'validation');
+  const lab = page.locator('.widget-loss-curves');
+  const graphs = lab.locator('.lc-panels svg');
+  assert.equal(await graphs.count(), 2);
+  await fits('.lc-panels svg', 170);
+  const [loss, fit] = await graphs.evaluateAll((svgs) => svgs.map((svg) => svg.getBoundingClientRect().toJSON()));
+  assert.ok(loss.bottom <= fit.top + 1, 'stack the charts on a phone');
+  const epoch = lab.locator('input[type=range]');
+  await epoch.press('Home');
+  for (const [n, expected] of [[67, '0.1705'], [68, '0.1691']]) {
+    await epoch.evaluate((el, value) => {
+      el.value = value;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }, n);
+    const desc = await graphs.first().getAttribute('aria-label');
+    assert.ok(desc.includes(`Epoch ${n}.`) && desc.includes(expected) && !desc.includes('epoch 80'), desc);
+    assert.ok((await lab.locator('.w-readouts').innerText()).includes(expected));
+  }
+  await page.locator('.player-primary').tap();
+  assert.equal(await page.locator('.player-bottom').getAttribute('data-state'), 'correct');
+}
+
+async function networkNumbers() {
+  await openStep('neural-networks', 'backpropagation', 'forward');
+  const net = page.locator('.widget-backprop-net');
+  const input = net.locator('.bn-ask input');
+  const details = net.locator('.bn-values');
+  await details.locator('summary').tap();
+  await fits('.bn-values dl > div');
+  const desc = await net.locator('svg[role=img]').first().getAttribute('aria-label');
+  assert.match(desc, /Weight x₂ → B: −3/);
+  assert.doesNotMatch(desc, /Score of A:/);
+  assert.equal(await details.locator('dd').count(), 12); // 2 inputs, target and 9 parameters
+  await details.locator('summary').tap();
+  await fits('.bn-context');
+  for (const [index, answer] of [2, 2, -1, 0, 3, 1].entries()) {
+    const label = await input.getAttribute('aria-label');
+    assert.ok(!(await details.locator('dt').allTextContents()).includes(label), `${label} leaked before submission`);
+    assert.equal(await details.locator('dd').count(), 12 + index);
+    await input.fill(String(answer));
+    await input.press('Enter');
+    assert.ok((await details.locator('dt').allTextContents()).includes(label), `${label} missing after submission`);
+  }
+  await page.locator('.player-bottom[data-state="correct"]').waitFor({ timeout: 3000 });
+}
+
+async function softmaxTrials() {
+  await openStep('neural-networks', 'scores-to-probabilities', 'loss-explore');
+  const lab = page.locator('.widget-softmax-bars');
+  const sliders = lab.locator('input[type=range]');
+  const cat = sliders.first();
+  const dog = sliders.last();
+  await cat.press('End');
+  await dog.press('Home');
+  assert.equal(await lab.locator('.sb-prob').first().innerText(), '0.997482');
+  await cat.press('Home');
+  await dog.press('End');
+  assert.equal(await lab.locator('.sb-prob').first().innerText(), '0.000045');
+  const readings = await lab.locator('.w-readouts').innerText();
+  assert.match(readings, /10\.003/);
+  assert.match(readings, /\b0\.003/);
+  await page.locator('.player-primary').tap();
+  assert.equal(await page.locator('.player-bottom').getAttribute('data-state'), 'correct');
+}
+
+async function greedyLoop() {
+  await openStep('ai', 'predicting-words', 'no-randomness');
+  const panel = page.locator('.widget-next-word');
+  const slider = panel.locator('input[type=range]');
+  const text = panel.locator('.w-nw-text');
+  const pick = panel.getByRole('button', { name: 'Model picks' });
+  await pick.tap();
+  await slider.press('Home');
+  assert.equal(await text.innerText(), 'the');
+  assert.equal(await panel.locator('button.w-nw-bar').count(), 0);
+  await pick.tap();
+  await panel.getByRole('button', { name: 'Undo' }).tap();
+  for (let n = 0; n < 7; n++) await pick.tap();
+  assert.equal(await text.innerText(), 'the cat sat on the cat sat on');
+  assert.ok(await pick.isDisabled());
+  await page.locator('.player-primary').tap();
+  assert.equal(await page.locator('.player-bottom').getAttribute('data-state'), 'correct');
+}
+
+async function compareRates() {
+  await openStep('ai', 'learning-by-descent', 'choose-rate');
+  const lab = page.locator('.widget-descent-lab');
+  const slider = lab.locator('input[type=range]');
+  const step = lab.getByRole('button', { name: 'Take a step' });
+  const figure = lab.locator('svg[aria-label]').first();
+  await slider.press('Home');
+  for (let n = 0; n < 9; n++) await slider.press('ArrowRight');
+  assert.equal(await slider.inputValue(), '0.5');
+  await step.tap();
+  assert.ok(await step.isDisabled());
+  assert.match(await figure.getAttribute('aria-label'), /Weight 4, error 0,.*after 1 step\./);
+  // An old success must not be credited to the divergent rate.
+  await slider.press('End');
+  await slider.press('ArrowLeft');
+  assert.equal(await slider.inputValue(), '1.05');
+  assert.match(await figure.getAttribute('aria-label'), /Weight 1\.5, error 6\.25,.*after 0 steps/);
+  await step.tap();
+  assert.match(await figure.getAttribute('aria-label'), /Weight 6\.75, error 7\.56,.*after 1 step\./);
+  await page.locator('.player-primary').tap();
+  assert.equal(await page.locator('.player-bottom').getAttribute('data-state'), 'wrong');
+}
+
+async function statisticalCharts() {
+  await page.setViewportSize(phone);
+  await openStep('statistics', 'misleading-data', 'drawn-ratio');
+  const bar = page.locator('.widget-axis-trick svg').first();
+  assert.doesNotMatch(await bar.getAttribute('aria-label'), /times as tall|looks|×/);
+  await openStep('inference', 'confidence-intervals', 'meaning');
+  const chart = page.locator('.widget-interval-rain');
+  await fits('.widget-interval-rain .ir-summary');
+  assert.equal(await chart.locator('.ir-tally').innerText(), '94 of 100 contain the true mean');
+  // Three endpoints in this fixed series used to be outside the chart.
+  // The variable-width version must also fit the widest, smallest-sample run.
+  const counts = await chart.evaluate(async (el) => {
+    const { default: create } = await import('/src/widgets/interval-rain.js');
+    const { makeRng } = await import('/src/core/rng.js');
+    const visible = (root) => {
+      const rect = root.querySelector('clipPath rect');
+      const y = rect.y.baseVal.value;
+      const h = rect.height.baseVal.value;
+      return [...root.querySelectorAll('g[clip-path] line')].filter((line) =>
+        [line.y1, line.y2].every((p) => p.baseVal.value >= y && p.baseVal.value <= y + h)).length;
+    };
+    const rain = create({
+      mean: 40, sd: 12, n: 16, levels: [68, 95, 99.7], start: 100, y: [30, 50],
+    }, { rng: makeRng(123) });
+    const out = [visible(el), visible(rain.el)];
+    rain.setState({ level: 99.7 });
+    out.push(visible(rain.el));
+    return out;
+  });
+  assert.deepEqual(counts, [100, 100, 100]);
+
+  // A 0.1-point step is about a pixel wide on this screen.
+  await openStep('inference', 'errors-and-power', 'threshold-drag');
+  const adjust = page.locator('.pw-adjust');
+  const more = adjust.getByRole('button', { name: /Increase/ });
+  const less = adjust.getByRole('button', { name: /Decrease/ });
+  await more.tap();
+  await less.tap();
+  assert.equal(await adjust.locator('output').textContent(), 'Threshold 3.3 points');
+  for (let i = 0; i < 14; i++) await more.press('Enter');
+  assert.equal(await adjust.locator('output').textContent(), 'Threshold 4.7 points');
+  await page.locator('.player-primary').tap();
+  await page.locator('.player-bottom[data-state="correct"]').waitFor({ timeout: 3000 });
+  assert.ok(await less.isDisabled() && await more.isDisabled());
+
+  await openStep('inference', 'forking-paths', 'p-hack');
+  const tiles = page.locator('button.mt-tile');
+  assert.equal(await tiles.count(), 20);
+  assert.ok(await tiles.evaluateAll((buttons) => buttons.every((b) => {
+    const box = b.getBoundingClientRect();
+    return box.height >= 44 && box.width >= 44 && parseFloat(getComputedStyle(b).fontSize) >= 14 &&
+      box.left >= 0 && box.right <= innerWidth && b.scrollWidth <= b.clientWidth + 1;
+  })), 'room for legible outcomes and a finger');
+  const mood = page.getByRole('button', { name: /^Mood, Women/ });
+  await mood.press('Space');
+  assert.match(await mood.innerText(), /0\.026/);
+  await page.getByRole('button', { name: 'Start again', exact: true }).tap();
+  assert.doesNotMatch(await mood.innerText(), /0\.026/);
+  await mood.tap();
+  assert.match(await mood.getAttribute('aria-label'), /0\.026, significant/);
+  assert.match(await page.locator('.widget-many-tests .w-readouts').innerText(), /2 of 20/);
+}
+
+async function plotWithTouch() {
+  await page.setViewportSize(phone);
+  await openStep('statistics', 'correlation', 'plot-day');
+  const point = page.locator('.widget-scatter-fit .w-handle');
+  await point.evaluate((el) => el.closest('svg').scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const position = () => point.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+  });
+  const start = await position();
+  await point.press('ArrowRight');
+  await point.press('ArrowUp');
+  assert.match(await point.getAttribute('aria-valuetext'), /26, ice creams sold 75$/);
+  const oneStep = await position();
+  await point.press('ArrowLeft');
+  await point.press('ArrowDown');
+
+  // Real touch input matters. Mouse drags and dispatchEvent both missed
+  // a pointercancel midway up the graph when the page started scrolling.
+  const session = await page.context().newCDPSession(page);
+  const send = (type, ...touchPoints) => session.send('Input.dispatchTouchEvent', { type, touchPoints });
+  try {
+    await send('touchStart', start);
+    for (let i = 1; i <= 6; i++) {
+      await send('touchMove', {
+        x: start.x + (oneStep.x - start.x) * i / 3,
+        y: start.y + (oneStep.y - start.y) * i,
+      });
+    }
+    await send('touchEnd');
+  } finally {
+    await session.detach();
+  }
+  assert.match(await point.getAttribute('aria-valuetext'), /28, ice creams sold 200$/);
+}
+
+async function waveMeasurements() {
+  // A reduced-motion learner needs to see the passage and the overlap,
+  // including what happens before the final frame.
+  await page.setViewportSize(phone);
+  await openStep('physics-2', 'waves', 'teach-pulse');
+  const rope = page.locator('.widget-rope-wave');
+  const slider = rope.getByRole('slider');
+  await slider.press('Home');
+  for (let i = 0; i < 30; i++) await slider.press('ArrowRight');
+  assert.match(await slider.getAttribute('aria-valuetext'), /1\.5 s.*6 m/);
+  await openStep('physics-2', 'waves', 'watch-bead');
+  const forward = rope.getByRole('button', { name: 'Next frame' });
+  const positions = new Set();
+  for (let i = 0; i < 8; i++) {
+    await forward.tap();
+    positions.add(await rope.locator('.w-hint').innerText());
+  }
+  assert.ok([...positions].some((s) => s.includes('above')));
+  assert.ok([...positions].some((s) => s.includes('below')));
+  await openStep('physics-2', 'waves', 'medium-test');
+  const diagram = rope.getByRole('img');
+  assert.doesNotMatch(await diagram.getAttribute('aria-label'), /metres per second|m\/s/);
+  const pulse = rope.getByRole('button', { name: /^Send/ });
+  await pulse.tap();
+  await rope.getByRole('button', { name: 'tight rope' }).tap();
+  await pulse.tap();
+  assert.match(await rope.locator('.rw-trials').innerText(), /firm .*3 s\s+tight .*2 s/);
+  await page.locator('.player-primary').tap();
+  assert.equal(await page.evaluate(() => window.__lemmaPlayer.debug.current().state), 'correct');
+
+  await openStep('physics-2', 'superposition', 'pulses');
+  const pair = page.locator('.widget-wave-adder');
+  for (const sign of ['crest', 'trough']) {
+    if (sign === 'trough') await pair.getByRole('button', { name: 'B is a trough' }).tap();
+    await pair.getByRole('button', { name: /^Play/ }).tap();
+    const during = await pair.getByRole('slider').getAttribute('aria-valuetext');
+    assert.match(during, sign === 'crest' ? /2 s, .* 40 cm/ : /2 s, .* 0 cm/);
+    await pair.getByRole('button', { name: 'Show finish' }).tap();
+    assert.match(await pair.locator('.w-hint').innerText(), /A is on the right and pulse B on the left/);
+  }
+  await openStep('physics-2', 'superposition', 'fret');
+  assert.doesNotMatch(await page.locator('.widget-standing-wave svg').first().getAttribute('aria-label'), /hertz/i);
+  await openStep('physics-2', 'light', 'teach-bend-rule');
+  const ray = page.locator('.widget-light-ray');
+  await ray.getByRole('slider').last().press('End');
+  assert.match(await ray.innerText(), /all reflected/);
+}
+
 try {
   for (const fontScale of [1, 1.3]) {
     await page.goto(base + 'robots.txt');
@@ -164,6 +452,13 @@ try {
     await openStep('aptitude', 'analogies-relationships', 'interact-analogy-grid');
     await fits('.lg-board');
     await fits('.lg-cell', 36);
+    await compareRates();
+    await greedyLoop();
+    await hingeGap();
+    await softmaxTrials();
+    await networkNumbers();
+    await stopTraining();
+    await attentionMask();
     await openStep('ai', 'predicting-words', 'read-the-bars');
     await fits('.w-nw-track', 100);
     await openStep('sleep-mind', 'why-sleep', 'cut-night');
@@ -305,6 +600,31 @@ try {
   await page.keyboard.press('ArrowDown');
   assert.ok(await cells.nth(12).evaluate((el) => document.activeElement === el));
   await solve();
+  await openStep('physics', 'position-and-velocity', 'match-target');
+  const cart = page.locator('.widget-motion-graph svg').first();
+  assert.match(await cart.getAttribute('aria-label'), /0 s, 0 m.*2 s, 4 m.*4 s, 4 m.*6 s, 10 m.*8 s, 2 m/);
+
+  // A graph-only figure has no road end at 60 m. The old line fell
+  // short of the labelled point on trips covering 70 m. Check both
+  // signs of velocity too, using the actual SVG geometry in Chromium.
+  const gaps = await page.evaluate(async () => {
+    const { default: create } = await import('/src/widgets/ramp-roll.js');
+    return [[4, 4, 5], [24, -4, 5], [-10, 2, 4], [-2, -1, 4]].map(([v0, a, duration]) => {
+      const points = [{ t: 0, v: v0 }, { t: duration, v: v0 + a * duration }];
+      const graph = create({
+        scene: 'none', static: true, v0, a, duration, points,
+        vMin: v0 < 0 ? -12 : 0, vMax: v0 < 0 ? 0 : 28,
+      }, {});
+      const path = graph.el.querySelector('svg path');
+      const end = path.getPointAtLength(path.getTotalLength());
+      const last = Array.from(graph.el.querySelectorAll('svg circle')).at(-1);
+      return Math.hypot(end.x - last.cx.baseVal.value, end.y - last.cy.baseVal.value);
+    });
+  });
+  assert.ok(gaps.every((gap) => gap < 0.1), `Line must reach marked velocity, gaps ${gaps}`);
+  await waveMeasurements();
+  await plotWithTouch();
+  await statisticalCharts();
   assert.deepEqual(errors, []);
   console.log('Lesson controls fit at both font sizes. Rotation kept keyboard focus and selection.');
 } finally {

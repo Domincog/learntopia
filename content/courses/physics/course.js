@@ -17,34 +17,34 @@ export default {
   level: 'Beginner',
   color: 'green',
   cover: 'motion',
-  description: 'Drive carts, drop balls, launch projectiles and crash things together in simulations you control. Make a prediction first, then compare it with what happens on screen.',
+  description: 'Can a cart speed up while its velocity graph slopes down? Predict a trip, a fall or a collision. Try it in the simulation and check your prediction against the measurements.',
   outcomes: [
     'Read velocity and acceleration from motion graphs',
     'Predict how forces change motion, using Newton\'s first and second laws',
-    'Aim a projectile by treating its sideways and vertical motion separately',
-    'Follow energy as it changes between kinetic, potential and heat',
+    'Predict where a ball lands from its horizontal and vertical motion',
+    'Account for kinetic, gravitational potential and thermal energy',
     'Use conservation of momentum to work out what happens in a collision',
   ],
   chapters: [
     {
       title: 'Describing motion',
       lessons: [
-        { id: 'position-and-velocity', title: 'Where and How Fast', summary: 'A position–time graph is not a picture of the path. Its slope is the velocity.', minutes: 14 },
-        { id: 'acceleration', title: 'Speeding Up', summary: 'Acceleration is how fast velocity changes, and everything falls with the same one.', minutes: 13 },
+        { id: 'position-and-velocity', title: 'Where and How Fast', summary: 'Use a graph to tell when a cyclist turned back and how fast she rode.', minutes: 15 },
+        { id: 'acceleration', title: 'Speeding Up', summary: 'A cart speeds up while its velocity falls. Which way is it travelling?', minutes: 14 },
       ],
     },
     {
       title: 'Explaining motion',
       lessons: [
-        { id: 'forces-newton', title: 'Pushes and Pulls', summary: 'A net force changes velocity. No net force, no change: not even slowing down.', minutes: 14 },
-        { id: 'projectiles', title: 'Aim High', summary: 'A flying ball makes two motions at once, and neither one affects the other.', minutes: 14 },
+        { id: 'forces-newton', title: 'Pushes and Pulls', summary: 'Can two forces balance while a crate is moving downwards?', minutes: 15 },
+        { id: 'projectiles', title: 'A Ball in Flight', summary: 'How can two kicks at different angles land in the same place?', minutes: 14 },
       ],
     },
     {
       title: 'What is conserved',
       lessons: [
-        { id: 'energy', title: 'Energy Never Disappears', summary: 'Trade height for speed and back again, and see where friction puts the rest.', minutes: 15 },
-        { id: 'momentum', title: 'Collisions', summary: 'Carts stick, bounce and stop dead, yet the total momentum never changes.', minutes: 13 },
+        { id: 'energy', title: 'Energy Never Disappears', summary: 'Predict whether a coaster can clear the next hill, with and without friction.', minutes: 15 },
+        { id: 'momentum', title: 'Collisions', summary: 'Find the velocity of two carts that stick together. What changes if they bounce apart?', minutes: 14 },
       ],
     },
   ],

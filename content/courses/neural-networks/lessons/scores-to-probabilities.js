@@ -18,7 +18,7 @@ const CLASS_SETS = [
   { what: 'A fruit sorter', names: ['ripe', 'unripe', 'rotten'] },
 ];
 
-const LN2 = 0.693;
+const LN2 = 0.69315;
 
 export default {
   id: 'scores-to-probabilities',
@@ -36,19 +36,19 @@ export default {
         |:-:|:-:|:-:|
         | 2 | 1 | −1 |
 
-        We would rather have **probabilities**: chances written as numbers between 0 and 1, so that
-        0.25 is a chance of 25%. Together they must add up to 1.
-        **Which recipe would give sensible ones?**
+        We want a **probability** for each label. A probability of 0.25 means a 25% chance.
+
+        **Which rule gives all three labels a positive chance, keeps their order and gives a total of 1?**
       `,
       columns: 1,
       options: [
-        { text: 'Divide each score by the sum of the three scores' },
-        { text: 'Give 1 to the highest score and 0 to the others' },
-        { text: 'Raise 2 to the power of each score, then divide each result by their total', correct: true },
+        { text: 'Divide each raw score by the sum of all three scores.' },
+        { text: 'Give the top label a probability of 1 and each other label 0.' },
+        { text: 'Raise 2 to each score and divide each power by their sum.', correct: true },
       ],
       explain: r`
-        Dividing by the sum, $2 + 1 - 1 = 2$, gives fox a "probability" of $-0.5$: nonsense.
-        All-or-nothing throws away the fact that dog was not far behind.
+        Dividing by the sum, $2 + 1 - 1 = 2$, would give fox $-0.5$, outside the probability range.
+        Giving everything to cat would leave both other labels at zero.
 
         Powers fix both problems. A power of 2 is always positive, even for a negative score
         ($2^{-1} = 0.5$), and a higher score always gives a larger number. The next screen shows why.
@@ -125,7 +125,7 @@ export default {
       attempts: 6,
       title: 'Aim for 0.8',
       text: `
-        The same recipe, live. Each row shows a score, 2 to that power, and its share of the total.
+        Each bar shows one label’s probability. The numbers below it show the score and 2 raised to that score.
 
         **Set the three scores so that “cat” gets a probability of exactly 0.8.**
       `,
@@ -138,8 +138,8 @@ export default {
         if (Math.abs(p - 0.8) < 1e-9) return true;
         if (s.scores[1] !== s.scores[2]) return `Cat has ${show(p, 3)}. With different scores for dog and fox, no whole-number score for cat lands exactly on 0.8. Give dog and fox the same score first.`;
         return p < 0.8
-          ? `Cat has ${show(p, 3)}: not enough. Widen the gap between cat's score and the other two.`
-          : `Cat has ${show(p, 3)}: too much. Narrow the gap between cat's score and the other two.`;
+          ? `Cat has ${show(p, 3)}. Raise the cat score or lower both other scores together.`
+          : `Cat has ${show(p, 3)}. Lower the cat score or raise both other scores together.`;
       },
       solution: { scores: [3, 0, 0] },
       hints: [
@@ -159,10 +159,7 @@ export default {
       type: 'info',
       title: 'Softmax',
       text: r`
-        This recipe is called **softmax**: "soft", because the winner does not take everything. It
-        just gets the most. Real networks use one different ingredient: instead of 2 they raise the
-        number $e \approx 2.718$ to each score. (That choice makes the slopes that training needs
-        come out simplest. Everything you have seen works the same way.)
+        The usual **softmax** rule uses $e \approx 2.718$ as the base. Replacing 2 with $e$ changes the size of the shares. It keeps their order.
 
         $$ \text{probability} = \frac{e^{\text{score}}}{\text{total}} $$
 
@@ -185,8 +182,7 @@ export default {
       type: 'fill',
       title: 'The same with e',
       text: r`
-        Now the real thing. The scores are **cat 2, dog 1, fox 0**, and here are the powers of $e$
-        you need, rounded to 2 decimal places:
+        Use **cat 2, dog 1, fox 0** and the table of powers of $e$ rounded to two decimal places.
 
         ${table(8)}
 
@@ -236,10 +232,10 @@ export default {
 
             ${table(12)}
 
-            **What is the probability of “${set.names[which]}”?** Give 2 decimal places.
+            **What is the probability of “${set.names[which]}”?** Round to 2 decimal places.
           `,
           answer,
-          tolerance: 0.01,
+          tolerance: 0.005,
           wrong: slips,
           hints: [
             `Look up $e^{\\text{score}}$ for all three scores and add them: that is the total.`,
@@ -258,7 +254,7 @@ export default {
         const k = rng.pick([2, 3, 5, 10]);
         const after = scores.map((v) => (up ? v + k : v - k));
         return {
-          title: 'Raise them all',
+          title: 'Shift all the scores',
           text: `
             A classifier (a network that sorts things into classes) gives three classes the scores **${scores.map((v) => show(v)).join(', ')}**.
 
@@ -277,7 +273,7 @@ export default {
             ${up ? 'Adding' : 'Taking away'} ${k} ${up ? 'multiplies' : 'divides'} every power by the same number, $e^{${k}}$. Each power and the total
             change by the same factor, so every share stays as it was.
 
-            Softmax listens to the **differences** between scores. A score of ${show(after[0])} means nothing by itself.
+            A single score of ${show(after[0])} is insufficient to work out its probability. We need the **differences** between scores.
           `,
         };
       },
@@ -286,15 +282,13 @@ export default {
       id: 'temperature',
       type: 'interact',
       attempts: 6,
-      title: 'Turn the temperature',
+      title: 'How hot is enough?',
       text: `
-        Adding to every score does nothing. **Dividing** every score by the same number does a great deal.
-        That number is called the **temperature**, $T$.
+        After “the” in the five-sentence model, the counts for cat, dog, mat and rug were 4, 3, 2 and 1. We chose scores that produce those same shares at temperature 1.
 
-        These are scores for the word after “the” in the toy language model of *How AI Learns*.
-        At $T = 1$ you get the familiar chances: cat 0.4, dog 0.3, mat 0.2, rug 0.1.
+        Before taking powers, divide each score by a positive **temperature** T. Lower T to see how much of the bar “cat” takes.
 
-        Slide $T$ right down and watch “cat”. Then **find a temperature at which “rug” gets at least 0.2.**
+        **Find the smallest setting that gives “rug” a probability of at least 0.2.** The labels show rounded values.
       `,
       widget: {
         type: 'softmax-bars', classes: AFTER_THE.map(([word]) => word), scores: AFTER_THE_SCORES, base: 'e',
@@ -303,18 +297,15 @@ export default {
       },
       check: (s) => {
         const rug = s.probs[3];
-        // judged on the two decimals the bars show, so that a displayed "0.2" is never refused
-        if (Math.round(rug * 100) >= 20) return true;
-        if (s.temperature < 1) return `At a temperature of ${show(s.temperature)}, “rug” is down to ${show(rug, 3)}: low temperatures favour the front-runner. Go the other way, above 1.`;
-        return `At a temperature of ${show(s.temperature)}, “rug” has ${show(rug, 3)}. Higher temperatures even things out more: keep going.`;
+        if (rug >= 0.2) return s.temperature === 3.8 || 'The chance is high enough. Test a lower setting to find the first one that works.';
+        return `At ${show(s.temperature)} the probability of “rug” is about ${show(rug, 3)}. Try a higher temperature.`;
       },
-      solution: { temperature: 4 },
-      hints: ['A temperature above 1 shrinks every score, and so every gap between scores. Smaller gaps mean more even shares.'],
-      explain: r`
-        At $T = 4$ “rug” is up to 0.2, and with ever higher temperatures all four head for 0.25.
-        At $T = 0.2$ “cat” takes 0.79, and as $T$ approaches 0 it takes everything.
+      solution: { temperature: 3.8 },
+      hints: ['A larger temperature shrinks the gaps between scores, so the rarest word gets a larger share.'],
+      explain: `
+        At 3.6 the chance of “rug” is about 0.198. At 3.8 it reaches about 0.201. More heat makes these shares approach 0.25 each. Their order stays the same.
 
-        Through all of it, the order of the four words never changed.
+        At a temperature of 0.2, “cat” takes about 0.788. In the first course our app used “0” as a shortcut for choosing the highest score. Dividing by zero would have no meaning.
       `,
     },
     {
@@ -322,7 +313,7 @@ export default {
       type: 'info',
       title: 'What the temperature does',
       text: r`
-        Softmax listens to the gaps between the scores, and dividing every score by $T$ changes every gap.
+        Dividing every score by a positive temperature $T$ divides each gap by $T$ as well.
 
         :::example Two scores, 4 and 2, worked with powers of 2
         | $T$ | scores ÷ $T$ | powers | shares |
@@ -332,63 +323,73 @@ export default {
         | 0.5 | 8, 4 | 256, 16 | 0.94, 0.06 |
         :::
 
-        - **Above 1** the gaps shrink, so the shares even out.
-        - **Below 1** the gaps stretch, so the leader pulls further ahead.
+        - **Above 1**, unequal scores get closer, so their shares even out.
+        - **Below 1**, nonzero gaps grow, so the leader pulls further ahead.
         - Dividing by a positive number never changes which score is highest.
 
-        This is the “randomness” slider of *How AI Learns*, and the temperature setting of a
-        chatbot: **one number that divides the scores before softmax**.
+        Equal scores stay equal. If every score starts the same, changing temperature leaves all the probabilities unchanged.
       `,
     },
     {
       id: 'temperature-effects',
       type: 'fill',
       review: true,
-      text: `
-        A language model divides every score by a temperature before softmax turns the scores into probabilities.
+      keyboard: 'full',
+      gen: (rng) => {
+        const low = rng.int(-3, 3);
+        const high = low + rng.pick([0, 2, 4, 6]);
+        const [a, b] = rng.shuffle([low, high]);
+        const shift = rng.int(1, 6);
+        const t = rng.pick([0.5, 2]);
+        const gap = (high - low) / t;
+        const change = low === high ? 'unchanged' : t > 1 ? 'closer together' : 'further apart';
+        const option = (word, yes) => yes ? `*${word}` : word;
+        return {
+          text: `
+            There are two possible tokens. A has score **${show(a)}**, B has score **${show(b)}**. Start at temperature 1.
 
-        **Complete the three statements.**
-      `,
-      template: `
-        A temperature **above 1** makes the probabilities [[*more even|more lopsided|exactly as before]].
+            Add **${shift}** to both scores, then divide each new score by temperature **${t}** before applying softmax.
 
-        A temperature **below 1** makes them [[more even|*more lopsided|exactly as before]].
+            Find the size of the final score gap. Compare the probabilities with the original ones.
+          `,
+          template: `Final gap [[${gap}]]
 
-        Whatever the temperature, the most likely token [[*stays the most likely|can be overtaken]].
-      `,
-      explain: 'Softmax responds to the gaps between scores. Dividing by a number above 1 shrinks every gap, so the shares even out. Dividing by a number below 1 stretches every gap, so the leader pulls further ahead. Dividing by a positive number never changes which score is highest.',
+            Probabilities [[${['closer together', 'further apart', 'unchanged'].map((name) => option(name, name === change)).join('|')}]]
+
+            More likely now [[${option('A', a > b)}|${option('B', b > a)}|${option('tie', a === b)}]]`,
+          hints: ['The gap is the larger score minus the smaller. Adding the same number to both cannot change it.', 'A smaller gap makes the two probabilities more equal. Check for a tie.'],
+          explain: `After both changes A scores ${show((a + shift) / t)} and B scores ${show((b + shift) / t)}. The gap goes from ${high - low} to ${gap}. ${low === high ? 'The scores are still tied, so both probabilities stay at 0.5.' : `The probabilities move ${change}. ${a > b ? 'A' : 'B'} still has the larger score.`}`,
+        };
+      },
     },
     {
       id: 'loss-explore',
       type: 'interact',
       attempts: 6,
-      title: 'How wrong was that?',
-      text: r`
-        To train a network you need **one number** that says how bad a prediction was.
+      title: 'Compare a good prediction with a bad one',
+      text: `
+        The photo shows a **cat**. The loss measures how much probability the model gives that answer. A smaller loss means the model assigned more probability to “cat”.
 
-        This photo really is a cat. Under the bars is the usual measure, the **loss**: it looks only
-        at the probability the network gave to the right answer.
+        1. **Get the loss below 0.1.** The lab keeps your lowest result.
+        2. Then make the model confidently wrong. **Finish with the loss above 5.**
 
-        First make the loss smaller than 0.1. Then do the opposite:
-        **make the network confidently wrong, with a loss above 5.**
+        The fox score stays at zero. Adjust cat and dog.
       `,
       widget: {
-        type: 'softmax-bars', classes: ['cat', 'dog', 'fox'], scores: [0, 0, 0], base: 'e', sliders: [0, 1], range: { min: -4, max: 6, step: 0.5 }, target: 0,
+        type: 'softmax-bars', classes: ['cat', 'dog', 'fox'], scores: [0, 0, 0], base: 'e', sliders: [0, 1], range: { min: -4, max: 6, step: 0.5 }, target: 0, compareLoss: true,
         alt: 'Three rows for cat, dog and fox, with cat marked as the right answer. Sliders set the scores for cat and dog, and the loss is shown under the bars.',
       },
       check: (s) => {
+        if (!(s.lowestLoss < 0.1)) return 'Start with the correct answer. Raise the cat score above the other two until the loss is below 0.1.';
         if (s.loss > 5) return true;
-        if (s.loss < 0.1) return `That is the confident-and-right corner: a loss of only ${show(s.loss)}. Now the opposite: push a wrong answer's score far above cat's.`;
-        return `The loss is ${show(s.loss)}: cat still has a probability of ${show(s.probs[0], 4)}. For a loss above 5 that has to fall below 0.0067. Lower cat's score and raise dog's.`;
+        return `Your lowest loss is ${show(s.lowestLoss, 3)}. Now lower the cat score and raise the dog score until the current loss exceeds 5.`;
       },
-      solution: { scores: [-4, 6, 0] },
-      hints: ['The loss only looks at cat’s share. To make it tiny, the other shares have to swallow nearly everything.'],
-      explain: r`
-        With three equal scores, cat gets $\frac{1}{3}$ and the loss is about 1.1. Confident and right:
-        close to 0. Confident and **wrong**: 5, 8, 10… there is no upper limit.
+      solution: { bestScores: [6, -4, 0], scores: [-4, 6, 0] },
+      hints: ['First try making cat much more likely than dog. Then give dog the advantage by swapping their scores.'],
+      explain: `
+        Three equal scores give cat a probability of one third and a loss of about 1.1.
 
-        The loss does not just count mistakes. It asks **how much probability the right answer got**,
-        and it comes down hard on a network that put nearly all of it on a wrong one.
+        With scores 6 for cat and −4 for dog, the model gives cat more than 99% and the loss falls below 0.01. Swap those scores and the loss exceeds 10. The label of the photo never changed.
       `,
     },
     {
@@ -412,13 +413,12 @@ export default {
         is six halvings, so the loss is $6 \times 0.693 \approx 4.16$.
         :::
 
-        This is the "error" in the training loop of *How AI Learns*: "the lower its chance, the
-        bigger the error".
+        The graph’s point stops at 0.01. As the probability approaches zero the loss keeps increasing. There’s no finite value of $-\ln(0)$.
       `,
       figure: {
         type: 'plot', x: [0, 1], y: [0, 5], xStep: 0.25, yStep: 1, xLabel: 'probability of the right answer', yLabel: 'loss',
         fns: [{ expr: '-ln(x)', color: 'green', from: 0.004, to: 1 }],
-        points: [{ id: 'P', x: 0.5, on: 0, drag: 'x', snap: 0.01, color: 'orange' }],
+        points: [{ id: 'P', x: 0.5, xMin: 0.01, on: 0, drag: 'x', snap: 0.01, color: 'orange' }],
         readouts: [{ label: 'probability', expr: 'Px', digits: 2 }, { label: 'loss', expr: 'f0(Px)', digits: 2, color: 'green' }],
         alt: 'The loss plotted against the probability given to the right answer. It is zero at a probability of 1 and climbs ever more steeply as the probability approaches zero. A point can be dragged along the curve.',
       },
@@ -433,29 +433,29 @@ export default {
         const answer = roundTo(crossEntropy(p), 2);
         const scene = rng.pick([
           'A network that reads handwritten digits is shown a 7.',
-          'A language model is shown a sentence with its last word hidden.',
+          'A language model predicts a hidden final token.',
           'A network that sorts photos is shown a picture of a fox.',
         ]);
         return {
           text: r`
             ${scene} It gives the right answer a probability of **${num(p, 5)}**.
 
-            The cross-entropy loss for a probability of 0.5 is $-\ln(0.5) \approx ${LN2}$, and each
-            further halving of the probability adds another ${LN2}.
+            Use $\ln(2) \approx ${LN2}$ if you work by halving.
 
-            **What is the loss here?** Give 2 decimal places.
+            **What is the cross-entropy loss for this prediction?** Round to 2 decimal places.
           `,
           answer,
-          tolerance: 0.03,
+          tolerance: 0.005,
           wrong: [
             [roundTo(1 - p, 2), 'That is the probability it gave to all the wrong answers together. The loss is minus the natural logarithm of the probability of the right one.'],
             [roundTo((k - 1) * LN2, 2), `Count the halvings from 1, not from 0.5: 1 → 0.5 is the first of ${k}.`],
           ],
           hints: [
+            'The loss is minus the natural logarithm of the probability assigned to the correct answer. Each halving adds ln(2).',
             `How many times must 1 be halved to reach ${num(p, 5)}?`,
             r`$${num(p, 5)} = 1 \div 2^{${k}}$: that is ${k} halvings, so the loss is $${k} \times ${LN2}$.`,
           ],
-          explain: r`$${num(p, 5)}$ is 1 halved ${k} times. Each halving adds ${LN2}, so the loss is $${k} \times ${LN2} \approx ${num(answer)}$. (Directly: $-\ln(${num(p, 5)}) = ${num(crossEntropy(p), 3)}$.)`,
+          explain: r`$${num(p, 5)}$ is 1 halved ${k} times. Each halving adds about ${LN2}, so the loss is about $${k} \times ${LN2} \approx ${num(answer)}$. (Using logs gives $-\ln(${num(p, 5)}) \approx ${num(crossEntropy(p), 3)}$.)`,
         };
       },
     },
@@ -465,8 +465,7 @@ export default {
       type: 'choice',
       title: 'Why not squared error?',
       text: r`
-        The delivery-time model was trained on **squared error**: the miss, squared. For a
-        classifier the miss would be $1 - p$, where $p$ is the probability given to the right answer.
+        The delivery-time model was trained on **squared error**: the miss, squared. For this comparison use only the right class, with a miss of $1 - p$ where $p$ is its predicted probability.
 
         | $p$ | squared error $(1 - p)^2$ | cross-entropy $-\ln p$ |
         |:-:|:-:|:-:|
@@ -474,42 +473,39 @@ export default {
         | 0.1 | 0.81 | 2.30 |
         | 0.001 | 0.998 | 6.91 |
 
-        **What do the last two rows show?**
+        **From 0.1 to 0.001, how do these two losses change?**
       `,
       columns: 1,
       options: [
-        { text: 'Squared error hardly tells “wrong” from “confidently, badly wrong”. Cross-entropy charges three times as much for the second', correct: true },
-        { text: 'The two measures always agree on which prediction is worse, so it makes no difference which one is used', why: 'They do agree on the order. But training follows the size of the loss and its slope, and those differ a great deal: 0.81 against 0.998, and 2.30 against 6.91.' },
-        { text: 'Squared error punishes confident mistakes harder, because it squares them', why: 'Look at the last row: the squared error is stuck just below 1, its ceiling. Cross-entropy has reached 6.91 and keeps climbing.' },
+        { text: 'Squared error roughly triples. Cross-entropy increases by less than 0.2.', why: 'Compare 0.81 with 0.998 in the squared-error column.' },
+        { text: 'Both losses grow by a factor of 100 as the probability drops by a factor of 100.', why: 'Divide each final loss by its previous value. Neither ratio is 100.' },
+        { text: 'Squared error rises by 0.188. Cross-entropy roughly triples.', correct: true },
       ],
-      explain: r`
-        Squared error on a probability can never exceed 1, so, plotted against the scores, its curve goes flat exactly where the
-        network is most wrong, and a flat curve gives gradient descent almost no slope to follow.
-        Cross-entropy has no ceiling: the worse the mistake, the stronger the push.
+      explain: `
+        The squared error increases by 0.998 − 0.81 = 0.188. The cross-entropy ratio is 6.91 ÷ 2.30, about 3.
 
-        That, in one sentence, is why classifiers and language models are trained with
-        cross-entropy and not with squared error.
+        For training, the slope with respect to the **score** matters. Hold the other scores fixed and push the correct score far below them. This squared loss flattens near 1. The cross-entropy loss keeps rising with a slope close to −1 with respect to that score. That gives gradient descent a useful direction even on a very wrong prediction.
       `,
     },
     {
       id: 'truths',
       type: 'multi',
       review: true,
-      text: 'A network with a softmax output is trained with cross-entropy loss. **Which statements are true?**',
+      text: 'A classifier uses softmax on three finite scores and a single correct label. Which statements describe its predictions and cross-entropy loss?',
       options: [
-        { text: 'The probabilities it puts out are all positive and add up to 1', correct: true },
-        { text: 'Adding the same number to every score leaves the probabilities unchanged', correct: true },
-        { text: 'The loss for one example depends only on the probability given to the right answer', correct: true },
-        { text: 'A negative score gives a negative probability', why: 'e raised to a negative power is small but still positive: e⁻¹ is about 0.37.' },
-        { text: 'The loss can never be larger than 1', why: 'That is squared error on a probability. Cross-entropy is −ln(p), which grows without limit as p approaches 0.' },
+        { text: 'The three probabilities add up to 1 before rounding.', correct: true },
+        { text: 'A negative score gives a negative probability.', why: 'Raising e to a negative power gives a positive number less than 1.' },
+        { text: 'Shifting all scores equally preserves the loss.', correct: true },
+        { text: 'Halving the correct probability doubles the loss.', why: 'The loss increases by about 0.693. The increase is additive.' },
+        { text: 'With all three scores equal, the loss exceeds 1.', correct: true },
       ],
-      explain: 'Softmax: raise e to each score and take shares, so everything is positive and sums to 1, and only the gaps between scores count. Cross-entropy: minus the natural logarithm of the right answer’s share, from 0 (certain and right) upwards without limit.',
+      explain: 'With equal scores the correct label gets one third. The loss is ln(3), about 1.10. Shifting all the scores keeps each probability, hence the loss, unchanged.',
     },
   ],
   recap: [
     '**Softmax** turns scores into probabilities: raise e to each score, then divide by the total. The results are positive and add up to 1.',
     'Only the gaps between scores matter. Adding the same amount to every score changes nothing.',
-    'Dividing the scores by a **temperature** evens the probabilities out (above 1) or sharpens them (below 1).',
+    'A positive **temperature** above 1 makes unequal probabilities more even. Below 1 it sharpens the distribution. Ties stay tied.',
     '**Cross-entropy loss** is −ln(probability of the right answer): near 0 when confident and right, large without limit when confident and wrong.',
   ],
   next: 'Next: the loss is one number at the far end of the network. How does every weight find out which way to move?',

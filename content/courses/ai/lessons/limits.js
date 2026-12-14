@@ -8,80 +8,60 @@ export default {
       id: 'hook',
       type: 'choice',
       mode: 'predict',
-      title: 'A book that does not exist',
+      title: 'Can you use that quotation?',
       text: `
-        You ask a chatbot for three books on the history of tea. It answers at once: three titles, each with an author and a year.
+        A chatbot cites a real book on the history of tea. The exact words of a quotation sound right and the page number looks plausible.
 
-        You look them up. Two are real. The third does not exist, although its title sounds just like a real book.
-
-        **What is the most likely explanation?**
+        **Which check would justify quoting the line with that page number?**
       `,
       options: [
-        { text: 'It produced a likely-looking title, and nothing in it checks whether the book is real', correct: true },
-        { text: 'It wanted to give you a fuller list' },
-        { text: 'The book has been removed from its database' },
-        { text: 'It made a typing mistake in a real title' },
+        { text: 'Confirm the book and author in a library catalogue' },
+        { text: 'Find those words on that page in the edition you cite', correct: true },
+        { text: 'Ask another chatbot to reproduce the line and page' },
+        { text: 'Find the same idea in a review of a different edition' },
       ],
-      explain: `
-        A language model is trained to continue text plausibly. “Three books, each with title, author and year” has a very predictable shape,
-        and the model fills that shape with likely words. Usually the likely words are also true. When they are not, you get a fluent, confident, false statement.
-
-        This is often called a **hallucination**. No intention is involved, and no database either: the model is doing exactly what it was trained to do.
-      `,
+      explain: 'The catalogue establishes that the book exists. The page in that edition can establish the wording, attribution and page number. Read the surrounding lines to make sure the quotation means what the chatbot claimed.',
     },
     {
       id: 'likely-is-not-true',
       type: 'info',
-      title: 'Likely is not the same as true',
+      title: 'How can a convincing answer be wrong?',
       text: `
-        Think back to the training loop: hide the next token, predict it, nudge the weights.
-        At no point does anything ask *“is this true?”* Only: *“is this what the text said next?”*
+        A language model can learn how references are written. That helps it produce a plausible title, a reference and even a page number. Predicting the next token does not require opening a book. A made-up reference is one example of a **hallucination**, an answer that presents invented information as fact.
 
-        For facts that turn up again and again in the training text, the likely continuation *is* the true one.
-        “The capital of France is …” will be followed by “Paris”.
+        Even a familiar claim can be wrong if many people repeat the same mistake. Match the check to the claim.
 
-        The trouble starts where the truth is rare, exact, or missing from the text: a page number, a reference, the digits of a long sum,
-        anything that happened after the training text was collected.
-        The model still writes something, in the same assured style.
+        - For a quotation, open the named edition.
+        - For a long sum, repeat the calculation from its inputs.
+        - For a result announced after the training text was collected, look for a dated record.
 
-        :::warn
-        How confident a reply sounds tells you nothing about whether it is right.
-        :::
+        Search and calculators can help. Check what the tool actually retrieved or calculated.
       `,
     },
     {
       id: 'where-errors-cluster',
       type: 'bucket',
       review: true,
-      text: `
-        A language model answers from its weights alone, with no search and no calculator.
-
-        **Which replies can you usually take as they are, and which should you check before relying on them?**
-      `,
-      buckets: ['Usually fine', 'Check before relying on it'],
+      text: 'A chatbot has drafted a museum newsletter. **Choose the check that would settle each claim before publication.**',
+      buckets: ['Open the cited work', 'Recalculate', 'Get a current record'],
       items: [
-        { text: 'The capital of Japan', bucket: 0, why: 'This fact appears in countless texts, always the same. The likely answer and the true answer coincide.' },
-        { text: 'Why the sky is blue', bucket: 0, why: 'A standard explanation, written out thousands of times in the training text.' },
-        { text: 'What a common English word means', bucket: 0, why: 'Everyday word meanings are about as well covered by text as anything can be.' },
-        { text: 'The page number of a quotation', bucket: 1, why: 'An exact detail that appears rarely, if at all. The model will still produce a number that looks right.' },
-        { text: 'Five papers on a narrow topic, with links', bucket: 1, why: 'References and links are written the same way as everything else: as likely-looking text. Some may not exist.' },
-        { text: 'The result of yesterday’s match', bucket: 1, why: 'Training text ends at some date. Anything after it is simply not in the weights.' },
-        { text: '48,317 × 9,274', bucket: 1, why: 'Predicting likely digits is not the same as calculating. Long sums often come out slightly wrong.' },
+        { text: 'The curator used these exact words in a memoir', bucket: 0, why: 'Compare the quoted words with the memoir and read the surrounding passage.' },
+        { text: 'Average cost per visitor, from verified totals', bucket: 1, why: 'Divide total cost by the number of visitors for the same period.' },
+        { text: 'This weekend’s public opening hours', bucket: 2, why: 'Check the museum’s current timetable for that date, including exceptions.' },
+        { text: 'The total price for 18 tickets at the listed rate', bucket: 1, why: 'Multiply the applicable rate by 18 and check any fees or discounts.' },
+        { text: 'The discovery is illustrated on page 37 of a 1996 report', bucket: 0, why: 'Open that report and edition, then check the page and caption.' },
+        { text: 'The lift is back in service today', bucket: 2, why: 'Look for today’s access notice, or confirm directly with the museum.' },
       ],
-      explain: `
-        Common knowledge that appears thousands of times usually comes out right. Exact details, narrow topics, recent events and long calculations are where errors cluster.
-
-        Many chat products can now run a web search or a calculator on the side, which helps with exactly these cases. The model on its own cannot.
-      `,
+      explain: 'A working link establishes that a page exists. The record has to support the particular claim. For a derived number, check both the inputs and the arithmetic.',
     },
     {
       id: 'what-the-text-says',
       type: 'fill',
-      title: 'What the text says, the model says',
+      title: 'Which words followed each job title?',
       text: `
-        Here is a model like the one you built, trained on six sentences. This one looks **two** words back.
+        This small model uses the previous **two words** and counts the continuations in six invented sentences.
 
-        Switch between the two starts and read the bars.
+        Switch between the two starts. A word missing from the bars has a count of zero in that row.
       `,
       figure: {
         type: 'next-word',
@@ -101,18 +81,13 @@ export default {
     {
       id: 'teach-skew',
       type: 'info',
-      title: 'Lopsided in, lopsided out',
+      title: 'A missing example',
       text: `
-        After “the doctor said”, this model gives “he” a chance of 75%.
-        Is that a fact about doctors? No. It is a fact about **these six sentences**.
+        After “the doctor said”, this model gives “he” a chance of 75%. That tells us something precise about **these six sentences**. We can count three such continuations out of four.
 
-        A model learns whatever patterns its training data contain: the useful ones, and also the skews, stereotypes and gaps.
-        It cannot tell which is which. Nobody wrote a rule, nothing was looked up, and the model holds no opinion.
-        It only makes some continuations more likely than others.
+        Now add two sentences beginning “the doctor said she”. The chance of “he” falls to 3 out of 6, or 50%. Nothing about the profession changed.
 
-        :::key
-        Lopsided examples in, lopsided predictions out. Programmers have an old phrase for this: *garbage in, garbage out*.
-        :::
+        Models can pick up stereotypes. In a large neural network, a difference in the output can have several causes, including the wording of the prompt, training examples and later adjustments. Even many replies to one prompt cannot tell us the original counts.
       `,
       figure: {
         type: 'next-word',
@@ -127,36 +102,33 @@ export default {
       type: 'choice',
       review: true,
       text: `
-        A large language model completes “The engineer said that …” with “he” far more often than with “she”.
+        A researcher runs the same prompt, “The engineer said that …”, 100 times with the same settings. The chatbot continues with “he” 78 times, “she” 18 times and other words four times.
 
-        **What does that tell you?**
+        **Which claim do these observations support?**
       `,
       options: [
-        { text: 'In its training text, engineers were mostly called “he”, and the model reproduces the pattern', correct: true },
-        { text: 'It has looked up how many engineers are men', why: 'It has no such step. It predicts likely text, and “likely” is decided by the text it was trained on.' },
-        { text: 'A programmer wrote a rule about engineers', why: 'Nobody writes rules like that into a language model. The pattern was absorbed from the training text.' },
-        { text: 'It believes that women cannot be engineers', why: 'A model has no beliefs. It has weights that make some continuations more likely than others.' },
+        { text: '78% of engineers use the pronoun “he”.', why: 'This experiment sampled text. It did not survey engineers.' },
+        { text: 'In these runs “he” appeared more often than “she”.', correct: true },
+        { text: '78% of the training references to engineers used “he”.', why: 'The counts come from the replies. Recovering a training frequency would require examining the training text.' },
+        { text: 'The same proportions apply to another wording of the prompt.', why: 'The experiment used one wording. Repeat it with a range of prompts before extending the conclusion.' },
       ],
       explain: `
-        The model reproduces a pattern of its training text. Lopsided examples in, lopsided predictions out.
+        These 100 observations describe the replies to one prompt. To investigate a possible stereotype, repeat the comparison with different names and job titles. Include cases where the text gives the answer and cases where there is too little information.
 
-        It matters most when predictions feed decisions about people. In 2018, Reuters reported that Amazon had dropped an experimental tool for rating job applications.
-        Trained on ten years of past applications, most of them from men, it had learned to mark down CVs containing the word “women’s”.
+        If this system helps to write job descriptions, examine what applicants actually see. A count by itself cannot establish the cause or the effect on readers.
       `,
     },
     {
       id: 'never-miss',
       type: 'interact',
       graded: false,
-      title: 'A model that never misses',
+      title: 'Fit ten harvests',
       text: `
-        A different limit now, and a small model to watch it in.
+        In a simulation, ten tomato plants get different amounts of water. A model predicts the harvest in kilograms from litres per week. Two adjustable numbers give a straight line. Each extra one allows a more flexible curve.
 
-        Ten tomato plants got different amounts of water. A model predicts the harvest from the water.
-        You decide how many weights it has: 2 make a straight line, and every extra weight lets the curve bend more.
-        For each setting, training finds the curve with the lowest error.
+        The lab fits each curve by minimising the mean squared error on these ten plants. The plot shows 0 to 10 kg. Predictions beyond that range still count.
 
-        **Make the training error as small as you can.**
+        **Find the model with zero training error.** Look at what the curve predicts between the dots.
       `,
       widget: tomatoLab({
         reveal: false, weights: { value: 2 },
@@ -164,21 +136,13 @@ export default {
       }),
       check: (s) => s.trainError < 0.05 || `The training error is still ${s.trainError}. Give the model more weights.`,
       solution: { weights: 10, tried: [2, 3, 4, 5, 6, 7, 8, 9, 10] },
-      explain: `
-        Ten weights, ten plants: the curve passes through every single point. Training error: zero.
-
-        A perfect model? Look at what the curve does *between* the points.
-      `,
+      explain: 'With ten weights the curve passes through every training point. Between them it makes large swings. We can check those predictions with more plants.',
     },
     {
       id: 'which-model',
       type: 'choice',
       mode: 'predict',
-      text: `
-        Twelve more plants are measured. The model has never seen them.
-
-        **Which model will predict these new plants best?**
-      `,
+      text: 'We have twelve more harvests from the simulation. **Which curve do you predict will make the smallest mean squared error on those plants?**',
       shuffle: false,
       columns: 1,
       options: [
@@ -186,57 +150,56 @@ export default {
         { text: '3 weights', correct: true, figure: tomatoLab({ reveal: false, weights: { value: 3 }, alt: 'A gentle arch that follows the rise and fall but misses most points by a little.' }) },
         { text: '10 weights', figure: tomatoLab({ reveal: false, weights: { value: 10 }, alt: 'A wildly wiggling curve that passes through all ten points.' }) },
       ],
-      explain: 'There is one way to find out: test each model on plants it was not trained on.',
+      explain: 'This is a prediction. Compare each curve against the same twelve new harvests to find out.',
     },
     {
       id: 'fresh-data',
       type: 'interact',
       attempts: 6,
-      title: 'Test it on fresh data',
+      title: 'Choose a model on fresh harvests',
       text: `
-        Press **“Reveal fresh data”**. The diamonds are the twelve new plants. No model was trained on them.
+        Press “Reveal fresh data”. The diamonds mark twelve plants that were left out of training. Use them as **validation data** to select a model. The dashed line on the lower chart tracks this error.
 
-        **Find the number of weights that gives the smallest error on fresh data.**
+        **Compare 2, 3 and 10 weights. Leave the slider at the setting with the lowest error on the fresh data.**
       `,
       widget: tomatoLab({
-        weights: { value: 10 },
+        errorMax: 10, weights: { value: 10 },
         alt: 'The tomato model with a button that reveals twelve fresh examples and their error.',
       }),
       check: (s) => {
         if (!s.revealed) return 'Press “Reveal fresh data” first.';
+        const missing = [2, 3, 10].filter((n) => !s.tried.includes(n));
+        if (missing.length) return `Compare the curves at ${missing.join(' and ')} weights too. Look at the error on fresh data.`;
         if (s.weights === s.best) return true;
         return s.weights > s.best
-          ? 'With this many weights, the curve chases the scatter of the ten training plants, and the fresh plants show it up. Try fewer weights.'
-          : 'This model is too stiff to follow the bend in the data. It misses the training plants and the fresh ones alike. Try more weights.';
+          ? 'The dashed curve is lower to the left of this setting. Try fewer weights.'
+          : 'A straight line misses the bend in both sets. Try more weights.';
       },
       solution: { weights: 3, revealed: true, tried: [2, 3, 4, 5, 6, 7, 8, 9, 10] },
       hints: [
         'Slide through every setting and watch the dashed line in the lower chart.',
         'The dashed line is lowest at 3 weights.',
       ],
-      explain: `
-        As weights are added, the training error only ever goes down. The error on fresh data falls at first, then **turns back up**.
-        It is lowest at 3 weights.
-      `,
+      explain: 'For these plants, moving from two to three weights reduces both errors. Increasing the number further lowers the training error but raises the validation error. Three weights win here.',
     },
     {
       id: 'teach-overfitting',
       type: 'info',
-      title: 'Overfitting',
+      title: 'What did we use each plant for?',
       text: `
-        Here are the errors you just saw, for three of the models.
+        These errors are the average squared misses, measured in squared kilograms.
 
-        | Weights | Training error | Error on fresh data |
-        |:-------:|:--------------:|:-------------------:|
+        | Weights | Training | Validation |
+        |:-------:|:--------:|:----------:|
         | 2 | 2.46 | 2.93 |
         | 3 | 0.46 | 0.77 |
         | 10 | 0.00 | 8.91 |
 
-        - **2 weights: too simple.** A straight line cannot follow the bend. It does badly on both.
-        - **10 weights: overfitting.** The model has memorised its ten training plants, accidents and all, instead of the pattern behind them
-          (more water helps, up to a point). The sign is a tiny training error next to a large error on fresh data.
+        **Underfitting.** Two weights miss the bend. Both errors are high compared with three weights.
 
-        Data kept aside for checking are called **test data**. A model is only as good as its error on data it was not trained on.
+        **Overfitting.** Ten weights let the curve follow chance variations in these ten plants. The training error reaches zero while the validation error rises to 8.91.
+
+        We used the twelve validation plants to choose three weights. Quoting 0.77 as a final score risks flattering that choice. To estimate performance, freeze the choice and use separate **test data**, plants kept out of fitting and selection.
       `,
       figure: tomatoLab({
         reveal: true, static: true, chart: false, weights: { value: 10 },
@@ -244,33 +207,80 @@ export default {
       }),
     },
     {
+      id: 'final-test',
+      type: 'fill',
+      review: true,
+      gen: (rng) => {
+        const task = rng.pick(['returns a parcel to the correct shelf', 'identifies the language of a letter', 'matches a receipt to its order']);
+        const trainA = rng.int(1, 4);
+        const trainB = rng.int(5, 9);
+        const low = rng.int(6, 11);
+        const high = low + rng.int(3, 8);
+        const aWins = rng.bool();
+        const a = aWins ? low : high;
+        const b = aWins ? high : low;
+        const total = rng.pick([25, 50, 100, 200]);
+        const misses = total === 200 ? 2 * rng.int(4, 17) : rng.int(2, total / 5);
+        const percent = 100 * misses / total;
+        return {
+          text: `
+            A model ${task}. Two versions have these error rates.
+
+            | Model | Training | Validation |
+            |---|---:|---:|
+            | A | ${trainA}% | ${a}% |
+            | B | ${trainB}% | ${b}% |
+
+            **Choose the model using validation error.** The team then freezes that choice and tries it on ${total} separate test cases. It gets ${misses} wrong. What error rate should the team report for that test?
+          `,
+          template: `Model ${aWins ? '[[*A|B]]' : '[[A|*B]]'}
+
+            Test error [[${percent}]]%`,
+          hints: ['Select the smaller entry in the validation column. The test cases were kept out of that choice.', 'Divide test mistakes by test cases and convert to a percentage.'],
+          explain: `Model ${aWins ? 'A' : 'B'} won on validation (${low}% versus ${high}%). The test result is ${misses} ÷ ${total} × 100 = ${percent}%. A new sample could give a different result.`,
+        };
+      },
+    },
+    {
       id: 'another-batch',
       type: 'interact',
       graded: false,
       attempts: 6,
-      title: 'Another batch of plants',
+      title: 'Same water, different harvests',
       text: `
-        Why does the 10-weight model do so badly? Ten *other* plants would have scattered a little differently.
+        Keep the amount of water fixed for each plant. “New training data” simulates new harvests with some random variation. The twelve validation plants stay fixed.
 
-        **Press “New training data” a few times and watch the 10-weight curve.
-        Then set the slider to 3 weights and press it a few more times.**
+        **Draw at least two new batches at 10 weights and two at 3 weights.** Compare the curves. Each row compares both models on the same batch. Batch 0 is the original. The table keeps the latest three rows.
       `,
       widget: tomatoLab({
-        reveal: true, resample: true, weights: { value: 10 },
+        reveal: true, resample: true, compare: [3, 10], chart: false, weights: { value: 10 },
         alt: 'The tomato model with a button that draws a new batch of ten training plants.',
       }),
       check: (s) => {
-        const count = (lo, hi) => Object.keys(s.sampledAt).reduce((t, k) => t + (Number(k) >= lo && Number(k) <= hi ? s.sampledAt[k] : 0), 0);
-        if (count(8, 10) < 2) return 'Draw new training data at least twice with the slider at 10 weights.';
-        if (count(2, 4) < 2) return 'Now move the slider down to 3 weights and draw new training data at least twice more.';
+        if (!(s.sampledAt[10] >= 2)) return 'Draw new training data at least twice with the slider at 10 weights.';
+        if (!(s.sampledAt[3] >= 2)) return 'Draw new training data at least twice with the slider at 3 weights.';
         return true;
       },
       solution: { weights: 3, sampledAt: { 10: 2, 3: 2 } },
       explain: `
-        With 10 weights the curve is a different shape every time: it follows the scatter of whichever ten plants it happened to get.
-        With 3 weights it hardly moves: it follows the pattern that all the batches share.
+        Near the ends of the plot, the ten-weight curve can swing considerably from one batch to another. The three-weight curve usually changes less. A particular batch can still favour the larger model.
 
-        A model you can trust on new cases is one that would have come out much the same from different examples.
+        Stability alone isn’t enough. The two-weight line is quite stable, but it misses the bend in the data.
+      `,
+    },
+    {
+      id: 'different-source',
+      type: 'info',
+      title: 'What changed between the samples?',
+      text: `
+        Suppose a handwriting model misses 2% of its training digits and 29% of digits from a new scanner. It could be overfitting. But the scanner might also have blurred the images.
+
+        To distinguish those possibilities, keep aside some examples from the **original source**.
+
+        - If the model also misses 28% on those, the gap was already there before the scanner changed. Suspect overfitting.
+        - If it misses 3% on those, investigate what changed with the scanner. A change in the kinds of data reaching a model is called **distribution shift**.
+
+        Both problems can occur together. These comparisons tell you where to look first.
       `,
     },
     {
@@ -278,97 +288,100 @@ export default {
       type: 'choice',
       review: true,
       gen: (rng) => {
-        const scene = rng.pick([
-          { what: 'A model that reads handwritten digits', train: 'the 10,000 digits it was trained on', fresh: 'digits written by new people' },
-          { what: 'A model that spots plant diseases in leaf photos', train: 'the photos it was trained on', fresh: 'photos from a different farm' },
-          { what: 'A model that flags spam', train: 'the emails it was trained on', fresh: 'this week’s new emails' },
+        const [what, source, fresh] = rng.pick([
+          ['reads meter displays', 'old cameras', 'replacement cameras'],
+          ['sorts warehouse parcels', 'the original depot', 'a new depot'],
+          ['flags spam', 'last year’s mail', 'this week’s mail'],
         ]);
-        const low = rng.int(1, 3);
+        const low = rng.int(1, 4);
         const high = rng.int(24, 38);
+        const match = rng.pick([null, low + 1, high - 1]);
+        const key = match === null ? 2 : match === low + 1 ? 1 : 0;
+        const detail = [
+          `The error is already ${match}% on unseen cases from the original source. Investigate why the fit carries over so poorly even there.`,
+          `The model still does well on unseen cases from the original source (${match}%). The large jump to ${high}% comes with the change of source.`,
+          'Get an independent sample from the original source. Without it, overfitting and a change of source both fit these results.',
+        ];
+        const reasons = [
+          'That would fit a large gap even on unseen cases from the original source. Look for evidence of that gap.',
+          'Look for evidence that the model still works on unseen examples from the original source before blaming the change.',
+          'There is already a comparison with unseen examples from the original source. Where did the error jump?',
+          'The training cases are the ones the model was fitted to. They cannot establish its future performance.',
+        ];
         return {
           text: `
-            ${scene.what} gets **${low}%** wrong on ${scene.train}, and **${high}%** wrong on ${scene.fresh}.
+            A model that ${what} was trained on data from ${source}. The team measures its error on large samples using the same scoring rules.
 
-            **What is the most likely diagnosis?**
+            - Training cases: **${low}%**
+            - Unseen cases from the original source: **${match === null ? 'unmeasured' : match + '%'}**
+            - Unseen cases from ${fresh}: **${high}%**
+
+            **Which conclusion is best supported?**
           `,
           options: [
-            { text: 'Overfitting: it has latched on to details of its training data that do not carry over', correct: true },
-            { text: 'The model is too simple to capture the pattern', why: `A model that is too simple does badly everywhere, on its training data too. Here the training error is only ${low}%.` },
-            { text: 'The learning rate was too high', why: `With a learning rate that is too high, the training error bounces around or grows. It would not have come down to ${low}%.` },
-            { text: `Nothing is wrong: ${low}% is an excellent result`, why: 'The training error is not what matters. What matters is how the model does on data it has not seen.' },
-          ],
-          explain: `A tiny error on the training data and a large one on fresh data is the signature of overfitting. The honest score is the ${high}%: the one measured on data the model was not trained on.`,
+            'Overfitting is the first issue to investigate.',
+            'The change of source is the first issue to investigate.',
+            'The results still fit either explanation.',
+            'The low training error is the best estimate of future errors.',
+          ].map((text, i) => i === key ? { text, correct: true } : { text, why: reasons[i] }),
+          explain: detail[key] + ' More than one factor could be involved.',
         };
       },
     },
     {
       id: 'teach-habits',
       type: 'info',
-      title: 'Using these tools well',
+      title: 'What would you need to check?',
       text: `
-        None of this makes language models useless. They are remarkably good at drafting, explaining, summarising and translating.
-        Treat one like a well-read assistant who sometimes misremembers and never mentions it.
+        A chatbot writes, “Our reading group doubled this year.” The register shows 12 sign-ups last year and 24 this year. That supports a claim about **sign-ups**. It says nothing about how many people attended.
 
-        **Match the checking to the stakes.**
+        Match the checking to the stakes. For a report, trace each claim to an independent source. Check the dates, the units and what was counted. Open any cited work and check the passage itself.
 
-        - **Ideas and first drafts** need no checking. A poor idea costs nothing.
-        - **A fact you will pass on or act upon** needs an independent source.
-        - **A reference** must be opened, because it can be invented.
-        - **Whatever you type** may be kept by the company running the tool. Know what you are sharing.
+        For a first draft, remove private details you don’t need to share. Check the tool’s data policy before entering anything sensitive.
       `,
     },
     {
       id: 'good-habits',
       type: 'match',
-      text: `
-        You are using a chatbot. **Match each situation with the sensible habit.**
-      `,
+      text: 'You’re editing a community newsletter. Match each sentence from a chatbot’s draft with the check it needs.',
       pairs: [
-        ['It gives you a figure for your report', 'Find the figure in a source you trust'],
-        ['It names three articles as sources', 'Open each one and read what it says'],
-        ['Your question includes private details', 'Leave out what you would not want stored'],
-        ['You want ideas for a birthday party', 'Go ahead: a poor idea costs nothing'],
+        ['Attendance rose from 40 to 60', 'Check the door counts separately from bookings'],
+        ['Our membership has grown by 60%', 'Recalculate the change using the starting membership'],
+        ['The director called it “the best year yet”', 'Compare the wording with the original interview'],
+        ['Full names and addresses appear in the draft', 'Check permission and remove unnecessary private details'],
       ],
-      explain: `
-        The party ideas are the only case with nothing at stake. The figure and the three articles may be invented, so each needs
-        a look at the real thing. And private details are best left out of a tool that may keep what you type.
-      `,
+      explain: 'Changing the label on a figure can turn accurate arithmetic into a false claim. An editor needs to know what was counted, whose words were used and which details may be shared.',
     },
     {
       id: 'limits-facts',
       type: 'multi',
       review: true,
-      text: 'Which of these statements are accurate?',
+      text: `
+        A school tested a chatbot on 80 local history questions. Staff used the results to edit the prompt. They tried the same 80 questions again and saw fewer wrong answers.
+
+        **What can the school say or do on this evidence?**
+      `,
       options: [
-        { text: 'A language model can state something false in a fluent, confident style', correct: true },
-        { text: 'Skewed training data lead to skewed predictions', correct: true },
-        { text: 'A model with no error at all on its training data can still do badly on new data', correct: true },
-        { text: 'If a chatbot names a source, that source must exist', why: 'A reference is generated like everything else: as likely-looking text. Always open it.' },
-        { text: 'When a model gets something wrong, it is trying to mislead you', why: 'There is no intent behind it. A wrong answer is a likely-looking continuation that happens to be false.' },
+        { text: 'Report a lower observed error on the repeated questions.', correct: true },
+        { text: 'Quote that result as an independent test of the edited prompt.', why: 'Those answers influenced the edits. They helped select the prompt.' },
+        { text: 'Test the final prompt on other questions from the same syllabus.', correct: true },
+        { text: 'Infer that the edits changed the model’s trained weights.', why: 'The school changed the text it supplied. The weights can stay fixed.' },
+        { text: 'Check a sample of the chatbot’s citations against original sources.', correct: true },
       ],
-      explain: 'Fluent is not the same as true, the data shape the predictions, and only fresh data show how good a model really is.',
+      explain: 'The 80 questions helped staff choose a prompt, much like the validation plants helped choose a curve. Use new questions for an independent test and check answers against records outside the chatbot.',
     },
     {
       id: 'reflect',
       type: 'reflect',
-      text: `
-        A friend says: **“It sounded so sure of itself, it must be right.”**
-
-        What would you tell them?
-      `,
-      model: `
-        How sure it sounds tells you nothing. A language model is trained to produce likely continuations of text, not checked facts,
-        and it writes everything, right or wrong, in the same fluent style.
-
-        For anything that matters, check the claim against an independent source. And if it names its sources, open them.
-      `,
+      text: 'A chatbot says a club doubled its attendance. It gives a confident explanation and a link to the club’s annual report. What would you check before printing the claim?',
+      model: 'I’d open the report and look for counts of people who attended over comparable periods. I’d check that the second count was twice the first. A rise in bookings alone wouldn’t justify the headline.',
     },
   ],
   recap: [
-    'A language model is trained to produce *likely* text, not *true* text. It can be fluent, confident and wrong.',
-    'Models reproduce the patterns in their training data, including its skews and gaps.',
-    '**Overfitting** is memorising the training data instead of the pattern. Only data the model has not seen can reveal it.',
-    'Use these tools freely for drafts and ideas. Check the facts that matter, open the sources, and mind what you share.',
+    'Verify a claim against a source that can establish it. A real citation can still support a different claim.',
+    'A model can reproduce stereotypes. Replies to one prompt cannot tell us the composition of its training data.',
+    'Use **training data** to fit, **validation data** to choose and an untouched **test set** to assess the choice.',
+    'A gap between training and new cases can reflect overfitting, a change of source or both.',
   ],
-  next: 'That is the whole arc: weights, error, descent, layers, next-token prediction, and their limits. The Machine learning path goes on with Linear Algebra, the mathematics underneath. It builds on Algebra Foundations and Geometry, so take those two first if they are new to you.',
+  next: 'Linear Algebra shows how to calculate a whole layer of scores together. It builds on Algebra Foundations and Geometry.',
 };

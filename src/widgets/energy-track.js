@@ -253,7 +253,7 @@ export default function create(spec, env) {
     };
     row('ke', 'Kinetic', ['et-ke']);
     row('pe', 'Potential', ['et-pe']);
-    if (showHeat) row('heat', 'Heat', ['et-heat']);
+    if (showHeat) row('heat', 'Thermal', ['et-heat']);
     row('total', 'Total', showHeat ? ['et-ke', 'et-pe', 'et-heat'] : ['et-ke', 'et-pe']);
     fr.el.insertBefore(wrap, fr.controls);
   }
@@ -300,9 +300,14 @@ export default function create(spec, env) {
 
   function describe() {
     const run = simulate();
-    if (run.finished) return 'It reaches the finish.';
-    if (run.rest) return `Friction brings it to rest ${formatNumber(run.restHeight, 1)} m up.`;
-    if (run.climbHeight !== null) return `It climbs to ${formatNumber(run.climbHeight, 1)} m, turns round and slides back${friction ? '' : ', again and again'}.`;
+    // Keep the first pass measurable after the animation, also when
+    // reduced motion jumps straight to the end of the run.
+    const reading = run.bottomSpeed > 0 && showBars
+      ? ` At the first low point, speed was ${formatNumber(run.bottomSpeed, 1)} m/s and kinetic energy was ${formatNumber(0.5 * mass * run.bottomSpeed ** 2, 0)} J.`
+      : '';
+    if (run.finished) return 'It reaches the finish.' + reading;
+    if (run.rest) return `Friction brings it to rest ${formatNumber(run.restHeight, 1)} m up.` + reading;
+    if (run.climbHeight !== null) return `It climbs to ${formatNumber(run.climbHeight, 1)} m, turns round and slides back${friction ? '' : ', again and again'}.` + reading;
     return 'It is still on its way down.';
   }
 

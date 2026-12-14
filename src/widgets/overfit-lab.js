@@ -15,6 +15,7 @@
  *   reveal: 'button',                    // 'button': a button reveals the fresh data · true: shown from the start · false: never
  *   chart: true,                         // the small chart of error against the number of weights
  *   resample: false,                     // true adds a "New training data" button: same pattern, new random noise (env.rng)
+ *   compare: [3, 10],                   // show paired errors on up to three recent batches
  *   truth: '8 - 0.28(x - 5.5)^2',        // the pattern behind the data, used only for resampling
  *   noise: 0.8,                          // …and the size of the random scatter around it
  * }
@@ -42,7 +43,15 @@ addStyles('overfit-lab', `
   .widget-overfit-lab .w-over-key span { display: inline-flex; align-items: center; gap: 0.4rem; }
   .widget-overfit-lab .w-over-key svg { flex: none; }
   .widget-overfit-lab .btn-ghost.btn-sm { box-shadow: none; }
-  .widget-overfit-lab .btn-sm { min-height: 40px; }
+  .widget-overfit-lab .btn-sm { min-height: 44px; }
+  .widget-overfit-lab .w-over-compare { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: center; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+  .widget-overfit-lab .w-over-compare th, .widget-overfit-lab .w-over-compare td { border-bottom: 1px solid var(--hair); padding: var(--s1); text-align: center; overflow-wrap: anywhere; }
+  .widget-overfit-lab .w-over-compare caption { font-weight: 700; }
+  .widget-overfit-lab .w-over-compare tr:last-child { font-weight: 700; }
+  @container wcanvas (max-width: 415px) {
+    .widget-overfit-lab .tick-label, .widget-overfit-lab .axis-label { font-size: 25px; }
+    .widget-overfit-lab .tick-label[text-anchor="middle"] { transform: translateY(10px); }
+  }
 `);
 
 const W = 560;
@@ -138,16 +147,29 @@ export default function create(spec, env) {
     return arg;
   };
 
+  // Each row compares models fitted to *one* training sample against the
+  // same held-out cases. Changing the slider must not redraw a sample.
+  const compare = (spec.compare || []).filter((k) => fits[k]);
+  const history = [];
+  const rows = h('tbody');
+  function recordBatch() {
+    if (!compare.length) return;
+    history.push([samples, ...compare.map((k) => formatNumber(fits[k].test, 2))]);
+    if (history.length > 3) history.shift();
+    rows.replaceChildren(...history.map(([number, ...errors]) =>
+      h('tr', h('th', { scope: 'row' }, String(number)), ...errors.map((err) => h('td', err)))));
+  }
+
   /* ------------------------------------------------------------- plot */
-  const height = env.compact ? 320 : 340;
+  const height = env.compact ? 320 : 380;
   const fr = frame({ width: W, height, compact: env.compact, label: spec.alt || 'A curve fitted to noisy examples' });
   const { svg } = fr;
-  const pl = plane({ x: xWin, y: yWin, width: W, height, pad: env.compact ? { l: 14, r: 14, t: 14, b: 14 } : { l: 58, r: 18, t: 22, b: spec.xLabel ? 58 : 36 } });
-  svg.appendChild(drawAxes(pl, { xStep: spec.xStep, yStep: spec.yStep || 2, labels: !env.compact, box: env.compact }));
+  const pl = plane({ x: xWin, y: yWin, width: W, height, pad: env.compact ? { l: 14, r: 14, t: 14, b: 14 } : { l: 82, r: 22, t: 22, b: spec.xLabel ? 69 : 36 } });
+  svg.appendChild(drawAxes(pl, { xStep: spec.xStep, yStep: spec.yStep || 2, yFormat: (v) => v === 0 && xWin[0] === 0 ? '' : String(v), labels: !env.compact, box: env.compact }));
   const midY = (pl.top + pl.bottom) / 2;
   if (!env.compact) {
     if (spec.xLabel) svg.appendChild(s('text.axis-label', { x: (pl.left + pl.right) / 2, y: height - 9, 'text-anchor': 'middle' }, spec.xLabel));
-    if (spec.yLabel) svg.appendChild(s('text.axis-label', { x: 15, y: midY, 'text-anchor': 'middle', transform: `rotate(-90 15 ${midY})` }, spec.yLabel));
+    if (spec.yLabel) svg.appendChild(s('text.axis-label', { x: 23, y: midY, 'text-anchor': 'middle', transform: `rotate(-90 23 ${midY})` }, spec.yLabel));
   }
   const clip = clipTo(svg, pl);
   const curve = s('path', { fill: 'none', stroke: hue('blue'), 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'clip-path': clip });
@@ -164,20 +186,20 @@ export default function create(spec, env) {
 
   /* -------------------------------------------- error-against-weights */
   const showChart = spec.chart !== false && !env.compact;
-  const ch = 196;
+  const ch = 252;
   let chart = null;
   if (showChart) {
     const csvg = s('svg', { viewBox: `0 0 ${W} ${ch}`, role: 'img' });
     const box = h('div.w-canvas.w-over-chart', csvg);
     fr.el.insertBefore(box, fr.readouts);
     const top = spec.errorMax || 5;
-    const cp = plane({ x: [wDef.min - 0.5, wDef.max + 0.5], y: [0, top], width: W, height: ch, pad: { l: 58, r: 18, t: 20, b: 52 } });
+    const cp = plane({ x: [wDef.min - 0.5, wDef.max + 0.5], y: [0, top], width: W, height: ch, pad: { l: 82, r: 22, t: 20, b: 69 } });
     const band = s('rect', { y: cp.top, width: cp.kx, height: cp.ih, fill: hue('yellow', 'soft') });
     csvg.appendChild(band);
     csvg.appendChild(drawAxes(cp, { xStep: 1, yStep: top > 6 ? 2 : 1 }));
     const cm = (cp.top + cp.bottom) / 2;
     csvg.appendChild(s('text.axis-label', { x: (cp.left + cp.right) / 2, y: ch - 8, 'text-anchor': 'middle' }, 'weights in the model'));
-    csvg.appendChild(s('text.axis-label', { x: 15, y: cm, 'text-anchor': 'middle', transform: `rotate(-90 15 ${cm})` }, 'error'));
+    csvg.appendChild(s('text.axis-label', { x: 23, y: cm, 'text-anchor': 'middle', transform: `rotate(-90 23 ${cm})` }, 'error'));
     const g = s('g');
     csvg.appendChild(g);
     chart = { svg: csvg, cp, g, band, top };
@@ -198,6 +220,13 @@ export default function create(spec, env) {
   if (!env.compact) {
     fr.readouts.appendChild(roTrain.el);
     if (spec.reveal !== false) fr.readouts.appendChild(roTest.el);
+  }
+  if (!env.compact && compare.length && revealed) {
+    const heading = h('tr', h('th', { scope: 'col' }, 'Batch'),
+      ...compare.map((k) => h('th', { scope: 'col' }, `${k} weights`)));
+    const table = h('table.w-over-compare', h('caption', 'Validation error by batch'), h('thead', heading), rows);
+    fr.el.insertBefore(table, fr.controls);
+    recordBatch();
   }
   let slider = null;
   if (interactive) {
@@ -229,6 +258,11 @@ export default function create(spec, env) {
       samples += 1;
       sampledAt[weights] = (sampledAt[weights] || 0) + 1;
       refit();
+      recordBatch();
+      if (compare.length) {
+        const report = compare.map((k) => `${k} weights, ${formatNumber(fits[k].test, 2)}`).join('. ');
+        env.announce(`Batch ${samples}. Validation errors. ${report}.`);
+      }
       play('drop');
       render();
       env.onChange(getState());
@@ -291,6 +325,7 @@ export default function create(spec, env) {
       tried: Array.from(tried).sort((p, q) => p - q),
       samples,
       sampledAt: { ...sampledAt },
+      ...(spec.resample ? { harvests: train.map(([, y]) => y) } : {}),
     };
   }
 
@@ -310,6 +345,13 @@ export default function create(spec, env) {
         sampledAt = {};
         for (const k in next.sampledAt) if (Number(next.sampledAt[k]) > 0) sampledAt[k] = Number(next.sampledAt[k]);
         samples = Object.values(sampledAt).reduce((t, v) => t + v, 0);
+        // Preserve the displayed sample when restoring an in-progress answer.
+        if (Array.isArray(next.harvests) && next.harvests.length === train.length && next.harvests.every(Number.isFinite)) {
+          train = train.map(([x], i) => [x, next.harvests[i]]);
+          refit();
+          history.length = 0;
+          recordBatch();
+        }
       }
       render();
     },

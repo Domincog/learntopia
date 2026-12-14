@@ -20,55 +20,42 @@ export default {
       type: 'choice',
       mode: 'predict',
       title: 'A hundred layers',
-      text: r`
-        In *How AI Learns*, a neuron worked out a score, **weights · inputs + bias**, and then
-        applied a threshold.
+      text: `
+        In the plant network, each neuron compared a weighted sum plus a bias with zero.
 
-        Suppose you leave the threshold out: every neuron simply passes its score on to the next
-        layer. Now stack a hundred layers of such neurons, with millions of weights.
+        Suppose we remove that comparison. Every neuron passes its score directly to the next layer. Stack a hundred such layers, with one input and one output.
 
-        **Fed one input $x$, what can this network compute?**
+        **Which shapes could the output graph have?**
       `,
       shuffle: false,
       options: [
-        { text: 'Any curve at all, given enough layers' },
-        { text: 'A curve with up to a hundred bends' },
-        { text: r`Only a straight line: some number times $x$, plus some number`, correct: true },
+        { text: 'Any smooth curve' },
+        { text: 'A line with up to 100 bends' },
+        { text: 'Only a straight line', correct: true },
       ],
-      explain: `
-        Only a straight line, however many layers and however many weights.
-
-        That sounds too bad to be true, so try it on the smallest stack there is.
-      `,
+      explain: 'Take one layer that doubles a number and a second that adds 3. Together they give a straight line of slope 2. Try making a V with two units side by side.',
     },
     {
       id: 'no-bend',
       type: 'interact',
       graded: false,
-      title: 'Two layers, no threshold',
-      text: r`
-        A small network with one input, $x$. Its two hidden units have no threshold: the first
-        passes on $x$, the second passes on $x - 3$. The output neuron multiplies each by a weight
-        and adds a bias of 3.
+      title: 'Match the right arm',
+      text: `
+        The two units send the scores x and x − 3 to the output. It takes 3 minus the first score plus a multiple of the second.
 
-        The dashed V is the shape we would like. The left arm is already there.
-
-        **Try to make the bend at 3.** Move both sliders, several times.
+        The line starts on the left arm of the V. **Use the weight of unit 2 to match the right arm, which rises by 1 for each step to the right.** Watch what happens to the left arm.
       `,
       widget: {
-        type: 'relu-builder', bend: false, bias: 3, target: V_TARGET,
-        hinges: [{ at: 0, weight: { ...WEIGHT, value: -1 } }, { at: 3, weight: { ...WEIGHT, value: 0 } }],
-        alt: 'A dashed V-shaped target and the output of a network whose hidden units have no bend.',
+        type: 'relu-builder', bend: false, y: [-4, 5], bias: 3, target: V_TARGET,
+        hinges: [{ at: 0, weight: -1 }, { at: 3, weight: { ...WEIGHT, value: 0 } }],
+        alt: 'The dashed target passes through (0, 3), (3, 0) and (6, 3). The solid line starts by matching the left arm.',
       },
-      check: (s) => s.tried >= 6 || 'Keep experimenting. Try a few more settings of both sliders and watch what kind of shape you get.',
-      solution: { weights: [-1, 2], tried: 6 },
-      explain: r`
-        Whatever the weights, the result is one straight line. Its slope is simply the two weights
-        added together.
+      check: (s) => s.slope === 1 || `The slope is ${show(s.slope)}. Try a ${s.slope < 1 ? 'larger' : 'smaller'} weight so the slope reaches +1.`,
+      solution: { weights: [-1, 2] },
+      explain: `
+        With weight 2 the rule is 3 − x + 2(x − 3) = x − 3. The right arm fits. At x = 0 it predicts −3, but the left arm needs +3.
 
-        The second unit was supposed to take over at $x = 3$. Instead it tilts the **whole** line,
-        the left arm included. Without a bend inside the network, there can be no bend in what
-        comes out.
+        The second unit affects both sides of 3. We need a way to silence it for inputs below 3.
       `,
     },
     {
@@ -148,24 +135,13 @@ export default {
     {
       id: 'name-it',
       type: 'info',
-      title: 'Linear in, linear out',
-      text: r`
-        A rule of the kind "multiply by fixed numbers, then add" is called **linear**. Feed a linear
-        rule into a linear rule and you get a linear rule. Do it a hundred times and you still
-        have one.
+      title: 'What can a stack of layers do?',
+      text: `
+        A **linear** rule such as 3x sends 0 to 0. A rule like 3x + 2 also includes a shift. The general name for this is **affine**. Both draw straight lines.
 
-        It is the same with many inputs. In *Linear Algebra* you saw that doing one matrix after
-        another is a single matrix: their product. A layer without thresholds acts on its inputs
-        as a matrix does (plus a shift for the biases), so a stack of such layers collapses into
-        one layer.
+        With several inputs a matrix does the linear part and the biases add the shift. Substituting one rule into the next still gives a matrix and a shift. The whole stack collapses into a single affine layer.
 
-        :::key
-        To compute anything but straight lines and flat planes, a network needs a **bend**
-        between its layers.
-        :::
-
-        The bend goes by the name **activation function**. A sharp threshold is one. It has a flaw
-        you met before: it has no slope for gradient descent to follow.
+        An **activation function** changes what a neuron passes on. A nonlinear one lets the graph bend. A sharp threshold works for decisions, but the slope is zero on both sides. There is no slope at the jump itself. That leaves little help for gradient descent.
       `,
     },
     {
@@ -173,25 +149,25 @@ export default {
       type: 'fill',
       title: 'The simplest bend',
       text: r`
-        The bend used most in today's networks is about the simplest one possible. It is called
-        **ReLU** (for *rectified linear unit*):
+        A common activation function is **ReLU**, short for *rectified linear unit*.
 
         $$ \text{ReLU}(\text{score}) = \max(0,\ \text{score}) $$
 
-        A positive score passes through unchanged. Anything else becomes 0. Drag the point along
-        it, then fill in the outputs.
+        Here “max” means take the larger value. A positive score passes through unchanged. Anything else becomes 0. Try a negative score, zero and a positive score on the graph.
       `,
       figure: {
         type: 'plot', x: [-4, 4], y: [-1, 4], xStep: 1, yStep: 1, xLabel: 'score', yLabel: 'output',
         fns: [{ expr: 'relu(x)', color: 'violet' }],
         points: [{ id: 'P', x: 2, on: 0, drag: 'x', snap: 0.5, color: 'orange' }],
         readouts: [{ label: 'score', expr: 'Px', digits: 1 }, { label: 'output', expr: 'f0(Px)', digits: 1, color: 'violet' }],
-        alt: 'The graph of ReLU: flat at zero for negative scores, then a straight line rising at 45 degrees. A point can be dragged along it.',
+        alt: 'The graph of ReLU: flat at zero for negative scores, then a straight line with slope 1. A point can be dragged along it.',
       },
       template: r`
         ReLU(3) = [[3]]
 
         ReLU(−2) = [[0]]
+
+        ReLU(0) = [[0]]
 
         ReLU(0.5) = [[0.5]]
 
@@ -243,10 +219,9 @@ export default {
           x1 = rng.int(1, 5);
           x2 = rng.int(1, 5);
           score = w1 * x1 + w2 * x2 + b;
-        } while ((score === 0 || Math.abs(score) > 12 || (score > 0) !== wantOn) && guard++ < 400);
+        } while ((Math.abs(score) > 12 || (score > 0) !== wantOn) && guard++ < 400);
         const on = score > 0;
         const out = Math.max(0, score);
-        const sum = `${w1} × ${x1} ${w2 < 0 ? '−' : '+'} ${Math.abs(w2)} × ${x2} ${b < 0 ? '−' : '+'} ${Math.abs(b)}`;
         return {
           text: `
             A hidden unit has weights **${show(w1)}** and **${show(w2)}** and a bias of **${show(b)}**.
@@ -254,7 +229,7 @@ export default {
 
             Work out what it passes on.
           `,
-          template: `score = ${sum} = [[${score}]]
+          template: `Score [[${score}]]
 
             Output after ReLU: [[${out}]]
 
@@ -307,11 +282,10 @@ export default {
       type: 'info',
       title: 'Each hinge adds its slope',
       text: r`
-        The picture shows your V with its two hinges drawn in. The rule behind it holds for every sum of ReLU units:
+        These hinges all have the form ReLU(x − kink). The line to the right of the kink has slope 1 before we multiply by the output weight.
 
         :::key
-        Each hinge adds its weight to the slope, from its kink onwards. Left of its kink it is
-        switched off and adds nothing.
+        Each hinge adds its weight to the slope **to the right of its kink**. On the left it adds nothing. At the kink the two sides can have different slopes.
         :::
 
         To get one value of such a sum, work out each ReLU first.
@@ -353,8 +327,6 @@ export default {
 
             $$ \begin{aligned} y = {} & ${num(b)} ${hingeTex(w1, k1)} \\ & ${hingeTex(w2, k2)} \end{aligned} $$
 
-            (ReLU turns a negative number into 0 and leaves a positive one as it is.)
-
             **What is $y$ when $x = ${x}$?**
           `,
           answer,
@@ -372,6 +344,29 @@ export default {
             $\text{ReLU}(${num(x - k1)}) = ${r1}$ and $\text{ReLU}(${num(x - k2)}) = ${r2}$${r2 === 0 ? ': the second unit is switched off' : ''}.
             So $y = ${num(b)} + ${w1 < 0 ? `(${num(w1)})` : num(w1)} \times ${r1} + ${w2 < 0 ? `(${num(w2)})` : num(w2)} \times ${r2} = ${num(answer)}$.
           `,
+        };
+      },
+    },
+    {
+      id: 'change-slope',
+      type: 'numeric',
+      review: true,
+      keyboard: 'full',
+      gen: (rng) => {
+        const before = rng.nonzero(-4, 4);
+        const after = rng.pick([-4, -3, -2, -1, 0, 1, 2, 3, 4].filter((v) => v !== before));
+        const at = rng.int(1, 8);
+        const answer = after - before;
+        return {
+          text: r`
+            A model’s output is a straight line with slope **${show(before)}**. We add the term $w\,\text{ReLU}(x - ${at})$ to the output.
+
+            **What weight $w$ makes the slope ${show(after)} to the right of ${at}?**
+          `,
+          answer,
+          hints: ['After the kink, the extra term adds its weight to the old slope. Which change would take you from the old value to the target?'],
+          wrong: [[after, 'That’s the target slope. Part of it comes from the original line. Find the change needed.']],
+          explain: `The old slope stays at ${show(before)} on the left. On the right the new term contributes ${show(answer)}, giving ${show(before)} ${answer < 0 ? '−' : '+'} ${Math.abs(answer)} = ${show(after)}. Moving the kink would change where the new slope starts.`,
         };
       },
     },
@@ -416,31 +411,28 @@ export default {
     {
       id: 'more-hinges',
       type: 'interact',
-      title: 'More hinges, closer fit',
+      title: 'How many hinges are enough?',
       text: `
-        Now a smooth target, with no straight piece anywhere. This time the weights are set for you:
-        the sum is made to touch the curve at every kink.
+        The dashed curve is smooth. The network joins equally spaced points on that curve with straight segments. The lab estimates the largest vertical gap by checking points across the graph.
 
-        You choose only **how many hinges** there are.
-
-        **Add hinges until the largest gap between the two curves is below 0.1.**
+        **Find the smallest number of hinges that puts the largest gap below 0.1.** Try one fewer to check.
       `,
       widget: {
         type: 'relu-builder', x: [0, 6], y: [-1, 5], target: WAVE_TARGET, auto: { min: 1, max: 16, value: 2 },
         alt: 'A smooth wavy dashed target and a sum of equally spaced ReLU hinges that touches it at every kink. A slider sets the number of hinges.',
       },
       check: (s) => {
-        if (s.gap < 0.1) return true;
-        return `With ${s.n} ${s.n === 1 ? 'hinge' : 'hinges'} the largest gap is still ${show(s.gap)}. Add more.`;
+        if (s.gap >= 0.1) return `The gap is ${show(s.gap, 3)}. Add more hinges.`;
+        return s.n === 10 || 'The curve fits, but can you meet the target with fewer hinges?';
       },
-      solution: { n: 12 },
+      solution: { n: 10 },
       explain: `
-        With 2 hinges the largest gap was ${show(gapAt(2))}. With 4 it is ${show(gapAt(4))}, with 8 it is ${show(gapAt(8))},
-        and with 16 only ${show(gapAt(16))}. Straight pieces, if there are enough of them, hug a curve as tightly as you like.
+        Nine give about ${show(gapAt(9), 3)}. Ten give about ${show(gapAt(10), 3)}, just below 0.1.
 
-        That is the idea behind the **universal approximation theorem** (first proved in 1989 for smooth, S-shaped bends, and later
-        extended to ReLU): with enough hidden units, a network with a single hidden layer can come as close as you like to any
-        continuous curve over a limited range of inputs.
+        With 2 hinges the largest gap was ${show(gapAt(2))}. With 4 it is ${show(gapAt(4))}, with 8 it is ${show(gapAt(8))},
+        and with 16 only ${show(gapAt(16))}.
+
+        One form of the **universal approximation theorem** says a single hidden layer with enough ReLU units can approximate a continuous function as closely as desired on a closed, bounded interval, such as 0 to 6.
 
         Notice what it does not promise: how many units that takes, or that training will find the right weights.
       `,
@@ -457,7 +449,7 @@ export default {
 
         Here $e$ is a fixed number, about 2.718 (more in the next lesson), and $\approx$ means “is about”.
         For a score of 2, $e^{-2}$ is $1 \div (e \times e) \approx 0.135$, so the output is
-        $1 \div 1.135 \approx 0.88$. You met this curve in *How AI Learns*, in neurons that "switch on gradually".
+        $1 \div 1.135 \approx 0.88$. The training demo with the plants used this curve.
         Drag the point and read the outputs.
       `,
       figure: {
@@ -476,11 +468,9 @@ export default {
         Large negative scores give outputs just above [[0]].
       `,
       explain: `
-        Whatever goes in, something between 0 and 1 comes out. That makes the sigmoid the usual choice
-        where a network has to put out a **probability** for a yes-or-no question: “how likely is it that this mango is ripe?”
+        At a score of 0 the denominator is 1 + 1. For any finite score the output lies strictly between 0 and 1, even when rounding makes it look like an endpoint.
 
-        Inside deep networks ReLU and its close relatives are more common. They are cheaper to compute,
-        and for large scores their slope does not fade away as the sigmoid's does.
+        A model can use this number as an estimated probability. To see whether 0.8 means what it claims, check how often the event happens among new cases scored near 0.8.
       `,
     },
     {
@@ -490,22 +480,22 @@ export default {
       text: 'Three ways for a hidden unit to treat its score. **Which one does each statement describe?**',
       buckets: ['No bend: pass the score on', 'ReLU', 'Sigmoid'],
       items: [
-        { text: 'Layers of these collapse into a single layer', bucket: 0, why: 'Linear after linear is linear: without a bend, a stack of layers computes nothing that one layer could not.' },
+        { text: 'Layers of these collapse into a single layer', bucket: 0, why: 'Combining two rules that only multiply and add leaves one rule of the same kind.' },
         { text: 'A score of −4 comes out as −4', bucket: 0, why: 'ReLU would give 0 and the sigmoid a number just above 0. Only a unit without a bend passes a negative score on.' },
         { text: 'A score of −4 comes out as exactly 0', bucket: 1, why: 'max(0, −4) = 0: the unit is switched off. The sigmoid comes close to 0 but never reaches it.' },
         { text: 'A score of 7 comes out as 7, and a score of −7 as 0', bucket: 1, why: 'That is max(0, score): positive scores pass, everything else becomes 0.' },
-        { text: 'Sums of these make shapes out of straight pieces', bucket: 1, why: 'Each ReLU unit is a hinge: flat, then straight. Adding hinges gives straight pieces joined at kinks.' },
+        { text: 'The graph has a corner where its slope changes from 0 to 1', bucket: 1, why: 'Each ReLU unit is a hinge: flat, then straight. Adding hinges gives straight pieces joined at kinks.' },
         { text: 'The output always lies between 0 and 1', bucket: 2, why: 'The sigmoid squashes every score into that range, which is why it is used for probabilities.' },
         { text: 'A score of 0 comes out as 0.5', bucket: 2, why: 'sigmoid(0) = 1 ÷ (1 + 1) = 0.5. ReLU and “no bend” both give 0.' },
       ],
-      explain: 'No bend: the score goes through untouched, and depth buys nothing. ReLU: max(0, score), a hinge. Sigmoid: a smooth squeeze into the range from 0 to 1.',
+      explain: 'Compare the three rules at −4. Passing the score along gives −4, ReLU gives 0, and the sigmoid gives about 0.018. At 0, only the sigmoid gives 0.5.',
     },
   ],
   recap: [
-    'Linear after linear is linear: without a bend between layers, any stack of layers computes only what a single layer could.',
-    'The bend is called an **activation function**. The most common is **ReLU**, max(0, score): a unit is switched on when its score is positive, and puts out 0 otherwise.',
-    'A ReLU unit is a hinge. Each hinge adds its weight to the slope from its kink onwards, so sums of hinges build shapes from straight pieces, and enough of them follow any continuous curve closely over a limited range of inputs.',
-    'The **sigmoid** squashes a score smoothly into the range 0 to 1. It is used where an output has to be a probability.',
+    'A layer that multiplies inputs by weights and adds biases is **affine**. Stacking such layers alone still gives an affine rule.',
+    '**ReLU** keeps positive scores and sets the rest to zero. That corner lets a network change slope.',
+    'For a term of the form weight × ReLU(x − kink), the weight is the change of slope at the kink. Enough hinges can approximate a continuous function on a closed, bounded interval as closely as desired.',
+    'The **sigmoid** maps finite scores to values strictly between 0 and 1. Its value at zero is 0.5.',
   ],
   next: 'Next: a network that has to choose between several answers. How do raw scores become probabilities, and how wrong is a wrong guess?',
 };
