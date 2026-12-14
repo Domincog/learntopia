@@ -55,7 +55,7 @@ import money from './courses/money/course.js';
 import business from './courses/business/course.js';
 
 export const categories = [
-  { id: 'meta', title: 'Start here', color: 'orange', icon: 'sprout', blurb: 'Take a 10-minute tour of Learntopia, or dive deeper into the science of how memory works.' },
+  { id: 'meta', title: 'Start here', color: 'orange', icon: 'sprout', blurb: 'Try Learntopia or explore how memory works.' },
   { id: 'math', title: 'Math', color: 'blue', icon: 'sigma', blurb: 'Numbers, shapes, change and chance.' },
   { id: 'logic', title: 'Logic & Puzzles', color: 'violet', icon: 'puzzle', blurb: 'Reason carefully. Enjoy being stumped.' },
   { id: 'cs', title: 'Computer Science', color: 'teal', icon: 'code', blurb: 'Algorithms, code and how machines think.' },

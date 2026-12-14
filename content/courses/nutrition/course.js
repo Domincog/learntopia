@@ -26,24 +26,24 @@ export default {
     {
       title: 'What food is made of',
       lessons: [
-        { id: 'energy-balance', title: 'What Food Is For', summary: 'Fuel, building material and tiny helpers: the three jobs of food, and what a calorie measures.', minutes: 12 },
-        { id: 'carbohydrates', title: 'Sugar, Starch and Fibre', summary: 'Why an apple and a spoonful of sugar are not the same thing to your blood.', minutes: 13 },
-        { id: 'fats', title: 'The Truth About Fat', summary: 'Saturated, unsaturated, trans: which fats do what, and how the advice came to change.', minutes: 12 },
-        { id: 'protein', title: 'Building Blocks', summary: 'Twenty amino acids, nine you must eat, and how much protein a body really needs.', minutes: 11 },
+        { id: 'energy-balance', title: 'What Food Is For', summary: 'Fuel, building material and tiny helpers: the three jobs of food, and what a calorie measures.', minutes: 16 },
+        { id: 'carbohydrates', title: 'Sugar, Starch and Fibre', summary: 'Why an apple and a spoonful of sugar are not the same thing to your blood.', minutes: 16 },
+        { id: 'fats', title: 'The Truth About Fat', summary: 'Saturated, unsaturated, trans: which fats do what, and how the advice came to change.', minutes: 15 },
+        { id: 'protein', title: 'Building Blocks', summary: 'Twenty amino acids, nine you must eat, and how much protein a body really needs.', minutes: 14 },
       ],
     },
     {
       title: 'Small things that matter',
       lessons: [
-        { id: 'vitamins-minerals', title: 'Small Amounts, Big Jobs', summary: 'From scurvy to iron and vitamin D: the micronutrients, and who really needs a supplement.', minutes: 14 },
-        { id: 'water-salt', title: 'Water, Salt and What to Drink', summary: 'How much water you need, what salt does to blood pressure, and what is in your glass.', minutes: 13 },
-        { id: 'how-much', title: 'How Much Is Enough?', summary: 'Where the numbers on a label come from: average needs, recommended intakes, upper limits, and why more is not better.', minutes: 14 },
+        { id: 'vitamins-minerals', title: 'Small Amounts, Big Jobs', summary: 'From scurvy to iron and vitamin D: the micronutrients, and who really needs a supplement.', minutes: 16 },
+        { id: 'water-salt', title: 'Water, Salt and What to Drink', summary: 'How much water you need, what salt does to blood pressure, and what is in your glass.', minutes: 16 },
+        { id: 'how-much', title: 'How Much Is Enough?', summary: 'Where the numbers on a label come from: average needs, recommended intakes, upper limits, and why more is not better.', minutes: 18 },
       ],
     },
     {
       title: 'Eating well',
       lessons: [
-        { id: 'eating-well', title: 'Putting a Plate Together', summary: 'What the healthiest diets share, how to read a label, and how to see through a food headline.', minutes: 14 },
+        { id: 'eating-well', title: 'Putting a Plate Together', summary: 'What the healthiest diets share, how to read a label, and how to see through a food headline.', minutes: 17 },
       ],
     },
   ],

@@ -3,6 +3,7 @@ import { nextActiveCourse, yourCourses, canRemoveCourse } from '../core/rotation
 import { learningCourseCard } from '../ui/active-courses.js';
 import { h, cx } from '../core/dom.js';
 import { href } from '../core/router.js';
+import { coursePace, lessonTime } from '../core/lesson-time.js';
 import { store } from '../core/store.js';
 import { clock, greeting, formatDay, today, relativeDays, diffDays, dayKey } from '../core/dates.js';
 import { getCourses, lessonsOf, nextCourseAfter, prerequisitesOf, missingPrerequisites, starterCourse } from '../core/content.js';
@@ -127,7 +128,7 @@ function heroCard(state, pick, pausedState) {
       h('p.muted.hero-card-summary', lesson.summary),
       h('div.hero-card-meta',
         h('a.small', { href: href(`/course/${course.id}`) }, course.title),
-        h('span.small.faint', ` · Lesson ${idx + 1} of ${list.length} · ${lesson.minutes || 8} min`),
+        h('span.small.faint', ` · Lesson ${idx + 1} of ${list.length} · ${lessonTime(lesson, coursePace(course, state))}${resuming ? ' for the full lesson' : ''}`),
       ),
       progress.started ? h('div', { style: { maxWidth: '20rem' } }, bar(progress.pct, { label: 'Course progress' })) : null,
       h('div.row.row-wrap', h('a.btn.btn-primary.btn-lg', { href: href(`/learn/${course.id}/${lesson.id}`) },

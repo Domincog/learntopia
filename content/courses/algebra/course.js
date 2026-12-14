@@ -21,25 +21,25 @@ export default {
     {
       title: 'The balance',
       lessons: [
-        { id: 'keeping-the-balance', title: 'Keeping the Balance', summary: 'An equation is a scale. Whatever you do to one side, do to the other.', minutes: 9 },
-        { id: 'undoing-operations', title: 'Undoing Operations', summary: 'Two-step equations: run the machine backwards. Last on, first off.', minutes: 10 },
-        { id: 'both-sides', title: 'Unknowns on Both Sides', summary: 'When x sits on both sides, take the same x away from each.', minutes: 10 },
+        { id: 'keeping-the-balance', title: 'Keeping the Balance', summary: 'An equation is a scale. Whatever you do to one side, do to the other.', minutes: 10 },
+        { id: 'undoing-operations', title: 'Undoing Operations', summary: 'Two-step equations: run the machine backwards. Last on, first off.', minutes: 12 },
+        { id: 'both-sides', title: 'Unknowns on Both Sides', summary: 'When x sits on both sides, take the same x away from each.', minutes: 12 },
       ],
     },
     {
       title: 'From patterns to lines',
       lessons: [
-        { id: 'growing-patterns', title: 'Growing Patterns', summary: 'See how a pattern grows, then write a rule that works for any step.', minutes: 10 },
-        { id: 'rate-of-change', title: 'Rate of Change', summary: 'Slope: how much y changes each time x goes up by one.', minutes: 13 },
+        { id: 'growing-patterns', title: 'Growing Patterns', summary: 'See how a pattern grows, then write a rule that works for any step.', minutes: 13 },
+        { id: 'rate-of-change', title: 'Rate of Change', summary: 'Slope: how much y changes each time x goes up by one.', minutes: 14 },
         { id: 'lines', title: 'The Line y = mx + b', summary: 'A starting value and a slope describe every straight line. Steer them yourself.', minutes: 14 },
-        { id: 'systems', title: 'Where Lines Meet', summary: 'Two rules, one answer: find the crossing point by graph and by algebra.', minutes: 11 },
+        { id: 'systems', title: 'Where Lines Meet', summary: 'Two rules, one answer: find the crossing point by graph and by algebra.', minutes: 13 },
       ],
     },
     {
       title: 'Squares and curves',
       lessons: [
-        { id: 'parabolas', title: 'The Curve y = x²', summary: 'When the steps themselves grow, the line bends. Steer a parabola and find where it turns.', minutes: 12 },
-        { id: 'factoring', title: 'Rectangles and Roots', summary: 'Multiply two brackets with a picture, then run it backwards to solve a quadratic.', minutes: 13 },
+        { id: 'parabolas', title: 'The Curve y = x²', summary: 'When the steps themselves grow, the line bends. Steer a parabola and find where it turns.', minutes: 16 },
+        { id: 'factoring', title: 'Rectangles and Roots', summary: 'Multiply two brackets with a picture, then run it backwards to solve a quadratic.', minutes: 17 },
       ],
     },
   ],

@@ -145,30 +145,28 @@ test('Lesson 1 try-curve check matches the memory-curve model for every day 1..1
   assert.ok(passing.includes(step.solution.reviews[0]), 'declared solution passes');
 });
 
-test('Lesson 1 generated check-spacing produces 4 distinct subjects and consistent answers', () => {
+test('the tour varies review histories and teaches the date the scheduler actually sets', () => {
   const seen = new Set();
   for (const s of variants('how-learning-works-here', 'check-spacing')) {
-    const m = /\*\*([^*]+)\*\*/.exec(s.text);
-    assert.ok(m, 'subject is bolded');
-    seen.add(m[1]);
+    seen.add(s.text);
     const right = s.options.find((o) => o.correct);
-    assert.match(right.text, /longer gaps/i);
-    for (const o of s.options.filter((x) => !x.correct)) {
-      assert.ok(o.why && o.why.length > 15, 'every distractor explains why');
-    }
+    const repeated = s.text.includes('several review days');
+    assert.equal(right.text, repeated ? 'After a gap that can grow longer' : 'Tomorrow');
+    for (const o of s.options.filter((x) => !x.correct)) assert.ok(o.why?.length > 15);
+    assert.ok(s.explain.length > 15);
   }
   assert.equal(seen.size, 4);
 });
 
-test('Lesson 2 generated check-backup produces 4 distinct scenarios and consistent answers', () => {
+test('link, export, import and automatic sync solve different problems', () => {
   const seen = new Set();
   for (const s of variants('habits-progress-and-saving', 'check-backup')) {
-    seen.add(s.text);
-    const right = s.options.find((o) => o.correct);
-    assert.match(right.text, /Dropbox|Export|Sync link/);
-    for (const o of s.options.filter((x) => !x.correct)) {
-      assert.ok(o.why && o.why.length > 15, 'every distractor explains why');
-    }
+    const right = s.options.find((o) => o.correct).text;
+    seen.add(right);
+    const task = s.text.includes('keep both') ? /Sync link/ : s.text.includes('USB') ? /Export/
+      : s.text.includes('empty browser') ? /Import/ : /Dropbox/;
+    assert.match(right, task);
+    assert.ok(s.explain.length > 15);
   }
   assert.equal(seen.size, 4);
 });

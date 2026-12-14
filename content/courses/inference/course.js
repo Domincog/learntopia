@@ -20,22 +20,22 @@ export default {
     {
       title: 'From sample to population',
       lessons: [
-        { id: 'sampling-distributions', title: 'The Dance of the Sample Mean', summary: 'Draw sample after sample and watch their averages form a pattern of their own.', minutes: 14 },
-        { id: 'confidence-intervals', title: 'A Range You Can Trust', summary: 'What "95% confident" really promises, and the popular reading that is wrong.', minutes: 13 },
+        { id: 'sampling-distributions', title: 'The Dance of the Sample Mean', summary: 'Draw sample after sample and watch their averages form a pattern of their own.', minutes: 17 },
+        { id: 'confidence-intervals', title: 'A Range You Can Trust', summary: 'What "95% confident" really promises, and the popular reading that is wrong.', minutes: 18 },
       ],
     },
     {
       title: 'Testing a claim',
       lessons: [
-        { id: 'hypothesis-tests', title: 'Could It Be Chance?', summary: 'Assume nothing is going on, simulate that world, and see how surprising your data is.', minutes: 13 },
-        { id: 'errors-and-power', title: 'Two Ways to Be Wrong', summary: 'False alarms and missed effects, and why "significant" does not mean "important".', minutes: 12 },
+        { id: 'hypothesis-tests', title: 'Could It Be Chance?', summary: 'Assume nothing is going on, simulate that world, and see how surprising your data is.', minutes: 16 },
+        { id: 'errors-and-power', title: 'Two Ways to Be Wrong', summary: 'False alarms and missed effects, and why "significant" does not mean "important".', minutes: 15 },
       ],
     },
     {
       title: 'Reading studies',
       lessons: [
-        { id: 'experiments', title: 'Which Version Wins?', summary: 'How assigning people to groups by chance helps test cause and effect.', minutes: 12 },
-        { id: 'forking-paths', title: 'How to Find Something in Nothing', summary: 'Test enough things and something will look real. P-hacking, and how to defend against it.', minutes: 13 },
+        { id: 'experiments', title: 'Which Version Wins?', summary: 'How assigning people to groups by chance helps test cause and effect.', minutes: 17 },
+        { id: 'forking-paths', title: 'How to Find Something in Nothing', summary: 'Test enough things and something will look real. P-hacking, and how to defend against it.', minutes: 16 },
       ],
     },
   ],

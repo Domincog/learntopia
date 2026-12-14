@@ -24,22 +24,22 @@ export default {
     {
       title: 'The oceans open',
       lessons: [
-        { id: 'voyages', title: 'The World Made Round', summary: 'Zheng He, da Gama, Columbus, Magellan: how sailors learned the winds and tied the oceans together.', minutes: 14 },
-        { id: 'columbian-exchange', title: 'The Great Exchange', summary: 'Potatoes, horses, silver and smallpox cross the Atlantic. Dinner, and the world, are never the same.', minutes: 14 },
+        { id: 'voyages', title: 'The World Made Round', summary: 'Zheng He, da Gama, Columbus, Magellan: how sailors learned the winds and tied the oceans together.', minutes: 17 },
+        { id: 'columbian-exchange', title: 'The Great Exchange', summary: 'Potatoes, horses, silver and smallpox cross the Atlantic. Dinner, and the world, are never the same.', minutes: 15 },
       ],
     },
     {
       title: 'Empires and ideas',
       lessons: [
-        { id: 'gunpowder-empires', title: 'Sultans, Shahs and Emperors', summary: 'From Istanbul to Beijing: the great land empires of Asia at their height.', minutes: 14 },
-        { id: 'print-and-reform', title: 'The Printing Revolution', summary: 'Movable type, a rebirth of learning and a split in the church: what cheap books did to Europe.', minutes: 14 },
-        { id: 'new-science', title: 'A New Way of Knowing', summary: 'Copernicus moves the Earth, Galileo looks up, Newton writes the rules, and reason becomes a cause.', minutes: 14 },
+        { id: 'gunpowder-empires', title: 'Sultans, Shahs and Emperors', summary: 'From Istanbul to Beijing: the great land empires of Asia at their height.', minutes: 15 },
+        { id: 'print-and-reform', title: 'The Printing Revolution', summary: 'Movable type, a rebirth of learning and a split in the church: what cheap books did to Europe.', minutes: 16 },
+        { id: 'new-science', title: 'A New Way of Knowing', summary: 'Copernicus moves the Earth, Galileo looks up, Newton writes the rules, and reason becomes a cause.', minutes: 17 },
       ],
     },
     {
       title: 'The price of sugar',
       lessons: [
-        { id: 'atlantic-world', title: 'Sugar, Silver and Chains', summary: 'The Atlantic system that made fortunes from forced labour, and the people who survived and resisted it.', minutes: 13 },
+        { id: 'atlantic-world', title: 'Sugar, Silver and Chains', summary: 'The Atlantic system that made fortunes from forced labour, and the people who survived and resisted it.', minutes: 15 },
       ],
     },
   ],

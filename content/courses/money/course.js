@@ -26,31 +26,31 @@ export default {
     {
       title: 'Money in, money out',
       lessons: [
-        { id: 'pay-and-tax', title: 'What You Actually Earn', summary: 'Gross, net and everything in between: how tax bands work, and why a higher tax band never leaves you with less.', minutes: 14 },
-        { id: 'budgeting', title: 'Where the Money Goes', summary: 'A plan for your money: needs, wants, saving, and the true cost of anything you buy.', minutes: 13 },
+        { id: 'pay-and-tax', title: 'What You Actually Earn', summary: 'Gross, net and everything in between: how tax bands work, and why a higher tax band never leaves you with less.', minutes: 17 },
+        { id: 'budgeting', title: 'Where the Money Goes', summary: 'A plan for your money: needs, wants, saving, and the true cost of anything you buy.', minutes: 15 },
       ],
     },
     {
       title: 'Time and money',
       lessons: [
         { id: 'compound-growth', title: 'Interest on Interest', summary: 'Why money grows in a curve and not a line, the rule of 72, and what an early start is worth.', minutes: 14 },
-        { id: 'inflation', title: 'The Shrinking Coin', summary: 'Prices rise, so money shrinks: what inflation is and what it does to wages, savings and debts.', minutes: 13 },
-        { id: 'borrowing', title: 'The Price of Borrowing', summary: 'APR, minimum payments and the loan that costs twice its size: how debt really works.', minutes: 15 },
+        { id: 'inflation', title: 'The Shrinking Coin', summary: 'Prices rise, so money shrinks: what inflation is and what it does to wages, savings and debts.', minutes: 16 },
+        { id: 'borrowing', title: 'The Price of Borrowing', summary: 'APR, minimum payments and the loan that costs twice its size: how debt really works.', minutes: 16 },
       ],
     },
     {
       title: 'Protecting and growing',
       lessons: [
-        { id: 'safety-net', title: 'A Cushion and a Shield', summary: 'An emergency fund for the small shocks, insurance for the ruinous ones, and how to tell them apart.', minutes: 13 },
-        { id: 'uneven-income', title: 'When Income Stops or Wobbles', summary: 'Living on savings or irregular pay: how long money lasts, what a balance really shows, and why some of what comes in is not there to spend.', minutes: 14 },
-        { id: 'investing', title: 'Owning a Slice', summary: 'Shares, bonds and funds: what you are buying, why prices jump about, and how spreading out tames the risk.', minutes: 14 },
-        { id: 'long-game', title: 'Fees, Time and Nerves', summary: 'Small costs compound too. Why patience and low fees beat cleverness, and how retirement saving works.', minutes: 14 },
+        { id: 'safety-net', title: 'A Cushion and a Shield', summary: 'An emergency fund for the small shocks, insurance for the ruinous ones, and how to tell them apart.', minutes: 16 },
+        { id: 'uneven-income', title: 'When Income Stops or Wobbles', summary: 'Living on savings or irregular pay: how long money lasts, what a balance really shows, and why some of what comes in is not there to spend.', minutes: 20 },
+        { id: 'investing', title: 'Owning a Slice', summary: 'Shares, bonds and funds: what you are buying, why prices jump about, and how spreading out tames the risk.', minutes: 17 },
+        { id: 'long-game', title: 'Fees, Time and Nerves', summary: 'Small costs compound too. Why patience and low fees beat cleverness, and how retirement saving works.', minutes: 17 },
       ],
     },
     {
       title: 'Staying out of trouble',
       lessons: [
-        { id: 'scams-and-traps', title: 'Too Good to Be True', summary: 'How scams work, the tricks our own minds play with money, and a checklist for any big decision.', minutes: 14 },
+        { id: 'scams-and-traps', title: 'Too Good to Be True', summary: 'How scams work, the tricks our own minds play with money, and a checklist for any big decision.', minutes: 19 },
       ],
     },
   ],

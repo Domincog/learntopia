@@ -1,6 +1,7 @@
 /** Course page: overview, outcomes and the lesson path. */
 import { h, cx } from '../core/dom.js';
 import { href, reviewHref } from '../core/router.js';
+import { coursePace, lessonTime } from '../core/lesson-time.js';
 import { store } from '../core/store.js';
 import { clock, formatMinutes } from '../core/dates.js';
 import { getCourse, getCategory, lessonsOf, countLessons, courseMinutes, pathOf, prerequisitesOf } from '../core/content.js';
@@ -19,7 +20,7 @@ import notFound from './notfound.js';
 
 const STRENGTH_HUE = { strong: 'green', good: 'teal', fading: 'yellow', weak: 'red' };
 
-function lessonRow(course, lesson, number, state, now, isNext) {
+function lessonRow(course, lesson, number, state, now, isNext, pace) {
   const rec = lessonRecord(state, course.id, lesson.id);
   const done = !!(rec && rec.done > 0);
   const resuming = !!(rec && rec.resume);
@@ -43,7 +44,7 @@ function lessonRow(course, lesson, number, state, now, isNext) {
         h('div.trail-title', lesson.title),
         h('div.small.muted', lesson.summary),
         h('div.trail-meta',
-          h('span.small.faint.row', { style: { '--gap': '0.3rem' } }, icon('clock', 14), `${lesson.minutes || 8} min`),
+          h('span.small.faint.row', { style: { '--gap': '0.3rem' } }, icon('clock', 14), lessonTime(lesson, pace)),
           resuming ? chip('In progress', { hue: 'orange' }) : null,
           sl ? chip(`Memory: ${sl.label}`, { hue: STRENGTH_HUE[sl.key], icon: 'review', title: `Predicted recall ${pct(strength)}` }) : null,
           done && rec.best >= 1 ? chip('Perfect', { hue: 'yellow', icon: 'star' }) : null,
@@ -67,6 +68,7 @@ export default {
     const now = clock.now();
     const category = getCategory(course.category);
     const progress = courseProgress(state, course, now);
+    const pace = coursePace(course, state);
     const next = progress.next;
     const status = courseStatus(state.rotation, course.id, progress);
     const canAdd = !progress.complete && !status;
@@ -137,7 +139,7 @@ export default {
           buildsNote,
           h('div.row.row-wrap.small.muted', { style: { '--gap': 'var(--s4)' } },
             h('span.row', { style: { '--gap': '0.35rem' } }, icon('list', 16), plural(countLessons(course), 'lesson')),
-            h('span.row', { style: { '--gap': '0.35rem' } }, icon('clock', 16), `about ${formatMinutes(courseMinutes(course))}`),
+            h('span.row', { style: { '--gap': '0.35rem' } }, icon('clock', 16), `about ${formatMinutes(courseMinutes(course, pace))}`),
             progress.strength != null ? h('span.row', { style: { '--gap': '0.35rem' } }, icon('review', 16), `memory ${pct(progress.strength)}`) : null,
           ),
           progress.started ? h('div.course-progress',
@@ -172,6 +174,9 @@ export default {
       ) : null,
 
       h('section.section',
+        h('p.small.muted', pace === null
+          ? 'Times include reading, practice and feedback for the full lesson. Warm-ups and later reviews are extra.'
+          : 'Full lesson times reflect your pace in this course. Warm-ups and later reviews are extra.'),
         course.chapters.map((chapter, ci) => h('div.chapter',
           h('div.chapter-head',
             h('span.chapter-num', `Part ${ci + 1}`),
@@ -179,7 +184,7 @@ export default {
           ),
           h('ol.trail', chapter.lessons.map((lesson) => {
             number += 1;
-            return lessonRow(course, lesson, number, state, now, !!next && next.id === lesson.id && !progress.complete);
+            return lessonRow(course, lesson, number, state, now, !!next && next.id === lesson.id && !progress.complete, pace);
           })),
         )),
         // Only there once there is something to reset, and out of the way of the lessons.

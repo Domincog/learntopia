@@ -29,31 +29,31 @@ export default {
     {
       title: 'Something people want',
       lessons: [
-        { id: 'what-a-business-is', title: 'What a Business Is', summary: 'An offer, a customer, a cost and a price: the four things every business has, and what must be true of them.', minutes: 12 },
-        { id: 'customers', title: 'Who Is It For?', summary: 'The customer, the problem and what they do about it today, and why "would you buy this?" is the wrong question.', minutes: 13 },
+        { id: 'what-a-business-is', title: 'What a Business Is', summary: 'An offer, a customer, a cost and a price: the four things every business has, and what must be true of them.', minutes: 16 },
+        { id: 'customers', title: 'Who Is It For?', summary: 'The customer, the problem and what they do about it today, and why "would you buy this?" is the wrong question.', minutes: 17 },
       ],
     },
     {
       title: 'The numbers of one sale',
       lessons: [
-        { id: 'unit-cost', title: 'What Does One Cost?', summary: 'Materials, packaging, waste and your own time: the true cost of one unit, and the costs that do not care how many you sell.', minutes: 13 },
-        { id: 'price-and-margin', title: 'Price, Margin and Markup', summary: 'Two ways to describe the same gap, three ways to set a price, and what happens when a shop takes its cut.', minutes: 14 },
-        { id: 'break-even', title: 'Breaking Even', summary: 'How many sales cover the bills, which change moves that number most, and what the sum takes for granted.', minutes: 13 },
+        { id: 'unit-cost', title: 'What Does One Cost?', summary: 'Materials, packaging, waste and your own time: the true cost of one unit, and the costs that do not care how many you sell.', minutes: 16 },
+        { id: 'price-and-margin', title: 'Price, Margin and Markup', summary: 'Two ways to describe the same gap, three ways to set a price, and what happens when a shop takes its cut.', minutes: 18 },
+        { id: 'break-even', title: 'Breaking Even', summary: 'How many sales cover the bills, which change moves that number most, and what the sum takes for granted.', minutes: 18 },
       ],
     },
     {
       title: 'Keeping it alive',
       lessons: [
-        { id: 'cash', title: 'Profit Is Not Cash', summary: 'Why a business that makes money on paper can still be unable to pay a bill, and how to see it coming.', minutes: 13 },
-        { id: 'records', title: 'Keeping the Books', summary: 'Separate money, simple records and the three lines of a profit and loss statement. Plus the tax that is never yours.', minutes: 13 },
+        { id: 'cash', title: 'Profit Is Not Cash', summary: 'Why a business that makes money on paper can still be unable to pay a bill, and how to see it coming.', minutes: 18 },
+        { id: 'records', title: 'Keeping the Books', summary: 'Separate money, simple records and the three lines of a profit and loss statement. Plus the tax that is never yours.', minutes: 19 },
       ],
     },
     {
       title: 'Growing',
       lessons: [
-        { id: 'finding-customers', title: 'Finding Customers', summary: 'Saying who it is for, choosing where to sell, and the three numbers that show whether selling is working.', minutes: 13 },
-        { id: 'testing', title: 'Test Small Before You Bet Big', summary: 'Find the assumption that could sink the idea and test it this week, for almost nothing, with strangers.', minutes: 13 },
-        { id: 'funding', title: 'Money to Grow', summary: 'Savings, grants, loans, crowdfunding and investors, what each one costs, and the legal shapes a business can take.', minutes: 14 },
+        { id: 'finding-customers', title: 'Finding Customers', summary: 'Saying who it is for, choosing where to sell, and the three numbers that show whether selling is working.', minutes: 19 },
+        { id: 'testing', title: 'Test Small Before You Bet Big', summary: 'Find the assumption that could sink the idea and test it this week, for almost nothing, with strangers.', minutes: 19 },
+        { id: 'funding', title: 'Money to Grow', summary: 'Savings, grants, loans, crowdfunding and investors, what each one costs, and the legal shapes a business can take.', minutes: 20 },
       ],
     },
   ],

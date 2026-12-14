@@ -19,22 +19,22 @@ export default {
     {
       title: 'Triangles',
       lessons: [
-        { id: 'right-triangle-ratios', title: 'The Ratio That Never Changes', summary: 'Same angle, same ratio: where sine, cosine and tangent come from.', minutes: 12 },
-        { id: 'finding-sides-angles', title: 'Heights You Cannot Climb', summary: 'Measure a tree from the ground, and run the ratios backwards to find an angle.', minutes: 13 },
+        { id: 'right-triangle-ratios', title: 'The Ratio That Never Changes', summary: 'Same angle, same ratio: where sine, cosine and tangent come from.', minutes: 14 },
+        { id: 'finding-sides-angles', title: 'Heights You Cannot Climb', summary: 'Measure a tree from the ground, and run the ratios backwards to find an angle.', minutes: 15 },
       ],
     },
     {
       title: 'The circle',
       lessons: [
-        { id: 'unit-circle', title: 'Around the Circle', summary: 'Angles past 90 degrees: sine and cosine as the coordinates of a moving point.', minutes: 13 },
-        { id: 'radians', title: 'A Better Way to Measure Angles', summary: 'Measure an angle by the arc it cuts off, and see why a full turn is 2π.', minutes: 12 },
+        { id: 'unit-circle', title: 'Around the Circle', summary: 'Angles past 90 degrees: sine and cosine as the coordinates of a moving point.', minutes: 18 },
+        { id: 'radians', title: 'A Better Way to Measure Angles', summary: 'Measure an angle by the arc it cuts off, and see why a full turn is 2π.', minutes: 13 },
       ],
     },
     {
       title: 'Waves and beyond',
       lessons: [
-        { id: 'sine-waves', title: 'Waves from a Wheel', summary: 'Unroll the circle into a wave, then stretch, squeeze and slide it to fit daylight and sound.', minutes: 12 },
-        { id: 'any-triangle', title: 'Triangles Without a Right Angle', summary: 'Pythagoras with a correction term, the law of sines, and how to locate a ship from the shore.', minutes: 14 },
+        { id: 'sine-waves', title: 'Waves from a Wheel', summary: 'Unroll the circle into a wave, then stretch, squeeze and slide it to fit daylight and sound.', minutes: 16 },
+        { id: 'any-triangle', title: 'Triangles Without a Right Angle', summary: 'Pythagoras with a correction term, the law of sines, and how to locate a ship from the shore.', minutes: 19 },
       ],
     },
   ],

@@ -29,22 +29,22 @@ export default {
     {
       title: 'Describing motion',
       lessons: [
-        { id: 'position-and-velocity', title: 'Where and How Fast', summary: 'A position–time graph is not a picture of the path. Its slope is the velocity.', minutes: 11 },
-        { id: 'acceleration', title: 'Speeding Up', summary: 'Acceleration is how fast velocity changes, and everything falls with the same one.', minutes: 12 },
+        { id: 'position-and-velocity', title: 'Where and How Fast', summary: 'A position–time graph is not a picture of the path. Its slope is the velocity.', minutes: 14 },
+        { id: 'acceleration', title: 'Speeding Up', summary: 'Acceleration is how fast velocity changes, and everything falls with the same one.', minutes: 13 },
       ],
     },
     {
       title: 'Explaining motion',
       lessons: [
-        { id: 'forces-newton', title: 'Pushes and Pulls', summary: 'A net force changes velocity. No net force, no change: not even slowing down.', minutes: 12 },
-        { id: 'projectiles', title: 'Aim High', summary: 'A flying ball makes two motions at once, and neither one affects the other.', minutes: 12 },
+        { id: 'forces-newton', title: 'Pushes and Pulls', summary: 'A net force changes velocity. No net force, no change: not even slowing down.', minutes: 14 },
+        { id: 'projectiles', title: 'Aim High', summary: 'A flying ball makes two motions at once, and neither one affects the other.', minutes: 14 },
       ],
     },
     {
       title: 'What is conserved',
       lessons: [
-        { id: 'energy', title: 'Energy Never Disappears', summary: 'Trade height for speed and back again, and see where friction puts the rest.', minutes: 13 },
-        { id: 'momentum', title: 'Collisions', summary: 'Carts stick, bounce and stop dead, yet the total momentum never changes.', minutes: 11 },
+        { id: 'energy', title: 'Energy Never Disappears', summary: 'Trade height for speed and back again, and see where friction puts the rest.', minutes: 15 },
+        { id: 'momentum', title: 'Collisions', summary: 'Carts stick, bounce and stop dead, yet the total momentum never changes.', minutes: 13 },
       ],
     },
   ],

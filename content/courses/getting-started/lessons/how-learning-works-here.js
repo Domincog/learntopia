@@ -37,49 +37,33 @@ export default {
       id: 'hook',
       type: 'choice',
       mode: 'predict',
-      title: 'Welcome aboard',
-      text: `
-        Before we explore Learntopia, take a quick guess — predictions here are never marked wrong.
-
-        You finish a lesson today and want to still remember it a month from now. **Which habit works best?**
-      `,
+      title: 'Take a guess',
+      text: 'You finish a lesson today. **What would help you remember it a month from now?**',
       shuffle: false,
       options: [
         { text: 'Re-reading the same lesson three times tonight' },
         { text: 'Testing yourself on key ideas later, with growing gaps between sessions', correct: true },
         { text: 'Watching a long video from start to finish without pausing' },
       ],
-      explain: `
-        For a test a month away, try recalling the ideas several times, with days or weeks between attempts.
-        Learntopia schedules those reviews for you.
-      `,
+      explain: 'Try recalling the idea several times, with days or weeks between attempts.',
     },
     {
       id: 'teach-lessons',
       type: 'info',
-      title: 'Shown first, then tried',
+      title: 'Help during a lesson',
       text: `
-        Every lesson here follows one simple loop: **a short explanation, then you try it straight away**.
+        Try each idea after a short explanation. There are no lives to lose. Missed questions come back at the end.
 
-        - **Try again.** There are no lives to lose. Questions you miss on your first try come back at the end for a **second look**.
-        - Tap **Hint** for a nudge. From the next screen, **Look back** at the top lets you revisit an example without losing your answer.
-        - **Audio help.** Tap the speaker button at the top right to hear a screen read aloud, or tap a dotted word like alveoli to hear how it is pronounced.
-
-        :::tip Try it now
-        Tap **alveoli** above right now to see a pronunciation guide pop up.
-        :::
+        - Stuck? Tap **Hint**. From the next screen, **Look back** opens earlier examples without losing your answer.
+        - Tap the speaker to hear a screen read aloud. Try tapping **alveoli** to hear how a dotted word sounds.
       `,
     },
     {
       id: 'try-balance',
       type: 'interact',
       graded: false,
-      title: 'Hands-on, not just reading',
-      text: `
-        Many lessons include live interactive figures you can push, drag and test — from balance scales and graphs to maps and simulations.
-
-        Here is a quick taste from **Algebra Foundations**. Tap **Take 1 from each side** until the mystery box sits alone on the left pan.
-      `,
+      title: 'Try the algebra scales',
+      text: 'Tap **Take 1 from each side** until the box is alone on the left pan. How many weights balance it?',
       widget: {
         type: 'balance',
         xValue: 4,
@@ -91,20 +75,16 @@ export default {
       check: (s) => s.solved || (s.left.ones > 0 ? 'Tap "Take 1 from each side" until no yellow weights remain beside the box.' : false),
       solution: { left: { x: 1, ones: 0 }, right: { x: 0, ones: 4 } },
       hints: ['Press "Take 1 from each side" twice to remove the 2 weights beside the box.'],
-      explain: `
-        Taking 2 off both sides leaves the box balanced against 4. Across Learntopia, interactive steps let you feel how an idea works before relying on a rule.
-      `,
+      explain: 'Taking two weights off each side keeps the pans level. The box balances four weights.',
     },
     {
       id: 'teach-review',
       type: 'info',
       title: 'When to review',
       text: `
-        New memories can fade quickly. Trying to **recall** an idea after a gap can make it easier to remember later.
+        **Review** saves questions from each lesson. Recalling an idea after a gap helps you remember it. Answer without help and the gap can grow from days to weeks. Your first try sets the date. If you miss a due question, use a hint or mark *Guessing*, it returns tomorrow.
 
-        Each lesson saves a few key ideas. Learntopia uses your answers to estimate when to bring each one back in **Review**. The gaps can grow from days to weeks.
-
-        You may also see 1 or 2 quick **warm-up questions** from earlier lessons when you start a new lesson in the same course.
+        A new lesson can start with up to two questions due for review. You can skip this warm-up.
       `,
       figure: {
         type: 'memory-curve',
@@ -121,11 +101,7 @@ export default {
       type: 'interact',
       attempts: 6,
       title: 'Try timing a review',
-      text: `
-        Give it a go. You have **1 review** to place on this 14-day memory curve.
-
-        **Tap the chart** to add your review so recall stays **at or above 60%** all the way to day 14.
-      `,
+      text: '**Tap the chart** to place one review. Keep the curve at or above **60%** through day 14.',
       widget: {
         type: 'memory-curve',
         days: 14,
@@ -147,47 +123,40 @@ export default {
         'Tap once on the chart and watch whether any part of the curve turns red below the 60% line.',
         'Days 1 and 2 are too early; day 5 or later is too late. Try placing your review on day 3 or day 4.',
       ],
-      explain: `
-        A review on **day 3 or 4** catches the memory after it has faded a little — giving a big boost — without letting it drop below 60%.
-        In **Review**, Learntopia estimates the timing for each saved idea.
-      `,
+      explain: 'In this example, reviewing on **day 3 or 4** keeps the curve above the line. In the app, the timing depends on your answers.',
     },
     {
       id: 'check-spacing',
       type: 'choice',
       review: true,
       gen: (rng) => {
-        const subject = rng.pick([
-          'Algebra Foundations',
-          'World Geography',
-          'Python Programming',
-          'How Your Body Works',
+        const [situation, answer, reason] = rng.pick([
+          ['You missed a question in Review, then got it right at the end.', 'Tomorrow', 'The first attempt sets the date.'],
+          ['You used a hint to get a due question right.', 'Tomorrow', 'A hint helped this time. Try again from memory tomorrow.'],
+          ['You got a due question right but marked it Guessing.', 'Tomorrow', 'A guess calls for another try without help.'],
+          ['You have answered a question correctly on several review days without help.', 'After a gap that can grow longer', 'Repeated recall can earn a longer gap.'],
         ]);
         return {
-          text: `You finish a lesson in **${subject}** and its key ideas are saved to **Review**. When does Learntopia bring them back?`,
+          text: `${situation} **When should you expect the next scheduled check?**`,
           options: [
-            { text: 'Just before you are likely to forget them, with longer gaps each time you recall them', correct: true },
-            { text: 'Every single day forever, even if you know them cold', why: 'Reviewing things you already know well wastes time. Each recall stretches the gap to the next check-in.' },
-            { text: 'Only when you set a calendar reminder yourself', why: 'Learntopia schedules reviews automatically and shows a badge on the Review tab when ideas are ready.' },
-            { text: 'Never — you have to redo the entire lesson from step 1', why: 'Finished lessons save their key ideas as short standalone questions in Review.' },
+            { text: answer, correct: true },
+            answer === 'Tomorrow'
+              ? { text: 'After several weeks', why: 'Longer gaps come after you can recall it without help.' }
+              : { text: 'Every day from now on', why: 'After repeated success, the next check can be further away.' },
+            { text: 'Only after repeating the lesson', why: 'Review brings back individual questions. You can leave the lesson finished.' },
           ],
+          explain: reason,
         };
       },
-      explain: `
-        As you recall an idea successfully, the gap before the next review can grow from days to weeks to months.
-      `,
     },
     {
       id: 'teach-interleaving',
       type: 'info',
-      title: 'Mixing topics makes them stick',
+      title: 'Mixing practice',
       text: `
-        Practising one topic in a long block feels smooth, but mixing topics — called **interleaving** — trains you to spot *which* idea fits each problem.
+        A sheet of addition problems tells you what to do. Mix in subtraction and you have to decide which to use. This is **interleaving**.
 
-        Learntopia uses mixing in two places:
-
-        - **Mixed Review sessions.** Review shuffles due questions across *all* your courses, and practice problems generate fresh numbers so you practise the skill, not a memorised answer.
-        - **Your courses on Home.** You can take two or three courses at once. Home's **Up Next** card rotates through them for you — and the gear icon on any active course lets you set its priority (1 to 5) or pause it anytime.
+        **Review** can mix due questions across courses. On **Home**, **Up Next** rotates through your active courses. Use the gear to change priority or pause one.
       `,
       figure: {
         type: 'svg',
@@ -201,28 +170,23 @@ export default {
       id: 'check-interleaving',
       type: 'choice',
       review: true,
-      text: 'Your Review session mixes questions from two different courses instead of finishing all of one course before starting the next. **Why does Learntopia mix them?**',
+      text: '**Why mix topics** in a review session?',
       options: [
-        { text: 'Switching between topics trains you to pick the right idea and builds stronger recall', correct: true },
-        { text: 'It cuts the number of review questions in half', why: 'You answer the same number of questions; mixing them makes each recall do more work.' },
-        { text: 'It only happens when you leave a course unfinished', why: 'Mixing across courses is built in on purpose — even for courses you have completely finished.' },
-        { text: 'Because Review cannot filter by course', why: 'Review mixes by default because it works better, though you can still review a single course from the Review page if you like.' },
+        { text: 'You practise choosing which idea fits', correct: true },
+        { text: 'It cuts the number of review questions in half', why: 'Mixing changes the order. You can set the session size in Settings.' },
+        { text: 'It only happens when you leave a course unfinished', why: 'Questions from finished courses still come up for review.' },
+        { text: 'Because Review cannot filter by course', why: 'You can choose a single course on the Review page.' },
       ],
-      explain: `
-        Mixed practice (interleaving) feels slightly less smooth than doing one subject in a row, and that quick pause to recognise *what kind of problem this is* strengthens long-term learning.
-      `,
+      explain: 'A question about a price could call for a percentage or a subtraction. Mixed practice makes you choose a method.',
     },
     {
       id: 'teach-exploring',
       type: 'info',
-      title: 'Explore freely: Courses and Puzzles',
+      title: 'Finding a lesson or puzzle',
       text: `
-        Nothing in Learntopia is ever locked. You are always free to explore at your own pace:
-
-        - **Courses** lets you follow guided **Learning paths** from beginner to advanced, browse **By subject**, or search for any topic.
-        - **Preview / Look through** on any course or lesson lets you skim the takeaways and figures first without touching your saved progress.
-        - **Puzzles** offers a fresh **Daily puzzle** plus four arcade games (Lights, Target, Codebreaker and Nonogram) — playful thinking with no lesson needed.
-        - **Start fresh anytime.** Revisit finished lessons whenever you want, or use **Reset progress** at the bottom of a course page.
+        - **Courses** lets you follow a path, browse by subject or search. No course is locked.
+        - **Preview** or **Look through** opens lessons without changing progress.
+        - **Puzzles** has a daily puzzle and four games.
       `,
     },
     {
@@ -230,51 +194,41 @@ export default {
       type: 'match',
       review: true,
       title: 'Find your way around',
-      text: 'Match each thing you want to do with the section of Learntopia where you will find it.',
+      text: 'Match each task to its section.',
       pairs: [
-        ['Strengthen saved ideas just before you forget them', 'Review'],
-        ['See your next rotating lesson across active courses', 'Home'],
-        ['Browse learning paths, search topics or preview a course', 'Courses'],
-        ['Play a daily brain teaser with no lesson required', 'Puzzles'],
+        ['Practise questions due today', 'Review'],
+        ['See your next lesson', 'Home'],
+        ['Find a learning path', 'Courses'],
+        ['Play a daily brain teaser', 'Puzzles'],
       ],
-      explain: `
-        The sidebar (or bottom bar on a phone) keeps all four sections one tap away — alongside **Progress** and **Settings**.
-      `,
+      explain: 'Use **Home** for the next lesson and **Review** for questions from lessons you finished.',
     },
     {
       id: 'check-lessons',
       type: 'multi',
       title: 'How lessons work',
-      text: 'Which of these are **true** about taking lessons in Learntopia?',
+      text: 'What can you do during a lesson?',
       options: [
-        { text: 'Mistakes cost no lives and missed questions return at the end for a second look', correct: true },
-        { text: 'You can open hints when stuck or tap the speaker icon to hear a screen read aloud', correct: true },
-        { text: 'You can preview or start any course without unlocking earlier ones first', correct: true },
-        { text: 'Getting a question wrong locks the lesson until tomorrow', why: 'There are no lives, timers or lockouts. Feedback explains why right away so you can try again.' },
+        { text: 'Try missed questions again at the end', correct: true },
+        { text: 'Listen to the screen or open a hint', correct: true },
+        { text: 'Check an earlier example without losing your answer', correct: true },
+        { text: 'Lose a life for a wrong answer', why: 'You can read the feedback and try again.' },
       ],
-      explain: `
-        Working through a tricky question is where learning happens, so Learntopia removes penalties and keeps hints, explanations and audio close at hand.
-      `,
+      explain: 'Look back keeps your draft. Hint gives you a clue for the current question.',
     },
     {
       id: 'reflect',
       type: 'reflect',
       personal: true,
-      text: `
-        Think about how you would like to use Learntopia this week.
-
-        **Which one or two topics are you most curious to try first — and would you rather focus on one course or mix two together?**
-      `,
-      model: `
-        There is no single right way. Starting with one course you are genuinely curious about — or pairing two contrasting subjects so Home rotates between them — is a great way to begin.
-      `,
+      text: 'Which topic would you like to try first? Where would you look for it?',
+      model: 'I want to read a map. I’ll search for “map” in **Courses** and preview a lesson.',
     },
   ],
   recap: [
-    'Lessons teach one short idea, then let you practise straight away with live interactive figures, optional hints and no penalties.',
-    '**Review** brings back key ideas just before you would forget them, with gaps that grow longer each time.',
-    '**Interleaving** — mixing questions in Review and rotating active courses in **Up Next** — helps knowledge stick.',
-    'Nothing is locked: browse **Courses**, preview any lesson before starting, or try a daily brain teaser in **Puzzles**.',
+    '**Look back** keeps your answer while you check an example.',
+    '**Review** spaces questions according to your answers.',
+    'Mixing topics helps you practise choosing a method.',
+    '**Courses** lets you preview any lesson without changing progress.',
   ],
-  next: 'Next (5 min): streaks, rest days, achievements, and the simple ways to sync with Dropbox or back up manually.',
+  next: 'Next you’ll see how to check a streak, change settings and keep a copy of your progress.',
 };

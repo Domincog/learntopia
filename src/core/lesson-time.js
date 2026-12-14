@@ -1,0 +1,55 @@
+/** Planning estimates for a full lesson. See docs/LESSON-TIME.md. */
+
+// A session can be much shorter (skimming) or longer (a tab left open)
+// than the time spent studying. Leave such runs out of the estimate.
+export function paceSample(ms, minutes) {
+  const ratio = ms / (60000 * minutes);
+  return ratio >= 0.4 && ratio <= 2.5 ? Math.round(ratio * 100) / 100 : null;
+}
+
+// Compare like with like. Being fast at arithmetic says little about how
+// long a new programming exercise takes. One unusual run cannot set the pace.
+export function coursePace(course, state) {
+  const samples = [];
+  for (const chapter of course.chapters) {
+    for (const lesson of chapter.lessons) {
+      const rec = state.lessons[course.id + '/' + lesson.id];
+      if (rec?.done > 0 && Number.isFinite(rec.pace) && rec.pace >= 0.4 && rec.pace <= 2.5) samples.push(rec.pace);
+    }
+  }
+  if (samples.length < 3) return null;
+  samples.sort((a, b) => a - b);
+  const mid = Math.floor(samples.length / 2);
+  const median = samples.length % 2 ? samples[mid] : (samples[mid - 1] + samples[mid]) / 2;
+  return Math.min(1.5, Math.max(0.7, median));
+}
+
+export function lessonTime(lesson, pace) {
+  const mins = lesson.minutes * (pace ?? 1);
+  return `${Math.max(1, Math.round(mins * 0.8))}–${Math.ceil(mins * 1.25)} min`;
+}
+
+/**
+ * Count visible study time from render through feedback. Drain at Check and
+ * Continue so each part is credited once, with one idle cap for the step.
+ */
+export function stepTimer(start, visible) {
+  let since = visible ? start : null;
+  let elapsed = 0;
+  let credited = 0;
+
+  function update(now, showing) {
+    if (since !== null) elapsed = Math.min(180000, elapsed + Math.max(0, now - since));
+    since = showing ? now : null;
+  }
+
+  return {
+    update,
+    take(now) {
+      update(now, since !== null);
+      const ms = elapsed - credited;
+      credited = elapsed;
+      return ms;
+    },
+  };
+}

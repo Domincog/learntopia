@@ -28,24 +28,24 @@ export default {
     {
       title: 'The gap between meaning to and doing',
       lessons: [
-        { id: 'why-we-delay', title: 'Why We Put Things Off', summary: 'Procrastination is not laziness and not bad planning. It is a quick fix for a feeling, paid for later.', minutes: 12 },
-        { id: 'now-and-later', title: 'Now Against Later', summary: 'Why the same reward shrinks when it is a week away, and how people bind their future selves on purpose.', minutes: 13 },
+        { id: 'why-we-delay', title: 'Why We Put Things Off', summary: 'Procrastination is not laziness and not bad planning. It is a quick fix for a feeling, paid for later.', minutes: 16 },
+        { id: 'now-and-later', title: 'Now Against Later', summary: 'Why the same reward shrinks when it is a week away, and how people bind their future selves on purpose.', minutes: 17 },
       ],
     },
     {
       title: 'How habits work',
       lessons: [
-        { id: 'how-habits-form', title: 'How a Habit Forms', summary: 'Cue, action, reward, repeat: what makes behaviour automatic, and what a study of 96 people found about how long it takes.', minutes: 13 },
-        { id: 'make-it-easy', title: 'Make the First Step Small', summary: 'Friction, surroundings and if-then plans: three ways to make starting cost less than not starting.', minutes: 13 },
-        { id: 'built-to-hook', title: 'Built to Keep You Scrolling', summary: 'Unpredictable rewards, endless feeds and red dots: how attention is engineered, and what the evidence says helps.', minutes: 13 },
+        { id: 'how-habits-form', title: 'How a Habit Forms', summary: 'Cue, action, reward, repeat: what makes behaviour automatic, and what a study of 96 people found about how long it takes.', minutes: 17 },
+        { id: 'make-it-easy', title: 'Make the First Step Small', summary: 'Friction, surroundings and if-then plans: three ways to make starting cost less than not starting.', minutes: 17 },
+        { id: 'built-to-hook', title: 'Built to Keep You Scrolling', summary: 'Unpredictable rewards, endless feeds and red dots: how attention is engineered, and what the evidence says helps.', minutes: 17 },
       ],
     },
     {
       title: 'When it goes wrong, and when it goes right',
       lessons: [
-        { id: 'after-a-slip', title: 'After a Slip', summary: 'One missed day becomes "what does it matter now?". Where that thought comes from, and what works better than self-blame.', minutes: 13 },
-        { id: 'willpower', title: 'What Willpower Is and Is Not', summary: 'Marshmallows, the "muscle" that tires, and what happened when those studies were run again.', minutes: 13 },
-        { id: 'goals-and-plans', title: 'Plans That Survive a Bad Day', summary: 'Why plans run late, what daydreams of success leave out, and how to build a plan with a small version for hard days.', minutes: 14 },
+        { id: 'after-a-slip', title: 'After a Slip', summary: 'One missed day becomes "what does it matter now?". Where that thought comes from, and what works better than self-blame.', minutes: 15 },
+        { id: 'willpower', title: 'What Willpower Is and Is Not', summary: 'Marshmallows, the "muscle" that tires, and what happened when those studies were run again.', minutes: 14 },
+        { id: 'goals-and-plans', title: 'Plans That Survive a Bad Day', summary: 'Why plans run late, what daydreams of success leave out, and how to build a plan with a small version for hard days.', minutes: 16 },
       ],
     },
   ],

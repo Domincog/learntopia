@@ -19,22 +19,22 @@ export default {
     {
       title: 'Vectors',
       lessons: [
-        { id: 'vectors', title: 'Arrows With a Purpose', summary: 'A vector is a move. Add them tip to tail, scale them, and reach any point.', minutes: 13 },
-        { id: 'dot-product', title: 'How Much Do They Agree?', summary: 'One number that measures alignment: the dot product, angles and shadows.', minutes: 13 },
+        { id: 'vectors', title: 'Arrows With a Purpose', summary: 'A vector is a move. Add them tip to tail, scale them, and reach any point.', minutes: 17 },
+        { id: 'dot-product', title: 'How Much Do They Agree?', summary: 'One number that measures alignment: the dot product, angles and shadows.', minutes: 15 },
       ],
     },
     {
       title: 'Matrices',
       lessons: [
-        { id: 'matrices-transform', title: 'Machines That Move Space', summary: 'A matrix is a rule for moving every point. Watch where the grid goes.', minutes: 12 },
-        { id: 'matrix-multiplication', title: 'One Move After Another', summary: 'Multiplying matrices means doing one transformation, then another. Order matters.', minutes: 13 },
+        { id: 'matrices-transform', title: 'Machines That Move Space', summary: 'A matrix is a rule for moving every point. Watch where the grid goes.', minutes: 16 },
+        { id: 'matrix-multiplication', title: 'One Move After Another', summary: 'Multiplying matrices means doing one transformation, then another. Order matters.', minutes: 17 },
       ],
     },
     {
       title: 'What a matrix does',
       lessons: [
-        { id: 'determinants-inverses', title: 'Squash, Flip, Undo', summary: 'The determinant measures how area changes, and tells you when there is no way back.', minutes: 13 },
-        { id: 'eigenvectors', title: 'The Directions That Stay Put', summary: 'Most arrows get knocked off course. A few only stretch, and they explain the matrix.', minutes: 14 },
+        { id: 'determinants-inverses', title: 'Squash, Flip, Undo', summary: 'The determinant measures how area changes, and tells you when there is no way back.', minutes: 17 },
+        { id: 'eigenvectors', title: 'The Directions That Stay Put', summary: 'Most arrows get knocked off course. A few only stretch, and they explain the matrix.', minutes: 17 },
       ],
     },
   ],

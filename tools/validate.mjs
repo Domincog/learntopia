@@ -419,7 +419,7 @@ async function checkCourse(course, categories) {
       if (ids.has(meta.id)) { err(where, `duplicate lesson id "${meta.id}"`); continue; }
       ids.add(meta.id);
       if (!meta.title || !meta.summary) err(`${where}/${meta.id}`, 'lesson needs "title" and "summary" in course.js');
-      if (!(meta.minutes > 0)) warn(`${where}/${meta.id}`, 'lesson has no "minutes" estimate');
+      if (!Number.isInteger(meta.minutes) || meta.minutes <= 0) err(`${where}/${meta.id}`, 'estimate "minutes" with node tools/lesson-time.mjs');
       if (onlyLesson && onlyLesson !== `${course.id}/${meta.id}`) continue;
       const res = await checkLesson(course, meta);
       if (res) {

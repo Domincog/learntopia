@@ -20,23 +20,23 @@ export default {
     {
       title: 'Functions',
       lessons: [
-        { id: 'function-machines', title: 'Function Machines', summary: 'One input, one output. Rules, tables and graphs are three views of the same machine.', minutes: 13 },
-        { id: 'transformations', title: 'Shift, Stretch, Flip', summary: 'Change the formula a little and the whole graph moves. Learn to predict how.', minutes: 11 },
-        { id: 'inequalities', title: 'More Than, Less Than', summary: 'Solve an inequality like an equation, with one trap: multiplying or dividing by a negative number.', minutes: 13 },
+        { id: 'function-machines', title: 'Function Machines', summary: 'One input, one output. Rules, tables and graphs are three views of the same machine.', minutes: 16 },
+        { id: 'transformations', title: 'Shift, Stretch, Flip', summary: 'Change the formula a little and the whole graph moves. Learn to predict how.', minutes: 17 },
+        { id: 'inequalities', title: 'More Than, Less Than', summary: 'Solve an inequality like an equation, with one trap: multiplying or dividing by a negative number.', minutes: 17 },
       ],
     },
     {
       title: 'Powers and growth',
       lessons: [
-        { id: 'exponents', title: 'The Rules of Powers', summary: 'Why x to the zero is 1, what a negative power means, and how a power can be a root.', minutes: 13 },
-        { id: 'exponential-growth', title: 'Doubling and Halving', summary: 'Growth that multiplies: slow at first, but in the end it overtakes any straight line.', minutes: 11 },
-        { id: 'logarithms', title: 'Undoing a Power', summary: 'A logarithm answers one question: which power? It turns multiplying into adding.', minutes: 11 },
+        { id: 'exponents', title: 'The Rules of Powers', summary: 'Why x to the zero is 1, what a negative power means, and how a power can be a root.', minutes: 16 },
+        { id: 'exponential-growth', title: 'Doubling and Halving', summary: 'Growth that multiplies: slow at first, but in the end it overtakes any straight line.', minutes: 15 },
+        { id: 'logarithms', title: 'Undoing a Power', summary: 'A logarithm answers one question: which power? It turns multiplying into adding.', minutes: 16 },
       ],
     },
     {
       title: 'Every quadratic',
       lessons: [
-        { id: 'quadratic-formula', title: 'The Formula for Any Quadratic', summary: 'Complete the square with a picture, then use letters to derive the quadratic formula.', minutes: 13 },
+        { id: 'quadratic-formula', title: 'The Formula for Any Quadratic', summary: 'Complete the square with a picture, then use letters to derive the quadratic formula.', minutes: 18 },
       ],
     },
   ],

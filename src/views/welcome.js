@@ -6,7 +6,7 @@ import { h, cx, mount, toTop } from '../core/dom.js';
 import { href, navigate, replaceAddress } from '../core/router.js';
 import { store } from '../core/store.js';
 import { config, repoLink } from '../config.js';
-import { getCategories, getCourses, countLessons, lessonsOf, starterCourse } from '../core/content.js';
+import { getCategories, getCourses, countLessons, lessonsOf, starterCourse, courseMinutes } from '../core/content.js';
 import { GOALS } from '../core/progress.js';
 import { icon } from '../ui/icon.js';
 import { mascot, brandMark } from '../ui/mascot.js';
@@ -90,7 +90,7 @@ function setupWizard(root, { onClose }) {
       return {
         mood: 'proud',
         title: 'How much time feels doable each day?',
-        note: 'You can change your goal any time. The optional tour takes about 10 minutes.',
+        note: `You can change your goal any time. The optional tour takes about ${courseMinutes(starterCourse())} minutes over two lessons.`,
         body: list,
         cta: 'Start the quick tour',
       };

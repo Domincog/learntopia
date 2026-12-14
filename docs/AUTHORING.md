@@ -46,7 +46,7 @@ node tools/smoke.mjs --lesson <course-id>/<lesson-id> --shots /tmp/shots
 
 ## What a good lesson looks like
 
-A lesson teaches **one idea** in 12–18 short steps and takes 8–12 minutes. Its backbone is **teach, then ask**: the learner is shown each new thing before being asked to use it, and is asked to use it straight away.
+A lesson teaches **one idea** in 12–18 short steps. [Estimate the time](LESSON-TIME.md) from its reading and exercises. Its backbone is **teach, then ask**: the learner is shown each new thing before being asked to use it, and is asked to use it straight away.
 
 | # | Phase | What happens | Typical step |
 |---|-------|--------------|--------------|
@@ -577,7 +577,7 @@ By hand, in the preview (`#/dev/lesson?course=…&lesson=…`):
 
 ## Pre-flight checklist
 
-- [ ] One idea. 12–18 steps. About ten minutes.
+- [ ] One idea. 12–18 steps. Check `minutes` with `node tools/lesson-time.mjs --lesson <course>/<lesson>` and a first pass through the exercises.
 - [ ] **Teach before you ask**: you have read the lesson with `node tools/outline.mjs <course>/<lesson>` and, for every graded step, can point to where the lesson showed what it asks for. At most one or two predictions; at least three teaching screens; a worked example before the first problem of each new kind.
 - [ ] At least one hands-on step (`interact` or an interactive figure).
 - [ ] No more than two `info` steps in a row; at least four graded steps.

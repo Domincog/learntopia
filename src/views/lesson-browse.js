@@ -7,6 +7,7 @@
  */
 import { h, cx, mount } from '../core/dom.js';
 import { href, navigate } from '../core/router.js';
+import { coursePace, lessonTime } from '../core/lesson-time.js';
 import { store } from '../core/store.js';
 import { getCourse, lessonsOf, lessonMeta, loadLesson } from '../core/content.js';
 import { lessonRecord } from '../core/progress.js';
@@ -703,7 +704,7 @@ export default {
         h('div.browse-actions',
           ctaButton(),
           h('div.small.muted.row.row-wrap', { style: { '--gap': 'var(--s3)' } },
-            h('span.row', { style: { '--gap': '0.35rem' } }, icon('clock', 15), `about ${meta.minutes || 8} min`),
+            h('span.row', { style: { '--gap': '0.35rem' } }, icon('clock', 15), `${lessonTime(meta, coursePace(course, state))} for the full lesson`),
             h('span.row', { style: { '--gap': '0.35rem' } }, icon('list', 15), plural(entries.length, 'step')),
           ),
         ),

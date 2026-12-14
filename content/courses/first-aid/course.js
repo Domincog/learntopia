@@ -25,22 +25,22 @@ export default {
     {
       title: 'First things first',
       lessons: [
-        { id: 'first-steps', title: 'Stop, Look, Call', summary: 'Your own safety, a quick check of the person, and how to make an emergency call that gets help fast.', minutes: 12 },
-        { id: 'cpr', title: 'Hands on the Chest', summary: 'When a heart stops, a bystander is the difference. Chest compressions and the defibrillator on the wall.', minutes: 14 },
+        { id: 'first-steps', title: 'Stop, Look, Call', summary: 'Your own safety, a quick check of the person, and how to make an emergency call that gets help fast.', minutes: 17 },
+        { id: 'cpr', title: 'Hands on the Chest', summary: 'When a heart stops, a bystander is the difference. Chest compressions and the defibrillator on the wall.', minutes: 18 },
       ],
     },
     {
       title: 'Heart, brain and breath',
       lessons: [
-        { id: 'heart-stroke', title: 'Heart Attack and Stroke', summary: 'Learn the signs, because the treatments work only if they start in time.', minutes: 13 },
-        { id: 'choking-breathing', title: 'When Someone Cannot Breathe', summary: 'Choking, severe allergy and asthma: three emergencies with simple, specific first actions.', minutes: 14 },
+        { id: 'heart-stroke', title: 'Heart Attack and Stroke', summary: 'Learn the signs, because the treatments work only if they start in time.', minutes: 16 },
+        { id: 'choking-breathing', title: 'When Someone Cannot Breathe', summary: 'Choking, severe allergy and asthma: three emergencies with simple, specific first actions.', minutes: 19 },
       ],
     },
     {
       title: 'Injuries and everyday emergencies',
       lessons: [
-        { id: 'bleeding-burns', title: 'Bleeding, Burns and Breaks', summary: 'Press on it, cool it, keep it still: first aid for the commonest injuries.', minutes: 14 },
-        { id: 'everyday-emergencies', title: 'Fainting, Seizures, Heat and Cold', summary: 'What to do, and what not to do, for faints, seizures, low blood sugar, heatstroke, hypothermia and poisoning.', minutes: 15 },
+        { id: 'bleeding-burns', title: 'Bleeding, Burns and Breaks', summary: 'Press on it, cool it, keep it still: first aid for the commonest injuries.', minutes: 18 },
+        { id: 'everyday-emergencies', title: 'Fainting, Seizures, Heat and Cold', summary: 'What to do, and what not to do, for faints, seizures, low blood sugar, heatstroke, hypothermia and poisoning.', minutes: 20 },
       ],
     },
   ],

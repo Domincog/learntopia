@@ -24,23 +24,23 @@ export default {
     {
       title: 'Before history',
       lessons: [
-        { id: 'peopling', title: 'Out of Africa', summary: 'How one species walked, paddled and sailed to every continent but one.', minutes: 13 },
-        { id: 'farming', title: 'The Seeds of Everything', summary: 'In several places, independently, people began to grow their food. Nothing was the same again.', minutes: 11 },
+        { id: 'peopling', title: 'Out of Africa', summary: 'How one species walked, paddled and sailed to every continent but one.', minutes: 17 },
+        { id: 'farming', title: 'The Seeds of Everything', summary: 'In several places, independently, people began to grow their food. Nothing was the same again.', minutes: 15 },
       ],
     },
     {
       title: 'Cities and writing',
       lessons: [
-        { id: 'river-valleys', title: 'Four Rivers, Four Civilisations', summary: 'Tigris and Euphrates, Nile, Indus, Yellow River: why the first cities grew beside water.', minutes: 12 },
-        { id: 'writing', title: 'Marks That Speak', summary: 'From clay tokens to the alphabet: how writing was invented, more than once, and what it changed.', minutes: 11 },
+        { id: 'river-valleys', title: 'Four Rivers, Four Civilisations', summary: 'Tigris and Euphrates, Nile, Indus, Yellow River: why the first cities grew beside water.', minutes: 15 },
+        { id: 'writing', title: 'Marks That Speak', summary: 'From clay tokens to the alphabet: how writing was invented, more than once, and what it changed.', minutes: 16 },
       ],
     },
     {
       title: 'The classical world',
       lessons: [
-        { id: 'persia-greece', title: 'Persians, Greeks and Alexander', summary: 'A vast empire, a scatter of quarrelsome cities, and the young king who stitched their worlds together.', minutes: 12 },
-        { id: 'rome-han', title: 'Rome and Han', summary: 'Two empires at opposite ends of Eurasia, each sure it was the centre of the world.', minutes: 12 },
-        { id: 'beliefs', title: 'Ideas That Outlived Empires', summary: 'The Buddha, Confucius, the Hebrew prophets, the Greek philosophers, Jesus: where great traditions began and how they travelled.', minutes: 12 },
+        { id: 'persia-greece', title: 'Persians, Greeks and Alexander', summary: 'A vast empire, a scatter of quarrelsome cities, and the young king who stitched their worlds together.', minutes: 17 },
+        { id: 'rome-han', title: 'Rome and Han', summary: 'Two empires at opposite ends of Eurasia, each sure it was the centre of the world.', minutes: 16 },
+        { id: 'beliefs', title: 'Ideas That Outlived Empires', summary: 'The Buddha, Confucius, the Hebrew prophets, the Greek philosophers, Jesus: where great traditions began and how they travelled.', minutes: 16 },
       ],
     },
   ],

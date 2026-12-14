@@ -49,7 +49,7 @@ export function defaultState(now = clock.now()) {
     /** dayKey -> { xp, lessons, reviews, answered, correct, ms, puzzles } */
     days: {},
     streak: { current: 0, best: 0, last: null, rest: 1, rested: [] },
-    /** "course/lesson" -> { done, first, last, best, resume? } */
+    /** "course/lesson" -> { done, first, last, best, pace?, resume? } */
     lessons: {},
     /** "course/lesson/step" -> scheduler card */
     cards: {},

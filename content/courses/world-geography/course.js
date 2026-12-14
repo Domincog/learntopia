@@ -24,23 +24,23 @@ export default {
     {
       title: 'The big picture',
       lessons: [
-        { id: 'continents-oceans', title: 'Seven Continents, Five Oceans', summary: 'Build the map in your head: where the land and the water are, and how big they really are.', minutes: 11 },
-        { id: 'maps-lie', title: 'Every Map Lies', summary: 'A round world cannot lie flat. See what each map stretches, and why Greenland is not the size of Africa.', minutes: 13 },
-        { id: 'latitude-longitude', title: 'An Address for Every Place', summary: 'Two numbers pin down any spot on Earth. One of them took a clockmaker to solve.', minutes: 14 },
+        { id: 'continents-oceans', title: 'Seven Continents, Five Oceans', summary: 'Build the map in your head: where the land and the water are, and how big they really are.', minutes: 13 },
+        { id: 'maps-lie', title: 'Every Map Lies', summary: 'A round world cannot lie flat. See what each map stretches, and why Greenland is not the size of Africa.', minutes: 16 },
+        { id: 'latitude-longitude', title: 'An Address for Every Place', summary: 'Two numbers pin down any spot on Earth. One of them took a clockmaker to solve.', minutes: 17 },
       ],
     },
     {
       title: 'The living planet',
       lessons: [
         { id: 'land-and-water', title: 'Mountains, Rivers and Deserts', summary: 'The great landforms, the moving plates that build them, and why cities cling to rivers.', minutes: 13 },
-        { id: 'climate', title: 'Why It Is Hot Here and Cold There', summary: 'Latitude, height, winds and ocean currents: a few rules behind every climate.', minutes: 14 },
+        { id: 'climate', title: 'Why It Is Hot Here and Cold There', summary: 'Latitude, height, winds and ocean currents: a few rules behind every climate.', minutes: 17 },
       ],
     },
     {
       title: 'The human map',
       lessons: [
-        { id: 'where-people-live', title: 'Eight Billion Neighbours', summary: 'Most people live on a small share of the land. See where, and work out why.', minutes: 13 },
-        { id: 'countries-borders', title: 'Lines on the Map', summary: 'What makes a country, why some borders wiggle and others run ruler-straight, and how the map keeps changing.', minutes: 15 },
+        { id: 'where-people-live', title: 'Eight Billion Neighbours', summary: 'Most people live on a small share of the land. See where, and work out why.', minutes: 15 },
+        { id: 'countries-borders', title: 'Lines on the Map', summary: 'What makes a country, why some borders wiggle and others run ruler-straight, and how the map keeps changing.', minutes: 17 },
       ],
     },
   ],

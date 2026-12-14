@@ -1,16 +1,15 @@
 export default {
   id: 'getting-started',
   title: 'Welcome to Learntopia',
-  tagline: 'A 10-minute interactive tour of how Learntopia works and how to make it yours.',
+  tagline: 'Try a lesson, find reviews and keep a backup of your progress.',
   category: 'meta',
   level: 'Beginner',
   color: 'orange',
   cover: 'guide',
   starter: true,
   description:
-    'New to Learntopia? Spend ten minutes trying it out from the inside. You will play with ' +
-    'interactive examples, see how spaced review and mixing topics help ideas stick, explore ' +
-    'streaks and achievements, and learn simple ways to sync with Dropbox or keep a manual backup.',
+    'Balance a scale, try spacing out reviews and find a course to start. Then see how to ' +
+    'track your progress and move it to another device.',
   outcomes: [
     'Use lessons, interactive figures, hints and read-aloud without worrying about mistakes',
     'Explain how spaced review and mixing topics (interleaving) help knowledge last',
@@ -19,19 +18,19 @@ export default {
   ],
   chapters: [
     {
-      title: 'Your 10-minute tour',
+      title: 'Your first two lessons',
       lessons: [
         {
           id: 'how-learning-works-here',
           title: 'How Learntopia Helps You Learn',
           summary: 'Try interactive lessons, see how spaced review and mixing work, and meet Puzzles.',
-          minutes: 6,
+          minutes: 7,
         },
         {
           id: 'habits-progress-and-saving',
           title: 'Streaks, Progress & Saving Your Work',
           summary: 'Daily goals, rest days, achievements, settings, Dropbox sync and manual backups.',
-          minutes: 5,
+          minutes: 7,
         },
       ],
     },

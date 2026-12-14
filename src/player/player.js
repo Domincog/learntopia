@@ -30,6 +30,7 @@ import { speechSupported, speakChunks, stopSpeech, getSpeechState, subscribeSpee
 import { stepToSpeechChunks, markdownToSpoken, chunkSpeech } from '../core/speech-text.js';
 import { enhancePronunciation, dismissPronunciation } from './pronounce.js';
 import { store } from '../core/store.js';
+import { stepTimer } from '../core/lesson-time.js';
 import { clock, today } from '../core/dates.js';
 import { addActivity, todayRecord, XP } from '../core/progress.js';
 import { toast } from '../ui/toast.js';
@@ -99,6 +100,7 @@ export function createPlayer(opts) {
   let combo = 0;
   let xpEarned = 0;
   let totalMs = 0;
+  let skipped = false;
   let finished = false;
   let primaryAction = () => {};
   let closeLookBack = null;
@@ -399,9 +401,12 @@ export function createPlayer(opts) {
     current = null;
   }
 
-  function elapsed() {
-    if (!current) return 0;
-    return Math.min(180000, Math.max(0, performance.now() - current.startedAt));
+  d.on(document, 'visibilitychange', () => current?.timer?.update(performance.now(), !document.hidden));
+
+  function creditReading() {
+    const ms = current.timer.take(performance.now());
+    totalMs += ms;
+    if (record && ms > 0) store.update((s) => addActivity(s, clock.now(), { ms }), { silent: true });
   }
 
   function celebrate(activity) {
@@ -443,7 +448,7 @@ export function createPlayer(opts) {
 
     current = {
       item, step, renderer: null, widgets: [], attempts: 0, hints: 0, ready: false,
-      state: 'loading', startedAt: performance.now(), confidence: null, notes: {},
+      state: 'loading', timer: null, confidence: null, notes: {},
       maxAttempts: attemptsAllowed(step, mode),
     };
     const mine = current;
@@ -538,6 +543,7 @@ export function createPlayer(opts) {
       : null;
     refreshSpeakUI();
 
+    mine.timer = stepTimer(performance.now(), !document.hidden);
     // the streak flame in the header steps aside while a sober step is on screen
     if (step.tone === 'sober') comboEl.hidden = true;
     else if (combo >= 3 && comboEl.firstChild) comboEl.hidden = false;
@@ -546,9 +552,7 @@ export function createPlayer(opts) {
       bottom.dataset.state = 'info';
       setPrimary(step.cta || 'Continue', () => {
         if (current !== mine) return;
-        const ms = elapsed();
-        totalMs += ms;
-        if (record) store.update((s) => addActivity(s, clock.now(), { ms }), { silent: true });
+        creditReading();
         play('step');
         next();
       });
@@ -614,6 +618,7 @@ export function createPlayer(opts) {
   }
 
   function showBroken(item, err) {
+    skipped = true;
     console.error('[player] step failed to render', item && item.step && item.step.id, err);
     cleanupCurrent();
     hintBtn.hidden = revealBtn.hidden = confidenceRow.hidden = verdict.hidden = true;
@@ -737,7 +742,7 @@ export function createPlayer(opts) {
     if (step.stretch && firstTry && firstPass) xp += 5;
 
     if (graded) combo = firstTry ? combo + 1 : 0;
-    const ms = elapsed();
+    const ms = mine.timer.take(performance.now());
     totalMs += ms;
     xpEarned += xp;
 
@@ -851,8 +856,11 @@ export function createPlayer(opts) {
     }
 
     const last = pos >= queue.length - 1;
-    setPrimary(last ? 'Finish' : 'Continue', () => { if (current === mine) next(); },
-      { variant: outcome.kind === 'correct' ? 'success' : 'primary' });
+    setPrimary(last ? 'Finish' : 'Continue', () => {
+      if (current !== mine) return;
+      creditReading();
+      next();
+    }, { variant: outcome.kind === 'correct' ? 'success' : 'primary' });
     primaryBtn.focus({ preventScroll: true });
   }
 
@@ -876,6 +884,7 @@ export function createPlayer(opts) {
       accuracy: graded.length ? firstTry / graded.length : 1,
       perfect: graded.length > 0 && firstTry === graded.length,
       xp: xpEarned,
+      skipped,
       ms: totalMs,
     });
   }

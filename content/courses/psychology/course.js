@@ -26,29 +26,29 @@ export default {
     {
       title: 'A science of the mind',
       lessons: [
-        { id: 'science-of-mind', title: 'How Do We Know?', summary: 'Why "obvious" is not evidence, how an experiment settles an argument, and what happened when psychology re-ran its classics.', minutes: 15 },
+        { id: 'science-of-mind', title: 'How Do We Know?', summary: 'Why "obvious" is not evidence, how an experiment settles an argument, and what happened when psychology re-ran its classics.', minutes: 17 },
       ],
     },
     {
       title: 'Taking in the world',
       lessons: [
-        { id: 'perception', title: 'Seeing Is Guessing', summary: 'Illusions, expectations and a gorilla in a basketball game: your brain builds the world it shows you.', minutes: 13 },
-        { id: 'conditioning', title: 'Bells, Levers and Slot Machines', summary: 'How associations and consequences shape what animals and people do, and why some habits are so hard to break.', minutes: 14 },
-        { id: 'memory', title: 'Memory Is Not a Recording', summary: 'Every memory is rebuilt when you use it. That is why confident witnesses can be wrong.', minutes: 14 },
+        { id: 'perception', title: 'Seeing Is Guessing', summary: 'Illusions, expectations and a gorilla in a basketball game: your brain builds the world it shows you.', minutes: 16 },
+        { id: 'conditioning', title: 'Bells, Levers and Slot Machines', summary: 'How associations and consequences shape what animals and people do, and why some habits are so hard to break.', minutes: 19 },
+        { id: 'memory', title: 'Memory Is Not a Recording', summary: 'Every memory is rebuilt when you use it. That is why confident witnesses can be wrong.', minutes: 19 },
       ],
     },
     {
       title: 'Thinking and growing',
       lessons: [
-        { id: 'thinking', title: 'Fast Answers, Slow Thoughts', summary: 'Anchors, frames and vivid examples: the shortcuts that usually work, and how they trip us up.', minutes: 14 },
-        { id: 'development', title: 'Growing a Mind', summary: 'From a baby who thinks a hidden toy is gone to a child who knows what you are thinking.', minutes: 14 },
+        { id: 'thinking', title: 'Fast Answers, Slow Thoughts', summary: 'Anchors, frames and vivid examples: the shortcuts that usually work, and how they trip us up.', minutes: 17 },
+        { id: 'development', title: 'Growing a Mind', summary: 'From a baby who thinks a hidden toy is gone to a child who knows what you are thinking.', minutes: 20 },
       ],
     },
     {
       title: 'People among people',
       lessons: [
-        { id: 'social', title: 'The Power of the Situation', summary: 'Conformity, obedience and bystanders: what the famous studies really showed.', minutes: 14 },
-        { id: 'differences', title: 'Measuring People', summary: 'Personality, intelligence and the tests that claim to capture them: what holds up, and what is a horoscope in a lab coat.', minutes: 14 },
+        { id: 'social', title: 'The Power of the Situation', summary: 'Conformity, obedience and bystanders: what the famous studies really showed.', minutes: 20 },
+        { id: 'differences', title: 'Measuring People', summary: 'Personality, intelligence and the tests that claim to capture them: what holds up, and what is a horoscope in a lab coat.', minutes: 19 },
       ],
     },
   ],

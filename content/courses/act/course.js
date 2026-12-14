@@ -29,35 +29,35 @@ export default {
     {
       title: 'The idea',
       lessons: [
-        { id: 'what-act-is', title: 'A Different Kind of Aim', summary: 'A therapy that does not set out to remove difficult thoughts and feelings. What it aims for instead, and where it came from.', minutes: 12 },
-        { id: 'the-struggle', title: 'When Fighting It Makes It Worse', summary: 'Try not to think of a white bear. Why control works well on the world outside and often backfires inside.', minutes: 13 },
+        { id: 'what-act-is', title: 'A Different Kind of Aim', summary: 'A therapy that does not set out to remove difficult thoughts and feelings. What it aims for instead, and where it came from.', minutes: 18 },
+        { id: 'the-struggle', title: 'When Fighting It Makes It Worse', summary: 'Try not to think of a white bear. Why control works well on the world outside and often backfires inside.', minutes: 19 },
       ],
     },
     {
       title: 'Open up',
       lessons: [
-        { id: 'defusion', title: 'Stepping Back from Thoughts', summary: 'A thought is words and pictures passing through. Ways of seeing it as that, without arguing about whether it is true.', minutes: 13 },
-        { id: 'acceptance', title: 'Making Room for Feelings', summary: 'Willingness is not liking, wanting or giving in. What it is, what it never means, and what laboratory studies found.', minutes: 13 },
+        { id: 'defusion', title: 'Stepping Back from Thoughts', summary: 'A thought is words and pictures passing through. Ways of seeing it as that, without arguing about whether it is true.', minutes: 17 },
+        { id: 'acceptance', title: 'Making Room for Feelings', summary: 'Willingness is not liking, wanting or giving in. What it is, what it never means, and what laboratory studies found.', minutes: 20 },
       ],
     },
     {
       title: 'Be here',
       lessons: [
-        { id: 'present-moment', title: 'Coming Back to Now', summary: 'Attention drifts to the past and the future. Bringing it back on purpose, and what trials of mindfulness show.', minutes: 13 },
-        { id: 'observing-self', title: 'The Part of You That Notices', summary: 'You have thoughts and stories about yourself. You are not the same thing as them. The least tested idea in the course.', minutes: 12 },
+        { id: 'present-moment', title: 'Coming Back to Now', summary: 'Attention drifts to the past and the future. Bringing it back on purpose, and what trials of mindfulness show.', minutes: 16 },
+        { id: 'observing-self', title: 'The Part of You That Notices', summary: 'You have thoughts and stories about yourself. You are not the same thing as them. The least tested idea in the course.', minutes: 17 },
       ],
     },
     {
       title: 'Do what matters',
       lessons: [
-        { id: 'values', title: 'What Matters to You', summary: 'Values are directions, not finish lines. How they differ from goals, from feelings and from other people\'s rules.', minutes: 13 },
-        { id: 'committed-action', title: 'Small Steps, Kept Up', summary: 'Turning a value into something done this week, with the discomfort that comes along for the ride.', minutes: 13 },
+        { id: 'values', title: 'What Matters to You', summary: 'Values are directions, not finish lines. How they differ from goals, from feelings and from other people\'s rules.', minutes: 17 },
+        { id: 'committed-action', title: 'Small Steps, Kept Up', summary: 'Turning a value into something done this week, with the discomfort that comes along for the ride.', minutes: 18 },
       ],
     },
     {
       title: 'Does it work?',
       lessons: [
-        { id: 'evidence', title: 'What the Trials Show', summary: 'Hundreds of trials, their strengths and their weak points, what self-help can and cannot do, and how to find real help.', minutes: 14 },
+        { id: 'evidence', title: 'What the Trials Show', summary: 'Hundreds of trials, their strengths and their weak points, what self-help can and cannot do, and how to find real help.', minutes: 17 },
       ],
     },
   ],

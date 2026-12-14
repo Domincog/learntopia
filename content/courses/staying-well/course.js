@@ -27,24 +27,24 @@ export default {
     {
       title: 'Infection',
       lessons: [
-        { id: 'germs', title: 'Germs and How They Spread', summary: 'Bacteria, viruses and the routes they travel, from a London water pump to your own two hands.', minutes: 14 },
-        { id: 'vaccines', title: 'Training the Immune System', summary: 'How a vaccine teaches without the disease, and why enough protected people protect everyone.', minutes: 13 },
-        { id: 'medicines', title: 'Medicines and How to Use Them', summary: 'What antibiotics can and cannot do, how to read a label, and why the dose makes the poison.', minutes: 14 },
+        { id: 'germs', title: 'Germs and How They Spread', summary: 'Bacteria, viruses and the routes they travel, from a London water pump to your own two hands.', minutes: 17 },
+        { id: 'vaccines', title: 'Training the Immune System', summary: 'How a vaccine teaches without the disease, and why enough protected people protect everyone.', minutes: 18 },
+        { id: 'medicines', title: 'Medicines and How to Use Them', summary: 'What antibiotics can and cannot do, how to read a label, and why the dose makes the poison.', minutes: 18 },
       ],
     },
     {
       title: 'Looking after yourself',
       lessons: [
-        { id: 'everyday-care', title: 'Teeth, Skin, Eyes and Ears', summary: 'Small daily habits that protect the parts of you that do not grow back.', minutes: 13 },
-        { id: 'know-your-numbers', title: 'Know Your Numbers', summary: 'Blood pressure, cholesterol, blood sugar and waist: what they measure and what they predict.', minutes: 14 },
-        { id: 'screening', title: 'Catching Things Early', summary: 'What cancer is, how screening finds it, and why a positive test does not always mean disease.', minutes: 14 },
+        { id: 'everyday-care', title: 'Teeth, Skin, Eyes and Ears', summary: 'Small daily habits that protect the parts of you that do not grow back.', minutes: 17 },
+        { id: 'know-your-numbers', title: 'Know Your Numbers', summary: 'Blood pressure, cholesterol, blood sugar and waist: what they measure and what they predict.', minutes: 18 },
+        { id: 'screening', title: 'Catching Things Early', summary: 'What cancer is, how screening finds it, and why a positive test does not always mean disease.', minutes: 19 },
       ],
     },
     {
       title: 'Choices and claims',
       lessons: [
-        { id: 'substances', title: 'Alcohol, Tobacco and Other Drugs', summary: 'What they do in the body, why they are hard to stop, and what stopping gives back.', minutes: 14 },
-        { id: 'health-claims', title: 'Is That Really True?', summary: 'Miracle foods, scary headlines and supplements: a toolkit for judging any health claim.', minutes: 14 },
+        { id: 'substances', title: 'Alcohol, Tobacco and Other Drugs', summary: 'What they do in the body, why they are hard to stop, and what stopping gives back.', minutes: 19 },
+        { id: 'health-claims', title: 'Is That Really True?', summary: 'Miracle foods, scary headlines and supplements: a toolkit for judging any health claim.', minutes: 18 },
       ],
     },
   ],

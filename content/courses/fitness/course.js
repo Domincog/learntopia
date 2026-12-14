@@ -25,22 +25,22 @@ export default {
     {
       title: 'Why move',
       lessons: [
-        { id: 'why-move', title: 'The Nearest Thing to a Wonder Drug', summary: 'What regular movement does for almost every organ, and how much is enough.', minutes: 13 },
+        { id: 'why-move', title: 'The Nearest Thing to a Wonder Drug', summary: 'What regular movement does for almost every organ, and how much is enough.', minutes: 19 },
       ],
     },
     {
       title: 'Building a body',
       lessons: [
-        { id: 'aerobic', title: 'Heart, Lungs and Stamina', summary: 'Why you get out of breath, how training changes your heart, and what your pulse can tell you.', minutes: 14 },
-        { id: 'strength', title: 'Stronger', summary: 'How muscle and bone answer to load, and why strength matters more with every decade.', minutes: 13 },
-        { id: 'mobility-balance', title: 'Bend, Reach, Balance', summary: 'Flexibility, balance and posture: what helps, what is myth, and how to look after your back.', minutes: 13 },
+        { id: 'aerobic', title: 'Heart, Lungs and Stamina', summary: 'Why you get out of breath, how training changes your heart, and what your pulse can tell you.', minutes: 17 },
+        { id: 'strength', title: 'Stronger', summary: 'How muscle and bone answer to load, and why strength matters more with every decade.', minutes: 18 },
+        { id: 'mobility-balance', title: 'Bend, Reach, Balance', summary: 'Flexibility, balance and posture: what helps, what is myth, and how to look after your back.', minutes: 17 },
       ],
     },
     {
       title: 'Training that works',
       lessons: [
-        { id: 'training-recovery', title: 'Stress, Rest, Adapt', summary: 'Fitness is built while you recover. Overload, soreness, sleep and how injuries happen.', minutes: 13 },
-        { id: 'habits', title: 'Making It Stick', summary: 'From good intention to routine: what the science of habit says, and a week that fits your life.', minutes: 12 },
+        { id: 'training-recovery', title: 'Stress, Rest, Adapt', summary: 'Fitness is built while you recover. Overload, soreness, sleep and how injuries happen.', minutes: 16 },
+        { id: 'habits', title: 'Making It Stick', summary: 'From good intention to routine: what the science of habit says, and a week that fits your life.', minutes: 16 },
       ],
     },
   ],

@@ -34,22 +34,22 @@ export default {
     {
       title: 'Going in circles',
       lessons: [
-        { id: 'circular-motion', title: 'Turning Without Speeding Up', summary: 'Steady speed, changing velocity: the pull towards the centre that every turn needs.', minutes: 13 },
-        { id: 'gravity-orbits', title: 'Falling Around the Earth', summary: 'Fire a cannonball fast enough and it never lands. Gravity, orbits and floating astronauts.', minutes: 14 },
+        { id: 'circular-motion', title: 'Turning Without Speeding Up', summary: 'Steady speed, changing velocity: the pull towards the centre that every turn needs.', minutes: 15 },
+        { id: 'gravity-orbits', title: 'Falling Around the Earth', summary: 'Fire a cannonball fast enough and it never lands. Gravity, orbits and floating astronauts.', minutes: 15 },
       ],
     },
     {
       title: 'Back and forth',
       lessons: [
-        { id: 'oscillations', title: 'Swings and Springs', summary: 'What sets the rhythm of a pendulum? Not what most people expect.', minutes: 12 },
-        { id: 'waves', title: 'A Disturbance That Travels', summary: 'The wave moves; the water does not. Speed, frequency and wavelength.', minutes: 13 },
+        { id: 'oscillations', title: 'Swings and Springs', summary: 'What sets the rhythm of a pendulum? Not what most people expect.', minutes: 14 },
+        { id: 'waves', title: 'A Disturbance That Travels', summary: 'The wave moves; the water does not. Speed, frequency and wavelength.', minutes: 14 },
       ],
     },
     {
       title: 'When waves meet',
       lessons: [
-        { id: 'superposition', title: 'Adding Waves', summary: 'Two waves in the same place simply add. That one rule gives beats, silence and music.', minutes: 13 },
-        { id: 'light', title: 'Light as a Wave', summary: 'Mirrors, a pool that looks too shallow, and rainbows: what bending and colour tell us about light.', minutes: 14 },
+        { id: 'superposition', title: 'Adding Waves', summary: 'Two waves in the same place simply add. That one rule gives beats, silence and music.', minutes: 15 },
+        { id: 'light', title: 'Light as a Wave', summary: 'Mirrors, a pool that looks too shallow, and rainbows: what bending and colour tell us about light.', minutes: 13 },
       ],
     },
   ],

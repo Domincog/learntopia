@@ -1,5 +1,5 @@
 {
- "version": "efe4e753cc85",
+ "version": "04c18f7c2526",
  "files": [
   "./",
   "assets/body/back.js",
@@ -496,6 +496,7 @@
   "src/core/dropbox-sync.js",
   "src/core/geom.js",
   "src/core/highlight.js",
+  "src/core/lesson-time.js",
   "src/core/markdown.js",
   "src/core/mathexpr.js",
   "src/core/mathtex.js",

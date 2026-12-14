@@ -18,17 +18,17 @@ export default {
     {
       title: 'Describing data',
       lessons: [
-        { id: 'center', title: 'The Middle of the Data', summary: 'Mean and median, and what happens when a billionaire walks in.', minutes: 9 },
-        { id: 'spread', title: 'How Spread Out?', summary: 'Two data sets, the same average, very different stories.', minutes: 10 },
-        { id: 'distributions', title: 'The Shape of Data', summary: 'Histograms, skew, and the bell curve with its limits.', minutes: 11 },
+        { id: 'center', title: 'The Middle of the Data', summary: 'Mean and median, and what happens when a billionaire walks in.', minutes: 13 },
+        { id: 'spread', title: 'How Spread Out?', summary: 'Two data sets, the same average, very different stories.', minutes: 15 },
+        { id: 'distributions', title: 'The Shape of Data', summary: 'Histograms, skew, and the bell curve with its limits.', minutes: 17 },
       ],
     },
     {
       title: 'Relationships and samples',
       lessons: [
-        { id: 'correlation', title: 'Do They Move Together?', summary: 'Scatter plots, trend lines and the correlation trap.', minutes: 12 },
-        { id: 'sampling', title: 'A Spoonful of Soup', summary: 'Why a small sample can speak for millions, and when it cannot.', minutes: 11 },
-        { id: 'misleading-data', title: 'Lying with Charts', summary: 'Spot the tricks that make honest numbers deceive.', minutes: 11 },
+        { id: 'correlation', title: 'Do They Move Together?', summary: 'Scatter plots, trend lines and the correlation trap.', minutes: 15 },
+        { id: 'sampling', title: 'A Spoonful of Soup', summary: 'Why a small sample can speak for millions, and when it cannot.', minutes: 15 },
+        { id: 'misleading-data', title: 'Lying with Charts', summary: 'Spot the tricks that make honest numbers deceive.', minutes: 15 },
       ],
     },
   ],

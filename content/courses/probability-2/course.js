@@ -19,22 +19,22 @@ export default {
     {
       title: 'Counting without listing',
       lessons: [
-        { id: 'counting-arrangements', title: 'How Many Ways?', summary: 'Orders and choices: factorials, arrangements and "n choose k", and when each one applies.', minutes: 13 },
-        { id: 'binomial', title: 'Heads k Times out of n', summary: 'Steer balls through a board of pegs, count the routes, and watch the binomial distribution build itself.', minutes: 14 },
+        { id: 'counting-arrangements', title: 'How Many Ways?', summary: 'Orders and choices: factorials, arrangements and "n choose k", and when each one applies.', minutes: 15 },
+        { id: 'binomial', title: 'Heads k Times out of n', summary: 'Steer balls through a board of pegs, count the routes, and watch the binomial distribution build itself.', minutes: 17 },
       ],
     },
     {
       title: 'Numbers that depend on chance',
       lessons: [
-        { id: 'random-variables', title: 'How Much Does It Wobble?', summary: 'Expected value gives the centre. Variance and standard deviation give the spread, and the risk.', minutes: 13 },
-        { id: 'normal-curve', title: 'Why the Bell Appears', summary: 'Roll a handful of loaded dice, add up the scores and see what shape the totals make.', minutes: 13 },
+        { id: 'random-variables', title: 'How Much Does It Wobble?', summary: 'Expected value gives the centre. Variance and standard deviation give the spread, and the risk.', minutes: 16 },
+        { id: 'normal-curve', title: 'Why the Bell Appears', summary: 'Roll a handful of loaded dice, add up the scores and see what shape the totals make.', minutes: 16 },
       ],
     },
     {
       title: 'Chance over time',
       lessons: [
-        { id: 'waiting-times', title: 'How Long Until…?', summary: 'Waiting for a six, collecting the full set, and the birthday surprise.', minutes: 12 },
-        { id: 'markov-chains', title: 'A Memory of One Step', summary: 'When tomorrow depends only on today: follow a crowd through a chain of states and see where it settles.', minutes: 14 },
+        { id: 'waiting-times', title: 'How Long Until…?', summary: 'Waiting for a six, collecting the full set, and the birthday surprise.', minutes: 16 },
+        { id: 'markov-chains', title: 'A Memory of One Step', summary: 'When tomorrow depends only on today: follow a crowd through a chain of states and see where it settles.', minutes: 16 },
       ],
     },
   ],

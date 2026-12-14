@@ -1,6 +1,7 @@
 /** Runs one lesson in the step player, then shows the summary. */
 import { h, mount, toTop } from '../core/dom.js';
 import { href, navigate } from '../core/router.js';
+import { coursePace, lessonTime } from '../core/lesson-time.js';
 import { store } from '../core/store.js';
 import { clock, DAY_MS, relativeDays } from '../core/dates.js';
 import { getCourse, getCourses, lessonMeta, loadLesson, nextLessonAfter, nextCourseAfter, nextAfterStarter, lessonsOf, loadReviewItems } from '../core/content.js';
@@ -22,7 +23,7 @@ function introCard(course, lesson, number, total, done) {
     h('p.md', lesson.summary),
     h('div.row.row-wrap', { style: { justifyContent: 'center' } },
       done ? chip('Completed', { hue: 'green', icon: 'circle-check' }) : null,
-      chip(`about ${lesson.minutes || 8} min`, { icon: 'clock' }),
+      chip(lessonTime(lesson, coursePace(course, store.state)), { icon: 'clock' }),
       done ? null : chip('Hints when you want them', { icon: 'lightbulb' }),
       done ? null : chip('Try missed questions again', { icon: 'heart' }),
     ),
@@ -92,13 +93,14 @@ export default {
     const list = lessonsOf(course);
     const number = list.findIndex((l) => l.id === lessonId) + 1;
 
-    function finish(summary) {
+    function finish(summary, uninterrupted) {
       const at = clock.now();
       const bonusXp = XP.lessonDone + (summary.perfect ? XP.perfect : 0);
       const outcome = store.update((s) => {
         s.profile.onboarded = true;
         return finishLesson(s, at, {
           courseId, lessonId, accuracy: summary.accuracy, bonusXp,
+          timing: uninterrupted ? { ms: summary.ms, minutes: meta.minutes } : null,
           // A saved, unfinished lesson may predate the current review flags.
           stepResults: summary.results.filter((r) => r.graded).map((r) => ({
             ...r, review: lesson.steps.some((step) => step.id === r.id && step.review),
@@ -154,7 +156,7 @@ export default {
           }, { silent: true });
         },
         onExit: () => { store.flush(); navigate(`/course/${courseId}`); },
-        onFinish: finish,
+        onFinish: (summary) => finish(summary, !resume && !fresh && !summary.skipped),
       });
       window.__lemmaPlayer = player; // handy for tools/smoke.mjs and debugging
       mount(root, player.el);

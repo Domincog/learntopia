@@ -23,19 +23,19 @@ export default {
     {
       title: 'Memory, the user manual',
       lessons: [
-        { id: 'forgetting-curve', title: 'Why We Forget', summary: 'Memories fade on a curve. A well-timed review bends it.', minutes: 8 },
-        { id: 'retrieval', title: 'Pull, Don’t Push', summary: 'Testing yourself builds memory. Re-reading mostly builds confidence.', minutes: 8 },
-        { id: 'mix-it-up', title: 'Mix It Up', summary: 'Why shuffled practice feels worse and works better.', minutes: 7 },
-        { id: 'know-what-you-know', title: 'Know What You Know', summary: 'Familiar is not the same as learned. Calibrate your confidence.', minutes: 8 },
+        { id: 'forgetting-curve', title: 'Why We Forget', summary: 'Memories fade on a curve. A well-timed review bends it.', minutes: 10 },
+        { id: 'retrieval', title: 'Pull, Don’t Push', summary: 'Testing yourself builds memory. Re-reading mostly builds confidence.', minutes: 10 },
+        { id: 'mix-it-up', title: 'Mix It Up', summary: 'Why shuffled practice feels worse and works better.', minutes: 10 },
+        { id: 'know-what-you-know', title: 'Know What You Know', summary: 'Familiar is not the same as learned. Calibrate your confidence.', minutes: 11 },
       ],
     },
     {
       title: 'Understanding, attention and habit',
       lessons: [
-        { id: 'ask-why', title: 'Ask Why', summary: 'Facts stick when they connect. Build the connections on purpose.', minutes: 9 },
-        { id: 'narrow-doorway', title: 'The Narrow Doorway', summary: 'Try remembering a row of digits, then see how grouping them changes the task.', minutes: 10 },
-        { id: 'one-thing', title: 'One Thing at a Time', summary: 'Measure what switching tasks costs you, and why rest is part of the work.', minutes: 8 },
-        { id: 'build-your-system', title: 'Build Your System', summary: 'Bust the myths, pick the right tool, and plan a habit that lasts.', minutes: 11 },
+        { id: 'ask-why', title: 'Ask Why', summary: 'Facts stick when they connect. Build the connections on purpose.', minutes: 12 },
+        { id: 'narrow-doorway', title: 'The Narrow Doorway', summary: 'Try remembering a row of digits, then see how grouping them changes the task.', minutes: 12 },
+        { id: 'one-thing', title: 'One Thing at a Time', summary: 'Measure what switching tasks costs you, and why rest is part of the work.', minutes: 11 },
+        { id: 'build-your-system', title: 'Build Your System', summary: 'Bust the myths, pick the right tool, and plan a habit that lasts.', minutes: 15 },
       ],
     },
   ],

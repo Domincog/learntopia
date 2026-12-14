@@ -8,6 +8,7 @@
 - **The human body** — published anatomical plates, micrographs, scans and medical illustrations from Wikimedia Commons, with the parts outlined on the picture so that they can be tapped, explored and found ([guide](docs/IMAGES.md#parts-of-a-picture)). Things with a true shape are sourced, not drawn. An interactive anatomy diagram drawn in code is kept in the code base but switched off until its drawings have been reviewed ([status](docs/BODY.md))
 - **Health and money courses written with care** — sourced to current guidance, each checked by a second reviewer, never asking for your own health or financial data; general education, not medical or financial advice ([how they are written](docs/HEALTH.md))
 - **Your courses** — Up Next rotates through courses you have started or added. Pause or resume a course on its Home card (or remove a course with no progress using **×**), or open its settings to choose a priority from 1 to 5.
+- **Lesson times** include reading and practice. After three full first attempts in a course, the ranges adjust to your pace on this device. [How the estimates work](docs/LESSON-TIME.md)
 - **Look back** — revisit earlier explanations, worked examples and interactive figures without leaving a lesson. Return to the same question with your draft answer, selections and hints intact.
 - **Preview and look through** — preview any course or lesson without touching saved progress, or click any finished lesson to look straight through its key takeaways, teaching screens, interactive figures and explanations without redoing it from scratch (with a one-click filter for key ideas and show/hide answers).
 - **Spaced review** uses FSRS to schedule 3–5 questions from each finished lesson. Mix courses or focus on one. Try a fresh example, place a pin on a map or write a short Python program. Missed questions return at the end of the session and tomorrow.
@@ -39,7 +40,7 @@ The mascot is Lem, a ring-tailed lemur who cheers when you get something right a
 
 | Course | Level | Lessons | |
 |--------|-------|:-------:|--|
-| Welcome to Learntopia | Beginner | 2 | A 10-minute interactive tour of how Learntopia works and how to make it yours. |
+| Welcome to Learntopia | Beginner | 2 | Try a lesson, find reviews and keep a backup of your progress. |
 | How to Learn Anything | Beginner | 8 | The science of making knowledge stick. |
 | Number Sense | Beginner | 10 | Fractions, decimals, percentages and negative numbers, from the ground up. |
 | Algebra Foundations | Beginner | 9 | Find the unknown by keeping things balanced. |
@@ -213,6 +214,8 @@ Plays every lesson in a headless browser at laptop and phone sizes and fails if 
 ```bash
 npm install --no-save playwright && npx playwright install chromium
 ```
+
+Use `node tools/lesson-time.mjs --course algebra` to compare the estimated reading and activity time with the listed minutes for each lesson.
 
 Run `node tools/review-smoke.mjs` to check every review question on laptop and phone screens, including course selection, continuing a session and scheduling. Pass a course id to check just that course.
 

@@ -47,8 +47,9 @@ export function countLessons(course) {
   return course.chapters.reduce((n, ch) => n + ch.lessons.length, 0);
 }
 
-export function courseMinutes(course) {
-  return course.chapters.reduce((n, ch) => n + ch.lessons.reduce((m, l) => m + (l.minutes || 8), 0), 0);
+export function courseMinutes(course, pace) {
+  const minutes = course.chapters.reduce((n, ch) => n + ch.lessons.reduce((m, l) => m + l.minutes, 0), 0);
+  return Math.round(minutes * (pace ?? 1));
 }
 
 /**

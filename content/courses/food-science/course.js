@@ -28,31 +28,31 @@ export default {
     {
       title: 'Food as a material',
       lessons: [
-        { id: 'inside-food', title: 'What Food Is Made Of', summary: 'Water, starch, protein and fat as building materials: why an egg sets, a sauce thickens and bread has holes.', minutes: 12 },
-        { id: 'food-changes', title: 'Browning, Staling and Going Rancid', summary: 'The slow chemistry of food: what turns a crust brown, an apple grey, bread stale and old nuts bitter.', minutes: 13 },
+        { id: 'inside-food', title: 'What Food Is Made Of', summary: 'Water, starch, protein and fat as building materials: why an egg sets, a sauce thickens and bread has holes.', minutes: 16 },
+        { id: 'food-changes', title: 'Browning, Staling and Going Rancid', summary: 'The slow chemistry of food: what turns a crust brown, an apple grey, bread stale and old nuts bitter.', minutes: 18 },
       ],
     },
     {
       title: 'What makes food spoil',
       lessons: [
-        { id: 'microbes', title: 'The Invisible Eaters', summary: 'Bacteria, yeasts and moulds: how fast they multiply, what they need, and why spoiled and unsafe are different things.', minutes: 13 },
-        { id: 'water-activity', title: 'Dry Enough to Keep', summary: 'Why honey, crackers and dried fruit last: it is not how much water a food holds, but how much is free.', minutes: 13 },
-        { id: 'acid-heat-cold', title: 'Acid, Heat and Cold', summary: 'Pickling, pasteurising, canning, chilling and freezing: what each does to microbes, and what it leaves alive.', minutes: 14 },
+        { id: 'microbes', title: 'The Invisible Eaters', summary: 'Bacteria, yeasts and moulds: how fast they multiply, what they need, and why spoiled and unsafe are different things.', minutes: 18 },
+        { id: 'water-activity', title: 'Dry Enough to Keep', summary: 'Why honey, crackers and dried fruit last: it is not how much water a food holds, but how much is free.', minutes: 18 },
+        { id: 'acid-heat-cold', title: 'Acid, Heat and Cold', summary: 'Pickling, pasteurising, canning, chilling and freezing: what each does to microbes, and what it leaves alive.', minutes: 17 },
       ],
     },
     {
       title: 'Safe to eat',
       lessons: [
-        { id: 'kitchen-safety', title: 'A Safe Kitchen', summary: 'Clean, separate, cook, chill: the handful of habits that prevent most food poisoning, and the reason behind each.', minutes: 13 },
-        { id: 'allergens', title: 'Allergens', summary: 'Why a trace can be dangerous, which foods cause most reactions, and what "contains" and "may contain" really mean.', minutes: 12 },
+        { id: 'kitchen-safety', title: 'A Safe Kitchen', summary: 'Clean, separate, cook, chill: the handful of habits that prevent most food poisoning, and the reason behind each.', minutes: 18 },
+        { id: 'allergens', title: 'Allergens', summary: 'Why a trace can be dangerous, which foods cause most reactions, and what "contains" and "may contain" really mean.', minutes: 17 },
       ],
     },
     {
       title: 'On the shelf',
       lessons: [
-        { id: 'shelf-life', title: 'Packaging, Dates and Shelf Life', summary: 'What a pack keeps out, how a shelf life is found, and the difference between "use by" and "best before".', minutes: 13 },
-        { id: 'reading-the-pack', title: 'What the Label Tells You', summary: 'Ingredient order, serving sizes, per 100 grams and the claims on the front: reading a pack like its maker does.', minutes: 13 },
-        { id: 'kitchen-to-factory', title: 'From One Batch to a Million', summary: 'Weighing, mixing, checking and tracing: how a food is made the same, and safe, every single time.', minutes: 13 },
+        { id: 'shelf-life', title: 'Packaging, Dates and Shelf Life', summary: 'What a pack keeps out, how a shelf life is found, and the difference between "use by" and "best before".', minutes: 17 },
+        { id: 'reading-the-pack', title: 'What the Label Tells You', summary: 'Ingredient order, serving sizes, per 100 grams and the claims on the front: reading a pack like its maker does.', minutes: 17 },
+        { id: 'kitchen-to-factory', title: 'From One Batch to a Million', summary: 'Weighing, mixing, checking and tracing: how a food is made the same, and safe, every single time.', minutes: 18 },
       ],
     },
   ],

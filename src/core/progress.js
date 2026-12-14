@@ -7,6 +7,7 @@
  */
 import { dayKey, addDays, diffDays, lastDays, weekdayShort } from './dates.js';
 import { schedule, recallNow, isDue, Grade, gradeFrom, dueAfter, interleave } from './srs.js';
+import { paceSample } from './lesson-time.js';
 import { REVIEW_STEPS } from './review-steps.js';
 
 /** XP awarded for things. Tuned so a typical lesson is worth ~100–130 XP. */
@@ -218,10 +219,15 @@ export function clearResume(state, courseId, lessonId) {
  * Mark a lesson finished and put its review-worthy questions on the schedule.
  * @param stepResults [{ id, review, correct, attempts, hints, revealed }]
  */
-export function finishLesson(state, now, { courseId, lessonId, accuracy = 1, stepResults = [], bonusXp = 0, ms = 0 }) {
+export function finishLesson(state, now, { courseId, lessonId, accuracy = 1, stepResults = [], bonusXp = 0, ms = 0, timing }) {
   const key = lessonKey(courseId, lessonId);
   const rec = state.lessons[key] || (state.lessons[key] = { done: 0, first: null, last: null, best: 0 });
   const firstTime = rec.done === 0;
+  // Step times have already been credited to the daily total by the player.
+  if (firstTime && timing) {
+    const sample = paceSample(timing.ms, timing.minutes);
+    if (sample !== null) rec.pace = sample;
+  }
   rec.done += 1;
   rec.first = rec.first || now;
   rec.last = now;

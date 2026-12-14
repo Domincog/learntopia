@@ -18,17 +18,17 @@ export default {
     {
       title: 'Machines that predict',
       lessons: [
-        { id: 'prediction-machines', title: 'Prediction Machines', summary: 'A model is a recipe with adjustable numbers. Tune one by hand.', minutes: 11 },
-        { id: 'a-single-neuron', title: 'One Neuron', summary: 'Weights, a bias and a straight border that says yes or no.', minutes: 10 },
-        { id: 'learning-by-descent', title: 'Learning Is Rolling Downhill', summary: 'Measure the error, nudge the weights downhill, repeat.', minutes: 12 },
+        { id: 'prediction-machines', title: 'Prediction Machines', summary: 'A model is a recipe with adjustable numbers. Tune one by hand.', minutes: 13 },
+        { id: 'a-single-neuron', title: 'One Neuron', summary: 'Weights, a bias and a straight border that says yes or no.', minutes: 13 },
+        { id: 'learning-by-descent', title: 'Learning Is Rolling Downhill', summary: 'Measure the error, nudge the weights downhill, repeat.', minutes: 15 },
       ],
     },
     {
       title: 'From neurons to chatbots',
       lessons: [
-        { id: 'layers', title: 'Why Layers Matter', summary: 'One neuron draws one line. A network fences in a region.', minutes: 10 },
-        { id: 'predicting-words', title: 'Guess the Next Word', summary: 'Build a language model small enough to read in full.', minutes: 12 },
-        { id: 'limits', title: 'Confidently Wrong', summary: 'Why fluent is not the same as true, and how to use AI tools well.', minutes: 11 },
+        { id: 'layers', title: 'Why Layers Matter', summary: 'One neuron draws one line. A network fences in a region.', minutes: 12 },
+        { id: 'predicting-words', title: 'Guess the Next Word', summary: 'Build a language model small enough to read in full.', minutes: 14 },
+        { id: 'limits', title: 'Confidently Wrong', summary: 'Why fluent is not the same as true, and how to use AI tools well.', minutes: 15 },
       ],
     },
   ],

@@ -20,22 +20,22 @@ export default {
     {
       title: 'What a network computes',
       lessons: [
-        { id: 'activation-functions', title: 'Bending the Line', summary: 'Without a bend, a hundred layers are no better than one. Build curves from ReLU pieces.', minutes: 13 },
-        { id: 'scores-to-probabilities', title: 'Scoring a Guess', summary: 'Softmax turns scores into probabilities. Cross-entropy says how wrong they were.', minutes: 13 },
+        { id: 'activation-functions', title: 'Bending the Line', summary: 'Without a bend, a hundred layers are no better than one. Build curves from ReLU pieces.', minutes: 18 },
+        { id: 'scores-to-probabilities', title: 'Scoring a Guess', summary: 'Softmax turns scores into probabilities. Cross-entropy says how wrong they were.', minutes: 18 },
       ],
     },
     {
       title: 'How it learns',
       lessons: [
-        { id: 'backpropagation', title: 'Passing the Blame Backwards', summary: 'The chain rule, applied layer by layer, tells every weight which way to move.', minutes: 14 },
-        { id: 'training-in-practice', title: 'The Art of Training', summary: 'Batches, learning rates, validation curves and knowing when to stop.', minutes: 13 },
+        { id: 'backpropagation', title: 'Passing the Blame Backwards', summary: 'The chain rule, applied layer by layer, tells every weight which way to move.', minutes: 21 },
+        { id: 'training-in-practice', title: 'The Art of Training', summary: 'Batches, learning rates, validation curves and knowing when to stop.', minutes: 18 },
       ],
     },
     {
       title: 'How language models work',
       lessons: [
-        { id: 'embeddings', title: 'Meaning as Coordinates', summary: 'Give every word a position in space, and words used alike end up close together.', minutes: 13 },
-        { id: 'attention', title: 'What to Look At', summary: 'Each token scores all the others, and takes in a weighted average of them.', minutes: 14 },
+        { id: 'embeddings', title: 'Meaning as Coordinates', summary: 'Give every word a position in space, and words used alike end up close together.', minutes: 18 },
+        { id: 'attention', title: 'What to Look At', summary: 'Each token scores all the others, and takes in a weighted average of them.', minutes: 20 },
       ],
     },
   ],

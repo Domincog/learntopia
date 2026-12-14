@@ -25,23 +25,23 @@ export default {
     {
       title: 'Roads between worlds',
       lessons: [
-        { id: 'silk-roads', title: 'Silk Roads and Monsoon Winds', summary: 'Camels across the desert, dhows across the ocean: the routes that carried silk, spices, religions and stories.', minutes: 14 },
-        { id: 'islamic-world', title: 'The House of Wisdom', summary: 'A new faith, an empire from Spain to the Indus, and the scholars who gave us algebra and passed on the numerals of India.', minutes: 14 },
+        { id: 'silk-roads', title: 'Silk Roads and Monsoon Winds', summary: 'Camels across the desert, dhows across the ocean: the routes that carried silk, spices, religions and stories.', minutes: 15 },
+        { id: 'islamic-world', title: 'The House of Wisdom', summary: 'A new faith, an empire from Spain to the Indus, and the scholars who gave us algebra and passed on the numerals of India.', minutes: 17 },
       ],
     },
     {
       title: 'Kingdoms and empires',
       lessons: [
-        { id: 'african-kingdoms', title: 'Gold, Salt and Stone', summary: 'Mali and its golden king, the Swahili coast, Great Zimbabwe and the rock churches of Ethiopia.', minutes: 13 },
-        { id: 'song-china', title: 'Paper, Print, Compass, Powder', summary: 'The richest, most inventive society of its age, and the neighbours who learned from it.', minutes: 14 },
-        { id: 'medieval-europe', title: 'Castles, Cathedrals and Constantinople', summary: 'Lords and peasants in the west, a Roman empire still alive in the east, and the cities that woke up between them.', minutes: 14 },
-        { id: 'mongols', title: 'The Largest Land Empire', summary: 'Horse archers from the steppe join China to Persia. Trade and travellers flow. So does the plague.', minutes: 14 },
+        { id: 'african-kingdoms', title: 'Gold, Salt and Stone', summary: 'Mali and its golden king, the Swahili coast, Great Zimbabwe and the rock churches of Ethiopia.', minutes: 17 },
+        { id: 'song-china', title: 'Paper, Print, Compass, Powder', summary: 'The richest, most inventive society of its age, and the neighbours who learned from it.', minutes: 15 },
+        { id: 'medieval-europe', title: 'Castles, Cathedrals and Constantinople', summary: 'Lords and peasants in the west, a Roman empire still alive in the east, and the cities that woke up between them.', minutes: 18 },
+        { id: 'mongols', title: 'The Largest Land Empire', summary: 'Horse archers from the steppe join China to Persia. Trade and travellers flow. So does the plague.', minutes: 16 },
       ],
     },
     {
       title: 'Across the ocean',
       lessons: [
-        { id: 'americas', title: 'Worlds Apart: The Americas Before 1492', summary: 'Maya astronomers, a city on a lake, roads along the Andes: civilisations built with no contact with Africa, Europe or Asia.', minutes: 14 },
+        { id: 'americas', title: 'Worlds Apart: The Americas Before 1492', summary: 'Maya astronomers, a city on a lake, roads along the Andes: civilisations built with no contact with Africa, Europe or Asia.', minutes: 16 },
       ],
     },
   ],

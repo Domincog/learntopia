@@ -25,22 +25,22 @@ export default {
       title: 'An age of revolutions',
       lessons: [
         { id: 'industrial-revolution', title: 'Coal, Steam and Cotton', summary: 'Why machines and factories appeared first in Britain, and how they changed work, cities and the air itself.', minutes: 15 },
-        { id: 'age-of-revolutions', title: 'Liberty, Equality, Independence', summary: 'Philadelphia, Paris, Haiti, Caracas: fifty years in which subjects decided to become citizens.', minutes: 14 },
-        { id: 'nations-and-empires', title: 'Flags and Empires', summary: 'New nations are forged in Europe and Japan while a handful of powers carve up Africa and Asia.', minutes: 15 },
+        { id: 'age-of-revolutions', title: 'Liberty, Equality, Independence', summary: 'Philadelphia, Paris, Haiti, Caracas: fifty years in which subjects decided to become citizens.', minutes: 16 },
+        { id: 'nations-and-empires', title: 'Flags and Empires', summary: 'New nations are forged in Europe and Japan while a handful of powers carve up Africa and Asia.', minutes: 16 },
       ],
     },
     {
       title: 'The world at war',
       lessons: [
-        { id: 'first-world-war', title: 'The War That Ended Four Empires', summary: 'How a shot in Sarajevo led to the trenches, a revolution in Russia and a new map.', minutes: 14 },
-        { id: 'second-world-war', title: 'A World in Flames', summary: 'Dictators, a war on every ocean, the Holocaust and the bomb, and the order built from the ruins.', minutes: 14 },
+        { id: 'first-world-war', title: 'The War That Ended Four Empires', summary: 'How a shot in Sarajevo led to the trenches, a revolution in Russia and a new map.', minutes: 16 },
+        { id: 'second-world-war', title: 'A World in Flames', summary: 'Dictators, a war on every ocean, the Holocaust and the bomb, and the order built from the ruins.', minutes: 17 },
       ],
     },
     {
       title: 'One planet',
       lessons: [
-        { id: 'cold-war-decolonisation', title: 'Two Blocs and a Hundred New Flags', summary: 'A world split between two superpowers, while empires dissolve from India to Ghana to Vietnam.', minutes: 14 },
-        { id: 'globalisation', title: 'The Great Acceleration', summary: 'Since 1950: three times as many people, cities of millions, container ships, the internet and a warming planet.', minutes: 14 },
+        { id: 'cold-war-decolonisation', title: 'Two Blocs and a Hundred New Flags', summary: 'A world split between two superpowers, while empires dissolve from India to Ghana to Vietnam.', minutes: 17 },
+        { id: 'globalisation', title: 'The Great Acceleration', summary: 'Since 1950: three times as many people, cities of millions, container ships, the internet and a warming planet.', minutes: 16 },
       ],
     },
   ],

@@ -25,23 +25,23 @@ export default {
     {
       title: 'Signals',
       lessons: [
-        { id: 'nervous-system', title: 'Wired', summary: 'Eighty-six billion neurons, a reflex faster than thought, and the brain that runs the show.', minutes: 13 },
-        { id: 'senses', title: 'Windows on the World', summary: 'How eyes, ears, skin, nose and tongue turn light, sound and chemicals into experience.', minutes: 13 },
-        { id: 'hormones', title: 'Chemical Messengers', summary: 'Slow signals in the blood: insulin, adrenaline, thyroid hormone and the feedback loops that steer them.', minutes: 13 },
+        { id: 'nervous-system', title: 'Wired', summary: 'Eighty-six billion neurons, a reflex faster than thought, and the brain that runs the show.', minutes: 19 },
+        { id: 'senses', title: 'Windows on the World', summary: 'How eyes, ears, skin, nose and tongue turn light, sound and chemicals into experience.', minutes: 17 },
+        { id: 'hormones', title: 'Chemical Messengers', summary: 'Slow signals in the blood: insulin, adrenaline, thyroid hormone and the feedback loops that steer them.', minutes: 17 },
       ],
     },
     {
       title: 'Defence and movement',
       lessons: [
-        { id: 'immune-system', title: 'Your Standing Army', summary: 'Barriers, first responders and specialists with a memory: how the body fights infection.', minutes: 13 },
-        { id: 'muscles-bones', title: 'Levers and Motors', summary: 'Two hundred and six bones, six hundred muscles, and tissue that rebuilds itself all your life.', minutes: 12 },
+        { id: 'immune-system', title: 'Your Standing Army', summary: 'Barriers, first responders and specialists with a memory: how the body fights infection.', minutes: 16 },
+        { id: 'muscles-bones', title: 'Levers and Motors', summary: 'Two hundred and six bones, six hundred muscles, and tissue that rebuilds itself all your life.', minutes: 15 },
       ],
     },
     {
       title: 'A human life',
       lessons: [
-        { id: 'life-cycle', title: 'From One Cell to Old Age', summary: 'Conception, pregnancy, childhood, puberty and ageing: the body through a lifetime.', minutes: 13 },
-        { id: 'sexual-health', title: 'Sexual and Reproductive Health', summary: 'Clear facts about fertility, contraception, infections and consent.', minutes: 12 },
+        { id: 'life-cycle', title: 'From One Cell to Old Age', summary: 'Conception, pregnancy, childhood, puberty and ageing: the body through a lifetime.', minutes: 17 },
+        { id: 'sexual-health', title: 'Sexual and Reproductive Health', summary: 'Clear facts about fertility, contraception, infections and consent.', minutes: 17 },
       ],
     },
   ],

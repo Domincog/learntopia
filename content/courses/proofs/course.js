@@ -20,17 +20,17 @@ export default {
     {
       title: 'What a proof is',
       lessons: [
-        { id: 'evidence-is-not-proof', title: 'Evidence Is Not Proof', summary: 'Patterns that hold again and again, then fail. What it takes to be sure.', minutes: 11 },
-        { id: 'contradiction', title: 'Suppose It Were False', summary: 'Assume the opposite, follow the logic, and watch it collapse.', minutes: 13 },
-        { id: 'induction', title: 'Dominoes', summary: 'Prove the first case, prove that each case knocks over the next, and all of them fall.', minutes: 14 },
+        { id: 'evidence-is-not-proof', title: 'Evidence Is Not Proof', summary: 'Patterns that hold again and again, then fail. What it takes to be sure.', minutes: 17 },
+        { id: 'contradiction', title: 'Suppose It Were False', summary: 'Assume the opposite, follow the logic, and watch it collapse.', minutes: 19 },
+        { id: 'induction', title: 'Dominoes', summary: 'Prove the first case, prove that each case knocks over the next, and all of them fall.', minutes: 20 },
       ],
     },
     {
       title: 'Tools for the impossible',
       lessons: [
-        { id: 'pigeonhole', title: 'More Pigeons Than Holes', summary: 'How many socks must you pull from a drawer in the dark to be sure of a matching pair?', minutes: 11 },
-        { id: 'invariants', title: 'What Never Changes', summary: 'To show that something cannot be done, find the quantity no move can change.', minutes: 13 },
-        { id: 'infinity', title: 'Some Infinities Are Bigger', summary: 'A hotel that is full but never turns anyone away, and a list that can never be complete.', minutes: 14 },
+        { id: 'pigeonhole', title: 'More Pigeons Than Holes', summary: 'How many socks must you pull from a drawer in the dark to be sure of a matching pair?', minutes: 15 },
+        { id: 'invariants', title: 'What Never Changes', summary: 'To show that something cannot be done, find the quantity no move can change.', minutes: 18 },
+        { id: 'infinity', title: 'Some Infinities Are Bigger', summary: 'A hotel that is full but never turns anyone away, and a list that can never be complete.', minutes: 17 },
       ],
     },
   ],

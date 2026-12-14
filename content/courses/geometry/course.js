@@ -18,22 +18,22 @@ export default {
     {
       title: 'Angles and triangles',
       lessons: [
-        { id: 'angles', title: 'Angles Everywhere', summary: 'Straight lines, crossing lines and parallel lines: what has to add up, and what has to match.', minutes: 11 },
-        { id: 'triangle-sum', title: 'The Triangle Secret', summary: 'Tear the corners off any triangle and they make a straight line.', minutes: 9 },
+        { id: 'angles', title: 'Angles Everywhere', summary: 'Straight lines, crossing lines and parallel lines: what has to add up, and what has to match.', minutes: 14 },
+        { id: 'triangle-sum', title: 'The Triangle Secret', summary: 'Tear the corners off any triangle and they make a straight line.', minutes: 12 },
       ],
     },
     {
       title: 'Area and length',
       lessons: [
-        { id: 'area-rearranged', title: 'Cut and Rearrange', summary: 'Every area formula is a rectangle in disguise.', minutes: 10 },
-        { id: 'pythagoras', title: 'Squares on the Sides', summary: 'Slide four triangles into place to discover and prove Pythagoras’ theorem.', minutes: 10 },
+        { id: 'area-rearranged', title: 'Cut and Rearrange', summary: 'Every area formula is a rectangle in disguise.', minutes: 12 },
+        { id: 'pythagoras', title: 'Squares on the Sides', summary: 'Slide four triangles into place to discover and prove Pythagoras’ theorem.', minutes: 12 },
       ],
     },
     {
       title: 'Circles and scale',
       lessons: [
-        { id: 'circles-pi', title: 'What Pi Really Is', summary: 'Roll a wheel and π appears. Slice a circle and its area does too.', minutes: 11 },
-        { id: 'similarity', title: 'Zoom In, Zoom Out', summary: 'Scale a shape: lengths, areas, volumes, and why giants cannot exist.', minutes: 11 },
+        { id: 'circles-pi', title: 'What Pi Really Is', summary: 'Roll a wheel and π appears. Slice a circle and its area does too.', minutes: 13 },
+        { id: 'similarity', title: 'Zoom In, Zoom Out', summary: 'Scale a shape: lengths, areas, volumes, and why giants cannot exist.', minutes: 15 },
       ],
     },
   ],

@@ -25,23 +25,23 @@ export default {
     {
       title: 'Built from cells',
       lessons: [
-        { id: 'cells-to-systems', title: 'Thirty Trillion Cells', summary: 'From one cell to a whole body: what cells need, and how organs team up to supply it.', minutes: 12 },
+        { id: 'cells-to-systems', title: 'Thirty Trillion Cells', summary: 'From one cell to a whole body: what cells need, and how organs team up to supply it.', minutes: 16 },
       ],
     },
     {
       title: 'The supply lines',
       lessons: [
-        { id: 'heart-circulation', title: 'The Pump and the Loop', summary: 'One heart, two circuits: follow the blood, feel your pulse, and see what blood pressure measures.', minutes: 14 },
-        { id: 'blood', title: 'What Blood Carries', summary: 'Red cells, white cells, platelets and plasma: a delivery service, a defence force and a repair crew.', minutes: 13 },
-        { id: 'breathing', title: 'Every Breath', summary: 'Down the airway to hundreds of millions of air sacs, where oxygen is swapped for carbon dioxide.', minutes: 13 },
+        { id: 'heart-circulation', title: 'The Pump and the Loop', summary: 'One heart, two circuits: follow the blood, feel your pulse, and see what blood pressure measures.', minutes: 19 },
+        { id: 'blood', title: 'What Blood Carries', summary: 'Red cells, white cells, platelets and plasma: a delivery service, a defence force and a repair crew.', minutes: 15 },
+        { id: 'breathing', title: 'Every Breath', summary: 'Down the airway to hundreds of millions of air sacs, where oxygen is swapped for carbon dioxide.', minutes: 16 },
       ],
     },
     {
       title: 'Fuel and balance',
       lessons: [
-        { id: 'digestion', title: 'From Plate to Bloodstream', summary: 'A tube several metres long that turns lunch into molecules small enough to cross into the blood.', minutes: 14 },
-        { id: 'energy', title: 'Burning Fuel', summary: 'How cells turn food and oxygen into usable energy, and where the fat goes when you lose it.', minutes: 13 },
-        { id: 'kidneys-balance', title: 'Keeping the Balance', summary: 'Temperature, water, salt and sugar held steady by feedback, with the kidneys as chief chemists.', minutes: 13 },
+        { id: 'digestion', title: 'From Plate to Bloodstream', summary: 'A tube several metres long that turns lunch into molecules small enough to cross into the blood.', minutes: 17 },
+        { id: 'energy', title: 'Burning Fuel', summary: 'How cells turn food and oxygen into usable energy, and where the fat goes when you lose it.', minutes: 16 },
+        { id: 'kidneys-balance', title: 'Keeping the Balance', summary: 'Temperature, water, salt and sugar held steady by feedback, with the kidneys as chief chemists.', minutes: 18 },
       ],
     },
   ],

@@ -25,23 +25,23 @@ export default {
     {
       title: 'Sleep',
       lessons: [
-        { id: 'why-sleep', title: 'A Third of Your Life', summary: 'What happens in a sleeping brain, night after night, and what goes wrong without it.', minutes: 13 },
-        { id: 'body-clock', title: 'Your Inner Clock', summary: 'A twenty-four-hour rhythm in every cell, set by light: larks, owls, teenagers and jet lag.', minutes: 13 },
-        { id: 'better-sleep', title: 'Sleeping Well', summary: 'Sleep pressure, caffeine, light and routine: what helps, what does not, and when to ask for help.', minutes: 13 },
+        { id: 'why-sleep', title: 'A Third of Your Life', summary: 'What happens in a sleeping brain, night after night, and what goes wrong without it.', minutes: 16 },
+        { id: 'body-clock', title: 'Your Inner Clock', summary: 'A twenty-four-hour rhythm in every cell, set by light: larks, owls, teenagers and jet lag.', minutes: 18 },
+        { id: 'better-sleep', title: 'Sleeping Well', summary: 'Sleep pressure, caffeine, light and routine: what helps, what does not, and when to ask for help.', minutes: 17 },
       ],
     },
     {
       title: 'Stress and the mind',
       lessons: [
-        { id: 'stress', title: 'Fight, Flight and the Long Haul', summary: 'The alarm system that saves your life in a sprint and wears you down in a marathon.', minutes: 13 },
-        { id: 'emotions-mind', title: 'How Your Mind Works on You', summary: 'Thoughts, feelings and actions feed one another. Learn the loop, and where you can step in.', minutes: 13 },
+        { id: 'stress', title: 'Fight, Flight and the Long Haul', summary: 'The alarm system that saves your life in a sprint and wears you down in a marathon.', minutes: 16 },
+        { id: 'emotions-mind', title: 'How Your Mind Works on You', summary: 'Thoughts, feelings and actions feed one another. Learn the loop, and where you can step in.', minutes: 15 },
       ],
     },
     {
       title: 'Mental health',
       lessons: [
-        { id: 'mental-health', title: 'More Than a Bad Day', summary: 'Depression, anxiety and other common conditions: how to recognise them, and what really helps.', minutes: 14 },
-        { id: 'connection', title: 'People Need People', summary: 'Why loneliness harms and belonging heals, how to help a friend, and a toolkit for your own wellbeing.', minutes: 13 },
+        { id: 'mental-health', title: 'More Than a Bad Day', summary: 'Depression, anxiety and other common conditions: how to recognise them, and what really helps.', minutes: 17 },
+        { id: 'connection', title: 'People Need People', summary: 'Why loneliness harms and belonging heals, how to help a friend, and a toolkit for your own wellbeing.', minutes: 17 },
       ],
     },
   ],
