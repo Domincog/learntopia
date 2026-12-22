@@ -183,6 +183,7 @@ A step fails the test, and must be fixed, when:
 - it uses a **word or symbol** that nothing on the list has explained. The ones that slip through most often: ≈, ≠, <, >, ±, √, π, a raised power ($x^3$, $2^{10}$, $10^{18}$, a zero or negative power), a fraction bar, a letter standing for a number, Greek letters, unit abbreviations (m/s), and the words *ratio*, *average*, *square*, *constant*, *input*, *term*. Explain each in a clause at first use ("≈ means *is about*"), once per course.
 - it asks for a **calculation of a kind that has not been shown worked**: arithmetic with negative numbers, multiplying or dividing fractions, a percentage of a number, turning a decimal into a percentage, rearranging a formula, taking a square root. Show one with numbers first.
 - **any variant** of a generated question needs something the worked example did not cover (a negative result, a decimal quotient, "minus a negative").
+- it needs a **calculator**. Allow a scrap of paper and about a minute of arithmetic for a whole step. Pick numbers that come out short, give the awkward value, or ask for the set-up or an estimate instead. `--pool` shows whether every variant passes.
 - a question can only be answered from general knowledge, not from what the lesson taught, or a correct answer in another fair form is marked wrong. State the form and rounding you expect, and accept the others.
 - an example depends on one country's coins, tax rules, sports or school system without saying so.
 
@@ -512,7 +513,7 @@ A step with a `gen(rng)` function is re-created with fresh numbers every time it
 
 `gen` returns any step fields; they override the static ones. `type`, `id` and `review` must be static.
 
-**Work backwards from the answer.** Pick the answer first, then build the question around it, so the numbers come out clean.
+**Work backwards from the answer.** Pick the answer first, then build the question around it, so the numbers come out clean. Look at the sums on the way as well: a tidy answer can still hide $1.5625 \times 1.5625$.
 
 `rng` is seeded, so a variant can be reproduced:
 

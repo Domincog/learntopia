@@ -136,7 +136,7 @@ export default function create(spec, env) {
   const parts = rewards.map(({ r, color }) => {
     // the reward itself: a post with its amount and day
     svg.appendChild(s('line', { x1: pl.sx(r.day), x2: pl.sx(r.day), y1: pl.sy(0), y2: pl.sy(r.amount), stroke: hue(color), 'stroke-width': 7, 'stroke-linecap': 'round' }));
-    svg.appendChild(s('text.fig-label', { x: pl.sx(r.day), y: pl.sy(r.amount) - 20, 'text-anchor': 'middle', style: `fill:${hue(color, 'text')}` }, `${unit}${r.amount}`));
+    svg.appendChild(s('text.fig-label', { x: pl.sx(r.day), y: pl.sy(r.amount) - 24, 'text-anchor': 'middle', style: `fill:${hue(color, 'text')}` }, `${unit}${r.amount}`));
     svg.appendChild(s('text.fig-label-sm', { x: pl.sx(r.day), y: pl.sy(r.amount) - 7, 'text-anchor': 'middle' }, `day ${r.day}`));
     const past = s('path.dc-past', { fill: 'none', stroke: hue(color), 'stroke-width': 3, 'stroke-linecap': 'round' });
     const ahead = s('path', { fill: 'none', stroke: hue(color), 'stroke-width': 3.5, 'stroke-linecap': 'round', 'stroke-dasharray': color === 'blue' ? null : '9 6' });

@@ -23,7 +23,13 @@
  * State: { values: [[…series 0…], [… series 1 …]] }   (simple form: one inner array)
  * Each bar is also keyboard-adjustable (focus it, ↑ / ↓).
  */
-import { frame, plane, hue, s, h, clamp, snapTo, tidy, niceStep, ticks, formatNumber, svgPoint } from './kit.js';
+import { frame, plane, hue, s, h, clamp, snapTo, tidy, niceStep, ticks, formatNumber, svgPoint, addStyles } from './kit.js';
+
+// Category names grow with the other chart text on a phone, but only where every name has room for it.
+addStyles('bars', `
+  .widget-bars .bar-name { font-size: 13px; font-weight: 700; }
+  @container wcanvas (max-width: 470px) { .widget-bars .is-roomy .bar-name { font-size: 16px; } }
+`);
 
 export default function create(spec, env) {
   const simple = Array.isArray(spec.data);
@@ -55,10 +61,11 @@ export default function create(spec, env) {
     svg.appendChild(s('text.tick-label', { x: pl.left - 8, y: pl.sy(v) + 4, 'text-anchor': 'end' }, formatNumber(v, 4)));
   }
   if (spec.yLabel) svg.appendChild(s('text.axis-label', { x: 14, y: (pl.top + pl.bottom) / 2, 'text-anchor': 'middle', transform: `rotate(-90 14 ${(pl.top + pl.bottom) / 2})` }, spec.yLabel));
-  categories.forEach((label, ci) => {
-    const lines = String(label).split('\n');
-    lines.forEach((line, li) => svg.appendChild(s('text.tick-label', { x: pl.sx(ci + 0.5), y: pl.bottom + 18 + li * 14, 'text-anchor': 'middle', style: 'font-size:13px;font-weight:700' }, line)));
-  });
+  const names = categories.map((label) => String(label).split('\n'));
+  const roomy = Math.max(0, ...names.flat().map((line) => line.length)) * 9 <= pl.kx && names.every((lines) => lines.length < 3);
+  const gNames = s(roomy ? 'g.is-roomy' : 'g');
+  svg.appendChild(gNames);
+  names.forEach((lines, ci) => lines.forEach((line, li) => gNames.appendChild(s('text.tick-label.bar-name', { x: pl.sx(ci + 0.5), y: pl.bottom + 18 + li * (roomy ? 16 : 14), 'text-anchor': 'middle' }, line))));
 
   /* bars */
   const groupW = pl.kx * 0.72;

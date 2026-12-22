@@ -177,12 +177,18 @@ export default function create(spec, env) {
     }
 
     // Place labels cleanly without colliding when nested
+    const half = (c) => String(c.label).length * 5.4;
     for (const c of ordered) {
       // If another smaller circle sits inside this one near its centre, nudge the outer label toward the top
       const nestedChild = ordered.find((o) => o.id !== c.id && o.r < c.r && circleDist(o, c) + o.r <= c.r + 6);
       const ly = nestedChild ? c.y - c.r + 22 : c.y + 5;
+      // Two circles side by side that overlap: their names step apart, each to its own side
+      const beside = !nestedChild && ordered.find((o) => o.id !== c.id && Math.abs(o.y - c.y) < 18 && Math.abs(o.x - c.x) < half(o) + half(c) + 6
+        && !ordered.some((q) => q.id !== o.id && q.r < o.r && circleDist(q, o) + q.r <= o.r + 6));
+      const shift = beside ? (half(beside) + half(c) + 6 - Math.abs(beside.x - c.x)) / 2 : 0;
+      const side = beside && (c.x - beside.x || String(c.id).localeCompare(String(beside.id))) < 0 ? -1 : 1;
       fr.svg.appendChild(s('text', {
-        x: c.x, y: ly, 'text-anchor': 'middle',
+        x: c.x + side * shift, y: ly, 'text-anchor': 'middle',
         class: env.compact ? 'fig-label-sm' : 'fig-label',
         fill: hue(c.color, 'text'), 'font-weight': 700,
       }, c.label));

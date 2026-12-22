@@ -151,7 +151,7 @@ export default function create(spec, env) {
       g.append(s('line', { x1: x0, x2: x1, y1: sy(n), y2: sy(n), stroke: 'var(--hair)', 'stroke-width': n ? 1 : 2 }));
       g.append(s('text', { class: 'tick-label', x: x0 - 6, y: sy(n) + 4, 'text-anchor': 'end' }, String(n)));
     }
-    for (const t of [0, 60, 120, 180]) g.append(s('text', { class: 'tick-label', x: sx(t), y: y0 + 16, 'text-anchor': 'middle' }, `${t / 60} min`));
+    for (const t of [0, 60, 120, 180]) g.append(s('text', { class: 'tick-label', x: sx(t), y: y0 + 21, 'text-anchor': 'middle' }, `${t / 60} min`));
     g.append(s('text', { class: 'fig-label-sm', x: x0 - 34, y: 12 }, 'total pecks'));
     if (stopped.length) {
       g.append(s('line', { x1: sx(TRAIN), x2: sx(TRAIN), y1, y2: y0, stroke: 'var(--ink-3)', 'stroke-width': 2, 'stroke-dasharray': '5 5' }));

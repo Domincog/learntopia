@@ -185,7 +185,7 @@ export default function create(spec, env) {
     const total = pop.susceptible + pop.resistant;
     roShare.set(total ? `${formatNumber((pop.resistant / total) * 100, 0)}%` : '—');
     legend.replaceChildren(
-      h('span.rs-key', swatch(1), 'killed by the antibiotic: ', h('b', String(pop.susceptible))),
+      h('span.rs-key', swatch(1), 'not resistant: ', h('b', String(pop.susceptible))),
       h('span.rs-key', swatch(2), 'resistant: ', h('b', String(pop.resistant))));
     note.textContent = log.length >= maxSteps ? 'That is as far as this model goes. Start again to try another path.' : '';
     svg.setAttribute('aria-label', `${spec.alt || 'A population of bacteria and a chart of how it changes'}. ${describe()} Courses of antibiotic so far: ${log.filter((x) => x === 'dose').length}.`);

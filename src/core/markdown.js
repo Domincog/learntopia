@@ -277,6 +277,15 @@ export function md(src, opts = {}) {
   text = text.replace(/\u0001/g, '$');
 
   let html = opts.inline ? inlineFormat(text.replace(/\n+/g, ' ')) : blocks(text);
+  // What touches a formula stays on its line, as in "(x" and "x).". Browsers break a line beside a formula even before a
+  // full stop, unless both are in one box that does not wrap. In there, <wbr> lets a long formula wrap between its parts.
+  if (mathSpeech.size) {
+    html = html.replace(/([^\s<>\u0000]*)(\u0000(\d+)\u0000)([^\s<>\u0000]*)/g, (whole, before, key, idx, after) => {
+      if (!(before || after) || !mathSpeech.has(key)) return whole;
+      stash[idx] = stash[idx].replaceAll('</span><span class="katex-base">', '</span><wbr><span class="katex-base">');
+      return `<span class="math-word">${whole}</span>`;
+    });
+  }
   // restore stashed fragments (loop: a stash may itself contain placeholders)
   for (let guard = 0; guard < 5 && stashRe.test(html); guard++) {
     stashRe.lastIndex = 0;

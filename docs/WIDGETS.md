@@ -286,7 +286,7 @@ A `caption` may use inline Markdown (`*italic*`, `**bold**`, `$math$`). A pictur
   solution: { picked: 'fuji' } }
 ```
 
-Rings can be reached with Tab and the arrow keys; the marker of `point` mode moves with the arrow keys (Shift for bigger steps). Labels that would cover one another once they are shown (spots close together, a narrow screen) are moved apart: to the other side of their ring, or beside it. Labels that collide with nothing stay where they are, below the ring.
+Rings can be reached with Tab and the arrow keys; the marker of `point` mode moves with the arrow keys (Shift for bigger steps). Before it is placed that marker waits in the middle of the picture; when the middle is the answer, `start: [0.1, 0.9]` makes it wait somewhere else. Labels that would cover one another once they are shown (spots close together, a narrow screen) are moved apart: to the other side of their ring, or beside it. Labels that collide with nothing stay where they are, below the ring.
 
 ### timeline
 

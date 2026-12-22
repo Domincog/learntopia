@@ -46,6 +46,8 @@
  *                                                 //                'label'    the parts with their labels, nothing to answer
  *                                                 //                'explore'  tap a part to light it up and read its name and note
  *   max: 3,                                       // pickMany: at most this many
+ *   start: [0.1, 0.9],                           // point: where the unplaced pin waits (default: the middle; choose
+ *                                                 //   another place when the middle is the answer)
  *   hideLabels: true,                             // pick, pickMany: labels stay hidden until the step is answered (default
  *                                                 //   true); false shows the labels from the start
  *   highlight: ['liver'],                         // label: which shaped parts are filled in (default: all of them)
@@ -396,6 +398,7 @@ export default function create(spec, env) {
   let readOnly = !!env.readOnly;
   let picked = null;
   let point = null;
+  const waiting = Array.isArray(spec.start) ? { x: spec.start[0], y: spec.start[1] } : { x: 0.5, y: 0.5 };
   let many = [];          // pickMany: the chosen ids
   let selected = null;    // explore: the part being read
   let seen = [];          // explore: every part read so far, in order
@@ -640,7 +643,7 @@ export default function create(spec, env) {
         : ['Tap a part of the picture to read about it.', count]));
     }
     if (pin) {
-      const at = point || { x: 0.5, y: 0.5 };
+      const at = point || waiting;
       pin.style.left = `${at.x * 100}%`;
       pin.style.top = `${at.y * 100}%`;
       pin.classList.toggle('is-unplaced', !point);
@@ -780,7 +783,7 @@ export default function create(spec, env) {
         if (!move || readOnly) return;
         ev.preventDefault();
         ev.stopPropagation();
-        const at = point || { x: 0.5, y: 0.5 };
+        const at = point || waiting;
         place(at.x + move[0], at.y + move[1]);
       });
       layer.appendChild(pin);

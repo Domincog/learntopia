@@ -535,6 +535,30 @@ function inPolygon(rings, lon, lat) {
   return inside;
 }
 
+/**
+ * Where a river's name stands: right or left of one of the points `at`, the first choice first. `own` and `others` are points
+ * along this river and along the other rivers with a name. The name has to be clearly closer to its own river, because beside
+ * another one it would teach the wrong thing. If it can, it also keeps off what is `blocked`. Returns { x, y, b } or null.
+ */
+export function riverNameSpot({ at, own, others, w, size, u, inside, blocked }) {
+  const gap = (b, line) => Math.sqrt(line.reduce((least, [x, y]) => {
+    const dx = Math.max(b[0] - x, x - b[2], 0);
+    const dy = Math.max(b[1] - y, y - b[3], 0);
+    return Math.min(least, dx * dx + dy * dy);
+  }, Infinity));
+  let spot = null;
+  for (const [px, y] of at) {
+    for (const x of [px + 6 * u, px - 6 * u - w]) {
+      const b = [x, y - size * 0.9, x + w, y + size * 0.3];
+      if (!inside(b)) continue;
+      const cost = (gap(b, others) < gap(b, own) + 3 * u ? 3 : 0) + (blocked(b) ? 2 : 0);
+      if (!spot || cost < spot.cost) spot = { x, y, b, cost };
+      if (!cost) return spot;
+    }
+  }
+  return spot;
+}
+
 /** Is the point inside a polygon given as a list of [lon, lat]? (Exported for checks: a hand-drawn region, a sea …) */
 export function pointInPolygon(point, polygon) {
   return inRing(makeRing(continuous(polygon)), point[0], point[1]);
@@ -2293,37 +2317,62 @@ export default function create(spec, env) {
       t.setAttribute('x', f1(spot[0])); t.setAttribute('y', f1(spot[1])); t.setAttribute('text-anchor', spot[2]); t.removeAttribute('visibility');
       taken.push([spot[0], spot[1] - size, spot[0] + w, spot[1] + size * 0.3]);
     });
+    // a name on one line or two, and the room it takes
+    const nameSize = (l) => {
+      const size = (l.big ? 12.5 : 11.5) * u;
+      const spaced = l.style === 'area' ? 1.22 : 1;
+      let rows = [l.text];
+      if (l.text.length > (l.style === 'water' || l.style === 'area' ? 9 : 15) && l.text.includes(' ')) {
+        const words = l.text.split(' ');
+        let cut = 1; let bestDiff = Infinity;
+        for (let q = 1; q < words.length; q++) { const diff = Math.abs(words.slice(0, q).join(' ').length - words.slice(q).join(' ').length); if (diff < bestDiff) { bestDiff = diff; cut = q; } }
+        rows = [words.slice(0, cut).join(' '), words.slice(cut).join(' ')];
+      }
+      return { rows, size, w: Math.max(...rows.map((row) => textW(row, size))) * spaced, hgt: rows.length * size * 1.08 };
+    };
     for (const t of riverLabels) t.remove();
     riverLabels.length = 0;
     if (riverData && Array.isArray(riverWanted) && !compact) {
-      for (const river of riverData) {
-        if (!riverWanted.includes(fold(river.name))) continue;
+      const named = riverData.filter((r) => riverWanted.includes(fold(r.name)));
+      // where each named river runs on the canvas, in points so close together that none slips behind a name
+      const courses = named.map((r) => r.lines.flatMap((pts) => {
+        const out = [];
+        let last = null;
+        for (let q = 0; q < pts.length / 2; q++) {
+          const p = screenOf(pts[2 * q], pts[2 * q + 1]);
+          if (p && last) for (let k = 1, n = Math.ceil(Math.hypot(p[0] - last[0], p[1] - last[1]) / (6 * u)); k < n && n < 60; k++) out.push([last[0] + ((p[0] - last[0]) * k) / n, last[1] + ((p[1] - last[1]) * k) / n]);
+          if (onCanvas(p, 0)) out.push(p);
+          last = p;
+        }
+        return out;
+      }));
+      // where the names below will stand if nothing is in their way
+      const names = labelSpecs.flatMap((l) => {
+        if (!l.text || (l.id && (!anchors.has(l.id) || isSmall(l.id)))) return [];
+        const p = screenOf(...(l.id ? labelPoint(l.id) : l.at));
+        const { w, hgt } = nameSize(l);
+        return p && !(l.id && w > (sizes.get(l.id) || 0) * zoom * 1.25) ? [[p[0] - w / 2 - 3 * u, p[1] - hgt / 2 - 3 * u, p[0] + w / 2 + 3 * u, p[1] + hgt / 2 + 3 * u]] : [];
+      });
+      const onName = (b) => names.some((t) => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1]);
+      named.forEach((river, i) => {
         // a point of the river that is in the window, as near its middle as there is room for the name
         const size = 11.5 * u;
-        const w = textW(river.name, size);
-        const options = [];
+        const at = [];
         for (const pts of river.lines) for (let q = 0; q < pts.length / 2; q += 2) {
           const p = screenOf(pts[2 * q], pts[2 * q + 1]);
-          if (onCanvas(p, -16 * u)) options.push(p);
+          if (onCanvas(p, -16 * u)) at.push(p);
         }
-        options.sort((a, b) => Math.hypot(a[0] - W / 2, a[1] - H / 2) - Math.hypot(b[0] - W / 2, b[1] - H / 2));
-        let spot = null;
-        for (const p of options) {
-          for (const side of [1, -1]) {
-            const x0 = side > 0 ? p[0] + 6 * u : p[0] - 6 * u - w;
-            const b = [x0, p[1] - size * 0.9, x0 + w, p[1] + size * 0.3];
-            if (!inside(b)) continue;
-            if (!spot || !clash(b)) spot = { x: x0, y: p[1], b, free: !clash(b) };
-            if (spot.free) break;
-          }
-          if (spot && spot.free) break;
-        }
-        if (!spot) continue;
+        at.sort((a, b) => Math.hypot(a[0] - W / 2, a[1] - H / 2) - Math.hypot(b[0] - W / 2, b[1] - H / 2));
+        const spot = riverNameSpot({
+          at, own: courses[i], others: courses.filter((_, k) => k !== i).flat(), w: textW(river.name, size), size, u,
+          inside, blocked: (b) => clash(b) || onName(b),
+        });
+        if (!spot) return;
         const t = s('text.fig-label-sm.wm-t-water', { x: f1(spot.x), y: f1(spot.y) }, river.name);
         gText.appendChild(t);
         riverLabels.push(t);
         taken.push(spot.b);
-      }
+      });
     }
 
     // names of countries: the ones asked for, then (once the step is over) the picked ones and the answer
@@ -2337,19 +2386,8 @@ export default function create(spec, env) {
       const geo = l.id ? labelPoint(l.id) : l.at;
       const p = screenOf(geo[0], geo[1]);
       if (!onCanvas(p, l.forced ? 0 : -8 * u)) continue;
-      const size = (l.big ? 12.5 : 11.5) * u;
-      const spaced = l.style === 'area' ? 1.22 : 1;
-      // long names go on two lines
       if (!l.forced && l.at && placedNames.has(l.text) && u > 1.35) continue;      // one "Pacific Ocean" is enough on a phone
-      let rows = [l.text];
-      if (l.text.length > (l.style === 'water' || l.style === 'area' ? 9 : 15) && l.text.includes(' ')) {
-        const words = l.text.split(' ');
-        let cut = 1; let bestDiff = Infinity;
-        for (let q = 1; q < words.length; q++) { const diff = Math.abs(words.slice(0, q).join(' ').length - words.slice(q).join(' ').length); if (diff < bestDiff) { bestDiff = diff; cut = q; } }
-        rows = [words.slice(0, cut).join(' '), words.slice(cut).join(' ')];
-      }
-      const w = Math.max(...rows.map((row) => textW(row, size))) * spaced;
-      const hgt = rows.length * size * 1.08;
+      const { rows, size, w, hgt } = nameSize(l);
       const small = l.id ? isSmall(l.id) : false;
       if (l.id && !l.forced) {
         // an automatic name must fit its country, more or less

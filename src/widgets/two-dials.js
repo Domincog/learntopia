@@ -137,14 +137,14 @@ export default function create(spec, env) {
   const at = (cx, v, r) => [cx + r * Math.cos(angle(v)), CY - r * Math.sin(angle(v))];
   function dial(cx, color, title, tag) {
     const g = s('g');
-    g.appendChild(s('text.fig-label', { x: cx, y: 18, 'text-anchor': 'middle' }, title));
+    g.appendChild(s('text.fig-label', { x: cx, y: 16, 'text-anchor': 'middle' }, title));
     g.appendChild(s('path', { d: `M${cx - R} ${CY} A${R} ${R} 0 0 1 ${cx + R} ${CY} Z`, fill: hue(color, 'soft'), stroke: 'var(--ink)', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }));
     for (let v = 0; v <= 10; v++) {
       const [x1, y1] = at(cx, v, R - (v % 5 === 0 ? 13 : 7));
       const [x2, y2] = at(cx, v, R - 2);
       g.appendChild(s('line', { x1, y1, x2, y2, stroke: 'var(--ink)', 'stroke-width': v % 5 === 0 ? 2.5 : 1.5, 'stroke-linecap': 'round' }));
       if (v % 5 === 0) {
-        const [tx, ty] = at(cx, v, R + 12);
+        const [tx, ty] = at(cx, v, v === 5 ? R + 7 : R + 12);
         g.appendChild(s('text.tick-label', { x: tx, y: ty + 4, 'text-anchor': 'middle' }, String(v)));
       }
     }

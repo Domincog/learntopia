@@ -12,6 +12,7 @@
  *   yearsRange: [1, 10, 1],         // optional slider for the term
  *   aprRange: [2, 12, 0.5],         // optional slider for the rate
  *   currency: '$',
+ *   firstPayment: true,             // false: do not say how the first payment divides (when that is the question)
  *   static: false,
  * }
  *
@@ -140,7 +141,7 @@ export default function create(spec, env) {
     roPay.set(money(f.payment, 2));
     roInt.set(money(f.totalInterest));
     roAll.set(money(f.totalPaid));
-    line.textContent = `First payment: ${money(f.firstInterest, 2)} of interest, ${money(f.firstPrincipal, 2)} off the debt. A fixed rate, no fees.`;
+    line.textContent = `${spec.firstPayment === false ? '' : `First payment: ${money(f.firstInterest, 2)} of interest, ${money(f.firstPrincipal, 2)} off the debt. `}A fixed rate, no fees.`;
     svg.setAttribute('aria-label', `${spec.alt || 'A loan, year by year'}. ${cur}${commas(amount)} at ${apr} per cent over ${years} years: ${money(f.payment, 2)} a month, ${money(f.totalInterest)} of interest in total. In the first year ${money(f.yearly[0].interest)} of the payments is interest; in the last year ${money(f.yearly[f.yearly.length - 1].interest)}.`);
   }
 

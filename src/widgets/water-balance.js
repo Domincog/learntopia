@@ -125,7 +125,7 @@ export default function create(spec, env) {
     }
 
     // OUT: fixed losses, sweat, urine
-    const outX = 340;
+    const outX = 314;     // leaves room for the longest label at its phone size
     y = BASE;
     const u = urineFill(d.colour);
     const outParts = [[d.fixedLoss, hue('gray'), 'breath, skin, stool', 1], [sweat, hue('teal'), 'sweat', 1], [d.urine, u.fill, 'urine', u.opacity]];
@@ -140,7 +140,7 @@ export default function create(spec, env) {
     // the kidneys' report
     g.appendChild(s('text.fig-label-sm', { x: W / 2, y: 16, 'text-anchor': 'middle' }, `kidneys filter ${d.filtered} L a day and take back ${d.takenBack.toFixed(1)} L (${d.takenBackPercent.toFixed(1)}%)`));
     g.appendChild(s('text.fig-label-sm', { x: W / 2, y: 34, 'text-anchor': 'middle' }, `water-saving hormone (ADH): ${d.adh}  ·  urine: ${d.colourName}`));
-    g.appendChild(s('text.fig-label-sm.text-muted', { x: W / 2, y: H - 4, 'text-anchor': 'middle' }, 'litres a day'));
+    g.appendChild(s('text.fig-label-sm.text-muted', { x: (inX + 70 + outX) / 2, y: H - 4, 'text-anchor': 'middle' }, 'litres a day'));
 
     note.textContent = describe(d);
     svg.setAttribute('aria-label', `${spec.alt || 'A day\'s water budget'}. In: ${litres(intake)} as drinks and food and ${litres(d.made)} made by the cells. Out: ${litres(d.fixedLoss)} in breath, through the skin and in stool, ${litres(sweat)} as sweat and ${litres(d.urine)} as urine, which is ${d.colourName}. ADH is ${d.adh}. ${describe(d)}`);
