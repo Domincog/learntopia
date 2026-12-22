@@ -40,7 +40,8 @@ export default {
         An experiment, if you can do it where you are. **Cover your left
         eye.** Look straight at the **cross** with your right eye, from
         about an arm's length. Keep staring at the cross and move slowly
-        closer.
+        closer. On a phone, keep going until the screen is only about
+        15 cm (6 inches) from your eye.
 
         **What do you expect to happen to the dot?**
       `,
@@ -55,6 +56,8 @@ export default {
         At one distance (between three and four times the gap between
         cross and dot) the dot **disappears**, and where it was you see
         unbroken background. Move a little closer or further and it is back.
+        If you missed it, try again more slowly: on a phone it happens closer
+        than you would normally read.
 
         You have found your **blind spot**. There is one in each eye, and it
         has been there all your life.
@@ -189,9 +192,10 @@ export default {
         A **minus lens** spreads the rays slightly before they reach the
         eye, and the focus moves back onto the retina.
 
-        Short sight is not a disease. It is a mismatch between the length
-        of the eyeball and its focusing power, often of less than a
-        millimetre.
+        Short sight is a mismatch between the length of the eyeball and
+        its focusing power, often of less than a millimetre. Very strong
+        short sight also raises the risk of eye disease later, one reason
+        why regular eye tests matter.
       `,
     },
     {
@@ -265,8 +269,8 @@ export default {
         5. The **hearing nerve** carries the impulses to the brain.
 
         Beside the cochlea sit three fluid-filled loops with hair cells of
-        their own. They sense the turning of your head: they are your
-        **balance organs**.
+        their own. They sense the turning of your head: they are part of
+        your **balance organs**.
       `,
       figure: photo(MEDIA.ear, {
         alt: 'A cut-away drawing of the inside of the ear, outside on the left: a tube running inwards to a thin green oval membrane, a chain of three tiny bones behind it, then a snail-shaped coil beside three looped tubes, with nerve fibres leaving on the right.',
@@ -309,7 +313,7 @@ export default {
         const answer = 10 ** steps;
         return {
           text: `
-            Loudness is measured in **decibels (dB)**. The scale is
+            Sound level is measured in **decibels (dB)**. The scale is
             stretched: every extra **10 dB** means **10 times** as much
             sound energy reaching the ear each second. So 50 dB more is
             five steps: 10 × 10 × 10 × 10 × 10 = 100,000 times.
@@ -328,6 +332,9 @@ export default {
           explain: `
             ${b[1]} − ${a[1]} = ${diff} dB, which is ${steps} step${steps === 1 ? '' : 's'} of 10 dB:
             ${Array.from({ length: steps }, () => '10').join(' × ')} = **${grouped(answer)} times** the energy.
+
+            It does not *sound* that many times louder: each 10 dB step sounds
+            only about twice as loud.
 
             Hair cells are delicate, and in humans they **do not grow back**.
             Long or repeated loud sound wears them out for good, which is why
@@ -372,27 +379,30 @@ export default {
       title: 'Tongue and nose',
       text: `
         Taste buds detect just five **basic tastes**: sweet, sour, salty,
-        bitter and umami (savoury). Everything else in a flavour reaches
-        you through other receptors.
+        bitter and umami (savoury). Most of the rest of a flavour is
+        **smell**: scent from the food in your mouth drifts up into the
+        nose.
 
-        **Which of these do the taste buds detect?**
+        A heavy cold has blocked your nose completely. **Which of these
+        would you still notice?**
       `,
       options: [
-        { text: 'Sour', correct: true },
-        { text: 'Umami (savoury)', correct: true },
-        { text: 'Bitter', correct: true },
-        { text: 'The burn of chilli', why: 'Chilli sets off heat and pain receptors, not taste buds. That is why it "burns" on skin and in the eyes too.' },
-        { text: 'Strawberry', why: 'The flavour of strawberry is mostly smell: scent molecules reaching the nose from the back of the mouth.' },
+        { text: 'The sugar in strawberry jam', correct: true },
+        { text: 'The sharpness of lemon juice', correct: true },
+        { text: 'The salt in a soup', correct: true },
+        { text: 'The strawberry in strawberry jam', why: 'You would still taste sweet and a little sour. The strawberry itself is mostly smell: scent molecules reaching the nose from the back of the mouth.' },
+        { text: 'The vanilla in ice cream', why: 'Vanilla is a scent. With a blocked nose, the ice cream is just cold and sweet.' },
       ],
       explain: `
-        Sour, bitter and umami are three of the five. Every part of the
-        tongue that has taste buds can detect all five:
-        the school-book "tongue map" with a zone for each taste is a
-        myth that grew out of a misread experiment from 1901.
+        Sweet, sour and salty are basic tastes, so the taste buds report
+        them with or without a nose. Strawberry and vanilla are smells. The
+        nose has about ${EYE.smellReceptorTypes} kinds of receptor against the tongue's handful,
+        which is why food seems bland during a cold. (The burn of chilli is
+        neither: it sets off heat and pain receptors.)
 
-        Most of what we call flavour is **smell**. The nose has about
-        ${EYE.smellReceptorTypes} kinds of receptor against the tongue's handful, which is why
-        food seems bland during a blocked-nose cold.
+        Every part of the tongue that has taste buds can detect all five
+        tastes: the school-book "tongue map" with a zone for each is a
+        myth that grew out of a misread experiment from 1901.
       `,
     },
     {
@@ -411,12 +421,13 @@ export default {
         | **Pain**: pain receptors | damage or the threat of it: strong pressure, heat, cuts |
         | **Touch**: receptors in the skin | contact, texture and pressure on the skin |
 
-        The balance organs are the three loops beside the cochlea, in
-        the drawing of the ear you met earlier.
+        The balance organs sit beside the cochlea. The three loops sense
+        turning; two tiny sacs at their base sense tilting and changes of
+        speed.
       `,
       figure: photo(MEDIA.ear, {
-        alt: 'The cut-away drawing of the inside of the ear again. Deep inside, beside the snail-shaped coil of the cochlea, three looped tubes are highlighted: the balance organs.',
-        caption: 'The balance organs: three loops deep inside each ear',
+        alt: 'The cut-away drawing of the inside of the ear again. Deep inside, beside the snail-shaped coil of the cochlea, three looped tubes are highlighted: part of the balance organs.',
+        caption: 'The balance organs, deep inside each ear: the three loops are outlined',
         mode: 'label',
         highlight: ['balance'],
         hotspots: INNER_EAR_SPOTS,
@@ -461,7 +472,8 @@ export default {
       type: 'info',
       title: 'Seeing is guessing',
       text: `
-        Look at the two small squares. **Which one is the lighter grey?**
+        Before you read on, go down to the picture and look at the two small
+        squares. **Which one is the lighter grey?**
 
         To most people the one on the dark side looks lighter. They are
         **exactly the same grey**.
@@ -508,17 +520,21 @@ export default {
       text: `
         A few gentle things to try, if you feel like it:
 
-        - **The other blind spot.** Cover your right eye, look at the dot,
-          and find the distance at which the cross goes.
+        - **The other blind spot.** Cover your right eye, look at the dot
+          in the picture with your left, and move slowly closer until the
+          cross goes.
         - **Pupils.** In a mirror, watch your pupils as you turn towards a
           bright window and away again. (Never look at the Sun.)
         - **Balance.** Stand on one leg next to something you can hold,
           then close your eyes. Notice how much your balance was borrowing
           from your eyes.
 
-        A sudden loss or change of sight or hearing is different: it
-        needs medical help the same day, not waiting to see if it passes.
+        Two things are different. **Suddenly losing sight**, in one eye or
+        both, is an emergency: call your emergency number, even if it
+        passes. A **sudden loss of hearing**, or any other sudden change in
+        your sight, needs medical help the same day.
       `,
+      figure: BLIND_SPOT_FIGURE,
       cta: 'Finish',
     },
   ],

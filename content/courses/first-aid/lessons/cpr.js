@@ -250,6 +250,7 @@ ${CHAIN.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
       caption: 'The bones of the chest, from the front: a drawing',
       creditLabel: 'Illustration',
       mode: 'point',
+      start: [0.1, 0.92],
       hotspots: HAND_SPOTS,
     }),
     check: (s) => {

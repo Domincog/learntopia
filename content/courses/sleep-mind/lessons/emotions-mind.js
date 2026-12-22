@@ -79,7 +79,7 @@ export default {
         friend, or snapping at her, helps to make the gloomy thought come
         true.
 
-        The thought comes first and fast, and feels like a fact. It is a
+        The thought comes so fast that it feels like a fact. It is a
         guess.
       `,
     },
@@ -130,14 +130,14 @@ export default {
       id: 'emotions',
       type: 'match',
       title: 'What feelings are for',
-      text: 'An emotion is a fast verdict on a situation, and it readies the body to act. **Match each emotion with what it is a verdict about.**',
+      text: 'An emotion is a fast verdict on a situation, and it readies the body to act. **Match each emotion with the event most likely to set it off.**',
       pairs: [
-        ['Fear', 'Danger: the heart races, ready to escape'],
-        ['Anger', 'A wrong or an obstacle: heat, tension, ready to push back'],
-        ['Sadness', 'A loss: heaviness, slowing down, drawing others near'],
-        ['Disgust', 'Something harmful: nausea, pulling away'],
+        ['Fear', 'The ground starts to shake under your feet'],
+        ['Anger', 'Someone pushes in front of you in a long queue'],
+        ['Sadness', 'Your oldest friend moves abroad'],
+        ['Disgust', 'You open the milk, and it has gone sour'],
       ],
-      explain: 'Fear answers danger, anger a wrong, sadness a loss, disgust something harmful. Each verdict arrives with a body made ready to act on it, which is why a feeling is felt in the body as well as in the mind.',
+      explain: 'The shaking ground is a danger, the queue-jumper a wrong, the friend\'s move a loss, the sour milk something harmful. Each verdict arrives with a body made ready to act on it, which is why a feeling is felt in the body as well as in the mind.',
     },
     {
       id: 'teach-traps',
@@ -346,21 +346,24 @@ export default {
       title: 'Name it',
       text: `
         In brain-scanning experiments, volunteers looked at photographs of
-        angry and frightened faces. Sometimes they just looked. Sometimes
-        they chose a word for the emotion they saw: "angry", "afraid".
+        angry and frightened faces. When they chose a word for the emotion
+        they saw ("angry", "afraid"), the amygdala, the brain's alarm
+        centre, responded less than when they only looked.
 
-        **What happened in the amygdala, the brain's alarm centre, when
-        they put a name to the feeling?**
+        Ines's hands are shaking before a job interview. **Which sentence
+        puts the feeling into words?**
       `,
       columns: 1,
       options: [
-        { text: 'Its response became smaller', correct: true },
-        { text: 'Its response became larger', why: 'It is a natural guess that dwelling on a feeling feeds it. But putting it briefly into words did the opposite.' },
-        { text: 'Nothing changed', why: 'There was a clear difference: the alarm centre was quieter when the feeling was named.' },
+        { text: '"I am nervous about this interview."', correct: true },
+        { text: '"There is nothing to be nervous about."', why: 'This argues with the feeling instead of naming it.' },
+        { text: '"They will see that I am not good enough."', why: 'This is a guess about other people\'s minds, not a name for a feeling.' },
+        { text: '"Why am I always like this?"', why: 'This question circles. It does not say what the feeling is.' },
       ],
       explain: `
-        Smaller. The alarm centre was quieter when the volunteers named the
-        emotion than when they only looked.
+        "Nervous" is a word for the feeling. The sentence does not fight it
+        or explain it. It only names it. The effect is modest, but it costs
+        nothing.
       `,
     },
     {

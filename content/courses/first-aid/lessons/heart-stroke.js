@@ -214,7 +214,7 @@ ${HEART_ACTIONS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
       **Which statement matches current first-aid guidelines for a suspected heart attack?**
     `,
     options: [
-      { text: 'An adult who is awake, is not allergic to it and has not been told to avoid it can be encouraged to chew one while help is on the way', correct: true },
+      { text: 'An awake adult can chew one while help is on the way, unless allergic or told to avoid it', correct: true },
       { text: 'If the pain eases after an aspirin, the ambulance can be cancelled', why: 'Aspirin slows the clot; it does not remove it. The artery still has to be reopened in hospital.' },
       { text: 'It should be swallowed whole with plenty of water, so that it works gently', why: 'It is chewed precisely so that it works faster.' },
       { text: 'It is worth giving in any sudden illness, a suspected stroke included', why: 'Some strokes are bleeds, and aspirin could make a bleed worse. In a suspected stroke, nothing is given by mouth.' },
@@ -276,16 +276,17 @@ ${HEART_ACTIONS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
         `,
         answer,
         unit: 'million',
-        tolerance: 0.5,
+        tolerance: minutes / 10,             // lets 2 × minutes through: rounding 1.9 to 2 is fair for "about"
         wrong: [
           [LOST, `That is the loss in one minute. The delay was ${minutes} minutes.`],
           [minutes, `That is the number of minutes. Each of them costs about ${LOST} million cells.`],
         ],
         hints: [`Multiply the loss per minute by the number of minutes: ${LOST} × ${minutes}.`],
         explain: `
-          ${LOST} million × ${minutes} minutes = **${answer} million nerve cells**. The brain has tens of billions,
-          so a person can lose many and recover, but each one that is lost stays lost. With a
-          stroke, the only fast thing to do is the call.
+          ${LOST} million × ${minutes} minutes = **${answer} million nerve cells**. Rounding to
+          2 × ${minutes} = ${2 * minutes} is close enough. The brain has tens of billions, so a person can
+          lose many and recover, but each one that is lost stays lost. With a stroke, the only fast
+          thing to do is the call.
         `,
       };
     },

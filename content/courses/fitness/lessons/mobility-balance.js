@@ -66,9 +66,8 @@ export default {
         **${INJURY_TRIALS.balance}**. Strength training: **${INJURY_TRIALS.strength}**, fewer than a third as
         many injuries (Lauersen and colleagues, ${INJURY_TRIALS.year}).
 
-        Most people guess the other way round. This lesson looks at what
-        stretching, balance and posture really do, and at the commonest
-        ache of all: the lower back.
+        This lesson looks at what stretching, balance and posture really
+        do, and at the commonest ache of all: the lower back.
       `,
     },
     {
@@ -131,7 +130,7 @@ export default {
         it?
       `,
       options: [
-        { text: 'A warm-up: easy running, then balance, strength and jumping drills that build up to match pace', correct: true },
+        { text: 'A warm-up of running, balance, strength and jumping', correct: true },
         { text: 'A minute of held stretching for each leg muscle', why: 'Held stretches alone have not reduced injuries in trials, and long holds briefly reduce power.' },
         { text: 'Sitting quietly to save energy for the game', why: 'Cold muscles and an unprepared nervous system are the opposite of what the evidence supports.' },
         { text: 'Nothing: preparation makes no difference', why: 'Structured warm-up programmes have cut injuries in several large trials.' },
@@ -139,11 +138,12 @@ export default {
       explain: `
         Structured warm-ups that combine running, strength, balance and
         landing practice have cut injuries by about a third in trials with
-        footballers. A warm-up raises muscle temperature, speeds up nerve
-        signals and rehearses the movements to come.
+        footballers. They start with easy running and build up towards match
+        pace. That raises muscle temperature, speeds up nerve signals and
+        rehearses the movements to come.
 
-        The ingredients that did the work in the hook are all in there:
-        strength and balance, practised often.
+        The ingredients that did the work in the trials at the start of this
+        lesson are all in there: strength and balance, practised often.
       `,
     },
     {
@@ -358,8 +358,8 @@ export default {
         alt: 'A black-and-white MRI scan of a lower back from the side. A column of five roughly square grey blocks runs down the left half, separated by thinner pads: the upper ones grey with dark rims, the lower ones darker. Behind the column runs a bright white band, and at the far right a bright layer lies under the skin.',
         creditLabel: 'Scan',
         hotspots: [
-          { id: 'disc', x: 0.34, y: 0.213, r: 0.055, label: 'Disc', alt: 'a thin pad between two grey blocks' },
-          { id: 'vertebra', x: 0.35, y: 0.5, r: 0.065, label: 'Vertebra (bone)', alt: 'one of the square grey blocks' },
+          { id: 'vertebra', x: 0.33, y: 0.305, r: 0.065, label: 'Vertebra (bone)', alt: 'one of the square grey blocks' },
+          { id: 'disc', x: 0.34, y: 0.618, r: 0.05, label: 'Disc', alt: 'a dark pad between two grey blocks' },
           { id: 'canal', x: 0.5, y: 0.37, r: 0.05, label: 'Nerve canal', alt: 'the bright band behind the column' },
           { id: 'fat', x: 0.88, y: 0.5, r: 0.06, label: 'Fat under the skin', alt: 'the bright layer at the far right' },
         ],
@@ -431,11 +431,13 @@ export default {
 
         - numbness around the genitals or buttocks (the "saddle area");
         - new trouble passing urine, or loss of bladder or bowel control;
-        - weakness or numbness in both legs;
-        - a serious accident, such as a fall or a crash.
+        - pain, tingling, weakness or numbness in **both** legs;
+        - chest pain;
+        - a serious accident just before, such as a fall or a crash.
 
-        Back pain with a fever, with unexplained weight loss or with a
-        history of cancer needs a doctor promptly. So does pain that is
+        Back pain that is severe and sudden or quickly getting worse, or
+        that comes with a fever, unexplained weight loss or a history of
+        cancer, needs a doctor promptly. So does pain that is
         not improving after a few weeks.
       `,
     },
@@ -448,10 +450,10 @@ export default {
       text: `
         For ordinary low back pain, guidelines agree: **stay as active as
         you can**, return to normal activities step by step, and avoid
-        long bed rest. A few signs are different and need help fast.
-        **Sort these.**
+        long bed rest. A few signs are different and need medical
+        help, some of them at once. **Sort these.**
       `,
-      buckets: ['Usually: keep gently active', 'Get medical help urgently'],
+      buckets: ['Usually: keep gently active', 'Get medical help'],
       items: [
         { text: 'An aching back after a weekend of gardening', bucket: 0 },
         { text: 'Stiffness that eases once you are moving', bucket: 0 },
@@ -464,14 +466,15 @@ export default {
       ],
       explain: `
         Numbness in the saddle area, new trouble passing urine, loss of
-        bladder or bowel control, or weakness or numbness in both legs:
-        **call your emergency number or go to an emergency department
-        now.** The same goes for back pain after a serious accident. Fever,
-        unexplained weight loss or a history of cancer with new back pain
-        need a doctor promptly, as does pain that is not improving after a
-        few weeks.
+        bladder or bowel control, or pain, tingling, weakness or numbness in
+        both legs: **call your emergency number or go to an emergency
+        department now.** The same goes for back pain with chest pain or
+        after a serious accident. Severe pain that starts suddenly or
+        quickly gets worse, fever, unexplained weight loss or a history of
+        cancer need a doctor promptly, as does pain that is not improving
+        after a few weeks.
 
-        Everything else, which is nearly all of it, does best with
+        Other back pain, which is nearly all of it, usually does best with
         movement, patience and, if needed, advice from a doctor,
         physiotherapist or pharmacist.
       `,
@@ -505,7 +508,7 @@ export default {
     `Stretching keeps and increases range of motion. It has not been shown to prevent injuries or soreness. **Balance and strength training** have: in trials, balance training cut sports injuries by nearly half and strength training by about two thirds.`,
     'Balance is a skill built on three senses (eyes, inner ear, feet and joints) and on quick muscles. It improves with practice at any age and fades without it.',
     `In later life, balance and strength practice prevents about a quarter of falls. WHO: at least ${WHO.older.balanceDays} days a week from 65.`,
-    'There is no single correct posture: *your best posture is your next one*. Low back pain is rarely dangerous and does best with staying active. Numbness in the saddle area, new bladder or bowel problems, or weakness in both legs are emergencies.',
+    'There is no single correct posture: *your best posture is your next one*. Low back pain is rarely dangerous and does best with staying active. Numbness in the saddle area, new bladder or bowel problems, chest pain, or pain, numbness or weakness in both legs are emergencies.',
   ],
   next: 'Next: training makes you weaker for a day or two. So when, exactly, do you get fitter?',
 };

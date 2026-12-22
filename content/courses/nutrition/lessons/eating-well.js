@@ -44,6 +44,16 @@ for (const key of ['sugars', 'fibre', 'fat', 'protein']) {
   }
 }
 
+// How to get from one serving to about 100 g in the head, for every serving size of the sample labels.
+const TO_100 = {
+  25: 'four servings, so times 4',
+  30: 'a little over three servings, so a bit more than times 3',
+  40: 'two and a half servings, so times 2.5',
+  45: 'a little over two servings, so a bit more than double',
+  125: 'less than one serving, so a bit less than the figure',
+  200: 'half a serving, so halve the figure',
+};
+
 export default {
   id: 'eating-well',
   steps: [
@@ -70,7 +80,9 @@ export default {
       ],
       columns: 1,
       explain: `
-        **About 30% fewer** (the PREDIMED trial). In 2018 the paper was
+        **About 30% fewer** (the PREDIMED trial). Counting deaths from heart
+        and vessel disease too, each year about 8 people in every 1,000 were
+        affected, against 11 in the low-fat group. In 2018 the paper was
         withdrawn because some sites had not assigned people properly at
         random; reanalysed without them, the result stood.
 
@@ -86,7 +98,7 @@ export default {
       text: `
         The ways of eating with the best evidence look different on the
         plate: the **Mediterranean** diet, the **DASH** diet designed to
-        lower blood pressure, traditional **Japanese** and **Nordic** food.
+        lower blood pressure, and the **healthy Nordic** diet.
         The details differ (olive oil in one, rapeseed oil or oily fish in
         another), but the outline is the same.
 
@@ -107,21 +119,21 @@ export default {
       text: `
         The ways of eating with the best evidence look different on the
         plate: the **Mediterranean** diet, the **DASH** diet designed to
-        lower blood pressure, traditional **Japanese** and **Nordic** food.
+        lower blood pressure, and the **healthy Nordic** diet.
 
-        From what you have learned in this course, **sort the foods**: which
-        do you expect all of them to have plenty of, and which only a little?
+        **Sort these everyday foods**: do all of these ways of eating have
+        plenty of foods like this, or only a little?
       `,
       buckets: ['Plenty', 'Only a little'],
       items: [
-        { text: 'Vegetables and fruit', bucket: 0 },
-        { text: 'Beans, lentils and other pulses', bucket: 0 },
-        { text: 'Whole grains', bucket: 0 },
-        { text: 'Nuts, seeds, and fish or plant oils', bucket: 0, why: 'These supply unsaturated fat, the kind that lowers LDL when it replaces saturated fat.' },
-        { text: 'Processed meat', bucket: 1, why: 'Bacon, ham and sausages are high in salt and saturated fat, and are linked to bowel cancer.' },
-        { text: 'Sugary drinks', bucket: 1 },
-        { text: 'Refined grains and sweets', bucket: 1 },
-        { text: 'Heavily salted foods', bucket: 1, why: 'Sodium raises blood pressure. Traditional Japanese food is the exception here: it is salty, and Japan has worked for decades to bring its salt intake down.' },
+        { text: 'Chickpeas', bucket: 0, why: 'Chickpeas are a pulse, like beans and lentils.' },
+        { text: 'Porridge oats', bucket: 0, why: 'Porridge oats are a whole grain.' },
+        { text: 'Carrots and peas', bucket: 0 },
+        { text: 'Walnuts', bucket: 0, why: 'Nuts supply unsaturated fat, the kind that lowers LDL when it replaces saturated fat.' },
+        { text: 'Bacon', bucket: 1, why: 'Bacon is a processed meat: high in salt and saturated fat, and linked to bowel cancer.' },
+        { text: 'Cola', bucket: 1, why: 'Cola is a sugary drink: water, free sugar and almost nothing else.' },
+        { text: 'White bread rolls', bucket: 1, why: 'White flour is a refined grain. These ways of eating favour whole grains.' },
+        { text: 'Instant noodles', bucket: 1, why: 'One pack can hold about 4 g of salt, most of the 5 g a day that the WHO sets as a limit. Sodium raises blood pressure.' },
       ],
       explain: `
         The details differ (olive oil in one, rapeseed oil or oily fish in
@@ -247,7 +259,7 @@ export default {
       explain: `
         The **salmon and tuna**. Around them: rice for starch, tofu and miso
         from soya beans, vegetables raw and pickled, a small portion of
-        meat. It is the same outline as before, reached by another route.
+        meat. It is much the same outline, reached by another route.
 
         People in Japan live longer than almost anyone. Their traditional
         food is one likely reason among several, and its weak point is salt.
@@ -354,7 +366,7 @@ export default {
         free sugars.
 
         Notice the catch in a per-serving label. This pack calls 55 g a
-        serving and holds eight of them; another brand may choose 30 g.
+        serving and holds eight of them; another food's serving may be 30 g.
         Their numbers cannot be compared directly.
       `,
     },
@@ -363,19 +375,21 @@ export default {
       type: 'info',
       title: 'Per serving, per 100 g',
       text: `
-        The manufacturer decides how big a "serving" is, so two per-serving
+        Serving sizes differ from product to product (some countries set
+        them by rule, others leave them to the maker), so two per-serving
         figures cannot be compared directly. **Per 100 g** puts every
         product on the same scale.
 
         :::example Worked example
         This bar lists ${dp1(serve(EXAMPLE_BAR.sugars, EXAMPLE_BAR.serving))} g of sugars in a ${EXAMPLE_BAR.serving} g serving.
-        In 100 g: ${dp1(serve(EXAMPLE_BAR.sugars, EXAMPLE_BAR.serving))} ÷ ${EXAMPLE_BAR.serving} × 100 = **${EXAMPLE_BAR.sugars} g**.
+        Two and a half servings make 100 g: ${100 / EXAMPLE_BAR.serving} × ${dp1(serve(EXAMPLE_BAR.sugars, EXAMPLE_BAR.serving))} = **${EXAMPLE_BAR.sugars} g**.
 
         Another bar lists ${EXAMPLE_OTHER.sugars} g in a ${EXAMPLE_OTHER.serving} g serving.
-        In 100 g: ${EXAMPLE_OTHER.sugars} ÷ ${EXAMPLE_OTHER.serving} × 100 = **${(EXAMPLE_OTHER.sugars / EXAMPLE_OTHER.serving) * 100} g**.
+        Four servings make 100 g: ${100 / EXAMPLE_OTHER.serving} × ${EXAMPLE_OTHER.sugars} = **${(100 / EXAMPLE_OTHER.serving) * EXAMPLE_OTHER.sugars} g**.
         :::
 
         The second bar has less sugar in a serving, but more gram for gram.
+        To compare two products, a rough answer is often enough.
       `,
       figure: { type: 'food-label', product: EXAMPLE_BAR, columns: ['serving', '100'], rows: ['fat', 'sugars', 'fibre', 'protein'], ingredients: false, alt: `Label of a fruit and nut bar with two columns. Per ${EXAMPLE_BAR.serving} gram serving: fat ${dp1(serve(EXAMPLE_BAR.fat, EXAMPLE_BAR.serving))} g, sugars ${dp1(serve(EXAMPLE_BAR.sugars, EXAMPLE_BAR.serving))} g, fibre ${dp1(serve(EXAMPLE_BAR.fibre, EXAMPLE_BAR.serving))} g, protein ${dp1(serve(EXAMPLE_BAR.protein, EXAMPLE_BAR.serving))} g. Per 100 grams: fat ${EXAMPLE_BAR.fat} g, sugars ${EXAMPLE_BAR.sugars} g, fibre ${EXAMPLE_BAR.fibre} g, protein ${EXAMPLE_BAR.protein} g.` },
     },
@@ -395,8 +409,8 @@ export default {
         const line = (p) => `${p.name}: ${dp1(serve(p[key], p.serving))} g in a ${p.serving} g serving is ${dp1(p[key])} g per 100 g`;
         return {
           text: `
-            Some labels give amounts only **per serving**, and the
-            manufacturer decides how big a serving is.
+            Some labels give amounts only **per serving**, and serving
+            sizes differ from product to product.
 
             **Gram for gram, which of these two has more ${word}?**
           `,
@@ -404,7 +418,10 @@ export default {
           options: prods.map((p, i) => (i === more
             ? { text: p.name, correct: true }
             : { text: p.name, why: `Its serving holds more ${word} only because the serving is bigger (${p.serving} g against ${prods[more].serving} g). Per 100 g it has ${dp1(p[key])} g, against ${dp1(prods[more][key])} g.` })),
-          hints: ['Work out how much there would be in 100 g of each: divide by the serving size, then multiply by 100.'],
+          hints: [
+            'A rough answer is enough. For each product, ask how many servings make about 100 g.',
+            `${prods.map((p) => `${p.name}, ${p.serving} g: ${TO_100[p.serving]}`).join('. ')}.`,
+          ],
           explain: `${line(a)}. ${line(b)}. So **${prods[more].name}** has more ${word} gram for gram, although its serving holds less. This is why the "per 100 g" column, where a label has one, is the fair way to compare.`,
         };
       },
@@ -485,7 +502,7 @@ export default {
         most. **Which headline tells readers the most?**
       `,
       options: [
-        { text: `"About 1 extra case in every 100 people over a lifetime"`, correct: true },
+        { text: `"About 1 extra case in 100 people over a lifetime"`, correct: true },
         { text: `"Bacon raises cancer risk by ${PROCESSED_MEAT.relativePct}%"`, why: 'True, but a percentage on its own hides whether the starting risk was large or tiny. Here it means 66 instead of 56 in 1,000.' },
         { text: '"Processed meat as dangerous as smoking"', why: 'Both are in the agency\'s top category, but that category grades how sure the evidence is, not how big the risk is. Smoking is far more dangerous.' },
         { text: `"${PROCESSED_MEAT.relativePct} in 100 bacon eaters will get cancer"`, why: 'That misreads a relative rise as an absolute risk. The rise is from about 56 to about 66 in 1,000.' },
@@ -530,17 +547,17 @@ export default {
       type: 'multi',
       review: true,
       title: 'Spot the fad',
-      text: 'New diets appear every year. **Which of these are warning signs that a diet rests on marketing and not on evidence?**',
+      text: 'These lines come from the websites of diets (invented for practice). **Which are warning signs that a diet rests on marketing and not on evidence?**',
       options: [
-        { text: 'It promises fast, dramatic results', correct: true },
-        { text: 'It bans whole groups of foods for everyone', correct: true },
-        { text: 'Its proof is testimonials and before-and-after stories', correct: true },
-        { text: 'Its promoters sell the supplements or products it requires', correct: true },
-        { text: 'It says that findings are uncertain and may change', why: 'That is what honest science sounds like. Certainty about everything is the warning sign.' },
-        { text: 'It looks much like what national food guides already advise', why: 'Agreement with a large body of evidence is a good sign, even if it is not exciting.' },
+        { text: '"Feel ten years younger in ten days"', correct: true },
+        { text: '"Nobody should ever eat grains or dairy"', correct: true },
+        { text: '"Read how it changed the lives of Dana, Marc and Li"', correct: true },
+        { text: '"It only works with our own shake powder"', correct: true },
+        { text: '"The results are promising, but longer trials are needed"', why: 'That is what honest science sounds like. Certainty about everything is the warning sign.' },
+        { text: '"Plenty of vegetables, pulses and whole grains"', why: 'That is much what national food guides already advise. Agreement with a large body of evidence is a good sign, even if it is not exciting.' },
       ],
       explain: `
-        Quick fixes, forbidden foods, stories instead of studies, and
+        Quick results, forbidden foods, stories instead of studies, and
         something to sell: four reliable signs. Words such as "detox",
         "cleanse" and "superfood" belong on the same list.
 
@@ -555,7 +572,7 @@ export default {
       tone: 'sober',
       title: 'Back to the table',
       text: `
-        After seven lessons, the well-established part of nutrition fits in
+        After eight lessons, the well-established part of nutrition fits in
         a few lines: mostly plants, plenty of fibre, unsaturated fats, not
         much salt or free sugar, enough of everything and not too much of
         anything. The rest is detail, and a good deal of it is still

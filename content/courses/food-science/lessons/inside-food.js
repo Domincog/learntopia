@@ -76,28 +76,29 @@ export default {
     {
       id: 'wetter-than-milk',
       type: 'interact',
-      title: 'Wetter than milk',
+      title: 'After the water',
       text: `
-        Milk is a liquid, and ${FOODS.milk.water} g of every 100 g of it is water.
+        In many foods water is the biggest part. What comes second differs from food to food.
 
-        **Find a solid food that holds more water than milk does**, and leave it on screen.
+        **Find a food whose biggest part is water and whose second biggest part is [protein]{.violet}**, and leave it on screen.
       `,
       widget: {
         type: 'food-makeup', foods: EXPLORE, food: 'milk', energy: false,
         alt: 'A bar that stands for 100 grams of a food, cut into water, carbohydrate, fibre, protein and fat. Buttons switch between eight foods.',
       },
       check: (s) => {
-        if (s.food === 'cucumber') return true;
-        if (s.food === 'milk') return 'That is the milk itself. Look for a solid food whose blue part, the water, is even longer.';
-        const f = FOODS[s.food];
-        return f ? `${f.name} has ${f.water} g of water in every 100 g: less than the ${FOODS.milk.water} g in milk. Keep looking.` : false;
+        if (s.food === 'egg' || s.food === 'chicken') return true;
+        if (s.food === 'cucumber' || s.food === 'milk') return 'Water comes first here, but the second biggest part is carbohydrate, the orange one.';
+        if (s.food === 'cheddar') return `Close. Water comes first, but fat is second: ${FOODS.cheddar.fat} g, against ${FOODS.cheddar.protein} g of protein.`;
+        if (s.food === 'bread' || s.food === 'cracker') return 'Here the biggest part is carbohydrate, not water.';
+        return s.food === 'oil' ? 'Olive oil is all fat: it has no water and no protein.' : false;
       },
-      solution: { food: 'cucumber' },
-      hints: [`The blue part of each bar is the water. In milk it is ${FOODS.milk.water} g.`],
+      solution: { food: 'egg' },
+      hints: ['Water is blue and protein is violet. Look for a long blue part with violet as the next longest.'],
       explain: `
-        Cucumber: ${FOODS.cucumber.water} g of water in every 100 g, against ${FOODS.milk.water} g in milk. Whether a food is solid or liquid says little about how much water is in it.
+        Two foods fit: egg (${FOODS.egg.water} g of water, ${FOODS.egg.protein} g of protein) and chicken breast (${FOODS.chicken.water} g of water, ${FOODS.chicken.protein} g of protein).
 
-        What matters is how the water is held. In a cucumber it sits in tiny compartments walled with fibre. In an egg, a cheese or a loaf it is held by proteins and starch, as the rest of this lesson shows.
+        Raw chicken is firm and raw egg is runny, yet both are about three quarters water. What matters is how the water is held. In a cucumber it sits in tiny compartments walled with fibre. In a boiled egg, a cheese or a loaf it is held by proteins and starch, as the rest of this lesson shows.
       `,
     },
     {
@@ -147,7 +148,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'The cracker keeps for months in its pack, while the bread changes within days', correct: true },
+        { text: 'The cracker keeps for months, the bread only for days', correct: true },
         { text: 'The bread keeps longer, because water protects food', why: 'It is the other way round. Water lets substances move and react, and microbes need it, so the wetter food changes faster.' },
         { text: 'They keep equally long, because the ingredients are the same', why: `The ingredients are nearly the same, but the amount of water is not: ${FOODS.bread.water} g against ${FOODS.cracker.water} g. Water is what lets things move and react.` },
       ],
@@ -176,7 +177,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'The starch grains soaked up hot water, swelled and burst', correct: true },
+        { text: 'The starch grains soaked up water and burst', correct: true },
         { text: 'Water boiled away, leaving less liquid', why: 'With the lid on, hardly any water left the pan, and a few minutes of simmering would not boil much away in any case. The water is still there: the swollen starch is holding it.' },
         { text: 'The starch dissolved, the way sugar does', why: 'Sugar dissolves in cold water and leaves it thin. Starch grains do not dissolve: in the cold stock they only floated, which is why it was cloudy. They thicken a liquid by swelling in the heat.' },
         { text: 'The starch melted, the way fat does', why: 'Starch grains do not melt. They take in hot water and swell until they burst.' },
@@ -192,7 +193,7 @@ export default {
 
         **Heat** shakes the bundles open. The loose chains catch on one another and join into a net that holds the water in place, and the white turns solid. **Acid** can do a similar job: lemon juice or vinegar makes the proteins of milk clump into curds.
 
-        Unfolding a protein is called **denaturing**. It cannot be undone: a boiled egg does not turn runny again when it cools.
+        Unfolding a protein is called **denaturing**. Once the loose chains have joined up, there is no going back: a boiled egg does not turn runny again when it cools.
       `,
       figure: PROTEIN_FIG,
     },
@@ -202,7 +203,7 @@ export default {
       review: true,
       title: 'Protein or starch?',
       text: 'Two different materials can turn something runny or soft into something firmer. **Sort each change by the material that is doing the work.**',
-      buckets: ['Proteins unfolding and joining', 'Starch grains swelling'],
+      buckets: ['Proteins joining together', 'Starch grains swelling'],
       items: [
         { text: 'An egg white turning solid in the pan', bucket: 0, why: 'Heat unfolds the proteins of the white, and they join into a net.' },
         { text: 'Milk forming curds when lemon juice is stirred in', bucket: 0, why: 'Acid makes the proteins of the milk clump together.' },
@@ -236,7 +237,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'The gas has nothing stretchy to hold it, so most of it escapes', correct: true },
+        { text: 'Nothing stretchy holds the gas in', correct: true },
         { text: 'Yeast cannot make gas without wheat', why: 'Yeast makes gas from the sugars in any flour. In this dough the gas is made, but it leaks away.' },
         { text: 'Rice flour contains no starch', why: 'Rice is mostly starch, and it swells in the oven just as wheat starch does. What is missing is the stretchy protein network.' },
       ],
@@ -279,11 +280,11 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'Its lecithin coats each tiny droplet of oil, so the droplets cannot merge', correct: true },
+        { text: 'Its lecithin keeps the oil droplets from merging', correct: true },
         { text: 'It makes the oil dissolve in the lemon juice', why: 'The oil never dissolves. Mayonnaise is still oil and watery juice: the oil is in tiny separate droplets, each one wrapped in emulsifier.' },
         { text: 'Its proteins set, as they do in a boiled egg', why: 'Nothing is heated here, so nothing sets. Mayonnaise is thick because it is crowded with oil droplets, not because proteins have formed a net.' },
       ],
-      explain: 'An emulsifier does not turn oil and water into one liquid. It keeps one of them as tiny droplets inside the other. Lecithin and other emulsifiers appear in many ingredient lists for exactly this job: they keep sauces, dressings and spreads from separating.',
+      explain: 'Lecithin coats each tiny droplet of oil. So an emulsifier does not turn oil and water into one liquid: it keeps one of them as droplets inside the other. Lecithin and other emulsifiers appear in many ingredient lists for exactly this job: they keep sauces, dressings and spreads from separating.',
     },
     {
       id: 'jobs',
@@ -318,7 +319,7 @@ export default {
   ],
   recap: [
     'Almost every food is mostly **water, carbohydrate, protein and fat**, with traces of minerals, vitamins and flavour. Solid does not mean dry: a cucumber is 95 g of water in every 100 g.',
-    '**Starch** grains swell and burst in hot water and thicken it (gelatinisation). **Proteins** unfold in heat or acid and join into a solid net (denaturing).',
+    '**Starch** grains swell and burst in hot water and thicken it (gelatinisation). **Proteins** unfold in heat (denaturing) and join into a solid net, and acid can make them clump too.',
     '**Gluten** is a stretchy protein network in wheat dough that traps gas. **Fat** carries flavour and makes baking tender, and an **emulsifier** such as the lecithin of egg yolk holds oil and water together.',
     'Water lets things move, react and grow. What a food is made of, and how much water it holds, decide how it changes and how long it keeps.',
   ],

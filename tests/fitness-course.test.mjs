@@ -316,17 +316,18 @@ test('lesson 1: the hook, the curve and the published steps down', () => {
   // the three study results are now given in the prompts (they were guesses before), and the questions ask what follows from them
   const buses = one('why-move', 'buses');
   assert.match(flat(buses.text), /conductors had roughly \*\*half\*\* the rate of fatal heart attacks \(Morris, 1953\)/);
-  assert.match(correctOption(buses).text, /^Trials in which volunteers take up an activity programme/);
+  assert.match(correctOption(buses).text, /^Trials that make volunteers more active and track their health$/);
   const sitting = one('why-move', 'sitting');
   assert.match(flat(sitting.text), /\*\*most active quarter\*\*, with 60 to 75 minutes of moderate activity a day, long sitting hours made almost no difference/);
   assert.match(flat(sitting.text), /\*\*least active\*\* people, those who sat more than eight hours a day were more likely to die/);
-  assert.match(correctOption(sitting).text, /mattered most for people who moved little; with plenty of activity it stopped showing up as a risk/);
+  assert.match(correctOption(sitting).text, /^Long sitting mattered most for people who moved little$/);
+  assert.match(flat(sitting.explain), /shrank as activity rose, and was no longer measurable in the most active group/);
   const stepsStep = one('why-move', 'steps');
   assert.equal(stepsStep.type, 'choice');
   assert.ok(flat(stepsStep.text).includes(`Compared with 2,000 steps a day, **7,000 steps a day** went with a ${FACTS.steps.lower}% lower risk`), stepsStep.text);
   assert.ok(flat(stepsStep.text).includes('sold from about 1965'));
-  assert.match(correctOption(stepsStep).text, /Most of the gain is already there at about 7,000 steps; 10,000 is a catchy name, not a research finding/);
-  assert.ok(flat(stepsStep.explain).includes('47% lower'));
+  assert.match(correctOption(stepsStep).text, /^Most of the gain is there by about 7,000 steps$/);
+  assert.ok(flat(stepsStep.explain).includes('47% lower') && flat(stepsStep.explain).includes('The number 10,000 began as a product name.'));
   const guide = flat(one('why-move', 'guideline').text);
   assert.match(guide, /\*\*150 to 300 minutes a week\*\* of \*moderate\* activity, \*\*or\*\* 75 to 150 minutes of \*vigorous\*/);
   assert.match(guide, /on \*\*2 or more days\*\*/);
@@ -507,12 +508,12 @@ test('lesson 2: the fixed steps say what the model shows', () => {
   const match = one('aerobic', 'adaptations');
   assert.deepEqual(match.pairs.map((p) => p[0]), ['A larger stroke volume', 'A lower resting pulse', 'More capillaries in the muscles', 'More mitochondria in the muscles']);
   assert.match(match.pairs[0][1], /every heartbeat/); assert.match(match.pairs[2][1], /shorter path/); assert.match(match.pairs[3][1], /burned with oxygen/);
-  assert.match(correctOption(one('aerobic', 'spread')).text, /formulas give an average/);
+  assert.match(correctOption(one('aerobic', 'spread')).text, /formulas only give an average/);
   const spread = flat(one('aerobic', 'spread').explain);
   assert.ok(spread.includes('64 to 76% of maximum') && spread.includes('50 to 70%'), 'both bodies\' bands are named, neither is graded');
   assert.ok(spread.includes('moderate is about 5 or 6 and vigorous about 7 or 8'));
   assert.equal(208 - 0.7 * 40, 220 - 40, 'at 40 the two formulas agree, as the step says');
-  assert.match(correctOption(one('aerobic', 'fuel')).text, /larger share, but of a much smaller total/);
+  assert.match(correctOption(one('aerobic', 'fuel')).text, /^Fat's share is largest when the total is smallest$/);
   assert.match(correctOption(one('aerobic', 'intervals')).text, /Both improve fitness/);
   // the two traces: the steady one settles at 130, the interval one swings between about 116 and 168 five times
   const [steady, bursts] = one('aerobic', 'intervals').figures[0].fns.map((f) => compile(f.expr, { vars: ['x'] }));
@@ -568,6 +569,7 @@ test('lesson 2: counting a pulse, cardiac output, maximum heart rate and stroke 
     assert.ok(h2 < h1, 'training lowers the resting pulse');
     assert.equal(step.answer * h2, h1 * s1, 'the same flow as before');
     assert.ok(Number.isInteger(step.answer) && step.answer > s1);
+    assert.equal(h2 % 10, 0, 'the division is by a round number: no calculator needed');
     near((h1 * s1) / 1000, 5, 0.1, 'about 5 litres a minute at rest');
     assert.ok(step.explain.includes(`${h1 * s1} \\div ${h2} = ${step.answer}`));
   });
@@ -894,8 +896,8 @@ test('lesson 4: injuries, stretching, posture, the lower back and its warning si
   for (const item of care.items) assert.equal(item.bucket === 1, URGENT.test(item.text), item.text);
   assert.equal(care.items.filter((i) => i.bucket === 1).length, 5);
   // reviewer: the NHS list (2026) also has difficulty passing urine, numbness in both legs and a serious accident
-  assert.match(flat(care.explain), /Numbness in the saddle area, new trouble passing urine, loss of\s+bladder or bowel control, or weakness or numbness in both legs:\s+\*\*call your emergency number or go to an emergency department\s+now\.\*\*/);
-  assert.match(flat(care.explain), /back pain after a serious accident/);
+  assert.match(flat(care.explain), /Numbness in the saddle area, new trouble passing urine, loss of\s+bladder or bowel control, or pain, tingling, weakness or numbness in\s+both legs:\s+\*\*call your emergency number or go to an emergency\s+department\s+now\.\*\*/);
+  assert.match(flat(care.explain), /back pain with chest pain or\s+after a serious accident/);
   assert.ok(care.items.some((i) => i.bucket === 1 && /trouble passing urine/.test(i.text)));
   assert.match(flat(care.text), /stay as active as\s+you can/);
 });
@@ -1019,14 +1021,15 @@ test('lesson 5: the two planning tasks accept exactly the schedules they ask for
   for (const step of [spacing, tooMuch]) { const r = recover(step.solution.days); assert.equal(step.check({ ...r }), true, `${step.id}: the solution passes`); }
   assert.deepEqual(tooMuch.widget.days, spacing.solution.days, 'the second task starts from the good plan');
   const sx = flat(spacing.explain);
-  assert.ok(sx.includes(`ends at about ${Math.round(capacityAt([1, 4, 7, 10, 13, 16, 19], 21))}`) && sx.includes(`about ${Math.round(capacityAt([1, 8, 15], 21))}, because`), sx);
+  assert.ok(sx.includes(`ends at about ${Math.round(capacityAt([1, 4, 7, 10, 13, 16, 19], 21))}`) && sx.includes(`Once a week ends lower in this model, at about ${Math.round(capacityAt([1, 8, 15], 21))}.`), sx);
+  assert.match(sx, /Real bodies are more forgiving/, 'the model\'s fading is not passed off as a rule about real training');
   assert.ok(flat(tooMuch.explain).includes(`end at about ${Math.round(capacityAt(tooMuch.solution.days, 21))}, below the start`), tooMuch.explain);
   assert.match(flat(tooMuch.explain), /easy\s+movement such as walking needs no such gap/);
 });
 
 test('lesson 5: soreness against lactate, the sprain, the heat', () => {
   assert.match(correctOption(one('training-recovery', 'hook')).text, /A few days later/);
-  assert.match(flat(one('training-recovery', 'soreness').text), /\*\*delayed-onset muscle soreness\*\*\. Its cause is microscopic\s+damage: tiny tears and disruption inside muscle fibres/);
+  assert.match(flat(one('training-recovery', 'soreness').text), /\*\*delayed-onset muscle soreness\*\*\. The usual\s+explanation is microscopic damage inside muscle fibres/);
   const curve = one('training-recovery', 'soreness-curve');
   const [lactate, sore] = curve.figures[0].fns.map((f) => compile(f.expr, { vars: ['x'] }));
   assert.ok(lactate({ x: 1 }) / lactate({ x: 0 }) < 0.1, 'an hour later, less than a tenth of the extra lactate is left');
@@ -1089,7 +1092,7 @@ test('lesson 5: which pain is which, and the size of a jump in load', () => {
     // the explanation works the percentage out the way the worked example before it does: increase ÷ old load, then as a percentage
     assert.ok(step.explain.includes(`${b - before} ÷ ${before} = ${(b - before) / before}, which is **${step.answer}%**`));
     assert.ok(!/\\frac/.test(step.explain), 'no fraction notation: the lesson teaches this sum with ÷');
-    assert.match(step.explain, step.answer >= 50 ? /classic route to an overuse injury/ : step.answer <= 10 ? /small step like this/ : /sizeable step/);
+    assert.match(step.explain, step.answer >= 50 ? /a big jump for one week/ : step.answer <= 10 ? /small step like this/ : /sizeable step/);
     for (const [slip, why] of step.wrong) { assert.ok(Math.abs(slip - step.answer) > 1); assert.ok(why.includes(unit) || why.includes(String(before))); }
   });
 });
@@ -1170,7 +1173,7 @@ test('lesson 6: habits, if-then plans and building up', () => {
   const hook = one('habits', 'hook');
   assert.equal(hook.answer, FACTS.habit.median);
   assert.ok(flat(hook.explain).includes('**66 days**') && flat(hook.explain).includes('from 18 to 254') && flat(hook.explain).includes('"21 days" comes from a 1960'));
-  assert.match(correctOption(one('habits', 'gap')).text, /deciding afresh each day/);
+  assert.match(correctOption(one('habits', 'gap')).text, /^A fresh decision every day loses to tiredness and weather$/);
   const loop = one('habits', 'loop');
   assert.deepEqual(loop.pairs.map((p) => p[0]), ['Cue', 'Routine', 'Reward', 'Repetition']);
   assert.match(loop.pairs[0][1], /kettle is switched on/); assert.match(loop.pairs[1][1], /Ten squats/); assert.match(loop.pairs[2][1], /sip of tea/);
@@ -1306,11 +1309,15 @@ test('reviewer: published figures typed again from the sources, and the honesty 
   assert.deepEqual(H.DOSE.map((d) => d.risk), [100, 80, 69, 63, 61, 61, 69]);
   // Buist et al. 2008: 20.8% v 20.3% injured, so "no fewer injuries"
   assert.ok(20.8 >= 20.3);
-  eachVariant('training-recovery', 'ramp', (step) => assert.match(step.explain, /a trial that tested it found no fewer injuries/));
+  eachVariant('training-recovery', 'ramp', (step) => {
+    assert.match(step.explain, /a trial that tested it found no fewer injuries/);
+    // Frandsen et al. 2025: the weekly change was not linked to injury, a single run over 110% of the longest of the past 30 days was
+    assert.match(step.explain, /5,205 runners, the jump in the weekly total did not predict injuries either\. What did was \*\*a single run more than 10% longer than the longest of the past month\*\*/);
+  });
 
   // heart-rate formulas: rough, and medicines change heart rate
   const spread = flat(one('aerobic', 'spread').explain);
-  assert.match(spread, /spread of about 10 beats a minute/);
+  assert.match(spread, /true maximum is commonly 10 beats a minute or more to either side, so a gap of 15 is ordinary/);
   assert.match(spread, /beta blockers,\s+slow the heart, and then heart-rate targets do not apply/);
   eachVariant('aerobic', 'max-rate', (step) => assert.match(step.explain, /Both are averages/));
   eachVariant('aerobic', 'pulse', (step) => { assert.match(flat(step.text), /Nothing you\s+count is asked for or stored/); assert.match(flat(step.text), /inside of\s+your wrist/); assert.doesNotMatch(flat(step.text), /neck/); });
@@ -1344,6 +1351,7 @@ test('reviewer: safety wording a learner might act on', () => {
   assert.match(flat(one('training-recovery', 'soreness-curve').explain), /dark, cola-coloured urine .* needs medical\s+help the same day/);
   // sprain: protection, then early gentle loading; RICE is said to be still taught; red flags for an examination
   const sprain = one('training-recovery', 'sprain');
+  assert.match(flat(sprain.explain), /\*\*protect\*\* the joint for the first few days\s+and then to \*\*load it gently\*\*/);
   assert.match(flat(sprain.explain), /cannot take weight, looks misshapen, is numb or is\s+not improving needs to be examined/);
   assert.match(flat(sprain.explain), /evidence on\s+ice is thin either way/);
   // nobody is told to push through pain or to exercise with warning signs
@@ -1372,12 +1380,12 @@ test('reviewer: safety wording a learner might act on', () => {
 const TEACHING = {
   'why-move': [
     ['teach-dose-response', 'dose-steps', [/\*\*dose–response\s+curve\*\*/, /biggest gain goes to whoever\s+moves from none to some/, /compares people as they are/]],
-    ['teach-benefits', 'benefits', [/heart attack and stroke/, /type 2 diabetes/, /colon and breast cancer/, /depression and dementia/, /falls in older age/, /need just as much sleep/, /sweat\s+is water and salt for cooling/]],
+    ['teach-benefits', 'benefits', [/heart attack and stroke/, /type 2 diabetes/, /colon and breast cancer/, /depression and dementia/, /falls in older age/, /need just as much sleep/, /does not "sweat out toxins"/, /Sweat\s+is water and salt for cooling/]],
     ['teach-intensity', 'intensity-sort', [/\*\*Light\*\* \(can talk and sing\)/, /\*\*Moderate\*\* \(can talk, but not sing\)/, /\*\*Vigorous\*\* \(only a few words between breaths\)/, /relative to the person/]],
     ['guideline', 'equivalent', [/One vigorous minute counts as two moderate ones/, /bouts of any length/]],
     ['example-equivalent', 'equivalent', [/Vigorous minutes count double: 2 × 45 = 90/, /70 \+ 90 = \*\*160 moderate-equivalent minutes\*\*/]],
     ['example-equivalent', 'meets', [/\*\*aerobic\*\* part/, /160 reaches the minimum of 150/, /1 day is short of the 2 recommended/]],
-    ['teach-everybody', 'everybody', [/Doing some physical activity is better than doing none/, /Start with small amounts and build up gradually/, /disability or a long-term condition, adapted to what they can do/, /adult amounts still apply/]],
+    ['guideline', 'everybody', [/in bouts of any length/, /People over 65: the adult amounts, plus balance and strength practice/, /building up gently is safe/]],
   ],
   aerobic: [
     ['teach-output', 'output', [/\*\*Heart rate\*\*/, /\*\*Stroke volume\*\*: the blood pumped by one beat/, /\*\*Cardiac output\*\*: the blood pumped in a minute/, /190 × 100 mL = 19,000 mL, which is \*\*19 litres a minute\*\*/]],
@@ -1399,7 +1407,7 @@ const TEACHING = {
     ['teach-balance', 'practice', [/\*\*proprioception\*\*/]],
     ['posture', 'desk', [/staying in \*\*any\*\* position for a long time/]],
     ['back-serious', 'mri', [/"non-specific" back pain/]],
-    ['teach-warning-signs', 'back-care', [/numbness around the genitals or buttocks/, /new trouble passing urine, or loss of bladder or bowel control/, /weakness or numbness in both legs/, /a fall or a crash/, /with a fever/, /\*\*Call your emergency number or go to an emergency department\s+now\*\*/]],
+    ['teach-warning-signs', 'back-care', [/numbness around the genitals or buttocks/, /new trouble passing urine, or loss of bladder or bowel control/, /pain, tingling, weakness or numbness in \*\*both\*\* legs/, /chest pain;/, /a fall or a crash/, /with a fever/, /\*\*Call your emergency number or go to an emergency department\s+now\*\*/]],
   ],
   'training-recovery': [
     ['name-it', 'one-session', [/\*\*stress, recovery,\s+adaptation\.\*\*/, /made-up\s+units/, /so capacity dips/]],
@@ -1412,7 +1420,7 @@ const TEACHING = {
     ['teach-habit', 'gap', [/needs a fresh decision every\s+day meets tiredness, weather and a full diary/]],
     ['teach-habit', 'loop', [/\*\*cue\*\*/, /\*\*routine\*\*/, /\*\*reward\*\*/, /Repeat it in the same setting/]],
     ['teach-habit-study', 'missed', [/A single missed day made no\s+measurable difference/, /Repeated misses,\s+of course, slow things down/]],
-    ['teach-if-then', 'if-then', [/\*\*if-then plan\*\*/, /\*\*cue\*\* that will\s+certainly happen, and \*\*one specific action\*\*/, /\*\*A wish\*\*/, /\*\*A vague resolve\*\*/, /\*\*A slogan\*\*/]],
+    ['teach-if-then', 'if-then', [/\*\*if-then plan\*\*/, /\*\*cue\*\* you\s+cannot miss, and \*\*one specific action\*\*/, /\*\*A wish\*\*/, /\*\*A vague resolve\*\*/, /\*\*A slogan\*\*/]],
     ['teach-easy', 'easy', [/\*\*Easy\*\*: close, cheap, prepared/, /\*\*Pleasant\*\*/, /\*\*Small\*\*: small enough to survive a bad day/, /\*\*Specific\*\*: a cue and an action/, /Motivation comes and goes/]],
   ],
 };
@@ -1485,7 +1493,7 @@ test('teach before you ask: every item a generated question can draw is on a tea
   assert.deepEqual(one('strength', 'teach-log').figures[0].data.map((d) => d.value), [60, 70, 72, 90]);
   const week = one('why-move', 'example-equivalent').figures[0];
   assert.deepEqual([tally(week.plan, week.activities, week.need).equivalent, tally(week.plan, week.activities, week.need).strengthDays], [160, 1]);
-  assert.match(flat(raw('habits', 'teach-habit-study').text), /96 volunteers.*typical volunteer \| 66 \|.*quickest \| 18 \|.*slowest \| 254 \|.*\| 21 \|/);
+  assert.match(flat(raw('habits', 'teach-habit-study').text), /96 volunteers.*for 12 weeks.*39\s+people whose ratings followed the curve.*typical volunteer \| 66 \|.*quickest \| 18 \|.*slowest \(projected beyond the 12 weeks\) \| 254 \|.*\| 21 \|/);
   // worked examples use numbers that the generated question after them cannot produce
   const never = (lesson, id, re) => { for (let k = 0; k < 300; k++) assert.doesNotMatch(flat(resolveStep(raw(lesson, id), makeRng(17 + k * 389), id).text), re, `${lesson}/${id} repeats its worked example`); };
   never('why-move', 'equivalent', /\*\*70 minutes\*\* of [a-z ]+ \(moderate\)|\*\*45 minutes\*\* of [a-z ]+ \(vigorous\)/);
@@ -1505,7 +1513,8 @@ test('teach before you ask: every item a generated question can draw is on a tea
   assert.match(flat(one('habits', 'build-up').text), /From 100 minutes, with 25 more each week, it would take\s+50 ÷ 25 = 2 weeks/);
   // evidence questions carry their evidence in the prompt
   assert.match(flat(one('aerobic', 'intervals').text), /In trials that compare them, both kinds of session raise VO₂ max/);
-  assert.match(flat(one('training-recovery', 'sprain').text), /\*\*protect\*\*\s+the joint for the first few days and then to \*\*load it gently\*\*/);
+  assert.match(flat(one('training-recovery', 'sprain').text), /still for long weakens the healing tissue\. And ice may ease\s+pain, but it has not been shown to speed healing/);
+  assert.doesNotMatch(flat(one('training-recovery', 'sprain').text), /protect|load it gently/, 'the prompt does not state the answer');
   assert.match(flat(one('training-recovery', 'heat').text), /drinking far beyond thirst can dilute the\s+salt in the blood/);
 });
 

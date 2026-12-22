@@ -93,7 +93,7 @@ export default {
       text: 'A baker kneads a bread dough well but forgets the yeast, and bakes it anyway. **What comes out of the oven?**',
       columns: 1,
       options: [
-        { text: 'A flat, dense loaf: the gluten net is there, but there is no gas to fill it', correct: true },
+        { text: 'A flat, dense loaf: there is no gas to fill the gluten net', correct: true },
         { text: 'A normal loaf: the heat of the oven makes the holes', why: 'The oven sets the dough around bubbles that are already there. The gas in those bubbles comes from the yeast, as it feeds on sugars in the dough.' },
         { text: 'A loaf that stays raw: yeast is what makes dough turn solid', why: 'Heat makes dough solid, by setting its proteins and swelling its starch. The job of the yeast is to make gas.' },
       ],
@@ -275,13 +275,13 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'It may still cause illness: spores survived the cooking, grew overnight, and their toxin survives reheating', correct: true },
+        { text: 'It may still cause illness, because some toxins survive reheating', correct: true },
         { text: 'It is safe, because it looked and smelled normal', why: 'Looks and smell reveal spoilage microbes, and only once there are millions of them. Pathogens and their toxins usually change nothing you can sense.' },
         { text: 'It is safe, because thorough reheating kills everything', why: 'Reheating kills growing bacteria. But some bacteria leave a toxin behind in the food, and some toxins survive the heat.' },
         { text: 'It is safe, because rice is a dry food', why: `Rice in the packet is dry. Cooked rice is about ${QUOTED.riceCooked.water} g of water in every 100 g: moist, warm and full of starch, which suits bacteria well.` },
       ],
       explain: `
-        Some bacteria form spores that survive cooking, and some make toxins that survive reheating. Neither can be seen or smelled. So **"it smells fine" is not a safety test**: your senses detect spoilage, not pathogens.
+        Some bacteria form spores that survive cooking and grow overnight on a warm counter, and some of those make toxins that survive reheating. None of this can be seen or smelled. So **"it smells fine" is not a safety test**: your senses detect spoilage, not pathogens.
 
         Rice is not unusually dangerous. Cooled quickly and kept cold, it is handled safely every day, and lesson 6 has the practical rules. For your own kitchen, the guidance of your national food-safety body is the one to follow.
       `,
@@ -326,7 +326,7 @@ export default {
       tone: 'sober',
       title: 'How much harm, and to whom',
       text: `
-        The World Health Organization estimates that about **${WHO_BURDEN.illMillion} million people**, almost 1 person in ${WHO_BURDEN.oneIn}, fall ill from contaminated food each year, and that about **${WHO_BURDEN.deathsMillion.toFixed(1)} million die** (estimates for ${WHO_BURDEN.dataYear}, published in ${WHO_BURDEN.published}). The count covers harmful substances that get into food from polluted soil and water, such as lead and arsenic, as well as microbes. Microbes cause most of the illnesses. Lead and arsenic, whose harm builds up over years, account for most of the deaths.
+        The World Health Organization estimates that contaminated food makes about **${WHO_BURDEN.illMillion} million people** ill each year, almost 1 person in ${WHO_BURDEN.oneIn} (estimate for ${WHO_BURDEN.dataYear}, published in ${WHO_BURDEN.published}). Microbes cause most of those illnesses.
 
         For most healthy adults, food poisoning means a few miserable days. It can be far more serious for four groups: **babies and young children, older people, people who are pregnant, and people whose immune system is weakened** by illness or treatment.
 

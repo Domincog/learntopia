@@ -229,8 +229,8 @@ export default {
         Start from healthy lungs at rest. **Change one control only, so that the blood
         leaves less than 90% loaded.**
 
-        (A finger-clip oxygen meter reads this number. In healthy people at sea level it is
-        usually 95% or more.)
+        (A finger-clip oxygen meter estimates this number. In healthy people at sea level it is
+        usually 95% or more. On darker skin it can read too high.)
       `,
       widget: { type: 'air-sac', alt: SAC_ALT },
       check: (s) => {
@@ -375,7 +375,7 @@ export default {
         **Why is this dangerous?**
       `,
       options: [
-        { text: 'It flushes out carbon dioxide, so the urge to breathe comes too late', correct: true },
+        { text: 'It delays the urge to breathe', correct: true },
         { text: 'It fills the blood with too much oxygen', why: 'Blood leaving healthy lungs is already about 97% loaded, so over-breathing adds almost nothing.' },
         { text: 'It tires the breathing muscles', why: 'The real danger is different: the alarm that should force the swimmer to the surface is delayed.' },
       ],
@@ -400,7 +400,7 @@ export default {
         **Which of these would make it harder for oxygen to reach the blood?** Choose all that apply.
       `,
       options: [
-        { text: 'Years of smoke breaking down the walls between air sacs', correct: true },
+        { text: 'Years of smoke breaking down the walls between air sacs, leaving a few big sacs in place of many small ones', correct: true },
         { text: 'Fluid collecting in the walls of the air sacs during an infection', correct: true },
         { text: 'Climbing to 4,000 metres, where the air is thinner', correct: true },
         { text: 'Breathing through the mouth instead of the nose', why: 'Both lead to the same windpipe. The nose warms, moistens and filters the air better, but the exchange surface is unchanged.' },
@@ -428,7 +428,7 @@ export default {
         Tobacco smoke stops the cilia beating and in time destroys them. **What follows?**
       `,
       options: [
-        { text: 'Mucus, dirt and germs stay in the lungs: more coughing and more infections', correct: true },
+        { text: 'Mucus and germs stay in the lungs: more coughing, more infections', correct: true },
         { text: 'The airways stay cleaner, because smoke kills the germs', why: 'Smoke does not disinfect the lungs. It disables the cleaning system that removes germs.' },
         { text: 'Nothing: the air sacs clean themselves', why: 'The air sacs depend on the airways above them being swept clear.' },
       ],

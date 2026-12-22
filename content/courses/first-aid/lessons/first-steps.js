@@ -77,8 +77,7 @@ const steps = [
 
 ${FIRST_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
 
-      **Danger, response, call, breathing, then act.** Older leaflets put the call one step
-      later. The point is the same: the call must not wait.
+      **Danger, response, call, breathing, then act.**
 
       Two of the words: the airway is the passage that carries air from the mouth and nose down
       to the lungs, and chest compressions are hard, fast pushes on the centre of the chest,
@@ -124,7 +123,7 @@ ${FIRST_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
       **How do you find out whether she is responsive?**
     `,
     options: [
-      { text: 'Kneel beside her, tap her shoulders firmly and ask loudly, "Are you all right?"', correct: true },
+      { text: 'Kneel, tap her shoulders and ask loudly, "Are you all right?"', correct: true },
       { text: 'Turn her head quickly from side to side', why: 'If she has hurt her neck, that could do harm. Shoulders and a loud voice are enough.' },
       { text: 'Feel her wrist for a pulse for a full minute', why: 'Guidelines no longer ask bystanders to look for a pulse: it is easy to get wrong, and it costs a minute she may not have.' },
       { text: 'Wait a few minutes to see whether she comes round by herself', why: 'If her heart has stopped, each minute of waiting costs a large part of her chance.' },

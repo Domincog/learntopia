@@ -8,7 +8,7 @@
 // Every step is tone: 'sober'. The step on a mental-health crisis follows safe-messaging rules:
 // no method, no detail, help works, and the pointers to help are given.
 import {
-  CORE_TEMP, SUGAR_GRAMS, SUGAR_WAIT_MINUTES, SEIZURE_CALL_MINUTES, HEAT_EXHAUSTION_MINUTES, COOLING, SUGAR_STEPS,
+  SUGAR_GRAMS, SUGAR_WAIT_MINUTES, SEIZURE_CALL_MINUTES, HEAT_EXHAUSTION_MINUTES, COOLING, SUGAR_STEPS,
   SEIZURE_OPTIONS, SEIZURE_CASES, HEAT_OPTIONS, HEAT_CASES, EVERYDAY_OPTIONS, EVERYDAY_CASES, CRISIS_LINES, CRISIS_DIRECTORY, KIT, listOf, cap,
 } from '../helpers.js';
 
@@ -43,8 +43,9 @@ const steps = [
     explain: `
       **Protect, do not interfere.** Nobody can swallow their tongue, and things pushed into the
       mouth break teeth and block the airway. Holding a person down can injure them. Cushion
-      the head, clear a space, note the time, and when the jerking stops turn him onto his
-      side in the recovery position.
+      the head, clear a space and note the time. When the jerking stops, check his breathing: if
+      it is normal, turn him onto his side in the recovery position; if not, call and start CPR, because
+      a cardiac arrest can begin with a short spell of jerking.
 
       This last lesson is about emergencies with no injury to see. It asks: **what helps, and
       which well-meant actions do harm?**
@@ -189,58 +190,21 @@ ${SUGAR_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
     `,
   },
   {
-    id: 'band',
-    type: 'interact',
-    graded: false,
-    title: 'A narrow band',
-    text: `
-      The body holds its core temperature within about a degree of **37 °C**. The first aid for
-      heat and for cold starts with how little room there is on either side. Hypothermia means
-      that the body has cooled dangerously, and heatstroke that it has overheated dangerously.
-
-      **Drag the blue marker to the temperature below which a person has hypothermia, and the
-      red marker to the temperature from which heatstroke is diagnosed.** Whole degrees; try
-      as often as you like.
-    `,
-    widget: {
-      type: 'number-line', min: 30, max: 44, step: 1, tick: 1, major: 1,
-      points: [
-        { id: 'cold', value: 31, color: 'blue', label: 'hypothermia', showValue: false },
-        { id: 'hot', value: 43, color: 'red', label: 'heatstroke', showValue: false },
-      ],
-      marks: [{ value: 37, label: 'normal', color: 'green' }],
-      ranges: [{ from: 'cold', to: 'hot', color: 'green' }],
-      alt: 'A number line of body temperature from 30 to 44 degrees Celsius, with normal marked at 37 and two markers to drag: a blue one for the start of hypothermia and a red one for the start of heatstroke.',
-    },
-    check: (s) => {
-      if (s.cold === CORE_TEMP.hypothermiaBelow && s.hot === CORE_TEMP.heatstrokeFrom) return true;
-      if (s.cold > CORE_TEMP.hypothermiaBelow) return `Hypothermia begins lower than ${s.cold} °C, though not by much.`;
-      if (s.cold < CORE_TEMP.hypothermiaBelow) return `Hypothermia begins higher than ${s.cold} °C: closer to normal than most people expect.`;
-      return s.hot > CORE_TEMP.heatstrokeFrom ? `Heatstroke begins lower than ${s.hot} °C.` : `Heatstroke begins higher than ${s.hot} °C: below that, a hot person is more often feverish or exhausted by heat.`;
-    },
-    solution: { cold: CORE_TEMP.hypothermiaBelow, hot: CORE_TEMP.heatstrokeFrom },
-    hints: ['Hypothermia begins only two degrees below normal.', 'Heatstroke begins about three degrees above normal.'],
-    explain: `
-      **Below ${CORE_TEMP.hypothermiaBelow} °C is hypothermia; about ${CORE_TEMP.heatstrokeFrom} °C or more, with confusion or collapse, is
-      heatstroke.** Only five degrees separate two life-threatening states.
-    `,
-  },
-  {
     id: 'teach-heat-cold',
     type: 'info',
     title: 'Too hot, too cold',
     text: `
-      A bystander has no way to measure core temperature, so first aid goes by what the person
-      is like. For both extremes the alarm sign is a brain that is no longer working properly.
+      A bystander cannot measure core temperature, the temperature deep inside the body, so
+      first aid goes by what the person is like.
 
-      - **Heat exhaustion** leaves the mind clear: ${after(HEAT_OPTIONS.exhaustion)}. It
+      - **Heat exhaustion** leaves the mind clear. It needs ${after(HEAT_OPTIONS.exhaustion)}. It
         should ease within about ${HEAT_EXHAUSTION_MINUTES} minutes; if it does not, call.
-      - **Heatstroke** shows in the brain: confusion, odd behaviour, collapse, a seizure.
-        ${cap(after(HEAT_OPTIONS.stroke))}.
-      - **Hypothermia** shows as hard shivering, clumsiness and slurred words. The first aid
-        is ${after(EVERYDAY_OPTIONS.cold)}. No hot bath, no hard
-        rubbing and no alcohol: fast warming and rough handling can upset the heart, and
-        alcohol makes the body lose heat faster.
+      - **Heatstroke** is dangerous overheating, and it shows in the brain: confusion, odd
+        behaviour, collapse, a seizure. ${cap(after(HEAT_OPTIONS.stroke))}.
+      - **Hypothermia** is dangerous cooling: hard shivering, clumsiness and slurred words. It
+        needs ${after(EVERYDAY_OPTIONS.cold)}, and a warm, sweet
+        drink if the person is fully awake. No hot bath, no hard rubbing and no alcohol: fast
+        warming and rough handling can upset the heart, and alcohol makes the body lose heat faster.
     `,
   },
   {
@@ -277,14 +241,16 @@ ${SUGAR_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
     title: 'Cool first',
     text: `
       In heatstroke the damage grows with every minute the body stays too hot, so cooling
-      starts **before** the ambulance arrives. How it is done matters a great deal.
+      starts **before** the ambulance arrives.
 
-      The graph shows a person at ${COOLING.start} °C, cooled in three ways. The rates are rough
-      figures of the kind sports-medicine studies report; real ones vary a good deal.
+      The graph shows a person at ${COOLING.start} °C (normal is about 37 °C), cooled in three ways.
+      The rates are rough figures of the kind sports-medicine studies report; real ones vary a
+      good deal.
       **Move the slider** and compare the three lines against the aim of about ${COOLING.aim} °C.
 
-      If no bath, pool or stream is to hand, use what there is: cold wet sheets and
-      towels, changed often, with constant fanning.
+      A cold bath is only safe with helpers who hold the person the whole time and keep the head
+      above water: someone confused can drown. Otherwise use cold wet sheets and towels, changed
+      often, with constant fanning.
     `,
     figure: {
       type: 'plot',
@@ -346,8 +312,9 @@ ${SUGAR_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
     text: `
       **Call first; nothing by mouth; keep the container.** Many countries have a poison line
       staffed day and night, for example 1-800-222-1222 in the United States and 13 11 26 in
-      Australia; in the United Kingdom the health advice line 111 does that job. If the person
-      is unresponsive, having a seizure or struggling to breathe, use the emergency number.
+      Australia. In the United Kingdom, call 999 or go to A&E (the hospital emergency department)
+      if you think it may be harmful, and call 111 if you are not sure. If the person is
+      unresponsive, having a seizure or struggling to breathe, use the emergency number.
 
       - Do not wait for symptoms: some poisons do their damage silently for hours before
         any symptom shows.
@@ -418,16 +385,14 @@ ${SUGAR_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
     type: 'fill',
     title: 'The antidote',
     text: `
-      For opioids there is an antidote that bystanders can give: **naloxone**. It blocks the
-      opioid for a while. In many countries it is sold or handed out as a nasal spray, and
-      current guidelines encourage bystanders to give it.
+      For opioids there is an antidote that bystanders can give: **naloxone**. In many
+      countries it is sold or handed out as a nasal spray, and current guidelines encourage
+      bystanders to give it.
 
       **Complete the sentences.**
     `,
     template: `
-      Naloxone [[speeds up the opioid|*blocks the opioid for a while|removes the opioid from the body]].
-
-      It is given [[*as soon as possible|only once the ambulance has come]], and does no harm if the person turns out not to have taken an opioid.
+      Naloxone blocks the opioid for a while. It is given [[*as soon as possible|only once the ambulance has come]], and does no harm if the person turns out not to have taken an opioid.
 
       Afterwards the person [[can be left to sleep it off|*still needs an ambulance]], because the naloxone can wear off before the opioid does.
     `,
@@ -535,7 +500,7 @@ export default {
   id: 'everyday-emergencies',
   steps: sober(steps),
   recap: [
-    '**Seizure:** protect the head, time it, nothing in the mouth, recovery position afterwards. **Faint:** flat on the back, legs raised.',
+    '**Seizure:** protect the head, time it, nothing in the mouth. Then check the breathing: recovery position if it is normal; if not, call and start CPR. **Faint:** flat on the back, legs raised.',
     '**Low blood sugar:** fast sugar if they are awake and can swallow; nothing by mouth if they are not.',
     '**Heatstroke** (hot and confused) and **hypothermia** (cold, clumsy, muddled) are emergencies: call, then cool fast, or warm gradually.',
     'Reading is not the same as practising. **A hands-on first-aid class is where this knowledge becomes a skill.**',

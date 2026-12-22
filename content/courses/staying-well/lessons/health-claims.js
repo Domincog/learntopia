@@ -6,7 +6,7 @@ import { r, num } from '../../../kit.js';
 import { MEAT, PILL_SCARE, TORCETRAPIB, EVIDENCE_LADDER, HEADLINE_CASES, thousands } from '../helpers.js';
 
 const EXPOSURES = ['eat a certain snack every day', 'work night shifts', 'take a new supplement', 'drink a certain tea', 'live near a busy road', 'use a new sleep app'];
-const CONDITIONS = ['a rare blood disorder', 'kidney stones', 'a broken hip', 'migraine', 'a stomach ulcer', 'gout'];
+const CONDITIONS = ['a certain blood disorder', 'kidney stones', 'a broken hip', 'a certain rash', 'a stomach ulcer', 'gout'];
 
 // Medicines for practice with the number needed to treat: [in 100 without, in 100 with, years, what is prevented]
 const TREATMENTS = [
@@ -33,14 +33,14 @@ const CONFOUNDED = [
   {
     finding: 'People who take vitamin pills every day have fewer heart attacks than people who do not.',
     direct: 'Vitamin pills protect the heart',
-    third: 'People who choose to take vitamins also tend to exercise more, smoke less and have more money',
+    third: 'People who take vitamins also tend to exercise more and smoke less',
     reverse: 'Having a healthy heart makes people buy vitamins',
     note: 'When vitamins were given at random in large trials, the heart attacks were no fewer.',
   },
   {
     finding: 'Young children who sleep with a night-light on are more often short-sighted.',
     direct: 'Night-lights damage children\'s eyes',
-    third: 'Short-sighted parents more often leave a light on, and short-sightedness runs in families',
+    third: 'Short-sighted parents leave lights on more, and pass on short sight',
     reverse: 'Being short-sighted makes a baby ask for a light',
     note: 'This one made headlines in 1999. Later studies that asked about the parents\' eyesight found no effect of the lights.',
   },
@@ -96,10 +96,9 @@ export default {
         { text: 'About 18' },
         { text: 'About 6' },
         { text: 'About 1', correct: true },
-        { text: 'It cannot be worked out from the headline' },
       ],
       explain: `
-        **About 1 in 100**, and the last option has a point too: the headline alone does not say. You need one more number.
+        **About 1 in 100.** The headline alone does not tell you that. You need one more number.
 
         In a country such as the United Kingdom, about ${MEAT.lifetimePer100} people in 100 get bowel cancer at some time in their lives. Eighteen per cent more than ${MEAT.lifetimePer100} is about 7. The risk is real, and so is the difference between "${MEAT.relativePct}% more" and "1 more person in 100". This lesson is a toolkit for reading claims like this one.
       `,
@@ -205,7 +204,7 @@ export default {
         const word = pct === 100 ? 'double the risk' : dir > 0 ? `a ${pct}% higher risk` : `a ${pct}% lower risk`;
         return {
           text: `
-            A headline (invented for practice): "People who ${exposure} have **${word}** of ${condition}."
+            A headline (it and its numbers are invented for practice): "People who ${exposure} have **${word}** of ${condition}."
 
             The small print: among people who do not, **${base} in every ${thousands(n)}** get ${condition}. **How many ${dir > 0 ? 'more' : 'fewer'} people in every ${thousands(n)} is that?**
           `,
@@ -277,13 +276,13 @@ export default {
       graded: false,
       title: 'Who chooses the pill?',
       text: `
-        Forty people, placed by a health score. A supplement is on offer that, in this model, does **nothing at all**.
+        Forty people, placed by a health score. The purple squares are health-minded people, who look after themselves in many ways. A supplement pill is on offer that, in this model, does **nothing at all**.
 
         First **let them choose** whether to take it, three times or more, and watch the gap between takers and non-takers. Then decide by **coin toss**, three times or more.
       `,
       widget: {
         type: 'assign-lab', count: 40, effect: 0, methods: ['choice', 'coin'], repeat: 0, reveal: 'shown',
-        labels: { treat: 'supplement', control: 'no supplement', trait: 'health-minded', outcome: 'health score', unit: 'points', people: 'people' },
+        labels: { treat: 'pill', control: 'no pill', trait: 'health-minded', outcome: 'health score', unit: 'points', people: 'people' },
         alt: 'Forty people as dots on a health-score axis; half of them are marked as health-minded. Buttons split them into takers and non-takers of a supplement, by their own choice or by coin toss, and show the two group averages.',
       },
       check: (s) => {
@@ -367,18 +366,18 @@ export default {
       graded: false,
       title: 'Twenty studies of nothing',
       text: `
-        Each tile is a small study of a remedy that does **nothing**. By convention a result counts as a "discovery" if chance alone would produce one that strong less than 5% of the time.
+        Each tile is a small study of a remedy that does **nothing**. The number on it, called **p**, says how often chance alone would give a result at least that strong: 0.27 means 27 times in 100. By convention, a p below 0.05 is called **significant** and counts as a "discovery".
 
-        **Run the 20 studies.** Then run **20 more rounds** and see how often at least one study "discovers" an effect.
+        **Run the 20 studies.** Then press **Run 20 batches** (each batch is 20 new studies) and see how often at least one study "discovers" an effect.
       `,
       widget: {
         type: 'many-tests', mode: 'wall', tests: 20, columns: 5, alpha: 0.05, batches: [1, 20], noun: 'studies',
         alt: 'A wall of twenty tiles, each a study of a remedy with no effect. Buttons run the studies, and tiles whose result looks significant light up.',
       },
-      check: (s) => s.batches >= 21 || (s.batches === 0 ? 'Press the button to run the 20 studies.' : 'Now press the button that runs 20 rounds at once.'),
+      check: (s) => s.batches >= 21 || (s.batches === 0 ? 'Press the button to run the 20 studies.' : 'Now press "Run 20 batches".'),
       solution: { batches: 21 },
       explain: `
-        About two rounds in three contain at least one "discovery", and nothing was there to discover. Test enough things, or run enough small studies, and chance will hand you a result.
+        About two batches in three contain at least one "discovery", and nothing was there to discover. Test enough things, or run enough small studies, and chance will hand you a result.
 
         The study that "found something" is the one that gets the headline. That is why single small studies deserve caution, and why results count for more once other teams have repeated them. *Statistical Inference* goes into this in depth.
       `,
@@ -397,13 +396,13 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'Improving a test result is not the same as improving health: a treatment must be judged by what happens to people', correct: true },
+        { text: 'A better test result is not the same as better health', correct: true },
         { text: 'Blood tests are unreliable', why: 'The tests measured HDL correctly, and it did rise. The mistake was to assume that moving the number would move the disease.' },
         { text: 'Trials are too dangerous to run', why: 'Without the trial, the drug would have gone to millions of people on the strength of its blood results. The trial is what caught the harm.' },
         { text: 'Cholesterol has nothing to do with heart disease', why: 'Lowering LDL cholesterol does prevent heart attacks, as dozens of trials have shown. It was the shortcut through HDL that failed.' },
       ],
       explain: `
-        A measurement that stands in for the real outcome is called a **surrogate**: a cholesterol level in place of heart attacks, a scan in place of survival. Surrogates are quick and convenient, and sometimes they mislead.
+        A treatment must be judged by what happens to people. A measurement that stands in for the real outcome is called a **surrogate**: a cholesterol level in place of heart attacks, a scan in place of survival. Surrogates are quick and convenient, and sometimes they mislead.
 
         So when a claim says that something "improves markers of" health, "supports healthy levels" or "boosts" some number, ask what it does to the thing itself.
       `,
@@ -438,17 +437,18 @@ export default {
       text: `
         A bottle of capsules in a shop says: "Supports heart health."
 
-        In many countries, including the United States and those of the European Union, such products are sold as food supplements, and the law treats a supplement as a food, not as a medicine. **What did the maker have to show before selling it?**
+        In many countries, including the United States and those of the European Union, such products are sold as food supplements. **Which of these did the maker have to show before selling it?**
       `,
       columns: 1,
+      shuffle: false,
       options: [
-        { text: 'Nothing like what a medicine must show: supplements are regulated as foods, with no trials needed to prove that they work', correct: true },
         { text: 'That it prevents heart disease in randomised trials', why: 'That is the standard for a medicine. Careful wording such as "supports" is chosen because it does not claim to treat or prevent a disease.' },
         { text: 'That it works as well as the medicines doctors prescribe', why: 'No comparison with medicines is required, or usually made.' },
         { text: 'That doctors recommend it', why: 'No such approval is needed.' },
+        { text: 'None of these: no trial has to show that it works', correct: true },
       ],
       explain: `
-        A medicine must prove in trials that it works and that it is acceptably safe **before** it is sold. A supplement, in most countries, need only be safe to eat and avoid claiming to cure disease. The rules on wording differ from place to place: the European Union, for example, allows only health claims from an approved list.
+        The law treats a supplement as a food, not as a medicine. A medicine must prove in trials that it works and that it is acceptably safe **before** it is sold. A supplement, in most countries, need only be safe to eat and avoid claiming to cure disease. The rules on wording differ from place to place: the European Union, for example, allows only health claims from an approved list.
 
         Better places to look than a label or a headline: your national health service or health ministry, the World Health Organization, and **Cochrane**, which publishes plain-language summaries of all the trials on a question.
       `,

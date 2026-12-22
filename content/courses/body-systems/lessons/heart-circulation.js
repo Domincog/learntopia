@@ -3,7 +3,7 @@
 // Driving question: why does your heart have two sides?
 import { photo } from '../../../media.js';
 import { MEDIA } from '../../../media/body-systems/index.js';
-import { HEART, BLOOD_PATH, VESSEL_KINDS, VESSEL_FACTS, PEOPLE, grouped } from '../helpers.js';
+import { HEART, BLOOD_PATH, VESSEL_KINDS, VESSEL_FACTS, VESSEL_LINES, PEOPLE, grouped } from '../helpers.js';
 
 // Outlines traced on the chest X-ray (picture 'chest-xray'): the two dark lung fields and the pale heart shadow between them.
 const XRAY_PARTS = [
@@ -95,15 +95,14 @@ export default {
       graded: false,
       title: 'One heartbeat, in slow motion',
       text: `
-        This is a **diagram** of the heart, not a likeness: four boxes stand for its four
-        chambers. It is drawn as if you were **facing the person**, so their right side is on
-        your left. Each side has an upper chamber, the **atrium**, that receives blood, and
-        a lower one, the **ventricle**, that pumps it out. A **valve** guards the way into
-        each ventricle and another the way out. Numbers are pressures in **mmHg**
-        (millimetres of mercury), the unit used for blood pressure.
+        This is a simple diagram of the heart, drawn as if you were **facing the person**:
+        their right side is on your left. Each side has an upper chamber, the **atrium**, that receives blood,
+        and a lower one, the **ventricle**, that pumps it out. A **valve** guards the way into
+        each ventricle and another the way out. The numbers are pressures, in **mmHg**,
+        the unit that blood pressure is measured in.
 
-        **Press "Next moment" until you have seen the whole beat.** Watch the four
-        valves: when does each pair open and close?
+        **Press "Next moment" under the picture until you have seen the whole beat.** When
+        does each pair of valves open and close?
       `,
       widget: { type: 'heart-cycle', mode: 'cycle', alt: HEART_ALT },
       check: (s) => s.seen.length === 5 || `You have seen ${s.seen.length} of the 5 moments of the beat. Keep pressing **Next moment**.`,
@@ -249,7 +248,7 @@ export default {
         maxWidth: 440,
       }),
       options: [
-        { text: 'The left must push blood much further, against much higher pressure', correct: true },
+        { text: 'The left must push against much higher pressure', correct: true },
         { text: 'The left pumps more blood with each beat', why: 'It cannot: the two pumps are in series, so whatever one sends on, the other must send on too. Otherwise blood would pile up in the lungs or in the body.' },
         { text: 'The left has to pump thicker, oxygen-rich blood', why: 'Oxygen-rich blood is no thicker. What differs is the pressure needed to drive it.' },
         { text: 'The right side rests on every second beat', why: 'Both sides contract on every beat, at the same moment.' },
@@ -291,10 +290,10 @@ export default {
         **capillaries** that reach every tissue. The capillaries join up into **veins**,
         which lead back to the heart.
 
-        **Which vessel does each line describe?**
+        **Which kind of vessel does each line describe?**
       `,
       buckets: VESSEL_KINDS,
-      items: VESSEL_FACTS.map((f) => ({ text: f.text, bucket: f.kind, why: f.why })),
+      items: VESSEL_LINES.map((f) => ({ text: f.text, bucket: f.kind, why: f.why })),
       explain: `
         **Arteries** carry the pressure wave of each beat, so they are thick and elastic.
         **Capillaries** are so narrow that red cells pass in single file, and their walls
@@ -331,8 +330,8 @@ export default {
       type: 'choice',
       title: 'How we know it goes round',
       text: `
-        Until the 1600s, doctors believed that blood was made fresh in the liver and soaked
-        away into the body. In **${HEART.harvey}** the English physician William Harvey published
+        Until the 1600s, most doctors in Europe believed that blood was made fresh in the liver
+        and soaked away into the body. In **${HEART.harvey}** the English physician William Harvey published
         this experiment. A band round the upper arm makes the veins stand out, with little
         knots along them (B, C and D).
 
@@ -346,7 +345,7 @@ export default {
         creditLabel: 'Engraving',
       }),
       options: [
-        { text: 'The knots are valves: blood in veins can pass only towards the heart', correct: true },
+        { text: 'Blood in veins can pass only towards the heart', correct: true },
         { text: 'Veins carry blood from the heart out to the hand', why: 'Then blood from the upper arm would have run down past O and refilled the empty stretch at once. It did not.' },
         { text: 'Blood moves back and forth in veins, like a tide', why: 'That was the old view. A tide would have refilled the empty stretch from above. Nothing came back past the knot at O.' },
       ],
@@ -384,9 +383,9 @@ export default {
       id: 'harvey-sum',
       type: 'numeric',
       gen: (rng) => {
-        const rate = rng.pick([60, 65, 70, 75, 80]);
+        const rate = rng.pick([60, 70, 80]);
         const stroke = rng.pick([60, 70, 80]);
-        const perMin = (rate * stroke) / 1000;      // litres a minute: at most two decimals
+        const perMin = (rate * stroke) / 1000;      // litres a minute: at most one decimal
         const answer = (rate * stroke * 6) / 100;   // litres an hour: always a whole number here
         return {
           text: `

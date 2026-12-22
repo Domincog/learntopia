@@ -215,7 +215,7 @@ const steps = [
       can cause vomiting. As with any bleeding, letting go to look restarts it.
 
       Get medical help if it will not stop (advice on how long to keep pinching first ranges
-      from 15 to 30 minutes), if it is very heavy, if it followed a blow to the head, or if the
+      from 10 to 30 minutes), if it is very heavy, if it followed a blow to the head, or if the
       person takes blood-thinning medicine.
     `,
   },
@@ -223,7 +223,7 @@ const steps = [
     id: 'bleed-what',
     type: 'choice',
     review: true,
-    title: 'Four kinds of bleeding',
+    title: 'What does this bleeding need?',
     gen: (rng) => {
       const c = rng.pick(BLEED_CASES);
       return {
@@ -240,7 +240,7 @@ const steps = [
           ${c.why}
 
           ${c.action === 'nose'
-    ? 'A nosebleed that will not stop needs medical help: advice on how long to keep pinching first ranges from 15 to 30 minutes.'
+    ? 'A nosebleed that will not stop needs medical help: advice on how long to keep pinching first ranges from 10 to 30 minutes.'
     : 'Wear gloves if there are some, and help the person to lie down: someone who has lost blood may faint.'}
         `,
       };
@@ -269,7 +269,8 @@ const steps = [
     review: true,
     title: 'Cool, then cover',
     text: `
-      Back to Nadia's scald. **Sort what helps a burn from what harms it.**
+      Boiling water has splashed over Nadia's forearm, and the skin is red and very painful.
+      **Sort what helps a burn from what harms it.**
     `,
     buckets: ['Do', 'Do not'],
     items: [
@@ -434,7 +435,7 @@ const steps = [
       **What do you do?**
     `,
     options: [
-      { text: 'Call the emergency number, tell him to keep still, and steady his head in the position you found it', correct: true },
+      { text: 'Call the emergency number, tell him to keep still, and hold his head steady', correct: true },
       { text: 'Help him to sit up against the wall so that he is more comfortable', why: 'Neck pain and tingling after a fall suggest an injured spine. Moving him could damage the spinal cord.' },
       { text: 'Roll him into the recovery position, to be on the safe side', why: 'He is awake and breathing normally, so his airway is safe. The risk now is movement.' },
       { text: 'Walk him slowly to a car and drive to hospital', why: 'Standing and walking load the spine. He should stay exactly where he is until the ambulance crew move him.' },
@@ -443,7 +444,8 @@ const steps = [
     explain: `
       After a fall from a height, a road crash or a dive into shallow water, pain in the neck or
       back, tingling, numbness or weakness mean: **assume the spine is injured and keep the
-      person still**. Kneel behind the head and hold it steady with a hand on each side.
+      person still**. Kneel behind the head and hold it steady with a hand on each side,
+      just as you found it.
 
       Move them only if they are in danger. And if they stop breathing normally, breathing comes
       first: CPR, as in lesson 2.
@@ -463,15 +465,15 @@ const steps = [
       **Which advice fits current guidance best?**
     `,
     options: [
-      { text: 'Protect it at first, use a wrapped cold pack for the pain, then start moving it gently as the pain allows', correct: true },
+      { text: 'Protect it at first, then move it gently as the pain allows', correct: true },
       { text: 'Keep it completely still for two weeks', why: 'Long rest slows recovery: joints and ligaments heal better with early, gentle movement.' },
       { text: 'Soak it in a hot bath and massage it firmly straight away', why: 'Heat and massage in the first days tend to increase swelling.' },
       { text: 'Run on it to loosen it up', why: 'Loading an injured ligament hard, straight away, risks making the tear worse.' },
     ],
     columns: 1,
     explain: `
-      **Protect, then move.** A cold pack goes in a cloth, for no more than about 20 minutes at
-      a time.
+      **Protect, then move.** A cold pack can ease the pain. Wrap it in a cloth, and use it for no
+      more than about 20 minutes at a time.
 
       If she cannot put any weight on it, or it looks misshapen, treat it as a possible break.
     `,
@@ -518,11 +520,12 @@ const steps = [
       Call the emergency number if the person cannot be woken, is getting drowsier, has a
       seizure, or if you are in any doubt; otherwise go straight to an emergency department,
       without letting them drive. Signs can appear late, so someone should **watch the person
-      for 24 to 48 hours**.
+      for 24 to 48 hours**. Anyone who takes blood-thinning medicine should get medical advice
+      after a blow to the head, even with none of these signs.
 
       After any suspected concussion in sport: **off the field, and no return to play that day**.
-      "If in doubt, sit them out." (A concussion is a mild brain injury from a blow or a jolt:
-      the person may be dazed, confused, forgetful or sick.)
+      (A concussion is a mild brain injury from a blow or a jolt: the person may be dazed,
+      confused, forgetful or sick.)
     `,
   },
   {

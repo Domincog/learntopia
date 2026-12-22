@@ -69,7 +69,7 @@ export const AW_MOVES = [
 ];
 
 // Foods with one typical value each, for the reading questions. No value sits on a rung of the ladder.
-// FDA (1984): liverwurst 0.96, cheese spread 0.95, salami 0.82, peanut butter 0.70.
+// FDA (1984): liverwurst 0.96, cheese spread 0.95, salami 0.82.
 // IFT/FDA (2001): baked cake 0.90 to 0.94, fruit cake 0.73 to 0.83, sugar 0.19, dried whole egg 0.40.
 // Beuchat (1981): most fruit juice concentrates 0.80 to 0.87, marshmallows 0.65 to 0.75, pasta 0.50, corn flakes 0.20.
 // Nothing from 0.83 to 0.86, where the sources disagree about Staphylococcus aureus (see the ladder above).
@@ -86,7 +86,6 @@ export const AW_SAMPLES = [
   { food: 'a jar of marmalade', aw: 0.77, zone: 'specialists' },
   { food: 'a fruit cake', aw: 0.75, zone: 'specialists' },
   { food: 'a bag of marshmallows', aw: 0.70, zone: 'specialists' },
-  { food: 'a jar of peanut butter', aw: 0.70, zone: 'specialists' },
   { food: 'a bag of dried apricots', aw: 0.68, zone: 'specialists' },
   { food: 'a jar of honey', aw: 0.56, zone: 'none' },
   { food: 'a pack of dried pasta', aw: 0.50, zone: 'none' },
@@ -145,7 +144,6 @@ export const PACK_PAIRS = [
   { a: { name: 'sponge cake', water: [22, 26], aw: [0.88, 0.92] }, b: { name: 'jam filling', water: [30, 34], aw: [0.76, 0.81] }, why: 'the sugar in the jam holds its water tightly' },
   { a: { name: 'rolled oats', water: [9, 11], aw: [0.64, 0.70] }, b: { name: 'honey', water: [16, 18], aw: [0.54, 0.59] }, why: 'the sugar in the honey holds its water tightly' },
   { a: { name: 'bread', water: [35, 38], aw: [0.94, 0.96] }, b: { name: 'dry-cured ham', water: [52, 58], aw: [0.88, 0.91] }, why: 'the salt in the ham holds its water tightly' },
-  { a: { name: 'raisins', water: [15, 18], aw: [0.58, 0.64] }, b: { name: 'cereal flakes', water: [3, 5], aw: [0.18, 0.28] }, why: null },
   { a: { name: 'caramel', water: [8, 11], aw: [0.48, 0.58] }, b: { name: 'biscuit', water: [2, 4], aw: [0.22, 0.32] }, why: null },
   { a: { name: 'soft cheese filling', water: [48, 54], aw: [0.95, 0.97] }, b: { name: 'cracker', water: [3, 5], aw: [0.24, 0.32] }, why: null },
 ];
@@ -328,8 +326,12 @@ export function phRuler({ line = false } = {}) {
 
 /** "How many times more acid?" for two foods a whole number of pH steps apart (1 to 3 steps). */
 export function phTimesQuestion(rng) {
-  const steps = rng.int(1, 3);
-  const lowIndex = rng.int(0, PH_ROUND.length - 1 - steps);
+  let steps;
+  let lowIndex;
+  do {
+    steps = rng.int(1, 3);
+    lowIndex = rng.int(0, PH_ROUND.length - 1 - steps);
+  } while (PH_ROUND[lowIndex].ph === 4 && steps === 2);         // yoghurt and a carrot: the worked example
   const acid = PH_ROUND[lowIndex];
   const other = PH_ROUND[lowIndex + steps];
   const answer = 10 ** steps;
@@ -359,7 +361,8 @@ export const RETORT_C = 121;
 // Botulism. WHO fact sheet (25 September 2023): spores heat-resistant, survive boiling; no growth below pH 4.6;
 // home-canned, preserved or fermented low-acid foods a common source; fatal in 5 to 10% of cases; no honey for
 // infants under 1 year. US CDC, Botulism prevention (26 February 2026) and symptoms (1 April 2024): pressure
-// canning is the only recommended method for low-acid foods; never taste to check; a medical emergency.
+// canning is the only recommended method for low-acid foods; never taste to check; a medical emergency; home-made
+// oils with garlic or herbs are kept in the fridge and thrown away after 4 days (Botulism prevention page).
 export const BOTULISM = { honeyMonths: 12, fatalPercent: [5, 10] };
 
 // Cold. US FDA, "Are You Storing Food Safely?" (2023): freezing does not kill most bacteria, it stops them
@@ -426,7 +429,7 @@ export function freezerClockQuestion(rng) {
       [before, `That counts only the time before freezing. Thawing ${where} added ${hrs(after)} more in the warm.`],
     ],
     hints: ['A freezer stops growth and kills almost nothing. What happens to the microbes that grew before freezing?', `Add the time before freezing to the time spent thawing.`],
-    explain: `${before} + ${after} = **${before + after} hours**. The ${frozen} in the freezer add nothing, and take nothing away: growth stops in the freezer and picks up where it left off. That is why agencies advise thawing in the fridge, where the food never sits in the warm.`,
+    explain: `${before} + ${after} = **${before + after} hours**. The time in the freezer adds nothing, and takes nothing away: growth picks up where it left off. The World Health Organization advises leaving cooked food at room temperature for no more than 2 hours, so this food should be thrown away. Thawing in the fridge keeps food out of the warm.`,
   };
 }
 
@@ -529,6 +532,8 @@ export const MOULD_RULES = [
 // diarrhoea; diarrhoea for more than 3 days; fever over 102 °F (38.9 °C); vomiting so often that liquids cannot
 // be kept down; signs of dehydration. NHS (reviewed 19 December 2024). CDC, People at increased risk (31 January
 // 2025): adults 65 and older, children under 5, people with weakened immune systems, pregnant women.
+// Extra advice for them, chilled ready-to-eat foods included (Listeria): US CDC, safer food choices for pregnant
+// women; NHS, foods to avoid in pregnancy.
 
 /** Time out of the fridge adds up: three spells, a total, and a made-up café's own limit to compare it with. */
 export function timeOutQuestion(rng) {

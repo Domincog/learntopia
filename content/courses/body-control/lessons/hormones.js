@@ -75,9 +75,9 @@ export default {
         too. About two hours after the meal, both are back where they began.
 
         The level says how much glucose is in each litre of blood. It is
-        measured in **mmol/L** (millimoles per litre) in most countries and in
-        **mg/dL** (milligrams per tenth of a litre) in some (the right-hand
-        scale): ${GLUCOSE.fasting} mmol/L is ${GLUCOSE.fasting * GLUCOSE.mgPerMmol} mg/dL.
+        measured in **mmol/L** (millimoles per litre) in many countries and in
+        **mg/dL** (milligrams per tenth of a litre) in many others (the
+        right-hand scale): ${GLUCOSE.fasting} mmol/L is ${GLUCOSE.fasting * GLUCOSE.mgPerMmol} mg/dL.
 
         This is a simplified model. Real curves depend on the meal, the
         person and even the time of day.
@@ -225,9 +225,10 @@ export default {
 
         The hard part is matching the dose to each meal, by hand, for
         life: too little and glucose runs high; too much and it falls too
-        low, which is dangerous and needs sugar at once. Sensors and pumps
-        now help, and a person's doses are worked out with their diabetes
-        team.
+        low, which is dangerous and needs sugar at once (by mouth only if
+        the person is awake and can swallow; if not, call your emergency
+        number). Sensors and pumps now help, and a person's doses are worked
+        out with their diabetes team.
       `,
     },
     {
@@ -271,7 +272,7 @@ export default {
         **What does a healthy pancreas do?**
       `,
       options: [
-        { text: 'Releases glucagon, which makes the liver release stored glucose', correct: true },
+        { text: 'Releases glucagon, which makes the liver release glucose', correct: true },
         { text: 'Releases more insulin, to make cells work harder', why: 'Insulin moves glucose out of the blood. More of it would push a low level lower still.' },
         { text: 'Nothing: only eating can raise blood glucose', why: 'The liver holds a store of glucose (as glycogen) for exactly this, and can make more. That is how the level holds overnight.' },
         { text: 'Releases glucose that it has stored itself', why: 'The pancreas sends the signal. The store is in the liver.' },
@@ -366,7 +367,7 @@ export default {
             answer: mg,
             unit: 'mg/dL',
             wrong: [[Math.round((mmol / GLUCOSE.mgPerMmol) * 100) / 100, `Going from mmol/L to mg/dL the number gets bigger: multiply by ${GLUCOSE.mgPerMmol}.`]],
-            hints: [`Multiply by ${GLUCOSE.mgPerMmol}.`],
+            hints: [`Multiply by ${GLUCOSE.mgPerMmol}: ${tidyNum(mmol)} × 10, plus ${tidyNum(mmol)} × ${GLUCOSE.mgPerMmol - 10}.`],
             explain: `${tidyNum(mmol)} × ${GLUCOSE.mgPerMmol} = **${mg} mg/dL**. Same blood, same glucose, different units.`,
           }
           : {
@@ -380,7 +381,7 @@ export default {
             answer: mmol,
             unit: 'mmol/L',
             wrong: [[mg * GLUCOSE.mgPerMmol, `Going from mg/dL to mmol/L the number gets smaller: divide by ${GLUCOSE.mgPerMmol}.`]],
-            hints: [`Divide by ${GLUCOSE.mgPerMmol}.`],
+            hints: [`Divide by ${GLUCOSE.mgPerMmol}. If that is awkward, count up in ${GLUCOSE.mgPerMmol}s: ${[1, 2, 3].map((k) => k * GLUCOSE.mgPerMmol).join(', ')} … How many do you need to reach ${mg}?`],
             explain: `${mg} ÷ ${GLUCOSE.mgPerMmol} = **${tidyNum(mmol)} mmol/L**. Same blood, same glucose, different units.`,
           };
       },
@@ -404,8 +405,7 @@ export default {
       explain: `
         The **thyroid** wraps round the front of the windpipe. The
         **adrenal glands** sit like caps on the kidneys ("ad-renal":
-        beside the kidney). The **pancreas** lies deep behind the stomach,
-        which is why it took so long to work out what it does.
+        beside the kidney). The **pancreas** lies deep behind the stomach.
       `,
     },
     {
@@ -501,5 +501,5 @@ export default {
     '**Type 1 diabetes**: no insulin is made. **Type 2**: cells respond weakly to it. Neither is anyone\'s fault, and both can be treated.',
     'Other glands work the same way: the pituitary and thyroid form a feedback loop that sets the body\'s pace.',
   ],
-  next: 'Next: the body is under constant attack by microbes. Meet the defence system that learns every enemy it has ever fought.',
+  next: 'Next: the body is under constant attack by microbes. Meet the defence system that learns from the enemies it has fought.',
 };

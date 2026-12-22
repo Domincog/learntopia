@@ -168,7 +168,8 @@ export const PRESSURE = { usualBed: 62, usualWake: 9, napLine: 58 };
 // oral contraceptives, shorter in smokers. Up to about 400 mg a day is considered safe for most adults
 // (EFSA, 2015; US FDA), 200 mg a day in pregnancy (EFSA; many national bodies).
 // 400 mg taken 6 hours before bedtime still cut sleep by more than an hour (Drake and others, Journal of
-// Clinical Sleep Medicine, 2013).
+// Clinical Sleep Medicine, 2013). 100 mg taken 4 hours before bedtime had no significant effect on the sleep
+// of 23 young men, while 400 mg could disturb it up to 12 hours before bed (Gardiner and others, Sleep, 2024).
 export const CAFFEINE = { halfLife: 5, range: [1.5, 9.5], adultDailyMax: 400, pregnancyDailyMax: 200 };
 
 // Typical caffeine contents, rounded so that the halving arithmetic stays clean (EFSA 2015 gives about

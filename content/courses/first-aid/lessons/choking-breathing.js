@@ -98,8 +98,8 @@ const steps = [
 
       - **Speech and a strong cough need air**, so someone who can do either is still breathing
         past the blockage. Air is moving: the choking is **mild**.
-      - Silence is the danger sign: no voice, no cough, no breath. The airway is blocked: the
-        choking is **severe**.
+      - Silence is the danger sign: no voice, no working cough, at most a faint wheeze. The
+        airway is blocked, or nearly: the choking is **severe**.
     `,
   },
   {
@@ -113,13 +113,14 @@ const steps = [
     items: [
       { text: 'Coughs loudly and forcefully', bucket: 0 },
       { text: 'Answers, "Yes, I\'m choking"', bucket: 0 },
-      { text: 'Breathes in noisily between coughs', bucket: 0 },
+      { text: 'Takes full breaths between coughs', bucket: 0 },
       { text: 'Cannot speak; only nods', bucket: 1 },
       { text: 'Tries to cough but no sound comes out', bucket: 1 },
       { text: 'Clutches the throat as the lips turn blue', bucket: 1 },
     ],
     explain: `
-      A voice, a strong cough or noisy breathing all need air. Silence is the danger sign.
+      A voice, a strong cough and a full breath all need air. No voice and no working cough mean
+      severe choking, even if you can still hear a faint wheeze.
     `,
   },
   {
@@ -132,9 +133,8 @@ const steps = [
 
 ${CHOKING_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
 
-      European guidelines say "up to ${BACK_BLOWS}" of each, American ones "${BACK_BLOWS} and ${ABDOMINAL_THRUSTS}": check after every blow whether the
-      blockage has cleared. Babies under one need a different method (back blows and chest
-      thrusts, never abdominal thrusts), taught in classes.
+      Check after every blow whether the blockage has cleared. Babies under one need a different
+      method (never abdominal thrusts), taught in classes.
 
       **If you are alone with them**, do not go to look for a phone first: shout for help and
       start the back blows. Make the call as soon as you can without stopping, with a phone on
@@ -203,6 +203,7 @@ ${CHOKING_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
       caption: 'The bones of the back, from behind: a drawing',
       creditLabel: 'Illustration',
       mode: 'point',
+      start: [0.1, 0.92],
       hotspots: BLOW_SPOTS,
     }),
     check: (s) => {
@@ -253,7 +254,7 @@ ${CHOKING_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
   {
     id: 'choke-who',
     type: 'choice',
-    title: 'Three people choking',
+    title: 'What does this person need?',
     gen: (rng) => {
       const c = rng.pick(CHOKING_CASES);
       return {
@@ -286,9 +287,9 @@ ${CHOKING_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
       medicine, the immune system's alarm chemicals flood the body: the airways swell and
       narrow, and blood vessels widen and leak, so the blood pressure falls.
 
-      **Adrenaline** (also called epinephrine) reverses both. People at risk carry it in an
-      **auto-injector** like the one in the picture, which gives one measured dose through
-      a spring-loaded needle.
+      **Adrenaline** (also called epinephrine) reverses both. Most people at risk carry it in
+      an **auto-injector**, as in the picture: one measured dose through a spring-loaded needle.
+      Some now carry a nasal spray instead, which goes into one nostril.
 
       You recognise anaphylaxis by what it threatens: the **airway** (a swollen tongue, a hoarse
       voice), the **breathing** (wheezing, a struggle to breathe) or the **circulation**
@@ -347,10 +348,8 @@ ${CHOKING_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
       - Help the person to **lie down with the legs raised**; someone who is struggling to
         breathe may need to sit up.
       - If they are no better after about **${SECOND_DOSE_MINUTES} minutes**, a second auto-injector can be used.
-        Guidelines differ on whether a second dose comes after 5 minutes or somewhat later (5 to 15
-        minutes on some labels).
 
-      Brands differ in colour and in details. Every device prints its steps on the label.
+      Brands differ in colour, details and timing. Every device prints its steps on the label.
     `,
     figure: photo(MEDIA['adrenaline-site'], {
       alt: 'A drawing of the muscles of the front of a thigh, with a grid that divides it into thirds from hip to knee and into an inner and an outer half. The outer half of the middle third is shaded green and labelled "Outer middle third of thigh"; the long muscle beneath it is labelled "Vastus lateralis".',
@@ -463,9 +462,10 @@ ${CHOKING_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
     explain: `
       **Upright, reliever, calm, and a low threshold for calling.**
 
-      How many puffs, and how often, depends on the country and on her own action plan: British
-      advice is one puff every 30 to 60 seconds, up to ten; Australian advice is four puffs, then
-      a four-minute wait.
+      How many puffs, and how often, depends on the inhaler, the country and her own action plan.
+      For a blue reliever, British advice is one puff every 30 to 60 seconds, up to ten. For an AIR
+      or MART inhaler (a newer kind that combines two medicines), it is one puff every 1 to 3
+      minutes, up to six.
     `,
   },
   {
@@ -517,6 +517,9 @@ ${CHOKING_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
           - **Choking:** sudden and silent, usually while eating.
           - **Anaphylaxis:** minutes after a trigger, with swelling, wheeze or faintness, often a rash.
           - **Asthma:** wheeze and breathlessness in someone with asthma.
+
+          If someone has both asthma and a serious allergy and you cannot tell which this is, their
+          adrenaline comes first, then the reliever inhaler.
         `,
       };
     },

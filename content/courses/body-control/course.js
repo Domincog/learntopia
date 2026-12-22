@@ -12,7 +12,7 @@ export default {
   color: 'violet',
   cover: 'neuron',
   requires: ['body-systems'],
-  description: 'The first course followed the supply lines. This one meets the management: a nervous system that sends signals at up to a hundred metres a second, senses that build your picture of the world, hormones that set the pace of everything from growth to sleep, and an immune system that remembers every infection you have had. Then muscles and bones, and the story of a human life from a single cell to old age. The last two lessons cover reproduction, puberty and sexual health in plain, clinical language, written for readers of about 13 and up.',
+  description: 'The first course followed the supply lines. This one meets the management: a nervous system that sends signals at up to a hundred metres a second, senses that build your picture of the world, hormones that set the pace of everything from growth to sleep, and an immune system that can remember an infection for decades. Then muscles and bones, and the story of a human life from a single cell to old age. The last two lessons cover reproduction, puberty and sexual health in plain, clinical language, written for readers of about 13 and up.',
   outcomes: [
     'Explain how neurons carry and pass on signals, and what the main parts of the brain do',
     'Explain how the eyes, ears and other senses work, and why perception can be fooled',

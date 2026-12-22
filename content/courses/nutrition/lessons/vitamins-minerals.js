@@ -13,7 +13,7 @@ const riskAt = (x) => 100 * Math.exp(-5 * x) + 100 / (1 + Math.exp(-1.6 * (x - 7
 
 // Supplement labels for the percentage practice: a dose per tablet in the unit of the label reference.
 const TABLETS = [
-  { key: 'c', doses: [40, 60, 200, 500, 1000] },
+  { key: 'c', doses: [40, 60, 200, 400, 1000] },
   { key: 'd', doses: [5, 10, 25] },
   { key: 'iron', doses: [7, 14, 21] },
   { key: 'zinc', doses: [5, 15, 25] },
@@ -108,8 +108,8 @@ export default {
       tone: 'sober',
       title: 'Six nutrients, six illnesses',
       text: `
-        Each of these nutrients was discovered through the illness that
-        appears without it.
+        Go without one of these nutrients for long enough and a particular
+        illness appears.
 
         ${DEFICIENCY.map((row) => `- **${row.nutrient}**: ${row.disease} (${row.sign})`).join('\n        ')}
 
@@ -120,7 +120,7 @@ export default {
       id: 'deficiency',
       type: 'match',
       review: true,
-      text: 'Each of these nutrients was discovered through the illness that appears without it. **Match each to its sign.**',
+      text: 'Go without one of these nutrients for long enough and a particular illness appears. **Match each to its sign.**',
       gen: (rng) => ({
         pairs: rng.sample(DEFICIENCY, 4).map((row) => [row.nutrient, `${row.disease}: ${row.sign}`]),
       }),
@@ -147,7 +147,7 @@ export default {
       items: [
         { text: 'Stored in the liver and in body fat', bucket: 0 },
         { text: 'Absorbed along with the fat in a meal', bucket: 0 },
-        { text: 'Can build up to harmful levels if far too much is taken', bucket: 0, why: 'What is stored can accumulate. Vitamins A and D are the ones most likely to cause harm in excess.' },
+        { text: 'Kept for months, so an excess can build up', bucket: 0, why: 'What is stored can accumulate. Vitamins A and D are the ones most likely to cause harm in excess.' },
         { text: 'A surplus is mostly passed out in the urine', bucket: 1 },
         { text: 'Easily lost into cooking water', bucket: 1, why: 'They dissolve in water, so boiling vegetables for a long time washes some out.' },
         { text: 'Mostly needs topping up regularly', bucket: 1, why: 'Little is stored, with one exception: the liver holds several years\' worth of B12.' },
@@ -155,7 +155,10 @@ export default {
       explain: `
         Fat-soluble vitamins travel and are stored with fat, so a store can
         last for months, and can also overfill. Water-soluble vitamins are
-        mostly not stored: a surplus is filtered out by the kidneys.
+        mostly not stored: the kidneys filter out most of a surplus.
+
+        That does not make every dose safe: high-dose **vitamin B6** pills,
+        taken for months, can damage nerves.
       `,
     },
     {
@@ -215,9 +218,9 @@ export default {
         - High doses of **vitamin A** in pregnancy can harm the developing
           baby.
 
-        A "natural" source is no protection: natural and synthetic forms
-        are the same molecules. Polar explorers have been poisoned by the
-        vitamin A in polar bear liver.
+        A "natural" source is no protection: what matters is the dose.
+        Polar explorers have been poisoned by the vitamin A in polar bear
+        liver.
       `,
       figure: {
         type: 'plot', height: 260, x: [0, 10], y: [0, 110], xStep: 1, yStep: 20, tickLabels: 'x',
@@ -238,7 +241,7 @@ export default {
         { text: 'In two large trials, beta-carotene pills raised the rate of lung cancer in smokers', correct: true },
         { text: 'Iron tablets can poison a small child who swallows a handful', correct: true },
         { text: 'High doses of vitamin A in pregnancy can harm the developing baby', correct: true },
-        { text: 'A vitamin from a natural source cannot be overdosed', why: 'Natural and synthetic forms are the same molecules. Polar explorers have been poisoned by the vitamin A in polar bear liver.' },
+        { text: 'A vitamin from a natural source cannot be overdosed', why: 'What matters is the dose, not the source. Polar explorers have been poisoned by the vitamin A in polar bear liver.' },
         { text: 'Extra vitamin C is stored up for the winter', why: 'Vitamin C is water-soluble. Beyond what the tissues can hold, the kidneys pass the surplus into the urine.' },
       ],
       explain: `
@@ -274,14 +277,14 @@ export default {
             One tablet contains **${amount(dose)} ${ref.unit}** of ${ref.name}.
             **What percentage of the reference value is that?**
 
-            (A dose of 30 against a reference of 20 would be
-            30 ÷ 20 = 1.5, which is 150%.)
+            (A dose of 30 against a reference of 25 would be
+            30 ÷ 25 = 1.2, which is 120%.)
           `,
           answer,
           unit: '%',
           wrong,
           hints: [`Divide ${amount(dose)} by ${ref.amount}.`, 'Then multiply by 100 to get a percentage.'],
-          explain: `${amount(dose)} ÷ ${ref.amount} = ${Math.round(times * 1000) / 1000}, which is **${grouped(answer)}%**. ${times > 3 ? 'Doses many times the reference are common on shop shelves. For most nutrients the surplus does no good; for a few it can do harm.' : times >= 1 ? 'A varied diet usually supplies the reference amount too, so a tablet like this adds to it.' : 'The rest would be expected to come from food.'}`,
+          explain: `${amount(dose)} ÷ ${ref.amount} = ${Math.round(times * 1000) / 1000}, which is **${grouped(answer)}%**. ${tab.key === 'folic' ? `The reference is for adults in general. Before and early in a pregnancy the advice is ${FOLIC_ACID_UG} µg a day, twice the reference.` : times > 3 ? 'Doses many times the reference are common on shop shelves. For most nutrients the surplus does no good; for a few it can do harm.' : times >= 1 ? 'A varied diet usually supplies the reference amount too, so a tablet like this adds to it.' : 'The rest would be expected to come from food.'}`,
         };
       },
     },
@@ -382,18 +385,16 @@ export default {
       type: 'choice',
       title: 'Vitamin C and colds',
       text: `
-        A famous claim: vitamin C prevents colds. It has been tested in
-        ${VITAMIN_C_COLDS.trials} trials with more than
-        ${grouped(Math.floor(VITAMIN_C_COLDS.people / 1000) * 1000)} people, who took
-        vitamin C or a dummy pill every day.
+        Rosa usually catches two colds a year, and each lasts about a week.
+        This year she plans to take vitamin C every day.
 
-        **What happened?**
+        **Going by the ${VITAMIN_C_COLDS.trials} trials, what should she expect?**
       `,
       options: [
-        { text: 'Just as many colds; each lasted slightly less long', correct: true },
-        { text: 'About half as many colds', why: 'Only in a few small trials of people under extreme physical strain, such as marathon runners. In the general population the number of colds did not change.' },
-        { text: 'No colds at all in the vitamin C groups', why: 'The vitamin C groups caught colds as often as everyone else.' },
-        { text: 'More colds with vitamin C', why: 'The number of colds was the same in both groups.' },
+        { text: 'Two colds, each about half a day shorter', correct: true },
+        { text: 'One cold instead of two', why: 'Fewer colds were seen only in a few small trials of people under extreme physical strain, such as marathon runners. In the general population the number of colds did not change.' },
+        { text: 'No colds at all', why: 'The vitamin C groups caught colds as often as everyone else.' },
+        { text: 'Two colds, each about half as long', why: 'Colds were about 8% shorter in adults. For a week-long cold that is roughly half a day.' },
       ],
       columns: 1,
       explain: `
@@ -500,7 +501,7 @@ export default {
     },
   ],
   recap: [
-    '**Vitamins** and **minerals** are needed in milligrams or micrograms, and each was discovered through the disease that appears without it.',
+    '**Vitamins** and **minerals** are needed in small amounts, mostly milligrams or micrograms, and going without one for long enough causes illness.',
     'Fat-soluble vitamins (A, D, E, K) are stored and can build up; water-soluble ones (C and the B group) are mostly not stored.',
     'Risk is a **U with a flat floor**: too little harms, enough is enough, and far too much harms again.',
     'Supplements are advised for particular people (folic acid around pregnancy, B12 for vegans, vitamin D with little sun). For well-fed adults, multivitamins have not been shown to prevent disease.',

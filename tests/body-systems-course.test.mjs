@@ -47,7 +47,7 @@ const tested = new Set();
 
 // Typed here from the verified notes, independently of helpers.js. Source and year beside each.
 const FACTS = {
-  cells: { low: 30, high: 37, bacteria: 38 },            // trillion. Sender, Fuchs & Milo, PLOS Biol 2016; Bianconi et al. 2013
+  cells: { man: [30, 36, 37], woman: [21, 28], bacteria: 38 },   // trillion. Sender, Fuchs & Milo, PLOS Biol 2016; Hatton et al., PNAS 2023; Bianconi et al. 2013
   sizesUm: { 'gut bacterium': 2, 'sperm cell': 5, 'red blood cell': 8, 'liver cell': 25, 'egg cell': 100 },   // textbook values
   lifeDays: { gut: 5, skin: 30, red: 120 },              // Sender & Milo, Nat Med 2021 (gut 3 to 5 days, red cells about 120 days)
   fatPerYear: 0.1,                                       // Spalding et al., Nature 2008
@@ -80,13 +80,6 @@ const FACTS = {
     kidneys: { ids: ['left-kidney', 'right-kidney'], says: /each side of the spine/ },
     intestines: { ids: ['intestines'], says: /lower abdomen/ },
     bladder: { ids: ['bladder'], says: /low in the pelvis/ },
-  },
-  // the parts that can be tapped on the labelled plate "Human anatomy", and the system each belongs to
-  plateSystems: {
-    brain: 'Nervous system', larynx: 'Respiratory system', 'right-lung': 'Respiratory system', 'left-lung': 'Respiratory system',
-    heart: 'Circulatory system', veins: 'Circulatory system', muscles: 'Muscles', liver: 'Digestive system', intestines: 'Digestive system',
-    'right-kidney': 'Urinary system', 'left-kidney': 'Urinary system', bladder: 'Urinary system',
-    'lymph-nodes': 'Immune and lymphatic system', spleen: 'Immune and lymphatic system', bone: 'Skeleton',
   },
   // On which half of a picture a part must lie. Seen from the front, the person's right is on the viewer's left
   // (x < 0.5): the liver and the right lung there, the stomach and the left lung on the other half. Seen from
@@ -227,7 +220,11 @@ test('course shape: seven lessons of 14 to 20 steps, each with a prediction, han
 });
 
 test('the helper tables agree with the independently typed facts', () => {
-  assert.deepEqual([H.CELL_COUNT.humanLow, H.CELL_COUNT.humanHigh, H.CELL_COUNT.bacteria], [FACTS.cells.low, FACTS.cells.high, FACTS.cells.bacteria]);
+  assert.equal(H.CELL_COUNT.bacteria, FACTS.cells.bacteria);
+  for (const who of ['man', 'woman']) {
+    const [low, high] = H.CELL_COUNT[who];
+    for (const count of FACTS.cells[who]) assert.ok(count >= low && count <= high, `${count} trillion cells in a ${who}`);
+  }
   for (const c of H.CELL_SIZES) {
     const key = Object.keys(FACTS.sizesUm).find((k) => c.name.includes(k));
     assert.ok(key, `size of ${c.name}`);
@@ -264,8 +261,9 @@ test('the helper tables agree with the independently typed facts', () => {
   assert.equal(H.BLOOD.volume, FACTS.heart.blood);
   for (const d of H.DONATIONS) {
     const pct = (d.ml / (d.litres * 1000)) * 100;
-    assert.ok(Math.abs(pct - Math.round(pct)) < 1e-9 && pct >= 7 && pct <= 9, `a donation of ${d.ml} mL from ${d.litres} L is a whole per cent under 10`);
+    assert.ok(Math.abs(pct - Math.round(pct)) < 1e-9 && pct >= 6 && pct <= 9, `a donation of ${d.ml} mL from ${d.litres} L is a whole per cent under 10`);
     assert.ok(d.ml >= 350 && d.ml <= 500, 'a realistic donation');
+    assert.ok([50, 60].includes(d.litres * 10), '1% of the blood is a round number of millilitres, so the sum can be done on paper');
   }
   // breathing
   assert.equal(H.BREATH.oxygenIn, FACTS.breath.oxygenIn);
@@ -345,10 +343,10 @@ test('every choice has exactly one correct option, no duplicates, and says why e
   // the fixed questions, against the facts
   const right = (lesson, id) => correctText(one(lesson, id));
   assert.match(right('cells-to-systems', 'hook'), /30 trillion/);
-  assert.equal(right('cells-to-systems', 'needs'), 'Oxygen');
+  assert.match(right('cells-to-systems', 'needs'), /only a few minutes' worth of oxygen/);
   assert.match(right('cells-to-systems', 'seven-years'), /some cells last days, others a lifetime/);
   assert.equal(right('heart-circulation', 'hook'), 'Only to the lungs');
-  assert.match(right('heart-circulation', 'why-thicker'), /much further, against much higher pressure/);
+  assert.match(right('heart-circulation', 'why-thicker'), /^The left must push against much higher pressure$/);
   assert.equal(right('heart-circulation', 'blue-blood'), 'Dark red');
   assert.match(right('heart-circulation', 'harvey'), /only towards the heart/);
   assert.match(right('blood', 'oxygen-carrier'), new RegExp(`About ${FACTS.blood.o2PerLitre} mL`));
@@ -359,8 +357,9 @@ test('every choice has exactly one correct option, no duplicates, and says why e
   assert.match(flat(raw('breathing', 'surface').text), new RegExp(`about \\*\\*${FACTS.breath.surface} square metres\\*\\*: the floor of a small flat`));
   assert.match(flat(raw('breathing', 'surface').text), new RegExp(`\\*\\*${FACTS.breath.sacs} million\\*\\* air sacs`));
   assert.match(right('breathing', 'drive'), /Carbon dioxide building up/);
-  assert.match(right('breathing', 'blackout'), /flushes out carbon dioxide/);
-  assert.match(right('breathing', 'airways-care'), /more coughing and more infections/);
+  assert.match(right('breathing', 'blackout'), /delays the urge to breathe/);
+  assert.match(flat(raw('breathing', 'blackout').explain), /adds almost no oxygen, but it washes out carbon dioxide, the signal that says "breathe"/);
+  assert.match(right('breathing', 'airways-care'), /^Mucus and germs stay in the lungs: more coughing, more infections$/);
   assert.equal(right('digestion', 'hook'), 'Slightly sweet');
   assert.match(right('digestion', 'swallow'), /flap folds over the top of the windpipe/);
   assert.match(right('digestion', 'intolerance'), /large intestine, where bacteria ferment it/);
@@ -421,10 +420,10 @@ test('sliders, fill-in sentences, sortings and matchings agree with the facts', 
   const pairs = (lesson, id) => Object.fromEntries(one(lesson, id).pairs);
   assert.deepEqual(pairs('digestion', 'enzymes'), FACTS.enzymes);
   const parts = pairs('blood', 'parts');
-  assert.match(parts['Red cells'], /oxygen/i);
-  assert.match(parts['White cells'], /germs/);
-  assert.match(parts.Platelets, /clot/);
-  assert.match(parts.Plasma, /Liquid/);
+  assert.deepEqual(Object.keys(parts), ['Plasma', 'Red cells', 'White cells', 'Platelets']);
+  for (const [part, re] of [['Plasma', /sugar/], ['Red cells', /oxygen/], ['White cells', /germs/], ['Platelets', /seal a paper cut/]]) {
+    assert.deepEqual(Object.keys(parts).filter((p) => re.test(parts[p])), [part], `only ${part} fits ${re}`);
+  }
   const shapes = pairs('cells-to-systems', 'shapes');
   assert.match(shapes['Red blood cell'], /no nucleus/);
   assert.match(shapes['Nerve cell'], /metre long/);
@@ -442,7 +441,7 @@ test('sliders, fill-in sentences, sortings and matchings agree with the facts', 
   // sortings
   const sorted = (lesson, id) => { const s = one(lesson, id); return s.items.map((it) => [it.text, s.buckets[it.bucket]]); };
   for (const [text, bucket] of sorted('heart-circulation', 'vessels')) {
-    const want = /away from the heart|Thick|pulse/.test(text) ? 'Arteries' : /one cell thick|oxygen leaves/.test(text) ? 'Capillaries' : 'Veins';
+    const want = /from the heart out|fingertip|Stretch/.test(text) ? 'Arteries' : /oxygen slip|single file/.test(text) ? 'Capillaries' : /back up|valves/.test(text) ? 'Veins' : null;
     assert.equal(bucket, want, text);
   }
   for (const [text, bucket] of sorted('energy', 'aerobic-vs')) {
@@ -499,54 +498,15 @@ test('lesson 1: the cell clock, and what is still original after seven years', (
   }
   assert.ok(ownShare('fat', days) < 0.5 && ownShare('fat', days) > 0.4, 'about half of the fat cells have been swapped, as the explanation says');
   assert.match(flat(seven.explain), /about half are swapped in seven years/);
-  // exploring the systems
-  const map = raw('cells-to-systems', 'systems-map');
-  const st = (seen) => ({ selected: seen[seen.length - 1] || null, seen, seenCount: seen.length });
-  assert.equal(map.check(st(map.solution.seen)), true);
-  assert.match(map.check(st([])), /0 parts so far/);
-  assert.match(map.check(st(['heart'])), /1 part so far\. Tap 5 more/);
-  // the parts are the ones the labelled plate names, each with its system (typed here, independently of the lesson)
-  const parts = map.widget.hotspots;
-  assert.equal(map.widget.type, 'photo');
-  assert.equal(map.widget.mode, 'explore');
-  assert.deepEqual(parts.map((p) => p.id).sort(), Object.keys(FACTS.plateSystems).sort());
-  for (const p of parts) {
-    const system = H.SYSTEMS.find((sy) => sy.name === FACTS.plateSystems[p.id]);
-    assert.ok(system, `${p.id}: a system of the course`);
-    const word = system.name.replace(/ system$/, '').toLowerCase();
-    assert.ok(p.note.toLowerCase().includes(word === 'muscles' ? 'the muscles move the body' : word), `${p.id}: the note names the ${system.name}: ${p.note}`);
-    assert.ok(map.widget.alt.toLowerCase().includes(p.label.toLowerCase().replace(/^voice box \(|\)$/g, '').replace(/^(right|left) /, '').replace(/^bone$/, 'skeleton')), `${p.label} is one of the printed names`);
-  }
-  const systemsOf = (seen) => new Set(seen.map((id) => FACTS.plateSystems[id]));
-  assert.equal(new Set(Object.values(FACTS.plateSystems)).size, 8, 'the plate shows parts of eight systems, as the text says');
-  assert.match(flat(map.text), /parts of \*\*eight\*\* of them/);
-  assert.match(map.check(st(['liver', 'intestines', 'left-kidney', 'bladder'])), /4 parts so far\. Tap 2 more/);
-  assert.equal(map.check(st(['liver', 'intestines', 'heart', 'veins', 'left-lung', 'larynx'])), true);
-  // six parts of only two systems are not enough: the airways and the urinary system have three parts each on the plate
-  assert.match(map.check(st(['larynx', 'right-lung', 'left-lung', 'right-kidney', 'left-kidney', 'bladder'])), /different system/);
-  // every choice of six parts: accepted exactly when they come from at least three systems
-  const ids = parts.map((p) => p.id);
-  let sixes = 0;
-  let refused = 0;
-  const choose = (from, picked) => {
-    if (picked.length === 6) {
-      sixes++;
-      const res = map.check(st(picked));
-      assert.equal(res === true, systemsOf(picked).size >= 3, picked.join(', '));
-      if (res !== true) { refused++; assert.match(res, /different system/); }
-      return;
-    }
-    for (let i = from; i < ids.length; i++) choose(i + 1, [...picked, ids[i]]);
-  };
-  choose(0, []);
-  assert.equal(sixes, 5005);
-  assert.equal(refused, 1);
   // only the oxygen supply fails within minutes: the model answer must not say that of every link
   const why = flat(raw('cells-to-systems', 'why-blood').model);
   assert.match(why, /If the oxygen stops, the cell is in trouble within minutes/);
   assert.ok(!/any link stops/.test(why));
   // the opening guess and the disclaimer facts
-  assert.match(flat(one('cells-to-systems', 'hook').explain), /between 30 and 37 trillion/);
+  assert.match(flat(one('cells-to-systems', 'hook').explain), new RegExp(`${H.CELL_COUNT.man.join(' to ')} trillion for a typical man and ${H.CELL_COUNT.woman.join(' to ')} trillion for a typical woman`));
+  // red cells have no mitochondria and use no oxygen: "every cell needs oxygen" would be false
+  assert.match(flat(raw('cells-to-systems', 'teach-needs').text), /almost all cells need .* red blood cells carry oxygen but use none of it themselves/);
+  assert.ok(!/every cell needs/i.test(lessons['cells-to-systems'].recap.join(' ').replace(/almost every cell needs/i, '')));
 });
 
 test('lesson 1: sizes of cells, organ systems and finding an organ on the body diagram', () => {
@@ -709,10 +669,11 @@ test('lesson 2: cardiac output, Harvey\'s sum and counting a pulse', () => {
     assert.equal(s.unit, 'litres');
     assert.ok(expected > 40 * FACTS.heart.blood, 'far more than the body holds: that is the argument');
     const slip = (re) => s.wrong.find((w) => re.test(w[1]))[0];
+    assert.ok(Number.isInteger(perMinute * 10) && Number(rate) % 10 === 0 && Number(ml) % 10 === 0, `${perMinute} litres a minute: one decimal at most, for a sum on paper`);
     near(slip(/in one minute\. An hour/), perMinute, 1e-9);
     near(slip(/answer in millilitres/), expected * 1000, 1e-6);
   });
-  assert.ok(n >= 12, `${n} variants`);
+  assert.equal(n, 9, `${n} variants`);
 
   n = eachVariant('heart-circulation', 'pulse', (s, text) => {
     const [count, seconds] = grab(/counts \*\*(\d+) beats in (\d+) seconds\*\*/, text).map(Number);
@@ -785,24 +746,39 @@ test('lesson 3: blood groups. The model and both generated steps follow the dono
   });
   assert.equal(recipients.size, 7, 'every group except AB+ is asked about');
 
+  // the other way round: one unit, and the patient who can be given it
+  const units = new Set();
+  const pairings = new Set();
+  const answers = new Set();
   const n = eachVariant('blood', 'can-give', (s, text) => {
-    const recipient = unshow(grab(/blood group \*\*(\S+?)\*\* needs red cells urgently/, text)[0]);
-    const safe = FACTS.donorsFor[recipient];
+    const unit = unshow(grab(/One unit of group \*\*(\S+?)\*\* red cells/, text)[0]);
+    assert.match(text, /no marker \(A, B or D\) that the patient lacks/, 'the rule stands in the question, which returns alone in review');
+    const safe = TYPES.filter((t) => FACTS.donorsFor[t].includes(unit));
     assert.equal(s.options.length, 4);
     const groups = s.options.map((o) => unshow(grab(/^Group (\S+)$/, o.text)[0]));
-    assert.equal(groups.filter((g) => safe.includes(g)).length, 1, `exactly one of ${groups.join(', ')} is safe for ${recipient}`);
+    assert.equal(new Set(groups).size, 4);
+    assert.ok(!groups.includes(unit), 'never the unit\'s own group');
+    assert.equal(groups.filter((g) => safe.includes(g)).length, 1, `exactly one of ${groups.join(', ')} can be given ${unit}`);
     assert.ok(safe.includes(unshow(correctText(s).replace('Group ', ''))));
     for (const [i, o] of s.options.entries()) {
       if (o.correct) continue;
       for (const m of ['A', 'B', 'D']) {
-        const clash = (m === 'D' ? groups[i].endsWith('+') && !recipient.endsWith('+') : groups[i].includes(m) && !recipient.includes(m));
+        const clash = (m === 'D' ? unit.endsWith('+') && !groups[i].endsWith('+') : unit.includes(m) && !groups[i].includes(m));
         assert.equal(o.why.includes(`${m} marker`), clash, `${m} in: ${o.why}`);
       }
     }
     const good = unshow(correctText(s).replace('Group ', ''));
-    assert.ok(/O-/.test(good) ? /none of the three markers/.test(flat(s.explain)) : /which the patient has too/.test(flat(s.explain)), flat(s.explain));
+    const carries = flat(s.explain).split('. ')[0];
+    for (const m of ['A', 'B', 'D']) assert.equal(carries.includes(`${m} marker`), m === 'D' ? unit.endsWith('+') : unit.includes(m), carries);
+    assert.ok(flat(s.explain).includes(`A group ${show(good)} patient has`), flat(s.explain));
+    units.add(unit);
+    pairings.add(`${unit} to ${good}`);
+    answers.add(good);
   });
-  assert.ok(n >= 7, `${n} variants`);
+  assert.equal(n, 6, `${n} units`);
+  assert.equal(pairings.size, 9, [...pairings].join(', '));
+  assert.deepEqual([...units].sort(), ['A+', 'A-', 'AB-', 'B+', 'B-', 'O+'], 'every unit that at least three groups must not be given, except AB+');
+  assert.ok(answers.size >= 4, `the answer varies: ${[...answers].join(', ')}`);
 
   // trying donors against a B+ patient
   const tryIt = raw('blood', 'groups-explore');
@@ -822,12 +798,12 @@ test('lesson 3: a donation as a share of the blood, and the photograph', () => {
     const [ml] = grab(/donates \*\*(\d+) mL\*\*/, text);
     const pct = (Number(ml) / (Number(litres) * 1000)) * 100;
     near(pct, Math.round(pct), 1e-9, 'a whole per cent:');
-    checkNumeric(s, Math.round(pct), { quotes: [`**${Math.round(pct)}%**`, 'under a tenth'] });
+    checkNumeric(s, Math.round(pct), { quotes: [`**${Math.round(pct)}%**`, 'under a tenth', `1% of ${grouped(Number(litres) * 1000)} mL is ${Number(litres) * 10} mL`] });
     assert.ok(pct < 10);
     assert.equal(s.unit, '%');
     assert.ok(!/\byour\b/.test(text), 'an example person, not the learner');
   });
-  assert.ok(n >= 7, `${n} variants`);
+  assert.ok(n >= 6, `${n} variants`);
   const photo = raw('blood', 'cells-photo');
   assert.equal(photo.check({ picked: 'platelet' }), true);
   assert.match(photo.check({ picked: 'red' }), /red blood cell/);
@@ -837,9 +813,9 @@ test('lesson 3: a donation as a share of the blood, and the photograph', () => {
   near(FACTS.blood.o2PerLitre / FACTS.blood.o2Dissolved, 70, 4, 'blood against plasma:');
   assert.match(flat(one('blood', 'oxygen-carrier').explain), /seventy times/);
   assert.match(flat(one('blood', 'red-cells').explain), /120 days/);
-  // Landsteiner 1901 (Nobel Prize 1930); platelets last 7 to 10 days; compatibility is checked, by test or by computer
-  assert.match(flat(raw('blood', 'rule').text), /Karl Landsteiner in 1901/);
-  assert.match(flat(raw('blood', 'rule').text), /checks that the patient's and the donor's blood are compatible/);
+  // platelets last 7 to 10 days; compatibility is checked, by test or by computer; anti-D forms only after contact with D
+  assert.match(flat(raw('blood', 'rule').text), /checks that the patient's and the donor's blood are compatible\. When an emergency leaves no time for that, O− is the safest choice/);
+  assert.match(flat(raw('blood', 'rule').text), /no ready-made antibody against it\? Because a person without D can start making one after meeting it/);
   assert.deepEqual(H.BLOOD.plateletLife, [7, 10]);
   assert.match(flat(raw('blood', 'clot').explain), /Platelets last only about a week/);
 });
@@ -1140,6 +1116,8 @@ test('lesson 6: an organ\'s share of resting power, and kilojoules against kiloc
     const kcal = toKcal ? expected : number(value);
     assert.ok(kcal >= range[0] && kcal <= range[1], `${kcal} kcal is plausible for ${food}`);
     near(kcal * 4.184, toKcal ? number(value) : expected, 0.005 * kcal * 4.184, 'against the exact factor 4.184:');
+    // by hand: from kJ to kcal, the label is 10, 20 or 30 times the worked 42 kJ
+    if (toKcal) assert.ok([10, 20, 30].includes(number(value) / 42), `${value} kJ is a round number of times 42`);
     ways.add(unit);
   });
   assert.ok(n >= 20 && ways.size === 2, `${n} variants`);
@@ -1260,6 +1238,10 @@ test('lesson 7: finding the kidneys, a day\'s filtering and the water budget', (
     const expected = (Number(ml) * 24 * 60) / 1000;
     assert.ok(Number(ml) >= 90 && Number(ml) <= FACTS.balance.filterMlMin, 'a healthy filtering rate');
     checkNumeric(s, expected, { tol: 1e-6, quotes: [`**${expected} litres a day**`, `${FACTS.balance.filterLDay} litres`] });
+    // by hand: ten times the worked 14.4 litres, and at most two more
+    const extra = Number(ml) / 10 - 10;
+    assert.ok([0, 1, 2].includes(extra), `${ml} mL is ten, eleven or twelve times 10 mL`);
+    near(144 + extra * 14.4, expected, 1e-9, 'built up from the example:');
   });
   assert.ok(n >= 4, `${n} variants`);
   n = eachVariant('kidneys-balance', 'taken-back', (s, text) => {
@@ -1342,13 +1324,19 @@ test('safety: the disclaimer, no personal health data, sober steps and plain red
     if (/drown|carbon monoxide|kept alive by a machine/i.test(text)) assert.equal(step.tone, 'sober', `${lesson}/${step.id} is about danger to life`);
   }
   // red flags are stated plainly
-  assert.match(flat(raw('blood', 'co').explain), /Get everyone into fresh air and call your emergency number/);
+  assert.match(flat(raw('blood', 'co').explain), /Get everyone out into fresh air, stay out, and call your emergency number/);
+  assert.match(flat(raw('blood', 'teach-clot').text), /pressure with a clean cloth .* will not stop is an emergency: call your emergency number/);
   assert.match(flat(raw('breathing', 'slows').explain), /severe difficulty breathing is an emergency: call your emergency number/);
   assert.match(flat(raw('breathing', 'blackout').explain), /never over-breathe before swimming underwater/);
   // nothing discourages care: advice to see someone is phrased as an invitation to ask
   assert.match(flat(raw('blood', 'anaemia').explain), /raise with a doctor/);
   assert.match(flat(raw('digestion', 'intolerance').explain), /tested \*before\* cutting out gluten/);
   assert.match(flat(raw('kidneys-balance', 'water').explain), /not a guide to how much to drink/);
+  // thirst is a good guide on an ordinary day only, not on the hot working day of the exercise (NIOSH)
+  assert.match(flat(raw('kidneys-balance', 'water').explain), /On an ordinary day \*\*thirst\*\* is a good guide for most healthy adults\. Older people and small children feel it less, and for hard work in great heat .* small, regular drinks/);
+  assert.match(flat(raw('digestion', 'transit').explain), /blood in the stool, or black stool, should be checked promptly/);
+  assert.match(flat(raw('energy', 'equation').explain), /Breathing harder on purpose does not speed this up/);
+  assert.match(flat(raw('breathing', 'altitude').text), /estimates this number.*On darker skin it can read too high/);
   assert.match(flat(raw('blood', 'anaemia').explain), /not to guess at or to treat on your own with iron tablets/);
   // the pulse note: when to ask, that a low rate alone is common in fit people, and the emergency line
   const pulseNote = flat(raw('heart-circulation', 'notice').text);
@@ -1363,7 +1351,9 @@ test('safety: the disclaimer, no personal health data, sober steps and plain red
   // choking is pointed to first aid; a core pushed out of range is an emergency; a transplant or dialysis is described plainly
   assert.match(flat(raw('digestion', 'swallow').explain), /cannot cough, speak or breathe needs help at once/);
   assert.match(flat(raw('kidneys-balance', 'dialysis').explain), /Wastes cross by diffusion, and gentle pressure draws off spare water/);
-  assert.match(flat(raw('kidneys-balance', 'dialysis').explain), /about four hours, typically three times a week/);
+  assert.match(flat(raw('kidneys-balance', 'dialysis').text), /Several times a week .* for some hours/);
+  assert.match(flat(raw('kidneys-balance', 'dialysis').explain), /A transplanted kidney does far more, but the person needs medicines every day/);
+  assert.match(flat(raw('kidneys-balance', 'dialysis').explain), /two simple tests, one of blood and one of urine\. People with diabetes or high blood pressure/);
   assert.match(flat(raw('kidneys-balance', 'dialysis').explain), /at least one adult in ten/);
   assert.match(flat(raw('blood', 'co').explain), /A carbon monoxide alarm is the reliable protection/);
   assert.ok(!/nearly empty/.test(flat(raw('blood', 'co').explain)));
@@ -1607,6 +1597,8 @@ test('teach before you ask: every lesson teaches before its first graded step, o
     const line = text('heart-circulation', 'teach-vessels').split('- **').find((l) => l.startsWith(`${kind}**`));
     for (const fact of H.VESSEL_FACTS) assert.equal(line.toLowerCase().includes(fact.text.toLowerCase()), fact.kind === k, `"${fact.text}" stands under ${kind} only`);
   }
+  // the question puts those facts to work and does not repeat the screen
+  for (const { text: line } of raw('heart-circulation', 'vessels').items) assert.ok(!text('heart-circulation', 'teach-vessels').toLowerCase().includes(line.toLowerCase()), `"${line}" is not copied from the teaching screen`);
   serves('heart-circulation', 'teach-output', ['harvey-sum', 'output'], ['100 × 50 mL = 5,000 mL, which is 5 litres', '5 litres × 60 = 300 litres', 'stroke volume', 'cardiac output']);
   assert.equal((100 * 50) / 1000, 5);
   assert.deepEqual([raw('heart-circulation', 'teach-output').figure.rate, raw('heart-circulation', 'teach-output').figure.stroke], [100, 50], 'the figure starts on the worked example');
@@ -1616,11 +1608,11 @@ test('teach before you ask: every lesson teaches before its first graded step, o
   // lesson 3: the parts, the red cell, the clot
   for (const p of H.BLOOD_PARTS) serves('blood', 'teach-parts', ['parts', 'cells-photo'], [`| **${p.part}** | ${p.job} |`]);
   serves('blood', 'teach-parts', 'cells-photo', ['bone marrow', 'A platelet is only a fragment, smaller than either cell']);
-  serves('blood', 'teach-haemoglobin', ['red-cells', 'anaemia', 'co'], ['iron', 'bone marrow', 'nucleus', `**${FACTS.blood.redLife} days**`, `${FACTS.blood.madePerSecond} million new ones every second`, `${H.BLOOD.haemPerCell} million`]);
+  serves('blood', 'teach-haemoglobin', ['red-cells', 'anaemia', 'co'], ['iron', 'bone marrow', 'nucleus', `**${FACTS.blood.redLife} days**`, `${FACTS.blood.madePerSecond} million new ones every second`, 'the iron is what holds the oxygen']);
   assert.ok(at('blood', 'cells-photo') < at('blood', 'teach-haemoglobin'), 'the named photograph comes after the question about it');
   for (const step of H.CLOT_STEPS) serves('blood', 'teach-clot', 'clot', [step]);
   assert.match(text('blood', 'teach-clot'), /1\. The cut vessel narrows.*2\. Platelets stick.*3\. Protein threads.*4\. The mesh traps/s);
-  assert.match(text('blood', 'donation-share'), /300 ÷ 6,000 = 0\.05, which is 5%/);
+  assert.match(text('blood', 'donation-share'), /1% is a hundredth, 60 mL, and 300 ÷ 60 = 5, so that is 5%/);
   assert.ok(!H.DONATIONS.some((d) => d.ml === 300), 'with numbers the generator cannot produce');
 
   // lesson 4: the airway, the bellows, the air sacs, the drive to breathe
@@ -1643,7 +1635,8 @@ test('teach before you ask: every lesson teaches before its first graded step, o
   serves('digestion', 'teach-tube', 'large', ['water and salts are taken back', 'ferment part of the fibre', 'vitamin K', 'nearly everything useful is absorbed']);
   assert.ok(at('digestion', 'journey') < at('digestion', 'teach-tube'), 'the rooms are named after the meal has been followed');
   for (const [enzyme, cuts] of H.ENZYME_PAIRS) serves('digestion', 'teach-enzymes', ['enzymes', 'intolerance'], [`| **${enzyme}** | ${cuts} |`]);
-  assert.match(text('digestion', 'swallow'), /a small flap, the \*\*epiglottis\*\*/);
+  assert.ok(!/flap|epiglottis/i.test(text('digestion', 'swallow')), 'the prompt does not give the flap away');
+  assert.match(flat(raw('digestion', 'swallow').explain), /a flap called the \*\*epiglottis\*\* folds down over the windpipe/);
   const throat = raw('digestion', 'swallow').figure;
   assert.ok(throat.type === 'photo' && throat.hotspots.some((h) => h.id === 'epiglottis' && h.label === 'Epiglottis'), 'the flap is named on the figure');
   assert.match(throat.alt, /larynx, the top of the windpipe, in front, and the oesophagus behind it/, 'the windpipe in front, the food pipe behind');
@@ -1666,17 +1659,19 @@ test('teach before you ask: every lesson teaches before its first graded step, o
   // "atp" was a guess; it is now reasoned from two figures in its prompt (about 0.1 kg, recharged hundreds of times)
   assert.ok(!one('energy', 'atp').mode && one('energy', 'atp').graded);
   assert.match(text('energy', 'atp'), /about a tenth of a kilogram of ATP at any moment.*recharged hundreds of times a day/s);
-  assert.match(text('energy', 'lactate'), /only 2 of about 30 ATP.*Within about an hour.*Very little of it is lost in the urine/s);
+  assert.match(text('energy', 'lactate'), /only 2 of about 30 ATP.*About an hour after hard exercise ends.*Very little of it is lost in the urine/s);
   assert.match(text('energy', 'organ-power'), /30% of 50 watts would be 50 × 30 ÷ 100 = 15 watts/);
   for (let seed = 1; seed <= 12; seed++) assert.match(text('energy', 'kj-kcal', seed), /so 10 kcal is about 42 kJ, and 84 kJ is about 20 kcal/);
   assert.ok(!H.LABEL_ENERGY.some(([kj, kcal]) => kcal === 10 || kcal === 20));
 
   // lesson 7: the responses, the kidneys, and the two loops named in a prompt
-  for (const r of H.TEMP_RESPONSES) serves('kidneys-balance', 'teach-effectors', 'effectors', [r.text]);
-  for (const [k, state] of ['Body too hot', 'Body too cold'].entries()) {
-    const line = text('kidneys-balance', 'teach-effectors').split('- **').find((l) => l.startsWith(`${state}**`));
-    for (const r of H.TEMP_RESPONSES) assert.equal(line.toLowerCase().includes(r.text.toLowerCase()), r.kind === k, `"${r.text}" stands under "${state}" only`);
-  }
+  serves('kidneys-balance', 'teach-effectors', 'effectors', [
+    '**Sweat** cools the skin', 'can widen, which brings warm blood to the surface', 'can narrow, which keeps the heat in',
+    '**Shivering** is muscle working', 'pulls each hair upright', 'traps a warm layer of air', 'moving somewhere else or changing your clothes',
+  ]);
+  // the sorting puts those mechanisms to work and does not repeat the screen
+  for (const r of H.TEMP_RESPONSES) assert.ok(!text('kidneys-balance', 'teach-effectors').toLowerCase().includes(r.text.toLowerCase()), `"${r.text}" is not copied from the teaching screen`);
+  assert.ok(!/too (hot|cold)/i.test(text('kidneys-balance', 'teach-effectors')), 'and the screen does not sort them');
   serves('kidneys-balance', 'teach-kidneys', ['kidney-where', 'filter-day', 'water', 'taken-back', 'steady', 'dialysis'], ['high at the back of the abdomen', 'each side of the spine', 'lowest ribs', '**filter**', '**takes back**', 'water and salt steady']);
   // the teaching picture shows and names both kidneys from behind; the question then turns the body round, and says so
   const kidneys = raw('kidneys-balance', 'teach-kidneys').figure;

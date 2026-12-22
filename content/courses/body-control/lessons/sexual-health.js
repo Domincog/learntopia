@@ -31,12 +31,14 @@ export default {
       `,
       min: 0, max: 100, step: 5, start: 50, answer: none.typical, tolerance: 5,
       explain: `
-        About **${none.typical} in 100**. Human fertility is high when nothing is done
-        about it.
+        About **${none.typical} in 100**. Every method of contraception is measured
+        against that figure, in the same way: of 100 couples relying on
+        it for a year, how many have a pregnancy?
 
-        Every method of contraception is measured against that figure, in
-        the same way: of 100 couples relying on it for a year, how many
-        have a pregnancy?
+        The chance of a pregnancy falls with age, especially as a woman
+        moves through her thirties. A couple who want one and have none
+        after a year of trying (six months if she is 35 or over) can ask
+        a doctor.
       `,
     },
     {
@@ -135,9 +137,12 @@ export default {
         In a 22-day cycle ovulation is on about day 8, so the window runs
         from about day 3 to day 8, and day 7 is inside it. Since cycle
         length varies from month to month, and nobody knows this month's
-        length in advance, counting days is unreliable: with typical use,
-        between ${FERTILITY.fabTypical[0]} and ${FERTILITY.fabTypical[1]} in 100 couples relying on "fertility awareness"
-        methods have a pregnancy within a year, depending on the method.
+        length in advance, counting days alone is unreliable.
+
+        With typical use, between ${FERTILITY.fabTypical[0]} and ${FERTILITY.fabTypical[1]} in 100 couples relying on
+        "fertility awareness" methods have a pregnancy within a year. The
+        lowest figure belongs to a method that also tracks body
+        temperature and other signs every day.
       `,
     },
     {
@@ -276,7 +281,9 @@ export default {
 
         A diaphragm is a soft dome that covers the entrance of the uterus.
         The copper IUD has no hormones and is not a barrier: copper stops
-        sperm from working. Withdrawal is a behaviour, not a device or a
+        sperm from working. There is also a hormonal IUD, which releases a
+        hormone inside the uterus instead. Withdrawal means pulling the
+        penis out before ejaculation: a behaviour, not a device or a
         medicine.
       `,
     },
@@ -298,10 +305,11 @@ export default {
         as stopping ovulation, they thicken the mucus at the entrance of
         the uterus.
 
-        There is also **emergency contraception**: pills, or a copper IUD
-        fitted by a clinician, that can prevent most pregnancies if used
-        within ${FERTILITY.ecDays} days after unprotected sex. Sooner is better. It
-        prevents a pregnancy from starting; it does not end one.
+        There is also **emergency contraception**: pills (some approved
+        only for the first 3 days), or a copper IUD fitted by a
+        clinician, that can prevent most pregnancies if used within
+        ${FERTILITY.ecDays} days after unprotected sex. Sooner is better. It prevents a
+        pregnancy from starting; it does not end one.
       `,
     },
     {
@@ -317,14 +325,18 @@ export default {
         { text: 'Condoms', correct: true },
         { text: 'The pill', why: 'The pill changes hormones. It does nothing to stop microbes passing from one person to another.' },
         { text: 'The implant or the IUD', why: 'Both are excellent at preventing pregnancy, and neither is a barrier to microbes.' },
-        { text: 'All of them, a little', why: 'Only a physical barrier between two people reduces the passing of infections.' },
+        { text: 'All of them, a little', why: 'The others act on eggs or sperm, not on microbes. Of these methods, only condoms keep microbes from passing.' },
       ],
       explain: `
-        Only **condoms** (external or internal) do both jobs, because they
-        are a barrier. They greatly reduce the risk of infections,
-        including HIV, though not to zero. That is why condoms are often
-        used together with a second method: one mainly for pregnancy, one
-        for infection.
+        Only **condoms** (external or internal) do both jobs: they keep
+        microbes as well as sperm from passing. (A diaphragm is made to
+        stop sperm, not microbes.) Condoms greatly reduce the risk of
+        many infections, including HIV, but protect less well against
+        those passed by skin contact, such as herpes and syphilis.
+
+        Some other methods prevent pregnancy better, so condoms are often
+        used together with one of them: one mainly for pregnancy, one for
+        infection.
       `,
     },
     {
@@ -335,7 +347,7 @@ export default {
       text: `
         Sexually transmitted infections (STIs) are common, and nothing to
         be ashamed of. One contact with one person who has an infection
-        is enough.
+        can be enough.
 
         - **Many are silent.** Chlamydia, for example, causes no symptoms
           in most people who have it. A test is the only way to know.

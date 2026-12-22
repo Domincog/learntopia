@@ -129,7 +129,7 @@ export default {
         **Apart from the taste, what has the fermentation done for keeping the food?**
       `,
       options: [
-        { text: `It has moved the milk across the ${LINE} line, into the acid group, where many harmful bacteria cannot grow`, correct: true },
+        { text: `It has taken the milk below pH ${LINE}, where many harmful bacteria cannot grow`, correct: true },
         { text: 'It has made the food sterile: yoghurt contains no living microbes', why: 'Yoghurt is full of living bacteria: the ones that made the acid. They are harmless, and their acid is what protects the food.' },
         { text: 'Nothing: fermenting changes only the flavour', why: `The pH has dropped from about 6.5 to about 4.1, which is below ${LINE}. That changes what can grow.` },
         { text: 'It has removed the water that microbes need', why: 'Yoghurt is still mostly water, and its water activity is high. The protection here comes from acid, not dryness.' },
@@ -160,20 +160,20 @@ export default {
       id: 'heat-trade',
       type: 'choice',
       review: true,
-      title: 'Cooler means longer',
+      title: 'A tank at 68 °C',
       text: `
-        A large dairy pasteurises milk by holding it at 72 °C for 15 seconds. A small cheese maker has a simple tank that holds milk at 63 °C.
+        Two ways of pasteurising milk count as equal: **${SLOW.c} °C for ${SLOW.time}**, or **${FAST.c} °C for ${FAST.time}**.
 
-        **To kill as many microbes as the large dairy does, how long must the milk be held at 63 °C?**
+        Suppose a tank holds the milk at **68 °C**. **How long would it need to kill as many microbes?**
       `,
       shuffle: false,
       options: [
-        { text: 'Less than 15 seconds', why: 'A lower temperature kills more slowly, so it needs more time, not less.' },
-        { text: '15 seconds, the same', why: 'The same time at a lower temperature kills fewer microbes. Time has to make up for the missing heat.' },
-        { text: 'Much longer than 15 seconds', correct: true },
-        { text: 'It cannot be done at 63 °C', why: 'It can: a lower temperature works if it is held for long enough. Dairies have done it this way for a century.' },
+        { text: 'Less than 15 seconds', why: '68 °C is cooler than 72 °C. A lower temperature kills more slowly, so it needs more time, not less.' },
+        { text: '15 seconds, the same as at 72 °C', why: 'The same time at a lower temperature kills fewer microbes. Time has to make up for the missing heat.' },
+        { text: 'Between 15 seconds and 30 minutes', correct: true },
+        { text: 'Longer than 30 minutes', why: 'That is longer than 63 °C needs, and 68 °C is hotter than 63 °C.' },
       ],
-      explain: 'Heat and time trade against each other. At 63 °C the standard holding time for milk is 30 minutes: 120 times as long as the 15 seconds needed at 72 °C.',
+      explain: '68 °C lies between the two, so its time does too. Heat and time trade against each other: cooler means longer, hotter means shorter. A real dairy does not guess the time in between: it uses a treatment its food authority accepts.',
     },
     {
       id: 'teach-levels',
@@ -202,9 +202,9 @@ export default {
         ['Fresh milk, to be sold chilled', 'Pasteurise: mild heat that kills growing pathogens'],
         ['Sweetcorn (low-acid), for a tin that keeps for years', `Heat the sealed tin to about ${RETORT_C} °C under pressure`],
         ['Gherkins in vinegar (acid), for a jar kept in a cupboard', 'Heat the sealed jar to about boiling: the acid holds back any spores'],
-        ['Cabbage, to become sauerkraut', 'No heat: let harmless bacteria make acid'],
+        ['Cabbage, to become sauerkraut', 'No heat: add salt, and let harmless bacteria make acid'],
       ],
-      explain: `The acidity decides. A low-acid food that must keep at room temperature needs ${RETORT_C} °C, because nothing else in it would stop spores growing. An acid food needs only about boiling. Milk sold chilled is only pasteurised, and the cold does the rest. Sauerkraut is preserved by the acid its own bacteria make.`,
+      explain: `The acidity decides. A low-acid food that must keep at room temperature needs ${RETORT_C} °C, because nothing else in it would stop spores growing. An acid food needs only about boiling. Milk sold chilled is only pasteurised, and the cold does the rest. Sauerkraut is preserved by salt and by the acid its own bacteria make.`,
     },
     {
       id: 'teach-botulism',
@@ -216,7 +216,8 @@ export default {
 
         Factory tins are very rarely the cause. Most cases come from food bottled, canned or preserved at home.
 
-        - Food agencies publish **tested procedures** for home preserving. They must be followed exactly. This course does not teach them.
+        - For home preserving, follow a food agency's **tested procedure** exactly. This course does not teach one.
+        - **Home-made oil with garlic or herbs in it** carries the same risk. The US CDC says to keep it in the fridge and throw it away after 4 days.
         - A tin or jar that **bulges or leaks** is thrown away unopened. Never taste food to check it.
         - **No honey for babies under ${BOTULISM.honeyMonths} months**: honey can carry spores that grow in a baby's gut.
 
@@ -252,7 +253,7 @@ export default {
         - **A freezer**, at about −18 °C (18 degrees below the freezing point of water), stops growth completely. But it kills very few microbes. When the food thaws, they carry on from where they stopped.
 
         :::example Worked example: the clock that pauses
-        A stew stands in a warm kitchen for 1 hour, is frozen for a month, then thaws on the worktop for 2 hours. Its microbes have had 1 + 2 = **3 hours** of growing time. The month in the freezer neither adds to that nor takes anything away.
+        A stew stands in a warm kitchen for 1 hour, is frozen for a month, then thaws on the worktop for 2 hours. Its microbes have had 1 + 2 = **3 hours** of growing time. The month in the freezer neither adds to that nor takes anything away. Three hours is over the 2 hours that the World Health Organization advises as the most, so this stew should be thrown away.
         :::
       `,
       figure: temperatureBands(),
@@ -306,12 +307,12 @@ export default {
         **Which change would do that?**
       `,
       options: [
-        { text: `Seal it and heat it to about ${RETORT_C} °C under pressure, using a tested process`, correct: true },
+        { text: `Seal it and heat it under pressure to about ${RETORT_C} °C`, correct: true },
         { text: 'Pasteurise it for twice as long', why: 'Pasteurising kills growing microbes, however long it lasts. Spores survive it, and in a low-acid soup at room temperature they can grow.' },
         { text: 'Pack it without any air', why: '*Clostridium botulinum* grows without air. A low-acid food, sealed away from air at room temperature, is exactly the situation to avoid.' },
         { text: 'Freeze it first, then sell it from the shelf', why: 'Freezing kills very few microbes. Once thawed on the shelf, they would carry on growing.' },
       ],
-      explain: `At pH 6 the soup is a low-acid food, so nothing in it holds back spores at room temperature. They have to be destroyed, and that takes about ${RETORT_C} °C under pressure. The other route would be to change the food itself: enough acid to bring it to pH ${LINE} or lower, after which heating to about boiling would do.`,
+      explain: `At pH 6 the soup is a low-acid food, so nothing in it holds back spores at room temperature. They have to be destroyed, and that takes about ${RETORT_C} °C under pressure, in a tested process. The other route would be to change the food itself: enough acid to bring it to pH ${LINE} or lower, after which heating to about boiling would do.`,
     },
   ],
   recap: [

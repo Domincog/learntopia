@@ -56,7 +56,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: `Under the liquid, its surface could not get hotter than about ${BROWNING.boil} °C`, correct: true },
+        { text: `In the stock it stayed at ${BROWNING.boil} °C or below`, correct: true },
         { text: 'It was not cooked for long enough', why: `Time is not what is missing: two more hours in the stock would leave it just as grey. Wet food cannot pass the boiling point of water, and browning needs roughly ${BROWNING.maillard} °C.` },
         { text: 'The stock washed the brown colour off', why: `There was never any brown colour to wash off. Browning needs a surface at roughly ${BROWNING.maillard} °C, and meat under liquid stays at about ${BROWNING.boil} °C.` },
         { text: 'Beef has no sugar in it to react', why: 'Meat holds a little sugar, enough to brown well in a hot pan, as the second cook showed. The first pot was simply never hot enough.' },

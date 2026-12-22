@@ -227,6 +227,7 @@ test('reading-the-pack/per-100: the amount in a serving scaled to 100 g', () => 
     assert.ok(close(step.answer, (x * 100) / serving, 1e-6), `${x} × 100 ÷ ${serving} = ${(x * 100) / serving}, not ${step.answer}`);
     assert.ok(oneDecimal(step.answer), 'one decimal place at most');
     assert.ok(step.answer < 65, 'under 65 g per 100 g');
+    if (serving === 40) assert.ok(x % 2 === 0 && Number.isInteger(step.answer), 'two and a half servings of an even number of grams: a whole answer');
     assert.equal(step.unit, 'g per 100 g');
   });
 });
@@ -238,6 +239,9 @@ test('reading-the-pack/percent-ref: a serving as a percentage of an invented ref
     assert.ok(/made-up country/.test(step.text), 'the reference is said to be made up');
     assert.ok(close(step.answer, (x / ref) * 100, 1e-6), `${x} ÷ ${ref} = ${(x / ref) * 100}%, not ${step.answer}`);
     assert.ok(Number.isInteger(step.answer) && step.answer >= 5 && step.answer <= 25, 'a whole percentage from 5 to 25');
+    assert.ok(Number.isInteger(x), 'a whole number of grams');
+    assert.ok(ref === 25 || x % (ref / 20) === 0, 'a whole number of lots of 5%, or a reference that goes into 100 four times');
+    assert.notEqual(step.answer, 10, 'not the worked example again');
     assert.equal(step.unit, '%');
   });
 });
@@ -266,6 +270,7 @@ test('kitchen-to-factory/scale-recipe: the table adds up to 100% and the answer 
     assert.ok(row, `"${asks[1]}" is a row of the table`);
     assert.ok(close(step.answer, (row[1] * batch) / 100, 1e-6), `${row[1]}% of ${batch} kg is ${(row[1] * batch) / 100}, not ${step.answer}`);
     assert.ok(oneDecimal(step.answer));
+    assert.ok([0.2, 0.5, 2, 4].includes(batch / 100), '1% of the batch is easy to multiply by');
     assert.equal(step.unit, 'kg');
   }, 20);
 });
@@ -277,6 +282,7 @@ test('kitchen-to-factory/yield: what came out as a percentage of what went in', 
     assert.ok(came < went, 'less comes out than went in');
     assert.ok(close(step.answer, (came / went) * 100, 1e-6), `${came} ÷ ${went} = ${(came / went) * 100}%, not ${step.answer}`);
     assert.ok(Number.isInteger(step.answer) && step.answer >= 70 && step.answer <= 95);
+    assert.ok([20, 50, 200].includes(went), 'one short step from 100 kg');
     assert.equal(step.unit, '%');
   });
 });
@@ -291,6 +297,7 @@ test('the worked examples on the teaching screens are right', () => {
   assert.ok(close(8.4 * 10, 84) && close(8.4 * 2.5, 21));
   const percent = visible(fixed('reading-the-pack', 'teach-percent'));
   assert.ok(percent.includes('8 ÷ 80 = 0.1') && percent.includes('**10%**'));
+  assert.ok(percent.includes('28 g, which is 8 + 8 + 8 + 4 g, would be 10 + 10 + 10 + 5 = **35%**') && close(28 / 80, 0.35));
   const weigh = visible(fixed('kitchen-to-factory', 'teach-weigh'));
   assert.ok(weigh.includes('5 × 120 = **600 g**') && weigh.includes('5 × 144 = **720 g**') && weigh.includes('24 × 5 = **120 g**'));
   assert.equal(720 - 600, 24 * 5);
@@ -298,7 +305,7 @@ test('the worked examples on the teaching screens are right', () => {
   assert.ok(scale.includes('80 ÷ 100 = **0.8 kg**') && scale.includes('15 × 0.8 = **12 kg**'));
   assert.ok(close(15 * 0.8, 12));
   const yields = visible(fixed('kitchen-to-factory', 'teach-yield'));
-  assert.ok(yields.includes('43 ÷ 50 = 0.86') && yields.includes('**86%**') && yields.includes('**14%**') && yields.includes('7 kg'));
+  assert.ok(yields.includes('43 kg out of 50 kg is the same share as 86 kg out of 100 kg') && yields.includes('43 ÷ 50 = 0.86') && yields.includes('**86%**') && yields.includes('**14%**') && yields.includes('7 kg'));
   assert.ok(close(43 / 50, 0.86) && 50 - 43 === 7);
   // the invented tasting test of lesson 8: accepted at month 10, rejected at month 12, and 8 months is the only choice before the first failure
   const margin = fixed('shelf-life', 'margin');
@@ -323,11 +330,12 @@ const FACTS = {
   },
   peanut: { doseMg: 2, reactPer100: 5, kernelMg: [500, 800] },              // FAO/WHO 2022; FARRP
   hidden: { Whey: 'Milk', Casein: 'Milk', Tahini: 'Sesame', Albumen: 'Egg', Semolina: 'Wheat' },
-  waste: { billionTonnes: 1.05, year: 2022, householdShare: 60, shareOfFood: 19, euDateShare: 10, euStudyYear: 2018 },   // UNEP 2024; European Commission 2018
+  waste: { euDateShare: 10, euStudyYear: 2018 },   // European Commission 2018
   referenceEU: { energyKcal: 2000, fat: 70, saturates: 20, carb: 260, sugars: 90, protein: 50, salt: 6 },   // Regulation (EU) No 1169/2011, Annex XIII
   referenceUS: { energyKcal: 2000, fat: 78, saturatedFat: 20, carb: 275, addedSugars: 50, fibre: 28, protein: 50, sodiumMg: 2300 },   // FDA Daily Values, 2016 rule
   fibre: { euSource: 3, euHigh: 6, usGood: 2.8, usHigh: 5.6 },             // Regulation (EC) No 1924/2006; 21 CFR 101.54 with a Daily Value of 28 g
   frontOfPack: { 'Traffic lights': 2013, 'Nutri-Score': 2017, 'Health Star Rating': 2014 },
+  frontRequired: { Chile: 2016, Canada: 2026 },                             // Harvard Nutrition Source; Health Canada (in force 1 January 2026)
   flour: { spooned: 120, dipped: 142, spread: 20 },                         // King Arthur Baking; America's Test Kitchen
   eNumbers: { Preservative: ['E220'], Antioxidant: ['E300', 'E306'], Emulsifier: ['E322'], Thickener: ['E440', 'E415'] },
   // other countries' label references for the same nutrients, which the invented ones must avoid too (Canada, Australia and New Zealand, Codex)
@@ -356,7 +364,13 @@ test('allergen facts: the two legal lists, the reference dose and the hidden sou
   for (const it of sort.items) assert.ok(shown.includes(it.text), 'every item is on the screen');
   // the items sorted as "EU and UK only" are exactly the five that the US list lacks
   const euOnly = sort.items.filter((it) => /14|EU|only/i.test(sort.buckets[it.bucket]) && !/both/i.test(sort.buckets[it.bucket])).map((it) => it.text.toLowerCase());
-  for (const name of euOnly) assert.ok(FACTS.allergens.euExtra.some((x) => name.includes(x.replace(/s$/, ''))), `${name} is not on the US list`);
+  // (squid is a mollusc, and the question says so)
+  const group = (name) => name.replace('squid', 'mollusc');
+  assert.ok(shown.includes('molluscs (such as mussels and squid)') && shown.includes('crustaceans (such as prawns)'), 'the two group names carry an example');
+  assert.deepEqual(euOnly, ['squid rings', 'celery salt']);
+  for (const name of euOnly) assert.ok(FACTS.allergens.euExtra.some((x) => group(name).includes(x.replace(/s$/, ''))), `${name} is not on the US list`);
+  const both = sort.items.filter((it) => /both/i.test(sort.buckets[it.bucket])).map((it) => it.text);
+  assert.deepEqual(both, ['Prawn crackers', 'Almond flour', 'Soy sauce'], 'crustaceans, tree nuts and soya are on both lists');
   const seen = new Set();
   for (let seed = 1; seed <= SEEDS; seed++) {
     const step = fixed('allergens', 'match-hidden', seed);
@@ -382,8 +396,8 @@ test('shelf-life facts: the rule of thumb, the waste figures and the date words'
   assert.ok(/none in federal law/.test(H.DATE_WORDS[3].safety) && /infant formula/.test(H.DATE_WORDS[3].safety));
   assert.ok(/90 days/.test(H.DATE_WORDS[2].quality));
   const text = lessonText('shelf-life');
-  assert.ok(text.includes('1.05 billion tonnes') && text.includes('2022') && text.includes('60%') && text.includes('up to 10%'));
-  assert.ok(text.includes('UN Environment Programme') && text.includes('European Commission study (2018)'), 'the sources are named where the number is the point');
+  assert.ok(text.includes('up to 10%'));
+  assert.ok(text.includes('European Commission study (2018)'), 'the source is named where the number is the point');
   // every row of the country table is on the ungraded screen
   const wording = visible(fixed('shelf-life', 'teach-wording'));
   for (const d of H.DATE_WORDS) assert.ok(wording.includes(d.where) && wording.includes(d.safety) && wording.includes(d.quality));
@@ -410,8 +424,12 @@ test('label facts: the example product, reference amounts, claim thresholds, sch
   assert.equal(H.ADDITIVES.length, Object.keys(FACTS.eNumbers).length);
 
   const claims = visible(fixed('reading-the-pack', 'teach-claims'));
-  assert.ok(claims.includes('at least 3 g of fibre per 100 g') && claims.includes('at least 6 g per 100 g'));
-  assert.ok(claims.includes('2.8 g to 5.3 g per serving') && claims.includes('at least 5.6 g per serving'));
+  assert.ok(claims.includes(`"high fibre" needs at least ${FACTS.fibre.euHigh} g of fibre in 100 g`));
+  const front = visible(fixed('reading-the-pack', 'teach-front'));
+  for (const [where, since] of Object.entries(FACTS.frontRequired)) assert.ok(front.includes(`${where} (since ${since})`), `${where} requires a symbol since ${since}`);
+  // the label follows the rule it teaches: every seed or grain named in the product's name carries a percentage
+  assert.ok(visible(fixed('reading-the-pack', 'teach-label')).includes('Baked oat clusters with seeds\n'));
+  for (const x of c.ingredients.filter((i) => /^oat|seeds/.test(i))) assert.match(x, /\(\d+%\)/);
   const percent = visible(fixed('reading-the-pack', 'teach-percent'));
   assert.ok(percent.includes('| Fat | 70 g | 78 g |') && percent.includes('2,000 kcal'));
   // the additive match agrees with the table of jobs
@@ -475,6 +493,9 @@ test('steps about anaphylaxis, the emergency number, a threat to life or a death
   // the emergency step sends the learner to the emergency number, and nothing teaches injection technique
   const emergency = fixed('allergens', 'emergency');
   assert.ok(/emergency number/.test(emergency.options.find((o) => o.correct).text));
+  // the position: lying down, or sitting up if breathing is hard, and no walking about (NHS)
+  assert.match(emergency.explain, /lies down, or sits up if breathing is hard, and does not walk about/);
+  assert.match(visible(fixed('allergens', 'teach-anaphylaxis')), /lies down\*\*, or sits up if breathing is hard, and does not stand or walk about/);
   assert.ok(!/\b(thigh|needle|hold for|seconds|click)\b/i.test(lessonText('allergens')), 'no injection technique');
 });
 
@@ -502,7 +523,7 @@ test('country rules stay out of graded answers', () => {
   }
   assert.deepEqual(named.sort(), Object.keys(allowed).sort());
   // and the screens that do carry country rules are teaching screens that name the country
-  for (const [id, stepId, names] of [['allergens', 'teach-lists', ['United States', 'EU and UK']], ['shelf-life', 'teach-wording', ['Canada', 'United States']], ['reading-the-pack', 'teach-percent', ['EU and UK', 'US Daily Value']], ['reading-the-pack', 'teach-claims', ['EU (2006', 'United States']], ['reading-the-pack', 'teach-front', ['United Kingdom', 'France', 'Australia and New Zealand']]]) {
+  for (const [id, stepId, names] of [['allergens', 'teach-lists', ['United States', 'EU and UK']], ['shelf-life', 'teach-wording', ['Canada', 'United States']], ['reading-the-pack', 'teach-percent', ['EU and UK', 'US Daily Value']], ['reading-the-pack', 'teach-claims', ['In the EU', 'United States']], ['reading-the-pack', 'teach-front', ['United Kingdom', 'France', 'Australia and New Zealand', 'Chile', 'Canada']]]) {
     const raw = stepOf(id, stepId);
     assert.equal(raw.type, 'info');
     for (const name of names) assert.ok(visible(fixed(id, stepId)).includes(name), `${id}/${stepId} names ${name}`);

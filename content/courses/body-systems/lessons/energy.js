@@ -91,8 +91,8 @@ export default {
       type: 'info',
       title: 'Burning without a flame',
       text: `
-        Blood brings every cell **sugar** from the gut and **oxygen** from the lungs.
-        The cell takes the sugar apart with the oxygen, a little at a time, and keeps
+        Blood brings your cells **sugar** from the gut and **oxygen** from the lungs.
+        A cell takes the sugar apart with the oxygen, a little at a time, and keeps
         the **energy** that is set free.
 
         What is left of the sugar's atoms is **carbon dioxide** and **water**. The blood
@@ -113,16 +113,16 @@ export default {
         You already know both ends of it. Blood brings your cells **sugar** from the gut and
         **oxygen** from the lungs, and carries away what you breathe out.
 
-        **Complete the reaction that every cell runs.**
+        **Complete the reaction that powers nearly all your cells.**
       `,
       template: 'sugar + [[nitrogen|*oxygen|water]] → [[oxygen|lactate|*carbon dioxide]] + water + [[*energy|protein|fat]]',
       explain: `
-        **Sugar + oxygen → carbon dioxide + water + energy.** This is **respiration**, and
-        it is why you have lungs and a heart at all: to bring in the oxygen and take away the
-        carbon dioxide.
+        **Sugar + oxygen → carbon dioxide + water + energy.** This is **respiration**.
 
         Fat is burned in the same way. Its carbon atoms leave as carbon dioxide: the answer
-        to the puzzle of the vanishing fat.
+        to the puzzle of the vanishing fat. Breathing harder on purpose does not speed this up:
+        cells make carbon dioxide only as fast as they use energy, and over-breathing can make
+        you dizzy or faint.
       `,
     },
     {
@@ -191,7 +191,7 @@ export default {
         maxWidth: 480,
       }),
       options: [
-        { text: 'Folding packs a much larger working surface into a small space', correct: true },
+        { text: 'Folding makes room for a larger working surface', correct: true },
         { text: 'The folds stir the contents, like paddles', why: 'The folds do not move. They matter because of their area: the ATP-making machinery is built into the membrane itself.' },
         { text: 'The folds are fuel waiting to be burned', why: 'The fuel arrives dissolved, from outside. The folds are the workbench, not the wood.' },
       ],
@@ -296,7 +296,7 @@ export default {
         **Lactate** (often called lactic acid) has a bad reputation. Here is the evidence.
 
         - The lactate left from a sugar molecule still holds most of its energy: only ${ENERGY.atpWithoutOxygen} of about ${ENERGY.atpWithOxygen} ATP have been taken out.
-        - Within about an hour of hard exercise, the lactate in the blood is back to its resting level.
+        - About an hour after hard exercise ends, the lactate in the blood is back to its resting level.
         - Very little of it is lost in the urine.
 
         **Which statement fits the evidence?**
@@ -373,6 +373,7 @@ export default {
         around ${ENERGY.restingWatts} watts. Most of the energy people use in a day is spent this way.
 
         **Drag the bars to show what share of that resting energy you think each of these uses.**
+        (The rest of the body uses some too, so the five need not add up to 100%.)
       `,
       widget: {
         type: 'bars', adjust: true, step: 5, yMax: 40, yStep: 10, unit: '%', yLabel: 'share of resting energy',
@@ -434,9 +435,10 @@ export default {
       type: 'numeric',
       review: true,
       gen: (rng) => {
-        const { food, kcal: fits } = rng.pick(LABEL_FOODS);
-        const [kj, kcal] = rng.pick(LABEL_ENERGY.filter((pair) => fits.includes(pair[1])));
         const toKcal = rng.bool(0.5);
+        const { food, kcal: fits } = rng.pick(LABEL_FOODS);
+        // from kJ to kcal only whole hundreds: 420, 840 and 1,260 kJ are 10, 20 and 30 times 42
+        const [kj, kcal] = rng.pick(LABEL_ENERGY.filter((pair) => fits.includes(pair[1]) && (!toKcal || pair[1] % 100 === 0)));
         return {
           text: toKcal
             ? `
@@ -458,9 +460,9 @@ export default {
           wrong: toKcal
             ? [[Math.round(kj * ENERGY.kjPerKcal), `A kilocalorie is the bigger unit, so the number of kilocalories is smaller. Divide by ${ENERGY.kjPerKcal}.`]]
             : [[Math.round((kcal / ENERGY.kjPerKcal) * 10) / 10, `A kilojoule is the smaller unit, so the number of kilojoules is bigger. Multiply by ${ENERGY.kjPerKcal}.`]],
-          hints: [toKcal ? `Each kilocalorie is ${ENERGY.kjPerKcal} kJ, so divide the kilojoules by ${ENERGY.kjPerKcal}.` : `Each kilocalorie is ${ENERGY.kjPerKcal} kJ, so multiply the kilocalories by ${ENERGY.kjPerKcal}.`],
+          hints: [toKcal ? `42 kJ is 10 kcal. How many times does 42 go into ${grouped(kj)}? Each time is worth 10 kcal.` : `Each kilocalorie is ${ENERGY.kjPerKcal} kJ, so 50 kcal is 210 kJ. Build up from there.`],
           explain: toKcal
-            ? `${grouped(kj)} ÷ ${ENERGY.kjPerKcal} = **${kcal} kcal**. Both units measure the same thing: the energy your cells can release from the food by respiration.`
+            ? `${grouped(kj)} ÷ ${ENERGY.kjPerKcal} = **${kcal} kcal**. (42 kJ is 10 kcal, and ${grouped(kj)} is ${kcal / 10} times 42.) Both units measure the same thing: the energy your cells can release from the food by respiration.`
             : `${kcal} × ${ENERGY.kjPerKcal} = **${grouped(kj)} kJ**. Both units measure the same thing: the energy your cells can release from the food by respiration.`,
         };
       },

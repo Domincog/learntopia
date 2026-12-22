@@ -368,7 +368,8 @@ export default {
 
         - **Skeletal**: attached to bones, under your control (even where
           it usually runs by itself, as breathing does)
-        - **Smooth**: in the walls of hollow organs, automatic
+        - **Smooth**: automatic, mostly in the walls of hollow organs and
+          tubes
         - **Cardiac**: only in the heart, automatic, never rests
 
         **Sort these.**

@@ -129,7 +129,7 @@ const FACTS = {
   paracetamolMax: 4000,                   // NHS; FDA
   criticalPh: 5.5,                        // Stephan 1944
   uv: [[0, 2, 'low', 'none'], [3, 5, 'moderate', 'protect'], [6, 7, 'high', 'protect'], [8, 10, 'very high', 'extra'], [11, 99, 'extreme', 'extra']],   // WHO Global Solar UV Index, 2002
-  noise: { db: 85, hours: 8, step: 3, whoDb: 80, whoHours: 40 },   // NIOSH 1998; WHO-ITU H.870
+  noise: { db: 85, hours: 8, step: 3, whoDb: 80, whoHours: 40, whoMinutes100: 20 },   // NIOSH 1998; WHO-ITU H.870
   road: { belt: [45, 50], helmetDeath: 42, helmetHead: 69 },       // WHO; Cochrane 2008
   ncd: { millions: 43, share: 75 },       // WHO fact sheet, September 2025
   hypertensionBillions: 1.4,              // WHO Global report on hypertension, 2025
@@ -253,6 +253,8 @@ test('germs: generated steps', () => {
     const slip = (re) => (made.wrong.find((w) => re.test(w[1])) || [])[0];
     assert.equal(slip(/adding/), R * n);
     assert.equal(slip(/That is round/), cases / R);
+    assert.equal(grab(/times in all: ([\d ×]+)\./, made.hints[1])[0], Array(n).fill(R).join(' × '), 'the second hint writes the product out');
+    assert.ok(/(?:\d\.|→ …) So round/.test(flat(s.explain)), 'the chain of numbers ends before the next sentence');
   });
 
   eachVariant('germs', 'doubling', (s, text, made) => {
@@ -282,6 +284,7 @@ test('vaccines: generated steps', () => {
     let v = 0;
     while (r0 * (1 - v / 1000) > 1 + 1e-9) v++;
     near(s.answer, v / 10, 0.05);
+    assert.ok(Number.isInteger(s.answer) && Number.isInteger(r0) && Number.isInteger(100 / r0), 'a sum for paper: whole numbers in, a whole percentage out');
     assert.equal(s.unit, '%');
     assert.ok(flat(s.explain).includes(`**${String(s.answer)}%**`));
   });
@@ -378,9 +381,14 @@ test('medicines: generated steps', () => {
     assert.equal(limit, FACTS.paracetamolMax);
     const [times] = grab(/two 500 mg paracetamol tablets, (once|twice|three times|four times)/, text);
     let total = 2 * 500 * TIMES[times];
-    const sachets = /(\d) cold-and-flu sachets?, each with 1,000 mg/.exec(text);
+    const sachets = /(\d) cold-and-flu sachets?, (?:each )?with 1,000 mg/.exec(text);
     if (sachets) total += Number(sachets[1]) * 1000;
-    if (/one dose of a night-time cough liquid, with 1,000 mg/.test(text)) total += 1000;
+    const night = /one dose of a night-time cough liquid, with 1,000 mg/.test(text);
+    if (night) total += 1000;
+    // the wording follows the list: "each" only for several sachets, and the hint names only what was taken
+    assert.equal(/sachets?, each with/.test(text), Boolean(sachets) && Number(sachets[1]) > 1);
+    assert.equal(/sachet/.test(s.hints[1]), Boolean(sachets));
+    assert.equal(/night-time/.test(s.hints[1]), night);
     assert.equal(s.blanks[0].numbers[0], total);
     assert.notEqual(total, limit, 'never exactly on the limit');
     assert.equal(s.blanks[1].answer, total > limit ? 'over' : 'within');
@@ -409,7 +417,7 @@ test('everyday care: generated steps', () => {
   assert.ok(seen.size >= 12, 'the whole scale is practised');
 
   eachVariant('everyday-care', 'listen-calc', (s, text) => {
-    const [ref, hours, step] = grab(/\*\*(\d+) dB\*\* is safe for \*\*(\d+) hours\*\* a day, and every \*\*(\d+) dB\*\* more halves/, text).map(Number);
+    const [ref, hours, step] = grab(/workplace limit\*\* for noise: \*\*(\d+) dB\*\* for \*\*(\d+) hours\*\* a day, and every \*\*(\d+) dB\*\* more halves/, text).map(Number);
     assert.deepEqual([ref, hours, step], [FACTS.noise.db, FACTS.noise.hours, FACTS.noise.step]);
     const [db] = grab(/measures \*\*(\d+) dB\*\*/, text).map(Number);
     let minutes = hours * 60;
@@ -418,6 +426,9 @@ test('everyday care: generated steps', () => {
     assert.equal(s.unit, 'minutes');
     near(H.safeMinutes(db), minutes, 1e-9, 'the helper formula');
     assert.ok(flat(s.explain).includes(`= ${minutes}$ minutes`));
+    // a workplace limit is not called safe, and the stricter leisure figure stands beside it
+    assert.ok(!/\bsafe\b/i.test(text));
+    assert.ok(flat(s.explain).includes(`${FACTS.noise.whoDb} dB for ${FACTS.noise.whoHours} hours a week, or 100 dB for about ${FACTS.noise.whoMinutes100} minutes a **week**`));
   });
 });
 
@@ -432,6 +443,7 @@ test('know your numbers: generated steps', () => {
     } else {
       const [mg] = grab(/\*\*([\d.]+) mg\/dL\*\*\. \*\*What is that in mmol\/L/, text).map(Number);
       near(s.answer * factor, mg, 1e-9);
+      assert.ok(what === 'glucose' || mg <= 160, 'dividing by 39 stays short');
       assert.equal(s.unit, 'mmol/L');
     }
     if (what === 'glucose') assert.ok(flat(s.explain).includes(`${FACTS.diabetes.mgdl} mg/dL`) && flat(s.explain).includes(`${FACTS.diabetes.fasting} mmol/L`));
@@ -440,8 +452,11 @@ test('know your numbers: generated steps', () => {
   eachVariant('know-your-numbers', 'bmi', (s, text) => {
     const [height] = grab(/\*\*([\d.]+) m\*\* tall/, text).map(Number);
     const [weight] = grab(/weighs \*\*(\d+) kg\*\*/, text).map(Number);
+    const [h1, h2, squared] = grab(/([\d.]+) × ([\d.]+) is about ([\d.]+)\. \*\*What is this person's BMI/, text).map(Number);
+    assert.ok(h1 === height && h2 === height && Math.abs(squared - height * height) < 0.01, 'the square is given, and right');
     const exact = weight / height / height;
-    assert.ok(Math.abs(s.answer - exact) <= 0.05 + 1e-9, `rounded to one decimal: ${s.answer} for ${exact}`);
+    assert.equal(s.answer * squared, weight, 'comes out whole on paper');
+    assert.ok(Math.abs(s.answer - exact) <= 0.1, `the rounded square does not shift the answer: ${s.answer} for ${exact}`);
     assert.ok(exact > 17 && exact < 33, 'an everyday example');
     assert.ok(!/underweight|overweight|obes|healthy weight|ideal/i.test(flat(s.text) + flat(s.explain)), 'the example person is not labelled');
     assert.ok(/populations/.test(s.explain) && /cannot tell muscle from fat/.test(s.explain), 'the limits of BMI are stated');
@@ -471,6 +486,7 @@ test('screening: generated steps', () => {
     for (const v of [truePos, falsePos]) near(v, Math.round(v), 1e-9, 'whole people');
     assert.deepEqual(s.blanks.map((b) => b.numbers[0]), [ill, Math.round(truePos), well, Math.round(falsePos), Math.round(truePos + falsePos), Math.round(truePos)]);
     const ppv = Math.round((truePos / (truePos + falsePos)) * 100);
+    assert.ok(ill <= 40 && ppv < 50, 'as in real screening, most positive results are false alarms');
     assert.ok(flat(s.explain).includes(`\\approx ${ppv}\\%`), `quotes ${ppv}%`);
     if (truePos < ill) assert.ok(flat(s.explain).includes(`misses ${ill - Math.round(truePos)} of the people`));
     else assert.ok(!/misses/.test(s.explain));
@@ -528,7 +544,8 @@ test('health claims: generated steps', () => {
     assert.equal(s.unit, `${more ? 'more' : 'fewer'} in ${grouped(n)}`);
     assert.ok(new RegExp(`How many ${more ? 'more' : 'fewer'} people in every ${grouped(n)}`).test(text));
     assert.ok(flat(s.explain).includes(`from ${base} to ${more ? base + change : base - change} in every ${grouped(n)}`));
-    assert.ok(/invented for practice/.test(text));
+    assert.ok(/\(it and its numbers are invented for practice\)/.test(text));
+    assert.ok(!/migraine|rare/.test(text), 'no invented rate for a condition whose real rate is far from it');
   });
 
   eachVariant('health-claims', 'nnt', (s, text) => {
@@ -545,7 +562,7 @@ test('health claims: generated steps', () => {
     assert.ok(flat(s.explain).includes(`The other ${people - 1} take it`));
   });
 
-  const CLUE = [[/ice cream/, /Hot weather/], [/coffee/, /smoke/], [/vitamin pills/, /exercise more, smoke less/], [/night-light/, /parents/], [/chocolate/, /Rich countries/], [/bigger feet/, /Older children/]];
+  const CLUE = [[/ice cream/, /Hot weather/], [/coffee/, /smoke/], [/vitamin pills/, /exercise more and smoke less/], [/night-light/, /parents/], [/chocolate/, /Rich countries/], [/bigger feet/, /Older children/]];
   const n = eachVariant('health-claims', 'spot-confounder', (s, text) => {
     const pair = CLUE.find(([re]) => re.test(text));
     assert.ok(pair, 'the finding is in the test\'s own table');
@@ -903,7 +920,10 @@ test('experiments by tapping buttons: confounding and chance', () => {
   assert.equal(conf.widget.effect, 0, 'the supplement does nothing in the model');
   const chance = fixed('health-claims', 'chance');
   for (const b of [0, 1, 20, 21, 40]) assert.equal(accepts(chance, { batches: b }), b >= 21);
-  near(1 - 0.95 ** 20, 0.64, 0.01, '"about two rounds in three"');
+  near(1 - 0.95 ** 20, 0.64, 0.01, '"about two batches in three"');
+  assert.ok(/About two batches in three/.test(flat(chance.explain)));
+  assert.ok(/called \*\*p\*\*.*0\.27 means 27 times in 100.*below 0\.05 is called \*\*significant\*\*/.test(flat(chance.text)), 'the numbers on the tiles are explained');
+  assert.ok(/purple squares are health-minded/.test(flat(conf.text)));
 });
 
 /* ---------------------------------------------------------- 4. the rest */
@@ -1033,9 +1053,11 @@ test('safety and care', () => {
     const s = resolveStep(step, makeRng(6), step.id);
     if (!s.graded) continue;
     const key = JSON.stringify([s.answer, s.options && s.options.filter((o) => o.correct).map((o) => o.text), s.blanks && s.blanks.map((b) => b.answer || b.answers)]);
-    assert.ok(!/1[34]0\/[89]0|14 units|10 standard drinks/.test(key), `${id}/${s.id} grades a threshold on which authorities differ`);
+    assert.ok(!/1[34]0\/[89]0|135\/85|14 units|10 standard drinks/.test(key), `${id}/${s.id} grades a threshold on which authorities differ`);
   }
   assert.ok(/140\/90/.test(fixed('know-your-numbers', 'bp-high').text) && /130\/80/.test(fixed('know-your-numbers', 'bp-high').text), 'both blood-pressure lines are given');
+  assert.ok(/140\/90\*\* or above in a clinic, or \*\*135\/85\*\* as an average at home/.test(flat(fixed('know-your-numbers', 'bp-high').text)), 'home readings have their own line');   // ESH 2021; NICE NG136
+  assert.ok(/below 100 mg\/dL \(2\.6 mmol\/L\) is best; 160 \(4\.1\) or more is high/.test(flat(fixed('know-your-numbers', 'teach-blood-tests').text)));   // MedlinePlus
   assert.ok(['United Kingdom', 'Australia', 'Canada', 'United States'].every((c) => fixed('substances', 'guidance').text.includes(c)));
   // sample labels say that they are samples, and doses are never the learner's
   for (const stepId of ['label-pick', 'max-day', 'next-dose']) assert.ok(/sample/i.test(fixed('medicines', stepId).text), stepId);
@@ -1114,6 +1136,9 @@ test('review: more facts, and the safety wording a learner might act on', () => 
   assert.equal(Math.round(100 * (1 - 1 / 18)), 94);
   assert.ok(/needs 92 to 94%/.test(flat(fixed('vaccines', 'threshold-name').text)));
   assert.deepEqual(H.MEASLES.deathsPerThousand, [1, 3]);                    // CDC, Measles: complications
+  assert.deepEqual(H.MEASLES.world2024, { deaths: 95000, infections: 11000000 });   // WHO, 28 November 2025
+  near(H.MEASLES.world2024.deaths / H.MEASLES.world2024.infections, 0.01, 0.002);
+  assert.ok(/Where health care is good, it kills 1 to 3 of every 1,000 children.*Worldwide, it kills close to 1 in 100/.test(flat(fixed('vaccines', 'risks').explain)), 'the rate in rich countries is not given as the rate everywhere');
   assert.deepEqual([H.SNOW.deaths, H.SNOW.workhouseInmates, H.SNOW.workhouseDeaths, H.SNOW.breweryWorkers], [616, 535, 5, 70]);   // Snow 1855
   assert.ok(!/took his map/.test(flat(fixed('germs', 'snow-map').explain)), 'the map was drawn after the handle was removed');
   assert.deepEqual([H.MYOPIA_TRIAL.minutes, H.MYOPIA_TRIAL.years], [40, 3]);    // He et al., JAMA 2015: 30.4% against 39.5%
@@ -1135,6 +1160,8 @@ test('review: more facts, and the safety wording a learner might act on', () => 
   assert.ok(/\*\*106\*\* women have a positive test\. \*\*7\*\* of them have cancer, and \*\*99\*\* do not/.test(flat(fixed('screening', 'count-it').explain)));
   // the quoted US wording (Dietary Guidelines for Americans 2025-2030, January 2026)
   assert.ok(fixed('substances', 'guidance').text.includes('"consume less alcohol for better overall health"'));
+  // Canada: the expert body's figure (CCSA 2023) is not shown as the ministry's (Health Canada: 10 and 15 a week)
+  assert.ok(/2 standard drinks a week or fewer, says a national expert body \(2023\); the health ministry still lists 10 for women and 15 for men/.test(flat(fixed('substances', 'guidance').text)));
 
   // medicines: the overdose warning, the lower limit for some people, and no advice to change a course alone
   for (let seed = 1; seed <= 40; seed++) {
@@ -1147,7 +1174,15 @@ test('review: more facts, and the safety wording a learner might act on', () => 
   }
   assert.ok(/do not stop early or carry on longer on your own/.test(flat(fixed('medicines', 'slow-it').explain)));
   assert.ok(fixed('medicines', 'slow-it').options.some((o) => o.correct && /Never sharing antibiotics or saving leftovers/.test(o.text)));
-  assert.ok(fixed('medicines', 'cautions').pairs.some(([a, b]) => a === 'Aspirin' && /Not for children/.test(b) && /Reye/.test(b)));
+  const cautions = flat(fixed('medicines', 'teach-cautions').text);
+  assert.ok(/\*\*Aspirin\*\* \| Not for children[^|]*Reye/.test(cautions));
+  assert.ok(/\*\*Ibuprofen\*\* \| [^|]*Not for use in pregnancy unless a doctor or pharmacist advises it/.test(cautions));
+  const askFirst = Object.fromEntries(fixed('medicines', 'cautions').pairs);
+  assert.ok(/8 years old/.test(askFirst.Aspirin) && /pregnant/.test(askFirst.Ibuprofen) && /contraceptive pill/.test(askFirst["St John's wort"]) && /tablets/.test(askFirst['Grapefruit juice']));
+  assert.ok(/not for use in pregnancy.*Reye's syndrome in children.*contraceptive pill.*blood level/.test(flat(fixed('medicines', 'cautions').explain)));
+  assert.ok(/antiviral.*people at higher risk.*ask early/.test(flat(fixed('medicines', 'targets').explain)));
+  // germs: reheating is not offered as a rescue
+  assert.ok(/reheating cannot rescue food that stood out too long/.test(flat(fixed('germs', 'doubling').explain)));
   assert.ok(/ask a pharmacist or doctor, not to take more/.test(JSON.stringify(Array.from({ length: 30 }, (_, k) => resolveStep(raw('medicines', 'max-day'), makeRng(k + 1), 'max-day').explain))));
   // know your numbers: when to call for help
   assert.ok(/Chest pain or pressure that does not pass.*call your emergency number at once/.test(flat(fixed('know-your-numbers', 'artery').explain)));
@@ -1165,12 +1200,15 @@ test('review: more facts, and the safety wording a learner might act on', () => 
   // substances: nothing that makes drink-driving a sum, help for someone in danger, vapes not for non-smokers
   assert.ok(/cannot tell anyone when they are safe to drive/.test(flat(fixed('substances', 'clearing').explain)));
   assert.ok(/Stay with them, and if they are breathing, lay them on their side/.test(flat(fixed('substances', 'help').text)));
+  // stopping suddenly after heavy daily use is dangerous: NHS, NICE CG100 (alcohol); FDA boxed warning, 2020 (benzodiazepines)
+  assert.ok(/drinks heavily every day, or takes sedatives every day, should get medical help \*before\* stopping\. Stopping suddenly can cause seizures and can be fatal/.test(flat(fixed('substances', 'help').text)));
   assert.ok(/not for children, or for people who do not smoke/.test(flat(fixed('substances', 'vaping').explain)));
   assert.ok(/During pregnancy no amount is known to be safe/.test(flat(fixed('substances', 'alcohol-long').explain)));
   // germs: the sentence on masks claims no more than the evidence
   assert.ok(/trials have given mixed results/.test(flat(fixed('germs', 'face-entry').explain)));
   // vaccines: no false balance
   assert.ok(/MMR does not cause autism/.test(flat(fixed('vaccines', 'autism-claim').explain)));
+  assert.ok(/In late 2025.*had not ruled out a link.*reviewed the newer studies, and again concluded that vaccines do not cause autism\.$/.test(flat(fixed('vaccines', 'autism-claim').explain).trim()), 'the change of 2025 is never mentioned without the review that answers it');
   assert.ok(/far smaller than the risks of the disease/.test(flat(fixed('vaccines', 'risks').explain)));
 });
 
@@ -1187,12 +1225,12 @@ const TEACH = {
   vaccines: [
     ['teach-memory', 'jenner', ['first meeting', 'second meeting', 'memory cells', 'specific']],
     ['teach-types', 'types', ['weakened live germ', 'inactivated', 'piece of the germ', 'mRNA']],
-    ['example-threshold', 'threshold-calc', ['1.25', '20%', '1.125', '0.875', 'keep growing', 'die out']],
+    ['example-threshold', 'threshold-calc', ['1 \\div 5 = 0.2', '80%', '5 \\times 0.4 = 2', '5 \\times 0.1 = 0.5', 'keep growing', 'die out']],
   ],
   medicines: [
     ['teach-antibiotics', 'targets', ['cell wall', 'Strep throat', 'Tuberculosis', 'Urinary tract infections', 'common cold', 'Flu', 'COVID-19', 'Most coughs and sore throats']],
     ['teach-label', 'label-pick', ['Active ingredient', 'Use', 'Dose', 'Maximum', 'Warnings', 'sample']],
-    ['example-label', 'max-day', ['6 × 250', '1,500 mg', '6 − 4', '15:30', 'invented']],
+    ['example-label', 'max-day', ['6 × 250', '1,500 mg', '6 − 3', '22:00', 'invented']],
     ['teach-cautions', 'cautions', ['Ibuprofen', 'Aspirin', 'Reye', 'St John\'s wort', 'Grapefruit juice']],
   ],
   'everyday-care': [
@@ -1270,8 +1308,9 @@ test('teach before you ask', () => {
   // worked examples use numbers the questions after them cannot produce
   assert.ok(variants('germs', 'growth').every((t) => !/infects \*\*6\*\* others/.test(t)));
   assert.ok(variants('germs', 'doubling').every((t) => !/double every \*\*15 minutes\*\*/.test(t) && /double every 15 minutes double 4 times/.test(t)));
-  assert.ok([...variants('vaccines', 'threshold-calc'), ...variants('vaccines', 'enough')].every((t) => !/1\.25/.test(t)));
-  near(1 - 1 / 1.25, 0.2, 1e-12); near(1.25 * 0.9, 1.125, 1e-12); near(1.25 * 0.7, 0.875, 1e-12);
+  assert.ok(variants('vaccines', 'enough').every((t) => !(/R_0 = 5\$/.test(t) && /\*\*(60|90)%\*\*/.test(t))), 'the shares of the worked example are not asked again');
+  near(1 - 1 / 5, 0.8, 1e-12); near(5 * 0.4, 2, 1e-12); near(5 * 0.1, 0.5, 1e-12); near(1 - 1 / 1.25, 0.2, 1e-12);
+  for (let seed = 1; seed <= 120; seed++) assert.notEqual(correctText(resolveStep(raw('medicines', 'next-dose'), makeRng(seed), 'next-dose')), '22:00');
   // Added in review: the table on `threshold-name` follows the formula and is not a look-up for `threshold-calc`:
   // the question never asks an R0 that the table shows, nor the one whose answer `threshold-find` has just revealed.
   const thresholdTable = fixed('vaccines', 'threshold-name').text;
@@ -1281,14 +1320,15 @@ test('teach before you ask', () => {
   assert.equal(shownR0.length, 5);
   shownR0.forEach((r0, i) => assert.equal(shownShare[i], Math.round(100 * (1 - 1 / r0)), `the table's threshold for R0 = ${r0}`));
   const askedR0 = new Set(variants('vaccines', 'threshold-calc', 200).map((t) => Number(grab(/infects \*\*([\d.]+)\*\* others/, t)[0])));
-  assert.ok(askedR0.size >= 6, 'the threshold question still has at least six different R0 values');
+  assert.deepEqual([...askedR0].sort((a, b) => a - b), [2, 4, 10, 20], 'the R0 values that give whole percentages and are not in the table');
+  assert.ok(new Set(variants('vaccines', 'threshold-calc', 200)).size >= 12, 'at least twelve different prompts');
   for (const r0 of askedR0) assert.ok(!shownR0.includes(r0) && r0 !== 5 && r0 !== 15, `threshold-calc asks R0 = ${r0}, whose answer is already on the screen above`);
   assert.ok(Object.values(H.LABELS).every((l) => l.strength !== 250 && l.everyHours !== 8));
   assert.equal(6 * 250, 1500);
   assert.ok(variants('everyday-care', 'listen-calc').every((t) => !/measures \*\*106 dB\*\*/.test(t)));
   assert.equal(H.safeMinutes(106), 3.75);
   assert.ok(variants('know-your-numbers', 'units').every((t) => !/\*\*8 mmol\/L\*\*|\*\*144 mg\/dL\*\*/.test(t)));
-  assert.ok(variants('know-your-numbers', 'bmi').every((t) => !/\*\*2 m\*\* tall/.test(t) && /88 ÷ 4 = 22/.test(t)));
+  assert.ok(variants('know-your-numbers', 'bmi').every((t) => !/\*\*1\.5 m\*\* tall/.test(t) && /1\.5 × 1\.5 = 2\.25, and 45 ÷ 2\.25 = 20/.test(t)));
   assert.ok(variants('know-your-numbers', 'risk-meaning').every((t) => !/of \*\*25%\*\*/.test(t) && !/Picture \*\*40\*\*/.test(t)));
   assert.ok(H.SCREEN_RATES.every(([ill, sens, spec]) => !(ill === 30 && sens === 90 && spec === 90)));
   const ex = H.screenCounts([30, 90, 90]);
@@ -1319,7 +1359,7 @@ test('teach before you ask', () => {
   assert.ok(/health agencies weigh that differently/.test(flat(fixed('substances', 'vaping').explain)));
   assert.ok(/vitamin D/.test(flat(fixed('everyday-care', 'sun-facts').explain)), 'the sun is not only a hazard');
   assert.ok(/teaching model with rounded numbers/.test(said('know-your-numbers', 'teach-risk')));
-  assert.ok(/That is information, not a commandment/.test(said('substances', 'guidance')));
+  assert.ok(/Many adults still decide that a drink is worth a small risk\. That choice is theirs/.test(said('substances', 'guidance')));
   const order = lessons.substances.steps.map((s) => s.id);
   assert.ok(order.indexOf('teach-alcohol-long') < order.indexOf('guidance'), 'the guidance table still follows the long-term risks');
   // the screening lesson stays sober throughout, new screens included; elsewhere only the screens about serious illness are

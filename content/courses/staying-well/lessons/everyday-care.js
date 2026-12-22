@@ -204,7 +204,7 @@ export default {
       type: 'info',
       title: 'What the sun does to skin',
       text: `
-        UV damage adds up over a lifetime: sunburn, wrinkles and, years later, skin cancer. Four facts that surprise people:
+        UV damage adds up from childhood on: sunburn, wrinkles and, decades later, skin cancer. Four facts that surprise people:
 
         - **Cloud is no shield.** Thin cloud lets most UV through.
         - **Darker skin is not immune.** Melanin, its pigment, absorbs UV and lowers the risk, but does not remove it.
@@ -226,7 +226,7 @@ export default {
         { text: 'Sunscreen with a high factor means you can stay out all day', why: 'No sunscreen blocks everything, and most people put on far less than the tests use. It is the back-up for shade and clothing, not a replacement.' },
       ],
       explain: `
-        Cloud, darker skin and a tan all leave the skin open to damage, and damage done early in life is still there decades later. Skin cancers in darker skin are often found late.
+        Cloud, darker skin and a tan all leave the skin open to damage, and damage done early in life is still there decades later. In darker skin, melanoma (the most dangerous kind of skin cancer) often appears where few people look: on the palms, on the soles or under a nail. So it is often found late.
 
         The sun is not an enemy: skin makes **vitamin D** in sunlight. A short spell outdoors with some skin uncovered is enough for most people in summer. In winter far from the equator it may not be, and advice on supplements differs between countries.
       `,
@@ -299,7 +299,7 @@ export default {
       explain: `
         Time outdoors is the one with a trial behind it: ${MYOPIA_TRIAL.minutes} extra minutes a day cut new cases from about ${MYOPIA_TRIAL.usual} to about ${MYOPIA_TRIAL.outdoors} in 100. The other three are often said, and none has been shown to prevent short-sightedness.
 
-        For screens, the "20-20-20" habit (every 20 minutes, look 20 feet away, about 6 metres, for 20 seconds) is sensible for tired eyes, though the evidence for it is thin. Regular eye tests matter more: they catch conditions such as glaucoma (slow damage to the nerve of the eye) before any sight is lost.
+        For screens, the "20-20-20" habit (every 20 minutes, look 20 feet away, about 6 metres, for 20 seconds) is sensible for tired eyes, though the evidence for it is thin. Regular eye tests matter more: they can catch conditions such as glaucoma (slow damage to the nerve of the eye) before you notice anything wrong.
       `,
     },
     {
@@ -310,25 +310,25 @@ export default {
       text: `
         Deep in each inner ear, about 15,000 **hair cells** turn sound into nerve signals. Loud sound wears them out, and they are never replaced.
 
-        Loudness is measured in **decibels (dB)**. A widely used workplace limit is ${NOISE.refDb} dB, about as loud as heavy traffic, for ${NOISE.refHours} hours a day. **Raise the level until the safe time is only 15 minutes.**
+        Loudness is measured in **decibels (dB)**. A widely used workplace limit is ${NOISE.refDb} dB, about as loud as heavy traffic, for ${NOISE.refHours} hours a day. **Raise the level until the time allowed is only 15 minutes.**
       `,
       widget: {
-        type: 'plot', height: 300, x: [82, 106], y: [0, 17], xStep: 3, yStep: 4, xLabel: 'loudness (dB)', yLabel: 'safe hours a day',
+        type: 'plot', height: 300, x: [82, 106], y: [0, 17], xStep: 3, yStep: 4, xLabel: 'loudness (dB)', yLabel: 'hours allowed a day',
         params: { L: { min: 82, max: 106, step: 3, value: 85, label: 'loudness (dB)', color: 'orange' } },
         fns: [{ expr: '8/2^((x-85)/3)', color: 'blue' }],
         points: [{ id: 'P', x: 'L', on: 0, color: 'orange' }],
-        readouts: [{ label: 'safe time (minutes a day)', expr: '480/2^((L-85)/3)', digits: 1 }],
-        alt: 'A curve of safe listening time against loudness. It falls from 16 hours a day at 82 decibels to 8 hours at 85, 4 hours at 88 and 2 hours at 91, halving with every 3 decibels, down to a few minutes at 106. A slider moves a point along it.',
+        readouts: [{ label: 'time allowed (minutes a day)', expr: '480/2^((L-85)/3)', digits: 1 }],
+        alt: 'A curve of the time a workplace limit allows against loudness. It falls from 16 hours a day at 82 decibels to 8 hours at 85, 4 hours at 88 and 2 hours at 91, halving with every 3 decibels, down to a few minutes at 106. A slider moves a point along it.',
       },
       check: (s) => {
         if (s.L === 100) return true;
         const mins = safeMinutes(s.L);
-        return `At ${s.L} dB the safe time is ${duration(mins)}. ${mins > 15 ? 'Go louder.' : 'That is past it: come back down.'}`;
+        return `At ${s.L} dB the time allowed is ${duration(mins)}. ${mins > 15 ? 'Go louder.' : 'That is past it: come back down.'}`;
       },
       solution: { L: 100 },
-      hints: ['Each step of the slider adds 3 dB. Watch what one step does to the safe time.'],
+      hints: ['Each step of the slider adds 3 dB. Watch what one step does to the time allowed.'],
       explain: `
-        At **100 dB**, the level of a loud concert or of headphones turned right up, the day's allowance is gone in 15 minutes. Every step of the slider halved the safe time.
+        At **100 dB**, the level of a loud concert or of headphones turned right up, the day's allowance is gone in 15 minutes. Every step of the slider halved the time.
       `,
     },
     {
@@ -336,9 +336,9 @@ export default {
       type: 'info',
       title: 'Three decibels, half the time',
       text: `
-        Every **${NOISE.exchangeDb} dB** more **halves** the safe time: ${NOISE.refHours} hours, 4, 2, 1, half an hour, 15 minutes. Decibels are not like centimetres: ${NOISE.exchangeDb} dB more means twice the sound energy reaching the hair cells.
+        Every **${NOISE.exchangeDb} dB** more **halves** the time allowed: ${NOISE.refHours} hours, 4, 2, 1, half an hour, 15 minutes. Decibels are not like centimetres: ${NOISE.exchangeDb} dB more means twice the sound energy reaching the hair cells.
 
-        :::example Worked example: how long is 106 dB safe?
+        :::example Worked example: how long does the limit allow at 106 dB?
         1. How far above ${NOISE.refDb} dB is it? 106 − ${NOISE.refDb} = 21 dB.
         2. How many steps of ${NOISE.exchangeDb} dB is that? 21 ÷ ${NOISE.exchangeDb} = 7 steps.
         3. Halve ${NOISE.refHours} hours, which is ${NOISE.refHours * 60} minutes, seven times: 240, 120, 60, 30, 15, 7.5, **3.75 minutes**.
@@ -359,9 +359,9 @@ export default {
         const where = rng.pick(SOUNDS);
         return {
           text: `
-            A common rule for protecting hearing: **${NOISE.refDb} dB** is safe for **${NOISE.refHours} hours** a day, and every **${NOISE.exchangeDb} dB** more halves the time.
+            A common **workplace limit** for noise: **${NOISE.refDb} dB** for **${NOISE.refHours} hours** a day, and every **${NOISE.exchangeDb} dB** more halves the time.
 
-            A phone app measures **${db} dB** at ${where}. **For how many minutes a day is that level safe?**
+            A phone app measures **${db} dB** at ${where}. **How many minutes a day does the limit allow?**
           `,
           answer,
           unit: 'minutes',
@@ -374,7 +374,7 @@ export default {
             `${db} dB is ${db - NOISE.refDb} dB above ${NOISE.refDb} dB: ${steps} step${steps === 1 ? '' : 's'} of ${NOISE.exchangeDb} dB.`,
             `Start from ${NOISE.refHours} hours, which is ${NOISE.refHours * 60} minutes, and halve it ${steps === 1 ? 'once' : `${steps} times`}.`,
           ],
-          explain: r`${db} dB is ${steps} step${steps === 1 ? '' : 's'} of ${NOISE.exchangeDb} dB above ${NOISE.refDb}, so the ${NOISE.refHours * 60} minutes are halved ${steps === 1 ? 'once' : `${steps} times`} (${Array.from({ length: steps + 1 }, (_, i) => num((NOISE.refHours * 60) / 2 ** i)).join(' → ')}): $${NOISE.refHours * 60} \div ${2 ** steps} = ${num(answer)}$ minutes. For leisure listening the World Health Organization's advice is stricter still: ${NOISE.whoDb} dB for ${NOISE.whoHoursPerWeek} hours a week. Ringing ears or muffled hearing after noise are a warning that hair cells have been overworked.`,
+          explain: r`${db} dB is ${steps} step${steps === 1 ? '' : 's'} of ${NOISE.exchangeDb} dB above ${NOISE.refDb}, so the ${NOISE.refHours * 60} minutes are halved ${steps === 1 ? 'once' : `${steps} times`} (${Array.from({ length: steps + 1 }, (_, i) => num((NOISE.refHours * 60) / 2 ** i)).join(' → ')}): $${NOISE.refHours * 60} \div ${2 ** steps} = ${num(answer)}$ minutes. A workplace limit lowers the risk without removing it. For headphones and concerts the World Health Organization is much stricter: ${NOISE.whoDb} dB for ${NOISE.whoHoursPerWeek} hours a week, or 100 dB for about ${NOISE.whoMinutesPerWeekAt100} minutes a **week**. Ringing ears or muffled hearing after noise are a warning that hair cells have been overworked.`,
         };
       },
     },
@@ -437,7 +437,7 @@ export default {
   recap: [
     `Plaque bacteria turn sugar into acid, and below about pH ${TEETH.criticalPh} the acid dissolves enamel. How **often** you have sugar matters as well as how much: keep it to mealtimes, and brush twice a day with fluoride toothpaste.`,
     `From a **UV index of ${UV_PROTECT_FROM}**, skin needs protection: shade, clothing, a hat, sunscreen. A mole that changes deserves a doctor's look.`,
-    `Hair cells in the ear do not regrow. ${NOISE.refDb} dB is safe for ${NOISE.refHours} hours a day, and every ${NOISE.exchangeDb} dB more halves the time.`,
+    `Hair cells in the ear do not regrow. A common workplace limit is ${NOISE.refDb} dB for ${NOISE.refHours} hours a day, and every ${NOISE.exchangeDb} dB more halves the time. For headphones, the advice is to stay lower.`,
     'Daylight outdoors protects children\'s eyes; seat belts and helmets protect the brain. Small habits guard the parts that cannot be replaced.',
   ],
   next: 'Next: a handful of numbers, measured in minutes, that predict the diseases most people will meet.',

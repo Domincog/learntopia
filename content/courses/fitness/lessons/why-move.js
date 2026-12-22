@@ -210,7 +210,7 @@ export default {
         **Which later evidence answers that objection best?**
       `,
       options: [
-        { text: 'Trials in which volunteers take up an activity programme, and their blood pressure, blood sugar and fitness are measured', correct: true },
+        { text: 'Trials that make volunteers more active and track their health', correct: true },
         { text: 'The same comparison of drivers and conductors in another city', why: 'The same objection would apply there: those men chose their jobs too.' },
         { text: 'The size of the difference: half is too much to be chance', why: 'A large difference can still come from who took which job. Its size does not show what caused it.' },
         { text: 'Asking the conductors whether they felt fit', why: 'How people feel does not show what the stairs did to their hearts.' },
@@ -241,9 +241,11 @@ export default {
         - falls in older age
 
         Mood and sleep improve within days: active people tend to sleep
-        better, though they need just as much sleep as anyone. And sweat
-        is water and salt for cooling. Clearing waste is the job of the
-        liver and kidneys.
+        better, though they need just as much sleep as anyone.
+
+        One popular claim is false: exercise does not "sweat out toxins".
+        Sweat is water and salt for cooling. Clearing waste is the job of
+        the liver and kidneys.
       `,
     },
     {
@@ -266,9 +268,11 @@ export default {
       explain: `
         One habit, many organs: heart and arteries, the handling of blood
         sugar, the bowel, the brain, bones and muscles. That breadth is why
-        activity is sometimes called the nearest thing to a wonder drug. It
-        also lifts mood and improves sleep within days, long before any risk
-        has changed.
+        activity is sometimes called the nearest thing to a wonder drug.
+
+        Most of these benefits come whether or not body weight changes.
+        Exercise on its own usually changes weight only a little, so the
+        scales are a poor judge of whether it is working.
       `,
     },
     {
@@ -459,7 +463,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'Sitting time mattered most for people who moved little; with plenty of activity it stopped showing up as a risk', correct: true },
+        { text: 'Long sitting mattered most for people who moved little', correct: true },
         { text: 'Long sitting is harmless for everyone', why: 'Among the least active people, long sitting went with a higher risk of dying during the study.' },
         { text: 'Sitting protects people who are very active', why: 'Sitting was never protective. In the most active group it simply stopped showing up as a risk.' },
         { text: 'Activity only helps from 60 minutes a day', why: 'The analysis compared sitting hours. It did not test where the benefit of activity begins, and the dose–response curve shows gains from the first minutes.' },
@@ -490,10 +494,10 @@ export default {
         steps a day** went with a ${STEPS.lowerRiskPercent}% lower risk of early
         death. Beyond that the curve flattens.
 
-        **Which statement fits both facts?**
+        **Which statement fits what the review found?**
       `,
       options: [
-        { text: `Most of the gain is already there at about ${grouped(STEPS.benefit)} steps; ${grouped(STEPS.slogan)} is a catchy name, not a research finding`, correct: true },
+        { text: `Most of the gain is there by about ${grouped(STEPS.benefit)} steps`, correct: true },
         { text: `The benefit only begins at ${grouped(STEPS.slogan)} steps`, why: `In the review the risk was nearly halved by about ${grouped(STEPS.benefit)} steps, well short of ${grouped(STEPS.slogan)}.` },
         { text: `Steps beyond ${grouped(STEPS.benefit)} do harm`, why: 'A curve that flattens means that more steps add little. Nothing in the review says they harm.' },
         { text: 'A day of 4,000 steps is wasted', why: `Fewer steps are far from wasted. The comparison is with ${grouped(STEPS.reference)} steps a day, and the curve has the shape you walked along earlier: steepest at the start.` },
@@ -508,25 +512,6 @@ export default {
       `,
     },
     {
-      id: 'teach-everybody',
-      type: 'info',
-      title: 'Written for every body',
-      text: `
-        The WHO guidelines are more than numbers. They are written for all
-        ages and all bodies, and they say:
-
-        - **Doing some physical activity is better than doing none.**
-        - **Start with small amounts and build up gradually.**
-        - The same recommendations apply to people living with a
-          disability or a long-term condition, adapted to what they can do.
-        - People who are pregnant are advised to stay active, with their
-          midwife's or doctor's guidance.
-
-        After 65 nothing is taken away: the adult amounts still apply, with
-        balance and strength practice added.
-      `,
-    },
-    {
       id: 'everybody',
       type: 'multi',
       text: 'Which of these statements are part of the WHO guidelines? **Choose all that apply.**',
@@ -538,8 +523,11 @@ export default {
         { text: 'After 65, vigorous activity should be avoided', why: 'The adult amounts apply to older people too, with balance and strength practice added. What changes is the starting point, not the principle.' },
       ],
       explain: `
-        Two of the five are not in the guidelines: a bout of any length
-        counts, and nothing is taken away after 65.
+        Two of the five are not in the guidelines. A bout of any length
+        counts. And after 65 nothing is taken away: the adult amounts still
+        apply, with balance and strength practice added. People who are
+        pregnant are advised to stay active too, with their midwife's or
+        doctor's guidance.
 
         The right activity differs from one body to the next. The principle
         does not: **some is better than none, and it is never too late to
@@ -572,7 +560,7 @@ export default {
     },
   ],
   recap: [
-    `Regular activity lowers the risk of heart disease, stroke, type 2 diabetes, several cancers, depression, dementia and early death. Few findings in health are better established.`,
+    `Regular activity lowers the risk of heart disease, stroke, type 2 diabetes, several cancers, depression, dementia and early death. Few findings in health are better established, and most of the benefits come whether or not body weight changes.`,
     `The dose–response curve is steepest at the start: **the biggest gain comes from moving from none to some**, and it flattens after a few times the minimum.`,
     `WHO for adults: **${WHO.adult.moderate[0]}–${WHO.adult.moderate[1]} minutes** of moderate activity a week (vigorous minutes count double), plus muscle-strengthening on **${STRENGTH} days**. Any bout of any length counts.`,
     `Moderate means you can talk but not sing. Vigorous means a few words at a time. Both are relative to your own body.`,

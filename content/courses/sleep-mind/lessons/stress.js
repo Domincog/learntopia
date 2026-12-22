@@ -63,10 +63,11 @@ export default {
       type: 'info',
       title: 'Two hormones, two small glands',
       text: `
-        What you just read all over the body is the work of two stress
-        hormones, **adrenaline** and **cortisol**. A hormone is a
-        chemical signal that the blood carries round the body, and a
-        gland is an organ that makes one and releases it.
+        Nerves give the first jolt of that alarm. Two stress hormones,
+        **adrenaline** and **cortisol**, then spread it through the body
+        and keep it going. A hormone is a chemical signal that the blood
+        carries round the body, and a gland is an organ that makes one
+        and releases it.
 
         Both come from the **adrenal glands**: a pair of small glands that
         sit like caps on top of the kidneys. (The name means "beside the
@@ -207,8 +208,9 @@ export default {
         attention and memory, which is why a little nervousness before a
         test helps. Too much, and thinking narrows and hands shake.
 
-        This "inverted U" goes back to experiments in 1908. Treat it as a
-        rule of thumb: the best level differs with the task and the person.
+        This "inverted U" goes back to experiments on mice in 1908. Treat
+        it as a rule of thumb: the best level differs with the task and
+        the person.
       `,
     },
     {

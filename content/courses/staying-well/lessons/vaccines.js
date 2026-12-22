@@ -69,7 +69,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'The cowpox virus looks enough like the smallpox virus for the immune system\'s memory of one to recognise the other', correct: true },
+        { text: 'The two viruses are alike, so the memory of one recognises both', correct: true },
         { text: 'Cowpox stays in the blood and kills smallpox viruses when they arrive', why: 'The cowpox infection is cleared within weeks. What stays behind is the immune system\'s memory of it.' },
         { text: 'Cowpox uses up the cells that smallpox needs', why: 'The skin cells grow back. Protection lasts for years because memory cells stand ready, as you saw in *The Body II*.' },
         { text: 'Catching any mild illness makes the body stronger in general', why: 'Immune memory is specific. Cowpox protects against smallpox because the two viruses are close relatives, and it does nothing against measles or flu.' },
@@ -120,9 +120,14 @@ export default {
     {
       id: 'types',
       type: 'match',
-      title: 'What is in the syringe',
-      text: 'Vaccines differ in what they show the immune system. **Match each kind with what it contains.**',
-      pairs: VACCINE_TYPES.map((t) => [t.kind, t.gives]),
+      title: 'Four real vaccines',
+      text: 'Here are four real vaccines. **Match each kind of vaccine with its example.**',
+      pairs: [
+        [VACCINE_TYPES[0].kind, 'Measles: the virus was grown in the laboratory until it was too feeble to make healthy people ill'],
+        [VACCINE_TYPES[1].kind, 'Injected polio: whole viruses are treated with a chemical, so that they cannot multiply'],
+        [VACCINE_TYPES[2].kind, 'Tetanus: only the poison that the bacterium makes, turned harmless'],
+        [VACCINE_TYPES[3].kind, 'Some COVID-19 vaccines: your own cells follow a recipe and make one protein of the virus'],
+      ],
       explain: `
         Each kind has familiar examples.
 
@@ -189,18 +194,18 @@ export default {
       type: 'info',
       title: 'The herd-immunity threshold',
       text: r`
-        In the last town one case would have infected 5 people, and outbreaks stopped growing once 4 of those 5 were immune: only 1 in 5 could still catch it.
+        In the last town one case would have infected 5 people. Outbreaks stopped growing once 4 of those 5 were immune: only 1 in 5 could still catch it.
 
-        For any $R_0$, at most 1 person in every $R_0$ may be left without immunity. That share is $1 \div R_0$, also written $\frac{1}{R_0}$. Everyone else must be immune, so the **immune share needed** is $1 - \frac{1}{R_0}$.
+        The same goes for any $R_0$: at most 1 person in every $R_0$ may be left without immunity. That share is $\frac{1}{R_0}$, which means $1 \div R_0$. Everyone else must be immune, so the **immune share needed** is $1 - \frac{1}{R_0}$.
 
         | $R_0$ | 3 | 5 | 6 | 12 | 15 |
         |---|:-:|:-:|:-:|:-:|:-:|
         | Immune share needed | 67% | 80% | 83% | 92% | 93% |
 
-        Measles, with $R_0$ of ${R0.measles.low} to ${R0.measles.high}, needs 92 to 94%. Two doses of its vaccine protect about ${MEASLES.twoDoses} people in 100, so coverage has to be higher still: the World Health Organization asks for ${MEASLES.target}%.
+        Measles, with $R_0$ of ${R0.measles.low} to ${R0.measles.high}, needs 92 to 94%. No vaccine protects quite everyone, so the World Health Organization asks for ${MEASLES.target}%.
 
         :::note
-        The formula assumes people mix evenly, and the model town treated every vaccinated person as immune. A town at 95% overall can still have a school at 70%, and that is where outbreaks start.
+        The formula assumes people mix evenly. A town at 95% overall can still have a school at 70%, and that is where outbreaks start.
         :::
       `,
     },
@@ -209,19 +214,19 @@ export default {
       type: 'info',
       title: 'The formula at work',
       text: r`
-        :::example Worked example: an infection with $R_0 = 1.25$, about that of seasonal flu
-        1. **The threshold.** $1 \div 1.25 = 0.8$, and $1 - 0.8 = 0.2$. A share of 0.2 is 20 in every 100, so **20%** must be immune.
-        2. **Is 10% immune enough?** Then 90% of the people a case meets can still be infected. As a decimal, 90% is 0.9: $1.25 \times 0.9 = 1.125$. More than 1, so outbreaks keep growing.
-        3. **And 30%?** $1.25 \times 0.7 = 0.875$. Less than 1, so outbreaks die out.
+        :::example Worked example: $R_0 = 5$ again, now with the formula
+        1. **The threshold.** $1 \div 5 = 0.2$, and $1 - 0.2 = 0.8$. A share of 0.8 is 80 in every 100, so **80%** must be immune, as the town showed.
+        2. **Is 60% immune enough?** Then 40% of the people a case meets can still be infected. As a decimal, 40% is 0.4: $5 \times 0.4 = 2$. More than 1, so outbreaks keep growing.
+        3. **And 90%?** $5 \times 0.1 = 0.5$. Less than 1, so outbreaks die out.
         :::
 
-        The curve shows the threshold for every $R_0$. It climbs steeply at first and then flattens: the more contagious the germ, the closer to everyone the immune share has to be.
+        The curve shows the threshold for every $R_0$. The more contagious the germ, the closer to everyone the immune share has to be: about 20% is enough for seasonal flu ($R_0$ about 1.25), and measles needs 93%.
       `,
       figure: {
         type: 'plot', height: 280, x: [0, 20], y: [0, 100], xStep: 5, yStep: 20, xLabel: 'R₀', yLabel: 'immune share needed (%)', tickLabels: true,
         fns: [{ expr: '100*(1 - 1/x)', color: 'blue', from: 1, to: 20 }],
-        points: [{ id: 'F', x: 1.25, y: 20, color: 'orange', label: '20%' }, { id: 'M', x: 15, y: 93.3, color: 'red', label: 'measles: 93%' }],
-        alt: 'A curve of the immune share needed against R nought. It starts at zero when R nought is 1, passes 20% at 1.25 and 80% at 5, and flattens out above 90%: measles, at about 15, needs 93%.',
+        points: [{ id: 'F', x: 1.25, y: 20, color: 'orange', label: 'flu: 20%' }, { id: 'M', x: 15, y: 93.3, color: 'red', label: 'measles: 93%' }],
+        alt: 'A curve of the immune share needed against R nought. It starts at zero when R nought is 1, passes 20% at 1.25 (seasonal flu) and 80% at 5, and flattens out above 90%: measles, at about 15, needs 93%.',
       },
     },
     {
@@ -230,8 +235,9 @@ export default {
       keyboard: 'full',
       review: true,
       gen: (rng) => {
-        // none of these is in the table on `threshold-name` (3, 5, 6, 12, 15), so the answer is worked out, not looked up
-        const r0 = rng.pick([2, 2.5, 4, 8, 10, 20]);
+        // none of these is in the table on `threshold-name` (3, 5, 6, 12, 15), so the answer is worked out, not looked up;
+        // each gives a whole percentage
+        const r0 = rng.pick([2, 4, 10, 20]);
         const answer = Math.round(herdThreshold(r0) * 1000) / 10;
         const what = rng.pick(DISEASES);
         return {
@@ -249,7 +255,7 @@ export default {
           ],
           hints: [
             `Of the ${num(r0)} people one case would infect, all but 1 must already be immune.`,
-            r`Work out $1 \div ${num(r0)}$, take the result away from 1, and read what is left as a percentage: 0.25 would be 25%.`,
+            r`Work out $1 \div ${num(r0)}$, take the result away from 1, and read what is left as a percentage: 0.6 would be 60%.`,
           ],
           explain: r`$1 \div ${num(r0)} = ${num(1 / r0, 3)}$, and $1 - ${num(1 / r0, 3)} = ${num(herdThreshold(r0), 3)}$, so **${num(answer)}%** must be immune. Then each case meets only enough susceptible people to infect one of them: $${num(r0)} \times ${num(1 / r0, 3)} = 1$.`,
         };
@@ -260,7 +266,7 @@ export default {
       type: 'fill',
       keyboard: 'full',
       gen: (rng) => {
-        const [r0, v] = rng.pick([[6, 50], [6, 90], [4, 60], [4, 80], [8, 75], [8, 90], [10, 80], [10, 95], [5, 70], [5, 90], [2, 40], [2, 60], [3, 50], [3, 70]]);
+        const [r0, v] = rng.pick([[6, 50], [6, 90], [4, 60], [4, 80], [8, 75], [8, 90], [10, 80], [10, 95], [5, 70], [2, 40], [2, 60], [3, 50], [3, 70]]);
         const re = Math.round(r0 * (100 - v)) / 100;
         const grows = re > 1;
         const options = rng.bool() ? `${grows ? '*' : ''}keep growing|${grows ? '' : '*'}die out` : `${grows ? '' : '*'}die out|${grows ? '*' : ''}keep growing`;
@@ -311,7 +317,7 @@ export default {
       ],
       labels: ['Most likely', 'Least likely'],
       explain: `
-        "1 in ${MEASLES.pneumoniaOneIn}" is a far bigger risk than "1 in ${thousands(MEASLES.encephalitisOneIn)}": the larger the second number, the rarer the event. Measles also kills ${MEASLES.deathsPerThousand[0]} to ${MEASLES.deathsPerThousand[1]} of every 1,000 children who catch it. (A seizure brought on by fever is frightening to watch, but it passes and leaves no lasting harm.)
+        Measles can also kill. Where health care is good, it kills ${MEASLES.deathsPerThousand[0]} to ${MEASLES.deathsPerThousand[1]} of every 1,000 children who catch it. Worldwide, it kills close to 1 in 100 of all the people who catch it. (A seizure brought on by fever is frightening to watch, but it passes and leaves no lasting harm.)
 
         Severe allergic reactions are why you are asked to wait a few minutes after a vaccination: staff are trained and equipped to treat them. The risks of the vaccine are real, and far smaller than the risks of the disease.
       `,
@@ -336,7 +342,9 @@ export default {
       explain: `
         That comparison has been made many times. The largest study followed ${thousands(AUTISM_CLAIM.danishChildren)} children in Denmark (published in ${AUTISM_CLAIM.danishYear}): autism was no more common in the vaccinated than in the unvaccinated, even among children with autistic siblings.
 
-        The ${AUTISM_CLAIM.year} paper was withdrawn by its journal in ${AUTISM_CLAIM.retracted}, after a medical tribunal found that it had misdescribed its research, and its lead author lost his licence to practise. Wanting to protect a child is the best of reasons for asking the question. The answer, from millions of children, is that MMR does not cause autism.
+        The ${AUTISM_CLAIM.year} paper was withdrawn by its journal in ${AUTISM_CLAIM.retracted}, after a medical tribunal found that it had misdescribed its research. Wanting to protect a child is the best of reasons for asking the question. The answer, from millions of children, is that MMR does not cause autism.
+
+        In late ${AUTISM_CLAIM.cdcChange} a United States government health agency, the CDC, changed its website to say that studies had not ruled out a link between vaccines and autism. That same year the World Health Organization's vaccine-safety experts reviewed the newer studies, and again concluded that vaccines do not cause autism.
       `,
     },
     {
@@ -352,12 +360,12 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'Antibodies passed on from the mother would neutralise the weakened virus before the baby\'s own immune system could learn from it', correct: true },
+        { text: 'The mother\'s antibodies would stop the vaccine virus too early', correct: true },
         { text: 'A newborn cannot catch measles', why: 'Newborns can, and measles is most dangerous in the very young. For the first months they rely on their mother\'s antibodies and on the immunity of the people around them.' },
         { text: 'A baby\'s immune system does not work at all in the first year', why: 'It works from birth: several other vaccines are given in the first weeks and months. The timing of each one is set by evidence on when it works best.' },
       ],
       explain: `
-        The vaccine is timed for when the mother's antibodies have gone, and until then the baby depends on herd immunity.
+        The mother's antibodies would clear the weakened virus before the baby's own immune system could learn from it. So the vaccine is timed for when they have gone, and until then the baby depends on herd immunity.
 
         Other timings have their own reasons. Several doses build a stronger and longer memory. Tetanus protection fades, so boosters are offered. Flu viruses change, so the flu vaccine is updated every year. A pharmacist, nurse or doctor can tell you what is recommended where you live.
       `,

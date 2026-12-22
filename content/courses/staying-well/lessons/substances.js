@@ -59,7 +59,7 @@ export default {
       type: 'slider',
       mode: 'predict',
       tone: 'sober',
-      title: 'The biggest preventable cause',
+      title: 'A lifetime of smoking',
       text: `
         Picture 100 people who smoke cigarettes all their adult lives and never stop.
 
@@ -67,7 +67,7 @@ export default {
       `,
       min: 0, max: 100, step: 5, answer: 50, tolerance: 15, start: 0, unit: 'of 100',
       explain: `
-        **About half**, and the largest recent studies suggest more. Tobacco kills over ${TOBACCO.deathsMillions} million people a year: more than any other single thing that can be prevented.
+        **About half**, and the largest recent studies suggest more. Tobacco kills over ${TOBACCO.deathsMillions} million people a year. It is one of the biggest causes of early death that can be prevented.
 
         The same studies carry better news. Stopping works at any age, and the body starts to recover within minutes. This lesson is about what tobacco, alcohol and other drugs do, why stopping is hard, and what it gives back.
       `,
@@ -117,7 +117,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'The cigarette relieves the tension that the lack of nicotine has caused since the last one', correct: true },
+        { text: 'It ends the tension that the lack of nicotine has caused', correct: true },
         { text: 'Nicotine is a relaxant that lowers stress in anyone', why: 'Nicotine is a stimulant: it raises the pulse and blood pressure. People who have stopped for a few months report *lower* stress than when they smoked.' },
         { text: 'Smoking supplies oxygen to the brain', why: 'Smoke does the opposite: its carbon monoxide takes up room on the red blood cells that oxygen needs.' },
         { text: 'It is imagination: cigarettes have no effect on mood', why: 'The relief is real. What causes the need for relief is the previous cigarette wearing off.' },
@@ -178,12 +178,14 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'For someone who smokes, switching completely is far less harmful than carrying on; for someone who does not, starting adds risk and no benefit', correct: true },
-        { text: 'Vaping is harmless', why: 'The mist carries nicotine, which is addictive, and other chemicals whose effects over decades are not yet known.' },
-        { text: 'Vaping is at least as harmful as smoking', why: 'Almost all the harm of cigarettes comes from burning tobacco, and vapes burn nothing.' },
-        { text: 'Vapes have been used long enough to be sure of their long-term safety', why: 'About fifteen years of wide use is too short a time to be sure.' },
+        { text: 'Far less harmful than smoking, but not harmless', correct: true },
+        { text: 'Harmless, because nothing is burned', why: 'The mist carries nicotine, which is addictive, and other chemicals whose effects over decades are not yet known.' },
+        { text: 'As harmful as smoking, because both contain nicotine', why: 'Almost all the harm of cigarettes comes from burning tobacco, and vapes burn nothing.' },
+        { text: 'Proven safe for life, because millions of people vape', why: 'About fifteen years of wide use is too short a time to be sure.' },
       ],
       explain: `
+        For someone who smokes, switching completely is far less harmful than carrying on. For someone who does not, starting adds risk and no benefit.
+
         Trials show that nicotine e-cigarettes help more smokers to stop than nicotine patches or gum do. The long-term effects are still unknown, and health agencies weigh that differently: some encourage smokers to switch, others are more cautious.
 
         On one point they agree: vapes are not for children, or for people who do not smoke.
@@ -228,7 +230,7 @@ export default {
             ${who} picks up ${what}, **${abv}%** alcohol. **How many units is that?** (The sliders let you check.)
           `,
           figure: {
-            type: 'plot', height: 240, x: [0, 1000], y: [0, 30], xStep: 250, yStep: 10, xLabel: 'volume (ml)', yLabel: 'units',
+            type: 'plot', height: 240, x: [0, 1050], y: [0, 30], xStep: 250, yStep: 10, xLabel: 'volume (ml)', yLabel: 'units',
             params: {
               v: { min: 25, max: 1000, step: 5, value: 250, label: 'volume (ml)', color: 'blue' },
               s: { min: 3, max: 40, step: 1, value: 5, label: 'strength (%)', color: 'orange' },
@@ -362,18 +364,18 @@ export default {
       type: 'info',
       title: 'How much is too much?',
       text: `
-        Official advice differs from country to country, and it has been moving in one direction:
+        Advice differs from country to country:
 
         | | Low-risk guidance for adults |
         |---|---|
         | United Kingdom | no more than ${ALCOHOL_GUIDANCE.ukUnitsPerWeek} units a week, spread over several days |
         | Australia | no more than ${ALCOHOL_GUIDANCE.australiaPerWeek} standard drinks a week, and ${ALCOHOL_GUIDANCE.australiaPerDay} on any day |
-        | Canada | ${ALCOHOL_GUIDANCE.canadaPerWeek} standard drinks a week or fewer |
+        | Canada | ${ALCOHOL_GUIDANCE.canadaPerWeek} standard drinks a week or fewer, says a national expert body (2023); the health ministry still lists ${ALCOHOL_GUIDANCE.canadaMinistry.women} for women and ${ALCOHOL_GUIDANCE.canadaMinistry.men} for men |
         | United States | "consume less alcohol for better overall health" (no number given) |
 
-        The World Health Organization puts it most plainly: no amount has been shown to be free of risk, and **less is better**. Older findings that a daily glass protects the heart are now disputed: people who drink a little differ from non-drinkers in many other ways, and the next lesson shows how that can fool a study.
+        The World Health Organization puts it most plainly: no amount has been shown to be free of risk, and **less is better**. The old finding that a daily glass protects the heart is now disputed: people who drink a little differ from non-drinkers in many other ways.
 
-        That is information, not a commandment. Many adults decide that a drink is worth a small risk; it helps to know the size of what is being weighed.
+        Many adults still decide that a drink is worth a small risk. That choice is theirs.
       `,
     },
     {
@@ -417,13 +419,13 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'Addiction retrains the brain\'s reward and habit circuits, so stopping takes more than wanting to. It is a treatable health condition, and most people do recover', correct: true },
-        { text: 'It is mainly a matter of willpower and character', why: 'About half of a person\'s risk is inherited, and much of the rest comes from stress, trauma and surroundings. People with addiction usually want to stop, and have tried many times.' },
-        { text: 'Once addicted, a person can never recover', why: 'Most people with an addiction do recover, often after several attempts, and treatment improves the odds.' },
-        { text: 'People only become addicted to illegal drugs', why: 'Nicotine and alcohol are legal, and they account for most addiction and most of the harm.' },
+        { text: 'Wanting to stop is rarely enough, but treatment works and most people recover', correct: true },
+        { text: 'It is mainly a matter of willpower: strong characters stop', why: 'Genes account for roughly half of the differences between people in how easily they become addicted, and much of the rest comes from stress, trauma and surroundings. Many people with an addiction want to stop, and have tried more than once.' },
+        { text: 'Treatment may help for a while, but nobody truly recovers', why: 'Most people with an addiction do recover, often after several attempts, and treatment improves the odds.' },
+        { text: 'Stopping a legal drug is a choice: only illegal ones cause addiction', why: 'Nicotine and alcohol are legal, and they account for most addiction and most of the harm.' },
       ],
       explain: `
-        Repeated use teaches the reward system to rank the substance above everything else, while the brain's brakes weaken. Cues set off craving, and stopping brings withdrawal. Wanting to stop is where recovery begins, and it is rarely enough on its own.
+        Addiction is a treatable health condition, and most people do recover. Repeated use retrains the brain's reward and habit circuits: they come to rank the substance above everything else, while the brain's brakes weaken. Cues set off craving, and stopping brings withdrawal. Wanting to stop is where recovery begins, and it is rarely enough on its own.
 
         Treatment works: counselling, medicines for nicotine, alcohol and opioid dependence, and the support of other people. Shame keeps people away from it, which is one reason why words matter.
       `,
@@ -435,7 +437,9 @@ export default {
       text: `
         If you or someone you know would like to cut down or stop, a **family doctor or a pharmacist** is a normal place to start, and what is said there is confidential. Many countries also run free telephone helplines and stop-smoking services.
 
-        Something small to notice this week, if you like: pick up one bottle or can and find the **strength** printed on it, and any count of units or standard drinks. It is the label-reading from the *Medicines* lesson, applied to a different shelf.
+        **One thing to know first:** someone who drinks heavily every day, or takes sedatives every day, should get medical help *before* stopping. Stopping suddenly can cause seizures and can be fatal.
+
+        Something small to notice this week, if you like: pick up one bottle or can and find the **strength** printed on it, and any count of units or standard drinks.
 
         :::warn
         Someone who cannot be woken, is breathing slowly or noisily, or has blue lips after alcohol or drugs needs an ambulance now. Call your emergency number. Stay with them, and if they are breathing, lay them on their side.

@@ -140,10 +140,15 @@ export default {
       tone: 'sober',
       title: 'Signs of work in progress',
       text: `
-        Around a splinter the skin has become red, warm, swollen and sore.
-        **Match each sign of inflammation to its cause.**
+        A splinter has been in a finger for a few days. **Match what the
+        person notices to its cause.**
       `,
-      pairs: INFLAMMATION,
+      pairs: [
+        ['The finger looks red and feels hotter than the others', 'Blood vessels have widened'],
+        ['A ring on that finger no longer slides off', 'Fluid has leaked out of the blood vessels'],
+        ['Even a light touch hurts', 'Nerve endings have become more sensitive'],
+        ['A yellowish blob has formed under the skin', 'Dead white cells and microbes have piled up'],
+      ],
       explain: `
         More blood, leakier vessels, more sensitive nerves: every sign is
         the defence at work. The
@@ -242,7 +247,7 @@ export default {
         Why not?
       `,
       options: [
-        { text: 'Each antibody fits the shape of one particular molecule', correct: true },
+        { text: 'Each antibody fits the shape of one molecule', correct: true },
         { text: 'Antibodies are used up after one infection', why: 'They do fade, but the memory cells that make them remain. The trouble is fit, not supply.' },
         { text: 'Antibodies only work against bacteria', why: 'Antibodies work against viruses, bacteria and toxins alike. Measles and flu are both viruses.' },
         { text: 'Flu is too mild to need antibodies', why: 'Flu can be severe, and the body makes antibodies against it too: different ones.' },
@@ -283,8 +288,10 @@ export default {
         first response starts from scratch.
 
         This is why measles comes once, and it is the principle behind
-        every **vaccine**: give the system a safe first meeting.
-        (More in *Staying Well*.)
+        every **vaccine**: give the system a safe first meeting. Colds and
+        flu keep coming back because there are many different cold viruses,
+        and flu viruses keep changing: to your memory cells, the next one is
+        often a new microbe, like B.
       `,
     },
     {
@@ -333,9 +340,10 @@ export default {
       type: 'interact',
       title: 'Where the army gathers',
       text: `
-        That multiplying happens in **lymph nodes**: small bean-shaped
-        organs packed with lymphocytes, clustered where they can filter
-        the fluid draining from a region of the body. The picture shows
+        The few lymphocytes that fit a microbe multiply in **lymph
+        nodes**: small bean-shaped organs packed with lymphocytes,
+        clustered where they can filter the fluid draining from a region
+        of the body. The picture shows
         them as green beads. Five places are marked: three clusters of
         nodes, the spleen and the thymus.
 
@@ -353,8 +361,8 @@ export default {
       explain: `
         The **neck** nodes: the nearest ones to the throat. When people
         say their "glands are up", these are what they feel. They are not
-        hormone glands at all: the swelling is the clone from the last
-        step, multiplying.
+        hormone glands at all: the swelling is that clone of lymphocytes,
+        multiplying.
 
         Nodes usually settle as the infection clears. A lump that keeps
         growing, feels hard, or has not gone down after a week or two is

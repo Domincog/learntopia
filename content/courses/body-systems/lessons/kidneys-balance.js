@@ -171,13 +171,20 @@ export default {
       id: 'teach-effectors',
       type: 'info',
       title: 'What the thermostat can do',
-      text: [
-        'The hypothalamus has several effectors to call on, and most of them are in the skin.',
-        '',
-        ...['Body too hot', 'Body too cold'].map((state, k) => `- **${state}**: ${TEMP_RESPONSES.filter((r) => r.kind === k).map((r) => r.text.charAt(0).toLowerCase() + r.text.slice(1)).join('; ')}.`),
-        '',
-        'Sweat cools the skin as it evaporates. Wider skin vessels (the red and blue network in the picture) bring warm blood to the surface, where its heat can escape, and narrower ones keep it in. Shivering is muscle working for the sake of its by-product, heat. Goosebumps, raised by a tiny muscle at each hair (the *arrector pili*), trap a layer of air in furry animals. In humans they are a leftover with little effect.',
-      ].join('\n'),
+      text: `
+        The hypothalamus has several effectors to call on, and many of them are in the skin.
+
+        - **Sweat** cools the skin as it evaporates.
+        - **Blood vessels in the skin** (the red and blue network in the picture) can widen,
+          which brings warm blood to the surface, where its heat can escape. Or they can
+          narrow, which keeps the heat in.
+        - **Shivering** is muscle working for the sake of its by-product, heat.
+        - **Goosebumps**: a tiny muscle pulls each hair upright. In furry animals that traps
+          a warm layer of air. In humans it is a leftover with little effect.
+
+        The hypothalamus also makes you want to act, for example by moving somewhere else or
+        changing your clothes.
+      `,
       figure: photo(MEDIA['skin-layers'], {
         alt: 'A block of skin cut through, in three layers: a thin outer layer, a thicker pink middle layer and a deep yellow layer of fat. Hairs grow from deep pockets, a small muscle runs at a slant to a hair, a coiled gland sits deep down, and a network of red and blue blood vessels and fine yellow nerves runs through the layers. Labels name the parts.',
         caption: 'Human skin, cut through to show its layers',
@@ -295,7 +302,7 @@ export default {
       type: 'numeric',
       keyboard: 'full',
       gen: (rng) => {
-        const rate = rng.pick([100, 110, 120, 125]);
+        const rate = rng.pick([100, 110, 120]);
         const answer = (rate * 1440) / 1000;
         const [name, their] = rng.pick(PEOPLE);
         return {
@@ -305,7 +312,7 @@ export default {
 
             ${name}'s kidneys filter **${rate} mL** of fluid out of ${their} blood every minute.
             **How many litres is that in a day?** (A day has 1,440 minutes. At 10 mL a minute it
-            would be 10 × 1,440 = 14,400 mL, which is 14.4 litres.)
+            would be 10 × 1,440 = 14,400 mL, which is 14.4 litres. Build up from there.)
           `,
           answer,
           unit: 'litres',
@@ -313,7 +320,10 @@ export default {
             [rate * 1440, 'That is the answer in millilitres. Divide by 1,000 for litres.'],
             [(rate * 60) / 1000, 'That is the amount filtered in one hour. A day has 1,440 minutes.'],
           ],
-          hints: [`${rate} mL × 1,440 minutes = ${grouped(rate * 1440)} mL.`, 'Divide the millilitres by 1,000 to get litres.'],
+          hints: [
+            `${rate} mL is ${rate / 10} times 10 mL, so the answer is ${rate / 10} × 14.4 litres.`,
+            `Ten times 14.4 is 144.${{ 100: '', 110: ' Add one more 14.4.', 120: ' Add two more: 2 × 14.4 = 28.8.' }[rate]}`,
+          ],
           explain: `
             ${rate} × 1,440 = ${grouped(rate * 1440)} mL, which is **${say(answer)} litres a day** (typical values run from about
             130 to ${BALANCE.filterPerDay} litres, and fall with age). Yet the blood holds only about ${BALANCE.plasma} litres of
@@ -346,11 +356,13 @@ export default {
       hints: ['Watch the urine. The kidneys cannot make less than about half a litre a day.'],
       explain: `
         At **3.5 litres** the books just balance: the kidneys make less than a litre of dark,
-        concentrated urine and take back about 99.5% of what they filter. Below that, even
-        the minimum of urine is more than the body can afford.
+        concentrated urine. Below that, even the minimum of urine is more than the body can
+        afford.
 
         This is a model of what kidneys do, not a guide to how much to drink: needs differ
-        widely, and for most healthy people **thirst** is a reliable signal.
+        widely. On an ordinary day **thirst** is a good guide for most healthy adults. Older
+        people and small children feel it less, and for hard work in great heat safety agencies
+        advise small, regular drinks rather than waiting for thirst.
       `,
     },
     {
@@ -446,19 +458,20 @@ export default {
       }),
       options: [
         { text: 'Take wastes and spare water out of the blood', correct: true },
-        { text: 'Pump the blood round the body', why: 'The person\'s own heart still does that. The machine borrows only a small stream of blood at a time.' },
+        { text: 'Pump the blood round the whole of the body', why: 'The person\'s own heart still does that. The machine borrows only a small stream of blood at a time.' },
         { text: 'Add oxygen to the blood', why: 'That is the work of the lungs, which are unaffected.' },
       ],
       explain: `
         In **dialysis** the blood flows along a thin membrane with a cleaning fluid on its
-        other side. Wastes cross by diffusion, and gentle pressure draws off spare water. It takes about four hours,
-        typically three times a week, and it does only part of what kidneys do. A transplanted
-        kidney does all of it.
+        other side. Wastes cross by diffusion, and gentle pressure draws off spare water. The treatment
+        does only part of what kidneys do. A transplanted kidney does far more, but the person needs
+        medicines every day so that the body does not reject it.
 
         A healthy person can give away one kidney and live well, because two kidneys have
         far more capacity than the body needs. The same reserve lets kidney disease advance
-        for years without symptoms: it affects at least one adult in ten, and a simple blood or
-        urine test finds it.
+        for years without symptoms. It affects at least one adult in ten, and finding it takes
+        two simple tests, one of blood and one of urine. People with diabetes or high blood
+        pressure are usually advised to have them regularly.
       `,
     },
     {

@@ -4,8 +4,8 @@
 // One invented product, "Oat and seed clusters", is used all the way through (never a real brand). The skill is
 // reading, not judging: nothing here ranks foods as good or bad (docs/HEALTH.md).
 // Sources for the facts are noted in ../helpers-shelf.js. Country rules (reference amounts, claim thresholds,
-// front-of-pack schemes) appear only in ungraded tables that name the country; the sums use an invented label.
-import { CLUSTERS, CLUSTERS_KCAL, ADDITIVES, REFERENCE, FIBRE_CLAIM, usFibreGrams, FRONT_OF_PACK, EXAMPLE_REFERENCE, g1, perPackQuestion, per100Question, percentRefQuestion } from '../helpers-shelf.js';
+// front-of-pack schemes) appear only on ungraded teaching screens that name the country; the sums use an invented label.
+import { CLUSTERS, CLUSTERS_KCAL, ADDITIVES, REFERENCE, FIBRE_CLAIM, FRONT_OF_PACK, EXAMPLE_REFERENCE, g1, perPackQuestion, per100Question, percentRefQuestion } from '../helpers-shelf.js';
 import { lightBand } from '../../../../src/widgets/food-label.js';
 
 // The ingredients list as the EU and UK print it: allergens in bold (lesson 7).
@@ -20,7 +20,7 @@ const FAT_SERVING = perServing(CLUSTERS.fat);                      // 8 g
 const FAT_REFERENCE = EXAMPLE_REFERENCE.find((r) => r.name === 'fat').grams;   // 80 g, made up
 
 const ROWS = [
-  { id: 'name', head: 'Name of the food', text: 'Baked oat clusters with seeds and dried apple' },
+  { id: 'name', head: 'Name of the food', text: 'Baked oat clusters with seeds' },
   { id: 'ingredients', head: 'Ingredients', text: INGREDIENTS },
   { id: 'allergy', head: 'Allergy advice', text: 'For allergens, see ingredients in **bold**.' },
   { id: 'net', head: 'Net quantity', text: `${CLUSTERS.pack} g` },
@@ -117,7 +117,7 @@ export default {
         - **Brackets** open up a **compound ingredient**, one that has ingredients of its own. The dried apple here is apple plus a preservative.
         - **One substance, several names.** Sugars can appear as sugar, glucose syrup, honey, fruit juice concentrate and more, each at its own place in the list.
 
-        The order also sets limits. Honey comes after sunflower seeds (8%) and before sesame seeds (4%), so its share lies somewhere between the two.
+        The order also sets limits. Sugar comes after oat flakes (48%) and before sunflower seeds (8%), so its share is no more than 48% and no less than 8%.
       `,
     },
     {
@@ -170,11 +170,11 @@ export default {
       text: `
         An **additive** is a substance added in a small amount to do a job. A label gives the job first, then the name or a code number: "preservative: sulphur dioxide" or "preservative: E220".
 
-        | Job | What it does | Examples | You met the idea in |
-        |---|---|---|---|
-        ${ADDITIVES.map((a) => `| **${a.kind}** | ${a.does} | ${a.example} | ${a.lesson} |`).join('\n        ')}
+        | Job | What it does | Examples |
+        |---|---|---|
+        ${ADDITIVES.map((a) => `| **${a.kind}** | ${a.does} | ${a.example} |`).join('\n        ')}
 
-        In Europe an **E number** is the code an additive receives once it has been assessed and **approved** for use in food. It is not a warning. Many E numbers are substances found in ordinary foods: E300 is vitamin C, and E440 is pectin, which sets jam. Outside Europe, many labels use the same numbers without the E.
+        In Europe an **E number** is the code an additive receives once it has been assessed and **approved** for use in food. It is not a warning. Many E numbers are substances found in ordinary foods: E300 is vitamin C, and E440 is pectin, which sets jam.
       `,
     },
     {
@@ -251,6 +251,8 @@ export default {
         :::example With a made-up reference amount
         Suppose the reference amount for fat is ${FAT_REFERENCE} g. A serving of the clusters holds ${g1(FAT_SERVING)} g of fat.
         ${g1(FAT_SERVING)} ÷ ${FAT_REFERENCE} = ${g1(FAT_SERVING / FAT_REFERENCE)}, and ${g1(FAT_SERVING / FAT_REFERENCE)} is ${Math.round((FAT_SERVING / FAT_REFERENCE) * 100)} hundredths: **${Math.round((FAT_SERVING / FAT_REFERENCE) * 100)}%** of the reference amount.
+
+        Or in steps: 10% of 80 g is 8 g, and half of that, 4 g, is 5%. So 28 g, which is 8 + 8 + 8 + 4 g, would be 10 + 10 + 10 + 5 = **35%**.
         :::
       `,
     },
@@ -266,13 +268,7 @@ export default {
       text: `
         The front of a pack is the maker's advertisement. Three kinds of wording appear on it.
 
-        - A **nutrition claim** says what the food contains: "low fat", "high in fibre", "source of protein". Each has a legal definition, and the definitions differ by country:
-
-        | Claim | EU (2006 regulation) | United States (federal rule) |
-        |---|---|---|
-        | "source of fibre" / "good source of fiber" | at least ${FIBRE_CLAIM.eu.source} g of fibre per 100 g | ${g1(usFibreGrams(FIBRE_CLAIM.us.goodLow))} g to ${g1(usFibreGrams(FIBRE_CLAIM.us.highFrom - 1))} g per serving |
-        | "high fibre" / "high fiber" | at least ${FIBRE_CLAIM.eu.high} g per 100 g | at least ${g1(usFibreGrams(FIBRE_CLAIM.us.highFrom))} g per serving |
-
+        - A **nutrition claim** says what the food contains: "low fat", "high in fibre", "source of protein". Each has a legal definition, and the definitions differ by country. In the EU, for example, "high fibre" needs at least ${FIBRE_CLAIM.eu.high} g of fibre in 100 g; the United States sets its own figure, per serving.
         - A **health claim** says what the food does for the body: "calcium is needed for normal bones". In many countries only claims from an approved list may be used.
         - Words such as **"natural"**, **"artisan"** and **"superfood"** have little or no legal definition in many places. They describe a mood more than a measurement.
 
@@ -285,17 +281,17 @@ export default {
       text: '**What kind of wording is each of these?**',
       buckets: ['Nutrition claim: what it contains', 'Health claim: what it does for the body', 'Little or no legal meaning in many places'],
       items: [
-        { text: '"High in fibre"', bucket: 0 },
-        { text: '"Low fat"', bucket: 0 },
-        { text: '"Source of protein"', bucket: 0 },
-        { text: '"Calcium is needed for normal bones"', bucket: 1 },
+        { text: '"Source of calcium"', bucket: 0, why: 'It says what is in the pack, not what it does for the body.' },
+        { text: '"Low in salt"', bucket: 0 },
+        { text: '"Calcium is needed for normal bones"', bucket: 1, why: 'It says what a nutrient does in the body, so it is a health claim.' },
         { text: '"Vitamin C supports the immune system"', bucket: 1, why: 'It says what a nutrient does in the body, so it is a health claim, and in many countries it needs approval.' },
         { text: '"Natural"', bucket: 2 },
         { text: '"Artisan"', bucket: 2, why: 'It suggests small-scale craft. In many places no rule says what it must mean.' },
-        { text: '"Superfood"', bucket: 2, why: 'It is a marketing word, with no measurement behind it.' },
       ],
       explain: `
-        "High in", "low" and "source of" say **what the food contains**, and each has a legal threshold that depends on the country. A sentence about bones or the immune system says **what the food does for the body**, and in many countries it must come from an approved list. "Natural", "artisan" and "superfood" are often **not defined at all**.
+        "High in", "low" and "source of" say **what the food contains**, and each has a legal threshold that depends on the country. A sentence about bones or the immune system says **what the food does for the body**, and in many countries it must come from an approved list. "Natural" and "artisan" are often **not defined at all**.
+
+        The two calcium lines show the difference. "Source of calcium" says what is in the pack. "Calcium is needed for normal bones" says what it does for you.
 
         Whatever the front says, the ingredients list and the panel carry the numbers.
       `,
@@ -305,13 +301,13 @@ export default {
       type: 'info',
       title: 'Front-of-pack summaries',
       text: `
-        Some countries add a voluntary summary to the front of a pack. The picture shows the UK's traffic lights.
+        In some countries packs carry a summary on the front. The three below are voluntary, and the picture shows the UK's traffic lights. Other countries, such as Chile (since 2016) and Canada (since 2026), **require** a symbol that flags foods high in sugars, salt or saturated fat.
 
         | Scheme, where and since when | What it shows |
         |---|---|
         ${FRONT_OF_PACK.map((f) => `| **${f.name}**: ${f.where}, ${f.since} | ${f.shows} |`).join('\n        ')}
 
-        A light is a band for the amount in 100 g: green low, amber medium, red high. It describes the food. It is not a verdict on it, and 100 g may not be the amount eaten. Each scheme has its own formula, so two schemes need not agree about one food.
+        A light is a band for the amount in 100 g: green low, amber medium, red high. It describes the food. It is not a verdict on it. Each scheme has its own formula, so two schemes need not agree about one food.
       `,
       figure: LIGHTS,
     },
@@ -333,7 +329,7 @@ export default {
       explain: `
         The list is in order of weight, an E number is an approval code, and per 100 g is the common measure.
 
-        The serving size is a unit and not a recommendation. The net quantity, not the box, is the amount of food. The percentages are shares of a reference adult's day. And the words on the front are the least regulated part of the pack.
+        The serving size is a unit and not a recommendation. The net quantity, not the box, is the amount of food. The percentages are shares of a reference adult's day. And some words on the front, such as "natural", often have no legal definition at all.
       `,
     },
   ],

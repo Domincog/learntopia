@@ -19,9 +19,10 @@ export const aAn = (n) => (/^(8|11\b|18\b)/.test(String(n)) ? 'an' : 'a');
 /* ------------------------------------------------------- lesson 1: cells */
 
 // Sender, Fuchs & Milo, PLOS Biology 2016: about 30 trillion human cells and about 38 trillion bacteria in a
-// 70 kg "reference man". Bianconi et al. 2013: 37 trillion. Hatton et al., PNAS 2023: about 36 trillion
-// (70 kg man), 28 trillion (60 kg woman), 17 trillion (10-year-old child).
-export const CELL_COUNT = { humanLow: 30, humanHigh: 37, bacteria: 38, unit: 'trillion' };
+// 70 kg "reference man", about 21 trillion human cells in a "reference woman". Bianconi et al. 2013: 37 trillion.
+// Hatton et al., PNAS 2023: about 36 trillion (70 kg man), 28 trillion (60 kg woman), 17 trillion (10-year-old
+// child). `man` and `woman`: lowest and highest, rounded.
+export const CELL_COUNT = { man: [30, 37], woman: [20, 30], bacteria: 38, unit: 'trillion' };
 
 // Typical sizes in micrometres (µm; 1000 µm = 1 mm). Textbook values, rounded; real cells vary.
 // `spans` are the lengths (mm) a generated question may ask about, chosen so that the count is a whole number.
@@ -80,16 +81,26 @@ export const HEART = {
 // One lap for a red blood cell, starting as it returns from the body.
 export const BLOOD_PATH = ['Right atrium', 'Right ventricle', 'Lungs', 'Left atrium', 'Left ventricle', 'Body'];
 
-// [statement, vessel index]: 0 arteries, 1 capillaries, 2 veins
+// What the teaching screen says of each kind. `kind`: 0 arteries, 1 capillaries, 2 veins
 export const VESSEL_KINDS = ['Arteries', 'Capillaries', 'Veins'];
 export const VESSEL_FACTS = [
   { text: 'Carry blood away from the heart', kind: 0 },
-  { text: 'Thick, stretchy, muscular walls', kind: 0, why: 'Arteries take the full force of each heartbeat, so their walls are thick and elastic.' },
-  { text: 'Where you can feel a pulse', kind: 0, why: 'A pulse is the pressure wave of each heartbeat travelling along an artery.' },
-  { text: 'Walls just one cell thick', kind: 1, why: 'Only capillary walls are thin enough for oxygen, fuel and wastes to pass through.' },
-  { text: 'Where oxygen leaves the blood', kind: 1, why: 'Exchange with the cells happens only across the thin walls of the capillaries.' },
+  { text: 'Thick, stretchy, muscular walls', kind: 0 },
+  { text: 'Where you can feel a pulse', kind: 0 },
+  { text: 'Walls just one cell thick', kind: 1 },
+  { text: 'Where oxygen leaves the blood', kind: 1 },
   { text: 'Carry blood back to the heart', kind: 2 },
-  { text: 'Have valves that stop backflow', kind: 2, why: 'Pressure in the veins is low, so valves (and the squeeze of nearby muscles) keep blood moving towards the heart.' },
+  { text: 'Have valves that stop backflow', kind: 2 },
+];
+// The same facts at work, for the sorting question.
+export const VESSEL_LINES = [
+  { text: 'Lead from the heart out towards a leg', kind: 0, why: 'Whatever carries blood away from the heart is an artery.' },
+  { text: 'Beat under your fingertip at the wrist', kind: 0, why: 'A pulse is the pressure wave of each heartbeat travelling along an artery.' },
+  { text: 'Stretch a little with every heartbeat', kind: 0, why: 'Arteries take the full force of each heartbeat, so their walls are thick and elastic.' },
+  { text: 'Let oxygen slip through to a muscle', kind: 1, why: 'Only capillary walls are thin enough for oxygen, fuel and wastes to pass through.' },
+  { text: 'So narrow that red cells pass in single file', kind: 1, why: 'Capillaries are the finest vessels of all, far too thin to see without a microscope.' },
+  { text: 'Bring blood from a foot back up', kind: 2, why: 'Whatever carries blood back to the heart is a vein.' },
+  { text: 'Need valves, as the pressure inside is low', kind: 2, why: 'With so little pressure behind it, blood in a vein could slip back. Valves (and the squeeze of nearby muscles) keep it moving towards the heart.' },
 ];
 
 // Example people for pulse counting: [name, pronoun]
@@ -114,25 +125,26 @@ export const BLOOD = {
   perMicrolitre: { red: [4e6, 6e6], white: [4000, 11000], platelets: [150000, 450000] },
   oxygenPerLitre: 200,       // mL of oxygen carried by a litre of blood leaving the lungs
   oxygenDissolved: 3,        // mL that would dissolve in a litre of plasma alone
-  haemPerCell: 270,          // million haemoglobin molecules in one red cell
   coAffinity: 200,           // "more than 200 times"
 };
 
 // What one donation takes, with an example donor's blood volume, chosen so that the share is a whole per cent
-// (and never 10%, so that "how many donations fit into the blood" is always a different number).
+// (and never 10%, so that "how many donations fit into the blood" is always a different number) and 1% of the
+// blood is a round 50 or 60 mL.
 // A standard donation is about 470 mL in the UK and about 500 mL in the United States; some countries
 // take 350 to 450 mL (for example Japan 400 mL, India 350 or 450 mL).
 export const DONATIONS = [
-  { ml: 450, litres: 5 }, { ml: 480, litres: 6 }, { ml: 440, litres: 5.5 }, { ml: 495, litres: 5.5 },
-  { ml: 400, litres: 5 }, { ml: 350, litres: 5 }, { ml: 360, litres: 4.5 },
+  { ml: 350, litres: 5 }, { ml: 400, litres: 5 }, { ml: 450, litres: 5 },
+  { ml: 360, litres: 6 }, { ml: 420, litres: 6 }, { ml: 480, litres: 6 },
 ];
 
-// The four parts of blood and their main job (the order they settle in a spun tube: plasma on top).
+// The four parts of blood and their main job (the order they settle in a spun tube: plasma on top), each with
+// an everyday example of that job for the matching question.
 export const BLOOD_PARTS = [
-  { part: 'Plasma', job: 'Liquid that carries fuel, salts, wastes and heat' },
-  { part: 'Red cells', job: 'Carry oxygen' },
-  { part: 'White cells', job: 'Find and destroy germs' },
-  { part: 'Platelets', job: 'Plug leaks and start a clot' },
+  { part: 'Plasma', job: 'Liquid that carries fuel, salts, wastes and heat', example: 'Taking the sugar from a meal to your muscles' },
+  { part: 'Red cells', job: 'Carry oxygen', example: 'Taking oxygen from your lungs to your muscles' },
+  { part: 'White cells', job: 'Find and destroy germs', example: 'Destroying germs that came in with a splinter' },
+  { part: 'Platelets', job: 'Plug leaks and start a clot', example: 'Starting to seal a paper cut' },
 ];
 
 // Sealing a cut, in order.

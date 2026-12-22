@@ -93,13 +93,13 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'Ones that let it keep dividing when it should stop, and slip past the body\'s checks', correct: true },
+        { text: 'Ones that let it go on dividing when it should stop', correct: true },
         { text: 'Ones that make the cell die too early', why: 'Cells that die are simply replaced. The danger is the opposite: a cell that will not stop.' },
         { text: 'Ones that let germs get into the cell', why: 'Cancer is not an infection and cannot be caught from another person. A few infections, such as HPV, do raise the risk by damaging cells.' },
         { text: 'Any mistake at all: every one is dangerous', why: 'Almost all copying mistakes do nothing. It takes several particular ones, in the same cell, to remove its brakes.' },
       ],
       explain: `
-        A cancer begins with **one cell** that will not stop: a cell that dies is simply replaced, and a cell with a harmless mistake carries on as before.
+        A cancer begins with **one cell** that will not stop dividing and slips past the body's checks. A cell that dies is simply replaced, and a cell with a harmless mistake carries on as before.
 
         Mistakes build up with every division, which is why age is the biggest risk factor, and why chance plays a large part.
       `,
@@ -204,8 +204,8 @@ export default {
         Given how common a disease is, and a test's sensitivity and specificity, you can count out what a positive result means. Always start from 1,000 people.
 
         :::example Worked example: ${EX.ill} in every 1,000 have the disease; sensitivity ${EX.sens}%, specificity ${EX.spec}%
-        1. **${EX.ill}** have the disease. The test catches ${EX.sens}% of them: ${EX.ill} ÷ 100 × ${EX.sens} = **${EX.truePos}**.
-        2. **${EX.well}** do not have it. A specificity of ${EX.spec}% clears ${EX.spec}% of them, so ${100 - EX.spec}% are wrongly flagged: ${EX.well} ÷ 100 × ${100 - EX.spec} = **${EX.falsePos}**.
+        1. **${EX.ill}** have the disease. The test catches ${EX.sens}% of them: ${EX.ill} × ${EX.sens} ÷ 100 = **${EX.truePos}**.
+        2. **${EX.well}** do not have it. A specificity of ${EX.spec}% clears ${EX.spec}% of them, so ${100 - EX.spec}% are wrongly flagged: ${EX.well} × ${100 - EX.spec} ÷ 100 = **${EX.falsePos}**.
         3. Positive results: ${EX.truePos} + ${EX.falsePos} = **${EX.positives}**. Of those, **${EX.truePos}** are right: about ${num(EX.ppv * 100, 0)}%.
         :::
 
@@ -235,8 +235,8 @@ export default {
             So of [[${c.positives}]] positive results, [[${c.truePos}]] are right.
           `,
           hints: [
-            `Sensitivity ${c.sens}%: take ${c.sens}% of the ${c.ill} people who have the disease. That is ${c.ill} ÷ 100 × ${c.sens}.`,
-            `Specificity ${c.spec}% means ${100 - c.spec}% of the ${c.well} people without the disease are flagged by mistake. That is ${c.well} ÷ 100 × ${100 - c.spec}.`,
+            `Sensitivity ${c.sens}%: take ${c.sens}% of the ${c.ill} people who have the disease. That is ${c.ill} × ${c.sens} ÷ 100.`,
+            `Specificity ${c.spec}% means ${100 - c.spec}% of the ${c.well} people without the disease are flagged by mistake. That is ${c.well} × ${100 - c.spec} ÷ 100.`,
           ],
           explain: r`
             ${c.sens}% of ${c.ill} is ${c.truePos}, and ${100 - c.spec}% of ${c.well} is ${c.falsePos}. That makes ${c.positives} positive results, of which ${c.truePos} are right. ${c.truePos} out of ${c.positives} is about ${num(c.ppv * 100, 0)} in every 100: $\frac{${c.truePos}}{${c.positives}} \approx ${num(c.ppv * 100, 0)}\%$.${c.missed ? ` The test also misses ${c.missed} of the people who have the disease: a negative result is reassuring, never a guarantee.` : ''}
@@ -341,7 +341,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'Screening saves lives and also causes some harm, so people deserve the numbers to decide for themselves', correct: true },
+        { text: 'It saves some lives and harms some people, and both numbers matter', correct: true },
         { text: 'Screening does more harm than good and should be stopped', why: 'Forty-three lives saved is a large benefit. Whether it outweighs the harm is a judgement about values, and the expert panel that made this estimate judged that it does.' },
         { text: 'There is no real downside: finding any cancer early is always good', why: 'Surgery, radiotherapy and years of worry are real harms when the cancer would never have caused trouble. This is called **overdiagnosis**.' },
         { text: 'The estimate shows that the test is inaccurate', why: 'Overdiagnosis is not a mistake by the test. The cancers are real; they are simply of a kind that would not have gone on to cause harm.' },
@@ -363,7 +363,9 @@ export default {
         |---|---|---|
         ${PROGRAMMES.map((p) => `| **${p.cancer}** | ${p.england} | ${p.us} |`).join('\n        ')}
 
-        A disease earns a programme only if it is serious, can be found before symptoms, is easier to treat when found early, and has a test good enough that the benefit outweighs the false alarms and the overdiagnosis. Few diseases pass, which is why "a full-body scan, just in case" is not recommended for healthy people.
+        A fourth is spreading: lung scans, offered only to people whose smoking history puts them at high risk.
+
+        A disease earns a programme only if it is serious, can be found before symptoms, is easier to treat when found early, and has a test good enough that the benefit outweighs the false alarms and the overdiagnosis. Few pass, which is why "a full-body scan, just in case" is not recommended for healthy people.
       `,
     },
     {

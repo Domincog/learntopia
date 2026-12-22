@@ -143,7 +143,7 @@ export default {
       type: 'info',
       title: 'Chill: the time adds up',
       text: `
-        Cooked food left to stand cools slowly through the warm band where bacteria multiply fastest, and a deep pot stays warm in the middle for hours. So leftovers go into **shallow containers**, which cool quickly, and then into the fridge. How soon depends on whom you ask:
+        Cooked food left to stand cools slowly through the warm band where bacteria multiply fastest, and a deep pot stays warm in the middle for hours. So leftovers go into **shallow containers**, which cool quickly, and then into a fridge at 5 °C or colder (4 °C in US advice). How soon depends on whom you ask:
 
         | Body | Cooked food left out |
         |---|---|
@@ -220,7 +220,7 @@ export default {
         **Why is the soft cheese the clearer case?**
       `,
       options: [
-        { text: 'In soft, moist food, mould threads and toxins spread further below the surface than the eye can see', correct: true },
+        { text: 'In soft, moist food, mould threads and toxins spread deeper than the eye can see', correct: true },
         { text: 'Mould on hard cheese is always the harmless kind used to make blue cheese', why: 'A mould that arrives by accident is not the one a cheese maker adds on purpose, on hard cheese or soft.' },
         { text: 'Hard cheese is too dry for any mould to grow on it', why: 'The spot of mould on the block shows that it can grow there. It grows into hard, dry food more slowly.' },
         { text: 'Scraping the spot off soft cheese would spoil its taste', why: 'The reason is safety, not taste: what can be seen is only the surface of the mould.' },
@@ -233,7 +233,7 @@ export default {
       tone: 'sober',
       title: 'When more care is needed',
       text: `
-        Lesson 3 named four groups for whom food poisoning can be serious: babies and young children, older people, people who are pregnant, and people whose immune system is weakened. For them, agencies publish extra advice about foods that carry more risk when raw or lightly cooked, such as raw or undercooked meat, poultry, fish and eggs, unpasteurised milk, and cheese made from it. The lists differ between countries.
+        Food poisoning can be serious for four groups (lesson 3): babies and young children, older people, people who are pregnant, and people whose immune system is weakened. Agencies publish extra advice for them about foods that carry more risk: raw or undercooked meat, poultry, fish and eggs, unpasteurised milk and cheese made from it, and, because *Listeria* can grow in a fridge, some chilled foods eaten as they are (pâté, cold-smoked fish, sliced cold meats). Lists differ, so follow your own country's.
 
         Most food poisoning passes in a few days with rest and plenty to drink. **Get medical help** if there is:
 

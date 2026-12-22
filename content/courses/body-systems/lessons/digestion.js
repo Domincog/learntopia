@@ -203,8 +203,8 @@ export default {
       title: 'Two pipes, one entrance',
       text: `
         At the back of the throat the path for air and the path for food cross. The
-        windpipe opens just in front of the oesophagus (the food pipe), and just above
-        its opening stands a small flap, the **epiglottis**.
+        drawing shows the two pipes that lead down from there: the **larynx**, which is the
+        top of the windpipe, and the **oesophagus** (the food pipe).
 
         Now and then a mouthful "goes down the wrong way" and sets off a fit of coughing.
         **What normally keeps food out of the windpipe when you swallow?**
@@ -239,10 +239,9 @@ export default {
         The stomach stores a meal, churns it into a mush and releases it a little at a
         time over two to five hours.
 
-        **Complete the description.** (The note under the drawing will help.)
+        **Complete the description.**
       `,
-      figure: { type: 'gut-journey', stop: 2, bars: false, static: true, alt: 'The digestive tube with the meal in the stomach.' },
-      template: 'The stomach makes strong [[bile|*acid|saliva]], which kills most germs, and the enzyme pepsin, which starts cutting [[starch|fat|*protein]]. Its own wall is protected by a coat of [[*mucus|muscle|enzymes]].',
+      template: 'The stomach makes strong [[bile|*acid|saliva]], which kills most germs, and the enzyme pepsin, which starts cutting [[starch|fat|*protein]]. They would attack the stomach itself too, if a coat of [[*mucus|bile|starch]] did not cover its wall.',
       explain: `
         **Acid**, **protein**, **mucus**. Stomach acid is strong enough to attack the stomach
         itself, which is made of protein too. A layer of mucus keeps the acid off the wall, and
@@ -427,7 +426,8 @@ export default {
         exit, **one to three days** is usual.
 
         The range between healthy people is wide. A lasting change in your own
-        pattern is worth mentioning to a doctor.
+        pattern is worth mentioning to a doctor, and blood in the stool, or black stool,
+        should be checked promptly.
       `,
     },
     {
@@ -441,7 +441,7 @@ export default {
         **What happens when such a person drinks a large glass of milk?**
       `,
       options: [
-        { text: 'The uncut milk sugar reaches the large intestine, where bacteria ferment it', correct: true },
+        { text: 'Uncut sugar reaches the large intestine, where bacteria ferment it', correct: true },
         { text: 'The milk sugar is absorbed whole and poisons the blood', why: 'Uncut, the sugar is too big to be absorbed at all. It stays in the gut.' },
         { text: 'The immune system attacks the milk, as in an allergy', why: 'That would be a milk allergy, a different and rarer condition. This is a missing enzyme, not an immune reaction.' },
       ],

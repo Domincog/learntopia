@@ -2,8 +2,8 @@
 //
 // Driving question: where do the numbers on a label come from, and what can they tell one person?
 import {
-  NRV, VITAMIN_C_NEED, INTAKE_NAMES, COVERAGE, UPPER_LEVELS, SELENIUM_UPPER_EFSA, SELENIUM_OUTBREAK, LABEL_IRON,
-  IRON_ABSORBED, CALCIUM_ABSORBED, FORTIFICATION, FORTIFY_MODEL, PEOPLE, enoughFor, shareBelow, grouped,
+  NRV, VITAMIN_C_NEED, INTAKE_NAMES, COVERAGE, UPPER_LEVELS, SELENIUM_OUTBREAK, LABEL_IRON,
+  CALCIUM_ABSORBED, FORTIFICATION, FORTIFY_MODEL, PEOPLE, enoughFor, shareBelow, grouped,
 } from '../helpers.js';
 
 const C = VITAMIN_C_NEED;
@@ -28,7 +28,7 @@ const WEEK_SUM = WEEK.reduce((t, d) => t + d[1], 0);
 
 // Invented products for the label practice. Each portion supplies a whole percentage of the European reference value.
 const PRODUCTS = [
-  { key: 'iron', food: 'a breakfast cereal', one: 'bowl', many: 'bowls', shares: [10, 20, 25, 50] },
+  { key: 'iron', food: 'a breakfast cereal', one: 'bowl', many: 'bowls', shares: [10, 50] },
   { key: 'zinc', food: 'a seeded bread', one: 'slice', many: 'slices', shares: [10, 20, 40] },
   { key: 'c', food: 'a fruit drink', one: 'glass', many: 'glasses', shares: [10, 20, 25, 40, 50] },
   { key: 'calcium', food: 'a fortified oat drink', one: 'glass', many: 'glasses', shares: [10, 20, 25, 40] },
@@ -183,18 +183,17 @@ export default {
 
         | | Enough for half | Enough for ${COVERAGE.low} or ${COVERAGE.high} in 100 |
         |---|---|---|
-        ${INTAKE_NAMES.map((row) => `| ${row.where} (since ${row.since}) | ${row.half} | ${row.nearlyAll} |`).join('\n        ')}
+        ${INTAKE_NAMES.map((row) => `| ${row.where} | ${row.half} | ${row.nearlyAll} |`).join('\n        ')}
 
         This course calls them the **average requirement** and the
         **recommended intake**.
 
-        The numbers differ a little too. Each committee weighs the studies
-        for itself, and first decides what "enough" means. For vitamin C,
-        both of these aim well above the 10 mg or so a day that prevents
-        scurvy (*Small Amounts, Big Jobs*): at keeping the body's cells well
-        supplied. For men, the report for the United States and Canada
-        (2000) recommends ${C.recommended} mg a day, and the European one
-        (2013) recommends ${C.efsaRecommended} mg.
+        The numbers differ too, because each committee weighs the studies
+        for itself and first decides what "enough" means. For vitamin C for
+        men, the United Kingdom recommends ${C.ukRecommended} mg a day
+        (1991), the United States and Canada ${C.recommended} mg (2000) and
+        the European Union ${C.efsaRecommended} mg (2013). All are well above
+        the 10 mg or so that prevents scurvy (*Small Amounts, Big Jobs*).
       `,
     },
     {
@@ -210,7 +209,7 @@ export default {
         ${covered(80)} people in 100. **Which reply is fair?**
       `,
       options: [
-        { text: 'Probably enough: 80 mg covers most people, though nobody can be certain about one person', correct: true },
+        { text: 'Probably enough: 80 mg covers most people, but not all', correct: true },
         { text: 'He is right: everyone needs at least the recommended intake', why: `The recommended intake is set above what nearly everyone needs. Only 2 or 3 people in 100 need ${C.recommended} mg or more.` },
         { text: 'Certainly enough: 80 mg is above the average requirement', why: `Above the average requirement means enough for more than half, not for everyone. In the model, about ${100 - covered(80)} people in 100 need more than 80 mg.` },
         { text: 'Nothing at all can be said about one person', why: `Something can be said: the chances. An intake that covers about ${covered(80)} people in 100 is much more likely than not to be enough for any one of them.` },
@@ -264,7 +263,7 @@ export default {
         **What follows about Friday?**
       `,
       options: [
-        { text: 'Nothing much: his body drew on its store, and the week as a whole supplied enough', correct: true },
+        { text: 'Nothing much: the week as a whole supplied enough', correct: true },
         { text: 'On Friday he had a deficiency', why: 'A deficiency comes from weeks or months of low intake, as the store slowly runs down. One low day does not empty it.' },
         { text: 'He had to take in exactly 150 mg on Saturday to make up for it', why: 'No day-by-day book-keeping is needed. Ordinary varied eating averages itself out, as it did in his week.' },
         { text: 'The lowest day is the one that counts, not the average', why: 'For nutrients that the body stores it is the other way round: single days matter little, and the average over weeks is what counts.' },
@@ -361,16 +360,14 @@ export default {
 
         (µg: micrograms, millionths of a gram.) The gap is wide for vitamin
         C, which the kidneys pass out, and narrow for vitamin A, which is
-        stored. Committees differ: Europe's upper level for selenium is
-        ${SELENIUM_UPPER_EFSA.ug} µg (${SELENIUM_UPPER_EFSA.year}).
+        stored.
 
-        Ordinary food rarely reaches an upper level (liver, which stores
-        vitamin A, is the best-known exception). High-dose supplements can.
-        In ${SELENIUM_OUTBREAK.year} in the United States, a liquid
-        supplement was made by mistake with about
-        ${SELENIUM_OUTBREAK.timesLabel} times the selenium on its label:
-        ${SELENIUM_OUTBREAK.cases} people fell ill, with hair loss and
-        damaged nails.
+        Ordinary food rarely reaches an upper level (liver, rich in vitamin
+        A, and Brazil nuts, rich in selenium, are the best-known
+        exceptions). High-dose supplements can. In
+        ${SELENIUM_OUTBREAK.year} a US liquid supplement was made by mistake
+        with about ${SELENIUM_OUTBREAK.timesLabel} times the selenium on its
+        label: ${SELENIUM_OUTBREAK.cases} people fell ill.
       `,
     },
     {
@@ -442,11 +439,8 @@ export default {
         1990).
 
         **Iron.** Meat and fish contain **haem iron**, which is absorbed
-        more readily than the **non-haem iron** of plants. From
-        a mixed diet with meat, about ${IRON_ABSORBED.mixed[0]} to
-        ${IRON_ABSORBED.mixed[1]} mg of every 100 mg is absorbed; from a
-        vegetarian diet, about ${IRON_ABSORBED.vegetarian[0]} to
-        ${IRON_ABSORBED.vegetarian[1]} mg (US National Institutes of Health).
+        more readily than the **non-haem iron** of plants (US National
+        Institutes of Health).
 
         Worked example: a food holds 300 mg of calcium, and 20 mg of every
         100 mg is absorbed. 300 mg is 3 hundreds, so 3 × 20 = **60 mg**.

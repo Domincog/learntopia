@@ -216,20 +216,21 @@ export const RAMPS = [[10, 15], [20, 25], [20, 30], [30, 33], [40, 50], [40, 60]
 /* ----------------------------------------------------------------------------- habits */
 
 // Lally, van Jaarsveld, Potts and Wardle, Eur J Soc Psychol 2010: 96 volunteers; the median time for a
-// new daily behaviour to become automatic was 66 days, with a range from 18 to 254 days.
+// new daily behaviour to become automatic was 66 days, with a range from 18 to 254 days. The study ran for
+// 12 weeks; the times come from the 39 people whose ratings fitted the curve well, so any beyond 84 days are projections.
 // "21 days" comes from Maxwell Maltz, Psycho-Cybernetics (1960), a remark about patients getting used
 // to a changed appearance.
-export const HABIT = { medianDays: 66, range: [18, 254], year: 2010, mythDays: 21, mythYear: 1960 };
+export const HABIT = { medianDays: 66, range: [18, 254], weeks: 12, fitted: 39, year: 2010, mythDays: 21, mythYear: 1960 };
 
 // If-then plans ("implementation intentions", Gollwitzer 1999): a named cue, then a specific action.
 // Each entry: a plan of that form, and three things that are not (a wish, a vague resolve, a slogan).
 export const IF_THEN = [
-  { plan: 'When I get home on Tuesdays and Thursdays, I will change straight into my walking shoes and walk for 20 minutes.', wish: 'I want to be fitter by the summer.', vague: 'I will try to walk more often.', slogan: 'No excuses: just do it.' },
-  { plan: 'After I put the kettle on in the morning, I will do ten squats while it boils.', wish: 'I would love to have stronger legs.', vague: 'I will do some exercises when I can.', slogan: 'Strong body, strong mind.' },
-  { plan: 'When my lunch break starts, I will walk once around the park before I eat.', wish: 'I hope to lose my afternoon slump.', vague: 'I will get out more at lunchtime.', slogan: 'A body in motion stays in motion.' },
-  { plan: 'If it is raining at 7 on Saturday, I will do the exercise video in the living room instead of my run.', wish: 'I wish the weather would not stop me.', vague: 'I will not let rain put me off any more.', slogan: 'There is no bad weather.' },
-  { plan: 'When I step off the bus on the way home, I will get off one stop early and walk the rest.', wish: 'I want to reach 7,000 steps a day.', vague: 'I will build more walking into my day.', slogan: 'Every step counts.' },
-  { plan: 'After I brush my teeth at night, I will stand on each leg for thirty seconds by the basin.', wish: 'I would like better balance.', vague: 'I will practise balancing regularly.', slogan: 'Use it or lose it.' },
+  { plan: 'When I get home on Tuesdays, I will change my shoes and walk for 20 minutes.', wish: 'I want to be fitter by the summer, so that the stairs feel easy.', vague: 'I will try to walk more often, starting some time this week.', slogan: 'No excuses: just do it.' },
+  { plan: 'After I put the kettle on in the morning, I will do ten squats while it boils.', wish: 'I would love to have stronger legs by the time we go hiking.', vague: 'I will do some exercises at home whenever I have a free moment.', slogan: 'Strong body, strong mind.' },
+  { plan: 'When my lunch break starts, I will walk once around the park before I eat.', wish: 'I hope to lose my afternoon slump and feel more awake at work.', vague: 'I will try to get out more at lunchtime and enjoy the fresh air.', slogan: 'A body in motion stays in motion.' },
+  { plan: 'If it is raining at 7 on Saturday, I will do the exercise video instead of my run.', wish: 'I wish the weather would stop getting in the way of my exercise.', vague: 'I will not let a bit of rain put me off my running any more.', slogan: 'There is no bad weather.' },
+  { plan: 'When the bus reaches the stop before mine, I will get off and walk the rest.', wish: 'I want to reach 7,000 steps a day, so that I feel healthier.', vague: 'I will build more walking into my day wherever it fits in.', slogan: 'Every step counts.' },
+  { plan: 'After I brush my teeth at night, I will stand on each leg for thirty seconds.', wish: 'I would like better balance, so that I do not fall when I am old.', vague: 'I will practise my balance regularly, as often as I can.', slogan: 'Use it or lose it.' },
 ];
 
 /* --------------------------------------------------------------------------- wording */

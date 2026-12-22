@@ -267,15 +267,17 @@ export default {
         ['More capillaries in the muscles', 'A shorter path for oxygen from blood to muscle fibre'],
         ['More mitochondria in the muscles', 'More fuel burned with oxygen each minute'],
       ],
-      explain: 'Supply (heart and blood), delivery (capillaries) and use (mitochondria) all grow together. That is why stamina improves faster than any single measurement would suggest.',
+      explain: 'Supply (heart and blood), delivery (capillaries) and use (mitochondria) all grow together. Between them they raise the amount of oxygen the body can use each minute.',
     },
     {
       id: 'example-max-rate',
       type: 'info',
       title: 'A heart has a top speed',
       text: `
-        The fastest a heart can beat falls with age. A formula fitted to
-        studies of more than 18,000 people estimates it:
+        The fastest a heart can beat falls with age. Many fitness watches
+        and gym machines set their heart-rate zones as a percentage of an
+        estimate of it. This formula, fitted to studies of more than 18,000
+        people, gives one:
 
         $$ 208 - 0.7 \\times \\text{age} $$
 
@@ -339,15 +341,16 @@ export default {
         at **195**. What is the best explanation?
       `,
       options: [
-        { text: 'Nothing is wrong: the formulas give an average, and people commonly differ from it by 10 to 20 beats', correct: true },
+        { text: 'The formulas only give an average', correct: true },
         { text: 'The one at 195 must be much fitter', why: 'Training hardly changes maximum heart rate. It changes how much blood each beat moves.' },
         { text: 'The one at 165 has a heart problem', why: 'A lower maximum is usually just individual variation. The spread around the formula is about 10 beats a minute to either side, and wider for some.' },
         { text: 'One of the tests was done wrongly', why: 'Differences of this size between healthy people of the same age are ordinary.' },
       ],
       explain: `
         Maximum heart rate is mostly set by age and by the individual. The
-        formulas are averages with a spread of about ${maxHeartRate.spread} beats a minute to
-        either side, so "percent of maximum" targets are rough guides.
+        formulas are averages. A healthy person's true maximum is commonly
+        ${maxHeartRate.spread} beats a minute or more to either side, so a gap of 15 is
+        ordinary and "percent of maximum" targets are rough guides.
         Agencies do not even agree on the bands: for moderate effort one
         gives ${HR_ZONES.cdc.moderate[0]} to ${HR_ZONES.cdc.moderate[1]}% of maximum, another
         ${HR_ZONES.aha.moderate[0]} to ${HR_ZONES.aha.moderate[1]}%. Some medicines, such as beta blockers,
@@ -374,7 +377,7 @@ export default {
       `,
       figure: { type: 'effort-lab', effort: 20, show: ['fuel'], alt: 'A heart, lungs and a speech bubble for an example adult, with one bar for energy use, split into a part from fat and a part from carbohydrate.' },
       options: [
-        { text: 'At gentle effort fat supplies a larger share, but of a much smaller total', correct: true },
+        { text: 'Fat\'s share is largest when the total is smallest', correct: true },
         { text: 'Only gentle exercise uses any fat', why: 'Slide to moderate effort: the fat part of the bar is longer there than at gentle effort. Only near maximum does it shrink away.' },
         { text: 'The mix stays the same at every effort', why: 'Watch the striped part: the harder the effort, the more of the energy comes from carbohydrate.' },
         { text: 'Exercise runs on carbohydrate alone', why: 'At rest and at gentle effort more than half of the energy comes from fat.' },
@@ -413,7 +416,7 @@ export default {
         alt: 'Two heart-rate traces over 30 minutes. The steady session rises to about 130 beats a minute and stays there. The interval session swings five times between about 115 and 170.',
       },
       options: [
-        { text: 'Both improve fitness; intervals can do it in less time, and steady effort is easier to keep up', correct: true },
+        { text: 'Both improve fitness; intervals can do it in less time', correct: true },
         { text: 'Only the interval session improves fitness', why: 'Steady moderate activity is what most of the evidence for health is built on.' },
         { text: 'Only the steady session is safe', why: 'Interval training has been used safely in trials with many groups, including older people. Anyone with a medical condition should check first.' },
         { text: 'The interval session does not count, because part of it is easy', why: 'Every minute counts, and the vigorous minutes count double.' },
@@ -430,7 +433,7 @@ export default {
       stretch: true,
       gen: (rng) => {
         const who = rng.pick(NAMES);
-        const [h1, s1, h2, s2] = rng.pick([[72, 70, 60, 84], [80, 63, 70, 72], [84, 60, 72, 70], [70, 72, 63, 80], [72, 70, 63, 80], [80, 63, 60, 84]]);
+        const [h1, s1, h2, s2] = rng.pick([[72, 70, 60, 84], [80, 63, 70, 72], [84, 60, 70, 72], [70, 72, 60, 84], [68, 75, 60, 85], [80, 63, 60, 84]]);
         const out = h1 * s1;
         return {
           text: `

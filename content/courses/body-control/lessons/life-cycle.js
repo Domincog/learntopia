@@ -7,6 +7,8 @@ import { LIFE, PREGNANCY_STEPS, PUBERTY_CHANGES, CYCLE_HORMONES, AGEING } from '
 
 const lower = (t) => t[0].toLowerCase() + t.slice(1);
 const pubertyList = (who) => PUBERTY_CHANGES.filter((c) => c[1] === who).map((c) => lower(c[0])).join('; ');
+/** Two changes from each group: the sort asks about these, the table before it lists them all. */
+const PUBERTY_SORT = PUBERTY_CHANGES.filter(([text]) => /^(Periods|Hips|The voice|Sperm|A growth|Skin)/.test(text));
 const CYCLE_ALT = 'A chart of one menstrual cycle. Four curves show the hormones FSH, oestrogen, LH and progesterone day by day; below them a band shows the thickness of the lining of the uterus, with the days of the period and the day the egg is released marked.';
 
 export default {
@@ -194,7 +196,8 @@ export default {
       labels: ['First', 'Last'],
       explain: `
         By the end of the first trimester every major organ has begun to
-        form. The rest is growth.
+        form. After that they grow and mature, the brain all the way to
+        birth and beyond.
 
         In the placenta the two bloodstreams run side by side but **never
         mix**. Antibodies cross to the fetus along with oxygen and food.
@@ -228,14 +231,14 @@ export default {
         **Which bodies does each change of puberty happen in?**
       `,
       buckets: ['Bodies with ovaries', 'Bodies with testes', 'Both'],
-      items: PUBERTY_CHANGES.map(([text, who]) => ({ text, bucket: ['ovaries', 'testes', 'both'].indexOf(who) })),
+      items: PUBERTY_SORT.map(([text, who]) => ({ text, bucket: ['ovaries', 'testes', 'both'].indexOf(who) })),
       explain: `
         Everybody makes both oestrogen and testosterone, in different
         amounts, which is why much of puberty is shared: growth, hair,
         skin, sweat, and new and stronger feelings.
 
-        Puberty is not a race. It is the same process whenever it starts,
-        and everybody arrives.
+        Puberty is not a race. Most people who start late simply catch
+        up; a few need a doctor's help to begin.
       `,
     },
     {

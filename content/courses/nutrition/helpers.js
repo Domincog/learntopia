@@ -120,7 +120,8 @@ export const TEASPOON_SUGAR_G = 4;
 
 // Fibre for adults, grams a day. WHO carbohydrate guideline 2023: at least 25. EFSA 2010: 25. UK SACN 2015: 30.
 // United States (Dietary Guidelines 2020-2025): 14 g per 1,000 kcal, about 25 to 34.
-// Average intakes are lower: about 18 to 20 g in the UK (NDNS) and 16 to 17 g in the US (NHANES).
+// Average intakes are lower: 16.4 g in the UK (ages 19 to 64, NDNS 2019 to 2023) and 16.3 g in the US (20 and over,
+// What We Eat in America, NHANES August 2021 to August 2023).
 export const FIBRE = { who: 25, efsa: 25, uk: 30, usPer1000kcal: 14 };
 // What counts as "free sugars" in the WHO definition (2015): sugars added by the manufacturer, cook or consumer,
 // and the sugars naturally present in honey, syrups, fruit juices and fruit juice concentrates. Sugars inside
@@ -199,7 +200,10 @@ export const SWAPS = [
 // combined cardiovascular events by about 17% (RR 0.83, 12 trials; the current edition, CD011737.pub3, August 2020),
 // with little or no effect on deaths from all causes (RR 0.96), both graded moderate quality. The edition of May
 // 2020 (pub2, 11 trials) had put the fall in events at 21% (RR 0.79): the two figures are two editions of the same
-// review, not an overall and a main analysis.
+// review, not an overall and a main analysis. The 17% is for events counted together: for heart attacks and for strokes
+// taken separately the review calls the effect unclear (very low quality evidence).
+// Steen et al., Annals of Internal Medicine, December 2025 (17 trials, 66,337 people): for people at low cardiovascular
+// risk, little or no benefit over five years; important reductions for those at high risk.
 export const COCHRANE_SATFAT = { events: 17, year: 2020 };
 
 /* ----------------------------------------------------------------- protein */
@@ -215,8 +219,9 @@ export const AMINO_ACIDS_TOTAL = 20;
 //   1.2-2.0  athletes in heavy training (ACSM, Academy of Nutrition and Dietetics & Dietitians of Canada 2016)
 //   1.2-1.6  the 2025-2030 Dietary Guidelines for Americans (January 2026), a much-debated rise
 export const PROTEIN_REF = { rda: 0.8, who: 0.83, olderLow: 1.0, olderHigh: 1.2, athleteLow: 1.2, athleteHigh: 2.0, dga2026Low: 1.2, dga2026High: 1.6 };
-// Mean intake of US adults: about 99 g a day for men and 67 g for women (NHANES 2007-2010, Pasiakos et al. 2015).
-export const PROTEIN_INTAKE_US = { men: 99, women: 67 };
+// Mean intake of US adults aged 20 and over: 89.3 g a day for men and 65.6 g for women (USDA, What We Eat in America,
+// NHANES August 2021-August 2023, Table 1).
+export const PROTEIN_INTAKE_US = { men: 89, women: 66 };
 
 // Protein in everyday servings (grams, rounded from the composition table above and standard portion sizes).
 export const PROTEIN_SERVINGS = [
@@ -237,7 +242,8 @@ export const PROTEIN_SERVINGS = [
 
 /* ----------------------------------------------------- vitamins & minerals */
 
-// The thirteen vitamins, by what they dissolve in.
+// The thirteen vitamins, by what they dissolve in. Water-soluble does not mean harmless in any dose: vitamin B6 pills
+// taken for months can damage nerves (EFSA 2023: upper level 12 mg a day for adults, set on that effect).
 export const VITAMINS = {
   fat: ['A', 'D', 'E', 'K'],
   water: ['C', 'B1 (thiamin)', 'B2 (riboflavin)', 'B3 (niacin)', 'B5', 'B6', 'B7 (biotin)', 'B9 (folate)', 'B12'],
@@ -386,7 +392,9 @@ export const LABELS = {
 export const label = (id) => ({ id, ...LABELS[id] });
 
 // What the eating patterns with the best trial evidence have in common (Mediterranean: PREDIMED, NEJM 2013,
-// republished 2018; DASH: Appel et al., NEJM 1997; summarised in WHO "Healthy diet" 2020 and national guides).
+// republished 2018, about 8 events per 1,000 person-years against 11 in the control group; DASH: Appel et al., NEJM
+// 1997; healthy Nordic: NORDIET, Adamsson et al. 2011, and SYSDIET, Uusitupa et al. 2013; summarised in WHO "Healthy
+// diet" 2020 and national guides).
 export const PATTERN_PLENTY = ['vegetables', 'fruit', 'beans, lentils and other pulses', 'whole grains', 'nuts and seeds', 'fish or other sources of unsaturated fat'];
 export const PATTERN_LITTLE = ['processed meat', 'sugary drinks', 'refined grains', 'foods high in salt'];
 
@@ -421,8 +429,9 @@ export const PEOPLE = ['Amara', 'Ben', 'Chen', 'Dalia', 'Emeka', 'Farah', 'Goran
 // Dietary Allowance 90 [S], Tolerable Upper Intake Level 2,000 [S]. The report takes the spread of needs to be
 // 10% of the average (so one standard deviation is 7.5 mg) and sets the allowance two standard deviations above
 // the average: 75 x 1.2 = 90 [S]. EFSA (2013) reads the evidence differently: average requirement 90 mg and
-// Population Reference Intake 110 mg for men [S].
-export const VITAMIN_C_NEED = { average: 75, sd: 7.5, recommended: 90, upper: 2000, efsaRecommended: 110 };
+// Population Reference Intake 110 mg for men [S]. United Kingdom (COMA, 1991): Reference Nutrient Intake 40 mg for
+// adults, still in use (nhs.uk, "Vitamin C", read December 2026) [S].
+export const VITAMIN_C_NEED = { average: 75, sd: 7.5, recommended: 90, upper: 2000, efsaRecommended: 110, ukRecommended: 40 };
 
 // The two numbers, as three bodies name them. United States and Canada: Institute of Medicine / National
 // Academies, Dietary Reference Intakes, from 1997; the allowance meets the needs of 97 to 98 in 100 [S].
@@ -431,21 +440,20 @@ export const VITAMIN_C_NEED = { average: 75, sd: 7.5, recommended: 90, upper: 20
 // Committee for Food, "Nutrient and energy intakes for the European Community" (1993); EFSA kept them in its
 // principles for deriving Dietary Reference Values (2010) [S]; the PRI covers 97.5% [K].
 export const INTAKE_NAMES = [
-  { where: 'United States and Canada', since: 1997, half: 'Estimated Average Requirement (EAR)', nearlyAll: 'Recommended Dietary Allowance (RDA)' },
-  { where: 'European Union', since: 1993, half: 'Average Requirement (AR)', nearlyAll: 'Population Reference Intake (PRI)' },
-  { where: 'United Kingdom', since: 1991, half: 'Estimated Average Requirement (EAR)', nearlyAll: 'Reference Nutrient Intake (RNI)' },
+  { where: 'United States and Canada', half: 'Estimated Average Requirement (EAR)', nearlyAll: 'Recommended Dietary Allowance (RDA)' },
+  { where: 'European Union', half: 'Average Requirement (AR)', nearlyAll: 'Population Reference Intake (PRI)' },
+  { where: 'United Kingdom', half: 'Estimated Average Requirement (EAR)', nearlyAll: 'Reference Nutrient Intake (RNI)' },
 ];
 export const COVERAGE = { low: 97, high: 98 };
 
 // Recommended intakes and tolerable upper intake levels for adult men, United States and Canada (Institute of
-// Medicine 2000 and 2001) [S]: vitamin C 90 and 2,000 mg; vitamin A 900 and 3,000 µg; selenium 55 and 400 µg.
-// EFSA set the upper level for selenium at 255 µg in 2023 (EFSA Journal 21(1):7704) [S].
+// Medicine 2000 and 2001) [S]: vitamin C 90 and 2,000 mg; vitamin A 900 and 3,000 µg. Brazil nuts hold about 68 to
+// 91 µg of selenium each, and too many can pass its upper level of 400 µg (US National Institutes of Health, selenium
+// fact sheet for consumers) [S].
 export const UPPER_LEVELS = [
   { name: 'Vitamin C', unit: 'mg', recommended: 90, upper: 2000 },
   { name: 'Vitamin A', unit: 'µg', recommended: 900, upper: 3000 },
-  { name: 'Selenium', unit: 'µg', recommended: 55, upper: 400 },
 ];
-export const SELENIUM_UPPER_EFSA = { ug: 255, year: 2023 };
 // MacFarquhar and others, Archives of Internal Medicine 2010;170(3):256-261 [S]: in 2008 in the United States a
 // liquid supplement was made with about 200 times the selenium stated on its label; 201 people in 10 states
 // were made ill (hair loss, discoloured and brittle nails, tiredness, among other symptoms).
@@ -461,12 +469,11 @@ export const LABEL_IRON = { euMg: 14, usMg: 18 };
 
 // Share of the nutrient in a food that is absorbed.
 // Iron (US National Institutes of Health, Office of Dietary Supplements, iron fact sheet for health
-// professionals) [S]: about 14 to 18 in 100 from mixed diets that include meat, seafood and vitamin C, and about
-// 5 to 12 in 100 from vegetarian diets. Vitamin C, meat, poultry and seafood raise the absorption of non-haem
-// iron; phytate (in grains and beans) and certain polyphenols lower it. The fact sheet does not name the drinks:
+// professionals) [S]: haem iron is absorbed more readily than non-haem iron. Vitamin C, meat, poultry and seafood
+// raise the absorption of non-haem iron; phytate (in grains and beans) and certain polyphenols lower it. The fact
+// sheet does not name the drinks:
 // tea and coffee are named by the NHS (United Kingdom), "Iron deficiency anaemia" (nhs.uk, read December 2026) [S].
 // Meat, poultry and seafood hold haem and non-haem iron; plants and fortified foods hold non-haem iron only [S].
-export const IRON_ABSORBED = { mixed: [14, 18], vegetarian: [5, 12] };
 // Calcium, measured in the same volunteers with labelled foods: spinach 5.1 in 100 against milk 27.6 (Heaney,
 // Weaver & Recker, American Journal of Clinical Nutrition 1988) [S]; kale 40.9 against milk 32.1 (Heaney &
 // Weaver, American Journal of Clinical Nutrition 1990) [S]. Rounded here.
