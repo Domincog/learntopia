@@ -109,17 +109,15 @@ export default {
       type: 'info',
       title: 'What kind of goal',
       text: `
-        **Goal setting** is one of the most tested ideas in work psychology. A summary of ${F.goals.years} years of studies, with more than ${n(F.goals.people)} people on more than ${F.goals.tasks} kinds of task, found that a **specific, difficult** goal led to better results than "do your best" (${cite('locke2002')}).
-
-        It worked when the person accepted the goal and could see how they were doing. It worked less well for new, complicated tasks, and for goals handed down with no reason given.
+        **Goal setting** is one of the most tested ideas in work psychology. A summary of ${F.goals.years} years of studies found that a **specific, difficult** goal led to better results than "do your best", as long as the person accepted it and could see how they were doing (${cite('locke2002')}). It worked less well for new, complicated tasks.
 
         One more distinction decides whether a goal can be acted on today.
 
         | | Example | In your control? |
         |---|---|---|
-        | **Outcome goal**: a result | "Play a whole piece at the June concert" | Partly |
-        | **Process goal**: an action | "Practise 15 minutes after dinner, five days a week" | Yes |
-        | A vague wish | "Get better at music" | Nothing to do |
+        | **Outcome goal**: a result | "Finish the evening course by June" | Partly |
+        | **Process goal**: an action | "Study for 20 minutes after breakfast, Monday to Thursday" | Yes |
+        | A vague wish | "Learn more things" | Nothing to do |
 
         A process goal with a cue is an if-then plan, from lesson 4.
       `,
@@ -282,7 +280,7 @@ export default {
       `,
       pairs: LENA_PAIRS,
       hints: ['Ask of each part: is it vague, is it far away, does it break at the first miss, does it wait for a feeling, or does it lean on resisting?'],
-      explain: 'A vague wish becomes a process goal with a cue (lessons 4 and 8). The loft becomes a stand in the living room (lesson 4). "No exceptions" gets room for a miss (lesson 6). Waiting for the feeling gives way to a start too small to put off (lesson 1). Willpower gives way to acting earlier (lesson 7). The repaired plan asks no more effort of Lena. It asks less.',
+      explain: 'A vague wish becomes a process goal (lesson 8). The loft becomes a stand in the living room (lesson 4). "No exceptions" gets room for a miss (lesson 6). Waiting for the feeling gives way to a cue and a start too small to put off (lessons 1 and 4). Willpower gives way to acting earlier (lesson 7). The repaired plan asks no more effort of Lena. It asks less.',
     },
     {
       id: 'reflect',

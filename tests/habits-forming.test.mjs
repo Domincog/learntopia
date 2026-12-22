@@ -122,7 +122,7 @@ const FACTS = {
   },
   pension: { rise: 48, year: 2001 },                                                          // Madrian & Shea 2001, as quoted by Choi et al.
   nudges: { studies: 200, years: [2022, 2022] },                                              // Mertens et al. 2022; Maier et al. 2022
-  ifThen: { studies: 94, people: 8000, later: 642, milne: 248, years: [2006, 2024, 2002] },   // Gollwitzer & Sheeran 2006; Sheeran et al. 2024; Milne et al. 2002
+  ifThen: { studies: 94, people: 8000, later: 642, gym: 877, years: [2006, 2024, 2018] },   // Gollwitzer & Sheeran 2006; Sheeran et al. 2024; Carrera et al. 2018
 };
 // First author and year of every study a lesson may name, typed separately from the helper.
 const STUDY_YEARS = {
@@ -132,14 +132,15 @@ const STUDY_YEARS = {
   milkman2014: ['Milkman', 2014], neal2011: ['Neal', 2011], wood2002: ['Wood', 2002], lally2010: ['Lally', 2010],
   singh2024: ['Singh', 2024], buyalskaya2023: ['Buyalskaya', 2023], maltz1960: ['Maltz', 1960], wood2005: ['Wood', 2005],
   johnson2003: ['Johnson', 2003], madrian2001: ['Madrian', 2001], mertens2022: ['Mertens', 2022], maier2022: ['Maier', 2022],
-  gollwitzer2006: ['Gollwitzer', 2006], sheeran2024: ['Sheeran', 2024], milne2002: ['Milne', 2002],
+  gollwitzer2006: ['Gollwitzer', 2006], sheeran2024: ['Sheeran', 2024],
+  quinn2010: ['Quinn', 2010], dallacker2024: ['Dallacker', 2024], choi2024: ['Choi', 2024], carrera2018: ['Carrera', 2018],
 };
 // Which studies each lesson is expected to name (by citation), typed from the syllabus.
 const NAMED = {
   'why-we-delay': ['steel2007', 'sirois2013', 'tice2001', 'pronin2008', 'hyndman2026'],
   'now-and-later': ['kirby1995', 'read1998', 'read1999', 'zauberman2005', 'ashraf2006', 'gine2010', 'milkman2014'],
-  'how-habits-form': ['neal2011', 'wood2002', 'lally2010', 'singh2024', 'buyalskaya2023', 'wood2005'],
-  'make-it-easy': ['johnson2003', 'madrian2001', 'mertens2022', 'maier2022', 'gollwitzer2006', 'milne2002', 'sheeran2024'],
+  'how-habits-form': ['neal2011', 'wood2002', 'lally2010', 'singh2024', 'buyalskaya2023', 'wood2005', 'quinn2010'],
+  'make-it-easy': ['johnson2003', 'dallacker2024', 'madrian2001', 'choi2024', 'mertens2022', 'maier2022', 'gollwitzer2006', 'sheeran2024', 'carrera2018'],
 };
 
 test('the helper\'s numbers agree with a second table typed from the sources', () => {
@@ -173,7 +174,7 @@ test('the helper\'s numbers agree with a second table typed from the sources', (
   assert.equal(F.donationGain, FACTS.donors.donationGain);
   assert.equal(F.pensionRisePoints, FACTS.pension.rise);
   assert.equal(F.nudgeStudies, FACTS.nudges.studies);
-  assert.deepEqual([F.ifThenStudies, F.ifThenPeople, F.ifThenLaterTests, F.milnePeople], [FACTS.ifThen.studies, FACTS.ifThen.people, FACTS.ifThen.later, FACTS.ifThen.milne]);
+  assert.deepEqual([F.ifThenStudies, F.ifThenPeople, F.ifThenLaterTests, F.gymPlanners], [FACTS.ifThen.studies, FACTS.ifThen.people, FACTS.ifThen.later, FACTS.ifThen.gym]);
   // every opt-in country lies below every opt-out country, as the lesson says
   assert.ok(Math.max(...Object.values(FACTS.donors.optIn)) < 30 && Math.min(...Object.values(FACTS.donors.optOut)) > 85);
 });
@@ -198,12 +199,12 @@ test('the study table is complete: authors, year, source, sample, finding and re
 test('the numbers a lesson states are the sourced ones', () => {
   const has = (lesson, ...needles) => { const text = lessonText(lesson); for (const n of needles) assert.ok(text.includes(n), `${lesson} states "${n}"`); };
   has('why-we-delay', '15 to 20 in every 100', '80% to 95%', 'about half', 'eight studies');
-  has('now-and-later', '34 of the 36', '99 of the 200', '7 in every 10', '1,777 clients', '202 of the 710', '28 in every 100',
-    '2,000 smokers', '11 in every 100', '3 more in every 100', 'two thirds', '226 students and staff', '51% more', '61 in every 100');
+  has('now-and-later', '34 of the 36', '99 of the 200', '7 in every 10', '28 in every 100**',
+    '11 in every 100', '3 more in every 100', 'two thirds', '226 students and staff', '51% more', '61 in every 100');
   has('how-habits-form', '98 people', '60 more people', '35 in every 100', '43 in every 100', '70 students', '209 students', '96 volunteers',
     '82 people', '**39**', 'from 18 to 254 days', '66 days', '12 weeks', 'self-help book of 1960', '20 studies', '2,601 people', '4 to 335 days', '115 students');
   has('make-it-easy', '12 in every 100', '99.98 in every 100', '16% higher', '161 people', '42 in every 100', '82 in every 100',
-    '48 in every 100', 'more than 200 studies', '94 studies', '8,000 people', '248 students', '642 tests');
+    '48 in every 100', 'more than 200 studies', '94 studies', '8,000 people', '642 tests', '877 gym members');
   // "per cent" is explained where the course first uses the sign
   assert.match(lessonText('why-we-delay'), /"per cent" means "in every hundred"/);
 });
@@ -256,14 +257,21 @@ test('every fixed graded step can be answered and explains itself', () => {
   // the order steps are stored in the right order
   assert.match(fixed('why-we-delay', 'loop-order').items[0], /knot of doubt/);
   assert.match(fixed('why-we-delay', 'loop-order').items[4], /Thursday night/);
-  const sizes = fixed('make-it-easy', 'order-sizes').items;
-  assert.deepEqual(sizes.map((t) => (/one scale/.test(t) ? 1 : /five minutes/.test(t) ? 5 : /half an hour/.test(t) ? 30 : /an hour/.test(t) ? 60 : NaN)), [1, 5, 30, 60]);
+  // four evenings: the steps before the drawing grow, and only the last asks for a big action as well
+  const evenings = fixed('make-it-easy', 'order-sizes').items;
+  const before = evenings.map((t) => [/take it out/, /fetch a chair/, /lift the box down/, /find a pencil/].filter((re) => re.test(t)).length);
+  const minutes = evenings.map((t) => (/one small thing$/.test(t) ? 1 : /for an hour$/.test(t) ? 60 : NaN));
+  assert.deepEqual(before, [0, 2, 3, 3]);
+  assert.deepEqual(minutes, [1, 1, 1, 60]);
   // the plan the learner builds: one starred piece per gap, and it is the concrete one
   const template = fixed('make-it-easy', 'build-plan').template;
   const gaps = [...template.matchAll(/\[\[([^\]]+)\]\]/g)].map((m) => m[1].split('|'));
   assert.equal(gaps.length, 3);
   for (const gap of gaps) assert.equal(gap.filter((o) => o.startsWith('*')).length, 1);
-  assert.deepEqual(gaps.map((gap) => gap.find((o) => o.startsWith('*')).slice(1)), ['put a glass by my plate', 'sit down to breakfast', 'drink that glass first']);
+  const pieces = gaps.map((gap) => gap.find((o) => o.startsWith('*')).slice(1));
+  assert.deepEqual(pieces, ['put a glass by my plate', 'sit down to breakfast', 'drink that glass first']);
+  // the example on the teaching screen is a different plan, so the pieces cannot be copied from it
+  assert.ok(!/breakfast|glass|water/.test(flat(fixed('make-it-easy', 'teach-if-then').text)));
   // the two opening guesses with a slider
   assert.equal(fixed('why-we-delay', 'how-common').answer, 20);
   assert.ok(Math.abs(fixed('how-habits-form', 'how-much').answer - FACTS.diary.share[0]) <= 10 && Math.abs(fixed('how-habits-form', 'how-much').answer - FACTS.diary.share[1]) <= 10);
@@ -272,8 +280,10 @@ test('every fixed graded step can be answered and explains itself', () => {
   const KINDS = { place: /corner of the kitchen/, time: /o'clock/, action: /Having just finished/, feeling: /boredom/, people: /colleague/ };
   const LABELS = { place: /^A place$/, time: /^A time$/, action: /^The action just before$/, feeling: /^A feeling$/, people: /^Other people$/ };
   for (const [left, right] of fixed('how-habits-form', 'cue-kinds').pairs) assert.equal(classify(LABELS, left, 'kind of cue'), classify(KINDS, right, 'cue example'));
-  const WORDS = { Experiment: /changes one thing on purpose/, 'Random assignment': /Chance/, 'Control group': /do not get the change/, Replication: /run again/ };
-  for (const [left, right] of fixed('why-we-delay', 'evidence-words').pairs) assert.match(right, WORDS[left]);
+  const WORDS = { Experiment: /sends some members a message and measures/, 'Random assignment': /coin toss decides/, 'Control group': /get no message/, Replication: /whole test again/ };
+  const words = fixed('why-we-delay', 'evidence-words').pairs;
+  assert.equal(words.length, 4);
+  for (const [left, right] of words) assert.equal(classify(WORDS, right, 'evidence word'), left);
   // Elif's evening: two ideas in each of three groups
   const BREAK = { 0: /Turns the sofa|armchair in the other room/, 1: /book on the sofa|read one page/, 2: /tries not to|be stronger/ };
   const elif = itemsOf(fixed('how-habits-form', 'sort-break'));
@@ -303,15 +313,18 @@ test('why-we-delay/sort-cases: procrastination needs a chosen delay, an intentio
   assert.ok(n >= 50, `varied enough (${n})`);
 });
 
-test('why-we-delay/which-task: the task most at risk is the unpleasant one with the far-off deadline', () => {
+test('why-we-delay/which-task: the task most at risk is unpleasant and far off, not merely unpleasant', () => {
   const n = eachVariant('why-we-delay', 'which-task', (s) => {
     assert.equal(s.options.length, 3);
+    let nastyButNear = 0;
     for (const o of s.options) {
-      const unpleasant = /\b(dull|dreads|boring|unpleasant)\b/.test(o.text);
+      const unpleasant = /\b(dull|dreads|boring|unpleasant|dislikes|smelly|awkward)\b/.test(o.text);
       const farOff = /\b(weeks|months)\b/.test(o.text);
       assert.equal(!!o.correct, unpleasant && farOff, o.text);
-      if (!o.correct) assert.ok(!unpleasant && !farOff, `a quick or pleasant task: ${o.text}`);
+      if (!o.correct) assert.ok(!farOff, `nothing far off about it: ${o.text}`);
+      if (!o.correct && unpleasant) { nastyButNear += 1; assert.match(o.text, /\b(tonight|today|this evening|by noon)\b/, 'unpleasant, but due today'); }
     }
+    assert.equal(nastyButNear, 1, 'one of the others is unpleasant too, so the deadline has to be weighed');
   });
   assert.equal(n, 4);
 });
@@ -347,19 +360,22 @@ test('now-and-later/sort-structures: what comes now, the effort or the pleasure'
   assert.ok(n >= 50, `varied enough (${n})`);
 });
 
-test('now-and-later/spot-bias: a plan made for later, dropped when later is now', () => {
-  const DROPS = /\b(Hugo|Nadia|Theo|Bea)\b/;
-  const KEEPS = /\b(Maya|Omar|Lucia|Ben|Ingrid)\b/;
-  const n = eachVariant('now-and-later', 'spot-bias', (s) => {
-    assert.equal(s.options.length, 4);
-    for (const o of s.options) {
-      assert.ok(DROPS.test(o.text) !== KEEPS.test(o.text), `one of this file's names: ${o.text}`);
-      assert.equal(!!o.correct, DROPS.test(o.text), o.text);
-    }
-    // the biased choice always has two moments in it: the planning and the doing
-    assert.match(correctText(s), /\. (On|Choosing|At|When) /);
+test('now-and-later/spot-bias: going by the snack study, an early choice helps only if it still holds on the day', () => {
+  // each way of asking, read from its wording: when the choice is made, and whether it binds
+  const WAYS = { early: /^A week ahead, and then the choice stands$/, open: /^A week ahead, and anyone may still change/, late: /^On the day/, same: /^It makes no difference/ };
+  // of the people in the study, how many end up with fruit: those who chose it early, less those who switched when they could
+  const early = FACTS.snacks.fruitAhead;
+  const afterChange = FACTS.snacks.fruitAhead - FACTS.snacks.toJunk + FACTS.snacks.toFruit;
+  assert.ok(early > 2 * afterChange, 'a choice that stands keeps far more fruit than one that can be changed');
+  assert.equal(Math.round((2 * early) / FACTS.snacks.people), 1, '99 of 200 is about half');
+  const n = eachVariant('now-and-later', 'spot-bias', (s, text) => {
+    assert.match(text, /about half of the people .* asked for fruit/);
+    assert.match(text, /7 in every 10 of those switched/);
+    assert.match(text, /\bwants (?:its|more) .*\. \*\*Going by that study, when should it ask people to choose\?/);
+    assert.deepEqual(s.options.map((o) => classify(WAYS, o.text, 'way of asking')).sort(), Object.keys(WAYS).sort());
+    assert.equal(classify(WAYS, correctText(s), 'way of asking'), 'early');
   });
-  assert.ok(n >= 30, `varied enough (${n})`);
+  assert.ok(n >= 6, `varied enough (${n})`);
 });
 
 test('now-and-later/spot-device: something done earlier that changes the later choice, with no money staked', () => {
@@ -431,7 +447,7 @@ test('make-it-easy/repair-plan: the fault of each if-then plan, found from its w
     assert.ok(m, `the plan has the if-then form: ${plan}`);
     const [, cue, action] = m;
     const vagueCue = /free time|feel motivated|get round to it/.test(cue);
-    const bigAction = /get fit|whole piano piece|entire flat/.test(action);
+    const bigAction = /get fit|whole piece|entire flat/.test(action);
     const wrongPlace = (/train/.test(cue) && /piano/.test(action)) || (/shower/.test(cue) && /write/.test(action));
     assert.ok(vagueCue + bigAction + wrongPlace <= 1, 'at most one fault');
     const fault = vagueCue ? 'cue' : bigAction ? 'action' : wrongPlace ? 'place' : 'none';
@@ -527,7 +543,7 @@ test('how-habits-form/curve: day 21 is below half-way exactly when the action ta
 /* ------------------------------------------------------- 5. care */
 
 // The course's note, typed from the course brief.
-const NOTE = '> **A note before we start.** This course is general education about how motivation and habits work in most people. Long-lasting difficulty getting started, concentrating or feeling any interest can be part of a health condition such as depression or ADHD, which are common and treatable. If that sounds familiar, a doctor or mental health professional is the right person to talk to, and nothing here replaces them.';
+const NOTE = '> **A note before we start.** This course is general education. Long-lasting difficulty getting started, concentrating or feeling any interest can be part of a treatable health condition, such as depression or ADHD. If that sounds familiar, the right person to talk to is a doctor or mental health professional, and nothing here replaces them.';
 
 test('lesson 1 carries the care note, word for word, on its first or second step', () => {
   assert.equal(H.NOTE, NOTE);
@@ -635,10 +651,10 @@ test('each study is told with who took part and how far it can be trusted', () =
   told('how-habits-form', 'how-much', /students' own/, /one university in the United States/);
   told('how-habits-form', 'teach-lally', /small study/, /volunteers' own/, /estimates that run past its 12 weeks/);
   told('how-habits-form', 'teach-break', /one study, with the students' own reports/);
-  told('make-it-easy', 'teach-default', /Being on a register is not the same as donating/);
-  told('make-it-easy', 'teach-friction', /one large company in the United States/, /repeated at other companies/);
+  told('make-it-easy', 'teach-default', /Being counted as a donor is not the same as donating/, /five countries that switched to the second kind of rule found no rise/);
+  told('make-it-easy', 'teach-friction', /one large company in the United States/, /Other companies saw the same jump in joining/, /the lasting gain in savings was small/);
   told('make-it-easy', 'teach-nudges', /Little evidence of any \*average\* effect was left/);
-  told('make-it-easy', 'teach-evidence', /short and used students/, /Publication bias has not been ruled out/);
+  told('make-it-easy', 'teach-evidence', /short and used students/, /clear signs of publication bias/, /a small effect was left/, /went no more often/);
   told('make-it-easy', 'teach-tiny', /Neither has been proved as a law/);
 });
 

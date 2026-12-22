@@ -7,7 +7,7 @@ import { r } from '../../../kit.js';
 import {
   money, moneyBlank, paras, table, thousands,
   AMARA_OFFERS, offerCosts, sameCostProfit, OFFER_CASES, OFFER_AMOUNTS, OFFER_LOAN_PCTS, OFFER_SHARE_PCTS, OFFER_PROFITS,
-  MONEY_KINDS, MONEY_CASES, STARTUP_CAPITAL, CROWDFUNDING_KINDS, CROWDFUNDING_FOURTH,
+  MONEY_KINDS, MONEY_CASES, STARTUP_CAPITAL, CROWDFUNDING_KINDS,
   LEGAL_FORMS, LEGAL_FORMS_YEAR, LIABILITY_BUCKETS, LIABILITY_CASES,
 } from '../helpers-growing.js';
 
@@ -72,7 +72,7 @@ export default {
         ['Equity', 'Not repaid, but a share of all future profit is gone'],
       ],
       explain: r`
-        Profits ask for patience, a grant for conditions and a report, a loan for repayment with interest, and equity for a part of the business. None of the four is "free money", and none is the right one for every business.
+        Profits ask for patience, a grant for conditions and a report, a loan for repayment with interest, and equity for a part of the business. None of the four is "free money", and none is the right one for every business. A promise of a grant or a loan to anyone who pays a fee first is a well-known scam.
       `,
     },
     {
@@ -119,7 +119,7 @@ export default {
       type: 'info',
       title: 'A share: a good year and a bad year',
       text: r`
-        An investor who buys **equity** becomes a part-owner. Nothing is repaid. From then on a part of each year's profit is theirs, and so is some say in how the business is run. That lasts for as long as the business does, unless the share is bought back.
+        An investor who buys **equity** becomes a part-owner. Nothing is repaid. From then on they get a part of each year's profit, a part of the price if the business is ever sold, and some say in how it is run. The share lasts for as long as the business does, unless it is bought back.
 
         :::example What each offer costs Amara in one year
         The loan costs its interest: **${money(GOOD.loan)}**, whatever the profit. The customer's quarter is ${A.sharePct}% of the profit.
@@ -176,7 +176,7 @@ export default {
           explain: r`
             Interest: ${money(amount)} ÷ 100 × ${loanPct} = **${money(cost.loan)}**. The investor's part: ${money(profit)} ÷ 100 × ${sharePct} = **${money(cost.share)}**. This year the ${loanMore ? 'loan' : 'share'} costs ${money(Math.abs(cost.loan - cost.share))} more.
 
-            That is one year. In another year the profit will differ, and so will the investor's part, while the interest stays where it is until the loan is repaid.
+            That is one year. In another year the profit will differ, and so will the investor's part, while the interest does not depend on the profit at all.
           `,
         };
       },
@@ -225,10 +225,10 @@ export default {
       type: 'info',
       title: 'Many small sums, and money from people you know',
       text: paras(
-        r`**Crowdfunding** means collecting many small sums from many people, usually through a website. It comes in three main kinds, and they are very different deals.`,
+        r`**Crowdfunding** means collecting many small sums from many people, usually through a website. It comes in four kinds, and they are very different deals.`,
         table(['Kind', 'What the backer gets', 'What the business owes'], CROWDFUNDING_KINDS.map((k) => [`**${k.kind}**`, k.gives, k.owed])),
-        r`A fourth kind, ${CROWDFUNDING_FOURTH.kind.toLowerCase()}, is ${CROWDFUNDING_FOURTH.is}. So crowdfunding is not a new sort of money. It is a gift, a pre-order (lesson 9), a share or a loan, collected from a crowd.`,
-        r`The same is true of **money from friends and family**. "Pay me back when you can" is a loan. "Just cut me in if it works" is a share. Either way it is a real deal, and here a friendship is at stake as well as the money. That is why people often write down, in a few plain lines, which of the two it is.`,
+        r`So crowdfunding is not a new sort of money. It is a gift, a pre-order (lesson 9), a share or a loan, collected from a crowd.`,
+        r`The same is true of **money from friends and family**. "Pay me back when you can" is a loan. "Just cut me in if it works" is a share. A friendship is at stake as well as the money, which is why people often write down, in a few plain lines, which of the two it is.`,
       ),
     },
     {
@@ -256,13 +256,13 @@ export default {
       type: 'info',
       title: 'The legal shape of a business',
       text: r`
-        Who must pay if a business cannot pay its debts? That depends on its legal shape. The names differ by country, and the ideas are these.
+        Who must pay if a business cannot pay its debts? That depends on its legal shape. The names differ by country.
 
-        - A **sole trader** (or sole proprietor): one person in business on their own account. In law the person and the business are the same, so the owner's own savings and belongings stand behind every debt of the business.
-        - A **partnership**: two or more people in business together. In its ordinary form each partner stands behind the debts of the business, including those the other partner ran up.
-        - A **limited company** (or corporation): a separate legal person, created by registering it. The company owns things and owes debts in its own name. Its owners have **limited liability**: if it fails, they lose what they put in, and their own belongings are not taken for its debts.
+        - A **sole trader** (or sole proprietor): one person in business. In law the person and the business are the same, so the owner's own savings and belongings stand behind every debt.
+        - A **partnership**: two or more people in business together. In its ordinary form each partner stands behind all the debts, including those the other partner ran up.
+        - A **limited company** (or corporation): a separate legal person, created by registering it. It owes its debts in its own name. Its owners have **limited liability**: if it fails, they lose what they put in, and their own belongings are not taken for its debts.
 
-        Limited liability has limits. It does not cover a debt the owner has **personally guaranteed**, and in most countries it does not protect an owner who has acted dishonestly. A company also brings duties of its own, such as accounts that must be filed.
+        Limited liability has limits. It does not cover a debt the owner has **personally guaranteed**, and in most countries it does not protect an owner who has acted dishonestly.
       `,
     },
     {
@@ -289,9 +289,7 @@ export default {
         r`
 - A **co-operative** is owned and run by its members: its workers, its customers or its suppliers. Usually each member has one vote, however much money they put in.
 - A **non-profit** or **charity** has no owners who take a profit. Any surplus must go to its purpose. It may still sell things and pay wages.
-- A **social enterprise** trades like a business for a social purpose. Some countries have company forms for it:`,
-        table(['Country', `A company form built for a purpose (${LEGAL_FORMS_YEAR})`], LEGAL_FORMS.map((f) => [f.country, f.social])),
-        r`The rules behind these names differ a great deal from country to country.`,
+- A **social enterprise** trades like a business for a social purpose. Some countries have a company form made for it, such as the community interest company in the United Kingdom.`,
       ),
     },
     {
@@ -317,7 +315,7 @@ export default {
       type: 'info',
       title: 'Where the rules live',
       text: r`
-        This course has taught the ideas that are the same everywhere. Four kinds of rule are different in every country, and often in every town and trade:
+        This course has taught ideas that are the same everywhere. Four kinds of rule differ by country, and often by town and trade:
 
         - **Registration:** whether and where a business must be registered, and from what size.
         - **Licences and permits:** for food, alcohol, childcare, transport, street trading and many other trades.
@@ -326,7 +324,7 @@ export default {
 
         **Who can say which rules apply?** The national tax authority, for tax and often for registration. The local authority (the town or city council), for pitches, premises and many licences. A small-business advice service, which in many countries is free and run or funded by the government. And an accountant or a lawyer, for a particular case.
 
-        Finding these out before the first sale is part of the cost of starting. It is also, like a test in lesson 9, far cheaper than finding out afterwards.
+        Finding these out before the first sale is far cheaper than finding out afterwards.
       `,
     },
     {
@@ -340,7 +338,7 @@ export default {
         { text: 'A personal guarantee can make the owner of a limited company pay the company\'s loan', correct: true },
         { text: 'A grant is free money with no conditions', why: 'It is not repaid, but it must be spent as agreed and reported on, and most applicants are not chosen.' },
         { text: 'Reward crowdfunding gives the backers a share of the business', why: 'That is equity crowdfunding. Reward backers are owed the product: it is a pre-order.' },
-        { text: 'Money from a relative is neither a loan nor a share', why: 'It is one or the other, or a gift, whether or not anyone has said which.' },
+        { text: 'Money from a relative never has to be paid back', why: 'That depends on what was agreed. "Pay me back when you can" is a loan. "Cut me in if it works" is a share. Only a gift leaves nothing owed.' },
       ],
       explain: r`
         The three true statements are the three prices this lesson has been about: a loan is owed whatever happens, a share lasts, and a guarantee reaches past the company to its owner. A grant has conditions, a reward is a pre-order, and family money is still a loan, a share or a gift.

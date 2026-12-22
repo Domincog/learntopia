@@ -52,10 +52,10 @@ export default {
       columns: 1,
       text: 'The famous follow-up rested on fewer than 100 children from one university\'s nursery school. **Why is that a reason for care?**',
       options: [
-        { text: 'A small group from similar families may not stand for children in general, and a small study gives a shaky estimate', correct: true },
+        { text: 'So few children, from such similar families, may not be typical', correct: true },
         { text: 'A study from the 1970s is too old to be true', why: 'Age does not make a result wrong. What matters is who was studied and whether the result holds when the study is run again.' },
-        { text: 'Children cannot be studied scientifically', why: 'They can, and were. The difficulty is the size and the make-up of this group.' },
-        { text: 'The researchers measured the wrong thing', why: 'They measured waiting time carefully. The open question was whether the link to later life would hold in a larger and more varied group.' },
+        { text: 'Children of four are too young to be studied in a scientific way', why: 'They can be studied, and were. The difficulty is the size and the make-up of this group.' },
+        { text: 'The researchers did not measure the waiting time carefully enough', why: 'They measured it carefully. The open question was whether the link to later life would hold in a larger and more varied group.' },
       ],
       explain: 'Children of university families are alike in many ways that also help at school. With fewer than 100 of them, a link can look strong by chance, and nobody can tell what would happen in other families. The check is a replication: running the study again, as lesson 1 described.',
     },
@@ -69,16 +69,16 @@ export default {
         - The link between waiting and later results was **about half as strong** as in the original.
         - Once the family's background, the home and the child's early abilities were taken into account, it shrank by about two thirds more.
 
-        So most of what the test "predicted" was the child's circumstances. Some researchers argue that this adjustment removes too much, and the exact size of what is left is still debated. The legend is not.
+        So most of what the test "predicted" was already there in the child's circumstances and early abilities. Some researchers argue that this adjustment removes too much, and the exact size of what is left is still debated. The legend is not.
       `,
       figure: {
-        type: 'bars', yMax: 100, yStep: 25, yLabel: 'strength of the link (original = 100)', height: 240,
+        type: 'bars', yMax: 100, yStep: 25, yLabel: 'link (original = 100)', height: 240,
         data: [
           { label: 'Original', value: 100, color: 'gray' },
           { label: '2018', value: 50, color: 'blue' },
-          { label: '2018, same background', value: 17, color: 'orange' },
+          { label: '2018, similar children', value: 17, color: 'orange' },
         ],
-        alt: 'Bar chart of the strength of the link between waiting at four and later school results, with the original study set to 100. The 2018 study: about 50. The 2018 study comparing children of similar background: about 17.',
+        alt: 'Bar chart of the strength of the link between waiting at four and later school results, with the original study set to 100. The 2018 study: about 50. The 2018 study comparing children of similar background and early ability: about 17.',
         caption: 'A diagram of "half as strong" and "two thirds smaller again", not exact measurements.',
       },
     },
@@ -118,7 +118,7 @@ export default {
         };
       },
       hints: ['The legend says waiting is a fixed strength inside the child that decides the future. The studies point at the situation, attention, trust and family background.'],
-      explain: 'The original follow-up had fewer than 100 children from one nursery school. With 918 children the link was about half as strong and mostly explained by background. Children waited longer when the treat was covered and far less after a broken promise. Waiting depended heavily on the situation.',
+      explain: 'The original follow-up had fewer than 100 children from one nursery school. With 918 children the link was about half as strong and mostly explained by background and early ability. Children waited longer when the treat was covered and far less after a broken promise. Waiting depended heavily on the situation.',
     },
     {
       id: 'depletion',
@@ -150,13 +150,14 @@ export default {
       type: 'info',
       title: 'Then it was tested properly',
       text: `
-        Lesson 4 described publication bias: studies that find an effect get published more easily than studies that find none. Hundreds of published studies can therefore mislead.
+        Lesson 4 described publication bias: studies that find an effect get published more easily than studies that find none.
 
         A **registered replication** guards against that. Many laboratories run the same experiment, and the method and the analysis are published **before** any data is collected. Whatever comes out is reported.
 
         | Study | Laboratories | People | Result |
         |---|---|---|---|
         | ${cite('hagger2016')} | ${F.hagger.labs} | ${n(F.hagger.people)} | Close to zero |
+        | ${cite('dang2021')} | ${F.dang.labs} | ${n(F.dang.people)} | Very small, but above zero |
         | ${cite('vohs2021')} | ${F.vohs.labs} | ${n(F.vohs.people)} | Very small: too small to tell from zero |
 
         The claim that a sugary drink refills willpower fared no better: a re-examination found too little evidence for it (${cite('vadillo2016')}).
@@ -175,12 +176,12 @@ export default {
         **What happened when this was tested in large studies, planned in advance and run across many laboratories?**
       `,
       options: [
-        { text: 'The effect was close to zero', correct: true },
-        { text: 'It was confirmed, and turned out stronger than first thought', why: 'That was the picture from the early published studies. The two large registered replications found almost nothing.' },
+        { text: 'They found an effect that was close to zero', correct: true },
+        { text: 'It was confirmed, and turned out stronger than first thought', why: 'That was the picture from the early published studies. The large registered replications found almost nothing.' },
         { text: 'It held, but only for people who had not had sugar', why: 'The sugar claim did not hold up either: a re-examination found too little evidence for it.' },
         { text: 'They showed that effort never makes anyone tired', why: 'Nobody showed that. Tiredness after effort is real. What failed was the claim of a store that one act of self-control drains for the next.' },
       ],
-      explain: 'Across 23 laboratories and 2,141 people the effect was close to zero, and across 36 laboratories and 3,531 people it was too small to tell from zero. Feeling tired is real. A store of willpower that runs down act by act is not established.',
+      explain: 'Across 23 laboratories and 2,141 people the effect was close to zero, and across 36 laboratories and 3,531 people it was too small to tell from zero. A third study, with 12 laboratories, found a very small effect. Feeling tired is real. A store of willpower that runs down act by act is not established.',
     },
     {
       id: 'who-resists',
@@ -252,7 +253,7 @@ export default {
 
             ${c.who}
 
-            **Which of these acts earliest?**
+            **Which of these comes first in that order?**
           `,
           options: rng.shuffle(shown.map((id) => (id === first
             ? { text: c.options[id], correct: true }
@@ -267,8 +268,8 @@ export default {
       type: 'match',
       text: '**Match each famous claim with what larger or later studies found.**',
       pairs: CLAIM_PAIRS,
-      hints: ['Two of these were tested in studies with thousands of people. One was a re-examination of published studies. One came from the beeper study.'],
-      explain: 'Each claim is the popular version of a real study. The marshmallow link shrank and was mostly background. The draining store came out close to zero. The sugar claim lacked evidence. And people with good self-control turned out to resist less, not more.',
+      hints: ['Two of these were tested again with hundreds or thousands of people. One was a re-examination of published studies. One came from the beeper study.'],
+      explain: 'Each claim is the popular version of a real study. The marshmallow link shrank and was mostly background and early ability. The draining store came out close to zero. The sugar claim lacked evidence. And people with good self-control turned out to resist less, not more.',
     },
     {
       id: 'reflect',
@@ -278,8 +279,8 @@ export default {
     },
   ],
   recap: [
-    'The **marshmallow test**: with 918 children the link to later results was about half as strong, and mostly explained by family background. Children waited by changing the situation and their attention, and waited far less after a broken promise.',
-    '**Ego depletion**, "willpower as a muscle that tires": two large **registered replications** found an effect close to zero.',
+    'The **marshmallow test**: with 918 children the link to later results was about half as strong, and mostly explained by family background and early ability. Children waited by changing the situation and their attention, and waited far less after a broken promise.',
+    '**Ego depletion**, "willpower as a muscle that tires": large **registered replications** found an effect close to zero.',
     'People who score high on self-control report less conflict and less resisting. They are in fewer fights.',
     'In order of time: choose the situation, change the situation, direct attention, rethink, resist. Earlier is easier.',
   ],

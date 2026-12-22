@@ -28,6 +28,12 @@ const classicsTable = () => {
   return ['| Held up when repeated | Failed, or shrank to almost nothing |', '|---|---|', ...held.map((f, i) => `| ${f.short} | ${failed[i].short} |`)].join('\n        ');
 };
 
+// "Open data: the raw numbers are published for anyone to re-check"
+const reformCard = (name) => {
+  const [, what] = REFORMS.find((r) => r[0] === name);
+  return `${name}: ${what.charAt(0).toLowerCase()}${what.slice(1)}`;
+};
+
 const NOTE = '> **A note before we start.** This course is about how minds work in general. It is not a tool for diagnosing yourself or anyone else. If you are worried about your own mental health, talk to a doctor or another professional you trust.';
 
 // Forty small studies of an effect that does not exist: three cross the line by luck.
@@ -122,7 +128,7 @@ export default {
       columns: 1,
       options: MYTHS.map((m) => ({ text: m.claim, correct: m.verdict, why: m.verdict ? undefined : m.why })),
       explain: `
-        Only the last one. Brain scans and the brain's huge energy bill rule out the 10% story; matching lessons to "learning styles" does not improve learning; the "Mozart effect" was a small, brief result in 36 students that later studies mostly failed to find; and no brain is "left" or "right".
+        Only one of the five: testing yourself does beat re-reading. Brain scans and the brain's huge energy bill rule out the 10% story; matching lessons to "learning styles" brings little or nothing; the "Mozart effect" was a small, brief result in 36 students that later studies mostly failed to find; and no brain is "left" or "right".
 
         Each of these was believable, widely repeated and wrong. Finding that out took experiments.
       `,
@@ -188,7 +194,7 @@ export default {
       },
       solution: { runs: { choice: 3, coin: 3 } },
       explain: `
-        When students choose, the app users come out well ahead, although the app does nothing. With the coin, the false gap disappears. The next screen says why.
+        When students choose, the app users come out well ahead, although the app does nothing. With the coin, that false gap goes: what is left is usually small and can fall on either side. That is luck. The next screen says why the coin works.
       `,
     },
     {
@@ -223,7 +229,7 @@ export default {
         { text: 'It guarantees that the treatment will show an effect', why: 'It does the opposite of guaranteeing anything: it lets a useless treatment show up as useless.' },
         { text: 'It lets people have the treatment they prefer', why: 'Letting people choose is exactly what brings hidden differences between the groups.' },
       ],
-      explain: 'Chance does not know who is keen, healthy, rich or hopeful, so those people land in both groups in roughly equal numbers. Any difference that then appears between the groups can be put down to the treatment.',
+      explain: 'Chance does not know who is keen, healthy, rich or hopeful, so those people land in both groups in roughly equal numbers. A difference bigger than luck would produce can then be put down to the treatment.',
     },
     {
       id: 'hans',
@@ -319,27 +325,19 @@ export default {
       `,
     },
     {
-      id: 'teach-reforms',
-      type: 'info',
-      title: 'Two leaks, four repairs',
-      text: `
-        The file drawer and the twenty ways to look are two leaks that let luck into the journals. Psychology set about closing them faster than most sciences.
-
-        ${REFORMS.map(([name, what]) => `- **${name}.** ${what}.`).join('\n        ')}
-
-        Pre-registration closes the "twenty ways to look" leak. Registered reports empty the file drawer.
-      `,
-    },
-    {
       id: 'reforms',
       type: 'match',
-      title: 'What changed',
-      text: 'Four things that used to go wrong. **Match each problem with the reform that answers it.**',
-      pairs: REFORM_CASES,
+      title: 'Two leaks, four repairs',
+      text: `
+        The file drawer and the twenty ways to look are two leaks that let luck into the journals. Psychology has since brought in four repairs.
+
+        **Match each problem with the repair that answers it.**
+      `,
+      pairs: REFORM_CASES.map(([problem, name]) => [problem, reformCard(name)]),
       explain: `
         Pre-registration fixes the plan before the data can tempt anyone. A registered report is accepted before the result is known, so "nothing found" gets printed too. Multi-lab studies replace 30 participants with thousands. Open data lets others check.
 
-        These habits are now spreading through medicine, economics and other fields with the same problems.
+        Psychology did not invent all of this. Since 2005 leading medical journals have refused trials of treatments that were not registered in advance.
       `,
     },
     {
@@ -399,7 +397,7 @@ export default {
         };
         return {
           text: `
-            A headline: **"Psychologists find that ${c.headline}."**
+            An invented headline: **"Psychologists find that ${c.headline}."**
 
             Behind it: ${c.detail(n)}
 

@@ -34,7 +34,7 @@ export default {
         { text: 'Learning to speak with her heart still pounding', why: 'That is close to the aim of the therapy this course is about.' },
         { text: 'Accepting that she is a quiet person', why: `The course comes back to this one. "${NOOR.story}" is a story Noor tells about herself, and lesson 6 looks at what such stories do.` },
       ],
-      explain: 'Most of us choose the first: get rid of the fear, then act. It is how we fix nearly everything else. This course is about a talking therapy built on a different aim: to do what matters **with** the fear still there.',
+      explain: 'Many of us would start with the fear: get rid of it, then act. It is how we fix nearly everything else. This course is about a talking therapy built on a different aim: to do what matters **with** the fear still there.',
     },
     {
       id: 'care',
@@ -166,7 +166,7 @@ export default {
         **What would ACT actually say?**
       `,
       options: [
-        { text: 'Change the situation: find another instructor. Acceptance is for the nerves of learning, not for being shouted at', correct: true },
+        { text: 'Change the situation: being shouted at is not something to accept', correct: true },
         { text: 'Accept the shouting: ACT is about putting up with what is hard', why: 'This is the most common misreading of the name. Acceptance in ACT is about thoughts and feelings inside a person. Being shouted at is a situation, and a situation that can and should be changed calls for action.' },
         { text: 'Think more positively about the instructor', why: 'ACT is not positive thinking, and a kinder view of the instructor would leave the shouting as it is.' },
         { text: 'Wait until she feels calm, then decide what to do', why: 'ACT does not ask a person to feel calm before acting. She can act on this today, nervous or not.' },
@@ -202,12 +202,12 @@ export default {
         { text: 'Seeing "I\'ll sound stupid" as a thought, and not as a fact', bucket: 0, why: 'Stepping back from a thought is one of the two "open up" skills.' },
         { text: 'Letting her heart pound without fighting it', bucket: 0, why: 'Making room for a feeling is the other "open up" skill.' },
         { text: 'Bringing her attention back to what a colleague is saying', bucket: 1, why: 'Coming back to now is a "be here" skill.' },
-        { text: 'Noticing that a worry is something she has, not something she is', bucket: 1, why: 'This is the part of her that notices: the second "be here" skill.' },
+        { text: 'Noticing that she is the one who watches her worries come and go', bucket: 1, why: 'This is the part of her that notices: the second "be here" skill.' },
         { text: 'Working out what kind of colleague she wants to be', bucket: 2, why: 'Knowing what matters comes first in "do what matters".' },
         { text: 'Asking one question in Thursday\'s meeting', bucket: 2, why: 'A step taken with hands, feet or voice is doing what matters.' },
       ],
       hints: ['"Open up" is about thoughts and feelings. "Be here" is about attention and noticing. "Do what matters" is about direction and action.'],
-      explain: 'Open up: stepping back from thoughts, and making room for feelings. Be here: coming back to now, and the part of you that notices. Do what matters: knowing what matters, and doing it.',
+      explain: 'Open up: stepping back from thoughts, and making room for feelings. Be here: coming back to now, and the part of you that notices thoughts and feelings come and go. Do what matters: knowing what matters, and doing it.',
     },
     {
       id: 'teach-not',
@@ -264,7 +264,7 @@ export default {
         A **trial** is a planned test. Researchers take people with the same problem and split them into two groups.
 
         - One group gets the new treatment. The other, the **comparison group**, gets something else: often the care they would have had anyway.
-        - Who goes into which group is decided by chance, like the toss of a coin. This is **random assignment**. It makes the two groups alike at the start, so a difference at the end can be put down to the treatment.
+        - Who goes into which group is decided by chance, like the toss of a coin. This is **random assignment**. It makes the two groups much alike at the start. So a difference at the end that is too big to be luck can be put down to the treatment. In a small trial, luck can do a lot.
 
         Then the same things are measured in both groups.
       `,
@@ -286,13 +286,13 @@ export default {
             **Which plan is a trial with random assignment and a comparison group?**
           `,
           options: [
-            { text: `Split the ${n} people by chance into two groups of ${n / 2}. One group gets the new therapy and the other gets the usual care. Measure both groups after ${months} months`, correct: true },
+            { text: `Split the ${n} people by chance into two groups of ${n / 2}, one for the new therapy and one for usual care, and measure both after ${months} months`, correct: true },
             { text: `Give the new therapy to all ${n} people, and count how many feel better after ${months} months`, why: 'With no comparison group there is no way to tell how many would have felt better anyway.' },
             { text: `Let each of the ${n} people choose the new therapy or the usual care, then compare the two groups after ${months} months`, why: 'There are two groups, but choice made them. People who pick a new therapy may differ from those who do not, for instance in how unwell they are. Chance is what makes the groups alike.' },
             { text: `Ask the therapists which of their ${n} patients improved over ${months} months`, why: 'Therapists hope their therapy works, and there is still nothing to compare it with.' },
           ],
           hints: ['Two things are needed: a second group that does not get the therapy, and chance deciding who is in which group.'],
-          explain: `A trial needs a comparison group, so that people who would have improved anyway are counted on both sides, and random assignment, so that the two groups of ${n / 2} are alike at the start. Only the first plan has both.`,
+          explain: `A trial needs a comparison group, so that people who would have improved anyway are counted on both sides, and random assignment, so that the two groups of ${n / 2} are much alike at the start. Only the plan that splits people by chance has both.`,
         };
       },
     },
@@ -306,7 +306,7 @@ export default {
       text: `
         In ${STUDIES.bach2002.year} Patricia Bach and Steven Hayes reported a trial at a state psychiatric hospital in Nevada, in the United States. The ${B.people} patients who took part had **psychotic symptoms** when they came into hospital: they heard voices that other people could not hear, or held beliefs that others found impossible.
 
-        By chance, ${B.perGroup} got the hospital's usual care. The other ${B.perGroup} got the usual care and **${B.sessions} sessions of ACT**, each of 45 to 50 minutes. The sessions did not try to stop the voices or disprove the beliefs. Patients practised noticing them as thoughts, and working towards their own goals with them present.
+        By chance, ${B.perGroup} got the hospital's usual care, which included medicine. The other ${B.perGroup} got the same care and **${B.sessions} sessions of ACT**, each of 45 to 50 minutes. The sessions did not try to stop the voices or disprove the beliefs. Patients practised noticing them as thoughts, and working towards their own goals with them present.
 
         Over the ${B.months} months after leaving hospital, ${B.followed} people in each group could be followed up. **Which group more often said they still had symptoms?** This is a guess.
       `,
@@ -325,7 +325,7 @@ export default {
       text: `
         Within ${B.months} months, **${B.backAct} of the ${B.followed}** people in the ACT group were back in hospital (${B.per100Act} in every 100), against **${B.backUsual} of the ${B.followed}** with usual care (${B.per100Usual} in every 100): half the rate (${cite('bach2002')}). More of the ACT group **said** they had symptoms, and they rated those symptoms as less believable. That fits ACT's aim: not fewer symptoms, but a life less run by them.
 
-        **How far to trust it.** One small trial, run by ACT's developer and a trainee, with symptoms measured only by what patients said. A follow-up still found fewer returns to hospital after a year. A second small trial in 2006 leaned the same way, but its difference could have been chance. Reviews disagree: a 2020 review of ${FACTS.jansen.studies} trials of acceptance- and mindfulness-based therapies reported benefits, though some of its figures were questioned. A 2021 review that pooled ${FACTS.brown.trials} trials of ACT alone found no clear effect on symptoms, and rated the trials as weak.
+        **How far to trust it.** One small trial, run by ACT's developer and a trainee, with symptoms measured only by what patients said. A second small trial leaned the same way, but its difference could have been chance. Reviews disagree: a 2020 review of ACT and mindfulness-based therapies together reported benefits, while a 2021 review of ${FACTS.brown.trials} trials of ACT alone found no clear effect on symptoms and rated the trials as weak.
       `,
       figure: bachFigure(),
     },
@@ -335,17 +335,15 @@ export default {
       tone: 'sober',
       columns: 1,
       text: `
-        The wider picture, which lesson 9 goes through trial by trial: ${FAIR_SUMMARY}. (A waiting list means people who are still waiting for treatment.)
-
         **Which of these is a fair summary of the evidence in this lesson?**
       `,
       options: [
-        { text: 'One small early trial was striking, and across many trials ACT helps about as much as established therapies, not more', correct: true },
+        { text: 'Across many trials, ACT and CBT come out about equally helpful', correct: true },
         { text: 'The 2002 trial proves that ACT works better than other therapies', why: 'It compared ACT with usual care, not with another therapy, and it had only 80 people. Across many trials ACT does about as well as established therapies, not better.' },
         { text: 'ACT failed in the 2002 trial, because more of its group reported symptoms', why: 'Fewer symptoms was never the aim. Half as many people in the ACT group went back into hospital.' },
         { text: 'ACT is now a proven treatment for psychosis', why: 'The reviews disagree, and the trials are few: one review of six trials of ACT alone found no clear effect on the symptoms of psychosis and rated the trials as weak. Treatment for psychosis is a matter for a doctor or a mental health professional.' },
       ],
-      explain: 'A single small trial, however striking, is a beginning. The fair summary is the modest one: ACT does better than no treatment or usual care for a range of problems, and about as well as established therapies such as CBT.',
+      explain: `A single small trial, however striking, is a beginning. The wider picture is more modest: ${FAIR_SUMMARY}. (A waiting list means people who are still waiting for treatment.) Lesson 9 goes through the trials.`,
     },
   ],
   recap: [

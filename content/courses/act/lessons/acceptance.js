@@ -121,9 +121,9 @@ export default {
       tone: 'sober',
       title: 'Where acceptance stops',
       text: `
-        ACT's acceptance is about what happens **inside the skin**: thoughts, feelings, sensations, urges, memories. Lesson 2 showed that these cannot be switched off directly.
+        ACT's acceptance is about what happens **inside the skin**: thoughts, feelings, sensations, urges, memories.
 
-        It is **never** about putting up with mistreatment, abuse, discrimination, danger, or a situation that can and should be changed. Those call for action, which is what the "Do what matters" part of this course is about.
+        It is **never** about putting up with mistreatment, abuse, discrimination, danger, or a situation that can and should be changed. Those call for action, which is what the "Do what matters" part of this course is about. Where a partner or relative is controlling or frightening you, the first action is support: a domestic abuse service can help you plan safely.
 
         ${LEILANI}'s manager belittles her in front of the team. Nothing in ACT says to accept that. What she may need willingness for is one thing only: feeling afraid **while** she writes down what happened and makes a complaint.
 
@@ -206,7 +206,7 @@ export default {
 
         The 1999 book has two names for what the day holds. **Clean discomfort** is the sadness itself, which comes with caring about a friend: lesson 1's **pain**. **Dirty discomfort** is what the fight adds, such as being angry with himself for being sad, or forcing a smile all day: lesson 1's **struggle**.
 
-        **Let time pass until the sadness is at its highest, 9. Then set the dials so that only clean discomfort is left.**
+        **Let time pass until the sadness is at its highest, 9. Then turn the willingness dial until only clean discomfort is left, with no struggle on the bar.**
       `,
       widget: {
         type: 'two-dials', who: PIOTR, feeling: 'sadness', span: 'Sunday', series: [6, 8, 7, 9, 6], willingness: 1, controls: ['time'],
@@ -258,15 +258,14 @@ export default {
       id: 'lab',
       type: 'info',
       tone: 'sober',
-      title: 'Three more tests',
+      title: 'Two more tests',
       text: `
         | Study | Who took part | What was found |
         |---|---|---|
-        | ${cite('eifert2003')} | ${F.eifert.people} women students with a strong fear of bodily sensations. None was a patient | The carbon dioxide test again. Dropped out: **none** of ${F.eifert.perGroup} trained in acceptance, ${F.eifert.droppedBreathing} of ${F.eifert.perGroup} trained to control their breathing, ${F.eifert.droppedNothing} of ${F.eifert.perGroup} with no training. Heart rate did not differ |
-        | ${cite('campbellSills2006')} | ${F.campbellSills.people} people with anxiety or mood disorders | Told to accept or to suppress their emotions during an upsetting film. Distress during it was about the same. Afterwards, the acceptance group felt less bad |
+        | ${cite('eifert2003')} | ${F.eifert.people} women students with a strong fear of bodily sensations. None was a patient | The carbon dioxide test again. Dropped out: **none** of ${F.eifert.perGroup} trained in acceptance, ${F.eifert.droppedBreathing} of ${F.eifert.perGroup} trained to control their breathing, ${F.eifert.droppedNothing} of ${F.eifert.perGroup} with no training |
         | ${cite('kohl2012')} | A review of ${F.kohl.studies} experiments comparing acceptance with other strategies | Acceptance helped people **keep going longer** with a painful task. There was no reliable difference in **how much** pain or bad feeling they reported |
 
-        All of these are single short sessions. They test an instruction, not a therapy. Lesson 9 has the trials of ACT as a whole.
+        These are single short sessions. They test an instruction, not a therapy. Lesson 9 has the trials of ACT as a whole.
       `,
     },
     {

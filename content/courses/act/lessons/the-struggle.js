@@ -55,7 +55,7 @@ export default {
         **In the 1987 study, what was the rebound?**
       `,
       options: [
-        { text: 'After a spell of holding the thought off, students had it more often than students who had never held it off', correct: true },
+        { text: 'After a spell of holding the thought off, students had it more often than the others', correct: true },
         { text: 'Students thought of the bear more while trying not to than while trying to', why: `This is how the study is often retold, and it is not what happened. While trying not to, the count was about ${W.whileSuppressing} in five minutes. While free to think of it, it was ${W.fromTheStart} or more. Holding the thought off lowered the count. The cost came afterwards.` },
         { text: 'Holding the thought off worked completely while it lasted', why: `It did not: the bear still turned up about ${W.whileSuppressing} times in five minutes.` },
         { text: 'The thought faded away once students were allowed to have it', why: `The opposite: the students who had held it off thought of it about ${W.afterSuppressing} times, against about ${W.fromTheStart} for the others.` },
@@ -68,16 +68,12 @@ export default {
       type: 'info',
       title: 'Has it held up?',
       text: `
-        One study of ${W.students} students settles little. Many similar experiments followed, and two **meta-analyses** (reviews that pool the results of many studies) have added them up.
+        One study of ${W.students} students settles little. In 2020 a **meta-analysis** (a review that pools the results of many studies) put ${FACTS.wang.studies} studies of this kind together.
 
-        | Review | The rebound it found |
-        |---|---|
-        | 2001 | small to moderate. No bigger in people with a diagnosis, though few studies included them |
-        | 2020, ${FACTS.wang.studies} studies | small. After correcting for the way striking results get published more easily, it could not be told apart from zero |
+        - **While** people hold a thought off, it comes less often, unless they are mentally busy with something else: then it comes more often.
+        - **Afterwards** there was a small rebound. After correcting for the way striking results get published more easily, it could not be told apart from zero.
 
-        The 2020 review also found that **while** people hold a thought off, it comes less often, unless they are mentally busy with something else: then it comes more often.
-
-        And in a 2023 study, ${FACTS.mamat.adults} adults practised for ${FACTS.mamat.days} days pushing away thoughts of events they feared. The thoughts did not rebound, and the adults reported less anxiety afterwards. That is one study, which other teams have yet to repeat.
+        And in a 2023 study, ${FACTS.mamat.adults} adults practised for ${FACTS.mamat.days} days: about half pushed away thoughts of events they feared, the others neutral thoughts. The feared thoughts did not rebound, and people reported less anxiety afterwards. Other teams have yet to repeat it.
 
         **The fair reading:** "a thought you push away always comes back stronger" is not established. Pushing a thought away is not useless, and it is not a switch either: the bear still turned up, most of all in a busy mind.
       `,
@@ -90,7 +86,7 @@ export default {
         **Which statement fits the evidence on pushing a thought away?**
       `,
       options: [
-        { text: 'It can make a thought come less often for a while, it is unreliable when the mind is busy, and a strong rebound afterwards is not established', correct: true },
+        { text: 'It can work for a while; a strong rebound afterwards is not established', correct: true },
         { text: 'A thought that is pushed away always comes back stronger', why: 'This is the popular version of the white bear study. Pooled over 31 studies the rebound was small, and after correction it could not be told apart from zero.' },
         { text: 'Pushing a thought away never works at all', why: 'While people held a thought off with nothing else to do, it came less often. The trouble is that it still came, and came more in a busy mind.' },
         { text: 'The later studies show that thoughts can be switched off at will', why: 'None shows that. Even in the original study the bear turned up more than once a minute during suppression.' },
@@ -108,7 +104,7 @@ export default {
 
         So we expect the same rule to work **inside the skin**, and from childhood we are told that it should: "Don't cry." "Calm down." "Just don't think about it."
 
-        Inside, the rule is far less reliable. You can decide what your hands, feet and voice do. You cannot decide to stop feeling afraid, to lose a memory, to fall asleep this minute, or not to blush. At best such things can be held off for a while, at a cost in effort.
+        Inside, the rule is far less reliable. You can decide what your hands, feet and voice do. You cannot simply decide to stop feeling afraid, to lose a memory, to fall asleep this minute, or not to blush. Turning to something else for a while, or seeing the situation another way, can ease a feeling. Neither is a switch.
       `,
     },
     {
@@ -123,13 +119,13 @@ export default {
         ];
         return {
           text: `
-            Control works well on what your hands, feet and voice do. It works far less well on what happens inside the skin: feelings, memories, the next thought, the body's own reactions.
+            Control works well on what your hands, feet and voice do. It works far less directly on what happens inside the skin: feelings, memories, the next thought, the body's own reactions.
 
             **Sort each item.**
           `,
           items: rng.shuffle(items),
           hints: ['Could you do it right now, simply by deciding to? Then it is under direct control.'],
-          explain: 'What you do, say and where you go answer to a decision. Whether a feeling, a memory, a thought, sleep or a blush turns up does not: it can be held off briefly, with effort, and it cannot be ordered.',
+          explain: 'What you do, say and where you go answer to a decision. Whether a feeling, a memory, a thought, sleep or a blush turns up does not: it can be influenced, often only for a while, and it cannot be ordered.',
         };
       },
     },
@@ -149,7 +145,7 @@ export default {
         | Seeking reassurance | asking "are you sure it's fine?" again and again |
         | Arguing with a thought | hours spent trying to prove it wrong |
 
-        All of these are normal and human, and all of them **work in the short run**: the feeling drops at once. That relief acts as a reward, and what is rewarded gets repeated. This is how avoidance is learned. Nobody is weak for learning it.
+        All of these are normal and human, and most of them **bring some relief in the short run**. That relief acts as a reward, and what is rewarded gets repeated. This is how avoidance is learned. Nobody is weak for learning it.
       `,
     },
     {
@@ -163,14 +159,14 @@ export default {
       `,
       pairs: AVOIDANCE_FORMS,
       hints: ['Putting off has a "tomorrow" in it. Seeking reassurance needs another person. Arguing with a thought happens inside one head.'],
-      explain: 'Staying away is avoiding a situation. Drowning a thought out is distraction. "Tomorrow" is putting off. Asking again and again is seeking reassurance. Trying to prove a thought wrong for hours is arguing with it. Each brings quick relief, which is why each is repeated.',
+      explain: 'Staying away is avoiding a situation. Drowning a thought out is distraction. "Tomorrow" is putting off. Asking again and again is seeking reassurance. Trying to prove a thought wrong for hours is arguing with it. Most bring some quick relief, which is why they are repeated.',
     },
     {
       id: 'noor-ledger',
       type: 'info',
       title: 'Noor\'s ledger',
       text: `
-        Here is what Noor has tried in the weekly meeting, with what each has done for her.
+        A ledger is a record of gains and costs. Here is one for what Noor has tried in the weekly meeting.
 
         | What she does | In the short run | Over the years |
         |---|---|---|
@@ -277,15 +273,13 @@ export default {
     {
       id: 'images',
       type: 'info',
-      title: 'Two pictures of the struggle',
+      title: 'A picture of the struggle',
       text: `
-        ACT teaches a good deal through images. Here are two that ACT therapists use widely, in this course's own words. The tug of war comes from the 1999 book by Hayes, Strosahl and Wilson; the quicksand image is credited to the same tradition.
+        ACT teaches a good deal through images. Here is one that ACT therapists use widely, in this course's own words. It comes from the 1999 book by Hayes, Strosahl and Wilson.
 
         **Tug of war with a monster.** You are in a tug of war with a monster, and between you is a pit. You pull as hard as you can, and it pulls back. There seem to be two endings: win, or be dragged in. There is a third: **drop the rope**. The monster is still there. Your hands are free.
 
-        **Quicksand.** In the image, a person who thrashes about in quicksand sinks faster. What keeps them up feels wrong: lying back and letting more of the body touch the sand.
-
-        Neither image is evidence. Each is a picture of an option that is easy to miss: to stop fighting a feeling without either beating it or being beaten by it.
+        The image is not evidence. It is a picture of an option that is easy to miss: to stop fighting a feeling without either beating it or being beaten by it.
       `,
     },
     {
@@ -298,8 +292,8 @@ export default {
         **What would that look like?**
       `,
       options: [
-        { text: 'She stops trying to get rid of the fear first, and puts her effort into what she wants to say', correct: true },
-        { text: 'She finally beats the fear by trying harder to stay calm', why: 'That is pulling harder on the rope: the first ending, winning.' },
+        { text: 'She stops trying to get rid of the fear first, and works on what to say', correct: true },
+        { text: 'She finally beats the fear by trying harder than ever to stay calm', why: 'That is pulling harder on the rope: the first ending, winning.' },
         { text: 'She agrees with the fear and stops going to meetings', why: 'That is being dragged into the pit: the second ending, losing. Dropping the rope is neither.' },
         { text: 'The fear goes away once she stops fighting it', why: 'In the image the monster is still there after the rope is dropped. What changes is that her hands are free.' },
       ],
@@ -317,8 +311,8 @@ export default {
     },
   ],
   recap: [
-    'Control works on the world outside the skin. Inside it is unreliable: a thought or feeling can be held off for a while, and cannot be switched off to order.',
-    'The white bear study (1987) found a **rebound** after suppression. Later reviews found it small at best, so "it always comes back stronger" is not established.',
+    'Control works on the world outside the skin. Inside it is unreliable: a thought or feeling can be eased or held off, often only for a while, and cannot be switched off to order.',
+    'The white bear study (1987) found a **rebound** after suppression. A later review found it small at best, so "it always comes back stronger" is not established.',
     '**Experiential avoidance** is working to get rid of inner experiences even at a cost. It is learned because it brings quick relief.',
     '**Workability** is ACT\'s yardstick: does what I am doing about it work, over time, for the life I want?',
     'Not all avoidance is a problem. It becomes one when it is rigid and costly.',

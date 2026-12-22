@@ -93,19 +93,6 @@ export const RETAIL_MARGINS = {
   all: 31.1,
 };
 
-// [S] What a distributor (a merchant wholesaler) keeps of its own selling price. US Census Bureau, Annual
-//   Wholesale Trade Survey, data for 2022, table "Gross margins as a percentage of sales" for merchant
-//   wholesalers, except manufacturers' sales branches and offices (revised tables released on 31 August 2026):
-//     all 20.3 · grocery and related products 16.2 · apparel, piece goods and notions 43.7
-export const WHOLESALE_MARGINS = {
-  source: 'US Census Bureau, Annual Wholesale Trade Survey', country: 'United States', year: 2022,
-  rows: [
-    { kind: 'Groceries', pct: 16.2 },
-    { kind: 'Clothing and cloth', pct: 43.7 },
-  ],
-  all: 20.3,
-};
-
 // [S] How little cash small businesses hold. JPMorgan Chase Institute, "Cash is King: Flows, Balances, and
 //   Buffer Days" (September 2016): 597,000 small businesses in the United States with accounts at one bank,
 //   February to October 2015. "Cash buffer days" are the number of days of its usual cash outflows that a
@@ -180,7 +167,6 @@ export const PRIYA = {
   post: 4,                // postage and a postal bag, when she sends a shirt herself
   shopKeepsPct: 50,       // the shop keeps half of the shelf price
   marketplacePct: 15,     // INVENTED example of a marketplace's fee
-  distributorPct: 20,     // INVENTED example of what a distributor keeps of the wholesale price
   webSales: 50,           // shirts a month from her own web shop
   fixedShops: 200,        // studio rent, insurance and phone in a month
 };
@@ -213,10 +199,10 @@ export const CONTRIBUTION_CASES = [
 // Lesson 4, "markup and margin": [cost, price] pairs for which both percentages are whole numbers
 // (25 and 20, 100 and 50, 150 and 60, 300 and 75, 400 and 80).
 export const MARKUP_CASES = [
-  { text: (c, p) => `Tomás buys a bike light for **${c}** and sells it for **${p}**.`, pairs: [[4, 5], [8, 10], [12, 15], [5, 10], [6, 12], [4, 10], [8, 20], [3, 12], [5, 20], [3, 15], [4, 20]] },
+  { text: (c, p) => `Tomás buys a bike light for **${c}** and sells it for **${p}**.`, pairs: [[4, 5], [12, 15], [5, 10], [6, 12], [4, 10], [8, 20], [3, 12], [5, 20], [3, 15], [4, 20]] },
   { text: (c, p) => `Tomás buys a bicycle tyre for **${c}** and sells it for **${p}**.`, pairs: [[16, 20], [20, 25], [10, 20], [10, 25], [20, 50], [25, 50], [40, 50], [10, 40]] },
-  { text: (c, p) => `A candle costs Ravi **${c}** to make, and he sells it for **${p}**.`, pairs: [[2, 4], [4, 5], [2, 5], [4, 10], [5, 10], [2, 8], [2, 10], [8, 10]] },
-  { text: (c, p) => `A mug costs Sofia **${c}** to make, and she sells it for **${p}**.`, pairs: [[4, 10], [5, 10], [8, 10], [6, 12], [3, 12], [12, 15], [3, 15], [5, 20], [8, 20]] },
+  { text: (c, p) => `A candle costs Ravi **${c}** to make, and he sells it for **${p}**.`, pairs: [[2, 4], [4, 5], [2, 5], [4, 10], [5, 10], [2, 8], [2, 10]] },
+  { text: (c, p) => `A mug costs Sofia **${c}** to make, and she sells it for **${p}**.`, pairs: [[4, 10], [5, 10], [6, 12], [3, 12], [12, 15], [3, 15], [5, 20], [8, 20]] },
   { text: (c, p) => `A loaf costs Dara **${c}** to bake, and she sells it for **${p}**.`, pairs: [[1, 4], [2, 4], [1, 5], [2, 5], [4, 5]] },
 ];
 

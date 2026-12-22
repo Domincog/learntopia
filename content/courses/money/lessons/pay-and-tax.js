@@ -7,8 +7,9 @@ import { VERDIA_BANDS as BANDS, VERDIA_PAYROLL as PAYROLL, VERDIA_BENEFIT as BEN
 
 const bands = (extra) => ({ type: 'tax-bands', bands: BANDS, max: 120000, step: 1000, ...extra });
 
-// Dara's payslip: 39,000 a year in Verdia.
-const DARA = { yearly: 39000 };
+// Dara's payslip: 39,000 a year in Verdia. She is offered 42,000, across the 40,000 line.
+const DARA = { yearly: 39000, offer: 42000, line: 40000 };
+DARA.keeps = DARA.offer - DARA.yearly - (bandTax(DARA.offer) - bandTax(DARA.yearly));
 DARA.gross = DARA.yearly / 12;
 DARA.tax = Math.round((bandTax(DARA.yearly) / 12) * 100) / 100;
 DARA.social = DARA.gross * PAYROLL.social;
@@ -260,7 +261,7 @@ export default {
       review: true,
       gen: (rng) => {
         const name = rng.pick(PEOPLE);
-        const income = rng.pick([16000, 20000, 25000, 50000, 60000, 75000, 100000, 125000, 200000]);
+        const income = rng.pick([16000, 20000, 25000, 50000, 60000, 75000, 100000, 200000]);
         const tax = bandTax(income);
         const marginal = marginalRate(income) * 100;
         const average = Math.round((tax / income) * 1000) / 10;
@@ -271,7 +272,7 @@ export default {
             r`${name} earns **${money(income)}** a year and pays **${money(tax)}** in income tax.`,
           ),
           template: r`The next dollar ${name} earns is taxed at [[${marginal}]]%: that is the marginal rate. Over the whole income, the tax comes to [[${average}]]% of what ${name} earns: the average rate.`,
-          hints: [r`Which band is the top of ${money(income)} in?`, r`Average rate: ${money(tax)} divided by ${money(income)}, as a percentage.`],
+          hints: [r`Which band is the top of ${money(income)} in?`, r`Average rate: 1% of ${money(income)} is ${money(income / 100)}. How many times does ${money(income / 100)} go into ${money(tax)}?`],
           explain: r`${money(income)} ends inside the ${marginal}% band, so the marginal rate is **${marginal}%**. The average rate is ${thousands(tax)} ÷ ${thousands(income)} = **${average}%**, lower than the marginal rate because the earlier slices were taxed at lower rates or not at all.`,
         };
       },
@@ -343,7 +344,7 @@ export default {
         { text: 'Extra shifts are never taxed', why: 'Extra earnings are income like any other, and are taxed at the marginal rate.' },
       ],
       explain: r`
-        Tax is charged slice by slice. Earning more moves only the **extra** dollars into the higher band, and even those are taxed at less than 100%, so more pay means more take-home pay.
+        Tax is charged slice by slice. Earning more moves only the **extra** dollars into the higher band, and even those are taxed at less than 100%, so more pay means more take-home pay. Say Dara's pay goes from ${money(DARA.yearly)} to ${money(DARA.offer)}, and the rate goes from 20% to 30% at ${money(DARA.line)}. The rise adds ${money((DARA.line - DARA.yearly) * 0.2)} of tax at 20% and ${money((DARA.offer - DARA.line) * 0.3)} at 30%, so she keeps ${money(DARA.keeps)} of the ${money(DARA.offer - DARA.yearly)}.
 
         There is one honest exception, and it is not about the bands themselves: a benefit or allowance that stops dead once income passes a threshold.
       `,
@@ -372,7 +373,9 @@ export default {
       explain: r`
         One dollar over the threshold costs Kofi the whole ${money(BENEFIT.amount)}. He needs a rise of ${money(CLIFF_BACK - BENEFIT.until)}, to **${money(CLIFF_BACK)}**, just to get back to where he was.
 
-        This is called a **cliff**: a benefit, a tax credit or an allowance that stops dead at a threshold. Real systems have some. More often the withdrawal is gradual, which takes a large bite out of each extra dollar without making anyone worse off: in the United Kingdom, for example, the tax-free allowance is taken away step by step between £${thousands(UK_TAPER.from)} and £${thousands(UK_TAPER.to)}, so income in that range is in effect taxed at about ${UK_TAPER.effectivePct}% (${UK_TAPER.year}). So the careful answer to the hook is: tax bands alone never make a rise cost you money; a benefit that stops at a threshold sometimes can.
+        This is called a **cliff**: a benefit, a tax credit or an allowance that stops dead at a threshold. Real systems have some. More often the withdrawal is gradual, which takes a large bite out of each extra dollar but still leaves a little of it. The United Kingdom has both at one line (${UK_TAPER.year}). Above £${thousands(UK_TAPER.from)} the tax-free allowance is taken away step by step, so the next £${thousands(UK_TAPER.to - UK_TAPER.from)} is in effect taxed at about ${UK_TAPER.effectivePct}% (more in Scotland). But help with childcare costs for working parents stops dead there.
+
+        So the careful answer to the question at the start of this lesson is: tax bands alone never make a rise cost you money; a benefit that stops at a threshold sometimes can.
       `,
     },
     {

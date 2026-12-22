@@ -49,8 +49,9 @@ export const PROVERBS = [
 export const MYTHS = [
   // [K] Brain imaging and the brain's energy use (about 2% of body mass, about 20% of resting energy).
   { id: 'ten', claim: 'We use only 10% of our brains', verdict: false, why: 'Scans show activity all through the brain over a day, and damage to almost any part has effects. The brain is about 2% of your weight and uses about a fifth of your resting energy: no body could afford a 90% spare.' },
-  // [K] Pashler, McDaniel, Rohrer & Bjork 2008, Psychological Science in the Public Interest 9.
-  { id: 'styles', claim: 'People learn better when taught in their own "learning style" (visual, auditory…)', verdict: false, why: 'People do have preferences, but when studies match teaching to the preferred style, learning does not improve (review by Pashler and colleagues, 2008).' },
+  // [K] Pashler, McDaniel, Rohrer & Bjork 2008, Psychological Science in the Public Interest 9. [S] Clinton-Lisell &
+  // Litzinger 2024, Frontiers in Psychology 15: g = 0.31, "too small and too infrequent to warrant widespread adoption".
+  { id: 'styles', claim: 'People learn better when taught in their own "learning style" (visual, auditory…)', verdict: false, why: 'People do have preferences, but matching teaching to them brings little or nothing: a 2008 review found no good evidence for it, and a 2024 one found a gain too small and patchy to be worth the effort.' },
   // [K] Rauscher, Shaw & Ky 1993 (Nature; 36 students); Pietschnig, Voracek & Formann 2010 meta-analysis.
   { id: 'mozart', claim: 'Playing Mozart to babies makes them more intelligent', verdict: false, why: 'The 1993 study tested 36 college students, not babies, and found a small gain on one kind of puzzle lasting about a quarter of an hour. A 2010 analysis of about 40 later studies found very little, and no more for Mozart than for other music.' },
   // [K] Nielsen et al. 2013, PLoS ONE (1,011 brain scans).
@@ -61,11 +62,11 @@ export const MYTHS = [
 
 // A vague idea and ways of turning it into something that can be measured.
 export const MEASURES = [
-  { idea: 'Lack of sleep makes people irritable', good: 'Count how often people snap at a partner in a set task, after 4 hours of sleep and after 8', vague: 'Ask people whether tiredness affects them', circular: 'See whether irritable people seem tired', off: 'Measure how many hours people sleep at weekends' },
-  { idea: 'Music helps concentration', good: 'Compare the number of sums solved in ten minutes with music and in silence', vague: 'Ask music lovers whether music helps them', circular: 'Notice that people who concentrate well enjoy music', off: 'Count how many songs people know by heart' },
-  { idea: 'Praise makes children try harder', good: 'Time how long children keep working on a hard puzzle after being praised, and after no comment', vague: 'Ask teachers whether praise works', circular: 'Check that children who try hard get praised', off: 'Record how many puzzles each child owns' },
-  { idea: 'Crowds make people less helpful', good: 'Stage the same small accident with 1 onlooker and with 5, and time how long until someone helps', vague: 'Ask people whether they would help a stranger', circular: 'Point out that nobody helped in a famous case', off: 'Count how many people live in each city' },
-  { idea: 'Phones distract drivers', good: 'In a driving simulator, measure braking time with and without a phone conversation', vague: 'Ask drivers whether they feel distracted', circular: 'Note that distracted drivers are often on the phone', off: 'Count how many drivers own a phone' },
+  { idea: 'Lack of sleep makes people irritable', good: 'Count how often people snap at a partner after 4 hours of sleep and after 8', vague: 'Ask people whether tiredness makes them hard to live with', circular: 'See whether people who are irritable also look tired', off: 'Measure how many hours most people sleep on a working day' },
+  { idea: 'Music helps concentration', good: 'Compare the number of sums solved in ten minutes with music and in silence', vague: 'Ask people who love music whether it helps them to concentrate', circular: 'Notice that people who concentrate well enjoy music', off: 'Count how many songs each person in a group knows by heart' },
+  { idea: 'Praise makes children try harder', good: 'Time how long children keep working on a puzzle after being praised, and after no comment', vague: 'Ask a group of teachers whether they think that praise works', circular: 'Check that the children who try hard are the ones who get praised', off: 'Record how many puzzles each child owns' },
+  { idea: 'Crowds make people less helpful', good: 'Stage a small accident with 1 onlooker and with 5, and time the wait for help', vague: 'Ask people in a crowd whether they would help a stranger', circular: 'Point out that nobody in the crowd helped in one famous case', off: 'Count how many people live in each city' },
+  { idea: 'Phones distract drivers', good: 'In a driving simulator, measure braking time with and without a phone call', vague: 'Ask drivers whether they feel distracted when they phone', circular: 'Note that distracted drivers are often on the phone', off: 'Count how many drivers on one road own a phone' },
 ];
 
 // Clever Hans: Wilhelm von Osten's horse, Berlin; tested by Oskar Pfungst, report published 1907. [K]
@@ -103,11 +104,13 @@ export const FINDINGS = [
 ];
 
 // What changed after 2015.
+// [S] Medical journals (ICMJE) made registration in a public registry a condition of publication for trials enrolling
+// from 1 July 2005.
 export const REFORMS = [
-  ['Pre-registration', 'The plan and the analysis are written down and time-stamped before the data are seen'],
-  ['Registered report', 'A journal agrees to publish before the results are known, whatever they turn out to be'],
-  ['Multi-lab replication', 'Many laboratories run the same study and pool thousands of participants'],
-  ['Open data', 'The raw numbers are published so that anyone can re-check the analysis'],
+  ['Pre-registration', 'The plan and the analysis are written down before the data are seen'],
+  ['Registered report', 'A journal agrees to publish before the results are known'],
+  ['Multi-lab replication', 'Many laboratories run the same study and pool their participants'],
+  ['Open data', 'The raw numbers are published for anyone to re-check'],
 ];
 // A problem, and the reform (a name from REFORMS) that answers it.
 export const REFORM_CASES = [
@@ -123,8 +126,8 @@ export const CLAIMS = [
   { flaw: 'size', headline: 'cold showers lift mood', detail: (n) => `${n} volunteers were assigned by lot to cold showers and ${n} to warm ones. The cold group reported better mood. A second laboratory found the same.` },
   { flaw: 'compare', headline: 'a breathing app reduces stress', detail: (n) => `${n} people used the app for a month and their stress scores fell. Nobody without the app was measured. A second team repeated this and found the same drop.` },
   { flaw: 'compare', headline: 'brain-training games raise test scores', detail: (n) => `${n} pupils played the games for a term and scored higher afterwards than before. No other pupils were tested. Another school reports the same.` },
-  { flaw: 'repeat', headline: 'blue walls make workers more creative', detail: (n) => `${n} workers were assigned by lot to a blue room and ${n} to a white one. The blue group produced more ideas. Nobody has run the study again.` },
-  { flaw: 'repeat', headline: 'handwriting notes beats typing them', detail: (n) => `${n} students were assigned by lot to write by hand and ${n} to type. The handwriting group did better on a test. This is the only study of its kind so far.` },
+  { flaw: 'repeat', headline: 'a plant on the desk makes people more honest', detail: (n) => `${n} workers were assigned by lot to a desk with a plant and ${n} to one without. More of the plant group owned up to being overpaid. Nobody has run the study again.` },
+  { flaw: 'repeat', headline: 'square tables make meetings shorter', detail: (n) => `${n} workers were assigned by lot to meet at square tables and ${n} to meet at round ones. The square-table meetings ended sooner. This is the only study of its kind so far.` },
 ];
 export const CLAIM_SIZES = { small: [9, 12, 14, 16], large: [240, 400, 650, 1200] };
 export const THREE_QUESTIONS = { size: 'How many people?', compare: 'Compared with what?', repeat: 'Has anyone repeated it?' };
@@ -171,7 +174,7 @@ export const ATTENTION_CASES = [
   { effect: 'stroop', text: 'You are asked how many digits are in "4 4 4". The answer "four" pushes forward before "three" arrives.' },
   { effect: 'stroop', text: 'The word BLUE is printed in red ink. Naming the ink takes longer than naming the ink of a row of red crosses.' },
   { effect: 'cocktail', text: 'In a noisy café you follow your friend\'s story easily, and still turn round when someone at another table says your name.' },
-  { effect: 'cocktail', text: 'Wearing headphones that play a different talk in each ear, a listener can repeat one talk word for word and afterwards cannot say what language the other was in.' },
+  { effect: 'cocktail', text: 'Wearing headphones that play a different talk in each ear, a listener repeats one talk word for word and takes in almost nothing of the other, until her own name comes up in it.' },
 ];
 
 /* -------------------------------------------------------- 3 · conditioning */
@@ -235,7 +238,7 @@ export const CONSEQUENCES = [
 export const SCHEDULES = {
   fr: { name: 'Fixed ratio', rule: 'a reward after a set number of responses', examples: ['A free coffee after every tenth one bought', 'Pay for every 20 shirts sewn', 'A badge after every five lessons finished'] },
   vr: { name: 'Variable ratio', rule: 'a reward after a number of responses that keeps changing', examples: ['A slot machine that pays out after an unpredictable number of plays', 'Scratch cards: most lose, now and then one wins', 'Opening packs of trading cards to find a rare one'] },
-  fi: { name: 'Fixed interval', rule: 'a reward for the first response after a set time', examples: ['A wage paid every Friday', 'A weekly quiz every Monday morning', 'A bus that leaves every hour on the hour'] },
+  fi: { name: 'Fixed interval', rule: 'a reward for the first response after a set time', examples: ['A game with a free prize to collect once every 24 hours', 'Opening the oven to see if a 40-minute cake is done', 'A shop app that gives a coupon for your first visit each week'] },
   vi: { name: 'Variable interval', rule: 'a reward for the first response after a time that keeps changing', examples: ['Checking whether a message has arrived', 'Fishing: a bite comes after an unpredictable wait', 'Looking out of the window for a parcel van'] },
 };
 
@@ -266,6 +269,9 @@ export const LOFTUS = {
 // [S] Loftus & Pickrell 1995 (Psychiatric Annals 25): 24 participants, 6 of whom (25%) came to "remember" an
 // invented event. [S] Murphy et al. 2023 (Memory 31), preregistered: 123 participants, 35%.
 // [K] Scoboria et al. 2017 pooled eight such studies: 423 participants, about 30%.
+// [S] Andrews & Brewin 2024 (Applied Cognitive Psychology) re-read the 2023 transcripts: people counted as having a
+// false memory recalled fewer than two of the six suggested details on average, and about half may have described
+// something real. Wade, Loftus and others replied in 2025.
 export const MALL = { year: 1995, participants: 24, remembered: 6, repeatYear: 2023, repeatN: 123, repeatPct: 35, pooledN: 423, pooledPct: 30 };
 // [S] Neisser & Harsch 1992: 106 students wrote down how they heard of the Challenger explosion the next
 // morning; 44 were asked again two and a half years later. Mean accuracy 2.95 of 7, mean confidence 4.17 of 5.
@@ -376,10 +382,10 @@ export const STAGE_BEHAVIOURS = {
   concrete: ['A child explains that a flattened ball of clay still has the same amount of clay', 'A child sorts a stamp collection by country and, within each country, by colour', 'A child arranges sticks from shortest to longest without trial and error'],
   formal: ['A student works out which of four liquids make a colour change by testing every combination in turn', 'A teenager argues about what would follow if people had no need for sleep', 'A student solves for an unknown in algebra without needing objects to count'],
 };
-// [K] Baillargeon, Spelke & Wasserman 1985; Baillargeon 1987: infants of about 3 to 5 months look longer at
+// [K] Baillargeon, Spelke & Wasserman 1985 (five months); Baillargeon 1987 (3½ and 4½ months): infants of about 3 to 5 months look longer at
 // "impossible" events. Piaget & Inhelder 1956 (three mountains). Wimmer & Perner 1983; Baron-Cohen, Leslie &
 // Frith 1985 (the Sally-Anne version); Wellman, Cross & Watson 2001 pooled 178 studies.
-export const DEV_YEARS = { baillargeon: 1985, mountains: 1956, wimmer: 1983, sallyAnne: 1985, falseBeliefAge: 4 };
+export const DEV_YEARS = { baillargeon: 1985, baillargeonYounger: 1987, mountains: 1956, wimmer: 1983, sallyAnne: 1985, falseBeliefAge: 4 };
 // [S, from secondary summaries of Harlow 1958, American Psychologist 13] Infant monkeys spent about 17 to 18 hours
 // a day on the cloth "mother" and about 1 hour on the wire one, even when only the wire one gave milk.
 export const HARLOW = { year: 1958, cloth: 17, wire: 1 };
@@ -387,7 +393,9 @@ export const HARLOW = { year: 1958, cloth: 17, wire: 1 };
 // was the most common everywhere, and samples differed more within countries than between them.
 export const ATTACHMENT = { samples: 32, countries: 8, year: 1988 };
 // [K] Werker & Tees 1984. [S] Hartshorne, Tenenbaum & Pinker 2018 (Cognition 177): 669,498 people; the ability
-// to learn grammar stays high until about 17, then declines.
+// to learn grammar stays high until about 17, then declines. [S] Whether the turning point is sharp, and for which
+// learners, is disputed: van der Slik et al. 2021 (Language Learning), answered by Hartshorne 2024 (Language
+// Development Research).
 export const LANGUAGE = { narrowing: 1984, people: 669498, declineAge: 17 };
 // [K] Gardner & Steinberg 2005, Developmental Psychology 41: 306 people; in a driving game, having friends
 // watching raised risk-taking sharply in 13-16-year-olds, somewhat in 18-22-year-olds, not in adults.
@@ -400,13 +408,13 @@ export const TWINS = { year: 2015, traits: 17804, heritability: 49 };
 // and shrank by about two thirds once family background and early ability were taken into account.
 export const MARSHMALLOW = { year: 2018, children: 918, originalYear: 1972 };
 
-// Vygotsky's zone: what a child can do alone, with help, and not yet at all.
+// Vygotsky's zone: what a child can do alone, with help, and not yet at all. `task` is the helped task without the help.
 export const ZONE_CASES = [
-  { child: 'Mei', alone: 'count to 20', helped: 'add two small numbers with someone showing her how to count on', beyond: 'do long division' },
-  { child: 'Diego', alone: 'ride a tricycle', helped: 'ride a bicycle while an adult steadies the saddle', beyond: 'ride in traffic and read road signs' },
-  { child: 'Amara', alone: 'read single words', helped: 'read a short story with an adult prompting on hard words', beyond: 'read a newspaper article' },
-  { child: 'Jonas', alone: 'do a 6-piece jigsaw', helped: 'do a 30-piece jigsaw when someone suggests starting with the edges', beyond: 'do a 1,000-piece jigsaw' },
-  { child: 'Leila', alone: 'tie a simple knot', helped: 'tie her shoelaces while someone talks her through the loops', beyond: 'tie a climbing knot from a diagram' },
+  { child: 'Mei', alone: 'count to 20', task: 'add two small numbers', helped: 'add two small numbers with someone showing her how to count on', beyond: 'do long division' },
+  { child: 'Diego', alone: 'ride a tricycle', task: 'ride a bicycle', helped: 'ride a bicycle while an adult steadies the saddle', beyond: 'ride in traffic and read road signs' },
+  { child: 'Amara', alone: 'read single words', task: 'read a short story', helped: 'read a short story with an adult prompting on hard words', beyond: 'read a newspaper article' },
+  { child: 'Jonas', alone: 'do a 6-piece jigsaw', task: 'do a 30-piece jigsaw', helped: 'do a 30-piece jigsaw when someone suggests starting with the edges', beyond: 'do a 1,000-piece jigsaw' },
+  { child: 'Leila', alone: 'tie a simple knot', task: 'tie her shoelaces', helped: 'tie her shoelaces while someone talks her through the loops', beyond: 'tie a climbing knot from a diagram' },
 ];
 // Heritability figures for the "what does it mean?" question. [K] Typical twin-study estimates in well-fed
 // populations (height about 80%; Polderman 2015 for the rest, rounded).
@@ -485,14 +493,14 @@ export const ATTRIBUTION_CASES = [
 ];
 // How solid? 0 solid, 1 weaker than its fame.
 export const SOCIAL_SOLID = [
-  { bucket: 0, short: 'Going along with a wrong group (Asch)', text: 'People sometimes go along with a group that is plainly wrong (Asch)', why: 'Repeated in more than a hundred studies.' },
-  { bucket: 0, short: 'The bystander effect in the laboratory', text: 'Each person is slower to help when others could help too (the laboratory bystander effect)', why: 'Repeated many times, though it weakens when the danger is clear.' },
-  { bucket: 0, short: 'Contact between groups reduces prejudice', text: 'Contact between groups tends to reduce prejudice', why: 'An analysis of 515 studies (Pettigrew and Tropp, 2006) found this in most of them.' },
-  { bucket: 0, short: 'Favouring your own group (Tajfel)', text: 'People favour their own group even when the groups were formed at random (Tajfel)', why: 'The minimal-group effect has been found again and again.' },
-  { bucket: 1, short: 'Stanford: "a role alone makes people cruel"', text: 'The Stanford prison experiment proves that a role alone turns ordinary people cruel', why: 'One uncontrolled demonstration in which the guards were coached proves no such thing.' },
-  { bucket: 1, short: 'The thirty-eight silent witnesses', text: 'Thirty-eight witnesses watched a murder and did nothing', why: 'The newspaper story was wrong: few saw anything clearly, and some did try to help.' },
-  { bucket: 1, short: 'An "implicit bias" test predicts one person', text: 'A quick test of "implicit bias" shows how a particular person will behave', why: 'Scores on the implicit association test predict an individual\'s behaviour only weakly, and the same person\'s score shifts from day to day.' },
-  { bucket: 1, short: '"Stereotype threat" reliably lowers scores', text: 'Reminding people of a stereotype reliably lowers their test scores ("stereotype threat")', why: 'Some studies find it, but large pre-registered repeats have often found little or nothing.' },
+  { bucket: 0, text: 'People sometimes go along with a group that is plainly wrong (Asch)', why: 'Repeated in more than a hundred studies.' },
+  { bucket: 0, text: 'Each person is slower to help when others could help too (the laboratory bystander effect)', why: 'Repeated many times, though it weakens when the danger is clear.' },
+  { bucket: 0, text: 'Contact between groups tends to reduce prejudice', why: 'An analysis of 515 studies (Pettigrew and Tropp, 2006) found this in most of them.' },
+  { bucket: 0, text: 'People favour their own group even when the groups were formed at random (Tajfel)', why: 'The minimal-group effect has been found again and again.' },
+  { bucket: 1, text: 'The Stanford prison experiment proves that a role alone turns ordinary people cruel', why: 'One uncontrolled demonstration in which the guards were coached proves no such thing.' },
+  { bucket: 1, text: 'Thirty-eight witnesses watched a murder and did nothing', why: 'The newspaper story was wrong: few saw anything clearly, and some did try to help.' },
+  { bucket: 1, text: 'A quick test of "implicit bias" shows how a particular person will behave', why: 'Scores on the implicit association test predict an individual\'s behaviour only weakly, and the same person\'s score shifts from day to day.' },
+  { bucket: 1, text: 'Reminding people of a stereotype reliably lowers their test scores ("stereotype threat")', why: 'Some studies find it, but large pre-registered repeats have often found little or nothing.' },
 ];
 
 /* ----------------------------------------------------------- 8 · differences */
@@ -556,7 +564,9 @@ export const EUGENICS = { buckVBell: 1927, usSterilised: 60000, immigrationAct: 
 // [S] Sisk et al. 2018 (Psychological Science 29): mindset teaching raised achievement by d = 0.08 on average
 // across 43 studies. [S] Yeager et al. 2019 (Nature 573): 12,490 ninth-graders in the United States; a one-hour
 // online course raised the grades of lower-achieving students by about 0.10 grade points on a 4-point scale.
-export const MINDSET = { year: 2019, students: 12490, gain: 0.10, scale: 4 };
+// [S] Macnamara & Burgoyne 2023 (Psychological Bulletin 149): 63 studies, d = 0.05 on average, and 0.02 (not
+// significant) in the six best-run ones; Burnette et al. 2023 (same journal) read the evidence more favourably.
+export const MINDSET = { year: 2019, students: 12490, gain: 0.10, scale: 4, reviewYear: 2023 };
 // [K] Gardner 1983 (multiple intelligences). Credé, Tynan & Harms 2017 (JPSP 113): grit overlaps very strongly
 // with conscientiousness.
 // [S] Arnett 2008 (American Psychologist 63): in six leading journals, 2003-2007, 96% of participants came from
@@ -582,12 +592,12 @@ export const MEASURE_KINDS = {
   neither: 'Neither reliable nor valid',
 };
 
-// Popular ideas weighed. 0 well supported, 1 real but small or weaker than claimed, 2 little or no good evidence.
+// Popular ideas weighed. 0 well supported, 1 small or disputed, and less than claimed, 2 little or no good evidence.
 export const WEIGHED = [
   { bucket: 0, text: 'Personality can be described by five broad traits, each on a continuous scale', why: 'The Big Five turn up in many languages and predict real outcomes modestly.' },
   { bucket: 0, text: 'IQ scores predict school results moderately well', why: 'One of the most repeated findings in psychology. "Moderately" matters: plenty else counts too.' },
-  { bucket: 1, text: 'Teaching a "growth mindset" raises school grades', why: 'Large studies find a real effect, but a small one: about a tenth of a grade point for lower-achieving students.' },
-  { bucket: 1, text: '"Grit" is a newly discovered key to success', why: 'It predicts a little, and overlaps very strongly with conscientiousness, which was already known.' },
+  { bucket: 1, text: 'Teaching a "growth mindset" raises school grades', why: 'One large study found a gain of about a tenth of a grade point for lower-achieving students. A 2023 review found almost none in the best-run studies.' },
+  { bucket: 1, text: '"Grit" (sticking at long-term goals) predicts success', why: 'It predicts a little, and overlaps very strongly with conscientiousness, a trait that was already known.' },
   { bucket: 2, text: 'There are eight or so separate "intelligences"', why: 'Abilities that are supposed to be separate turn out to be correlated, and no good tests of the separate intelligences exist.' },
   { bucket: 2, text: 'People fall into 16 personality types', why: 'Scores pile up in the middle of each scale, not in two clumps, and many people get a different type on retaking the test.' },
   { bucket: 2, text: 'Star signs describe personality', why: 'In a controlled test astrologers matched charts to people no better than chance.' },
@@ -599,8 +609,7 @@ export const WEIGHED = [
 //   perception   Memmert 2006 (people who missed the gorilla had looked at it for about a second);
 //                Brugger & Brugger 1993 (rabbit seen first more often at Easter); Drew, Võ & Wolfe 2013
 //                (radiologists and the gorilla in the lung scan); Drews, Pasupathi & Strayer 2008 (passengers
-//                are less distracting than phone calls); Segall, Campbell & Herskovits 1966 (the Müller-Lyer
-//                illusion varies between societies). Typical size of the Müller-Lyer effect "a tenth to a
+//                are less distracting than phone calls). Typical size of the Müller-Lyer effect "a tenth to a
 //                quarter": textbook range, deliberately loose.
 //   memory       Gallo, Roberts & Seamon 1997 (warnings reduce but do not remove false recall); Milner 1962
 //                (mirror drawing); Loftus, Miller & Burns 1978 (stop sign / give-way sign).
@@ -609,13 +618,15 @@ export const WEIGHED = [
 //   development  Hughes 1975 (the policeman task); Petitto & Marentette 1991 (babbling in sign);
 //                Kidd, Palmeri & Aslin 2013 (waiting depends on whether promises have been kept);
 //                Shoda, Mischel & Peake 1990 (fewer than 100 children in the original follow-up);
-//                Hartshorne & Germine 2015 (different abilities peak at different ages).
+//                Hartshorne & Germine 2015 (different abilities peak at different ages);
+//                von Krause, Radev & Voss 2022 (response times rise from about 20, mental speed falls after 60).
 //   social       Allen & Levine 1971 (any dissenter helps); Burger, Girgis & Manning 2011 (the direct order
 //                was the least effective prompt); Reicher & Haslam 2006 (the BBC prison study); Miller 1984,
 //                Morris & Peng 1994, Masuda & Kitayama 2004 (attribution across cultures); Vaidis et al. 2024
-//                (multi-lab test of the dissonance procedure); Oswald et al. 2013 (implicit association test);
+//                (39 laboratories: an essay against one's own view shifted attitudes, free choice made no difference); Oswald et al. 2013 (implicit association test);
 //                Flore, Mulder & Wicherts 2018 (stereotype threat, registered report).
 //                Alpert & Raiffa 1982 and later calibration studies ("90% sure" ranges contain the truth far
 //                less than 90% of the time).
 //   differences  Roberts, Walton & Viechtbauer 2006 (personality change across adult life); Pittenger 1993
-//                (the MBTI's types predict little about performance at work).
+//                (the MBTI's types predict little about performance at work); Gurven et al. 2013 (no robust Big Five
+//                among the Tsimane).

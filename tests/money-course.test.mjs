@@ -368,6 +368,7 @@ test('pay-and-tax: generated steps', () => {
     const [income, stated] = grab(/earns \*\*\\\$([\d,]+)\*\* a year and pays \*\*\\\$([\d,]+)\*\*/, text).map(number);
     assert.equal(stated, sliceTax(income, bands));
     assert.ok(![10000, 40000, 80000].includes(income));
+    assert.ok(Number.isInteger((stated / income) * 200), 'the average rate is a whole or a half per cent: a sum for paper');
     const marginal = sliceTax(income + 100, bands) - sliceTax(income, bands);
     assert.equal(s.blanks.length, 2);
     assert.deepEqual(s.blanks[0].numbers, [marginal]);
@@ -445,6 +446,7 @@ test('compound-growth: generated steps', () => {
     const [n] = grab(/after (\d+) years\?/, text).map(Number);
     let v = p;
     for (let y = 0; y < n; y++) v += v * r / 100;
+    assert.ok(Number.isInteger(Math.round(v * 1e6) / 1e4), 'the amount comes out in whole cents');
     near(s.answer, v, 0.0051);
     assert.ok(Math.abs(Math.round(v) - s.answer) <= s.tolerance, 'the nearest dollar is accepted');
     assert.equal(Number(made.wrong[0][0]), p + n * p * r / 100, 'the listed slip is simple interest');
@@ -461,14 +463,20 @@ test('compound-growth: generated steps', () => {
     assert.ok(flat(s.explain).includes(`${Math.round(exact * 10) / 10} years`), `exact doubling time ${exact} is quoted`);
   });
   eachVariant('compound-growth', 'effective', (s, text) => {
-    const [nominal] = grab(/advertised at \*\*(\d+)% a year\*\*/, text).map(Number);
+    const [nominal] = grab(/a nominal rate of \*\*(\d+)% a year\*\*/, text).map(Number);
     const [per, , times] = grab(/: ([\d.]+)% each ([a-z-]+), (\d+) times a year/, text);
     near(Number(per) * Number(times), nominal, 1e-9, 'the period rate times the number of periods is the nominal rate');
     let v = 100;
     for (let k = 0; k < Number(times); k++) v *= 1 + Number(per) / 100;
-    near(s.answer, v - 100, 0.005);
+    assert.equal(Number(times), 2, 'two half-years: a sum for paper');
+    near(s.answer, v - 100, 1e-9, 'exact to two decimal places, not rounded');
     assert.ok(s.answer > nominal);
-    assert.ok(flat(s.explain).includes(`**${s.answer.toFixed(2)}%**`));
+    assert.ok(flat(s.explain).includes(`a growth of **${s.answer}%**`));
+    const monthly = grab(/every month instead, it would be about ([\d.]+)%/, flat(s.explain)).map(Number)[0];
+    near(monthly, ((1 + nominal / 1200) ** 12 - 1) * 100, 0.0051);
+    // the hint follows 100 dollars through the year
+    const [start, first, , second] = dollars(s.hints.join(' '));
+    near(first + second - start, s.answer, 1e-9);
   });
   eachVariant('compound-growth', 'contrib', (s, text) => {
     const [pay] = grab(/pays \*\*\\\$([\d,]+)\*\* into an account at the start of each year/, text).map(number);
@@ -495,11 +503,16 @@ test('inflation: generated steps', () => {
     assert.ok(Math.abs(years - s.answer) <= 1, `buying power really halves after about ${s.answer} years (${years})`);
   });
   let negative = 0;
-  eachVariant('inflation', 'real-return', (s, text) => {
-    const [nominal] = grab(/(?:went up by|paid) \*\*(\d+)%\*\*/, text).map(Number);
+  eachVariant('inflation', 'real-return', (s, text, made) => {
+    const [nominal] = grab(/pay went up by \*\*(\d+)%\*\*/, text).map(Number);
     const [inflation] = grab(/prices rose by \*\*(\d+)%\*\*/, text).map(Number);
-    near(s.answer, ((100 + nominal) / (100 + inflation) - 1) * 100, 0.005);
-    assert.ok(text.includes(`${nominal} − ${inflation} = ${nominal - inflation}%`), 'the quick estimate is stated correctly');
+    near(s.answer, ((100 + nominal) / (100 + inflation) - 1) * 100, 1e-9);
+    assert.ok(Number.isInteger(s.answer) && s.answer % 5 === 0, 'the exact change is a round whole number, as the question says');
+    const quick = nominal - inflation;
+    assert.ok(text.includes(`${nominal} − ${inflation} = ${quick < 0 ? '−' : ''}${Math.abs(quick)}%`), 'the quick estimate is stated correctly');
+    assert.equal(Number(made.wrong[0][0]), quick, 'the quick estimate is the named slip');
+    const [size, base] = grab(/What is (\d+) as a percentage of (\d+)\?/, flat(s.hints[1])).map(Number);
+    near((size / base) * 100, Math.abs(s.answer), 1e-9, 'the last hint leads to the answer');
     assert.equal(s.answer < 0, nominal < inflation);
     if (s.answer < 0) { negative++; assert.ok(/went \*\*down\*\*/.test(flat(s.explain))); } else assert.ok(/went up, but by less/.test(flat(s.explain)));
     assert.ok(Math.abs(s.answer) < Math.abs(nominal - inflation), 'the exact real change is smaller in size than the estimate');
@@ -535,6 +548,7 @@ test('borrowing: generated steps', () => {
     const [months, payment] = grab(/\*\*(\d+) monthly payments of \\\$([\d,]+)\*\*/, text).map(number);
     assert.equal(s.answer, months * payment - amount);
     assert.ok(s.answer > 0, 'the loan costs something');
+    assert.ok(payment % 10 === 0 && s.answer % 10 === 0, 'a sum that can be done on paper');
     // the implied rate is a plausible one: between 4% and 15% a year
     assert.ok(runLoan(amount, 4, months, payment) < 0 && runLoan(amount, 15, months, payment) > 0, 'an ordinary interest rate');
     quotes(s, s.answer);
@@ -667,6 +681,7 @@ test('long-game: generated steps', () => {
     const [pot] = grab(/has \*\*\\\$([\d,]+)\*\* in an investment fund/, text).map(number);
     const [fee] = grab(/fee of \*\*([\d.]+)% a year\*\*/, text).map(Number);
     near(s.answer, pot / 100 * fee, 1e-9);
+    assert.notEqual(fee, 1, 'at 1% the first hint would be the answer');
     quotes(s, s.answer);
   });
   eachVariant('long-game', 'regular', (s, text) => {
@@ -700,7 +715,7 @@ test('long-game: generated steps', () => {
   eachVariant('long-game', 'four-percent', (s, text) => {
     let m;
     if ((m = /retires with a pot of \*\*\\\$([\d,]+)\*\*/.exec(text))) { kinds.add('income'); near(s.answer / number(m[1]), 0.04, 1e-12); }
-    else { kinds.add('pot'); [m] = grab(/provide \*\*\\\$([\d,]+)\*\* in the first year/, text).map(number); near(m / s.answer, 0.04, 1e-12); }
+    else { kinds.add('pot'); [m] = grab(/provide \*\*\\\$([\d,]+)\*\* in the first year/, text).map(number); near(m / s.answer, 0.04, 1e-12); assert.equal(s.answer, (m / 4000) * 100000); assert.ok(Number.isInteger(m / 4000), 'the wanted income is a whole number of times $4,000'); }
     assert.ok(text.includes(`from ${FACTS.bengen[1]}`));
   });
   assert.equal(kinds.size, 2);
@@ -723,7 +738,9 @@ test('scams-and-traps: generated steps', () => {
     assert.equal(days, periods * 45);
     let v = start;
     for (let k = 0; k < periods; k++) v += v / 2;
-    near(s.answer, v, 0.005);
+    near(s.answer, v, 1e-9);
+    assert.ok(Number.isInteger(s.answer) && periods <= 3, 'a whole number of dollars after two or three steps');
+    quotes(s, s.answer);
     assert.equal(s.figures[0].type, 'photo');
     assert.equal(s.tone, 'sober');
   });
@@ -917,6 +934,7 @@ test('borrowing and safety-net: card, loan and pool steps', () => {
   const home = loanFacts(200000, 5, 300);
   assert.ok(home.firstInterest > home.firstPrincipal && home.yearly[0].interest > home.yearly[0].principal && home.yearly[24].interest < home.yearly[24].principal, 'early payments are mostly interest, late ones mostly repayment');
   assert.ok(raw('borrowing', 'amort-first').options.find((o) => o.correct).text.startsWith('On interest'));
+  assert.equal(raw('borrowing', 'amort-first').figure.firstPayment, false, 'the chart does not state the answer in words');
   // the small shock of the safety-net lesson, and its correct option
   const repair = cardPlan({ balance: 600, apr: 24, minPct: 2.5, minFloor: 25 }, 25);
   near(repair.paid, 825.54, 0.005);
@@ -1038,8 +1056,8 @@ test('uneven-income: simulator, buffer, table and card-month steps', () => {
   const table = resolveStep(raw('uneven-income', 'buffer-table'), makeRng(1), 'buffer-table');
   const rows = pays.map((_, i) => bufferAfter(buffer, pays, lowerWage, i + 1));
   assert.deepEqual(rows, [700, 1500, 1400, 800, 2100, 2400]);
-  assert.deepEqual(table.blanks.map((b) => b.numbers[0]), rows.slice(2));
-  pays.forEach((pay, i) => assert.ok(table.template.includes(`| ${i + 1} | \\$${grouped(pay)} | \\$${grouped(lowerWage)} | ${i < 2 ? `\\$${grouped(rows[i])}` : `\\$[[${rows[i]}]]`} |`), `row ${i + 1} of the table`));
+  assert.deepEqual(table.blanks.map((b) => b.numbers[0]), rows.slice(3));
+  pays.forEach((pay, i) => assert.ok(table.template.includes(`| ${i + 1} | \\$${grouped(pay)} | \\$${grouped(lowerWage)} | ${i < 3 ? `\\$${grouped(rows[i])}` : `\\$[[${rows[i]}]]`} |`), `row ${i + 1} of the table`));
   const tableWhy = flat(table.explain);
   assert.ok(tableWhy.includes(`never falls below \\$${grouped(Math.min(...rows))}`) && tableWhy.includes(`holds \\$${grouped(rows[5])}: twice what it began with`) && tableWhy.includes(`the lowest month, \\$${grouped(Math.min(...pays))}`));
   assert.equal(rows[5], 2 * buffer);
@@ -1101,8 +1119,8 @@ test('uneven-income: simulator, buffer, table and card-month steps', () => {
 /* ---------------------------------------------- 4. order, choices and care */
 
 test('order steps follow the test\'s own sequence', () => {
-  const order = raw('scams-and-traps', 'what-to-do').items.map((t) => /^(Stop|Find|Contact|If money|Report)/.exec(t)[1]);
-  assert.deepEqual(order, ['Stop', 'Find', 'Contact', 'If money', 'Report']);
+  const order = raw('scams-and-traps', 'what-to-do').items.map((t) => /^(Stop|Find|Ring|Report)/.exec(t)[1]);
+  assert.deepEqual(order, ['Stop', 'Find', 'Ring', 'Report']);
   for (const id of LESSONS) for (const s of lessons[id].steps) if (s.type === 'order') assert.equal(`${id}/${s.id}`, 'scams-and-traps/what-to-do', 'every order step is checked here');
 });
 
@@ -1250,7 +1268,9 @@ test('review: answers asked "to two decimal places" are not on a rounding edge',
   const safe = (exact, where) => { const frac = Math.abs(exact * 100) % 1; assert.ok(Math.abs(frac - 0.5) > 0.05, `${where}: ${exact} sits on a rounding edge`); };
   eachVariant('inflation', 'real-return', (s, text) => {
     const [n, i] = [...text.matchAll(/\*\*(\d+)%\*\*/g)].map((m) => Number(m[1]));
-    safe(((100 + n) / (100 + i) - 1) * 100, `real return of ${n} and ${i}`);
+    // no rounding is asked for here any more: the exact change must come out whole
+    const change = ((100 + n) / (100 + i) - 1) * 100;
+    assert.ok(!/decimal place/.test(text) && Math.abs(change - Math.round(change)) < 1e-9, `real change of ${n} and ${i}: ${change}`);
   }, 120);
   eachVariant('compound-growth', 'effective', (s, text) => {
     const [per, , times] = grab(/: ([\d.]+)% each (month|quarter|half-year), (\d+) times a year/, text);
@@ -1279,7 +1299,12 @@ test('review: statements corrected in review stay true', () => {
   const cliff = flat(raw('pay-and-tax', 'cliff').explain);
   assert.match(cliff, /gradual/);
   assert.ok(FACTS.ukTaper[2] < 100, 'a taper below 100% always leaves more after a rise');
+  assert.match(cliff, new RegExp(`the next £${grouped(FACTS.ukTaper[1] - FACTS.ukTaper[0])} is in effect taxed at about ${FACTS.ukTaper[2]}%`));
+  assert.match(cliff, /childcare costs for working parents stops dead/, 'the same line is a real cliff for some');
   assert.match(cliff, /tax bands alone never make a rise cost you money/);
+  // the rise of the first screen, worked out: 39,000 to 42,000
+  const kept = 3000 - (sliceTax(42000, FACTS.verdia) - sliceTax(39000, FACTS.verdia));
+  assert.ok(flat(raw('pay-and-tax', 'myth').explain).includes(`\\$200 of tax at 20% and \\$600 at 30%, so she keeps \\$${grouped(kept)} of the \\$3,000`));
   for (const [text] of raw('pay-and-tax', 'self-employed').items.map((it) => (Array.isArray(it) ? it : [it.text]))) assert.ok(!/change a lot from month to month/.test(text), 'irregular pay is not offered as a mark of self-employment: many employees have it too');
   assert.ok(course.description.includes('never takes back what you already earned') && !/pay rise can never/i.test(course.description + course.chapters.flatMap((c) => c.lessons.map((l) => l.summary)).join(' ')));
   assert.match(lessons['pay-and-tax'].recap.join(' '), /because of tax bands alone/);
@@ -1363,14 +1388,14 @@ const TEACHING = [
   ['budgeting', 'example-shares', 'shares', [/share/, /÷/, /rule of thumb/]],
   ['budgeting', 'teach-yearly', 'yearly', [/12 months/, /52 weeks/, /× 12/, /× 52/, /÷ 12/]],
   ['budgeting', 'teach-unit', 'unit-price', [/unit price/, /per 100 g/, /cents/]],
-  ['compound-growth', 'name', 'calc', [/simple interest/, /compound interest/, /\(1 \+ r\)\^n/]],
-  ['compound-growth', 'example-compound', 'calc', [/multiplies the balance by 1\.04/, /nearest dollar/, /Simple interest/]],
+  ['compound-growth', 'name', 'calc', [/simple interest/, /compound interest/, /multiplying by \*\*1\.07\*\*/, /1\.07\^3/]],
+  ['compound-growth', 'example-compound', 'calc', [/multiplies the balance by 1\.04/, /nearest dollar/, /Simple interest/, /\(1 \+ r\)\^n/]],
   ['compound-growth', 'teach-rule72', 'rule72', [/rule of 72/, /72 ÷/, /rule of thumb/]],
   ['compound-growth', 'teach-effective', 'effective', [/nominal rate/, /effective annual rate/, /APY, AER or EAR/, /1\.02\^2/]],
   ['compound-growth', 'example-contrib', 'contrib', [/start of each year/, /interest twice/]],
   ['inflation', 'name', 'basket', [/Inflation/, /purchasing power/, /basket/, /share of last year/]],
   ['inflation', 'teach-halving', 'halving', [/72 ÷/, /half as much/]],
-  ['inflation', 'teach-real', 'real-return', [/nominal/, /real/, /Quick estimate/, /Exact/, /two decimal places/]],
+  ['inflation', 'teach-real', 'real-return', [/nominal/, /real/, /Quick estimate/, /Exact/, /With small rates the two almost agree/]],
   ['inflation', 'teach-winners', 'winners', [/owes/, /is owed/, /fixed number of dollars/, /cash/]],
   ['inflation', 'teach-deflation', 'targets', [/deflation/, /wait to buy/, /harder to repay/]],
   ['borrowing', 'name', 'month-interest', [/Interest/, /APR/, /one twelfth/]],
@@ -1389,7 +1414,7 @@ const TEACHING = [
   ['uneven-income', 'teach-uneven', 'wage', [/average/, /best month/, /buffer account/, /"wage"/]],
   ['uneven-income', 'teach-balance', 'balance', [/Pending payments/, /available balance/, /Payments that are due/, /free to spend/]],
   ['uneven-income', 'teach-tax', 'set-aside', [/self-employed/, /in every hundred/, /separate account/, /an invented rate/]],
-  ['uneven-income', 'teach-term', 'term-penalty', [/fixed-term deposit/, /penalty/, /months' interest/, /less than was put in/, /not a recommendation/]],
+  ['uneven-income', 'teach-term', 'term-penalty', [/fixed-term deposit/, /penalty/, /months' interest/, /less than was put in/]],
   ['investing', 'teach-what', 'what', [/Saving/, /Investing/, /A savings account/, /A bond/, /A share/, /A fund/, /bill/]],
   ['investing', 'teach-risk', 'risk-return', [/Risk and return travel together/, /swing/, /stay down for years/]],
   ['investing', 'name', 'fund-share', [/diversification/, /Market risk/, /Company-specific risk/, /100% ÷ 40/]],
@@ -1401,7 +1426,7 @@ const TEACHING = [
   ['long-game', 'example-regular', 'regular', [/units/, /Average price paid/, /plain average/]],
   ['long-game', 'teach-match', 'match-calc', [/match/, /up to a limit/, /stops at/]],
   ['scams-and-traps', 'teach-ponzi', 'ponzi-photo', [/Ponzi scheme/, /Owed next round/, /new investor/, /multiplies the money by 1\.5/]],
-  ['scams-and-traps', 'teach-signs', 'signs', [/guaranteed/, /Hurry/, /secrecy/, /cannot be reversed/, /one-time code/, /remote access/, /out of the blue/]],
+  ['scams-and-traps', 'teach-signs', 'signs', [/guaranteed/, /Hurry/, /secrecy/, /hard to get back/, /one-time code/, /remote access/, /out of the blue/]],
   ['scams-and-traps', 'teach-kinds', 'which-scam', [/Phishing/, /Impersonation/, /Romance scam/, /Investment scam/, /Advance-fee scam/, /Recovery scam/]],
   ['scams-and-traps', 'teach-defence', 'what-to-do', [/stop/, /channel you found yourself/, /bank comes first/, /fraud-reporting service/, /freezes the account/]],
   ['scams-and-traps', 'teach-traps', 'mind-traps', [/Present bias/, /Loss aversion/, /Sunk-cost thinking/, /Anchoring/, /Overconfidence/, /Following the crowd/]],
@@ -1531,7 +1556,7 @@ test('teach before you ask: every worked example is re-derived here, and no gene
   assert.equal(packs.length, 2);
   for (const [grams, price, cents] of packs) near((price * 100) / (grams / 100), cents, 1e-9, `${grams} g for ${price}`);
   assert.ok(packs[0][0] < packs[1][0] && packs[1][2] < packs[0][2], 'in the example the larger pack is the cheaper per 100 g');
-  never('budgeting', 'unit-price', '**500 g for', '**750 g for');
+  never('budgeting', 'unit-price', '**500 g for', '**900 g for');
 
   // 3 · compound growth
   const three = [1, 2, 3].map((n) => grow(3000, 4, n));
@@ -1543,7 +1568,7 @@ test('teach before you ask: every worked example is re-derived here, and no gene
   assert.ok(ruleFig.static && ruleFig.series[0].rate === 5 && grow(1000, 5, 14) < 2000 && grow(1000, 5, 15) > 2000, 'the chart doubles between years 14 and 15');
   never('compound-growth', 'rule72', 'grows at **5%**', 'doubled in **10 years**');
   has('compound-growth', 'teach-effective', '4% ÷ 2 = 2%', `1.02^2 = ${1.02 * 1.02}`, `grows by **${((1.02 * 1.02 - 1) * 100).toFixed(2)}%**`, `1.01^4 \\approx ${(1.01 ** 4).toFixed(4)}`, `a growth of ${((1.01 ** 4 - 1) * 100).toFixed(2)}%`);
-  never('compound-growth', 'effective', 'advertised at **4% a year**');
+  never('compound-growth', 'effective', 'a nominal rate of **4% a year**');
   const paidIn = (800 * 1.04 + 800) * 1.04;
   has('compound-growth', 'example-contrib', `${usd(800)} × 1.04 = ${usd(832)}`, `${usd(832)} + ${usd(800)} = ${usd(1632)}`, `${usd(1632)} × 1.04 = **${usd(1697.28)}**`);
   near(paidIn, 1697.28, 1e-9); near(planValue({ pay: 800, rate: 4 }, 2), 1697.28, 1e-9);
@@ -1559,10 +1584,10 @@ test('teach before you ask: every worked example is re-derived here, and no gene
   near(inflate(100, 5, 14).power, 50.51, 1e-9); assert.ok(Math.abs(power - 50) < 1, 'almost exactly half');
   never('inflation', 'halving', 'rise by **5%**');
   const real = (n, i) => ((100 + n) / (100 + i) - 1) * 100;
-  has('inflation', 'teach-real', '6 − 4 = 2%', `\\approx ${(1.06 / 1.04).toFixed(4)}`, `**${real(6, 4).toFixed(2)}%**`, `\\approx ${(1.06 / 1.09).toFixed(4)}`, `**−${Math.abs(real(6, 9)).toFixed(2)}%**`);
-  for (const v of [real(6, 4), real(6, 9)]) assert.ok(Math.abs((Math.abs(v * 100) % 1) - 0.5) > 0.05, 'not on a rounding edge');
-  assert.ok(real(6, 9) < 0);
-  never('inflation', 'real-return', /\*\*6%\*\*.*prices rose by \*\*4%\*\*/, /\*\*6%\*\*.*prices rose by \*\*9%\*\*/);
+  has('inflation', 'teach-real', '38 − 20 = 18%', `1.38 ÷ 1.20 = ${(1.38 / 1.2).toFixed(2)}`, 'That is 0.15 above 1: a real rise of **15%**', `1.02 ÷ 1.20 = ${(1.02 / 1.2).toFixed(2)}`, 'That is 0.15 below 1: a real change of **−15%**', `is ${6 - 4}% by the estimate and ${real(6, 4).toFixed(2)}% exactly`);
+  near(real(38, 20), 15, 1e-9); near(real(2, 20), -15, 1e-9);
+  assert.ok(Math.abs((Math.abs(real(6, 4) * 100) % 1) - 0.5) > 0.05, 'not on a rounding edge');
+  never('inflation', 'real-return', /\*\*38%\*\*.*prices rose by \*\*20%\*\*/, /by \*\*2%\*\*.*prices rose by \*\*20%\*\*/);
   for (let k = 0; k < 40; k++) {
     const s = resolveStep(raw('inflation', 'shrink'), makeRng(77 + k), 'shrink');
     assert.ok(flat(s.text).includes('from 400 g to 320 g at the same price costs 400 ÷ 320 = 1.25 times as much per gram: a rise of 25%'));
@@ -1680,9 +1705,10 @@ test('teach before you ask: every worked example is re-derived here, and no gene
   // 9 · scams and traps
   const first = ponziRun({ promise: 50, deposit: 1000, first: 10, town: 5000, skim: 10 });
   near(first[1].pot - first[0].pot, first[1].joined * 900 - first[0].investors * 500, 1e-9, 'in the simulator a new deposit adds 900 to the pot and every earlier investor is paid 500');
-  const bill = 40 * 500; let needed = 0; while (needed * 900 < bill) needed++;
-  has('scams-and-traps', 'teach-ponzi', `40 × ${usd(500)} = ${usd(bill)}`, `brings ${usd(900)} (the operator keeps ${usd(100)})`, `20,000 ÷ 900 ≈ ${(bill / 900).toFixed(1)}: at least ${needed} new people`, `${40 + needed} × ${usd(500)} = ${usd((40 + needed) * 500)}`, `${usd(600)} → ${usd(600 * 1.5)} → ${usd(600 * 1.5 * 1.5)}`);
-  assert.deepEqual([needed, (40 + needed) * 500], [23, 31500]);
+  const bill = 40 * 500; let needed = 0; while (needed * 1000 < bill) needed++;
+  const bill2 = (40 + needed) * 500; const needed2 = bill2 / 1000; const bill3 = (40 + needed + needed2) * 500;
+  has('scams-and-traps', 'teach-ponzi', `40 × ${usd(500)} = ${usd(bill)}`, `brings ${usd(1000)}, so paying the bill takes ${needed} new people. Now there are ${40 + needed} investors`, `${40 + needed} × ${usd(500)} = ${usd(bill2)}: ${needed2} more new people`, `Then ${40 + needed + needed2} investors are owed ${usd(bill3)}: ${bill3 / 1000} more`, 'if the operator takes nothing', `${usd(600)} → ${usd(600 * 1.5)} → ${usd(600 * 1.5 * 1.5)}`);
+  assert.deepEqual([needed, bill2, needed2, bill3, bill3 / 1000], [20, 30000, 30, 45000, 45]);
   never('scams-and-traps', 'ponzi-photo', 'What would \\$600 be');
   const wheel = raw('scams-and-traps', 'lottery').widget;
   const weight = wheel.outcomes.reduce((t, o) => t + o.p, 0);

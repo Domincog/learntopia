@@ -4,7 +4,7 @@
 // Fraud figures, the Ponzi and Madoff cases, the trading study, the lottery payout and every help or
 // reporting service named here are real and were checked in November 2026 (sources in ../helpers.js).
 // The scheme in the simulator and the scam scenarios are invented.
-import { r, num } from '../../../kit.js';
+import { r } from '../../../kit.js';
 import { photo } from '../../../media.js';
 import { MEDIA } from '../../../media/money/index.js';
 import { FRAUD, PONZI, MADOFF, BARBER_ODEAN as BO, LOTTERY, HELP, UK_159, SCAM_TYPES, SCAM_CASES, MIND_TRAPS, helpTable, money, paras, thousands } from '../helpers.js';
@@ -18,12 +18,11 @@ const SLOW = END(10);
 const TOO_CLOSE = { phishing: ['impersonation'], impersonation: ['phishing'], recovery: ['advance', 'impersonation'], advance: ['recovery'], romance: [], investment: [] };
 
 // The worked examples of the teaching screens: numbers that the generated questions cannot produce.
-const OWED = { investors: 40, deposit: 1000, promise: PONZI.promisePct, skim: 10 };
+const OWED = { investors: 40, deposit: 1000, promise: PONZI.promisePct };
 OWED.each = (OWED.deposit * OWED.promise) / 100;                 // "profit" owed to one investor each round
-OWED.bill = OWED.investors * OWED.each;
-OWED.brings = OWED.deposit * (1 - OWED.skim / 100);              // what one new deposit adds to the pot
-OWED.needed = Math.ceil(OWED.bill / OWED.brings);
-OWED.next = (OWED.investors + OWED.needed) * OWED.each;
+// Three rounds in a row: investors, "profit" owed to them, and the new deposits needed to pay it.
+OWED.rounds = [];
+for (let n = OWED.investors; OWED.rounds.length < 3; n += OWED.rounds[OWED.rounds.length - 1].needed) OWED.rounds.push({ n, bill: n * OWED.each, needed: (n * OWED.each) / OWED.deposit });
 const GROW = { start: 600 };
 const RAFFLE = { ticket: 4, share: 70 };
 RAFFLE.back = (RAFFLE.ticket * RAFFLE.share) / 100;
@@ -88,9 +87,11 @@ export default {
         A Ponzi scheme earns nothing, so every promise it makes is a bill that only new deposits can pay.
 
         :::example What the scheme owes: ${OWED.investors} investors, ${money(OWED.deposit)} each, ${OWED.promise}% promised every round
-        1. Owed next round: ${OWED.investors} × ${money(OWED.each)} = ${money(OWED.bill)} of "profit".
-        2. Each new investor brings ${money(OWED.brings)} (the operator keeps ${money(OWED.deposit - OWED.brings)}). Paying the bill takes ${thousands(OWED.bill)} ÷ ${OWED.brings} ≈ ${num(OWED.bill / OWED.brings, 1)}: at least ${OWED.needed} new people.
-        3. With those ${OWED.needed}, the round after, ${OWED.investors + OWED.needed} investors are owed ${OWED.investors + OWED.needed} × ${money(OWED.each)} = ${money(OWED.next)}.
+        1. Owed next round: ${OWED.rounds[0].n} × ${money(OWED.each)} = ${money(OWED.rounds[0].bill)} of "profit".
+        2. Each new investor brings ${money(OWED.deposit)}, so paying the bill takes ${OWED.rounds[0].needed} new people. Now there are ${OWED.rounds[1].n} investors.
+        3. The round after, they are owed ${OWED.rounds[1].n} × ${money(OWED.each)} = ${money(OWED.rounds[1].bill)}: ${OWED.rounds[1].needed} more new people. Then ${OWED.rounds[2].n} investors are owed ${money(OWED.rounds[2].bill)}: ${OWED.rounds[2].needed} more.
+
+        (And that is if the operator takes nothing.)
         :::
 
         :::example If the promise were real
@@ -104,22 +105,22 @@ export default {
       keyboard: 'full',
       tone: 'sober',
       gen: (rng) => {
-        const periods = rng.pick([2, 3, 4]);
-        const start = rng.pick([200, 1000, 2000]);
+        const periods = rng.pick([2, 3]);
+        const start = rng.pick([200, 800, 1000, 2000]);
         const value = start * 1.5 ** periods;
+        const chain = Array.from({ length: periods }, (_, k) => money(start * 1.5 ** k)).join(' → ');
         return {
           text: r`
             The scheme is named after this man, **Charles Ponzi**. In Boston in ${PONZI.year} he promised investors ${PONZI.promisePct}% profit in ${PONZI.days} days.
 
-            Suppose that were real, and the profit were put back in each time. **What would ${money(start)} be worth after ${periods * PONZI.days} days: ${periods} periods of ${PONZI.days} days?** Give the nearest dollar.
+            Suppose that were real, and the profit were put back in each time. **What would ${money(start)} be worth after ${periods * PONZI.days} days: ${periods} periods of ${PONZI.days} days?**
           `,
-          answer: Math.round(value * 100) / 100,
-          tolerance: 0.51,
+          answer: value,
           prefix: r`\$`,
           wrong: [[start * (1 + 0.5 * periods), r`That adds 50% of the original sum each time. With the profit put back in, the money is multiplied by 1.5 each period.`]],
-          hints: ['Multiply by 1.5 once for each period.', r`$${start} \times 1.5^{${periods}}$`],
+          hints: ['Multiplying by 1.5 is the same as adding half. Do it once for each period.', r`After the first period: ${money(start)} + ${money(start / 2)} = ${money(start * 1.5)}. Now add half of that.`],
           explain: r`
-            $${start} \times 1.5^{${periods}}$ = ${thousands(value, Number.isInteger(value) ? 0 : 2)}. Kept up for a year (eight periods), 50% every 45 days would multiply money about 25 times. No real business does that, and a promise of it is the plainest warning sign there is.
+            ${chain} → **${money(value)}**. Kept up for a year (eight periods), 50% every 45 days would multiply money about 25 times. No real business does that, and a promise of it is the plainest warning sign there is.
 
             Ponzi said the profit came from trading international postal coupons. A financial journalist worked out that he would have needed 160 million of them; about 27,000 existed. He was arrested in August ${PONZI.year}. In ${MADOFF.year} the largest scheme of this kind collapsed: Bernard Madoff's clients had been shown about ${money(MADOFF.paperBillions)} billion on their statements that did not exist.
           `,
@@ -164,7 +165,7 @@ export default {
 
         - **Returns that are too good**: high, and described as guaranteed. Real investments have bad years.
         - **Hurry**, and often **secrecy**: they stop the victim from thinking, or from asking anyone.
-        - **Payment that cannot be reversed**: gift cards, crypto and wire transfers cannot be called back.
+        - **Payment that is hard to get back**: money sent by gift card, crypto or wire transfer can rarely be recovered.
         - **Requests for the keys**: a password, a one-time code, remote access to a device. No bank, tax office or police force ever needs your code.
         - **Contact out of the blue**: the call, message or advert came looking for you.
       `,
@@ -190,9 +191,9 @@ export default {
         { text: 'A clear statement that you could lose money', why: 'Honest sellers of investments are required to say this. Scammers promise that you cannot lose.' },
       ],
       explain: r`
-        Four signs: **returns that are too good**, **hurry**, **payment that cannot be reversed**, and **requests for the keys** (passwords, codes, remote access). Two more belong with them: contact that comes out of the blue, and a request to keep it secret.
+        Four signs: **returns that are too good**, **hurry**, **payment that is hard to get back**, and **requests for the keys** (passwords, codes, remote access). Two more belong with them: contact that comes out of the blue, and a request to keep it secret.
 
-        Each one has a purpose. Hurry and secrecy stop the victim from thinking or asking anyone. Gift cards, crypto and wire transfers cannot be called back. And no bank, tax office or police force ever needs your code.
+        Each one has a purpose. Hurry and secrecy stop the victim from thinking or asking anyone. Money sent by gift card, crypto or wire transfer can rarely be recovered, though it is always worth asking the bank or the card company at once. And no bank, tax office or police force ever needs your code.
       `,
     },
     {
@@ -203,6 +204,7 @@ export default {
       text: paras(
         r`The signs turn up in different stories. Six kinds of scam are common enough to have names, and each has its own mark:`,
         Object.keys(SCAM_TYPES).map((k) => `- **${SCAM_TYPES[k]}**: ${SCAM_CASES.find((c) => c.type === k).sign}.`).join('\n'),
+        r`Even a familiar voice can be faked by computer.`,
       ),
     },
     {
@@ -235,9 +237,9 @@ export default {
       text: r`
         Whatever the kind of scam, the defence is the same, and it has two halves.
 
-        **Before anything is lost:** stop. Do not click, pay or give details, and end the call. Then check through a channel you found yourself: the number on your card, on a bill or on the official website, never the number or the link in the message.
+        **Before anything is lost:** stop. Do not click, pay or give details, and end the call. Then check through a channel you found yourself: the number on your card, on a bill or on the official website, or the one you already have for a relative, never the number or the link in the message.
 
-        **If money or details have already gone:** the bank comes first, at once, because banks can sometimes stop or recall a payment and minutes matter. A report to the official fraud-reporting service comes after that, and helps the next person.
+        **If money or details have already gone:** the bank comes first, at once, because banks can sometimes stop, recall or refund a payment, and minutes matter. A report to the official fraud-reporting service comes after that, and helps the next person.
 
         A real bank that suspects fraud freezes the account. It does not ask a customer to move money, to share a code, or to keep a call secret.
       `,
@@ -248,18 +250,17 @@ export default {
       tone: 'sober',
       title: 'What to do',
       text: r`
-        A message or a call says there is a problem with your account, and that you must act now. **Put the steps in a sensible order.**
+        A caller says there is a problem with Noor's bank account. She reads out a one-time code, and only then grows suspicious. **Put the steps in a sensible order.**
       `,
       items: [
-        'Stop. Do not click, pay or give any details; end the call',
-        'Find the organisation\'s number yourself: on your card, a bill or its official website',
-        'Contact it that way and ask whether the message was real',
-        'If money or details have already gone, tell your bank at once',
+        'Stop: end the call, and give nothing more',
+        'Find the bank\'s number herself: on her card, a bill or its official website',
+        'Ring the bank at once on that number and say what has happened',
         'Report it to the official fraud-reporting service',
       ],
       labels: ['First', 'Last'],
       explain: paras(
-        r`The whole defence is in the first two steps: **stop, and check through a channel you found yourself**, never through the number or link in the message. If money has gone, minutes matter: banks can sometimes stop or recall a payment. In the United Kingdom, dialling ${UK_159} connects customers of most banks to their own bank's real fraud line.`,
+        r`Once a code, details or money have gone, the bank comes first, because minutes matter: banks can sometimes stop, recall or refund a payment. If nothing has been given away, the first two steps are the whole defence: **stop, and check through a channel you found yourself**, never through the number or link in the message. In the United Kingdom, dialling ${UK_159} connects customers of most banks to their own bank's real fraud line.`,
         r`Reporting helps the next person. Some official services:`,
         helpTable(HELP.fraud),
         r`People who are caught are not stupid. They were targeted by professionals, often at a tired or worried moment, and shame is what keeps most fraud unreported.`,
@@ -277,7 +278,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'It is a scam: a bank never asks a customer to move money to a "safe account". Hang up and ring the number on your card', correct: true },
+        { text: 'It is a scam: hang up, and ring the number on your card', correct: true },
         { text: 'It is probably real, because the caller knew your name and your bank', why: 'Names, banks and even parts of card numbers are bought and sold among criminals. Knowing them proves nothing.' },
         { text: 'It is safe as long as the caller does not ask for your password', why: 'The caller does not need the password. The victim is being talked into making the transfer themselves.' },
         { text: 'Move a small amount first to test whether it is real', why: 'Any amount sent to the "safe account" goes to the criminals. Check by ringing the bank yourself instead.' },
@@ -422,7 +423,7 @@ export default {
   ],
   recap: [
     'A **Ponzi scheme** pays old investors with new investors\' money. It needs ever more people and always collapses; a modest promise only delays the end.',
-    'Warning signs: returns that are too good, hurry, secrecy, payment that cannot be reversed, requests for codes or access, the "safe account". The defence: stop, and check through a channel you found yourself.',
+    'Warning signs: returns that are too good, hurry, secrecy, payment that is hard to get back, requests for codes or access, the "safe account". The defence: stop, and check through a channel you found yourself.',
     'Our own minds set traps too: present bias, loss aversion, sunk costs, anchoring, overconfidence, the crowd. Gambling has a negative expected value by design.',
     'Before any big money decision: do I understand it, what is the total cost, what is the worst case, who earns what, can it wait a day?',
   ],

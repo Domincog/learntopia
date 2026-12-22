@@ -81,7 +81,7 @@ export default {
 
         ${STAGES.map((st, i) => `${i + 1}. **${st.name}** (${st.ages}): ${st.mark}.`).join('\n        ')}
 
-        Knowing that hidden things still exist is called **object permanence**. Drop a cloth over a toy, and a young baby acts as if the toy were gone. From about eight or nine months, babies search for it.
+        In Piaget's view, even the knowledge that hidden things still exist (**object permanence**) has to develop, and that takes most of a baby's first year.
 
         (All the ages in this lesson are typical ones. Healthy children vary a great deal.)
       `,
@@ -95,12 +95,12 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'Stops reaching and looks away, as if the toy were gone', correct: true },
+        { text: 'Stops reaching, as if the toy were gone', correct: true },
         { text: 'Pulls the cloth off to get the toy', why: 'Babies do this a few months later, typically from about eight or nine months. At six months most do not.' },
         { text: 'Cries until the toy is uncovered', why: 'Usually not: most simply lose interest, as if there were nothing left to want.' },
       ],
       explain: `
-        Piaget concluded that for a young baby an object out of sight has stopped existing. Only later in the first year do babies search, showing **object permanence**.
+        Piaget concluded that for a young baby an object out of sight has stopped existing. Only later in the first year, from about eight or nine months, do babies search, showing **object permanence**.
       `,
     },
     {
@@ -117,7 +117,7 @@ export default {
 
         The order has held up. The neat steps have not: change is **gradual**, differs from task to task, and depends on teaching and culture.
 
-        And Piaget underrated babies. When Renée Baillargeon (${DEV_YEARS.baillargeon}) measured how long infants *look*, instead of whether they reach, babies of three to five months stared longer at "impossible" events, such as a screen swinging through the place where a box had been hidden. They seem to know the box is still there, months before they can search for it.
+        And Piaget underrated babies. When Renée Baillargeon (${DEV_YEARS.baillargeon} and ${DEV_YEARS.baillargeonYounger}) measured how long infants *look*, instead of whether they reach, babies of three to five months stared longer at "impossible" events, such as a screen swinging through the place where a box had been hidden. They seem to know the box is still there, months before they can search for it.
       `,
     },
     {
@@ -207,7 +207,7 @@ export default {
             **According to Vygotsky, which task teaches ${z.child} the most?**
           `,
           options: [
-            { text: `To ${z.helped}`, correct: true },
+            { text: `To ${z.task}`, correct: true },
             { text: `To ${z.alone}`, why: `${z.child} can already do this alone. It is good practice, but nothing new is being built.` },
             { text: `To ${z.beyond}`, why: `This is still out of reach even with help, so help has nothing to hold on to yet.` },
           ],
@@ -240,7 +240,7 @@ export default {
       explain: `
         About **${HARLOW.cloth} hours a day on the cloth**, and about ${HARLOW.wire} on the wire, just long enough to feed. When something frightened them, they ran to the cloth. Comfort and safety, not food, were what bound them.
 
-        The finding helped to change how hospitals and children's homes treated infants, and it supported John Bowlby's theory of **attachment**: a baby needs a dependable person to return to. It came at a price. The monkeys were harmed for life by their isolation, and experiments like these would not be approved today.
+        The finding helped to change how hospitals and children's homes treated infants, and it supported John Bowlby's theory of **attachment**: a baby needs a dependable person to return to. It came at a price. The monkeys were harmed for life by their isolation, and many scientists now consider such experiments unacceptable.
       `,
     },
     {
@@ -293,7 +293,7 @@ export default {
       explain: `
         Babies start as "citizens of the world" and tune in to what they hear. At around six months, babies everywhere begin to babble, and deaf babies who see sign language babble with their hands.
 
-        A first language is learned most easily early in life. For later languages, a study of ${Math.round(LANGUAGE.people / 1000)},000 people found that the knack for picking up grammar stays strong until about ${LANGUAGE.declineAge} and then declines slowly. Adults still learn languages well; they just rarely end up sounding native.
+        A first language is learned most easily early in life. For later languages, a study of ${Math.round(LANGUAGE.people / 1000)},000 people found that the knack for picking up grammar declines from about ${LANGUAGE.declineAge}. How sharp that turning point is, and whether every learner has one, is still debated. Adults still learn languages well; they just rarely end up sounding native.
       `,
     },
     {
@@ -376,12 +376,12 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'How long a child waited mostly reflected things already known to matter, such as the family\'s circumstances', correct: true },
+        { text: 'Most of the link comes from other things, such as family background', correct: true },
         { text: 'Self-control at four decides how a child will do at school', why: 'A link half as strong, most of which goes once background is allowed for, cannot carry a claim that large.' },
         { text: 'Waiting for a treat has nothing at all to do with later results', why: 'A modest link was there. It was allowing for background that took most of it away.' },
       ],
       explain: `
-        The original follow-ups involved fewer than a hundred children, all from one university's nursery: lesson 1's first question, "how many people?". In the larger study, how long a child waited mostly reflected things already known to matter: family income, the mother's education, the child's early skills.
+        The original follow-ups involved fewer than a hundred children, all from one university's nursery: lesson 1's first question, "how many people?". In the larger study, most of the link between waiting and later results was explained by things already known to matter: family income, the mother's education, the child's early skills.
 
         Waiting may also be sensible or not depending on experience: a child who has learned that promised treats often fail to arrive is wise to eat the one in front of her.
       `,
@@ -392,17 +392,17 @@ export default {
       mode: 'predict',
       title: 'And at the other end of life?',
       text: `
-        Development does not stop at twenty. Take a typical 25-year-old's scores as 100. **Drag the bars to show where you think a typical healthy 70-year-old stands** on speed of thinking (reacting, comparing things quickly) and on vocabulary.
+        Development does not stop at twenty. Take a typical 25-year-old's scores as 100. **Drag the bars to show where you think a typical healthy 70-year-old stands** on speed tests (reacting, comparing things quickly) and on vocabulary.
       `,
       widget: {
         type: 'bars', adjust: true, step: 5, yMax: 140, yStep: 20, yLabel: '25-year-old = 100',
-        data: [{ label: 'Speed of thinking', value: 100, color: 'blue' }, { label: 'Vocabulary', value: 100, color: 'green' }],
-        alt: 'Two adjustable bars for a typical 70-year-old compared with a 25-year-old at 100: speed of thinking, and vocabulary.',
+        data: [{ label: 'Speed tests', value: 100, color: 'blue' }, { label: 'Vocabulary', value: 100, color: 'green' }],
+        alt: 'Two adjustable bars for a typical 70-year-old compared with a 25-year-old at 100: speed tests, and vocabulary.',
       },
       check: (s) => s.values[0][0] < 100 && s.values[0][1] >= 100,
       solution: { values: [[75, 110]] },
       explain: `
-        Speed falls, steadily, from the twenties onwards. Vocabulary and general knowledge **hold up or keep growing** into the sixties and seventies. (The bars here are a sketch of that pattern, not exact data.) Different abilities peak at very different ages, so there is no single age at which a mind is "at its best".
+        Scores on speed tests fall from the twenties onwards. Part of that is caution: in a study of 1.2 million people (2022), older adults took more care before answering, and thinking itself slowed only after about 60. Vocabulary and general knowledge **hold up or keep growing** into the sixties and seventies. (The bars here are a sketch of that pattern, not exact data.) So there is no single age at which a mind is "at its best".
 
         :::tip Optional, this week
         The next time you help someone learn something, whether a child, a friend or a colleague, look for the task they can just manage with you beside them. That is where Vygotsky would tell you to work.
@@ -412,7 +412,7 @@ export default {
   ],
   recap: [
     'Children think differently from adults, not just less: a four-year-old really believes the taller glass holds more.',
-    'Piaget\'s order of stages has held up; his ages were too cautious, and change is more gradual than his steps suggest.',
+    'Piaget\'s order of stages has held up, but he underrated babies, and change is more gradual than his steps suggest.',
     'At about four, children grasp that other people can hold false beliefs (theory of mind).',
     'Heritability describes differences in a population, never the make-up of one person, and says nothing about what can change.',
   ],

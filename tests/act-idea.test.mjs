@@ -255,7 +255,7 @@ const KEY = {
   masuda: { students: 8, perExperiment: 4, seconds: 30, scaleTop: 100 },
   // Levin, Hildebrandt, Lillis and Hayes (2012), Behav Ther 43(4):741-756, abstract
   levin: { studies: 66 },
-  years: { hayes1999: 1999, hayes2006: 2006, bach2002: 2002, bach2012: 2012, gaudiano2006: 2006, brown2021: 2021, jansen2020: 2020, atjak2015: 2015, wegner1987: 1987, abramowitz2001: 2001, wang2020: 2020, mamat2023: 2023, niczyporuk2025: 2025, hayes1996: 1996, titchener1915: 1915, masuda2004: 2004, levin2012: 2012 },
+  years: { hayes1999: 1999, hayes2006: 2006, bach2002: 2002, bach2012: 2012, gaudiano2006: 2006, brown2021: 2021, jansen2020: 2020, atjak2015: 2015, wegner1987: 1987, abramowitz2001: 2001, wang2020: 2020, mamat2023: 2023, niczyporuk2025: 2025, hayes1996: 1996, titchener1915: 1915, masuda2004: 2004, levin2012: 2012, webb2012: 2012 },
 };
 const sum = (list) => list.reduce((a, b) => a + b, 0);
 
@@ -323,7 +323,7 @@ test('lesson 1 states the Bach and Hayes trial as it was, with its limits and wh
   assert.match(predict, /The 80 patients/);
   assert.match(predict, /each of 45 to 50 minutes/);
   assert.match(predict, /psychotic symptoms\*\* when they came into hospital/);
-  assert.match(predict, /By chance, 40 got the hospital's usual care\. The other 40 got the usual care and \*\*4 sessions of ACT\*\*/);
+  assert.match(predict, /By chance, 40 got the hospital's usual care, which included medicine\. The other 40 got the same care and \*\*4 sessions of ACT\*\*/);
   assert.match(predict, /4 months after leaving hospital, 35 people in each group/);
   assert.match(predict, /21 of the 35 said they still had symptoms, against 11 of the 35/);
   const p = fixed('what-act-is', 'bach-predict');
@@ -334,11 +334,12 @@ test('lesson 1 states the Bach and Hayes trial as it was, with its limits and wh
   assert.match(result, /\*\*7 of the 35\*\* people in the ACT group were back in hospital \(20 in every 100\), against \*\*14 of the 35\*\* with usual care \(40 in every 100\): half the rate \(Bach and Hayes, 2002\)/);
   assert.equal(KEY.bach.backAct * 2, KEY.bach.backUsual, '"half the rate"');
   assert.match(result, /One small trial, run by ACT's developer and a trainee, with symptoms measured only by what patients said/);
-  assert.match(result, /after a year/);
-  assert.match(result, /second small trial in 2006 leaned the same way, but its difference could have been chance/);
-  assert.match(result, /2021 review that pooled 6 trials of ACT alone found no clear effect on symptoms, and rated the trials as weak/);
-  // the wider review is told too, with the dispute over its figures (Jansen and colleagues, 2020; Gray, Shrestha and Brown, 2020)
-  assert.match(result, /Reviews disagree: a 2020 review of 16 trials of acceptance- and mindfulness-based therapies reported benefits, though some of its figures were questioned/);
+  assert.match(result, /second small trial leaned the same way, but its difference could have been chance/);
+  assert.match(result, /a 2021 review of 6 trials of ACT alone found no clear effect on symptoms and rated the trials as weak/);
+  // the wider review (Jansen and colleagues, 2020) is told too, as a review of more than ACT
+  assert.match(result, /Reviews disagree: a 2020 review of ACT and mindfulness-based therapies together reported benefits, while/);
+  // chance is taught before a result is put down to chance
+  assert.match(stepText('what-act-is', 'teach-trial'), /much alike at the start\. So a difference at the end that is too big to be luck can be put down to the treatment\. In a small trial, luck can do a lot/);
   const fig = fixed('what-act-is', 'bach-result').figures[0];
   assert.equal((fig.content.match(/class="fill-orange stroke-ink" stroke-width="2" cx="[\d.]+" cy="(38|61\.5|85|108\.5|132)"/g) || []).length, 7 + 14, 'the figure fills 7 and 14 dots');
   assert.equal((fig.content.match(/<circle/g) || []).length, 35 * 2 + 1, '35 dots for each group and one in the key');
@@ -363,8 +364,9 @@ test('lesson 1 states who developed ACT, its aim, the map, CBT and the fair evid
   assert.match(cbt, /Both are legitimate, and modern CBT uses acceptance methods too\. In trials the two come out about equally helpful\. Which one suits a person is a matter for them and a professional/);
   // the fair sentence, word for word, pointing to lesson 9
   const last = stepText('what-act-is', 'evidence-check');
-  assert.ok(last.includes(H.FAIR_SUMMARY), 'the fair evidence sentence');
-  assert.match(last, /lesson 9/);
+  assert.ok(flat(fixed('what-act-is', 'evidence-check').explain).includes(H.FAIR_SUMMARY), 'the fair evidence sentence');
+  assert.ok(!flat(fixed('what-act-is', 'evidence-check').text).includes('about as well'), 'the question does not print its own answer');
+  assert.match(last, /Lesson 9/);
   assert.equal(H.FAIR_SUMMARY, 'ACT does better than no treatment, a waiting list or usual care for a range of problems, and about as well as established therapies such as cognitive behavioural therapy (CBT), not better');
   // what ACT is not: all six of the brief's list
   const not = stepText('what-act-is', 'teach-not');
@@ -379,9 +381,10 @@ test('lesson 1: the fixed questions have the keys this file expects', () => {
   assert.deepEqual(notCheck.options.filter((o) => o.correct).map((o) => o.text.slice(0, 20)).sort(), ['Its acceptance is ab', 'Its aim is to help a']);
   for (const o of notCheck.options) if (!o.correct) assert.ok(o.why, 'each wrong statement says why');
   const evidence = fixed('what-act-is', 'evidence-check');
-  assert.match(oneCorrect(evidence, 'evidence-check').text, /about as much as established therapies, not more/);
+  assert.match(oneCorrect(evidence, 'evidence-check').text, /^Across many trials, ACT and CBT come out about equally helpful$/);
+  assert.match(flat(evidence.explain), /^A single small trial, however striking, is a beginning\./);
   // the map sort: this file's own key, by a word in each item
-  const MAP_KEY = [[/as a thought/, 0], [/heart pound/, 0], [/attention back/, 1], [/something she has/, 1], [/what kind of colleague/, 2], [/Asking one question/, 2]];
+  const MAP_KEY = [[/as a thought/, 0], [/heart pound/, 0], [/attention back/, 1], [/watches her worries/, 1], [/what kind of colleague/, 2], [/Asking one question/, 2]];
   const map = fixed('what-act-is', 'map-sort');
   assert.deepEqual(map.buckets, S.PARTS.map((p) => p.name));
   assert.equal(map.items.length, 6);
@@ -405,11 +408,10 @@ test('lesson 2 states the white bear study and what has happened to it since', (
   assert.match(fig.alt, /about 7 times.*about 22 times.*about 16 times/);
   for (const n of [7, 22, 16]) assert.ok(fig.content.includes(`width="${n * 13}"`), `a bar of length ${n}`);
   const since = stepText('the-struggle', 'since');
-  assert.match(since, /\*\*meta-analyses\*\* \(reviews that pool the results of many studies\)/);
-  assert.match(since, /2001 \| small to moderate\. No bigger in people with a diagnosis, though few studies included them/);
-  assert.match(since, /2020, 31 studies \| small\. After correcting for the way striking results get published more easily, it could not be told apart from zero/);
+  assert.match(since, /In 2020 a \*\*meta-analysis\*\* \(a review that pools the results of many studies\) put 31 studies of this kind together/);
+  assert.match(since, /\*\*Afterwards\*\* there was a small rebound\. After correcting for the way striking results get published more easily, it could not be told apart from zero/);
   assert.match(since, /unless they are mentally busy with something else: then it comes more often/);
-  assert.match(since, /2023 study, 120 adults practised for 3 days/);
+  assert.match(since, /2023 study, 120 adults practised for 3 days: about half pushed away thoughts of events they feared, the others neutral thoughts/);
   assert.match(since, /"a thought you push away always comes back stronger" is not established/);
   // the two checks: the popular misreadings are on offer and marked wrong
   const rebound = fixed('the-struggle', 'rebound-check');
@@ -426,6 +428,8 @@ test('lesson 2 teaches experiential avoidance, workability and their limits in t
   assert.match(text, /1996 paper by Steven Hayes and colleagues/);
   for (const form of ['Avoiding a situation', 'Distraction', 'Numbing', 'Putting off', 'Seeking reassurance', 'Arguing with a thought']) assert.ok(stepText('the-struggle', 'teach-ea').includes(form), form);
   assert.match(text, /That relief acts as a reward, and what is rewarded gets repeated/);
+  // a feeling can be eased by other means than pushing it away (Webb, Miles and Sheeran, 2012), and not ordered
+  assert.match(stepText('the-struggle', 'teach-control'), /seeing the situation another way, can ease a feeling\. Neither is a switch/);
   assert.match(text, /Nobody is weak for learning it/);
   assert.match(text, /calls it \*\*workability\*\*/);
   assert.match(text, /Does what I am doing about it work, \*\*over time\*\*, for the life I want\?/);
@@ -438,7 +442,7 @@ test('lesson 2 teaches experiential avoidance, workability and their limits in t
   const images = stepText('the-struggle', 'images');
   assert.match(images, /1999 book by Hayes, Strosahl and Wilson/);
   assert.match(images, /\*\*drop the rope\*\*/);
-  assert.match(images, /Neither image is evidence/);
+  assert.match(images, /The image is not evidence/);
   // the pairs of "forms": this file's own key
   const FORM_KEY = { 'Avoiding a situation': /stays away/, Distraction: /television/, 'Putting off': /tomorrow/, 'Seeking reassurance': /asks her partner/, 'Arguing with a thought': /trying to prove/ };
   const forms = fixed('the-struggle', 'forms');
@@ -465,15 +469,13 @@ test('lesson 3 states the word-repetition study and the component review as they
   const milk = stepText('defusion', 'teach-milk');
   assert.match(milk, /More than a century ago the psychologist Edward Titchener/);
   assert.match(milk, /In 2004 a small study tested it \(Masuda and colleagues, 2004\)/);
-  assert.match(milk, /\*\*Eight\*\* female students each chose two negative thoughts about herself and cut each down to one word/);
-  assert.match(milk, /as fast as she could, for \*\*30 seconds\*\*/);
-  assert.match(milk, /from 0 to 100/);
-  assert.match(milk, /For all eight, both ratings were lower after repetition than after a comparison task: reading about something else, or trying to control the thought \(by arguing with it, thinking positively, or a breathing exercise\)/);
+  assert.match(milk, /\*\*Eight\*\* female students each cut two negative thoughts about herself down to one word each/);
+  assert.match(milk, /One word she said aloud, as fast as she could, for \*\*30 seconds\*\*\. The other thought got a comparison task, such as reading about something else/);
+  assert.match(milk, /For all eight, both ratings were lower after repetition than after the comparison task/);
   assert.match(milk, /Eight students, rating themselves, with one of ACT's developers among the researchers/);
   assert.match(milk, /does not show the technique helps in therapy/);
-  assert.match(milk, /2012 review by ACT researchers pooled 66 laboratory studies/);
-  assert.match(milk, /did better than inactive comparison tasks, in short tests/);
   const check = fixed('defusion', 'masuda-check');
+  assert.match(flat(check.explain), /66 studies, pooled in 2012 by ACT researchers\) points the same way, for short tests/);
   assert.match(oneCorrect(check, 'masuda-check').text, /^In a very small study/);
   assert.ok(check.options.some((o) => !o.correct && /proven treatment/.test(o.text)));
 });
@@ -512,8 +514,11 @@ test('lesson 3 teaches fusion and defusion in the shared helper\'s words, and wh
   assert.match(not, /it has become avoidance again/);
   assert.match(not, /"The pan is on fire\." "This person is hurting me\."/);
   assert.match(not, /is this thought helpful to act on, here, now\?/);
+  // a thought of harming oneself is for telling someone, with the pointers beside it
+  assert.match(not, /:::note If a thought is about harming yourself Do not handle it alone\. Tell someone you trust, or call your local emergency number or a crisis line\. Help works/);
+  assert.ok(raw('defusion', 'teach-not').text.includes(S.crisisPointers()), 'with the crisis pointers from the shared helper');
   // the fixed questions
-  assert.match(oneCorrect(fixed('defusion', 'arm-check'), 'arm-check').text, /without deciding what the body does/);
+  assert.match(oneCorrect(fixed('defusion', 'arm-check'), 'arm-check').text, /^The thought can go on running while she opens her mouth and sings$/);
   assert.match(oneCorrect(fixed('defusion', 'repair'), 'repair').text, /^Drop the aim of making the thought go/);
   const MISUSE_KEY = [[/asks her question with it still there/, 0], [/keeps singing/, 0], [/to make the thought disappear/, 1], [/cartoon voice/, 1], [/partner frightens them/, 1]];
   const misuse = fixed('defusion', 'misuse');
@@ -606,7 +611,7 @@ test('the-struggle/sort-control: what hands, feet and voice do against what happ
   for (const t of H.CONTROL_ITEMS.not) assert.equal(expected(t), 1, `pool: ${t}`);
   assert.ok(H.CONTROL_ITEMS.direct.length >= 6 && H.CONTROL_ITEMS.not.length >= 6);
   eachVariant('the-struggle', 'sort-control', (s, seed) => {
-    assert.deepEqual(s.buckets, ['Can be controlled directly', 'Cannot, or only briefly and at a cost']);
+    assert.deepEqual(s.buckets, ['Can be controlled directly', 'Cannot be controlled directly']);
     assert.equal(s.items.length, 6);
     assert.equal(new Set(s.items.map((i) => i.text)).size, 6, 'no item twice');
     for (const item of s.items) assert.equal(item.bucket, expected(item.text), `sort-control seed ${seed}: ${item.text}`);
@@ -886,9 +891,9 @@ test('every study a lesson names is in the study table, and every year in a less
   }
   // each lesson's named studies, by the words the learner sees
   const NAMED = {
-    'what-act-is': [[/Bach and Hayes, 2002/, 'bach2002'], [/second small trial in 2006/, 'gaudiano2006'], [/after a year/, 'bach2012'], [/2021 review that pooled 6 trials of ACT alone/, 'brown2021'], [/2020 review of 16 trials of acceptance- and mindfulness-based therapies/, 'jansen2020'], [/1999 book with Kirk Strosahl and Kelly Wilson/, 'hayes1999']],
-    'the-struggle': [[/published in 1987 by the psychologist Daniel Wegner/, 'wegner1987'], [/\| 2001 \|/, 'abramowitz2001'], [/2020, 31 studies/, 'wang2020'], [/2023 study, 120 adults/, 'mamat2023'], [/Hayes and colleagues, 1996/, 'hayes1996'], [/1999 book by Hayes, Strosahl and Wilson/, 'hayes1999']],
-    defusion: [[/Edward Titchener/, 'titchener1915'], [/Masuda and colleagues, 2004/, 'masuda2004'], [/2012 review by ACT researchers pooled 66/, 'levin2012'], [/Hayes, Strosahl and Wilson's 1999 book/, 'hayes1999']],
+    'what-act-is': [[/Bach and Hayes, 2002/, 'bach2002'], [/second small trial leaned the same way/, 'gaudiano2006'], [/2021 review of 6 trials of ACT alone/, 'brown2021'], [/2020 review of ACT and mindfulness-based therapies/, 'jansen2020'], [/1999 book with Kirk Strosahl and Kelly Wilson/, 'hayes1999']],
+    'the-struggle': [[/published in 1987 by the psychologist Daniel Wegner/, 'wegner1987'], [/In 2020 a \*\*meta-analysis\*\*/, 'wang2020'], [/2023 study, 120 adults/, 'mamat2023'], [/Hayes and colleagues, 1996/, 'hayes1996'], [/1999 book by Hayes, Strosahl and Wilson/, 'hayes1999']],
+    defusion: [[/Edward Titchener/, 'titchener1915'], [/Masuda and colleagues, 2004/, 'masuda2004'], [/66 studies, pooled in 2012 by ACT researchers/, 'levin2012'], [/Hayes, Strosahl and Wilson's 1999 book/, 'hayes1999']],
   };
   for (const id of LESSONS) {
     const text = allText(id);

@@ -28,7 +28,7 @@ export default {
     {
       title: 'The gap between meaning to and doing',
       lessons: [
-        { id: 'why-we-delay', title: 'Why We Put Things Off', summary: 'Procrastination is not laziness and not bad planning. It is a quick fix for a feeling, paid for later.', minutes: 16 },
+        { id: 'why-we-delay', title: 'Why We Put Things Off', summary: 'Procrastination is rarely just laziness or bad planning. It is often a quick fix for a feeling, paid for later.', minutes: 16 },
         { id: 'now-and-later', title: 'Now Against Later', summary: 'Why the same reward shrinks when it is a week away, and how people bind their future selves on purpose.', minutes: 17 },
       ],
     },

@@ -88,9 +88,11 @@ export const PAY_WORDS = [
   { country: 'Australia', tax: 'Income tax, "PAYG withholding"', social: 'Medicare levy', pension: 'Superannuation ("super")' },
 ];
 
-// [S] A real cliff. UK, tax year 2026-27: the tax-free Personal Allowance (12,570 pounds) is withdrawn
+// [S] A real taper, and a real cliff at the same line. UK, tax year 2026-27: the tax-free Personal Allowance (12,570 pounds) is withdrawn
 // by 1 pound for every 2 pounds of income above 100,000, so income between 100,000 and 125,140 pounds
 // is in effect taxed at about 60%. Sources: HMRC rates; widely reported (MoneyWeek, Rathbones 2026).
+// The cliff: gov.uk/check-eligible-free-childcare-if-youre-working, not eligible if expected adjusted net
+// income is over 100,000 pounds.
 export const UK_TAPER = { from: 100000, to: 125140, effectivePct: 60, year: '2026-27' };
 
 /* ----------------------------------------------------------- 2 · budgeting */
@@ -305,6 +307,8 @@ export const SPIVA = { market: 'US large-company funds', year: 2025, oneYearPct:
 // a year, the average dollar invested in them earned 7.0%: a gap of 1.2 points, about 15% of the return.
 // (The 2026 edition, ten years to December 2025, reports 9.9% against 8.7%: the same gap of 1.2 points.
 // The lesson quotes the 2025 edition and names its period.)
+// [S] Fulkerson, Jordan, Riley and Yan, "Bad Timing Does Not Cost Investors 15% of Their Funds' Returns",
+// Financial Analysts Journal, 2026: on the same sample, poor timing costs about 0.10% a year.
 export const MIND_THE_GAP = { fundPct: 8.2, investorPct: 7.0, gap: 1.2, year: 2024 };
 
 // [S] J.P. Morgan Asset Management, Guide to Retirement 2024 (S&P 500, twenty years to the end of 2023):
@@ -358,7 +362,7 @@ export const HELP = {
     { country: 'United Kingdom', name: 'StepChange Debt Charity', contact: '0800 138 1111', mark: 'S' },
     { country: 'United Kingdom', name: 'National Debtline', contact: '0808 808 4000', mark: 'S' },
     { country: 'Australia', name: 'National Debt Helpline', contact: '1800 007 007', mark: 'S' },
-    { country: 'United States', name: 'National Foundation for Credit Counseling', contact: 'nfcc.org', mark: 'S' },
+    { country: 'United States', name: 'National Foundation for Credit Counseling', contact: 'nfcc.org', note: 'advice mostly free; a repayment plan may have a fee', mark: 'S' },
   ],
   fraud: [
     { country: 'United States', name: 'Federal Trade Commission', contact: 'ReportFraud.ftc.gov', mark: 'S' },
@@ -393,8 +397,8 @@ export const SCAM_TYPES = {
 export const SCAM_CASES = [
   { type: 'phishing', text: 'An email that looks like it comes from a parcel company says a delivery is waiting and links to a page that asks for card details.', sign: 'a link to a look-alike page that collects card details or passwords' },
   { type: 'phishing', text: 'A text message says an online account has been locked and gives a link to "sign in and confirm your password".', sign: 'a link to a look-alike page that collects card details or passwords' },
-  { type: 'impersonation', text: 'A caller who says he is from the bank\'s fraud team asks for the six-digit code that has just arrived by text.', sign: 'someone posing as a bank or an official to get codes, access or a transfer' },
-  { type: 'impersonation', text: 'A caller claiming to be from the tax office says there is a warrant for arrest unless a fine is paid today in gift cards.', sign: 'someone posing as a bank or an official to get codes, access or a transfer' },
+  { type: 'impersonation', text: 'A caller who says he is from the bank\'s fraud team asks for the six-digit code that has just arrived by text.', sign: 'someone posing as a bank, an official or a relative in trouble to get codes, access or a transfer' },
+  { type: 'impersonation', text: 'A caller claiming to be from the tax office says there is a warrant for arrest unless a fine is paid today in gift cards.', sign: 'someone posing as a bank, an official or a relative in trouble to get codes, access or a transfer' },
   { type: 'romance', text: 'After weeks of warm messages, someone met on a dating site who "works on an oil rig" needs money for an emergency flight.', sign: 'trust built over weeks with someone never met in person, then a request for money' },
   { type: 'romance', text: 'An online friend who has never been able to video-call asks for help with hospital bills, promising to repay on arrival.', sign: 'trust built over weeks with someone never met in person, then a request for money' },
   { type: 'investment', text: 'A social-media advert shows screenshots of 3% profit every day on a trading platform, and a "mentor" offers to help open an account.', sign: 'returns far above anything normal, shown on a platform the scammers control' },

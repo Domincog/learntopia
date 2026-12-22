@@ -231,19 +231,18 @@ const FACTS = {
   // Canada Revenue Agency, small supplier limit (2026)
   thresholds: { 'United Kingdom': ['VAT', '90,000 pounds'], Australia: ['GST', '75,000 Australian dollars'], Canada: ['GST/HST', '30,000 Canadian dollars'] },
   // gov.uk, Business records if you're self-employed; ATO, record keeping rules for business (both 2026)
-  recordYears: { 'United Kingdom': 5, Australia: 5 },
+  recordYears: { 'United Kingdom': 5, Australia: 5 }, companyRecordYears: 6,
   taxNames: ['sales tax', 'VAT', 'GST'],
   // US Census Bureau, Annual Survey of Entrepreneurs, reference year 2014: personal or family savings
   startupCapital: { country: 'United States', year: 2014, pct: 63.9, said: 'about 64 in every 100' },
   // UK Financial Conduct Authority; European Commission, Crowdfunding explained
-  crowdfunding: ['Donation', 'Reward', 'Equity'],
-  crowdfundingFourth: /loan-based/i,
-  // gov.uk; US Small Business Administration; German GmbH Act and Fiscal Code; India, Companies Act 2013
+  crowdfunding: ['Donation', 'Reward', 'Equity', 'Loan'],
+  // gov.uk; US Small Business Administration; German GmbH Act; India, Companies Act 2013
   legalForms: {
-    'United Kingdom': ['sole trader', /private limited company \(Ltd\)/, /community interest company \(CIC\)/],
-    'United States': ['sole proprietorship', /LLC or corporation/, /benefit corporation/],
-    Germany: ['Einzelunternehmen', /GmbH/, /gGmbH/],
-    India: ['sole proprietorship', /private limited company/, /Section 8 company/],
+    'United Kingdom': ['sole trader', /private limited company \(Ltd\)/],
+    'United States': ['sole proprietorship', /LLC or corporation/],
+    Germany: ['Einzelunternehmen', /GmbH/],
+    India: ['sole proprietorship', /private limited company/],
   },
   // invented worked examples, typed again
   // Amara's December (not a month of lesson 6's spring forecast): 200 jars, and the 300 of fixed costs of lesson 3
@@ -256,7 +255,7 @@ const FACTS = {
   priya: { spend: 120, visitors: 600, customers: 12, cost: 10, contribution: 8, firstSales: 96, three: 24 },
   hours: { buyers: [1, 0, 3, 1, 0, 2, 1, 0, 1, 1], total: 10, of: 100, rate: 10, best: 3, empty: 3 },
   passMark: { go: 8, stop: 4, offered: 100, price: 40 },
-  sofia: { spent: 2000, more: 1500, months: 6, leaflets: 180, passMark: 10, bookings: 2 },
+  sofia: { spent: 2000, more: 1500, months: 6, leaflets: 1000, passMark: 10, bookings: 2 },
   offers: { amount: 4000, loanPct: 10, sharePct: 25, interest: 400, owed: 4400, good: [8000, 2000], bad: [400, 100], same: 1600 },
   dara: { borrowed: 5000, owing: 3000, oven: 1000, left: 2000 },
 };
@@ -276,6 +275,7 @@ test('the helper tables agree with an independent table of the facts', () => {
     assert.ok(rk.source && /^20\d\d$/.test(String(rk.asOf)) && rk.mark === 'S');
   }
   assert.equal(H.RECORD_KEEPING.length, 2);
+  assert.equal(H.RECORD_KEEPING[0].companyYears, FACTS.companyRecordYears);
   assert.equal(H.SALES_TAX_NAMES.length, 3);
   FACTS.taxNames.forEach((n, i) => assert.ok(H.SALES_TAX_NAMES[i].name.startsWith(n), n));
   assert.ok(/United States/.test(H.SALES_TAX_NAMES[0].where) && /United Kingdom/.test(H.SALES_TAX_NAMES[1].where) && /European Union/.test(H.SALES_TAX_NAMES[1].where));
@@ -286,15 +286,15 @@ test('the helper tables agree with an independent table of the facts', () => {
   assert.ok(/Census Bureau/.test(sc.source) && sc.mark === 'S');
   assert.equal(Math.round(sc.savingsPct), 64, 'the lesson rounds it to "about 64 in every 100"');
 
-  assert.equal(H.CROWDFUNDING_KINDS.length, 3);
+  assert.equal(H.CROWDFUNDING_KINDS.length, 4);
   FACTS.crowdfunding.forEach((k, i) => assert.ok(H.CROWDFUNDING_KINDS[i].kind.startsWith(k), k));
-  assert.ok(FACTS.crowdfundingFourth.test(H.CROWDFUNDING_FOURTH.kind) && /loan/.test(H.CROWDFUNDING_FOURTH.is));
+  assert.ok(/money back, with interest/.test(H.CROWDFUNDING_KINDS[3].gives) && /repayments/.test(H.CROWDFUNDING_KINDS[3].owed));
 
   assert.deepEqual(H.LEGAL_FORMS.map((f) => f.country), Object.keys(FACTS.legalForms));
   for (const f of H.LEGAL_FORMS) {
-    const [one, company, social] = FACTS.legalForms[f.country];
+    const [one, company] = FACTS.legalForms[f.country];
     assert.equal(f.one, one, f.country);
-    assert.ok(company.test(f.company) && social.test(f.social), f.country);
+    assert.ok(company.test(f.company), f.country);
   }
   assert.ok(H.LEGAL_FORMS_YEAR >= 2026);
   assert.ok(H.MISLEADING_ADS_LAW.examples.length >= 3);
@@ -394,6 +394,12 @@ test('the arithmetic helpers and the worked examples agree with a second derivat
   assert.ok(H.PASS_MARK.stop < H.PASS_MARK.go);
   assert.deepEqual(H.SOFIA, FACTS.sofia);
   assert.ok(H.SOFIA.bookings < H.SOFIA.passMark);
+  assert.ok(H.SOFIA.passMark / H.SOFIA.leaflets <= 0.01, 'a pass mark that a leaflet drop can reach');
+  assert.ok(textOfStep('testing', 'teach-sunk').includes('1,000 leaflets, and a written pass mark of 10 bookings. She got 2.'));
+  // the question asks for the same idea in a new case: only the option about the days still to come counts
+  const sunk = resolveStep(raw('testing', 'sunk'), makeRng(1), 'x');
+  for (const o of sunk.options) assert.equal(!!o.correct, /\bcoming\b/.test(o.text), o.text);
+  assert.ok(!/Sofia/.test(sunk.text));
 
   // funding: Amara's two offers
   const O = FACTS.offers;
@@ -439,7 +445,7 @@ test('records: every combination of the cash-book and statement pools gives whol
   }
   // the sorting step: each bucket holds what the teaching screen put there
   const sort = resolveStep(raw('records', 'sort-expenses'), makeRng(1), 'x');
-  const want = { 0: /chillies|jars|labels/i, 1: /pitch|insurance|phone/i, 2: /groceries|own account/i };
+  const want = { 0: /beans|cups/i, 1: /pitch|insurance|card reader/i, 2: /present|own account/i };
   for (const it of sort.items) assert.ok(want[it.bucket].test(it.text), it.text);
   const traps = resolveStep(raw('records', 'traps'), makeRng(1), 'x');
   for (const it of traps.items) assert.equal(it.bucket, /unrecorded|from memory|as the week's profit/.test(it.text) ? 1 : 0, it.text);
@@ -490,6 +496,7 @@ test('records: generated steps', () => {
     assert.equal(s.answer * rev, part * 100, 'margin is the profit out of every hundred of revenue');
     assert.equal(s.unit, '%');
     assert.ok(Number.isInteger(s.answer) && net < gross && gross < rev);
+    assert.ok([8, 10, 20, 30, 40, 50].includes(rev / 100), 'by hand: a division by 8 or by a whole number of tens');
     // the three slips: the other margin, the profit in dollars, the share used up
     const slips = made.wrong.map((w) => w[0]);
     const otherMargin = (which === 'net' ? gross : net) * 100 / rev;
@@ -569,17 +576,22 @@ test('testing: generated steps', () => {
     const right = s.options.find((o) => o.correct);
     assert.ok(KEY[who].test(right.text), right.text);
     assert.equal(s.options.length, 4);
-    // the text gives the evidence for each: only the right one is both untried and fatal
+    // the text gives the evidence for each and leaves the "how bad if wrong" to the learner:
+    // two lines are untried, the right one and one that would not sink the plan, and no line says which
     const bullets = s.text.split('\n').map((l) => l.trim()).filter((l) => l.startsWith('- *'));
     assert.equal(bullets.length, 4);
     for (const o of s.options) {
       const line = bullets.find((l) => l.includes(`*${o.text}.*`));
       assert.ok(line, `the question lists "${o.text}"`);
       const untried = /Never tried|Nobody has been/.test(line);
-      const fatal = /Without it|depends on it/.test(line);
-      assert.equal(untried && fatal, !!o.correct, line);
+      const harmless = /plan survives either way/.test(o.why || '');
+      assert.equal(untried, !!o.correct || harmless, line);
       if (!o.correct) assert.ok(o.why && o.why.length > 15);
     }
+    assert.equal(bullets.filter((l) => /Never tried|Nobody has been/.test(l)).length, 2);
+    const fatal = /Without it|depends on it|change little/;
+    assert.ok(!fatal.test(s.text), 'the question does not give the verdict away');
+    assert.ok(fatal.test(s.explain), 'the explanation says why it is fatal');
   }, 20);
   assert.equal(seenWho.size, H.FIRST_TESTS.length);
 
@@ -774,7 +786,9 @@ test('care: every real-world figure in a lesson is in the helper\'s fact tables,
   }
   // records/mixed: the years for keeping records, with the source named beside them
   const mixed = flat(raw('records', 'mixed').explain);
-  for (const rk of H.RECORD_KEEPING) assert.ok(mixed.includes(`${rk.years} in ${rk.country === 'United Kingdom' ? 'the ' : ''}${rk.country}`) && mixed.includes(rk.source) && mixed.includes(String(rk.asOf)), rk.country);
+  for (const rk of H.RECORD_KEEPING) assert.ok(mixed.includes(rk.source) && mixed.includes(String(rk.asOf)), rk.country);
+  assert.ok(mixed.includes(`In the United Kingdom it is at least ${FACTS.recordYears['United Kingdom']} years after the tax return is due for a self-employed person. A company's records, and records of the tax on sales, are kept for at least ${FACTS.companyRecordYears} years.`));
+  assert.ok(mixed.includes(`In Australia it is ${FACTS.recordYears.Australia} years (`));
   // records/teach-sales-tax: names only, no figure about a real country; the sums are Verdia's
   const st = textOfStep('records', 'teach-sales-tax');
   for (const n of H.SALES_TAX_NAMES) assert.ok(st.includes(n.where), n.where);
@@ -787,10 +801,9 @@ test('care: every real-world figure in a lesson is in the helper\'s fact tables,
   const src = textOfStep('funding', 'teach-sources');
   const sc = H.STARTUP_CAPITAL;
   assert.ok(src.includes(`In a ${sc.country} survey for ${sc.year}, ${FACTS.startupCapital.said}`) && src.includes(sc.source));
-  // funding/teach-purpose: the table of purpose-built forms, every cell from the helper, with the year
+  // funding/teach-purpose: one real example of a purpose-built form, with its country (gov.uk)
   const forms = textOfStep('funding', 'teach-purpose');
-  for (const f of H.LEGAL_FORMS) assert.ok(forms.includes(`| ${f.country} | ${f.social} |`), f.country);
-  assert.ok(forms.includes(String(H.LEGAL_FORMS_YEAR)) && /differ a great deal/.test(forms));
+  assert.ok(forms.includes('such as the community interest company in the United Kingdom'));
   // funding/liability: the names of the two basic forms, in the explanation only, each from the helper
   const liab = resolveStep(raw('funding', 'liability'), makeRng(1), 'x');
   for (const f of H.LEGAL_FORMS) assert.ok(liab.explain.includes(f.one) && liab.explain.includes(f.company) && liab.explain.includes(f.country), f.country);

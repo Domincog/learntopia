@@ -39,7 +39,7 @@ export const STUDIES = {
     authors: 'Brennan Schaffner, Yaretzi Ulloa, Riya Sahni, Jiatong Li, Ava Kim Cohen, Natasha Messier, Lan Gao and Marshini Chetty', cite: 'Schaffner and colleagues, 2025', year: 2025,
     source: 'An experimental study of Netflix use and the effects of autoplay on watching behaviors. Proceedings of the ACM on Human-Computer Interaction (CSCW), 2025; arXiv 2412.16040.',
     sample: '76 users of one video service in the United States, 38 assigned at random to switch autoplay off and 38 to leave it on, for 10 to 17 days.',
-    finding: 'With autoplay off people watched about 21 minutes a day less, and their viewing sessions were about 18 minutes shorter.',
+    finding: 'With autoplay off people watched about 21 minutes a day less than the group that left it on, and their viewing sessions were about 18 minutes shorter. Both groups watched more than before the study: the 21 minutes is the difference between them.',
     status: 'One small experiment with volunteers on one service. Not yet repeated by another group.',
     checked: '[P] arXiv full text: group sizes, random assignment, length, 21.0 minutes a day, 17.6 minutes a session',
   },
@@ -90,9 +90,17 @@ export const STUDIES = {
     source: 'Restrained and unrestrained eating. Journal of Personality 43(4), 647-660.',
     sample: 'Female university students, sorted by a questionnaire into those who were restricting what they ate and those who were not.',
     finding: 'Each student drank no milkshake, one or two, and then took part in an ice-cream "taste test". Students who were not restricting ate less ice cream after a milkshake. Students who were restricting ate more ice cream after a milkshake than after none.',
-    status: 'Found again in later laboratory studies with students, though not in every group tested. Small samples.',
+    status: 'Found again in later laboratory studies with students, though not in every group tested. Small samples. Not found in daily life (Tomiyama and colleagues 2009).',
     checked: '[P] published abstract; [R] Polivy and Herman\'s own later accounts',
     leftOut: 'The number of students (45 in secondary sources) and the grams eaten: not confirmed from the paper, so not stated.',
+  },
+  tomiyama2009: {
+    authors: 'Janet Tomiyama, Ashley Moskovich, Kate Byrne Haltom, Tiffany Ju and Traci Mann', cite: 'Tomiyama and colleagues, 2009', year: 2009,
+    source: 'Consumption after a diet violation: disinhibition or compensation? Psychological Science 20(10), 1275-1281.',
+    sample: 'Two studies: 127 people who reported every hour for two days, and 89 people who recorded what they ate for eight days, 50 of whom drank a milkshake on day 7.',
+    finding: 'In daily life, people who were restricting what they ate did not eat more after breaking their rule, in either study.',
+    status: 'Two studies from one research group, based on what people recorded about themselves.',
+    checked: '[P] published abstract: samples, design, direction of the result',
   },
   marlatt1985: {
     authors: 'Alan Marlatt and Judith Gordon', cite: 'Marlatt and Gordon, 1985', year: 1985,
@@ -182,7 +190,7 @@ export const STUDIES = {
     source: 'Ego depletion: is the active self a limited resource? Journal of Personality and Social Psychology 74(5), 1252-1265.',
     sample: 'Four experiments with university students in the United States. The first had 67 students.',
     finding: 'Hungry students who had to eat radishes while leaving chocolate untouched gave up on an unsolvable puzzle after about 8 minutes. Students allowed the chocolate lasted about 19 minutes, and students who saw no food about 21.',
-    status: 'The starting point of hundreds of studies. Two large registered replications of the idea found an effect close to zero (Hagger and colleagues 2016; Vohs and colleagues 2021).',
+    status: 'The starting point of hundreds of studies. Two large registered replications of the idea found an effect close to zero (Hagger and colleagues 2016; Vohs and colleagues 2021), and a third found a very small one (Dang and colleagues 2021).',
     checked: '[P] full text of experiment 1: 8.35, 18.90 and 20.86 minutes',
   },
   hagger2016: {
@@ -200,6 +208,14 @@ export const STUDIES = {
     finding: 'A very small effect (d = 0.06), too small to tell apart from none.',
     status: 'A registered replication led by researchers who had expected the effect to appear.',
     checked: '[P] published abstract',
+  },
+  dang2021: {
+    authors: 'Junhua Dang and many others', cite: 'Dang and colleagues, 2021', year: 2021,
+    source: 'A multilab replication of the ego depletion effect. Social Psychological and Personality Science 12(1), 14-24.',
+    sample: '12 laboratories in several countries, 1,775 people, one method registered in advance.',
+    finding: 'A very small effect, but one that could be told apart from zero (d = 0.10).',
+    status: 'A registered replication with a different task from the 2016 study.',
+    checked: '[R] published abstract as quoted by the authors\' universities: laboratories, people, d = 0.10',
   },
   vadillo2016: {
     authors: 'Miguel Vadillo, Natalie Gold and Magda Osman', cite: 'Vadillo, Gold and Osman, 2016', year: 2016,
@@ -326,6 +342,7 @@ export const FACTS = {
   radish: { students: 67, radish: 8, chocolate: 19, noFood: 21 },                                          // baumeister1998
   hagger: { labs: 23, people: 2141 },                                                                      // hagger2016
   vohs: { labs: 36, people: 3531 },                                                                        // vohs2021
+  dang: { labs: 12, people: 1775 },                                                                        // dang2021
   hofmann: { adults: 205, reports: 7827 },                                                                 // hofmann2012
   galla: { studies: 6, people: 2274 },                                                                     // galla2015
   thesis: { students: 37, predicted: 34, took: 56, best: 27, worst: 49, onTime: 11 },                      // buehler1994, study 1
@@ -345,10 +362,10 @@ export const DESIGN = {
   infiniteScrollYear: 2006,
   // US Federal Trade Commission staff report "Bringing Dark Patterns to Light", September 2022.
   darkPatternsReportYear: 2022,
-  // European Commission press release, 6 February 2026: preliminary finding that TikTok's addictive design
-  // breaches the Digital Services Act, naming infinite scroll, autoplay, push notifications and the recommender
-  // system. A preliminary finding is not a final decision, and the company disputes it.
-  euFindingYear: 2026,
+  // European Commission press release IP/26/2854, 17 December 2026: TikTok fined 1.91 billion euros because its
+  // addictive design breaches the Digital Services Act, naming infinite scroll and autoplay among the features.
+  // The company has said that it will appeal before the EU courts, so the decision may still change.
+  euDecisionYear: 2026,
 };
 // World Health Organization, ICD-11 (in force since 2022): 6C50 gambling disorder and 6C51 gaming disorder are
 // "disorders due to addictive behaviours", with a pattern that is normally evident over at least 12 months. American Psychiatric Association, DSM-5 (2013) and DSM-5-TR (2022):
@@ -406,13 +423,14 @@ export const FEATURES = [
   { name: 'Autoplay', what: 'The next video starts by itself', does: 'Makes carrying on the **default** (lesson 4): what happens if you do nothing' },
   { name: 'Notification or red badge', what: 'A sound, a banner, a red dot', does: 'A **cue** (lesson 3) sent from outside, when the product chooses' },
   { name: 'Streak', what: 'A count of days in a row, back to zero after one miss', does: 'Makes stopping cost something you have built up' },
-  { name: 'Pull to refresh', what: 'Pull down, and sometimes there is something new', does: 'A reward that comes unpredictably (the next two screens)' },
+  { name: 'Pull to refresh', what: 'Pull down for a fresh set of posts: most dull, now and then a good one', does: 'A reward that comes unpredictably (the next two screens)' },
 ];
+// Each feature with a design change that would undo its effect.
 export const FEATURE_PAIRS = [
-  ['A language app shows "47 days in a row" and resets it to 0 after one missed day', 'Stopping now costs something built up'],
-  ['A red dot with a number appears on an app\'s icon', 'A cue that arrives from outside'],
-  ['A five-second countdown, then the next video starts', 'Carrying on is what happens if you do nothing'],
-  ['More posts load as you near the end of the page', 'There is no bottom of the page to reach'],
+  ['A streak: "47 days in a row", back to 0 after one missed day', 'Count all the days practised, and never go back to zero'],
+  ['A red dot with a number appears on the app\'s icon', 'Show what is new only once the person has opened the app'],
+  ['Autoplay: a five-second countdown, then the next video starts', 'Stay on a still screen until someone presses play'],
+  ['Infinite scroll: more posts load as you near the end', 'Show 20 posts, then a "more" button to press'],
 ];
 
 // The refresh model the learner runs: something worth seeing on about 1 pull in 10, at random.
@@ -424,24 +442,24 @@ export const REFRESH_SIM = {
 export const REFRESH_RUNS = 20;
 
 export const VR_YES = [
-  'A slot machine: most plays pay nothing, and a win comes after a number of plays nobody can predict',
-  'Scratch cards: most lose, and now and then one wins',
-  'Pulling down to refresh a feed: usually nothing new, sometimes something good',
+  'Selling from door to door: now and then, somebody buys',
+  'Scratch cards: now and then, one of them wins',
+  'Looking through second-hand stalls: now and then, a real find',
   'Opening sealed packs of collectable cards, hoping for a rare one',
 ];
 export const VR_NO = [
   { text: 'A drinks machine that gives one drink for every coin', why: 'That pays every time. Behaviour that is rewarded every time stops soon after the reward stops.' },
-  { text: 'A wage paid on the last day of every month', why: 'That depends on the date and is fully predictable. No number of actions brings it sooner.' },
-  { text: 'A coffee card: every tenth coffee is free', why: 'That is a fixed count. You always know how far away the reward is.' },
+  { text: 'A wage that is paid on the last day of every month', why: 'That depends on the date and is fully predictable. No number of actions brings it sooner.' },
+  { text: 'A coffee card: every tenth coffee you buy is free', why: 'That is a fixed count. You always know how far away the reward is.' },
   { text: 'A bus that leaves every hour, on the hour', why: 'That runs by the clock and is fully predictable. Nothing you do changes when it comes.' },
-  { text: 'A bonus paid for every 100 parcels packed', why: 'That is a fixed count. You always know how far away the reward is.' },
+  { text: 'A bonus that is paid for every 100 parcels packed', why: 'That is a fixed count. You always know how far away the reward is.' },
 ];
 
 export const CLAIM_BUCKETS = ['These studies support it', 'Goes beyond them'];
 export const CLAIMS = [
   { text: 'In large surveys, the link between screen use and teenagers\' well-being is very small on average', bucket: 0 },
   { text: 'Adults paid to leave one platform for four weeks reported slightly higher well-being', bucket: 0 },
-  { text: 'A survey cannot tell which came first, the screen use or the low mood', bucket: 0 },
+  { text: 'In one survey, being bullied had a stronger link with teenagers\' well-being than screen use had', bucket: 0 },
   { text: 'Screens are the main cause of unhappiness in teenagers', bucket: 1, why: 'The surveys found a very small link, and a survey cannot show cause. Nothing here supports "the main cause".' },
   { text: 'Screen use has been shown to be harmless for everyone', bucket: 1, why: 'A small average does not tell you about every person: it can hide a larger effect for some. And the experiment did find a small improvement after leaving.' },
   { text: 'Leaving social media makes anyone much happier', bucket: 1, why: 'The improvement was small, over four weeks, in volunteers who were willing to be paid to leave.' },
@@ -658,7 +676,7 @@ export function ladderCheck(state) {
 }
 
 export const CLAIM_PAIRS = [
-  ['Waiting for a treat at four predicts success as a teenager', 'About half as strong with 918 children, and mostly explained by family background'],
+  ['Waiting for a treat at four predicts success as a teenager', 'About half as strong with 918 children, and mostly explained by family background and early ability'],
   ['Each act of self-control drains a store, leaving less for the next', 'Close to zero across 23 laboratories and 2,141 people'],
   ['A sugary drink refills willpower', 'Too little evidence when the published studies were re-examined'],
   ['People with good self-control are the best at resisting', 'They report less conflict, and less resisting'],
@@ -729,9 +747,9 @@ export const BAD_DAY_WRONG = [
 // The closing synthesis: what is wrong with Lena's plan, and the repair from each part of the course.
 export const LENA_PLAN = '"This year I will get good at the cello. An hour every single day, no exceptions. The cello lives in its case in the loft. I will start each evening when I feel like it, and get through on willpower."';
 export const LENA_PAIRS = [
-  ['"Get good at the cello"', 'A process goal with a cue: "If I have cleared the table, I play for 15 minutes"'],
+  ['"Get good at the cello"', 'A process goal, an action she can do and check: "Practise one piece for 15 minutes"'],
   ['"In its case in the loft"', 'Less friction: the cello on a stand in the living room'],
   ['"Every single day, no exceptions"', 'A place for the miss: "most days, and never two misses in a row"'],
-  ['"When I feel like it"', 'A start so small that it does not wait for the feeling: two minutes'],
+  ['"When I feel like it"', 'A cue and a tiny start: "If I have cleared the table, I play the first two minutes"'],
   ['"Get through on willpower"', 'Act earlier: arrange things so that there is less to resist'],
 ];

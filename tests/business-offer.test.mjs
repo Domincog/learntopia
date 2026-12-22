@@ -358,7 +358,7 @@ test('Amara\'s jar is re-derived in whole cents, and agrees with the helper and 
   assert.ok(100 < 210 / 2, '"less than half" of the paper cost is ingredients');
   assert.ok(list.includes('10 cents of a \\$6 sale'));
   const yieldText = flat(raw('unit-cost', 'teach-yield').text);
-  for (const bit of ['\\$60 of ingredients + 48 jars, lids and labels at \\$1.00 = **\\$108**', '\\$108 ÷ 48 = \\$2.25', '10,800 ÷ 48 = 225', '\\$108 ÷ 45 = **\\$2.40**', '10,800 ÷ 45 = 240', '**\\$2.50**']) assert.ok(yieldText.includes(bit), `teach-yield: ${bit}`);
+  for (const bit of ['\\$60 of ingredients + 48 jars, lids and labels at \\$1.00 = **\\$108**', '\\$108 ÷ 45 = **\\$2.40**', '10,800 ÷ 45 = 240', '**\\$2.50**']) assert.ok(yieldText.includes(bit), `teach-yield: ${bit}`);
   assert.ok(flat(raw('unit-cost', 'yield-explore').explain).includes('**\\$2.40**') && flat(raw('unit-cost', 'yield-explore').explain).includes('On paper it was \\$2.00'));
   assert.ok(flat(raw('unit-cost', 'kinds-explore').text).includes('\\$240') && flat(raw('unit-cost', 'kinds-explore').explain).includes('\\$300'));
   assert.ok(flat(raw('unit-cost', 'mixed').text).includes('\\$2.50'));

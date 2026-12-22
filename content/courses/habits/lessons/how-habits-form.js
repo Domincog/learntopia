@@ -58,13 +58,13 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'When Sunil gets into his car, his seat belt is on before he has noticed doing it', correct: true },
-        { text: 'Every Friday, Marta weighs up the market against the supermarket and decides afresh', why: 'Marta does this often, but she decides each time. In a habit the situation sets the action off without a decision.' },
+        { text: 'When Sunil comes in through his front door, his shoes are off before he has noticed doing it', correct: true },
+        { text: 'Every Sunday evening, Marta looks through her cookbooks and works out what to cook that week', why: 'Marta does this often, but she decides each time. In a habit the situation sets the action off without a decision.' },
         { text: 'Petra plays chess every week and thinks hard about each move', why: 'Regular, but full of thought. A habit runs with little thought.' },
         { text: 'Leo tried a dance class once, on holiday', why: 'Done once, in a place he does not return to. A habit is built by repeating an action in the same situation.' },
       ],
       explain: `
-        Getting into the car sets the seat belt off, and Sunil does not have to decide anything. Doing something often is not what makes a habit. What matters is who starts the action: a decision, or the situation.
+        Coming through the door sets the action off, and Sunil does not have to decide anything. Doing something often is not what makes a habit. What matters is who starts the action: a decision, or the situation.
       `,
     },
     {
@@ -100,11 +100,10 @@ export default {
       text: `
         A habit shows in two ways: it runs **with little attention**, and it runs **even when the goal has changed**. Driving your usual route on a day you meant to go elsewhere is both at once.
 
-        ${who('neal2011')} tested the second sign. ${FACTS.popcornCinema} people came to a campus cinema to rate film trailers. Each got a free box of popcorn. Chance decided whether it was fresh, popped an hour before, or ${FACTS.popcornStaleDays} days old. After 15 minutes of trailers the researchers measured how much of each box was gone.
+        The popcorn study tested the second sign (${cite('neal2011')}). ${FACTS.popcornCinema} people came to a campus cinema to rate film trailers, and chance decided whether their free popcorn was fresh or ${FACTS.popcornStaleDays} days old.
 
-        - Everyone rated the stale popcorn as worse.
         - People who rarely ate popcorn at the cinema ate much less of the stale.
-        - People with a **strong habit** of cinema popcorn ate about the same share of the stale as of the fresh.
+        - People with a **strong habit** of cinema popcorn ate about the same share of the stale as of the fresh, although they rated it as worse.
 
         Then the researchers ran it again with ${FACTS.popcornRoom} more people, who watched music videos in a **meeting room**.
       `,
@@ -222,7 +221,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'There is no fixed number. In studies it took from a few weeks to most of a year: often about two months, less for simple actions', correct: true },
+        { text: 'No. It varies widely, and about two months is common', correct: true },
         { text: 'Yes. That figure was measured in a large experiment', why: 'It comes from a surgeon\'s impression of his patients in a 1960 self-help book. Nobody measured it.' },
         { text: 'No. It always takes 66 days', why: 'In the best-known study, 66 days was the middle of a range from 18 to 254. It is not a rule either.' },
         { text: 'Yes, and one missed day means starting the count again', why: 'There is no count to restart. In the study, missing one day made no measurable difference.' },
@@ -237,11 +236,11 @@ export default {
       tone: 'sober',
       title: 'Why habits are hard to drop',
       text: `
-        Helpful and unhelpful habits form in the same way, and both are hard to drop for the same reason: **the cue still fires**. Deciding to stop changes the intention, and the habit no longer runs on intention.
+        Helpful or not, habits are hard to drop for one reason: **the cue still fires**. Deciding to stop changes the intention, and the habit no longer runs on intention.
 
-        ${who('wood2005')} asked ${FACTS.transferStudents} students about exercising, reading the newspaper and watching television, a month before and a month after they moved to a new university. Where the setting of a habit stayed the same, the habit survived. Where it changed, the habit broke, and what the students did followed what they now intended. It is one study, with the students' own reports.
+        ${who('wood2005')} asked ${FACTS.transferStudents} students about exercising, reading the newspaper and watching television, a month before and a month after they moved to a new university. Where the setting stayed the same, the habit survived. Where it changed, the habit broke, and the students did what they now intended. It is one study, with the students' own reports.
 
-        So two approaches go with the grain: **remove or change the cue**, or **put a new action on the same cue**. Facing the cue and resisting each time is the hardest.
+        So two approaches go with the grain: **remove or change the cue**, or **put a new action on the same cue**. Watching for slips and telling yourself "don't" can work too (${cite('quinn2010')}), but it has to be done again every time.
 
         ${DEPENDENCE}
       `,
@@ -251,7 +250,7 @@ export default {
       type: 'bucket',
       review: true,
       text: `
-        Elif wants to read in the evenings. But every evening she sits down on the sofa (the cue) and switches on the television (the action).
+        Elif wants to read in the evenings. But every evening she sits down on the sofa, facing the television (the cue), and switches it on (the action).
 
         **Sort what she could try.**
       `,
@@ -307,7 +306,7 @@ export default {
     'Its parts are a **cue**, an action and a **reward**. Repetition in the same **context** hands the starting from intention to the cue.',
     'A habit runs with little attention and even against what the person wants now: in the cinema, regulars ate as much stale popcorn as fresh, and in a meeting room they ate less of it.',
     'Forming one took from 18 to 254 days in the best-known study, with a middle value of 66. "21 days" comes from a 1960 self-help book, not from research, and one missed day does no measurable harm.',
-    'To drop a habit, remove or change the cue, or put a new action on the same cue. Resisting in front of the cue is the hard way.',
+    'To drop a habit, remove or change the cue, or put a new action on the same cue. Resisting in front of the cue can work, but it has to be done again every time.',
   ],
   next: 'Next: how the effort of the very first step decides whether an action happens, and a kind of plan that needs no decision in the moment.',
 };

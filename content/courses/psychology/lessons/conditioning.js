@@ -189,12 +189,12 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'Little: one child, no comparison, vague measures, and it would not be allowed today', correct: true },
-        { text: 'It proved that all human fears are learned by conditioning', why: 'One infant cannot prove a claim about all human fears, and later attempts to repeat the study gave mixed results.' },
-        { text: 'It proved that fears learned in infancy last for life', why: 'Albert left the hospital soon afterwards and was never followed up. Nobody removed his fear, and nobody knows how long it lasted.' },
+        { text: 'Little: it was one child, with nobody to compare him with', correct: true },
+        { text: 'A good deal: the same child was tested before and after, which is a fair comparison', why: 'Before and after is a start, but babies change from week to week. Without a second child who met the rat and never heard the noise, nobody can say how much the noise did. And it was still only one child.' },
+        { text: 'A good deal: it showed that human fears are learned by conditioning', why: 'One infant cannot settle a claim about human fears in general, and later attempts to repeat the study gave mixed results.' },
       ],
       explain: `
-        The study had **${ALBERT.infants} participant**, no control child, and "fear" was judged by eye. Albert's reactions were weaker and less consistent than textbooks later claimed. It is unclear what his mother was told, his fear was never undone, and historians still disagree about who he was.
+        The study had **${ALBERT.infants} participant**, no control child, and "fear" was judged by eye. Albert's reactions were weaker and less consistent than textbooks later claimed. It is unclear what his mother was told, his fear was never undone, and historians still disagree about who he was. The study would not be allowed today.
 
         Fear conditioning in people is real, and it has since been shown by careful and harmless methods. This famous demonstration is remembered mostly as a lesson in how not to do research.
       `,
@@ -210,8 +210,6 @@ export default {
 
         - A consequence that makes a behaviour **more** likely is a **reinforcer**.
         - One that makes it **less** likely is a **punisher**.
-
-        Complicated behaviour is built up by **shaping**: rewarding each small step in the right direction.
       `,
       figure: photo(MEDIA['skinner-box'], {
         alt: 'A laboratory chamber with clear walls and a floor of metal bars, inside a white cabinet, with a small box of electronics above it.',
@@ -279,11 +277,11 @@ export default {
       type: 'info',
       title: 'Schedules of reinforcement',
       text: `
-        A rule for when a response pays off is called a **schedule of reinforcement**. The reward can depend on **how many** responses were made (a **ratio**) or on **how much time** has passed (an **interval**), and the requirement can be **fixed** or **variable**.
+        A rule for when a response pays off is called a **schedule of reinforcement**. The reward can depend on **how many** responses were made (a **ratio**) or on **how much time** has passed (an **interval**), and either can be **fixed** or **variable**. Hence the letters on the pigeon's buttons.
 
-        ${[['fr', 'every 10th peck'], ['vr', 'about every 10th peck, unpredictably'], ['fi', 'the first peck after 10 seconds'], ['vi', 'the first peck after a wait that keeps changing']].map(([id, bird]) => `- **${SCHEDULES[id].name}**: ${SCHEDULES[id].rule}. *For the pigeon: ${bird}.*`).join('\n        ')}
+        ${[['fr', 'Every 10th peck'], ['vr', 'About every 10th peck'], ['fi', 'The first peck after 10 seconds'], ['vi', 'The first peck after about 10 seconds']].map(([id, bird]) => `- **${SCHEDULES[id].name}**: ${SCHEDULES[id].rule}. *${bird}.*`).join('\n        ')}
 
-        Ratio schedules reward effort, so they produce fast responding. Your two birds showed the extremes: paid for every peck, and paid on a variable ratio.
+        Ratio schedules reward effort, so they produce fast responding.
       `,
     },
     {
@@ -298,12 +296,12 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'Long runs without a reward were normal all along, so nothing signals that the rewards have ended', correct: true },
+        { text: 'Long runs without a reward were always normal', correct: true },
         { text: 'The total amount of reward was larger', why: 'It was smaller: a reward for every response gives many times as much, and that behaviour stops almost at once.' },
         { text: 'The animal has stopped caring about the reward', why: 'If it did not care, it would not work so hard. It is working *for* the reward, which might be one response away.' },
       ],
       explain: `
-        On this schedule "nothing this time" has always been followed, sooner or later, by a win. The next try might be the one. Slot machines pay out this way, and so do scratch cards, loot boxes and feeds that sometimes show something wonderful when you pull to refresh.
+        On this schedule "nothing this time" has always been followed, sooner or later, by a win, so nothing signals that the rewards have ended. The next try might be the one. Slot machines pay out this way, and so do scratch cards, loot boxes and feeds that sometimes show something wonderful when you pull to refresh.
 
         It also answers this lesson's question: a habit can keep its grip long after it stopped being enjoyable, if its rewards were unpredictable.
       `,
@@ -326,7 +324,7 @@ export default {
         | | Fixed | Variable |
         |---|---|---|
         | **Ratio** (count) | every tenth coffee free | slot machine |
-        | **Interval** (time) | weekly wage | checking for messages |
+        | **Interval** (time) | a game's daily free prize | checking for messages |
 
         Ratio schedules reward effort, so they produce fast responding. Variable schedules give no moment when it is safe to stop.
       `,
@@ -340,7 +338,7 @@ export default {
       `,
       pairs: [
         ['Learning can happen without any reward', `Tolman, ${Y.tolman}: rats that explored a maze without reward had learned the layout, and showed it the day food appeared`],
-        ['Learning can happen just by watching', `Bandura, ${Y.bandura}: children who watched an adult hit a "Bobo" doll copied the actions, with no reward for doing so`],
+        ['Learning can happen just by watching', `Bandura, ${Y.bandura}: children who watched an adult hit a "Bobo" doll later hit it in the same ways themselves`],
         ['A reward can backfire', `Lepper, ${LEPPER.year}: children promised a prize for drawing with felt-tip pens later chose to draw less in their free time`],
       ],
       explain: `

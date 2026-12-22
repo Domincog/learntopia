@@ -11,11 +11,6 @@ const PARTNER_ROUNDS = [
 ];
 const byObedience = [...MILGRAM.variations].sort((a, b) => b.pct - a.pct);
 const milgramPct = pct(MILGRAM.toEnd, MILGRAM.men);
-const solidTable = () => {
-  const solid = SOCIAL_SOLID.filter((x) => x.bucket === 0);
-  const weak = SOCIAL_SOLID.filter((x) => x.bucket === 1);
-  return ['| Well supported | Weaker than its fame |', '|---|---|', ...solid.map((x, i) => `| ${x.short} | ${weak[i].short} |`)].join('\n        ');
-};
 
 export default {
   id: 'social',
@@ -190,12 +185,12 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'It was one unrepeated demonstration with nothing to compare it with, and the guards had been coached to be tough', correct: true },
-        { text: 'Because the volunteers were paid to take part', why: 'Paying participants is normal and does not by itself spoil a study.' },
-        { text: 'Because the same result has been found too many times to be interesting', why: 'The opposite. When British researchers ran a similar study in 2001 without coaching, the guards were reluctant to use their power.' },
+        { text: 'There was no comparison group, and the guards had been coached', correct: true },
+        { text: `It was stopped after ${STANFORD.ranDays} days instead of ${STANFORD.plannedDays}`, why: `Stopping early was right, and it is not the main weakness. After ${STANFORD.plannedDays} days there would still have been nothing to compare the result with.` },
+        { text: 'The volunteers were put into the two roles at random', why: 'That is a strength. Random assignment means that the guards were not simply the harsher people to begin with.' },
       ],
       explain: `
-        Lesson 1's questions again: compared with what, and has anyone repeated it? Most guards were not cruel, and the researcher was also the "prison superintendent".
+        Lesson 1's questions again: compared with what, and has anyone repeated it? When British researchers ran a similar study in 2001 without coaching, the guards were reluctant to use their power. Even at Stanford most guards were not cruel, and the researcher was also the "prison superintendent".
 
         The study does not show that roles turn people into brutes unprompted. If anything it fits what Milgram's variations show: people do harm when a leader they trust tells them it serves a good cause.
       `,
@@ -304,7 +299,7 @@ export default {
             **What does research say about that kind of first explanation?**
           `,
           options: [
-            { text: 'We tend to overrate character and underrate the situation when explaining what other people do', correct: true },
+            { text: 'We tend to overrate character and underrate the situation', correct: true },
             { text: 'First impressions of character are usually right', why: 'Sometimes they are. But studies show a steady tilt: observers explain behaviour by personality even when they have been told the person had no choice.' },
             { text: 'We tend to blame the situation too much and let people off', why: 'That is closer to how we explain our own slips. For other people, the tilt goes the other way.' },
           ],
@@ -336,7 +331,7 @@ export default {
       explain: `
         The **1-dollar** group, and that is what happened. Twenty dollars is reason enough for a small lie: "I said it for the money." One dollar is not, which leaves an uncomfortable clash between "it was dull" and "I told someone it was fun". The easiest thing to change is the opinion.
 
-        The idea has held up broadly, though recent large repeats suggest the effect is fussier than textbooks imply.
+        The idea is less settled than textbooks imply. In 2024, 39 laboratories ran a related test. People who wrote an essay against their own view did shift towards it, but feeling free to refuse, which the theory says should matter, made no difference.
       `,
     },
     {
@@ -362,9 +357,12 @@ export default {
       text: `
         The famous findings of social psychology are not equally trustworthy.
 
-        ${solidTable()}
+        Some have been found again and again. Asch's result has been repeated in more than a hundred studies, and the favouring of one's own group (Tajfel) also turns up time after time.
 
-        Two in the right-hand column are new. Scores on the "implicit association test" predict an individual's behaviour only weakly, and the same person's score shifts from day to day. And reminding people of a stereotype is said to lower their test scores: some studies find it, but large pre-registered repeats have often found little or nothing. (Pre-registered, as in lesson 1: the plan was fixed before the data came in.)
+        Others are weaker than their fame, and you have already met two stories that fell apart when someone checked. Here are two more.
+
+        - **The "implicit bias" test.** Scores on the "implicit association test" predict an individual's behaviour only weakly, and the same person's score shifts from day to day.
+        - **"Stereotype threat".** Reminding people of a stereotype is said to lower their test scores. Some studies find it, but large pre-registered repeats have often found little or nothing. (Pre-registered, as in lesson 1: the plan was fixed before the data came in.)
       `,
     },
     {
@@ -388,7 +386,7 @@ export default {
   ],
   recap: [
     'Faced with a unanimous wrong majority, people in Asch\'s studies went along about a third of the time; one dissenter cut that sharply.',
-    'In Milgram\'s best-known version 65% continued to the end, but the figure ranged from 10% to 65% with the set-up, and the "blind obedience" reading does not fit the evidence.',
+    'In Milgram\'s best-known version 65% continued to the end. With other set-ups the figure changed enormously, and the "blind obedience" reading does not fit the evidence.',
     'In a crowd, responsibility spreads thin. Give one person one job.',
     'We explain other people by their character and overlook their situation; several famous stories (Stanford, the 38 witnesses) are weaker than their fame.',
   ],

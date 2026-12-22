@@ -31,7 +31,7 @@ export default {
         { text: 'Eleven days was too short to count for anything', why: 'Eleven days of practice is real practice. The lesson looks at how habits build.' },
         { text: 'He never really wanted to play', why: 'He played eleven evenings running. Wanting was not the gap.' },
       ],
-      explain: 'The studies in this lesson point at the second answer. One missed day costs very little. The explanation a person gives for it can cost everything that was still to come.',
+      explain: 'The studies in this lesson point at what he told himself. One missed day costs very little. The explanation a person gives for it can cost everything that was still to come.',
     },
     {
       id: 'loop',
@@ -105,16 +105,16 @@ export default {
       tone: 'sober',
       title: 'The milkshake experiment',
       text: `
-        The classic experiment on this is about eating. It is told here as a study of how rules break. It is not advice about food.
+        The classic experiment on how rules break is about eating. It is not advice about food.
 
         Female students each drank no milkshake, one milkshake or two. Then each did an ice-cream "taste test" and could eat as much as she liked (${cite('herman1975')}).
 
         - Students who were **not** restricting what they ate had less ice cream after a milkshake. They were fuller.
         - Students who **were** restricting what they ate had **more** ice cream after a milkshake than after none.
 
-        The researchers' reading: the milkshake had broken the rule, so for that day the rule no longer applied. Janet Polivy and Peter Herman later named this the **"what-the-hell" effect**. In plainer words: "what does it matter now?"
+        The researchers' reading: once the milkshake had broken the rule, the rule no longer applied that day. Peter Herman and Janet Polivy later named this the **"what-the-hell" effect**: "what does it matter now?"
 
-        Later student studies found it again, though not in every group. ${EATING}
+        Later laboratory studies found it again, though not in every group. When people who restrict what they eat kept records in daily life, it did not show up (${cite('tomiyama2009')}). ${EATING}
       `,
     },
     {
@@ -124,7 +124,7 @@ export default {
       columns: 1,
       text: 'In the milkshake experiment, students who were restricting what they ate had **more** ice cream after a milkshake than after none. **Which explanation fits the results?**',
       options: [
-        { text: 'Their rule was all or nothing. Once it was broken, it no longer held them back that day', correct: true },
+        { text: 'Their rule was all or nothing, and now it was broken', correct: true },
         { text: 'The milkshake made them hungrier', why: 'The other students ate less after the same milkshake. It filled people up, as you would expect.' },
         { text: 'They were people with less willpower', why: 'The same students ate little while their rule was intact. What changed was the state of the rule, not the kind of person.' },
         { text: 'They did not notice how much they had already had', why: 'Nothing in the study suggests that. The pattern depended on having a rule, and on the rule having been broken.' },
@@ -137,13 +137,13 @@ export default {
       tone: 'sober',
       title: 'The same pattern in smoking and drinking',
       text: `
-        A **lapse** is one slip. A **relapse** is a return to the old pattern. Alan Marlatt and Judith Gordon called the step from one to the other the **abstinence violation effect**: a lapse, then guilt and "I have no willpower", then giving up (${cite('marlatt1985')}).
+        A **lapse** is one slip. A **relapse** is a return to the old pattern. Alan Marlatt and Judith Gordon described a common path from one to the other: a lapse, then guilt and "I have no willpower", then giving up (${cite('marlatt1985')}).
 
-        The evidence supports part of this. In one study, people who relapsed had blamed their first slip on something lasting in themselves (${cite('curry1987')}). A later study followed ${F.kirchner.smokers} smokers through ${new Intl.NumberFormat('en').format(F.kirchner.lapses)} lapses as they happened. Reactions to the first lapse did not predict relapse. After it, what predicted a quicker next lapse was **falling confidence** ("I cannot do this"). Guilt on its own did not, and taking the blame for one lapse even went with a slightly slower next one (${cite('kirchner2012')}).
+        The evidence supports part of this. In one study, people who relapsed had blamed their first slip on something lasting in themselves (${cite('curry1987')}). A later study followed ${F.kirchner.smokers} smokers through ${new Intl.NumberFormat('en').format(F.kirchner.lapses)} lapses. Reactions to the first lapse did not predict relapse. What predicted a quicker next lapse was not guilt but **falling confidence**, "I cannot do this" (${cite('kirchner2012')}).
 
-        So what an explanation does to confidence seems to matter. There are two kinds.
+        So what matters seems to be what an explanation does to confidence.
 
-        | After a slip | Example |
+        | Explanation of a slip | Example |
         |---|---|
         | **Global and fixed**: the whole person, for good | "I am the kind of person who gives up" |
         | **Specific and changeable**: one cause, this time | "I had no plan for a late shift" |
@@ -228,7 +228,7 @@ export default {
         **What do the studies you have just seen suggest?**
       `,
       options: [
-        { text: 'In these small studies it went the other way: people who met a failure with kindness tried more afterwards', correct: true },
+        { text: 'The other way round: people who were kind to themselves tried more afterwards', correct: true },
         { text: 'She is right: the harshest groups kept going longest', why: 'No study in this lesson found that. Harsh, global explanations went with giving up.' },
         { text: 'Kindness means telling herself that the missed days did not matter', why: 'Self-compassion is honest about the miss. It leaves out the insult and keeps the facts.' },
         { text: 'The studies prove that self-kindness always works', why: 'They are small studies with students. They point one way, and that is all.' },
@@ -297,7 +297,7 @@ export default {
   ],
   recap: [
     'One missed day costs almost nothing: in the habit study it made no measurable difference. Stopping is what costs.',
-    'An all-or-nothing rule, once broken, stops applying: "what does it matter now?"',
+    'An all-or-nothing rule, once broken, can stop applying: "what does it matter now?"',
     'After a slip, a **global and fixed** explanation ("I am the kind of person who...") names nothing to change and can drain confidence. A **specific and changeable** one names something to plan for.',
     'In small studies, **self-compassion** and **self-forgiveness** went with trying more afterwards, not less.',
     'Give the rule room for a bad day, and give the miss its own next step.',

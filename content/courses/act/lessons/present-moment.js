@@ -200,7 +200,7 @@ export default {
           `,
           columns: 1,
           options: rng.shuffle([
-            { text: `${c.she} did the exercise ${times}: each return was one go at the skill`, correct: true },
+            { text: `${c.she} did the exercise ${times}: once with each return`, correct: true },
             { text: `${c.she} should try harder to hold ${c.her} mind still`, why: 'No mind can be held still by force. The skill is in the coming back, not in never leaving.' },
             { text: 'The exercise does not suit people with busy minds', why: 'Every mind wanders. A busy one gives more chances to practise the return.' },
             { text: 'It only counts when the mind does not wander at all', why: 'There would be nothing to practise. Noticing and returning is the exercise.' },
@@ -273,13 +273,13 @@ export default {
       tone: 'sober',
       title: 'What to make of that',
       text: `
-        - A review of ${F.farias.studies} studies of meditation, with ${n(F.farias.people)} people, counted whatever each study had recorded as an unwanted effect (${cite('farias2020')}). About **${F.farias.per100} in every 100** people had one, most often anxiety or depression. Some had no earlier mental health problem.
-        - ${F.farias.per100} in 100 in that review, where each study counted in its own way; ${F.britton.unpleasant} in 100 when each effect was asked about one by one: the more carefully a study asks, the more it finds.
+        - A review of ${F.farias.studies} studies of meditation counted whatever each study had recorded as an unwanted effect (${cite('farias2020')}). About **${F.farias.per100} in every 100** people had one, most often anxiety or depression. Some had no earlier mental health problem.
+        - Why so far below ${F.britton.unpleasant}? The more carefully a study asks, the more it finds.
         - Both looked at meditation courses and regular practice, which are much longer than the exercises in this lesson.
 
-        Healthdirect Australia, a public health information service, advises anyone who has experienced psychosis to talk to a doctor or mental health professional before practising mindfulness. The United States Department of Veterans Affairs advises people with schizophrenia or post-traumatic stress disorder to talk with their health care team before meditating.
+        **Some people should ask first.** Healthdirect Australia advises anyone who has experienced psychosis to talk to a doctor or mental health professional before practising mindfulness. The United States Department of Veterans Affairs advises people with schizophrenia or post-traumatic stress disorder to talk with their health care team before meditating.
 
-        And for anyone: if an attention exercise feels bad, stopping is a sensible response, not a failure.
+        For anyone: if an attention exercise feels bad, stopping is a sensible response, not a failure.
       `,
     },
     {

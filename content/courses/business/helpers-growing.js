@@ -106,14 +106,13 @@ export const CASH_BOOKS = [
 // INVENTED. Expenses to sort. bucket 0: cost of what was sold · 1: other running costs · 2: not a business cost.
 export const EXPENSE_BUCKETS = ['Cost of what was sold', 'Other running costs', 'Not a business cost'];
 export const EXPENSES_TO_SORT = [
-  ['Chillies and vinegar for the sauce', 0],
-  ['Jars and lids', 0],
-  ['Labels for the jars', 0],
-  ['The market pitch fee', 1],
-  ['Insurance for the stall', 1],
-  ['The phone plan she uses for orders', 1],
-  ['Groceries for her family', 2],
-  [r`\$200 she moves to her own account to live on`, 2],
+  ['Coffee beans and milk', 0],
+  ['Paper cups and lids', 0],
+  ['The monthly pitch fee', 1],
+  ['Insurance for the cart', 1],
+  ['Rent for the card reader', 1],
+  ['A birthday present for their son', 2],
+  [r`\$200 they move to their own account to live on`, 2],
 ];
 
 // INVENTED. Pools for the generated profit and loss statement: [label, amounts to pick from].
@@ -168,11 +167,13 @@ export const REGISTRATION_THRESHOLDS = [
 
 // How long business records must be kept.
 // [S] UK: self-employed people keep records for at least 5 years after the 31 January submission deadline
-//     of the tax year (gov.uk, "Business records if you're self-employed", 2026).
+//     of the tax year (gov.uk, "Business records if you're self-employed", 2026). Companies: 6 years from the end of
+//     the financial year (gov.uk, "Running a limited company: your responsibilities"). VAT records: at least
+//     6 years (HM Revenue & Customs, VAT Notice 700/21).
 // [S] Australia: most business records for 5 years (Australian Taxation Office, "Overview of record
 //     keeping rules for business", 2026).
 export const RECORD_KEEPING = [
-  { country: 'United Kingdom', years: 5, source: 'HM Revenue & Customs', asOf: 2026, mark: 'S' },
+  { country: 'United Kingdom', years: 5, companyYears: 6, source: 'HM Revenue & Customs', asOf: 2026, mark: 'S' },
   { country: 'Australia', years: 5, source: 'Australian Taxation Office', asOf: 2026, mark: 'S' },
 ];
 
@@ -250,35 +251,36 @@ export const VAN_PLAN = [
 ];
 
 // INVENTED. "Which assumption first?" Each case lists four assumptions with what is known about each.
-// `first` is the one that is both unchecked and fatal if wrong.
+// `first` is the one that is both unchecked and fatal if wrong; its `stake` (why it is fatal) is shown only in
+// the explanation, because judging that is the learner's task.
 export const FIRST_TESTS = [
   { who: 'Mei', plan: 'wants to add group classes of six pupils to her one-to-one lessons',
-    first: { a: r`Parents will pay \$15 per child for a group class`, note: 'Nobody has been asked or offered one. Without it there are no classes.' },
+    first: { a: r`Parents will pay \$15 per child for a group class`, note: 'Nobody has been asked or offered one.', stake: 'Without it there are no classes.' },
     others: [
       { a: 'She can explain fractions to six pupils at once', note: 'She taught school classes of thirty for eight years.', why: 'That is well tested already: eight years of classes.' },
       { a: 'The video-call software can hold six pupils', note: 'She has used it with eight.', why: 'She has already seen it work with eight.' },
-      { a: 'The worksheets would look better in colour', note: 'Unknown, and it would change little.', why: 'It is uncertain, but the plan survives either way.' },
+      { a: 'The worksheets would look better in colour', note: 'Nobody has been asked.', why: 'It is uncertain, but the plan survives either way.' },
     ] },
   { who: 'Kofi and Lena', plan: 'want to put a second coffee cart at the railway station',
-    first: { a: 'Enough commuters will stop to buy on the way to their train', note: 'Never tried. Without it the cart loses money every day.' },
+    first: { a: 'Enough commuters will stop to buy on the way to their train', note: 'Never tried.', stake: 'Without it the cart loses money every day.' },
     others: [
       { a: 'They can make coffee as fast as at the first cart', note: 'Same machine, and two years of practice.', why: 'Two years at the first cart have tested that.' },
       { a: 'Their supplier can deliver twice as many beans', note: 'The supplier has confirmed it in writing.', why: 'A written confirmation makes this nearly certain.' },
-      { a: 'A darker paint would suit the station cart', note: 'Unknown, and it would change little.', why: 'It is uncertain, but the plan survives either way.' },
+      { a: 'A darker paint would suit the station cart', note: 'Nobody has been asked.', why: 'It is uncertain, but the plan survives either way.' },
     ] },
   { who: 'Priya', plan: r`wants to add hand-printed hoodies at \$45 to her \$20 T-shirts`,
-    first: { a: r`Her customers will pay \$45 for a hoodie`, note: 'Nobody has been offered one. The whole plan depends on it.' },
+    first: { a: r`Her customers will pay \$45 for a hoodie`, note: 'Nobody has been offered one.', stake: 'The whole plan depends on it.' },
     others: [
       { a: 'Her prints hold on thicker cloth', note: 'She has printed and washed ten test pieces.', why: 'Ten washed test pieces have checked that.' },
       { a: r`A blank hoodie costs her \$18`, note: 'She has a written quote.', why: 'A written quote makes this nearly certain.' },
-      { a: 'Buyers would like a choice of drawstring colours', note: 'Unknown, and it would change little.', why: 'It is uncertain, but the plan survives either way.' },
+      { a: 'Buyers would like a choice of drawstring colours', note: 'Nobody has been asked.', why: 'It is uncertain, but the plan survives either way.' },
     ] },
   { who: 'Amara', plan: 'wants to sell her sauce by post to people in other towns',
-    first: { a: r`People who have never tasted it will order a \$6 jar plus \$4 postage`, note: 'Never tried. Without it there is nothing to post.' },
+    first: { a: r`People who have never tasted it will order a \$6 jar plus \$4 postage`, note: 'Never tried.', stake: 'Without it there is nothing to post.' },
     others: [
       { a: 'She can make 100 more jars a month', note: 'She made 100 extra last December.', why: 'Last December already showed she can.' },
       { a: r`A padded box costs \$1`, note: 'She has the supplier\'s price list.', why: 'A price list makes this nearly certain.' },
-      { a: 'A red box would look better than a brown one', note: 'Unknown, and it would change little.', why: 'It is uncertain, but the plan survives either way.' },
+      { a: 'A red box would look better than a brown one', note: 'Nobody has been asked.', why: 'It is uncertain, but the plan survives either way.' },
     ] },
 ];
 
@@ -326,7 +328,7 @@ export const LADDER_RUNGS = [
 export const PASS_MARK = { offered: 100, price: 40, go: 8, stop: 4 };
 
 // INVENTED. The sunk-cost case: Sofia's dog-grooming trailer.
-export const SOFIA = { spent: 2000, months: 6, more: 1500, leaflets: 180, passMark: 10, bookings: 2 };
+export const SOFIA = { spent: 2000, months: 6, more: 1500, leaflets: 1000, passMark: 10, bookings: 2 };
 
 /* ================================================================== 10 · funding */
 
@@ -388,28 +390,22 @@ export const CROWDFUNDING_KINDS = [
   { kind: 'Donation', gives: 'nothing', owed: 'nothing, beyond using the money as promised' },
   { kind: 'Reward (a pre-order)', gives: 'the product or a thank-you gift, later', owed: 'the goods, on time' },
   { kind: 'Equity', gives: 'a small share of the business', owed: 'a share of all future profit' },
+  { kind: 'Loan', gives: 'their money back, with interest', owed: 'the repayments, whatever happens' },
 ];
-export const CROWDFUNDING_FOURTH = { kind: 'Loan-based (peer-to-peer lending)', is: 'a loan from many lenders at once', mark: 'S' };
 
-// Legal forms: what the same ideas are called in four countries (ungraded table; rules differ a great deal).
+// Legal forms: what the same ideas are called in four countries (ungraded text; rules differ a great deal).
 // [K] Names of the basic forms: gov.uk "Set up a business" (sole trader, private limited company);
 //     US Small Business Administration, "Choose a business structure" (sole proprietorship, LLC,
-//     corporation, benefit corporation); German Commercial Code and GmbH Act (Einzelunternehmen, GmbH);
+//     corporation); German Commercial Code and GmbH Act (Einzelunternehmen, GmbH);
 //     India, Companies Act 2013 (private limited company).
-// [S] UK community interest company: its assets are locked in for the community and it must pass a
-//     "community interest test" (Office of the Regulator of Community Interest Companies, gov.uk).
-//     [K] Its payouts to shareholders are capped.
-// [S] US benefit corporation: a corporation whose directors must also pursue a stated public benefit
-//     (Delaware adopted its public benefit corporation in 2013); profits are not capped.
-// [S] Germany, gGmbH: a GmbH with charitable status; profits must be used for its purpose and may not
-//     be paid out to the owners (German Fiscal Code, sections 52 to 55).
-// [S] India, Section 8 company: profits are applied to its objects and no dividend is paid to members
-//     (Companies Act 2013, section 8).
+// [S] The purpose-built form named in the lesson, the UK community interest company: its assets are locked in
+//     for the community and it must pass a "community interest test" (Office of the Regulator of Community
+//     Interest Companies, gov.uk).
 export const LEGAL_FORMS = [
-  { country: 'United Kingdom', one: 'sole trader', company: 'private limited company (Ltd)', social: 'community interest company (CIC): assets locked in, payouts to owners capped' },
-  { country: 'United States', one: 'sole proprietorship', company: 'LLC or corporation', social: 'benefit corporation (most states): must also serve a stated public benefit' },
-  { country: 'Germany', one: 'Einzelunternehmen', company: 'GmbH', social: 'gGmbH: profits may not be paid out to owners' },
-  { country: 'India', one: 'sole proprietorship', company: 'private limited company', social: 'Section 8 company: no payouts to members' },
+  { country: 'United Kingdom', one: 'sole trader', company: 'private limited company (Ltd)' },
+  { country: 'United States', one: 'sole proprietorship', company: 'LLC or corporation' },
+  { country: 'Germany', one: 'Einzelunternehmen', company: 'GmbH' },
+  { country: 'India', one: 'sole proprietorship', company: 'private limited company' },
 ];
 export const LEGAL_FORMS_YEAR = 2026;
 

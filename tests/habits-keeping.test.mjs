@@ -235,6 +235,8 @@ const SECOND = {
   hagger: { labs: 23, people: 2141 },
   // Vohs et al. 2021, Psychol Sci 32:1566: 36 labs, 3,531 participants
   vohs: { labs: 36, people: 3531 },
+  // Dang et al. 2021, Soc Psychol Personal Sci 12:14: 12 labs, 1,775 participants, d = 0.10
+  dang: { labs: 12, people: 1775 },
   // Hofmann et al. 2012, JPSP 102:1318: 205 adults, 7,827 desire reports
   hofmann: { adults: 205, reports: 7827 },
   // Galla & Duckworth 2015, JPSP 109:508: six studies, N = 2,274
@@ -259,7 +261,7 @@ const SECOND = {
 // Year of each study, typed in again.
 const YEARS = {
   ferster1957: 1957, schaffner2025: 2025, orben2019: 2019, allcott2020: 2020, allcott2022: 2022, fitz2019: 2019,
-  lally2010: 2010, herman1975: 1975, marlatt1985: 1985, curry1987: 1987, kirchner2012: 2012, wohl2010: 2010,
+  lally2010: 2010, herman1975: 1975, marlatt1985: 1985, curry1987: 1987, kirchner2012: 2012, wohl2010: 2010, tomiyama2009: 2009, dang2021: 2021,
   adams2007: 2007, breines2012: 2012, mischel1972: 1972, shoda1990: 1990, watts2018: 2018, kidd2013: 2013,
   baumeister1998: 1998, hagger2016: 2016, vohs2021: 2021, vadillo2016: 2016, hofmann2012: 2012, galla2015: 2015,
   duckworth2016: 2016, buehler1994: 1994, locke2002: 2002, oettingen2002: 2002, wang2021: 2021, ryan2000: 2000,
@@ -268,7 +270,7 @@ const YEARS = {
 
 test('the fact table agrees with a second table typed from the sources', () => {
   assert.deepEqual(H.FACTS, SECOND);
-  assert.deepEqual(H.DESIGN, { infiniteScrollYear: 2006, darkPatternsReportYear: 2022, euFindingYear: 2026 });
+  assert.deepEqual(H.DESIGN, { infiniteScrollYear: 2006, darkPatternsReportYear: 2022, euDecisionYear: 2026 });
   assert.deepEqual(H.DIAGNOSES, { listed: ['gambling disorder', 'gaming disorder'], notListed: ['social media addiction'] });
   // rounding of the measured values that the lessons quote in whole numbers
   assert.equal(Math.round(21.0), SECOND.autoplay.minutesLess);
@@ -302,8 +304,8 @@ test('every study row has authors, year, source, sample, finding and replication
 // Which studies each lesson names. Typed here from the syllabus, not read from the lessons.
 const NAMED = {
   'built-to-hook': ['schaffner2025', 'ferster1957', 'orben2019', 'allcott2020', 'fitz2019', 'allcott2022'],
-  'after-a-slip': ['lally2010', 'herman1975', 'marlatt1985', 'curry1987', 'kirchner2012', 'breines2012', 'wohl2010', 'adams2007'],
-  willpower: ['kidd2013', 'shoda1990', 'watts2018', 'mischel1972', 'baumeister1998', 'hagger2016', 'vohs2021', 'vadillo2016', 'hofmann2012', 'galla2015', 'duckworth2016'],
+  'after-a-slip': ['lally2010', 'herman1975', 'tomiyama2009', 'marlatt1985', 'curry1987', 'kirchner2012', 'breines2012', 'wohl2010', 'adams2007'],
+  willpower: ['kidd2013', 'shoda1990', 'watts2018', 'mischel1972', 'baumeister1998', 'hagger2016', 'dang2021', 'vohs2021', 'vadillo2016', 'hofmann2012', 'galla2015', 'duckworth2016'],
   'goals-and-plans': ['buehler1994', 'locke2002', 'oettingen2002', 'wang2021', 'ryan2000', 'teixeira2012', 'lepper1973', 'harkin2016'],
 };
 // Years a lesson may show that are not the year of a study it cites (design history, dates inside a study).
@@ -333,29 +335,29 @@ test('the sentences the lessons show carry the numbers of the second table', () 
   };
   const S = SECOND;
   // lesson 5
-  has('built-to-hook', 'hook', /76 viewers were split at random/, /about \*\*21 minutes a day less\*\*/, /about 18 minutes shorter/, /one small study/);
+  has('built-to-hook', 'hook', /76 viewers were split at random/, /compared with the other group\?/, /about \*\*21 minutes a day less than the other group\*\*/, /about 18 minutes shorter/, /one small study/);
   has('built-to-hook', 'features', /Aza Raskin, who designed infinite scroll in 2006/, /regrets/);
-  has('built-to-hook', 'match-features', /In 2026 the European Commission/, /preliminary finding/, /disputes/);
-  has('built-to-hook', 'variable-ratio', /pigeons/, /\*\*variable-ratio schedule\*\*/, /slot machine/);
+  has('built-to-hook', 'match-features', /In December 2026 the European Commission fined/, /€1\.91 billion/, /infinite scroll and autoplay/, /says it will appeal/);
+  has('built-to-hook', 'variable-ratio', /pigeons/, /\*\*variable-ratio schedule\*\*/, /slot machine/, /when every pull deals a fresh set of posts/);
   has('built-to-hook', 'correlation', /three surveys of 355,358 teenagers/, /at most 0\.4 per cent/, /In one of those surveys, being bullied had a link about 4 times as strong/, /\*\*correlation\*\*/);
-  has('built-to-hook', 'experiment', /recruited 2,743 Facebook users/, /The 1,661 who/, /About a third of them, 580 people, were paid \\\$102 to stay off for 4 weeks/, /The other 1,081 carried on/, /about an hour a day/, /\*\*slightly\*\* higher well-being/, /Researchers disagree/);
-  has('built-to-hook', 'what-helps', /3 batches a day/, /237 phone owners in India, 2 weeks/, /About 2,000 adults/, /12 weeks/, /About 22 minutes a day less/, /About 8 in 10/, /modest effects/);
+  has('built-to-hook', 'experiment', /found 1,661 Facebook users/, /split them at random into two groups/, /Of these, 580 were paid \\\$102 to stay off for 4 weeks/, /The other 1,081 carried on/, /about an hour a day/, /\*\*slightly\*\* higher well-being/, /Researchers disagree/);
+  has('built-to-hook', 'what-helps', /3 batches a day/, /237 phone owners in India, 2 weeks/, /About 2,000 adults/, /12 weeks/, /About 22 minutes a day less/, /About 21 minutes a day less than the group with autoplay on/, /About 8 in 10/, /modest effects/);
   has('built-to-hook', 'addiction-word', /Gambling disorder \| Yes/, /Gaming disorder \| Yes, since 2022/, /not a formal diagnosis/, /Heavy use on its own is not a diagnosis/);
   // lesson 6
   has('after-a-slip', 'cost', /96 people/, /no measurable difference/, /\$21 - 11 - 1 = 9\$/);
-  has('after-a-slip', 'milkshake', /no milkshake, one milkshake or two/, /\*\*more\*\* ice cream after a milkshake than after none/, /"what-the-hell" effect/, /not in every group/);
-  has('after-a-slip', 'ave', /203 smokers through 1,001 lapses/, /\*\*falling confidence\*\*/, /Guilt on its own did not/, /Reactions to the first lapse did not predict relapse/, /taking the blame for one lapse even went with a slightly slower next one/, /\*\*abstinence violation effect\*\*/);
+  has('after-a-slip', 'milkshake', /no milkshake, one milkshake or two/, /\*\*more\*\* ice cream after a milkshake than after none/, /"what-the-hell" effect/, /not in every group/, /in daily life, it did not show up \(Tomiyama and colleagues, 2009\)/);
+  has('after-a-slip', 'ave', /203 smokers through 1,001 lapses/, /Reactions to the first lapse did not predict relapse/, /predicted a quicker next lapse was not guilt but \*\*falling confidence\*\*, "I cannot do this"/, /\*\*Global and fixed\*\*/, /\*\*Specific and changeable\*\*/);
   has('after-a-slip', 'kind-or-harsh', /4 right out of 10/, /about 5 minutes of study, against about 4 minutes after praise and about 3 and a half/, /86 students at one university/, /small study/);
   has('after-a-slip', 'kindness', /119 first-year students/, /84 female students/, /small studies/, /survey/);
   // lesson 7
   has('willpower', 'hook', /longest wait is 15 minutes/, /waited 12 minutes on average/, /About \*\*3 minutes\*\*, against 12/, /9 of 14/, /1 of 14/, /28 children in all/);
   assert.equal(fixed('willpower', 'hook').answer, S.kidd.brokenMinutes);
   has('willpower', 'test', /fewer than 100 children/, /around 1970/);
-  has('willpower', 'replication', /918 children/, /up to 7 minutes/, /measured at 15/, /about half as strong/, /about two thirds/, /still debated/);
+  has('willpower', 'replication', /918 children/, /up to 7 minutes/, /measured at 15/, /about half as strong/, /about two thirds/, /circumstances and early abilities/, /still debated/);
   has('willpower', 'depletion', /67 hungry students/, /\*\*ego depletion\*\*/);
   assert.deepEqual(fixed('willpower', 'depletion').figures[0].data.map((d) => d.value), [8, 19, 21]);
-  has('willpower', 'registered', /\| 23 \| 2,141 \| Close to zero/, /\| 36 \| 3,531 \| Very small/, /\*\*registered replication\*\*/, /not established/);
-  has('willpower', 'depletion-check', /23 laboratories and 2,141 people/, /36 laboratories and 3,531 people/);
+  has('willpower', 'registered', /\| 23 \| 2,141 \| Close to zero/, /\| 12 \| 1,775 \| Very small, but above zero/, /\| 36 \| 3,531 \| Very small/, /\*\*registered replication\*\*/, /not established/);
+  has('willpower', 'depletion-check', /23 laboratories and 2,141 people/, /36 laboratories and 3,531 people/, /12 laboratories, found a very small effect/);
   has('willpower', 'who-resists', /205 adults a beeper for a week/, /\*\*less\*\* conflict and \*\*less\*\* resisting/, /not fewer/);
   // lesson 8
   has('goals-and-plans', 'hook', /37 university students/, /\*\*34 days\*\*/, /\*\*56 days\*\* on average/, /Only 11 of the 37/);
@@ -363,7 +365,7 @@ test('the sentences the lessons show carry the numbers of the second table', () 
   has('goals-and-plans', 'fallacy', /worst-case guess, 49 days, was shorter than the 56 days/, /\*\*planning fallacy\*\*/);
   assert.deepEqual(fixed('goals-and-plans', 'fallacy').figures[0].data.map((d) => d.value), [27, 34, 49, 56]);
   has('goals-and-plans', 'outside', /123 students/, /predicted 7 days and took 7/, /five and a half days and took nearly seven/, /6, 7, 9/, /Plan for 7 days/);
-  has('goals-and-plans', 'goals', /35 years of studies, with more than 40,000 people on more than 100 kinds of task/, /\*\*Process goal\*\*/);
+  has('goals-and-plans', 'goals', /35 years of studies found that a \*\*specific, difficult\*\* goal/, /accepted it and could see how they were doing/, /less well for new, complicated tasks/, /\*\*Process goal\*\*/);
   has('goals-and-plans', 'fantasy', /83 students/, /2 years later the researchers reached 40 of them/, /small survey/);
   has('goals-and-plans', 'woop', /covered 21 studies with 15,907 people/, /small to medium/, /publication bias/, /Promising, not proven/);
   has('goals-and-plans', 'motives', /66 studies of exercise/, /with 51 nursery children who liked drawing, some were promised/, /about half as much/, /still debated/);
@@ -405,7 +407,7 @@ test('built-to-hook/sort-cues: each item is sorted by whether more arrives witho
 });
 
 const VR_TABLE = {
-  unpredictable: /slot machine|Scratch cards|refresh a feed|collectable cards/,
+  unpredictable: /door to door|Scratch cards|second-hand stalls|collectable cards/,
   everyTime: /for every coin/,
   fixedCount: /every tenth coffee|every 100 parcels/,
   byTheClock: /last day of every month|every hour, on the hour/,
@@ -425,6 +427,8 @@ test('built-to-hook/which-vr: exactly one option pays after an unpredictable num
     assert.ok(flat(s.explain).startsWith(`"${correctText(s).split(':')[0]}"`), 'the explanation names the key');
   });
   assert.ok(variants > 30);
+  // the two examples the teaching screen names are not among the answers
+  for (const x of H.VR_YES) assert.ok(!/slot machine|refresh/i.test(x), x);
 });
 
 const CHANGE_TABLE = {
@@ -549,6 +553,7 @@ test('willpower/earliest: the key is the option that acts earliest, by this file
     assert.equal(Number(classify(RUNG_TABLE, correctText(s), 'key')), first);
     assert.ok(first <= 2);
     seen.add(first);
+    assert.match(text, /Which of these comes first in that order\?/);
     assert.match(text, /choose the situation, change the situation, direct attention, rethink, resist/);
     const names = ['', 'choose the situation', 'change the situation', 'direct attention', 'rethink', 'resist'];
     assert.ok(flat(s.explain).includes(`is "${names[first]}"`), 'the explanation names the step of the key');
@@ -605,6 +610,9 @@ test('goals-and-plans/sort-goals: results, actions and vague wishes are told apa
   });
   assert.ok(variants > 50);
   for (const g of H.GOALS) classify(GOAL_TABLE, g.text, 'pool');
+  // no item of the pool stands as an example on the teaching screen before
+  const taught = flat(fixed('goals-and-plans', 'goals').text);
+  for (const g of H.GOALS) assert.ok(!taught.includes(g.text), `"${g.text}" is on the teaching screen`);
 });
 
 // The cue of each plan and the tiny version that keeps it: this file's own pairs.
@@ -646,10 +654,10 @@ test('matching steps: left and right sides are unique, and say what the lesson t
       assert.match(right, row[1], left);
     }
   };
-  want('built-to-hook', 'match-features', [[/days in a row/, /costs something/], [/red dot/, /cue/], [/countdown/, /if you do nothing/], [/More posts load/, /no bottom/]]);
-  want('willpower', 'claims-match', [[/treat at four/, /918 children/], [/drains a store/, /23 laboratories and 2,141 people/], [/sugary drink/, /Too little evidence/], [/best at resisting/, /less resisting/]]);
+  want('built-to-hook', 'match-features', [[/^A streak/, /never go back to zero/], [/red dot/, /only once the person has opened the app/], [/^Autoplay/, /still screen until someone presses play/], [/^Infinite scroll/, /"more" button/]]);
+  want('willpower', 'claims-match', [[/treat at four/, /918 children.+family background and early ability/], [/drains a store/, /23 laboratories and 2,141 people/], [/sugary drink/, /Too little evidence/], [/best at resisting/, /less resisting/]]);
   want('goals-and-plans', 'motive-match', [[/chose the cello herself/, /^Autonomy/], [/list grows/, /^Competence/], [/sees her friends/, /^Relatedness/], [/only for the prize/, /outside reward/]]);
-  want('goals-and-plans', 'repair', [[/Get good at/, /process goal with a cue/], [/loft/, /Less friction/], [/no exceptions/, /never two misses in a row/], [/feel like it/, /so small/], [/willpower/, /Act earlier/]]);
+  want('goals-and-plans', 'repair', [[/Get good at/, /^A process goal, an action/], [/loft/, /Less friction/], [/no exceptions/, /never two misses in a row/], [/feel like it/, /^A cue and a tiny start: "If /], [/willpower/, /Act earlier/]]);
   // every quoted part of Lena's plan is in the plan the learner reads
   const plan = flat(fixed('goals-and-plans', 'repair').text).toLowerCase();
   for (const [left] of H.LENA_PAIRS) assert.ok(plan.includes(left.replace(/"/g, '').toLowerCase()), `Lena's plan contains ${left}`);
@@ -693,7 +701,7 @@ test('the fixed choice questions have one key, and feedback on every other optio
     ['built-to-hook', 'heavy-use', /not a diagnosis/],
     ['after-a-slip', 'why-more', /all or nothing/],
     ['after-a-slip', 'fear', /tried more afterwards/],
-    ['willpower', 'sample', /small group from similar families/],
+    ['willpower', 'sample', /So few children, from such similar families/],
     ['willpower', 'depletion-check', /close to zero/],
     ['goals-and-plans', 'fantasy-check', /^Jan/],
   ]) {

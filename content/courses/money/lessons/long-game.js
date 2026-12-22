@@ -110,7 +110,7 @@ export default {
       gen: (rng) => {
         const name = rng.pick(PEOPLE);
         const pot = rng.pick([5000, 20000, 40000, 80000, 150000, 200000]);
-        const fee = rng.pick([0.1, 0.25, 0.5, 1, 1.5, 2]);
+        const fee = rng.pick([0.1, 0.25, 0.5, 1.5, 2]);
         const cost = (pot * fee) / 100;
         return {
           text: r`${name} has **${money(pot)}** in an investment fund. The fund charges a fee of **${num(fee)}% a year**, taken from the pot. **How many dollars does the fee come to this year?**`,
@@ -179,10 +179,10 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'Taken together, investors earn the market\'s return before costs; active funds have higher costs, so after costs most of them must trail', correct: true },
-        { text: 'Professional fund managers know less about companies than the general public', why: 'They are skilled and well informed. The trouble is that they are competing with one another, and their fees come out of the result.' },
+        { text: 'Investors together earn the market\'s return, and these funds take higher fees', correct: true },
+        { text: 'Most active managers are unskilled, and better ones would beat the index', why: 'They are skilled and well informed. But they compete with one another, so better managers would still share the market\'s return between them, less their fees.' },
         { text: 'Index funds are allowed to buy shares at lower prices', why: 'Everyone buys at the same market prices. The difference is in costs, not prices.' },
-        { text: 'Active funds avoid the best companies on purpose', why: 'They try hard to find them. But for every manager who holds more of a winner than the index does, another must hold less.' },
+        { text: 'Index funds drop a company as soon as its shares start to fall', why: 'An index fund does not judge companies. It holds every share in the index, the poor ones too.' },
       ],
       explain: r`
         All the investors in a market, added together, *are* the market: before costs, their average return is the market's return. After costs, the average must be lower, and the funds with the highest costs start furthest behind.
@@ -201,14 +201,14 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'The biggest rises tend to come close to the biggest falls, so someone who is out of the market after a fall is likely to miss the recovery', correct: true },
-        { text: 'Selling shares is not allowed while prices are falling', why: 'It is allowed, and many people do it. The question is what it costs them.' },
+        { text: 'Jae is likely to be out of the market on some of the best days', correct: true },
+        { text: 'Waiting for calm means that Jae will buy back too early', why: 'The other way round, if anything: by the time things feel calm, much of the rebound has often happened.' },
         { text: 'Prices always fall further after a sharp fall', why: 'Sometimes they do and sometimes they bounce back at once. Nobody can tell which in advance: that is the problem.' },
       ],
       explain: r`
         The best days sit next to the worst ones, so being out of the market after a fall often means being out for the rebound. To gain from getting out, an investor has to be right twice: when to leave and when to come back.
 
-        Most are not. Over the ten years to ${GAP.year}, US funds returned ${GAP.fundPct}% a year on average, but the money actually invested in them earned ${GAP.investorPct}%, because it tended to arrive after prices had risen and leave after they had fallen (Morningstar). The gap came from behaviour, not from the funds.
+        Few people manage that reliably. How much bad timing costs is debated. Over the ten years to ${GAP.year}, US funds returned ${GAP.fundPct}% a year on average, while the money invested in them earned ${GAP.investorPct}%, and Morningstar put much of that gap down to bad timing. A 2026 study of the same funds found that timing explained only about a tenth of a percentage point of it.
       `,
     },
     {
@@ -228,6 +228,9 @@ export default {
       `,
     },
     {
+      // [S] The last paragraph: Vanguard research, "Cost averaging: Invest now or temporarily hold your cash?"
+      // (February 2023; updated December 2026). MSCI World Index from 1976, rolling one-year periods: all at once
+      // ended ahead of a three-month split 68% of the time (67% in the update). The split did better in the worst cases.
       id: 'regular',
       type: 'numeric',
       keyboard: 'full',
@@ -254,7 +257,7 @@ export default {
           explain: r`
             Units bought: ${units.map((u) => num(u)).join(' + ')} = ${num(total)}. Paid: ${money(paid)}. Average price: ${money(paid)} ÷ ${num(total)} = **${money(average, 2)}**, below the average of the three prices (${money(mean, 2)}), because a fixed sum automatically buys more when the price is low.
 
-            Investing a fixed amount regularly takes the question of timing away. It does not guarantee a gain, and people who study it disagree about whether a sum that is already available is better invested at once or bit by bit.
+            Investing a fixed amount regularly takes the question of timing away. It does not guarantee a gain. For a sum that is already there, the past leans the other way: in world share markets since 1976, investing it all at once beat spreading it over three months about two times in three. Spreading it out softened the worst cases.
           `,
         };
       },
@@ -378,7 +381,9 @@ export default {
             explain: r`${BENGEN.ratePct}% of ${money(pot)} = **${money((pot * BENGEN.ratePct) / 100)}** a year. The rule comes from a study of US markets since 1926: a pot about half in shares, drawn on in this way, lasted at least ${BENGEN.years} years in every period tested. It is a starting point for thinking, not a guarantee: other countries' markets did worse, and nobody knows the next ${BENGEN.years} years.`,
           };
         }
-        const income = rng.pick([12000, 20000, 24000, 30000, 40000]);
+        const income = rng.pick([12000, 20000, 24000, 32000, 40000]);
+        const perHundredThousand = BENGEN.ratePct * 1000;
+        const times = income / perHundredThousand;
         return {
           text: r`
             A rule of thumb from ${BENGEN.year}, the "**${BENGEN.ratePct}% rule**": take ${BENGEN.ratePct}% of a retirement pot in the first year (${money(4000)} from a pot of ${money(100000)}, for example), then the same amount each year, raised in line with prices.
@@ -388,8 +393,8 @@ export default {
           answer: (income * 100) / BENGEN.ratePct,
           prefix: r`\$`,
           wrong: [[(income * BENGEN.ratePct) / 100, r`That is ${BENGEN.ratePct}% of ${money(income)}. The question runs the other way: ${money(income)} is to be ${BENGEN.ratePct}% of the pot.`]],
-          hints: [r`${money(income)} must be ${BENGEN.ratePct}% of the pot.`, r`${BENGEN.ratePct}% is one twenty-fifth: multiply by 25.`],
-          explain: r`${money(income)} ÷ ${num(BENGEN.ratePct / 100)} = **${money((income * 100) / BENGEN.ratePct)}**: 25 times the yearly amount. The rule comes from a study of US markets since 1926, in which a pot about half in shares lasted at least ${BENGEN.years} years. It is a starting point for thinking, not a guarantee: other countries' markets did worse, and nobody knows the next ${BENGEN.years} years.`,
+          hints: [r`Every ${money(perHundredThousand)} a year takes a pot of ${money(100000)}.`, r`How many times does ${money(perHundredThousand)} go into ${money(income)}?`],
+          explain: r`${money(income)} is ${times} times ${money(perHundredThousand)}, so the pot is ${times} × ${money(100000)} = **${money((income * 100) / BENGEN.ratePct)}**: 25 times the yearly amount. The rule comes from a study of US markets since 1926, in which a pot about half in shares lasted at least ${BENGEN.years} years. It is a starting point for thinking, not a guarantee: other countries' markets did worse, and nobody knows the next ${BENGEN.years} years.`,
         };
       },
     },
@@ -407,12 +412,12 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'An adviser paid by commission earns more from some products than from others, which can pull against the customer\'s interest', correct: true },
+        { text: 'A commission can pull the adviser away from the customer\'s interest', correct: true },
         { text: 'Advice paid for by commission is free, so it is always the better deal', why: 'The commission is paid out of the product\'s charges, which means out of the customer\'s money in the end.' },
         { text: 'Advisers who charge a fee are not allowed to recommend anything', why: 'They can and do. The fee pays for the recommendation, whichever product it turns out to be.' },
       ],
       explain: r`
-        Commission is not dishonest in itself, but it creates a **conflict of interest**, and some countries have banned it for investment advice for that reason. Two questions are always fair to ask: "Are you regulated, and by whom?" and "How are you paid?"
+        An adviser paid by commission earns more from some products than from others. That is not dishonest in itself, but it creates a **conflict of interest**, and for that reason some countries have banned commission on investment advice. Two questions are always fair to ask: "Are you regulated, and by whom?" and "How are you paid?"
 
         If you like, one thing to try this week: find the yearly fee, as a percentage, on any fund, pension or investment account you can look up. It is usually in a document called the key facts or the fund factsheet.
       `,
@@ -421,7 +426,7 @@ export default {
   recap: [
     'Fees compound against the investor: 1% a year can take about a third of a pot over 40 years. Costs are the one thing known in advance.',
     'Most actively managed funds trail their index over long periods, because of their costs. An **index fund** holds the whole market cheaply.',
-    'Trying to time the market usually costs money: the best days sit next to the worst. Regular investing and rebalancing replace nerve with routine.',
+    'Timing the market means being right twice, and the best days sit next to the worst. Regular investing and rebalancing replace nerve with routine.',
     'For retirement, time is the main ingredient; an employer\'s matching contribution is part of the pay. Rules of thumb such as "4%" are starting points, not guarantees.',
   ],
   next: 'Next: the people who are after your money, and the tricks of your own mind. Why do clever people fall for scams?',

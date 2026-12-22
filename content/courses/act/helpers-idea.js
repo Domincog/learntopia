@@ -37,9 +37,9 @@ export const STUDIES = {
     journal: 'Acceptance and Commitment Therapy: An Experiential Approach to Behavior Change. New York: Guilford Press (a book; second edition 2012).',
     sample: 'Not a study: the first full account of the therapy, written for therapists.',
     comparison: 'None. It sets out the approach and its exercises.',
-    result: 'The source of most of ACT\'s well-known exercises and images, including the "milk" word-repetition exercise, "I\'m having the thought that", thanking the mind and the tug of war with a monster. The quicksand image is credited to it by ACT organisations and handouts, but a reviewer could not confirm it in the text, so the lesson credits it only to "the same tradition".',
+    result: 'The source of most of ACT\'s well-known exercises and images, including the "milk" word-repetition exercise, "I\'m having the thought that", thanking the mind and the tug of war with a monster.',
     since: 'ACT had been developed by Hayes from the early 1980s. The second edition (dated 2012, published at the end of 2011, subtitled The Process and Practice of Mindful Change) reorganised the book round psychological flexibility and its six processes.',
-    checked: '[R] publisher\'s and library records for the title, authors and year; Masuda and colleagues (2004, full text) say their word-repetition rationale and training were drawn from this book; Bach and Hayes (2002, full text) list the book as the source of their sessions; the tug of war with a monster and struggling in quicksand are attributed to it by the Association for Contextual Behavioral Science (contextualscience.org) and by clinical handouts that cite it. Re-checked December 2026.',
+    checked: '[R] publisher\'s and library records for the title, authors and year; Masuda and colleagues (2004, full text) say their word-repetition rationale and training were drawn from this book; Bach and Hayes (2002, full text) list the book as the source of their sessions; the tug of war with a monster is attributed to it by the Association for Contextual Behavioral Science (contextualscience.org) and by clinical handouts that cite it. Re-checked December 2026.',
     leftOut: 'Page numbers and the wording of any exercise: the lessons describe each in their own words. The word "hexaflex" for the six-sided diagram was not traced to a first use, so the lesson says only that ACT books call it that.',
   },
   hayes2006: {
@@ -156,6 +156,15 @@ export const STUDIES = {
     since: 'Recent, and one author\'s reading of a disputed field. In 2026 the same author reported a white-bear experiment in which suppression worked while it lasted and the data gave strong evidence of no rebound (Consciousness and Cognition 145, 104135).',
     checked: '[P] full text (PubMed Central PMC12689852), re-read December 2026: the title (the draft had a wrong title), journal, issue and the conclusions; [P] published abstract of the 2026 experiment (PubMed 42800244)',
   },
+  webb2012: {
+    authors: 'Thomas L. Webb, Eleanor Miles and Paschal Sheeran', cite: 'Webb, Miles and Sheeran, 2012', year: 2012,
+    journal: 'Dealing with feeling: a meta-analysis of the effectiveness of strategies derived from the process model of emotion regulation. Psychological Bulletin 138(4), 775-808.',
+    sample: '306 experimental comparisons of ways of managing a feeling.',
+    comparison: 'Experiments that told people to use a given strategy, sorted by strategy and pooled.',
+    result: 'Distraction (d = 0.27), seeing the situation differently (d = 0.36) and perspective taking (d = 0.45) eased feelings by small to medium amounts. Suppressing the feeling itself (d = -0.04) or thoughts of what set it off (d = -0.12) did not.',
+    since: 'The strength of an effect varied with the feeling, the strategy and the design of the study. Not named in the lesson: it is the check behind "can ease a feeling. Neither is a switch" in the step teach-control.',
+    checked: '[P] published abstract only (PubMed 22582737), read December 2026',
+  },
   hayes1996: {
     authors: 'Steven C. Hayes, Kelly G. Wilson, Elizabeth V. Gifford, Victoria M. Follette and Kirk Strosahl', cite: 'Hayes and colleagues, 1996', year: 1996,
     journal: 'Experiential avoidance and behavioral disorders: a functional dimensional approach to diagnosis and treatment. Journal of Consulting and Clinical Psychology 64(6), 1152-1168.',
@@ -248,24 +257,24 @@ export const FLEX_CASES = [
   {
     who: 'ingrid',
     setup: 'Ingrid is learning to drive at 52, so that she can visit her sister. On the morning of each lesson she feels dread.',
-    yes: 'She goes to the lesson with the dread still there, because seeing her sister matters to her',
-    wait: 'She puts the lessons off until the dread has passed',
-    fight: 'She lies awake ordering herself not to feel dread',
+    yes: 'She goes to the lesson with the dread still there, because her sister matters to her',
+    wait: 'She puts the lessons off until the feeling of dread has passed',
+    fight: 'She lies awake ordering herself not to feel any dread in the morning',
     calm: 'She feels nothing but calm before every lesson',
   },
   {
     who: 'kwame',
     setup: 'Kwame lost his job three months ago. Opening an email about a job brings a sinking feeling.',
-    yes: 'He opens today\'s emails with the sinking feeling there, because getting back to work matters to him',
+    yes: 'He opens today\'s emails with the sinking feeling there, because work matters to him',
     wait: 'He leaves the emails until he feels more hopeful',
-    fight: 'He keeps busy all day so that the sinking feeling cannot start',
+    fight: 'He keeps busy all day long so that the sinking feeling cannot even start',
     calm: 'He feels cheerful every time an email arrives',
   },
   {
     who: 'mei',
     setup: 'Mei has been asked to sing four lines on her own at her choir\'s concert. Her hands shake when she thinks about it.',
-    yes: 'She sings the four lines at rehearsal with her hands shaking, because singing with the choir matters to her',
-    wait: 'She says she will sing them once her hands have stopped shaking',
+    yes: 'She sings the lines at rehearsal with her hands shaking, because the choir matters to her',
+    wait: 'She says she will sing them once her hands have completely stopped shaking',
     fight: 'She grips her hands together and orders herself to calm down',
     calm: 'Her hands are perfectly steady',
   },
@@ -282,7 +291,7 @@ export const PAIN_CASES = [
   {
     who: 'tomas',
     pain: ['Tomás: the ache when he sees an old photo of the friend he fell out with', 'Tomás: a tight stomach as he picks up the phone'],
-    struggle: ['Tomás: deleting the message he has drafted, for the fifth time, so that the nerves stop', 'Tomás: staying away from places where the two might meet'],
+    struggle: ['Tomás: deleting the message he has drafted, for the fifth time, so that the nerves stop', 'Tomás: staying away from places where he might meet the friend he fell out with'],
   },
   {
     who: 'ingrid',
@@ -313,7 +322,7 @@ export const TRIAL_MONTHS = [3, 4, 6];
 /* ------------------------------------------------------------------ lesson 2 · pools */
 
 // Step "sort-control": what can be decided directly, and what cannot.
-export const CONTROL_BUCKETS = ['Can be controlled directly', 'Cannot, or only briefly and at a cost'];
+export const CONTROL_BUCKETS = ['Can be controlled directly', 'Cannot be controlled directly'];
 export const CONTROL_ITEMS = {
   direct: [
     'Whether you pick up the phone',
@@ -438,7 +447,7 @@ export const THOUGHT_SETS = [
   },
   {
     who: 'ingrid', scene: 'Ingrid is in the driving seat, ten minutes into a lesson.',
-    act: ['"That light has gone red."', '"The car behind is very close: check the mirror."', '"I need to book the theory test by Friday."', '"I am in third gear and should be in second."'],
+    act: ['"That light has gone red."', '"The car behind is very close: check the mirror."', '"There is a cyclist ahead: leave more room."', '"I am in third gear and should be in second."'],
     step: ['"I\'m too old to learn this."', '"The instructor thinks I\'m hopeless."', '"I\'ll never pass."', '"Everyone on the road is laughing at me."'],
   },
   {

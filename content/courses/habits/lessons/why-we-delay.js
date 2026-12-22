@@ -29,7 +29,7 @@ export default {
         { text: 'Dana does not really want the job', why: 'She may want it very much. People put off things they care about, as you will see.' },
       ],
       explain: `
-        Researchers who study putting things off find that the third explanation fits best. Dana worked hard all afternoon, so "lazy" is a poor fit. She knew the deadline, so planning was not the gap. What the cleaning did was take an uncomfortable feeling away, for now.
+        The feeling fits best, and research on putting things off supports that. Dana worked hard all afternoon, so "lazy" is a poor fit. She knew the deadline, so planning was not the gap. What the cleaning did was take an uncomfortable feeling away, for now.
 
         This lesson shows the evidence for that, and what follows from it.
       `,
@@ -94,13 +94,13 @@ export default {
     {
       id: 'teach-not-lazy',
       type: 'info',
-      title: 'Two explanations that do not fit',
+      title: 'Two explanations that fall short',
       text: `
-        Two explanations are popular. Neither fits what is observed.
+        Two explanations are popular. Neither is enough.
 
         **"Lazy."** Laziness would mean not wanting to make an effort. But people who are putting something off are often busy: Dana cleaned for three hours. And in the eight studies the review found on this point, people who procrastinate a lot **intended to work as hard as anyone else**. The intention was there. The start was missing.
 
-        **"Bad at managing time."** A calendar helps when you do not know what is due, or when. Dana knew both. By definition, a person who procrastinates expects the delay to cost them. Knowing is not the missing piece.
+        **"Bad at managing time."** There is something in this one: on average, less organised people put more off. But Dana knew what was due, and when. By definition, a person who procrastinates expects the delay to cost them. Knowing is not the missing piece.
       `,
     },
     {
@@ -113,7 +113,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'He spent two hours on tiring work, only not on the report', correct: true },
+        { text: 'He sorted files for two hours', correct: true },
         { text: 'The report is due on Friday', why: 'The deadline shows that he knew the date. That speaks against "bad at planning", not against "lazy".' },
         { text: 'He did not start the report', why: 'Not starting is the thing to be explained. It fits every explanation equally well.' },
         { text: 'It was Wednesday evening', why: 'The day of the week says nothing about effort.' },
@@ -127,7 +127,7 @@ export default {
       type: 'info',
       title: 'What is being avoided',
       text: `
-        The explanation with the most support is about feelings (${cite('sirois2013')}).
+        One well-supported explanation is about feelings (${cite('sirois2013')}).
 
         Thinking about the task brings up something unpleasant: boredom, doubt, fear of doing it badly, resentment at having to do it. Turning to something else makes that feeling go away **at once**. Researchers call this **short-term mood repair**.
 
@@ -177,13 +177,13 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'Stop putting off the practice: delay can no longer buy relief', correct: true },
+        { text: 'Stop putting the practice off', correct: true },
         { text: 'Put the practice off even more', why: 'More delay makes sense only if delay still pays. For these students it could not: their mood was fixed, as far as they knew.' },
         { text: 'Behave just like everyone else', why: 'That is what would happen if mood had nothing to do with it. The idea being tested says that mood is the point.' },
       ],
       hints: ['What does a person get out of putting the practice off, according to the idea? Can these students still get it?'],
       explain: `
-        That is what happened. Students in a low mood who thought their mood could change turned to the amusements and left the practice until the last minute. Those who believed their mood was fixed did not: the extra procrastination disappeared.
+        If delay can no longer buy relief, there is no reason for it, so these students should stop. That is also what happened. Students in a low mood who thought their mood could change turned to the amusements and left the practice until the last minute. Those who believed their mood was fixed did not: the extra procrastination disappeared.
 
         **How solid is it?** It is one laboratory's result with small groups of students, and no large team has repeated it. It agrees with many survey and diary studies in which putting things off goes together with escaping a bad feeling. So the explanation is well supported. It is not proven.
       `,
@@ -205,7 +205,7 @@ export default {
       type: 'match',
       review: true,
       text: `
-        Four words about evidence come up all through research on behaviour. **Match each word with what it means.**
+        A library wants to know whether a text message brings books back on time. **Match each word about evidence with what it looks like here.**
       `,
       pairs: EVIDENCE_TERMS,
       explain: `
@@ -270,10 +270,10 @@ export default {
           `,
           options: [
             { text: set.risky, correct: true },
-            ...set.others.map((text) => ({ text, why: 'This one is quick or pleasant, and it matters today. Little about it needs escaping, and nothing about it is far away.' })),
+            ...set.others.map((text) => ({ text, why: 'This one is quick or pleasant. Its moment is close, and there is little to doubt.' })),
           ],
           explain: `
-            It is the unpleasant one, and its deadline is the furthest away: the features that predict delay. That does not make ${set.who} lazy. It marks the task where the uncomfortable feeling is strongest and the cost is furthest off.
+            It is unpleasant, and its deadline is the furthest away: together, that predicts delay. A task that is only unpleasant, but quick and due today, is more likely to get done. That does not make ${set.who} lazy. It marks the task where the uncomfortable feeling is strongest and the cost is furthest off.
           `,
         };
       },
@@ -297,8 +297,8 @@ export default {
   ],
   recap: [
     '**Procrastination** is voluntarily delaying something you intend to do, although you expect to be worse off. Rest, putting first things first and changing your mind are different things.',
-    'It is common, and "lazy" and "bad at planning" fit it poorly: people who put things off intend to work as hard as anyone, and they know what is due.',
-    'The best-supported explanation is **short-term mood repair**: turning away removes an unpleasant feeling at once, the relief rewards the delay, and the cost lands on the future self.',
+    'It is common, and "lazy" and "bad at planning" do not explain it on their own: people who put things off intend to work as hard as anyone, and they know what is due.',
+    'One well-supported explanation is **short-term mood repair**: turning away removes an unpleasant feeling at once, the relief rewards the delay, and the cost lands on the future self.',
     'An **experiment** with **random assignment** and a **control group** tests an idea, and a **replication** tests the result. One famous study of deadlines did not survive being repeated.',
   ],
   next: 'Next: why does a reward that is weeks away pull so weakly today, and can that be turned to your advantage?',

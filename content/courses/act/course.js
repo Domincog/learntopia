@@ -13,10 +13,10 @@ export default {
   color: 'teal',
   cover: 'hexaflex',
   requires: [],
-  description: 'Most of us try to deal with painful thoughts and feelings the way we deal with a leaking tap: find the problem and get rid of it. Acceptance and commitment therapy, known as ACT and said as the word "act", starts from the finding that this often backfires inside the head, and that the struggle can cost more than the feeling. This course explains what ACT does instead: six skills for stepping back from thoughts, making room for feelings, coming back to the present, and acting on what matters to you. It tells each idea with the studies behind it, says plainly where the evidence is strong and where it is thin, and ends with what trials show and how to find real help. You will not be scored or assessed. It is a course about a therapy, and it does not take the place of one.',
+  description: 'Most of us try to deal with painful thoughts and feelings the way we deal with a leaking tap: find the problem and get rid of it. Acceptance and commitment therapy, known as ACT and said as the word "act", starts from the idea that this is unreliable inside the head, and that the struggle can cost more than the feeling. This course explains what ACT does instead: six skills for stepping back from thoughts, making room for feelings, coming back to the present, and acting on what matters to you. It tells each idea with the studies behind it, says plainly where the evidence is strong and where it is thin, and ends with what trials show and how to find real help. You will not be scored or assessed. It is a course about a therapy, and it does not take the place of one.',
   outcomes: [
     'Say what ACT aims for, and how that differs from trying to feel better first',
-    'Explain why trying to push away a thought or feeling often brings it back',
+    'Say what studies show about pushing a thought away, and where the popular story goes too far',
     'Describe ways of stepping back from a thought without arguing with it',
     'Say what acceptance means in ACT, and what it never means',
     'Bring attention back to the present, and say what trials of mindfulness found',
@@ -30,7 +30,7 @@ export default {
       title: 'The idea',
       lessons: [
         { id: 'what-act-is', title: 'A Different Kind of Aim', summary: 'A therapy that does not set out to remove difficult thoughts and feelings. What it aims for instead, and where it came from.', minutes: 18 },
-        { id: 'the-struggle', title: 'When Fighting It Makes It Worse', summary: 'Try not to think of a white bear. Why control works well on the world outside and often backfires inside.', minutes: 19 },
+        { id: 'the-struggle', title: 'When Fighting It Makes It Worse', summary: 'Try not to think of a white bear. Why control works well on the world outside and is far less reliable inside.', minutes: 19 },
       ],
     },
     {
