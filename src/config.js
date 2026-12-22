@@ -77,7 +77,7 @@ export const config = {
     redirectUris: [],
   },
   /** Semantic version of the app shell. */
-  version: '1.19.1',
+  version: '1.20.0',
   /**
    * localStorage key for all learner data. Bump only with a migration. (It
    * keeps the project's working name so that progress saved before the site
