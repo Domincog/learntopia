@@ -760,7 +760,7 @@ export const DATES = {
   // East Asia
   qin: [-221, 'The First Emperor unites China'],
   kyoto: [794, 'Kyoto becomes the capital of Japan'],
-  hangul: [1443, 'King Sejong\'s scholars create the Korean alphabet'],
+  hangul: [1443, 'King Sejong and his scholars create the Korean alphabet'],
   meiji: [1868, 'Japan begins its rapid modernisation under the Meiji emperor'],
   'korea-divided': [1945, 'Korea is divided'],
   shinkansen: [1964, 'The first high-speed "bullet train" runs in Japan'],
@@ -801,11 +801,11 @@ const capFirst = (text) => text[0].toUpperCase() + text.slice(1);
 
 /**
  * A map to explore with these countries tinted and named. `capitals` (names from CITIES) are
- * marked with red stars. The stars carry no names, because a capital's name beside its country's
- * name is more than a phone-sized map can hold: the lesson gives each capital in its text, next
- * to its country. `cities` are other cities, drawn as named blue dots (the big city that is not
- * the capital). `more` are countries that are named but not tinted (context, or a country
- * whose outline in the map data includes a disputed area). `at` moves a country's name to a
+ * marked with red stars. A star carries a name only if `pos` places one, because a capital's name
+ * beside its country's name is usually more than a phone-sized map can hold: the lesson gives each
+ * capital in its text, next to its country. `cities` are other cities, drawn as named blue dots
+ * (such as the largest city). `more` are countries that are named but not tinted (context, or a
+ * country whose outline in the map data includes a disputed area). `at` moves a country's name to a
  * point of your choosing: { NO: [9.5, 61.5] }.
  */
 export function countriesMap(ids, { view, capitals = [], cities = [], more = [], at = {}, pos = {}, color = 'green', extra = {} } = {}) {
@@ -819,7 +819,7 @@ export function countriesMap(ids, { view, capitals = [], cities = [], more = [],
     regions: ids.length ? [{ ids, color, tone: 'soft' }] : [],
     labels: named.map((id) => (at[id] ? { at: at[id], text: countryName(id), style: 'name' } : id)),
     markers: [
-      ...capitals.map((name) => ({ at: cityAt(name), shape: 'star', color: 'red', size: 's' })),
+      ...capitals.map((name) => ({ at: cityAt(name), shape: 'star', color: 'red', size: 's', ...(pos[name] ? { label: name, labelPos: pos[name] } : {}) })),
       // the big city that is taken for the capital: named, so that it can be told from the star
       ...cities.map((name) => ({ at: cityAt(name), label: name, color: 'blue', size: 's', ...(pos[name] ? { labelPos: pos[name] } : {}) })),
     ],

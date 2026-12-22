@@ -84,7 +84,8 @@ export default {
         Long before anyone wrote, people in Mesopotamia kept count with small
         clay **tokens**: one token for one sheep, or for one jar.
 
-        Many scholars think writing grew out of them, a step at a time.
+        A well-known theory, still debated, says writing grew out of them, a
+        step at a time.
 
         1. Loose tokens: one for each thing counted.
         2. To keep a count safe, the tokens are sealed inside a clay ball.
@@ -146,8 +147,8 @@ export default {
       review: true,
       title: 'From counting to writing',
       text: `
-        Many scholars think writing grew, step by step, out of a much older way
-        of counting with small clay tokens.
+        One well-known theory says writing grew, step by step, out of a much
+        older way of counting with small clay tokens.
 
         **Put the steps in the order that makes sense.**
       `,
@@ -166,8 +167,9 @@ export default {
         **sound** as well as a thing, scribes could spell a person's name, and
         then anything that can be said.
 
-        About 2300 BCE the priestess **Enheduanna** of Ur signed her hymns: she is
-        the first author in history whose name we know.
+        The first author known by name is usually said to be **Enheduanna**, a
+        priestess of Ur about 2300 BCE. Her hymns survive only in later copies,
+        so some scholars doubt that she wrote them.
       `,
     },
     {
@@ -347,7 +349,7 @@ export default {
         caption: 'The Rosetta Stone, 196 BCE, now in the British Museum',
       }),
       options: [
-        { text: 'It gives the same text three times, and scholars could read the Greek', correct: true },
+        { text: 'The same text is there in Greek, which scholars could read', correct: true },
         { text: 'It is the oldest Egyptian text ever found', why: 'It is a late one. By 196 BCE hieroglyphs had been in use for 3,000 years.' },
         { text: 'It has a picture beside each hieroglyph to explain it', why: 'There are no pictures on it, only three bands of text.' },
       ],
@@ -382,18 +384,18 @@ export default {
         creditLabel: 'Object',
       }),
       options: [
-        { text: 'It never died out: today\'s Chinese characters descend from it', correct: true },
+        { text: 'It never fell out of use', correct: true },
         { text: 'It is the oldest writing in the world', why: 'Cuneiform is about 2,000 years older.' },
         { text: 'It was an alphabet', why: 'Each character stands for a word or part of a word, and there are thousands of them.' },
       ],
       explain: `
         The last known cuneiform tablet was written about 80 CE and the last
         hieroglyphs in 394 CE. Chinese writing has been in use without a break for
-        more than 3,000 years.
+        more than 3,000 years, and today's characters descend from these signs.
 
-        Because characters stand for words, not sounds, people who pronounce
-        them quite differently can read the same text. That helped to hold China
-        together.
+        Each character stands for a word or part of a word, and most also hold
+        a clue to its sound. Speakers of very different kinds of Chinese learned
+        one shared written language, and that helped to hold China together.
       `,
     },
     {
@@ -465,13 +467,14 @@ export default {
       `,
       options: [
         { text: 'Fix an agreement so that it can be checked years later', correct: true },
-        { text: 'Carry an exact message to someone far away', correct: true },
+        { text: 'Let someone far away check that a messenger has changed nothing', correct: true },
         { text: 'Keep track of thousands of debts and deliveries', correct: true },
         { text: 'Preserve long poems and sacred texts over centuries', why: 'Trained memories did this superbly. The hymns of the Vedas in India were passed on word-perfect for many centuries before anyone wrote them down.' },
         { text: 'Teach a difficult skill such as navigation', why: 'The Polynesian navigators of lesson 1 learned whole star maps by heart, with no writing at all.' },
       ],
       explain: `
-        Writing is best at what memory is worst at: **exact detail, in bulk, across distance and time**. That is why states, traders and tax
+        A messenger can learn a message by heart, but only a written one lets the
+        receiver check it. Writing is best at what memory is worst at: **exact detail, in bulk, across distance and time**. That is why states, traders and tax
         collectors took to it first.
 
         Poetry, law, religion and science were kept alive by word of mouth long

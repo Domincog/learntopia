@@ -109,7 +109,7 @@ export default {
     {
       id: 'teach-anchors',
       type: 'info',
-      title: 'Four neighbours, six more places',
+      title: 'Four neighbours, five more places',
       text: [
         'Three big countries share the continent: **Canada** in the north, the **United States** between Canada and Mexico, and **Mexico** in the south, narrowing towards Central America. To the north-east lies **Greenland**, the largest island in the world, under a sheet of ice: a self-governing territory of Denmark.',
         '',
@@ -119,7 +119,7 @@ export default {
       ].join('\n'),
       figure: featuresMap(FEATURES.northAmerica, {
         view: 'northAmerica', names: MORE_ANCHORS,
-        pos: { Greenland: 'bottom', Alaska: 'bottom', 'the Arctic Archipelago': 'left', Florida: 'right', 'the Mississippi Delta': 'bottom', 'the Grand Canyon': 'left' },
+        pos: { Greenland: 'bottom', Alaska: 'left', 'the Arctic Archipelago': 'bottom', Florida: 'right', 'the Mississippi Delta': 'left', 'the Grand Canyon': 'left' },
         extra: { labels: [{ at: [-100, 39.5], text: 'United States', style: 'name' }, { at: [-104, 56], text: 'Canada', style: 'name' }, { at: [-102.5, 24], text: 'Mexico', style: 'name' }] },
       }),
     },
@@ -185,18 +185,16 @@ export default {
       type: 'info',
       title: 'Who named the land?',
       text: `
-        People have lived in North America for at least 15,000 years, in
-        hundreds of nations. About 1100, [**Cahokia**]{.orange}, a city of
-        great earth mounds beside the Mississippi, was the largest city
-        north of Mexico.
+        People have lived in North America for at least 15,000 years (see
+        *First Worlds*), in hundreds of nations. About 1100,
+        [**Cahokia**]{.orange} was the largest city north of Mexico: a city
+        of great earth mounds beside the Mississippi.
 
         Their descendants are here today, and their languages named the
         land:
 
         - *Mississippi* is "great river" in Ojibwe.
         - *Chicago* comes from a Miami-Illinois word for a wild onion.
-        - *Ottawa* is the name of an Algonquian-speaking people.
-        - *Dakota* means "allies" in the language of the Dakota people.
         - *Canada* itself comes from *kanata*, an Iroquoian word for
           "village".
       `,
@@ -205,10 +203,9 @@ export default {
         markers: [
           { at: [-90.06, 38.66], label: 'Cahokia', color: 'orange', shape: 'square', labelPos: 'left' },
           { at: cityAt('Chicago'), label: 'Chicago', color: 'blue', size: 's', labelPos: 'right' },
-          { at: cityAt('Ottawa'), label: 'Ottawa', color: 'blue', size: 's', labelPos: 'top' },
         ],
-        labels: [{ at: [-100.5, 44.3], text: 'Dakota', style: 'area' }, { at: [-100, 56], text: 'Canada', style: 'area' }],
-        alt: 'A map of the United States and southern Canada. The Mississippi River runs from north to south down the middle; Cahokia is marked beside it, about half-way along. Chicago, Ottawa, Dakota and Canada, all names from Indigenous languages, are written where they lie.',
+        labels: [{ at: [-100, 56], text: 'Canada', style: 'area' }],
+        alt: 'A map of the United States and southern Canada. The Mississippi River runs from north to south down the middle; Cahokia is marked beside it, about half-way along. Chicago and Canada, both names from Indigenous languages, are written where they lie.',
       },
     },
     {
@@ -217,13 +214,10 @@ export default {
       review: true,
       title: 'The first names on the map',
       text: `
-        People have lived in North America for at least 15,000 years (see
-        *First Worlds*), in hundreds of nations. They are here today: the
-        United States recognises more than 570 Native American nations, and
-        in Canada the First Nations, Inuit and Métis are about one person
-        in twenty.
+        The United States recognises more than 570 Native American nations
+        today, and in Canada the First Nations, Inuit and Métis are about
+        one person in twenty. Their languages named much of the land.
 
-        Their languages named the land.
         **Which of these place names come from Indigenous languages?**
       `,
       options: [
@@ -234,6 +228,7 @@ export default {
         { text: 'Los Angeles', why: 'That is Spanish: "the angels".' },
         { text: 'Vermont', why: 'That is French: "green mountain".' },
       ],
+      hints: ['Two of the six names came with European settlers: one is Spanish, the other French.'],
       explain: `
         *Mississippi* is "great river" in Ojibwe. *Chicago* comes from a
         Miami-Illinois word for a wild onion that grew there. *Ottawa* is
@@ -302,8 +297,9 @@ export default {
 
         From the nineteenth century, **tens of millions of immigrants**
         arrived: first from Europe, then from Asia, Latin America and
-        everywhere else. Today these are two of the most mixed societies on
-        Earth.
+        everywhere else. Today most people speak English, or French in
+        Québec. Christianity is still the largest faith, and about three
+        people in ten have no religion.
       `,
       figure: {
         type: 'bars', yMax: 30, yStep: 10, unit: '%', yLabel: 'people born in another country',
@@ -340,8 +336,8 @@ export default {
       solution: { picked: 'new-orleans' },
       hints: ['Follow the Mississippi down to the Gulf of Mexico.'],
       explain: `
-        **New Orleans.** Jazz, and the **blues** of the Mississippi Delta
-        just upriver, were made by African Americans, and from them grew
+        **New Orleans.** Jazz, and the **blues** of the cotton country far
+        up the river, were made by African Americans, and from them grew
         rock and roll, soul and, in New York in the 1970s, **hip-hop**:
         music now heard in every country.
 
@@ -497,7 +493,7 @@ export default {
     'North America is a bowl: Rockies in the west, Appalachians in the east, the Great Plains and the Mississippi between, the Canadian Shield and the Great Lakes to the north.',
     'The United States has 50 states (capital Washington, D.C.); Canada has 10 provinces and 3 territories (capital Ottawa). Three-quarters of Canadians live near the southern border.',
     'Indigenous nations were here first and are here still; half the states, and Canada itself, carry Indigenous names.',
-    'Spanish, French and English names mark three empires. Later arrivals, forced and free, made two of the most mixed societies on Earth.',
+    'Spanish, French and English names mark three empires. Later arrivals, forced and free, came from every part of the world.',
   ],
   next: 'That completes the World path. You began with a blank map in *The World at a Glance*, followed people out of Africa in *First Worlds*, along the trade routes of *Crossroads*, across the oceans in *One World* and through the upheavals of *The Modern World*, and you have now walked round the planet as it is today. Every place you can find has a story you can tell: keep both alive with your reviews.',
 };

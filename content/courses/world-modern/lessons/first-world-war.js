@@ -44,7 +44,8 @@ export default {
       title: 'Two shots in Sarajevo',
       text: `
         On 28 June 1914, in a provincial town of the Austro-Hungarian Empire, a 19-year-old
-        Bosnian Serb named Gavrilo Princip shot the heir to the throne and his wife.
+        Bosnian Serb named Gavrilo Princip shot the heir to the throne,
+        Archduke Franz Ferdinand, and his wife.
 
         Europe had six great powers: Austria-Hungary, Germany, Russia, France, Britain and Italy.
         **Six weeks later, how many of them were at war?**
@@ -125,13 +126,15 @@ export default {
         A month passed after the shots in Sarajevo. Then the alliances pulled the powers in,
         one after another.
 
-        - **28 July.** Austria-Hungary, backed by Germany, declared war on Serbia.
+        - **28 July.** Austria-Hungary, backed by Germany, declared war on Serbia, after
+          sending demands it expected Serbia to refuse.
         - **30 July.** Russia mobilised its army (called up its soldiers for war) to back Serbia.
         - **1 August.** Germany declared war on Russia.
         - **4 August.** Germany's only war plan was to knock out Russia's ally, France, first,
-          by marching through neutral Belgium. It invaded, and that brought in Britain.
+          by marching through neutral Belgium. It invaded. Britain had promised by treaty to
+          protect Belgium, and declared war.
 
-        Each government believed it was only standing by an ally, or striking before it was struck.
+        Each government told its people that it was only defending itself or an ally.
       `,
       figure: {
         type: 'world-map', view: [-9, 39, 42, 61], zoom: false, dots: false,
@@ -155,7 +158,7 @@ export default {
       review: true,
       title: 'Five weeks',
       text: `
-        Each government believed it was only standing by an ally, or striking before it was struck.
+        Each government told its people that it was only defending itself or an ally.
         **Put the steps to war in order.**
       `,
       items: inOrder(['sarajevo', 'austriaDeclares', 'russiaMobilises', 'germanyDeclares', 'belgiumInvaded']),
@@ -164,7 +167,8 @@ export default {
         Austria-Hungary, backed by Germany, attacked **Serbia**. **Russia** mobilised to protect
         Serbia. Germany's only war plan was to knock out Russia's ally **France** first, by marching
         through neutral **Belgium**, and that brought in **Britain**. Historians still argue about
-        how to share out the blame. The alliances turned one quarrel into everyone's war.
+        how to share out the blame. Alliances spread the quarrel, but governments still chose:
+        Italy, Germany's ally, stayed out in 1914.
       `,
     },
     {
@@ -174,9 +178,6 @@ export default {
       text: `
         Every army expected a short war of sweeping movement. Instead, by the end of 1914 both
         sides had dug in along a line 700 km long, from the North Sea to Switzerland.
-
-        An attack meant walking across open ground into barbed wire, machine guns and shellfire.
-        Railways rushed defenders to any gap faster than attackers could advance on foot.
         In this photograph from 1916 a sentry keeps watch while his comrades sleep.
 
         **Why could neither side break through for nearly four years?**
@@ -187,13 +188,14 @@ export default {
       }),
       columns: 1,
       options: [
-        { text: 'Machine guns, artillery and barbed wire made defending far easier than attacking', correct: true },
+        { text: 'The new weapons made defending easier than attacking', correct: true },
         { text: 'The generals refused to order attacks', why: 'They ordered them again and again. On the first day of the Battle of the Somme alone, about 19,000 British soldiers were killed.' },
-        { text: 'Both sides ran short of soldiers and shells', why: 'Factories and conscription supplied more of both every year. That is why the killing could go on so long.' },
+        { text: 'Both sides ran short of soldiers and shells', why: 'Both ran short at times, but attacks failed even with plenty of each. On the Somme a week of shelling came first, and the attackers were still cut down.' },
       ],
       explain: `
-        Industry had made killing efficient, and it favoured the defender. Poison gas (1915) and
-        tanks (1916) were invented to break the deadlock.
+        An attack meant walking across open ground into barbed wire, machine guns and shellfire,
+        and railways rushed defenders to any gap faster than attackers could advance on foot.
+        Poison gas (1915) and tanks (1916) were brought in to break the deadlock.
 
         So the soldiers lived below ground, as in the photograph, and the front barely moved.
       `,
@@ -214,7 +216,7 @@ export default {
       }),
       columns: 1,
       options: [
-        { text: 'The European powers drew their colonies into the fight', correct: true },
+        { text: 'Europe\'s colonies were drawn into it', correct: true },
         { text: 'India had declared war on Germany', why: 'India had no government of its own to do so. Britain declared war on its behalf, as it did for the whole empire.' },
         { text: 'The fighting had spread to India', why: 'There was no front in India. Its soldiers were shipped to France, East Africa and the Middle East.' },
       ],
@@ -309,9 +311,9 @@ export default {
       title: '1917: one power leaves, one arrives',
       text: 'Two events in one year decided the war. **Complete the account.**',
       template: `
-        In March 1917, after bread riots in the Russian capital, the [[kaiser|sultan|*tsar]] gave up his throne.
-        In November the [[Chartists|*Bolsheviks|Jacobins]], led by Lenin, seized power promising "peace, land and bread", and took Russia out of the war.
-        Meanwhile German submarines were sinking ships bound for Britain, and in April [[*the United States|Japan|Spain]] joined the Allies.
+        In March 1917 hungry crowds in the Russian capital brought down the [[kaiser|sultan|*tsar]].
+        In November Lenin's Bolsheviks seized power and made peace. As communists, they wanted factories and land to be run by [[the Church|*the state|their old owners]].
+        The Allies had lost one great power, but gained another: [[*the United States|Japan|Spain]], angered by German attacks on [[railways|*ships|colonies]].
       `,
       explain: `
         Russia's revolution created the world's first communist state, the Soviet Union, which
@@ -350,7 +352,7 @@ export default {
       type: 'info',
       title: 'Four thrones gone',
       text: `
-        By 1923 the four emperors of 1914 had all lost their thrones.
+        By 1923 all four imperial thrones of 1914 were gone.
 
         - **Germany.** The emperor fled, and a republic had to sign the **Treaty of Versailles**
           (1919). Germany accepted responsibility for the war, owed reparations (payments for
@@ -421,7 +423,8 @@ export default {
 
         The war changed societies as well as borders. Women had kept the factories and farms
         running, and won the vote in Britain (at first only from the age of 30), Germany and
-        Poland in 1918 and across the United States in 1920. New Zealand had led the way in 1893.
+        Poland in 1918 and in the United States in 1920, though most Black women in the American
+        South were kept from voting until the 1960s. New Zealand had led the way in 1893.
       `,
     },
     {
@@ -439,7 +442,7 @@ export default {
   ],
   recap: [
     'Alliances, an arms race, imperial rivalry and Balkan nationalism turned the **Sarajevo** assassination of 28 June 1914 into a general war within five weeks.',
-    'Industrial weapons favoured defence: **trenches**, and slaughter on a scale never seen. Colonies made it a **world** war.',
+    'Industrial weapons favoured defence: **trenches**, and attacks that cost huge numbers of lives for little ground. Colonies made it a **world** war.',
     'Some 9 to 10 million soldiers and millions of civilians died, among them the victims of the **Armenian genocide**. The fighting ended on **11 November 1918**.',
     'Four empires fell, new nations appeared in Europe, the Middle East went to Britain and France, and the **Treaty of Versailles** left grievances that fed the next war.',
   ],

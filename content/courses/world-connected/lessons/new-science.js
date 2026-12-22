@@ -203,14 +203,15 @@ export default {
         great care.
 
         His assistant **Johannes Kepler** tried to fit a circle to Tycho's
-        figures for Mars. The best circle missed them by a tiny amount: about a
-        quarter of the width of the full Moon. Kepler wrote that this small
-        gap pointed the way to a complete reform of astronomy.
+        figures for Mars. The best circle missed them by a tiny amount, eight
+        minutes of arc: about a quarter of the width of the full Moon. Kepler
+        wrote that this small gap pointed the way to a complete reform of
+        astronomy.
 
         **What did he do about it?**
       `,
       options: [
-        { text: 'He gave up circles, and after years of work found that the orbit is an ellipse, a slightly squashed circle', correct: true },
+        { text: 'He gave up circles and looked for another shape', correct: true },
         { text: 'He decided Tycho must have measured badly', why: 'He trusted the measurements more than his own theory. That was the new attitude.' },
         { text: 'He ignored such a small difference', why: 'An older astronomer might have. Kepler trusted Tycho\'s figures too much to let eight minutes of arc go.' },
         { text: 'He went back to Ptolemy\'s Earth-centred system', why: 'Ptolemy\'s circles fitted Tycho\'s data no better.' },
@@ -364,12 +365,10 @@ export default {
       type: 'interact',
       title: 'Looking closely at life',
       text: `
-        The same habit turned on living things. In 1543, the year of
-        Copernicus's book, Andreas Vesalius published an atlas of the human
-        body from his own dissections. William Harvey showed that the heart
-        pumps the blood round the body. In Delft the cloth merchant Antonie
-        van Leeuwenhoek ground tiny lenses and found "little animals" in a
-        drop of water.
+        The same habit turned on living things. **William Harvey** showed that
+        the heart pumps the blood round the body. In Delft the cloth merchant
+        **Antonie van Leeuwenhoek** ground tiny lenses and found "little
+        animals" in a drop of water.
 
         In 1699 the artist **Maria Sibylla Merian** sailed to Suriname, in
         South America, to paint insects from life. Here she shows one insect
@@ -399,11 +398,11 @@ export default {
       hints: ['It does not move or feed, and it hangs from the fruit like a small brown parcel.'],
       explain: `
         The brown case is the **chrysalis**, in which the caterpillar turns
-        into a butterfly. Many scholars still thought insects grew out of mud
-        or rotting meat. By drawing all three stages on the plant the
-        caterpillar eats, Merian showed that they are one animal with one
-        life. She learned much from Indigenous and enslaved African people in
-        Suriname, a sugar colony of the kind you will meet in the next lesson.
+        into a butterfly. Many people still thought insects grew out of mud
+        or rotting meat. By drawing all three stages together, Merian showed
+        that they are one animal with one life. She learned much from
+        Indigenous and enslaved African people in Suriname, a sugar colony of
+        the kind you will meet in the next lesson.
       `,
     },
     {
@@ -461,14 +460,14 @@ export default {
         creditLabel: 'Painting',
       }),
       options: [
-        { text: 'Women seem less rational only because they are denied education: teach girls as boys are taught', correct: true },
+        { text: 'Women seem less rational only because they are denied education', correct: true },
         { text: 'Women are wiser than men by nature and should govern', why: 'She argued for equality, not for reversing the ranking.' },
         { text: 'Reason is overrated; feeling matters more', why: 'She made her case in the name of reason.' },
         { text: 'Women should have their own separate laws', why: 'She wanted the same rights and the same schooling for both.' },
       ],
       explain: `
         Her book *A Vindication of the Rights of Woman* argued that reason has
-        no sex. Three years earlier **Olaudah Equiano**, who had been enslaved
+        no sex, and that girls should be taught as boys are. Three years earlier **Olaudah Equiano**, who had been enslaved
         as a child, published his life story and used the language of shared
         humanity against the slave trade. You will meet him in the next lesson.
       `,

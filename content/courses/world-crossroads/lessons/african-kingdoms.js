@@ -18,7 +18,7 @@ export default {
       mode: 'predict',
       title: 'Where the gold came from',
       text: `
-        In the 1300s the mints of Cairo, Venice and Florence were striking gold coins in huge numbers.
+        About 1300, the mints of Cairo, Venice and Florence were striking gold coins in huge numbers.
 
         **Where do you think the largest share of that gold was dug?**
       `,
@@ -26,10 +26,10 @@ export default {
         { text: 'West Africa', correct: true },
         { text: 'The Alps' },
         { text: 'India' },
-        { text: 'The Americas', why: 'Nobody in Europe or Africa knew the Americas existed yet.' },
+        { text: 'The Americas', why: 'No American gold reached Europe or Africa until after 1492.' },
       ],
       explain: `
-        **West Africa**, south of the Sahara. Its goldfields were the largest single source of gold for the whole Mediterranean world.
+        **West Africa**, south of the Sahara. Its goldfields were the largest single source of gold for the whole Mediterranean world, until big new mines opened in Hungary in the 1300s.
 
         This lesson asks where the wealth of Africa's kingdoms came from, and how they were tied to the rest of the world.
       `,
@@ -41,7 +41,7 @@ export default {
       text: `
         People who work in the heat need **salt**, and the savanna south of the Sahara has almost none. The desert has plenty: at Taghaza it was cut from the ground in slabs.
 
-        The savanna and the forest edge had **gold**, washed from rivers by thousands of small-scale miners. North Africa and Europe had almost none.
+        The savanna and the forest edge had **gold**, washed from rivers by thousands of small-scale miners. North Africa had almost none, and Europe had little until the 1300s.
 
         Once the **camel** was in common use in the Sahara (from about 300 CE), each side could reach the other. A crossing took about two months. Watch the caravan roads draw themselves.
 
@@ -75,10 +75,10 @@ export default {
         **So how did they become so rich?**
       `,
       options: [
-        { text: 'Their lands lay between the two, and they taxed and protected the trade', correct: true },
+        { text: 'They ruled the land between, and taxed the trade', correct: true },
         { text: 'They conquered North Africa and seized its treasure', why: 'No West African army crossed the desert. The traffic came to them.' },
         { text: 'They sold gold directly to Europe by ship', why: 'Sea trade down the Atlantic coast began only after 1440, with the Portuguese. Until then everything crossed the sand.' },
-        { text: 'They mined the salt themselves', why: 'Taghaza lay far out in the desert and was worked by desert peoples, not by the kings\' own subjects.' },
+        { text: 'They mined the salt themselves', why: 'Taghaza lay far out in the desert. The salt was dug by enslaved workers who belonged to a desert people, the Massufa, not to the kings.' },
       ],
       explain: `
         Their cities stood exactly where the camels had to hand over. Whoever kept that meeting place safe could tax everything that passed.
@@ -196,7 +196,7 @@ export default {
       solution: { pin: [-3, 16.8] },
       hints: ['The Niger makes an arch. Timbuktu is at the top of the arch.'],
       explain: `
-        Timbuktu stands just north of the top of the Niger's bend, in what is now Mali. Djenné, further up the river, was its twin in trade and scholarship. Their scholars wrote on law, astronomy, medicine and history, in Arabic and in African languages written with Arabic letters. Hundreds of thousands of their manuscripts survive in family libraries.
+        Timbuktu stands just north of the top of the Niger's bend, in what is now Mali. Its scholars wrote on law, astronomy, medicine and history, in Arabic and in African languages written with Arabic letters. Local families kept many of their manuscripts for centuries. In 2012, when armed rebels held the city, librarians smuggled most of them out to safety.
       `,
     },
     {
@@ -247,9 +247,9 @@ export default {
       text: `
         Much of Kilwa's gold came from a kingdom on the plateau far inland. Its capital, **Great Zimbabwe**, was built between about 1100 and 1450. This wall, up to 11 metres high and about 250 metres round, is of granite blocks fitted **without mortar**.
 
-        Many European colonists of the 1870s insisted that Africans could not have built it. Then archaeologists dug. Everything they found was of local African make and of the right age.
+        From the 1870s on, many Europeans insisted that Africans could not have built it. Then archaeologists dug. They found some Chinese pottery, glass beads and a coin from Kilwa. But the everyday pots and tools were of the kinds made by people of the region.
 
-        **So who built it?**
+        **Who does this evidence say built it?**
       `,
       figure: pic('great-zimbabwe', {
         alt: 'A high wall built of thousands of small, evenly laid stone blocks curves away to the right, several times the height of the doorway that pierces it. Through the doorway a second stone wall can be seen. There is no mortar between the stones.',
@@ -259,10 +259,10 @@ export default {
         { text: 'It was built by local Africans, ancestors of the Shona', correct: true },
         { text: 'It was built by Phoenician sailors', why: 'This was a favourite colonial theory. Nothing Phoenician has ever been found there, and the site is about 2,000 years too young.' },
         { text: 'It was the palace of the Queen of Sheba', why: 'Another colonial-era legend. The buildings date from about 1100 to 1450 CE, some two thousand years after her time.' },
-        { text: 'It was built by Arab merchants from the coast', why: 'Trade goods did arrive from the coast (Chinese pottery, glass beads and a coin from Kilwa were found there), but the building style and the everyday objects are local.' },
+        { text: 'It was built by Arab merchants from the coast', why: 'The Chinese pottery, the beads and the coin show that trade goods arrived from the coast. But the building style and the everyday objects are local.' },
       ],
       explain: `
-        The evidence in the ground, from pottery to tools, points one way: local builders. The archaeologist **Gertrude Caton-Thompson** proved it beyond reasonable doubt in 1929, as David Randall-MacIver had argued in 1905.
+        The everyday things in the ground, from pots to tools, point one way: local builders. The archaeologist **Gertrude Caton-Thompson** proved it beyond reasonable doubt in 1929, as David Randall-MacIver had argued in 1905.
 
         The white-minority government of Rhodesia went on denying it, and pressed museums and guidebooks to say otherwise, into the 1970s. At independence in 1980 the country renamed itself after the site: **Zimbabwe**, usually explained as "houses of stone".
       `,
@@ -274,7 +274,7 @@ export default {
       text: `
         The highlands of **Ethiopia** have been Christian since the 300s, when the kings of Aksum adopted the faith (you met Aksum in *First Worlds*).
 
-        About 1200, at a place now called **Lalibela** after the king said to have ordered them, eleven churches were made. This is one, the church of St George. The photographer is standing on the ground: the grass at the top of the picture is at the same level. And look at the walls: there is not a block or a joint in them.
+        At **Lalibela** stand eleven churches. The place is named after the king who is said to have ordered them about 1200, though some may be older. This one is the church of St George. The photographer is standing on the ground: the grass at the top of the picture is at the same level. And look at the walls: there is not a block or a joint in them.
 
         **How was it made?**
       `,
@@ -307,7 +307,7 @@ export default {
         caption: 'Crowned head from Ife, Nigeria, probably 1300s or early 1400s',
       }),
       options: [
-        { text: 'Ife had highly trained, full-time artists', correct: true },
+        { text: 'Ife had highly skilled artists with years of training', correct: true },
         { text: 'Someone there was rich enough to pay for costly metal and months of skilled work', correct: true },
         { text: 'Ife was linked to long-distance trade, since copper had to be brought from far away', correct: true },
         { text: 'It must have been made by visiting Greeks or Romans', why: 'That is what the first European to publish such heads claimed after visiting Ife in 1910: he imagined the lost Atlantis of Greek legend. They are Yoruba work, made many centuries after the Roman Empire.' },

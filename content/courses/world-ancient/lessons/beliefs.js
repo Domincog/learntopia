@@ -60,7 +60,7 @@ export default {
         - in **northern China**: the teachings of Confucius, and Daoism
         - among the **ancient Iranians**: Zoroastrianism, which follows the prophet Zarathustra and worships one supreme God, Ahura Mazda
         - in and around **Jerusalem**: Judaism, and later Christianity, which began among Jews
-        - in **Athens**: Greek philosophy, a way of seeking truth by argument
+        - in the **Greek cities**, above all Athens: philosophy, a way of seeking truth by argument
 
         They knew little or nothing of each other at first. Trade routes and
         empires would change that.
@@ -73,7 +73,7 @@ export default {
           { at: at('sarnath'), label: 'Hinduism, Buddhism', color: 'orange', labelPos: 'bottom' },
           { at: at('qufu'), label: 'Confucius, Daoism', color: 'red', labelPos: 'top' },
         ],
-        labels: [{ at: [58, 33.5], text: 'Zoroastrianism', style: 'area' }],
+        labels: [{ at: [62, 37.5], text: 'Zoroastrianism', style: 'area' }],
         alt: 'A map from Greece to China. Markers: Greek philosophy at Athens; Judaism and Christianity at Jerusalem; Hinduism and Buddhism on the Ganges plain in northern India; Confucius and Daoism in northern China. Zoroastrianism is written across Iran.',
       },
     },
@@ -337,12 +337,12 @@ export default {
         creditLabel: 'Manuscript',
       }),
       options: [
-        { text: 'Scribes copied the text with great care, generation after generation', correct: true },
+        { text: 'Scribes copied the text with great care', correct: true },
         { text: 'The text was written in the Middle Ages', why: 'The scroll proves the opposite: it is a thousand years older than the medieval copies.' },
         { text: 'Not one letter ever changed', why: 'There are more than two thousand small differences, mostly spellings and slips. What is striking is how small they are.' },
       ],
       explain: `
-        For a thousand years, by hand, the text was passed on with only small
+        For a thousand years, by hand, this book was passed on with only small
         changes. After the Romans destroyed the rebuilt Temple in 70 CE, Jewish
         life centred on the synagogue, the teacher (rabbi) and the study of the
         Torah, in communities scattered from Spain to Persia.
@@ -356,12 +356,13 @@ export default {
       type: 'info',
       title: 'Athens: seeking truth by argument',
       text: `
-        In Athens a different kind of teaching began: **philosophy**, "love
-        of wisdom". It tests every belief by argument and evidence.
+        Greek **philosophy**, "love of wisdom", tests every belief by argument
+        and evidence. It began in the 500s BCE in Miletus, a Greek city in what
+        is now Turkey. Athens became its centre.
 
         - **Socrates** wrote nothing. He asked questions: *What is justice?
           How do you know?* In 399 BCE an Athenian jury condemned him to death
-          for unsettling the young.
+          for disrespecting the city's gods and corrupting the young.
         - **Plato**, his pupil, founded a school, the Academy.
         - **Aristotle**, Plato's pupil, studied everything from logic to
           animals. Then he became tutor to a young prince of Macedon:
@@ -415,8 +416,8 @@ export default {
         sea lanes. In 313 the emperor Constantine made it legal; in 380 it
         became the empire's official religion.
 
-        Two kingdoms **outside** the empire adopted it in the same century: one
-        in the mountains of the Caucasus, between the Black Sea and the
+        Kingdoms **outside** the empire adopted it in the same century too. Two
+        are marked here: one in the mountains of the Caucasus, between the Black Sea and the
         Caspian Sea, and one in the highlands of East Africa. **Tap both.**
       `,
       widget: {

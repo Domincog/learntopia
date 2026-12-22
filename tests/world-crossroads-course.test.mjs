@@ -77,7 +77,7 @@ const EVENT_WORDS = {
   hagiasophia: /Hagia Sophia/, tang: /Tang/, hijra: /Hijra/, iberia: /Spain/, abbasids: /Abbasid/, baghdad: /Baghdad is founded/, lindisfarne: /Lindisfarne/,
   charlemagne: /Charlemagne/, algebra: /algebra/, diamondsutra: /Diamond Sutra/, song: /Song dynasty begins/, vinland: /Newfoundland/, genji: /Genji/,
   movabletype: /movable type/, schism: /Rome and Constantinople/, crusade: /First Crusade/, cahokia: /Cahokia/, fibonacci: /Fibonacci/, chinggis: /Chinggis/,
-  sundiata: /Sundiata/, baghdadfalls: /destroys Baghdad/, songfalls: /Kublai/, musa: /Mansa Musa/, tenochtitlan: /Tenochtitlan/, blackdeath: /Black Death/,
+  sundiata: /Sundiata/, baghdadfalls: /sacks Baghdad/, songfalls: /Kublai/, musa: /Mansa Musa/, tenochtitlan: /Tenochtitlan/, blackdeath: /Black Death/,
   ming: /Ming/, inca: /Inca/, hangul: /hangul/, constantinople: /Constantinople falls/, columbus: /Columbus/,
 };
 
@@ -501,7 +501,7 @@ test('islamic-world/scholars: the scholar marked right is the one the clue descr
 
 test('mongols/who: the person marked right is the one the clue describes', () => {
   const KEYS = {
-    'Chinggis Khan': /proclaimed their ruler in 1206/, 'Kublai Khan': /Dadu/, 'Hülegü': /destroyed Baghdad/, 'Marco Polo': /Venice/, 'Ibn Battuta': /Tangier/,
+    'Chinggis Khan': /proclaimed their ruler in 1206/, 'Kublai Khan': /Dadu/, 'Hülegü': /sacked Baghdad/, 'Marco Polo': /Venice/, 'Ibn Battuta': /Tangier/,
     'Rabban Sauma': /monk/, Timur: /from Samarkand/,
   };
   assert.deepEqual(H.MONGOL_AGE_PEOPLE.map((r) => r.name).sort(), Object.keys(KEYS).sort());
@@ -957,6 +957,7 @@ test('the credit shown under every picture is a clean name, and names the photog
 
 test('steps that deal with atrocity or mass death are marked tone: sober, and no others', () => {
   const SOBER = [
+    'silk-roads/teach-passengers',                                            // the slave trade along the Silk Roads
     'african-kingdoms/middlemen', 'african-kingdoms/teach-swahili', 'african-kingdoms/swahili',          // the trans-Saharan and Indian Ocean slave trades
     'medieval-europe/teach-crusades', 'medieval-europe/crusades',             // massacres of 1096 and 1099, the sack of 1204
     'mongols/rise', 'mongols/stopped', 'mongols/plague-path', 'mongols/teach-aftermath', 'mongols/plague-effects', 'mongols/after', 'mongols/who', 'mongols/verdict',
@@ -992,6 +993,26 @@ test('corrections made in review stay made', () => {
   assert.ok(/geugeu/.test(one('african-kingdoms', 'musa').explain));
   // Swahili: estimates of the number of speakers vary too widely for "well over 100 million"
   assert.ok(/estimates vary/.test(one('african-kingdoms', 'swahili').explain));
+  // the Norse had reached Newfoundland by 1021, so no screen may say that nobody in the Old World had seen or known of the Americas
+  for (const [lesson, id] of [['silk-roads', 'teach-passengers'], ['silk-roads', 'what-else'], ['african-kingdoms', 'hook']]) {
+    const s = one(lesson, id);
+    const words = [s.text, s.explain, ...(s.options || []).map((o) => o.why)].filter(Boolean).join(' ');
+    assert.ok(/America/.test(words) && !/seen the Americas|knew the Americas|had not met/.test(words), `${lesson}/${id}`);
+  }
+  // Arctic peoples went on crossing from Siberia, so "nobody crossed" is false
+  const apart = one('americas', 'apart').text;
+  assert.ok(/Inuit/.test(apart) && /Norse/.test(apart) && /Polynesian/.test(apart) && !/nobody crossed/.test(apart));
+  assert.ok(!lessons.americas.recap.some((line) => /without contact/.test(line)));
+  // 1054 is the usual date for a split that took centuries
+  for (const id of ['teach-two-churches', 'east-west']) assert.ok(/usual date/.test(one('medieval-europe', id).text), id);
+  // Baghdad was sacked in 1258 but rebuilt at once; Merv stayed in ruins
+  assert.ok(/left Merv in ruins, devastated Baghdad/.test(one('mongols', 'verdict').model));
+  // sugar cane was first farmed in New Guinea, which is in none of the continents of the sorting question
+  assert.ok(!one('americas', 'crops').items.some((it) => /sugar/i.test(it.text)));
+  // Hungary became a big gold producer in the 1300s
+  assert.ok(/About 1300/.test(one('african-kingdoms', 'hook').text) && /Hungary/.test(one('african-kingdoms', 'hook').explain));
+  // Song notes were known of in Europe long before the first European banknotes, which are not proven to descend from them
+  assert.ok(/1661/.test(one('song-china', 'money').explain) && !/descendant/.test(one('song-china', 'money').explain));
   // Hagia Sophia: 1453 + 481 = 1934, the year of the decree that made it a museum
   assert.ok(/1934/.test(one('medieval-europe', 'hagia-sophia').explain));
   // the March page of the Très Riches Heures was begun by the Limbourgs and finished a generation later
@@ -1120,7 +1141,7 @@ test('teach before you ask: each new screen comes before the step it serves, and
   before('african-kingdoms', 'gold-salt', 'middlemen'); before('african-kingdoms', 'gold-salt', 'musa'); shows('african-kingdoms', 'gold-salt', /Sahel.*Koumbi Saleh, Timbuktu, Gao/);
   before('african-kingdoms', 'teach-swahili', 'swahili'); shows('african-kingdoms', 'teach-swahili', /monsoon.*Bantu.*Arabic/);
   assert.equal(one('african-kingdoms', 'teach-swahili').figures[0].type, 'world-map');
-  shows('african-kingdoms', 'zimbabwe', /local African make and of the right age/); shows('african-kingdoms', 'lalibela', /not a block or a joint/);
+  shows('african-kingdoms', 'zimbabwe', /Chinese pottery.*everyday pots and tools.*made by people of the region/); shows('african-kingdoms', 'lalibela', /not a block or a joint/);
   before('african-kingdoms', 'teach-africa-map', 'find-site'); before('african-kingdoms', 'teach-africa-map', 'match-sites');
   has('african-kingdoms', 'teach-africa-map', H.AFRICA_SITES.map((r) => r.name));
   for (const it of one('african-kingdoms', 'two-doors').items) assert.ok(taughtAbove('african-kingdoms', 'two-doors').includes(it.text.replace(/^The salt mines of |, capital of .*$/g, '')), `two-doors: ${it.text}`);
@@ -1128,7 +1149,7 @@ test('teach before you ask: each new screen comes before the step it serves, and
   before('song-china', 'rice-canal', 'canal');
   before('song-china', 'teach-inventions', 'first-use'); has('song-china', 'teach-inventions', one('song-china', 'first-use').pairs.map((p) => p[0]));
   shows('song-china', 'teach-inventions', /wrapping and padding.*Buddhist prayers.*medicine for long life.*fortune-telling/);
-  shows('song-china', 'printing', /character stands for a whole word/);
+  shows('song-china', 'printing', /character stands for a word or part of a word/);
   before('song-china', 'teach-exams', 'exams'); shows('song-china', 'teach-exams', /numbered.*farmer's son.*Women could not.*few hundred/);
   before('song-china', 'teach-neighbours', 'find-city'); before('song-china', 'teach-neighbours', 'neighbours'); before('song-china', 'teach-neighbours', 'when');
   shows('song-china', 'teach-neighbours', /Goryeo.*Kaesong.*celadon.*Hangul.*1443.*Kyoto.*Kana.*Genji.*1010.*Murasaki Shikibu.*938.*Thang Long/);
@@ -1150,8 +1171,8 @@ test('teach before you ask: each new screen comes before the step it serves, and
   shows('americas', 'maya-fate', /several million people.*Mayan languages/); shows('americas', 'tenochtitlan', /causeways, raised roads of earth and stone/); shows('americas', 'north', /moved, mostly south and east/);
   assert.ok(one('americas', 'inca').widget.markers.some((m) => m.label === 'Cusco'), 'the map of the Inca state marks Cusco');
   before('americas', 'teach-toolkit', 'without'); shows('americas', 'teach-toolkit', /no iron.*No horses and no oxen.*llama.*wheel/);
-  before('americas', 'teach-crops', 'crops'); has('americas', 'teach-crops', ['Maize', 'Potatoes', 'Tomatoes', 'Cacao', 'Chilli peppers', 'Wheat', 'Rice', 'Sugar cane', 'Coffee', 'Nahuatl']);
-  assert.equal(one('americas', 'crops').items.length, 9);
+  before('americas', 'teach-crops', 'crops'); has('americas', 'teach-crops', ['Maize', 'Potatoes', 'Tomatoes', 'Cacao', 'Chilli peppers', 'Wheat', 'Rice', 'Coffee', 'Nahuatl']);
+  assert.equal(one('americas', 'crops').items.length, 8);
   before('americas', 'teach-peoples', 'find-site'); before('americas', 'teach-peoples', 'which-people');
 });
 
@@ -1178,7 +1199,7 @@ test('teach before you ask: everything a generated question can ask about has be
   for (const row of H.SCHOLARS) { assert.ok(row.brief && row.brief.length <= 64, `${row.name}: a short line for the table`); assert.ok(shownBy('islamic-world', 'teach-scholars').includes(`${row.name} | ${plain(row.brief)}`), `teach-scholars lists ${row.name}`); }
   for (const row of H.AFRICA_SITES) assert.ok(taughtAbove('african-kingdoms', 'match-sites').includes(row.name), `match-sites: ${row.name}`);
   for (const row of H.MONGOL_AGE_PEOPLE) assert.ok(shownAbove('mongols', 'who').includes(row.name.replace(/ Khan$/, '')), `mongols/who: ${row.name} has been introduced`);
-  assert.match(shownBy('mongols', 'khanates'), /Hülegü, who had destroyed Baghdad in 1258, founded the Ilkhanate/);
+  assert.match(shownBy('mongols', 'khanates'), /Hülegü, who had sacked Baghdad in 1258, founded the Ilkhanate/);
   const peoples = shownBy('americas', 'teach-peoples');
   for (const name of H.AMERICAN_PEOPLES) assert.ok(peoples.includes(name), `teach-peoples lists ${name}`);
   for (const re of [/Glyphs.*twenties.*zero/, /Tikal, Palenque and Copán/, /island in a lake.*chinampa/, /Nahuatl/, /40,000 km of roads.*relay runners/, /quipus/, /earth mounds beside the Mississippi/, /Mesa Verde.*Chaco Canyon/]) assert.match(peoples, re);

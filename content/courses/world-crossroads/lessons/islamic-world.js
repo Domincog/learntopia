@@ -169,7 +169,7 @@ export default {
         alt: 'A map showing the lands under the caliphs about 750 as one shaded area from Spain and Morocco across North Africa, Egypt, Arabia, Syria, Iraq and Iran to Central Asia and the Indus. Baghdad is marked on the Tigris near the middle, where the Tigris and the Euphrates run close together.',
       },
       options: [
-        { text: 'Two rivers, a road east and a short sail to the ocean meet there', correct: true },
+        { text: 'Trade routes by land and by water met there', correct: true },
         { text: 'It was the birthplace of Muhammad', why: 'That is Mecca, 1,400 km to the south.' },
         { text: 'It was the old capital of the caliphs', why: 'The earlier caliphs, the Umayyads, had ruled from Damascus. The Abbasids wanted a fresh start further east.' },
         { text: 'It stood on the Mediterranean coast', why: 'Baghdad is far inland, on the Tigris.' },
@@ -195,7 +195,7 @@ export default {
         type: 'timeline', from: 550, to: 1300, step: 150, mode: 'explore',
         spans: [
           { id: 'umayyad', from: 661, to: 750, label: 'Umayyad caliphs', color: 'gray', note: 'The Umayyad family ruled from **Damascus**. Under them the caliphs\' lands reached Spain and the Indus.' },
-          { id: 'abbasid', from: 750, to: 1258, label: 'Abbasid caliphs', color: 'green', note: 'The Abbasids ruled from **Baghdad**. Their real power shrank after about 900, but the city stayed a capital of learning until the Mongols destroyed it in 1258.' },
+          { id: 'abbasid', from: 750, to: 1258, label: 'Abbasid caliphs', color: 'green', note: 'The Abbasids ruled from **Baghdad**. Their real power shrank after about 900, but the city stayed a capital of learning until the Mongols sacked it in 1258.' },
           { id: 'andalus', from: 756, to: 1031, label: 'Umayyads of Córdoba', color: 'orange', note: 'A surviving Umayyad prince fled to Spain and founded a rival court at **Córdoba**, the capital of al-Andalus.' },
         ],
         events: [
@@ -215,7 +215,7 @@ export default {
       text: `
         About 820, in Baghdad, **Muhammad ibn Musa al-Khwarizmi** wrote a short handbook for solving the equations that come up in trade, land surveys and inheritance. Its title speaks of ***al-jabr***, "restoring": moving a term to the other side of an equation.
 
-        These are two pages of it. There is not one symbol: every equation is written out in words, and proved with a drawing of squares and rectangles, like those at the foot of each page. (If you have taken *Algebra Foundations*, you have done *al-jabr* on a balance.)
+        These are two pages of it. There is not one symbol: every equation is written out in words, and proved with a drawing.
 
         Latin translators could not manage his name and wrote it *Algoritmi*.
       `,
@@ -332,7 +332,7 @@ export default {
       explain: `
         The astrolabe was a Greek idea that scholars writing in Arabic turned into the pocket computer of the Middle Ages (roughly the years 500 to 1500): clock, calendar, star map and surveying tool in one. Prayer times and the direction of Mecca gave astronomy a daily use in every town.
 
-        European sailors later used a stripped-down version to find their latitude at sea. And most bright stars still carry the Arabic names from plates like this one.
+        European sailors later used a stripped-down version to find their latitude at sea. And many bright stars still carry the Arabic names from plates like this one.
       `,
     },
     {
@@ -344,7 +344,7 @@ export default {
 
         The **Hijra** of ${when('hijra')} opens the Islamic calendar. Within a century, in ${when('iberia')}, a Muslim army crosses from North Africa into Spain. The Abbasids found **Baghdad** in ${when('baghdad')}, and ${when('algebra')} al-Khwarizmi writes his algebra there.
 
-        Four centuries later, in ${when('fibonacci')}, Fibonacci's book teaches Italian merchants the new numerals. And in ${when('baghdadfalls')} a Mongol army destroys Baghdad and ends the rule of the Abbasid caliphs there. You will meet the Mongols in lesson 6.
+        Four centuries later, in ${when('fibonacci')}, Fibonacci's book teaches Italian merchants the new numerals. And in ${when('baghdadfalls')} a Mongol army sacks Baghdad (storms and plunders it) and ends the rule of the Abbasid caliphs there. You will meet the Mongols in lesson 6.
       `,
       figure: {
         type: 'timeline', from: 550, to: 1300, step: 150, mode: 'static', showYears: true,

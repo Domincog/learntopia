@@ -51,7 +51,7 @@ export default {
       type: 'info',
       title: 'Two worlds',
       text: `
-        People reached the Americas during the Ice Age (*First Worlds*). Then the seas rose, and for more than 10,000 years the two halves of humanity went their own ways. Apart from a short-lived Norse camp (lesson 5) and a meeting of Polynesian sailors with South Americans about 1200, nobody crossed.
+        People reached the Americas during the Ice Age (*First Worlds*). Then the seas rose, and for more than 10,000 years the two halves of humanity went almost entirely their own ways. In the far north small groups still crossed from Siberia, among them ancestors of the Inuit. The Norse camped briefly in Newfoundland (lesson 5), and Polynesian sailors met South Americans about 1200. None of this reached the cities of this lesson.
 
         Americans invented farming for themselves, with their own crops, and then cities, states and writing. By 500 CE the city of Teotihuacan, in central Mexico, already had about 100,000 people. The map shows three of the regions where cities grew.
       `,
@@ -117,7 +117,7 @@ export default {
         **So what happened to the Maya?**
       `,
       options: [
-        { text: 'Many southern cities were abandoned, but the Maya people carried on and are still there', correct: true },
+        { text: 'They left the southern cities, but did not die out', correct: true },
         { text: 'They vanished, and nobody knows where they went', why: 'A popular mystery, but nobody vanished. People moved away from failing cities, many of them north into Yucatán.' },
         { text: 'They were conquered by the Aztecs', why: 'The Aztec empire rose five centuries later, far to the west.' },
         { text: 'They were wiped out by a single earthquake', why: 'The cities emptied one by one over more than a century, not in a day.' },
@@ -138,7 +138,7 @@ export default {
 
         This map was printed in Germany in 1524, based (it is thought) on a drawing sent home by the Spanish commander.
 
-        Three **causeways**, raised roads of earth and stone several kilometres long, tied the island city to the shore. **Tap one of them.**
+        Three **causeways**, raised roads of earth and stone several kilometres long, tied the island city to the shore. **Tap the ring that marks one of them.**
       `,
       widget: pic('tenochtitlan-map', {
         alt: 'A hand-coloured woodcut map, nearly round. A city of small red-roofed houses fills an island in a blue lake. In the middle of the city is a large walled square with temples. Straight roads run from the city across the water to towns on the green shore all around, and small boats dot the lake.',
@@ -198,7 +198,7 @@ export default {
       text: `
         The Inca ran their state without writing as the rest of this course has known it: no glyphs, no alphabet.
 
-        About a thousand objects like this one survive.
+        More than a thousand objects like this one survive.
 
         **What do you think it was for?**
       `,
@@ -240,7 +240,7 @@ export default {
       type: 'multi',
       title: 'Built without',
       text: `
-        This is **Machu Picchu**, a royal estate built in the mid-1400s. Its walls are of stone blocks cut to fit each other so closely that they need no mortar, and they have ridden out five centuries of earthquakes.
+        This is **Machu Picchu**, a royal estate built in the mid-1400s. Its finest walls are of stone blocks cut to fit each other so closely that they need no mortar, and they have ridden out five centuries of earthquakes.
 
         **Which of these did its builders do without?** Choose every one.
       `,
@@ -278,7 +278,7 @@ export default {
         caption: 'Cliff Palace, Mesa Verde, Colorado, built in the 1200s',
       }),
       options: [
-        { text: 'The Pueblo peoples of the south-western United States', correct: true },
+        { text: 'The Pueblo peoples of the region today', correct: true },
         { text: 'Nobody: they disappeared without trace', why: 'They moved, mostly south and east to places with more reliable water. Their descendants say so, and so does the archaeology.' },
         { text: 'The Aztecs', why: 'The Mexica built their empire about 2,000 km to the south, two centuries later.' },
         { text: 'The Inuit', why: 'The Inuit are peoples of the Arctic, thousands of kilometres to the north.' },
@@ -297,7 +297,7 @@ export default {
         American farmers bred their own crops from wild plants. In 1491 nobody in Europe, Africa or Asia had ever tasted them.
 
         - **First farmed in the Americas:** maize (corn), potatoes (from the Andes), tomatoes, chilli peppers, and cacao, the bean of chocolate.
-        - **First farmed in Africa, Europe or Asia:** wheat, rice, sugar cane (from New Guinea and South-east Asia) and coffee (from Ethiopia and Yemen).
+        - **First farmed in Africa, Europe or Asia:** wheat, rice, and coffee, which comes from Ethiopia and Yemen.
 
         The words came with the plants: *tomato*, *chocolate*, *avocado* and *chilli* are from **Nahuatl**, the language of the Mexica, which more than a million people still speak.
       `,
@@ -321,13 +321,10 @@ export default {
         { text: 'Chilli peppers', bucket: 0, why: 'Chillies reached India, Thailand and China only after 1492.' },
         { text: 'Wheat', bucket: 1 },
         { text: 'Rice', bucket: 1 },
-        { text: 'Sugar cane', bucket: 1, why: 'Sugar cane comes from New Guinea and South-east Asia. Its later history in the Americas is a grim one, told in *One World*.' },
         { text: 'Coffee', bucket: 1, why: 'Coffee comes from Ethiopia and Yemen.' },
       ],
       explain: `
         Maize, potatoes, tomatoes, cacao and chillies are all American, and so are beans, squash, peanuts, vanilla and cassava. Today maize and potatoes are among the most important food crops on Earth.
-
-        The words came with the plants: *tomato*, *chocolate*, *avocado* and *chilli* are from Nahuatl, the language of the Mexica, which more than a million people still speak.
       `,
     },
     {
@@ -408,7 +405,7 @@ export default {
     },
   ],
   recap: [
-    'The Americas developed for more than 10,000 years without contact with Afro-Eurasia, and still produced farming, cities, states and writing.',
+    'The Americas developed for more than 10,000 years with almost no contact with Afro-Eurasia, and still produced farming, cities, states and writing.',
     'The Maya wrote in glyphs and counted in twenties with a zero. Their southern cities emptied about 800 to 900, but several million Maya live there today.',
     'Tenochtitlan (founded about 1325) was an island city of perhaps 200,000. The Inca (from about 1438) ruled the Andes with roads, runners and knotted quipus.',
     'American farmers gave the world maize, potatoes, tomatoes, cacao and chillies.',

@@ -344,7 +344,7 @@ export default {
         **What was their objection?**
       `,
       options: [
-        { text: 'The Earth is far bigger than he claims, so Asia is much too far away', correct: true },
+        { text: 'The Earth is bigger than he thinks: Asia is much too far away', correct: true },
         { text: 'The Earth is flat, and he would sail off the edge', why: 'A famous myth. Educated Europeans had known for some 1,800 years that the Earth is a sphere (Eratosthenes even measured it, as you saw in *First Worlds*). The story of flat-Earth scholars was made popular in the 1800s.' },
         { text: 'No ship could survive weeks out of sight of land', why: 'Portuguese crews had been doing exactly that for decades on the *volta do mar*.' },
         { text: 'Nobody in Europe wanted Asian goods', why: 'They wanted them badly: that was the whole point of da Gama\'s voyage too.' },
@@ -507,10 +507,10 @@ export default {
         together. **Which explanation fits the evidence best?**
       `,
       options: [
-        { text: 'China had little to gain and one court could end the voyages; Europe\'s rival kingdoms had much to gain, and a captain refused by one king could ask another', correct: true },
-        { text: 'Chinese ships could not cross open ocean', why: 'They crossed the Indian Ocean seven times, to Arabia and Africa.' },
-        { text: 'Chinese sailors had no compass', why: 'The magnetic compass was a Chinese invention, used at sea since about the eleventh century.' },
-        { text: 'Europeans were simply braver and more curious', why: 'Curiosity was everywhere. What differed was who paid, and what they hoped to gain.' },
+        { text: 'One Chinese court could stop the voyages; Europe\'s rival kings each had much to gain', correct: true },
+        { text: 'Chinese ships were built for rivers and could not cross open ocean', why: 'They crossed the Indian Ocean on all seven voyages, and the later ones reached Arabia and Africa.' },
+        { text: 'Chinese sailors had no compass, so they had to keep the coast in sight', why: 'The magnetic compass was a Chinese invention, used at sea since about the eleventh century.' },
+        { text: 'Europeans were simply braver and more curious, so they kept going', why: 'Curiosity was everywhere. What differed was who paid, and what they hoped to gain.' },
       ],
       explain: `
         China was the rich centre of the trade: the world came to it. When one

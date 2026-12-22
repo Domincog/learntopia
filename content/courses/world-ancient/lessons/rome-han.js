@@ -38,7 +38,7 @@ const STATES = [
   { place: 'pataliputra', own: 'the heart of the Maurya and Gupta empires', ask: '**Pataliputra**, capital of the Maurya and Gupta empires', hint: 'it stood on the River Ganges.', about: 'Pataliputra is today\'s Patna, on the Ganges in **India**.' },
   { place: 'meroe', own: 'the land of ancient Kush', ask: '**Meroë**, the capital of Kush, with its fields of small, steep pyramids', hint: 'Kush lay on the Nile, upstream from Egypt.', about: 'Meroë stood beside the Nile in what is now **Sudan**, which has more pyramids than Egypt.' },
   { place: 'aksum', own: 'where the city of Aksum stands', ask: 'the city of **Aksum**, with its tall stone pillars', hint: 'it lies in the highlands at the southern end of the Red Sea.', about: 'the city of Aksum is in northern **Ethiopia**; its kingdom also took in what is now Eritrea.' },
-  { place: 'ctesiphon', own: 'where the Parthian kings had their capital', ask: '**Ctesiphon**, the Parthian capital on the River Tigris', hint: 'look between the Tigris and the Euphrates.', about: 'Ctesiphon stood on the Tigris, near modern Baghdad in **Iraq**.' },
+  { place: 'ctesiphon', own: 'where the Parthian kings had their capital', ask: '**Ctesiphon**, the Parthian capital on the River Tigris', hint: 'follow the Tigris down towards the Persian Gulf.', about: 'Ctesiphon stood on the Tigris, near modern Baghdad in **Iraq**.' },
 ];
 
 export default {
@@ -95,7 +95,7 @@ export default {
         type: 'world-map', view: [-12, 8, 132, 58], zoom: false,
         areas: [
           { polygon: ROME, color: 'red', label: 'Roman Empire', labelAt: [3, 45.5] },
-          { polygon: HAN, color: 'teal', label: 'Han Empire', labelAt: [112, 25.5] },
+          { polygon: HAN, color: 'teal', label: 'Han Empire', labelAt: [112, 20.5] },
         ],
         markers: [mark('rome', { labelPos: 'bottom' }), mark('changan', { label: 'Chang\'an', labelPos: 'bottom' }), mark('luoyang', { labelPos: 'top' })],
         labels: [{ at: [55, 33], text: 'Parthians', style: 'area' }, { at: [70, 35.5], text: 'Kushans', style: 'area' }],
@@ -223,18 +223,18 @@ export default {
       title: 'An empire run on reports',
       text: `
         At first a Han official wrote his reports on strips of bamboo, tied
-        together: a long text made a cartload.
+        together: a long text made a cartload. Then Han craftsmen began to make
+        **paper**.
 
-        **What did Han craftsmen invent that changed this?**
+        **Why did it suit an empire run on reports so well?**
       `,
       options: [
-        { text: 'Paper', correct: true },
-        { text: 'The printing press', why: 'Printing from carved woodblocks came some 500 years after the Han. You will meet it in *Crossroads*.' },
-        { text: 'Papyrus', why: 'Papyrus is an Egyptian reed, used around the Mediterranean. It was never made in China.' },
-        { text: 'Parchment', why: 'Parchment, made from animal skin, was used around the Mediterranean, not in China.' },
+        { text: 'It was light to carry and cheap to make', correct: true },
+        { text: 'Clerks could print many copies of a report', why: 'Han officials wrote every copy by hand. Printing from carved woodblocks came some 500 years after the Han. You will meet it in *Crossroads*.' },
+        { text: 'It was made of silk, fit for an emperor to read', why: 'Some Chinese texts were written on silk, but silk was far too dear for everyday reports. Paper was made from hemp, bark and old rags.' },
       ],
       explain: `
-        **Paper.** Scraps survive from before 100 BCE, and in 105 CE the court
+        Scraps of paper survive from before 100 BCE, and in 105 CE the court
         official Cai Lun presented an improved method to the emperor.
 
         Light and cheap, paper suited a state run by scholars. Among them was
@@ -269,9 +269,12 @@ export default {
         kilometres so that the water kept flowing downhill all the way.
 
         Rome bound its empire with engineering: 80,000 km of paved roads,
-        harbours, aqueducts, and concrete domes such as the Pantheon in Rome,
-        still standing after 1,900 years. Its other lasting structure was
+        aqueducts, and concrete domes such as the Pantheon in Rome,
+        still standing after 1,900 years. It also bound it with
         **law**: written, public, and argued over by trained lawyers.
+
+        It lived by slavery too. Perhaps 10 to 20% of the empire's people were
+        enslaved, many of them captured in its wars or born to enslaved mothers.
       `,
     },
     {
@@ -360,10 +363,10 @@ export default {
           { points: SEA_INDIA, color: 'blue', dashed: true, label: 'Sea routes' },
         ],
         markers: [
-          mark('rome', { labelPos: 'top' }), mark('antioch', { labelPos: 'top' }), mark('ctesiphon', { labelPos: 'bottom' }), mark('merv', { labelPos: 'top' }),
+          mark('rome', { labelPos: 'top' }), mark('antioch', { labelPos: 'top' }), mark('ctesiphon', { labelPos: 'left' }), mark('merv', { labelPos: 'top' }),
           mark('dunhuang', { labelPos: 'top' }), mark('changan', { label: 'Chang\'an', labelPos: 'bottom' }),
         ],
-        labels: [{ at: [55, 31.5], text: 'Parthians', style: 'area' }, { at: [71, 33], text: 'Kushans', style: 'area' }],
+        labels: [{ at: [56, 29.5], text: 'Parthians', style: 'area' }, { at: [76, 35.5], text: 'Kushans', style: 'area' }],
         alt: 'A map from Italy to China. An orange caravan route runs from Chang\'an through Dunhuang, round the desert to Central Asia, through Merv and Parthian Iran, past the Parthian capital Ctesiphon on the Tigris, to Antioch on the Mediterranean. Dashed blue sea routes continue from Antioch to Rome, and from Egypt down the Red Sea and across the ocean to southern India.',
       },
       options: [
@@ -389,17 +392,14 @@ export default {
       text: `
         Rome and Han were the largest states of their age, not the only great ones.
 
-        - **India.** The Maurya emperors united most of the Indian
-          subcontinent (the great wedge of land south of the Himalaya) in the
-          third century BCE, the 200s BCE, ruling from Pataliputra on the Ganges. Under the
-          Guptas, from about 320 CE, and after them, Indian mathematicians
-          developed the way of writing numbers that the whole world uses now:
-          ten digits, one of them a zero.
-        - **Kush**, on the Nile in what is now Sudan, with its capital at
-          Meroë, smelted iron, wrote in its own script and built more
-          pyramids than Egypt. About 25 BCE its queen
-          **Amanirenas** fought the Romans in Egypt and won a peace that lasted
-          three centuries.
+        - **India.** By about 250 BCE the **Maurya** emperors ruled most of the
+          Indian subcontinent (the great wedge of land south of the Himalaya)
+          from Pataliputra on the Ganges. The **Gupta** empire followed there
+          from about 320 CE. The ten digits we all use, zero among them, come
+          from India.
+        - **Kush**, on the Nile in what is now Sudan, had its capital at Meroë
+          and built more pyramids than Egypt. About 25 BCE its queen
+          **Amanirenas** fought the Romans in Egypt and won a lasting peace.
         - **Aksum**, in Ethiopia and Eritrea, struck gold coins and grew rich on
           the sea trade between Rome and India.
       `,
@@ -431,8 +431,8 @@ export default {
       gen: (rng) => countryQuiz(rng, STATES, {
         view: [-12, 2, 125, 55],
         pickable: ['IT', 'CN', 'IN', 'SD', 'ET', 'IQ', 'EG', 'IR', 'TR', 'SA', 'PK', 'KZ', 'LY', 'DZ', 'FR', 'ES', 'MN', 'AF', 'GR'],
-        alt: 'A map of Europe, northern Africa and Asia without country names. Four rivers are drawn and named: the Nile, the Tigris, the Euphrates and the Ganges.',
-        extra: { rivers: ['Nile', 'Tigris', 'Euphrates', 'Ganges'] },
+        alt: 'A map of Europe, northern Africa and Asia without country names. Three rivers are drawn and named: the Nile, the Tigris and the Ganges.',
+        extra: { rivers: ['Nile', 'Tigris', 'Ganges'] },
       }),
     },
     {
@@ -446,7 +446,7 @@ export default {
         empire. People went on speaking it, and it slowly changed into
         Spanish, Portuguese, French, Italian and Romanian: the **Romance**
         languages. German and English are not among them: they are Germanic
-        languages. Nor is Greek, which is older than Latin and stayed the
+        languages. Nor is Greek, a separate language that stayed the
         speech of the eastern half.
 
         In China the shared script and the Confucian schooling of officials
@@ -457,7 +457,7 @@ export default {
         regions: [{ ids: ['PT', 'ES', 'FR', 'IT', 'RO'], color: 'orange', label: 'Portuguese, Spanish, French, Italian and Romanian are spoken here', mainBodyOnly: true }],
         dim: false,
         areas: [{ polygon: ROME, color: 'red', label: 'Roman Empire, 117 CE (roughly)', labelOn: 'legend' }],
-        labels: ['PT', 'ES', 'FR', 'IT', 'RO', 'DE', 'GB', 'GR'],
+        labels: ['ES', 'FR', 'IT', 'RO', 'DE', 'GB', 'GR'],
         alt: 'A map of Europe and the Mediterranean with the Roman Empire of 117 CE outlined. Portugal, Spain, France, Italy and Romania, all inside the outline, are coloured: Romance languages are spoken there. Most of Germany lies outside the outline. Britain and Greece lie inside it but are not coloured.',
       },
     },
@@ -477,7 +477,7 @@ export default {
         **What was the great difference in what came afterwards?**
       `,
       options: [
-        { text: 'China was reunited as one empire, again and again; western Europe never was', correct: true },
+        { text: 'China became one empire again; western Europe never did', correct: true },
         { text: 'Roman civilisation vanished without trace', why: 'Latin, Roman law and Christianity all lived on, and the eastern half of the empire, ruled from Constantinople, lasted almost another thousand years.' },
         { text: 'China gave up its writing and its Confucian learning', why: 'It kept both through centuries of division. That shared script and schooling made reunion easier.' },
       ],
@@ -508,7 +508,7 @@ export default {
         { text: 'Romanian', correct: true },
         { text: 'German', why: 'German is a Germanic language. Most German-speaking lands lay beyond the Roman frontier on the Rhine and Danube.' },
         { text: 'English', why: 'English is Germanic at its core, though more than half its vocabulary was borrowed from Latin and French.' },
-        { text: 'Greek', why: 'Greek is older than Latin, and the eastern half of the empire went on speaking it.' },
+        { text: 'Greek', why: 'Greek is a language of its own, not a child of Latin. The eastern half of the empire went on speaking it.' },
       ],
       explain: `
         Spanish, Portuguese, French, Italian and Romanian are the **Romance**

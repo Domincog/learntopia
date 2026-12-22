@@ -29,17 +29,12 @@ const NIGHT_SPOTS = [
   nightSpot('china', [116, 33], 13, 'Eastern China', 'a dense patch of lights in eastern Asia'),
 ];
 const the = (code) => (['NL', 'PH', 'GB', 'US'].includes(code) ? 'the ' : '');
-// Where each country's name goes on the small map of "dense-sparse", so that neighbours do not sit on each other.
-const COUNTRY_LABEL_POS = {
-  NL: 'top', GB: 'left', DE: 'right', NO: 'left', FI: 'right', IS: 'left', IN: 'bottom', PK: 'left', BD: 'right', KR: 'top', JP: 'right', PH: 'right', VN: 'bottom',
-  MN: 'top', KZ: 'left', RU: 'top', NA: 'left', BW: 'right', DZ: 'left', LY: 'right', NG: 'bottom', SA: 'right', BO: 'left', BR: 'right', AR: 'right', CA: 'top', AU: 'bottom',
-};
 // Megacities by map: seven in South and East Asia, ten elsewhere.
 const ASIAN_MEGACITIES = MEGACITIES.filter((c) => c.at[0] > 60);
 const OTHER_MEGACITIES = MEGACITIES.filter((c) => c.at[0] <= 60);
 const CITY_LABEL_POS = {
   Tokyo: 'right', Delhi: 'top', Shanghai: 'right', Jakarta: 'bottom', Dhaka: 'bottom', Karachi: 'left', Manila: 'right',
-  Cairo: 'bottom', Lagos: 'left', Kinshasa: 'right', Istanbul: 'left', Moscow: 'right', 'São Paulo': 'right', 'Buenos Aires': 'left', 'Mexico City': 'bottom', 'New York': 'right', 'Los Angeles': 'left',
+  Cairo: 'bottom', Lagos: 'left', Kinshasa: 'right', Istanbul: 'right', Moscow: 'right', 'São Paulo': 'right', 'Buenos Aires': 'left', 'Mexico City': 'bottom', 'New York': 'top', 'Los Angeles': 'left',
 };
 
 export default {
@@ -131,7 +126,7 @@ export default {
         creditLabel: 'Image',
       }),
       options: [
-        { text: 'People in North Korea have far less electricity, not that nobody lives there', correct: true },
+        { text: 'North Korea has far less electricity', correct: true },
         { text: 'Almost nobody lives in North Korea', why: 'About 26 million people live there: half as many as in South Korea.' },
         { text: 'That part of the peninsula is under the sea', why: 'It is land. The coastline is simply invisible without lights.' },
         { text: 'Clouds were covering the north', why: 'The picture was made from cloud-free nights. The darkness is real.' },
@@ -139,7 +134,7 @@ export default {
       explain: `
         Night lights show people **and** wealth. North Korea is dark because very little electric light is used there; the single bright point is the capital, Pyongyang.
 
-        For the same reason the picture of the whole Earth understates Africa and India, where many people still live with little electric light, and overstates rich countries. Evidence always needs a second look.
+        For the same reason the picture of the whole Earth understates Africa, where hundreds of millions of people still have no electricity, and overstates rich countries. Evidence always needs a second look.
       `,
     },
     {
@@ -284,9 +279,10 @@ export default {
           text: `The map shows four countries. Think of the crowded and the empty regions you have met. Which of these countries is the **${wantCrowded ? 'most densely populated' : 'most thinly populated'}**: the one with the ${wantCrowded ? 'most' : 'fewest'} people for each square kilometre of land?`,
           // The map supplies where the four countries are; the step asks the learner to reason from what makes a region crowded or empty.
           figure: {
-            type: 'world-map', zoom: false, legend: false,
+            type: 'world-map', legend: false,
             regions: [{ ids: [right, ...wrong], color: 'red' }],
-            markers: [right, ...wrong].sort().map((code) => ({ at: countryInfo(code).center, label: countryName(code), color: 'red', size: 's', labelPos: COUNTRY_LABEL_POS[code] })),
+            // No labelPos: the map finds each name a free side, so that no two names sit on each other.
+            markers: [right, ...wrong].sort().map((code) => ({ at: countryInfo(code).center, label: countryName(code), color: 'red', size: 's' })),
             alt: `A world map with four countries marked and named: ${listText([right, ...wrong].map(countryName).sort())}.`,
           },
           options: [

@@ -233,7 +233,7 @@ export default {
         { text: `${SEA.name} is warmer all year round`, why: `Only in winter. In July ${INLAND.name} is about ${INLAND.jul - SEA.jul}°C warmer.` },
       ],
       explain: `
-        ${SEA.name} swings ${SEA.jul - SEA.jan}°C between January and July; ${INLAND.name} swings ${INLAND.jul - INLAND.jan}°C. Water warms up and cools down far more slowly than land, so the sea keeps its coasts mild in winter and cool in summer.
+        ${SEA.name} swings ${SEA.jul - SEA.jan}°C between January and July; ${INLAND.name} swings ${INLAND.jul - INLAND.jan}°C. Water warms up and cools down far more slowly than land, so where the wind blows in from the sea, coasts stay mild in winter and cool in summer.
 
         Far from the sea, in the heart of a continent, summers are hot and winters brutal.
       `,
@@ -343,7 +343,9 @@ export default {
       labels: ['Spring', 'Winter'],
       hints: ['The rains arrive at the coast first, then spread inland.', 'The heat comes before the rain: it is the hot land that pulls the wet air in.'],
       explain: `
-        The rains normally reach the south-west coast of India around the start of June and cover the country within about five weeks. India gets about three-quarters of its whole year's rain between June and September, and the harvest of more than a billion people depends on it.
+        April and May bake. The rains normally reach the south-west coast around the start of June and cover the country within about five weeks. In October the winds turn, and from December to February they blow cool and dry from the land.
+
+        India gets about three-quarters of its whole year's rain between June and September, and the harvest of more than a billion people depends on it.
 
         Sailors learned to ride these winds across the Indian Ocean and back. You will meet them in *Crossroads*.
       `,
@@ -464,7 +466,11 @@ export default {
       items: TRANSECT.filter((b) => b.id !== 'ice').map((b) => `${b.short}: ${b.sketch.split(':')[0]}`),
       labels: ['At the Equator', 'In the Arctic'],
       hints: ['Start hot and wet. The dry belt of sinking air comes at about 20° to 30° N.', 'In the far north: forest first, then the treeless tundra.'],
-      explain: 'Rainforest under the rising air of the Equator; savanna where the rains become seasonal; desert under the sinking air; Mediterranean scrub; temperate forest; the conifers of the taiga; and at last the treeless tundra. Latitude draws the belts; height, the sea, currents and winds bend them.',
+      explain: `
+        Rainforest where the air rises, desert where it sinks, treeless tundra where the Sun stands low. Latitude draws the belts; height, the sea, currents and winds bend them.
+
+        The belts are not fixed. The world is about 1.4°C warmer than in the late 1800s, mainly because of gases from burning coal, oil and gas, and the belts have begun to shift towards the poles. *The Modern World* takes up that story.
+      `,
     },
   ],
   recap: [

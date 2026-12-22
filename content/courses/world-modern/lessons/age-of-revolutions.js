@@ -61,8 +61,8 @@ export default {
         Two things met. **Ideas**: the Enlightenment claim, from *One World*, that governments exist
         to protect people's rights. And **grievances**: taxes, debts and distant rulers.
 
-        A **revolution** is the overthrow of a government by its own people, and each one set
-        off another. Britain taxed its colonists to pay for a war: **1776**. France went bankrupt
+        A **revolution** is the overthrow of a government by its own people, and one helped to
+        set off another. Britain taxed its colonists to pay for a war: **1776**. France went bankrupt
         helping the Americans: **1789**. News from Paris reached the enslaved of Saint-Domingue:
         **1791**. Napoleon, the general who had taken power in France, seized Spain in 1808, and
         its American colonies were left without a king: **1810**.
@@ -261,8 +261,7 @@ export default {
         ablest general, **Toussaint Louverture**, had been born in slavery. On 1 January **1804**
         the colony declared its independence under a new name: **Haiti**.
 
-        It was the second independent state in the Americas, after the United States. Nowhere
-        else have enslaved people freed themselves and founded a country.
+        It was the second independent state in the Americas, after the United States.
       `,
       figure: {
         type: 'world-map', view: [-86, 16, -64, 24], zoom: false, dots: false,
@@ -293,7 +292,7 @@ export default {
       }),
       columns: 1,
       options: [
-        { text: 'It is the only revolt of enslaved people that founded a state', correct: true },
+        { text: 'Enslaved people freed themselves and founded a state', correct: true },
         { text: 'It created the first republic in the Americas', why: 'The United States was a republic first. Haiti was the second independent state in the Americas.' },
         { text: 'It ended slavery throughout the Americas', why: 'It terrified slave owners everywhere and inspired the enslaved, but slavery lasted until 1865 in the United States and 1888 in Brazil.' },
       ],
@@ -371,7 +370,10 @@ export default {
       id: 'brazil',
       type: 'fill',
       title: 'Brazil takes another road',
-      text: 'Portugal\'s colony became independent with hardly a battle. **Complete the story.**',
+      text: `
+        Portugal's colony broke away with far less fighting than Spain's, though Portuguese troops
+        held out in the north-east until 1823. **Complete the story.**
+      `,
       template: `
         In 1807 the Portuguese royal family fled Napoleon's army and moved its court to [[*Rio de Janeiro|Lima|Buenos Aires]].
         When the king went home, his [[general|bishop|*son]] Pedro stayed, and in 1822 declared Brazil independent.
@@ -387,12 +389,12 @@ export default {
       id: 'order',
       type: 'order',
       review: true,
-      text: 'Each of these helped to cause the next. **Put them in order, earliest first.**',
+      text: 'Five moments from the age of revolutions. **Put them in order, earliest first.**',
       items: inOrder(['usDeclaration', 'bastille', 'haitiIndependence', 'napoleonSpain', 'ayacucho']),
       labels: ['Earliest', 'Latest'],
       explain: `
         **1776**, **1789**, **1804**, **1808**, **1824**: less than fifty years from Philadelphia to
-        the last Spanish army on the mainland.
+        Spain's last great defeat in South America.
       `,
     },
     {
@@ -441,7 +443,7 @@ export default {
     },
   ],
   recap: [
-    'Between 1776 and 1825 revolutions in **North America, France, Haiti and Latin America** ended most European rule in the Americas, each helping to set off the next.',
+    'Between 1776 and 1825 revolutions in **North America, France, Haiti and Latin America** ended most European rule in the Americas, one helping to set off another.',
     'They joined Enlightenment **ideas** about rights to real **grievances**: taxes, debts, slavery, rule from far away.',
     '**Haiti** (1804) is the only state founded by a revolt of enslaved people, and was made to pay for it.',
     '"All men are equal" at first left out women, the enslaved and Indigenous peoples. The promise was larger than the practice, and people have held governments to it ever since.',

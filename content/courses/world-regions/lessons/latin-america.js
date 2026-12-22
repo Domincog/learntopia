@@ -103,7 +103,7 @@ export default {
       type: 'info',
       title: 'Mexico, Central America, the Caribbean',
       text: `
-        Now the countries. Each has its **capital**, the seat of its
+        Now the countries. Most have their **capital**, the seat of the
         government, in brackets; a [red star]{.red} shows where the capital
         stands.
 
@@ -175,7 +175,8 @@ export default {
       type: 'info',
       title: 'South America: the Andean side',
       text: `
-        Six countries share the Andes.
+        Seven countries share the Andes. You have met one, Argentina; here
+        are the other six.
 
         **Venezuela** (Caracas) and **Colombia** (Bogotá) face the
         Caribbean. Colombia, next to Panama, has a Pacific coast as well.
@@ -185,6 +186,7 @@ export default {
         ribbon between the Andes and the Pacific.
 
         **Bolivia** is landlocked in the mountains, between Peru and Brazil.
+        It has two capitals, Sucre and La Paz, so the map shows no star.
       `,
       figure: countriesMap(ANDEAN.ids, { view: 'southAmerica', capitals: ANDEAN.capitals, at: { CL: [-78.5, -30], EC: [-83.5, -1.8], CO: [-72.5, 2.2], VE: [-65.5, 6.5], PE: [-74.5, -8.5], BO: [-64.5, -17.5] } }),
     },
@@ -242,7 +244,7 @@ export default {
         given words to the whole world.
 
         **Sort these English words by the language they came from.** Think
-        about where each thing is from: foods first grown in Mexico, animals
+        about where each thing is from: foods the Aztecs ate in Mexico, animals
         of the high Andes, and things Columbus's crews first met in the
         Caribbean.
       `,
@@ -269,58 +271,38 @@ export default {
       `,
     },
     {
-      id: 'teach-heritage',
-      type: 'info',
-      title: 'Three heritages',
+      id: 'blend',
+      type: 'match',
+      title: 'Three heritages, many sounds',
       text: `
         Latin America's people descend from three great groups: its
         **Indigenous** peoples, **Europeans**, and **Africans**, most of
         whose ancestors were brought across the Atlantic enslaved, nearly
-        half of them to Brazil (see *One World*). Its music is where you
-        can hear all three at once.
+        half of them to Brazil (see *One World*). You can hear them meet in
+        its music.
 
-        - **Samba** grew among Afro-Brazilians in Rio de Janeiro.
-        - **Tango** grew in the ports of Buenos Aires and Montevideo, in
-          Argentina and Uruguay.
-        - **Reggae** comes from Jamaica, and **son** and **rumba**, the
-          roots of salsa, from Cuba.
-        - **Mariachi** is the music of Mexico.
+        **Match each music to its home.**
       `,
-      figure: {
-        type: 'world-map', view: VIEW.latinAmerica, dots: false, legend: false, dim: false,
-        regions: [{ ids: ['BR', 'AR', 'UY', 'JM', 'CU', 'MX'], color: 'orange', tone: 'soft' }],
-        labels: [
-          { at: [-50, -11], text: 'Samba', style: 'area' },
-          { at: [-64, -35], text: 'Tango', style: 'area' },
-          { at: [-102.5, 24], text: 'Mariachi', style: 'area' },
-          { at: [-79, 25.2], text: 'Son, rumba', style: 'area' },
-          { at: [-77.3, 15], text: 'Reggae', style: 'area' },
-        ],
-        alt: 'A map of Latin America with the home of each music named: mariachi in Mexico, son and rumba in Cuba, reggae in Jamaica, samba in Brazil, tango in Argentina and Uruguay.',
-      },
-    },
-    {
-      id: 'blend',
-      type: 'match',
-      title: 'Whose music?',
-      text: '**Match each music to its home.**',
       pairs: [
-        ['Samba', 'Brazil'],
-        ['Tango', 'Argentina and Uruguay'],
-        ['Reggae', 'Jamaica'],
-        ['Mariachi', 'Mexico'],
-        ['Son and rumba, the roots of salsa', 'Cuba'],
+        ['Samba, the beat of Carnival in Rio de Janeiro', 'Brazil'],
+        ['Tango, from the ports of Buenos Aires and Montevideo', 'Argentina and Uruguay'],
+        ['Reggae, sung in English', 'Jamaica'],
+        ['Mariachi, played by bands in wide sombreros', 'Mexico'],
+        ['Son and rumba, danced in Havana', 'Cuba'],
       ],
+      hints: ['Buenos Aires, Montevideo and Havana are capitals you met on the maps of this lesson. And which of these places was once an English colony?'],
       explain: `
         Samba is Brazil's, tango belongs to Argentina and Uruguay, reggae to
-        Jamaica, mariachi to Mexico, son and rumba to Cuba. African rhythms,
-        European instruments and Indigenous traditions run through all of
-        them.
+        Jamaica, mariachi to Mexico, and son and rumba, the roots of salsa,
+        to Cuba. African rhythms and European instruments meet in most of
+        them; Indigenous music is heard most clearly in the Andes, in
+        panpipes and flutes.
 
-        Festivals blend in the same way. Carnival joins the Catholic
-        calendar to African music and dance. Mexico's Day of the Dead joins
-        Catholic All Souls' Day to far older Indigenous ways of honouring
-        ancestors.
+        Spain and Portugal also brought Catholicism, still the region's
+        largest faith, and festivals blend it with other ways. Carnival
+        joins the Catholic calendar to African music and dance. Mexico's Day
+        of the Dead joins Catholic All Souls' Day to far older Indigenous
+        ways of honouring ancestors.
       `,
     },
     {

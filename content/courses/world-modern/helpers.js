@@ -73,7 +73,7 @@ export const PLACES = {
   panamaCanal: { name: 'Panama Canal', at: [-79.7, 9.1], country: 'PA' },
   malacca: { name: 'Strait of Malacca', at: [100.6, 3.2], country: '' },
   gibraltar: { name: 'Strait of Gibraltar', at: [-5.6, 35.95], country: '' },
-  goodHope: { name: 'Cape of Good Hope', at: [18.47, -34.36], country: 'ZA' },
+  hormuz: { name: 'Strait of Hormuz', at: [56.4, 26.6], country: '' },
   shenzhen: { name: 'Shenzhen', at: [114.06, 22.54], country: 'CN' },
   shanghai: { name: 'Shanghai', at: [121.47, 31.23], country: 'CN' },
 };

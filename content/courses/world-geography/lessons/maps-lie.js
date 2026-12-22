@@ -23,6 +23,9 @@ const BIG_GROUPS = [
   ['Europe and Asia', 'europe'], ['Asia', 'asia'], ['Oceania', 'oceania'],
 ].map(([label, id]) => [label, BIG_COUNTRIES.filter((code) => countryInfo(code).continent === id)]).filter(([, ids]) => ids.length);
 
+// These six stand too close together to be named on a world map as wide as a phone: a second map names them.
+const CLOSE_UP = ['SA', 'IR', 'KZ', 'MN', 'CN', 'IN'];
+
 export default {
   id: 'maps-lie',
   steps: [
@@ -227,7 +230,7 @@ export default {
         const b = areaThing(tropical);
         const bigger = AREAS[polar] > AREAS[tropical] ? a : b;
         const ratio = Math.max(AREAS[polar], AREAS[tropical]) / Math.min(AREAS[polar], AREAS[tropical]);
-        const times = ratio >= 10 ? `about ${Math.round(ratio)} times` : ratio >= 2.25 ? `about ${Math.round(ratio * 2) / 2} times` : ratio >= 1.9 ? 'about twice' : ratio >= 1.65 ? 'nearly twice' : 'about one and a half times';
+        const times = ratio >= 10 ? `about ${Math.round(ratio)} times` : ratio >= 2.25 ? `about ${Math.round(ratio * 10) / 10} times` : ratio >= 1.9 ? 'about twice' : ratio >= 1.65 ? 'nearly twice' : 'about one and a half times';
         const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
         const verb = (thing) => (thing.ids.length > 1 && thing.name.includes('together') ? 'are' : 'is');
         return {
@@ -268,12 +271,21 @@ export default {
         |---|---|
         ${BIG_GROUPS.map(([label, ids]) => `| ${label} | ${ids.map((id) => countryInfo(id).name).join(', ')} |`).join('\n        ')}
       `,
-      figure: {
-        type: 'world-map', legend: false,
-        regions: [{ ids: BIG_COUNTRIES, color: 'blue', label: 'Sixteen of the largest countries' }],
-        labels: BIG_COUNTRIES,
-        alt: `A world map with sixteen large countries highlighted and named: ${BIG_COUNTRIES.map((id) => countryInfo(id).name).join(', ')}.`,
-      },
+      figure: [
+        {
+          type: 'world-map', legend: false,
+          regions: [{ ids: BIG_COUNTRIES, color: 'blue', label: 'Sixteen of the largest countries' }],
+          labels: BIG_COUNTRIES.filter((id) => !CLOSE_UP.includes(id)),
+          alt: `A world map with sixteen large countries highlighted. Ten are named: ${BIG_COUNTRIES.filter((id) => !CLOSE_UP.includes(id)).map((id) => countryInfo(id).name).join(', ')}.`,
+        },
+        {
+          type: 'world-map', view: [30, 4, 140, 58], legend: false, zoom: false, dots: false,
+          regions: [{ ids: BIG_COUNTRIES, color: 'blue', label: 'Sixteen of the largest countries' }],
+          labels: CLOSE_UP,
+          caption: 'Asia, closer up',
+          alt: `A closer map of Asia with six more of the sixteen named: ${CLOSE_UP.map((id) => countryInfo(id).name).join(', ')}.`,
+        },
+      ],
     },
     {
       id: 'recentred',

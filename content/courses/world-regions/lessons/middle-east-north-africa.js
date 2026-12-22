@@ -12,6 +12,10 @@ const ARABIA = { ids: ['SA', 'YE', 'OM', 'AE', 'QA', 'KW'], capitals: ['Riyadh',
 const HEART = { ids: ['EG', 'TR', 'SY', 'JO', 'IQ', 'IR'], capitals: ['Cairo', 'Ankara', 'Damascus', 'Amman', 'Baghdad', 'Tehran'] };
 const GATES = ['the Strait of Gibraltar', 'the Bosphorus', 'the Suez Canal', 'the Bab-el-Mandeb', 'the Strait of Hormuz'];      // west to east, as the text lists them
 
+// Named in the sea beside them: the lands themselves are too small on the map to hold a name.
+const SMALL_LANDS = [{ at: [32.2, 34.5], text: 'Lebanon', style: 'name' }, { at: [32.4, 33.1], text: 'Israel', style: 'name' }, { at: [32.4, 31.75], text: 'Gaza', style: 'name' }];
+const withLabels = (map, more) => ({ ...map, labels: [...map.labels, ...more], alt: `${map.alt} Between Syria and Egypt, ${more.map((l) => l.text).join(', ').replace(/, ([^,]*)$/, ' and $1')} are named too.` });
+
 const ARABIC = ['MA', 'EH', 'DZ', 'TN', 'LY', 'EG', 'SD', 'SA', 'YE', 'OM', 'AE', 'QA', 'BH', 'KW', 'IQ', 'SY', 'JO', 'LB', 'PS', 'MR'];
 const CAPITALS = ['Rabat', 'Algiers', 'Tunis', 'Tripoli', 'Cairo', 'Riyadh', 'Muscat', 'Baghdad', 'Tehran', 'Ankara', 'Damascus', 'Amman', 'Abu Dhabi', 'Doha', 'Kuwait City'];
 
@@ -75,12 +79,12 @@ export default {
         type: 'world-map', view: VIEW.mena, rivers: ['Nile', 'Tigris', 'Euphrates'],
         labels: [
           { at: [8, 24], text: 'Sahara', style: 'area' },
-          { at: [46, 21.5], text: 'Arabian Peninsula', style: 'area' },
+          { at: [47, 23], text: 'Arabia', style: 'area' },
           { at: [-3, 32.5], text: 'Maghreb', style: 'area' },
           { at: [18, 35], text: 'Mediterranean Sea', style: 'water' },
-          { at: [37.5, 21.5], text: 'Red Sea', style: 'water' },
+          { at: [36.5, 17.5], text: 'Red Sea', style: 'water' },
           { at: [51.5, 26.8], text: 'Persian Gulf', style: 'water' },
-          'TR', 'IR', 'EG',
+          { at: [31, 41], text: 'Turkey', style: 'name' }, 'IR', 'EG',
         ],
         alt: 'North Africa and the Middle East from Morocco to Iran. The Sahara fills North Africa and desert covers the Arabian Peninsula; the Nile runs north through Egypt, and the Tigris and Euphrates run south-east through Iraq to the Persian Gulf.',
       },
@@ -90,11 +94,11 @@ export default {
       type: 'info',
       title: 'Five narrow gates',
       text: [
-        'Here three continents meet, and the seas between them squeeze through five narrow passages. Every ship that sails between Europe, Asia and East Africa must use one of them. From west to east:',
+        'Here three continents meet, and the seas between them squeeze through five narrow passages. When Suez closes, ships between Asia and Europe have to go all the way round Africa. When Hormuz closes, the Persian Gulf has no other way out by sea. The five, from west to east:',
         '',
         ...featureLines(FEATURES.mena, GATES),
       ].join('\n'),
-      figure: featuresMap(FEATURES.mena, { view: 'mena', names: GATES, pos: { 'the Bosphorus': 'top', 'the Suez Canal': 'bottom', 'the Strait of Hormuz': 'left', 'the Bab-el-Mandeb': 'left' } }),
+      figure: featuresMap(FEATURES.mena, { view: [-18, 11, 75, 44], names: GATES, pos: { 'the Bosphorus': 'top', 'the Suez Canal': 'left', 'the Strait of Hormuz': 'top', 'the Bab-el-Mandeb': 'left' } }),
     },
     {
       id: 'gates',
@@ -110,7 +114,7 @@ export default {
       type: 'info',
       title: 'The Maghreb',
       text: `
-        Now the countries. Each has its **capital**, the seat of its
+        Now the countries. Most have their **capital**, the seat of the
         government, in brackets; a [red star]{.red} shows where the capital
         stands.
 
@@ -139,7 +143,7 @@ export default {
         at its head, **Qatar** (Doha) on a thumb of land half-way down, and
         the **United Arab Emirates** (Abu Dhabi) near its narrow exit.
       `,
-      figure: countriesMap(ARABIA.ids, { view: [33, 11, 61, 33], capitals: ARABIA.capitals, at: { KW: [44.6, 29.9], QA: [51.6, 27.2], AE: [54.3, 22.9] } }),
+      figure: countriesMap(ARABIA.ids, { view: [33, 11, 61, 33], capitals: ARABIA.capitals, at: { KW: [44.6, 29.9], QA: [51.6, 27.2], AE: [54.3, 22.9], OM: [56.6, 20.2] } }),
     },
     {
       id: 'oil-and-water',
@@ -151,11 +155,11 @@ export default {
         known oil. Most of them have almost no rivers.
 
         Kuwait, Qatar and Bahrain get most of their drinking water from the
-        sea, by removing the salt, which uses a great deal of energy.
+        sea, by removing the salt.
         **Why is that possible here in particular?**
       `,
       options: [
-        { text: 'Removing salt takes a great deal of energy, and they have plenty of cheap energy', correct: true },
+        { text: 'It takes a lot of energy, and oil and gas are cheap here', correct: true },
         { text: 'The Gulf is less salty than other seas', why: 'The opposite: the Gulf is shallow and hot, water evaporates fast, and it is saltier than the open ocean.' },
         { text: 'The coast gets plenty of rain to mix with the seawater', why: 'These are among the driest inhabited places on Earth.' },
         { text: 'Canals bring them fresh water from the Tigris and Euphrates', why: 'No such canals exist; Iraq needs all the water those rivers carry.' },
@@ -176,18 +180,20 @@ export default {
       type: 'info',
       title: 'From the Nile to Iran',
       text: `
-        Between the Maghreb and Arabia lies the old heart of the region.
-
         **Egypt** (Cairo) is the north-east corner of Africa, on the Nile.
         **Turkey** (Ankara) is the broad peninsula between the Black Sea and
         the Mediterranean. South of Turkey come **Syria** (Damascus), on the
         Mediterranean, and **Jordan** (Amman), east of the Jordan River.
 
+        Between Syria and Egypt lie three small lands: **Lebanon**,
+        **Israel**, and the **Palestinian territories**, which are the West
+        Bank, beside Jordan, and Gaza, on the coast next to Egypt.
+
         **Iraq** (Baghdad) is the land of the Tigris and the Euphrates.
         Beyond it lies big **Iran** (Tehran), between the Caspian Sea and the
         Persian Gulf.
       `,
-      figure: countriesMap(HEART.ids, { view: [24, 21, 64, 43], capitals: HEART.capitals, at: { IQ: [42.6, 31.6], JO: [37.4, 30.4], SY: [38.6, 35.2] } }),
+      figure: withLabels(countriesMap(HEART.ids, { view: [24, 21, 64, 43], capitals: HEART.capitals, at: { IQ: [42.6, 31.6], JO: [37.4, 30.4], SY: [38.6, 35.2] } }), SMALL_LANDS),
     },
     {
       id: 'find-country',
@@ -223,8 +229,8 @@ export default {
           { ids: ['TR'], color: 'red', label: 'Turkish' },
           { ids: ['IL'], color: 'blue', label: 'Hebrew' },
         ],
-        areas: [{ polygon: [[37, 37.4], [39, 39.4], [43, 40], [45.5, 38.5], [47.5, 35.6], [46, 33.9], [44, 35], [42, 36.5], [40, 36.7], [38, 36.7]], color: 'orange', dashed: true, label: 'Kurdish (roughly)', labelAt: [43.5, 37.3] }],
-        labels: ['IR', 'TR', 'EG', 'SA'],
+        areas: [{ polygon: [[37, 37.4], [39, 39.4], [43, 40], [45.5, 38.5], [47.5, 35.6], [46, 33.9], [44, 35], [42, 36.5], [40, 36.7], [38, 36.7]], color: 'orange', dashed: true, label: 'Kurdish (roughly)', labelAt: [47, 41.8] }],
+        labels: ['IR', { at: [32.5, 38.6], text: 'Turkey', style: 'name' }, 'EG', 'SA', { at: [31.5, 33.6], text: 'Israel', style: 'name' }],
         alt: 'The region coloured by main language: Arabic from Morocco and Mauritania across North Africa and the Arabian Peninsula to Iraq; Turkish in Turkey; Persian in Iran; Hebrew in Israel. A dashed outline where Turkey, Syria, Iraq and Iran meet shows roughly where most Kurds live.',
       },
     },
@@ -289,8 +295,8 @@ export default {
       title: 'The city of the hajj',
       text: `
         Five times a day, Muslims everywhere turn to face one city, and each
-        year about two million travel to it on the pilgrimage called the
-        *hajj*. Here is the same map without names. **Tap that city.**
+        year more than a million and a half travel to it on the pilgrimage
+        called the *hajj*. Here is the same map without names. **Tap that city.**
       `,
       widget: {
         type: 'world-map', view: [26, 15, 54, 43], mode: 'pickMarker', markerLabels: 'after', answer: 'mecca',
@@ -356,7 +362,7 @@ export default {
       hints: ['The call to prayer is given from a tall, thin tower called a minaret.'],
       explain: `
         The four **minarets** are Ottoman additions; the dome and the walls
-        are the church of 537. The building was a church for nine centuries
+        belong to the old church. The building was a church for nine centuries
         and a mosque for nearly five; it was a museum from 1935, and has been
         a mosque again since 2020.
 
@@ -433,35 +439,26 @@ export default {
       gen: (rng) => tapCapital(rng, CAPITALS, { view: 'mena', minKm: 550 }),
     },
     {
-      id: 'teach-customs',
-      type: 'info',
-      title: 'One region, many ways of life',
-      text: `
-        The region shares a great deal, and differs just as much. Four
-        customs to know:
-
-        - **Ramadan** is a month of fasting from dawn to sunset, kept by
-          Muslims across the whole region.
-        - **Nowruz**, the New Year on the first day of spring, is the great
-          festival of Iran.
-        - **Couscous**, steamed over a stew, is the dish of the Maghreb:
-          Morocco, Algeria and Tunisia.
-        - In Turkey, **tea** is brewed in a double pot and drunk from
-          tulip-shaped glasses.
-      `,
-    },
-    {
       id: 'everyday',
       type: 'match',
       title: 'Whose custom?',
-      text: '**Match each custom to where you would find it.**',
+      text: `
+        The region shares a great deal, and differs just as much. The names
+        below are clues: think back to who speaks Persian, who speaks
+        Amazigh, and who writes in Latin letters.
+
+        **Match each custom to where you would find it.**
+      `,
       pairs: [
-        ['Ramadan: a month of fasting from dawn to sunset', 'Among Muslims across the whole region'],
-        ['Nowruz: New Year on the first day of spring', 'Iran'],
-        ['Couscous, steamed over a stew', 'Morocco, Algeria and Tunisia'],
-        ['Tea brewed in a double pot, drunk from tulip-shaped glasses', 'Turkey'],
+        ['Ramadan: a month of fasting from dawn to sunset, kept by Muslims', 'Across the whole region'],
+        ['Nowruz ("new day" in Persian): New Year on the first day of spring', 'Iran'],
+        ['Couscous, an old Amazigh dish: steamed grains served with a stew', 'Morocco, Algeria and Tunisia'],
+        ['Çay: tea brewed in a double pot, drunk from tulip-shaped glasses', 'Turkey'],
       ],
       explain: `
+        Persian is the language of Iran, Amazigh is spoken across the
+        Maghreb, and *çay* is Turkish, written in Latin letters.
+
         Two calendars are at work. Ramadan follows the Moon, so it comes
         about eleven days earlier each year and travels through all the
         seasons. Nowruz follows the Sun, so it always falls at the spring

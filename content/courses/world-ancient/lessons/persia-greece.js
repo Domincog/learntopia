@@ -60,8 +60,8 @@ export default {
       title: 'The Persian way to rule',
       text: `
         An **empire** is many lands and peoples under one ruler. **Cyrus** of
-        Persia, from what is now Iran, founded this one about 550 BCE. When he took Babylon in 539 BCE he let the peoples deported there
-        go home, the Jews among them, and rebuild their temples.
+        Persia, from what is now Iran, founded this one about 550 BCE. He took Babylon in 539 BCE. The Bible tells
+        how he let the Jews who had been deported there go home and rebuild their Temple.
 
         **Darius** (ruled 522 to 486 BCE) gave the empire its shape:
 
@@ -75,7 +75,7 @@ export default {
       `,
       figure: {
         type: 'world-map', view: [16, 16, 80, 48],
-        areas: [{ polygon: PERSIA, color: 'orange', label: 'Persian Empire, about 500 BCE (roughly)', labelAt: [62, 37] }],
+        areas: [{ polygon: PERSIA, color: 'orange', label: 'Persian Empire, about 500 BCE (roughly)', labelOn: 'legend' }],
         lines: [{ points: ROYAL_ROAD, color: 'red', width: 3, label: 'Royal Road' }],
         markers: [
           mark('sardis', { labelPos: 'left' }), mark('susa', { labelPos: 'bottom' }),
@@ -91,15 +91,14 @@ export default {
       text: `
         Darius built a ceremonial capital at **Persepolis**. Carved along its great
         stairway, delegations from 23 peoples of the empire climb towards the
-        king, each in its own dress, each bringing gifts from home. These three
-        men, thought to be Lydians from what is now western Turkey, carry bowls
-        and fine metal jars.
+        king, each in its own dress. Look closely at these three men, thought to
+        be Lydians from what is now western Turkey.
 
         **How has the king chosen to show his subjects?**
       `,
       figure: photo(MEDIA['persepolis-relief'], {
         alt: 'A stone relief of three bearded men in profile, walking in line. They wear tall fluted caps, earrings and long pleated robes. One holds out a pair of bowls, one lifts two jars with handles shaped like animals.',
-        caption: 'Gift-bearers on the Apadana stairway, Persepolis, Iran, about 500 BCE',
+        caption: 'Relief on the Apadana stairway, Persepolis, Iran, about 500 BCE',
         creditLabel: 'Relief',
       }),
       options: [
@@ -108,13 +107,14 @@ export default {
         { text: 'As labourers building his palace', why: 'They carry bowls and jars of precious metal, not tools or stone.' },
       ],
       explain: `
-        Many ancient kings liked to be shown trampling their enemies. Here the
-        Persian kings chose to be shown **receiving** their subjects, and the
-        sculptors took care over each people's clothes, hair and gifts.
+        Here the Persian kings chose to be shown **receiving** their subjects,
+        each people in its own dress. Letting peoples keep their customs did
+        help to hold the empire together.
 
-        It was a policy as much as a picture: an empire of many peoples, each
-        keeping its own ways. People who are left their customs have less
-        reason to rebel.
+        But this is the picture the king wanted seen. Darius had secured his
+        throne by crushing a string of revolts, and on a cliff at Behistun he
+        had himself carved with his foot on a beaten rival and nine captives
+        roped before him.
 
         Around their palaces the kings laid out walled gardens full of trees
         and running water. The Greeks borrowed the Persian word for such a
@@ -143,11 +143,11 @@ export default {
         markers: [
           { at: at('massalia'), label: 'Massalia', color: 'blue', labelPos: 'top' },
           { at: at('neapolis'), label: 'Neapolis', color: 'blue', labelPos: 'top' },
-          { at: at('syracuse'), label: 'Syracuse', color: 'blue', labelPos: 'bottom' },
+          { at: at('syracuse'), label: 'Syracuse', color: 'blue', labelPos: 'left' },
           { at: at('cyrene'), label: 'Cyrene', color: 'blue', labelPos: 'bottom' },
           { at: at('byzantion'), label: 'Byzantion', color: 'blue', labelPos: 'top' },
           { at: at('athens'), label: 'Athens', color: 'red', labelPos: 'right' },
-          { at: at('sparta'), label: 'Sparta', color: 'red', labelPos: 'left' },
+          { at: at('sparta'), label: 'Sparta', color: 'red', labelPos: 'bottom' },
         ],
         alt: 'A map of the Mediterranean. Athens and Sparta are marked in Greece. Greek colonies are marked on coasts far away: Massalia in southern France, Neapolis in Italy, Syracuse in Sicily, Cyrene in Libya and Byzantion on the strait leading to the Black Sea.',
       },
@@ -254,7 +254,7 @@ export default {
         **Herodotus**. **What should a careful reader keep in mind?**
       `,
       options: [
-        { text: 'We hear one side. For Persia this was a setback on a far frontier', correct: true },
+        { text: 'We hear one side: the Persians would tell it differently', correct: true },
         { text: 'Herodotus cannot be trusted about anything', why: 'Too harsh. Much of what he reports fits inscriptions and archaeology, and he asked people on both sides. One-sided is not the same as worthless.' },
         { text: 'Free men will always defeat the subjects of a king', why: 'That is the story the winners told. Many Greek cities fought for Xerxes, and ships, supplies and narrow waters decided the battles.' },
       ],
@@ -334,7 +334,7 @@ export default {
       widget: {
         type: 'world-map', view: [16, 18, 80, 47], mode: 'trace', zoom: false,
         answer: ['pella', 'alexandria', 'babylon', 'samarkand', 'taxila'],
-        areas: [{ polygon: PERSIA, color: 'orange', label: 'Persian Empire (roughly)', labelAt: [58, 33.5] }],
+        areas: [{ polygon: PERSIA, color: 'orange', label: 'Persian Empire (roughly)', labelOn: 'legend' }],
         markers: [
           mark('pella', { label: 'Macedon', labelPos: 'top' }),
           mark('alexandria', { labelPos: 'bottom' }),
@@ -373,7 +373,7 @@ export default {
         that you met in *The World at a Glance*. At noon on midsummer's day the
         Sun stood overhead at Syene. In Alexandria, about 800 km north, it stood
         **7.2°** away from overhead. So the two cities lie 7.2° apart on the
-        Earth's full circle of 360°.
+        Earth's full circle of 360°. Ten such steps would make 72°.
       `,
       figure: {
         type: 'world-map', view: [24, 21, 37, 33], zoom: false, rivers: ['Nile'],
@@ -382,7 +382,7 @@ export default {
         alt: 'A map of Egypt with the Nile. Alexandria is marked on the Mediterranean coast and Syene far to the south on the Nile; a dashed line about 800 km long joins them.',
       },
       template: '360° ÷ 7.2° = [[50]], so the distance all the way round the Earth is that many times 800 km: about [[40000]] km.',
-      hints: ['Build it up by multiplying: ten lots of 7.2 make 72. How many 72s make 360?', '7.2 goes into 360 exactly fifty times. Then take fifty lots of 800 km.'],
+      hints: ['Ten steps of 7.2° make 72°. How many times does 72 go into 360?', '7.2 goes into 360 exactly fifty times. Then take fifty lots of 800 km.'],
       explain: `
         Fifty times 800 km is **40,000 km**: the true figure is about 40,008 km
         through the poles. We do not know the exact length of the unit

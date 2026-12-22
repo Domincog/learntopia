@@ -150,13 +150,13 @@ export default {
         **How did it most likely get there?**
       `,
       options: [
-        { text: 'It changed hands many times, each merchant carrying it one stretch of the way', correct: true },
+        { text: 'It was sold on from merchant to merchant', correct: true },
         { text: 'One caravan carried it the whole way', why: 'Hardly anyone travelled the whole distance. Merchants knew their own stretch, its languages and its rulers, and sold on.' },
         { text: 'Roman buyers came to China to fetch it', why: 'Almost no one from the Mediterranean reached China in these centuries, and almost no Chinese reached the Mediterranean.' },
         { text: 'The Chinese government delivered it', why: 'The Tang state guarded the roads and taxed the trade, but private merchants did the carrying.' },
       ],
       explain: `
-        A **relay**: by the time the silk reached Constantinople it had been sold on many times, and its price had risen at every hand.
+        A **relay**: each merchant carried the silk one stretch of the way. By the time it reached Constantinople it had been sold on many times, and its price had risen at every hand.
 
         Chinese potters often modelled the Sogdian runners of that relay, bearded and in pointed caps, leading camels like the one you saw.
       `,
@@ -286,15 +286,17 @@ export default {
     {
       id: 'teach-passengers',
       type: 'info',
+      tone: 'sober',          // names the trade in enslaved people
       title: 'More than cargo',
       text: `
-        Here is the whole web: caravan roads in red, sea lanes in blue. Merchants did not travel them alone, and bales were not all they carried.
+        Here is the whole web: caravan roads in red, sea lanes in blue. Bales were not all they carried.
 
         - **Faiths.** Buddhism went from India to China, and on to Korea and Japan. Christians of the Church of the East reached Chang'an in 635. Islam travelled with merchants to East Africa and Southeast Asia.
         - **Skills and stories.** Paper-making left China for the west. Tales first told in India turn up, centuries later, in Persian, Arabic and European books.
+        - **People.** Enslaved men, women and children were bought and sold along the roads and the sea lanes.
         - **Germs.** Diseases, plague among them, took the same roads.
 
-        All of it stayed inside Africa, Europe and Asia. Nobody there had yet seen the Americas or tasted their crops.
+        All of it stayed inside Africa, Europe and Asia. No trade reached the Americas, and nobody on these roads had tasted their crops.
       `,
       figure: {
         type: 'world-map', dots: false, view: FIND_VIEW, dim: false,
@@ -311,7 +313,7 @@ export default {
     {
       id: 'what-else',
       type: 'multi',
-      title: 'Passengers without tickets',
+      title: 'What else travelled?',
       text: `
         In 629 the Chinese monk **Xuanzang** slipped out of Chang'an with a caravan, studied in India for years, and came home with hundreds of Buddhist books.
 
@@ -322,10 +324,10 @@ export default {
         { text: 'Islam, with merchants to East Africa and Southeast Asia', correct: true },
         { text: 'The craft of making paper, from China westward', correct: true },
         { text: 'Diseases, including plague', correct: true },
-        { text: 'Maize and potatoes from the Americas', why: 'Nobody in Afro-Eurasia had seen a maize cob or a potato yet. The two halves of the world met after 1492, the subject of *One World*.' },
+        { text: 'Maize and potatoes from the Americas', why: 'Nobody in Afro-Eurasia had seen a maize cob or a potato yet. Trade between the two halves of the world began only after 1492, the subject of *One World*.' },
       ],
       explain: `
-        Faiths, skills, stories and germs all moved with the cargo. American crops could not: the two halves of the world had not met.
+        Faiths, skills, stories and germs all moved with the cargo. American crops could not: no trade yet joined the two halves of the world.
 
         Lesson 2 follows Islam and the paper-makers. Lesson 6 follows the plague.
       `,

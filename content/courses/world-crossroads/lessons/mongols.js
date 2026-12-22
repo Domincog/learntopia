@@ -79,7 +79,7 @@ export default {
         caption: 'A ger on the Mongolian steppe',
       }),
       options: [
-        { text: 'It can be taken down, loaded on animals and put up again in an hour or two', correct: true },
+        { text: 'It can be packed up in about an hour and moved', correct: true },
         { text: 'It is built to stand in one place for generations', why: 'The herds must move to fresh grass several times a year, and the home goes with them.' },
         { text: 'It is large enough to shelter the herds in winter', why: 'The animals stay outside. A ger is a family home, a few metres across.' },
       ],
@@ -107,18 +107,18 @@ export default {
     {
       id: 'riders',
       type: 'multi',
-      title: 'Outnumbered',
+      title: 'Reports from the scouts',
       text: `
-        A Mongol army rides against a kingdom that has far more soldiers.
+        You command a king's army in the 1220s. The Mongols are coming, and your scouts bring five reports.
 
-        **Which of these really were Mongol advantages?** Choose every one.
+        **Which reports are believable?** Choose every one.
       `,
       options: [
-        { text: 'Every soldier was a skilled rider and archer from childhood', correct: true },
-        { text: 'Each rider brought several spare horses, so armies moved very fast', correct: true },
-        { text: 'Officers were promoted for ability and loyalty, not for noble birth', correct: true },
-        { text: 'They hired Chinese and Persian engineers to break city walls', correct: true },
-        { text: 'They had guns, and their enemies did not', why: 'Guns barely existed yet. Gunpowder bombs were a Chinese weapon (lesson 4), which the Mongols met in China and then adopted.' },
+        { text: '"We thought they were still days away. They are here: when a horse tires, the rider changes to another."', correct: true },
+        { text: '"One of their generals was born in a poor herder\'s tent. He rose because he wins."', correct: true },
+        { text: '"Foreign engineers ride with them, to build machines that break walls."', correct: true },
+        { text: '"They win because they always bring far more soldiers than their enemies."', why: 'The Mongols were usually outnumbered. They could seem more numerous than they were because they moved so fast.' },
+        { text: '"They are bringing guns, and we have none."', why: 'Guns barely existed yet. Gunpowder bombs were a Chinese weapon (lesson 4), which the Mongols met in China and then adopted.' },
       ],
       explain: `
         Speed, discipline, merit and a readiness to learn. When horse archers were not enough, as before the walls of a great city, the Mongols recruited the people who knew how.
@@ -148,7 +148,7 @@ export default {
         markers: [
           mk('karakorum', { shape: 'star', color: 'yellow', size: 'l', labelPos: 'top' }),
           mk('beijing', { label: 'Beijing 1215', labelPos: 'right' }), mk('samarkand', { label: 'Samarkand 1220', labelPos: 'bottom' }),
-          mk('kyiv', { label: 'Kyiv 1240', labelPos: 'top' }), mk('baghdad', { label: 'Baghdad 1258', labelPos: 'bottom' }), mk('hangzhou', { label: 'Hangzhou 1276', labelPos: 'right' }),
+          mk('kyiv', { label: 'Kyiv 1240', labelPos: 'top' }), mk('baghdad', { label: 'Baghdad 1258', labelPos: 'left' }), mk('hangzhou', { label: 'Hangzhou 1276', labelPos: 'right' }),
         ],
         alt: 'A map of Eurasia. Arrows run from Karakorum in Mongolia to Beijing (taken in 1215), to Samarkand (1220), on from Samarkand to Kyiv (1240) and to Baghdad (1258), and from Beijing south to Hangzhou (1276).',
       },
@@ -166,7 +166,7 @@ export default {
       widget: {
         type: 'world-map', dots: false, view: EURASIA, mode: 'pickMarkers', max: 2, dim: false, answer: ['cairo', 'kyoto'],
         markers: [
-          mk('kyiv', { labelPos: 'top' }), mk('cairo', { labelPos: 'bottom' }), mk('baghdad', { labelPos: 'right' }), mk('samarkand', { labelPos: 'top' }),
+          mk('kyiv', { labelPos: 'top' }), mk('cairo', { labelPos: 'left' }), mk('baghdad', { labelPos: 'bottom' }), mk('samarkand', { labelPos: 'top' }),
           mk('beijing', { labelPos: 'top' }), mk('kyoto', { labelPos: 'bottom' }),
         ],
         alt: 'A map of Eurasia with six cities marked: Kyiv, Cairo, Baghdad, Samarkand, Beijing and Kyoto.',
@@ -193,7 +193,7 @@ export default {
       text: `
         By about 1260 the empire was too big for one ruler. It became four realms, each under a branch of Chinggis Khan's family.
 
-        The greatest was the **Yuan**, ruled by his grandson **Kublai Khan**, who conquered the Song (lesson 4) in 1279 and governed China from a new capital on the site of today's **Beijing**. Korea's kings became his vassals: they kept their thrones, but obeyed him and paid him. Another grandson, **Hülegü**, who had destroyed Baghdad in 1258, founded the **Ilkhanate** in Persia.
+        The greatest was the **Yuan**, ruled by his grandson **Kublai Khan**, who conquered the Song (lesson 4) in 1279 and governed China from a new capital on the site of today's **Beijing**. Korea's kings became his vassals: they kept their thrones, but obeyed him and paid him. Another grandson, **Hülegü**, who had sacked Baghdad in 1258, founded the **Ilkhanate** in Persia.
 
         The four khans quarrelled, but for about a century roads from the Black Sea to the Pacific lay under one family. Historians call it the **Mongol Peace**.
       `,
@@ -226,13 +226,13 @@ export default {
         caption: 'Silver paiza of Özbeg Khan of the Golden Horde, 1300s',
       }),
       options: [
-        { text: 'A passport: it ordered every station to give its bearer horses, food and safe passage', correct: true },
-        { text: 'Money: it could be exchanged for goods', why: 'Money in the Mongol lands was silver or, in China, paper (lesson 4). The tablet could not be spent.' },
+        { text: 'A passport: stations had to help whoever carried it', correct: true },
+        { text: 'Money: it could be exchanged for goods on the way', why: 'Money in the Mongol lands was silver or, in China, paper (lesson 4). The tablet could not be spent.' },
         { text: 'A medal for bravery in battle', why: 'It gave its bearer rights, not honour. It hung from the ring near the top, to be shown at every station.' },
         { text: 'A charm to keep away evil spirits', why: 'It calls on heaven, but its message is an order to human officials.' },
       ],
       explain: `
-        A **passport**. The writing says, in Mongolian, that by the power of heaven this is the khan's order, and that whoever does not respect it will be punished.
+        A **passport**: stations had to give horses, food and safe passage to whoever carried it. The writing says, in Mongolian, that by the power of heaven this is the khan's order, and that whoever does not respect it will be punished.
 
         Envoys, officials and favoured merchants carried such tablets. Marco Polo's family was given one for the journey home.
       `,
@@ -287,16 +287,16 @@ export default {
       figure: {
         type: 'world-map', dots: false, view: [-8, 26, 84, 58], aspect: 2, dim: false,
         lines: [
-          { points: [at('issykkul'), [66, 44], [55, 46.5], at('sarai'), [41, 46.8], at('kaffa')], color: 'violet', width: 3, dashed: true, arrow: true, animate: 'draw', label: 'By land, 1338 to 1346' },
+          { points: [at('issykkul'), [66, 44], [55, 46.5], at('sarai'), [41, 46.8], at('kaffa')], color: 'violet', width: 3, dashed: true, arrow: true, animate: 'draw', label: 'Probably by land, 1338 to 1346' },
           { points: [at('kaffa'), [33.5, 43.5], [29.6, 41.6], at('constantinople'), [26.6, 39.6], [24.5, 36.3], [20, 36.5], at('messina')], color: 'red', width: 3, arrow: true, animate: 'draw', label: 'By ship, 1347' },
           { points: [[24.5, 36.3], [27, 33.5], at('alexandria')], color: 'red', width: 3, arrow: true, animate: 'draw' },
           { points: [at('messina'), [14.8, 38.8], [12, 40.2], [9.25, 41.3], [6.8, 42.6], at('marseille')], color: 'red', width: 3, arrow: true, animate: 'draw' },
         ],
-        markers: [mk('issykkul', { labelPos: 'top' }), mk('kaffa', { labelPos: 'top' }), mk('constantinople', { labelPos: 'bottom' }), mk('alexandria', { labelPos: 'bottom' }), mk('messina', { labelPos: 'bottom' }), mk('marseille', { labelPos: 'top' })],
-        alt: 'A map from western Europe to Central Asia. A dashed line runs overland from Lake Issyk-Kul across the steppe to Kaffa on the Black Sea. Solid lines then run by sea from Kaffa to Constantinople and on to Alexandria in Egypt, to Messina in Sicily and to Marseille in France.',
+        markers: [mk('issykkul', { labelPos: 'top' }), mk('kaffa', { labelPos: 'top' }), mk('constantinople', { labelPos: 'right' }), mk('alexandria', { labelPos: 'bottom' }), mk('messina', { labelPos: 'left' }), mk('marseille', { labelPos: 'top' })],
+        alt: 'A map from western Europe to Central Asia. A dashed line shows the probable way overland from Lake Issyk-Kul across the steppe to Kaffa on the Black Sea. Solid lines then run by sea from Kaffa to Constantinople and on to Alexandria in Egypt, to Messina in Sicily and to Marseille in France.',
       },
       options: [
-        { text: 'The trade routes: caravans, and above all ships, moving from port to port', correct: true },
+        { text: 'Caravans and ships on the trade routes', correct: true },
         { text: 'Mongol armies marching across Europe', why: 'No Mongol army went near Italy or France in the 1340s. Look at how the solid lines travel: across water, between ports.' },
         { text: 'Poisoned wells', why: 'This was a rumour of the time, used to blame innocent people. The cause was a bacterium, carried by fleas, rats and people.' },
         { text: 'The wind', why: 'Many people at the time blamed "bad air". But the disease hopped from harbour to harbour, at the speed of a ship.' },
@@ -316,7 +316,7 @@ export default {
         Between 1347 and 1351 the Black Death killed perhaps **a third to a half** of the people of Europe. Egypt and Syria suffered as badly. For most other regions the evidence is too thin to say. Nobody knew the cause, and no doctor had a cure: the bacterium was identified only in 1894.
 
         - **Work.** With so many workers gone, land was cheap and labour dear. Survivors could demand higher wages, and in western Europe many serfs (peasants tied to a lord's manor, lesson 5) gained their freedom as lords competed for hands.
-        - **Blame.** Terror sought someone to blame. Jews were falsely accused of poisoning wells, and in 1348 and 1349 Jewish communities across the German lands were massacred, although popes and many rulers said plainly that the accusation was false.
+        - **Blame.** Terror sought someone to blame. Jews were falsely accused of poisoning wells, and in 1348 and 1349 Jewish communities across the German lands were massacred, although Pope Clement VI said plainly that the accusation was false.
         - **Trade** slumped, and then recovered.
       `,
     },
@@ -327,16 +327,16 @@ export default {
       tone: 'sober',          // mass death and the murder of Jews
       title: 'Afterwards',
       text: `
-        It is 1360, in a town in western Europe that has lost nearly half its people.
+        It is 1360, in and around a town in western Europe that lost nearly half its people to the Black Death.
 
-        **Which of these followed the Black Death?** Choose every one that did.
+        **Which of these could you really find there?** Choose every one.
       `,
       options: [
-        { text: 'Workers were scarce, so those who survived could demand higher wages', correct: true },
-        { text: 'In western Europe, serfdom weakened as lords competed for labour', correct: true },
-        { text: 'Jews were falsely accused of poisoning wells, and murdered in many towns', correct: true },
-        { text: 'Trade between Europe and Asia ended for good', why: 'Trade slumped and then recovered. Europe\'s hunger for Asian goods is where the next course begins.' },
-        { text: 'Doctors of the time found the cause and a cure', why: 'They could not. The bacterium was identified in 1894, and effective medicines came in the twentieth century.' },
+        { text: 'A farm worker who asks for higher pay than his father ever had, and gets it', correct: true },
+        { text: 'A serf who has left his lord\'s manor, because another lord offers better terms', correct: true },
+        { text: 'A street whose Jewish families were murdered after a false story about poisoned wells', correct: true },
+        { text: 'A market with no silk or spices, because trade with Asia has ended for good', why: 'Trade slumped and then recovered. Europe\'s hunger for Asian goods is where the next course begins.' },
+        { text: 'A doctor who knows what causes the plague and how to cure it', why: 'No doctor of the time did. The bacterium was identified in 1894, and effective medicines came in the twentieth century.' },
       ],
       explain: `
         Scarce labour raised wages and loosened serfdom: survivors ate better. Fear turned on the innocent: among the Jewish communities massacred in 1348 and 1349 were about 2,000 people in Strasbourg.
@@ -388,7 +388,7 @@ export default {
       model: `
         **For:** for about a century a merchant, an envoy or a scholar could cross Eurasia more safely than ever before. Goods, crops, skills and ideas moved with them: Chinese printing, gunpowder and medicine went west; Persian astronomy went east. The khans protected trade and tolerated every religion.
 
-        **Against:** the conquests killed millions, wiped out great cities such as Baghdad and Merv, and wrecked farmland that had been irrigated for thousands of years. And the roads that carried silk carried the plague.
+        **Against:** the conquests killed millions, left Merv in ruins, devastated Baghdad, and wrecked farmland that had been irrigated for thousands of years. And the roads that carried silk carried the plague.
 
         Both lists are true. Connection is not the same thing as kindness.
       `,

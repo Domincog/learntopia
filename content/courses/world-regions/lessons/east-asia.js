@@ -117,7 +117,9 @@ export default {
         **Water and height.** The summer monsoon brings rain to the east;
         the plateau, averaging more than 4,000 metres, and the deserts
         behind it get little. It is the same rule you met in
-        *The World at a Glance*: people live where crops will grow.
+        *The World at a Glance*: people live where crops will grow. The west
+        is not empty, though: it is home to the **Tibetans** of the plateau
+        and the **Uyghurs** of the oases, among others.
       `,
     },
     {
@@ -170,15 +172,16 @@ export default {
       type: 'info',
       title: 'One script, then four',
       text: `
-        **Chinese characters** stand for words, not sounds (see
-        *First Worlds*). So people who cannot understand each other's speech
-        can read the same page. For centuries educated Koreans, Japanese and
-        Vietnamese all wrote in Chinese characters.
+        Each **Chinese character** stands for a word, or part of one (see
+        *First Worlds*). For centuries educated Koreans, Japanese and
+        Vietnamese learned to read and write **Classical Chinese**, much as
+        educated Europeans learned Latin. So people who could not understand
+        each other's speech could write to each other.
 
         Then each country made something of its own:
 
         - **Japan** kept the characters and added two sets of simple signs
-          for syllables, the *kana*. All three are mixed in every sentence.
+          for syllables, the *kana*. Most sentences mix characters and kana.
         - **Korea** invented an alphabet, *hangul*, in 1443. Its letters
           are stacked into square blocks, one block per syllable.
         - **Vietnam** switched to Latin letters; **Mongolia** uses the
@@ -213,8 +216,9 @@ export default {
         **What do the two characters of Tokyo's name mean?**
       `,
       options: [
-        { text: '京 is "capital", so 東 is probably a direction: "east capital"', correct: true },
-        { text: '京 is "north", and 東 is "Japan"', why: '京 is also in Nanjing, the *south* capital, so it cannot mean "north".' },
+        { text: '"East capital"', correct: true },
+        { text: '"Great city"', why: 'Look at what Beijing and Nanjing share: 京, "capital". The other character in each name is a direction.' },
+        { text: '"North Japan"', why: '京 is also in Nanjing, the *south* capital, so it cannot mean "north".' },
         { text: 'Nothing: the characters only spell out the sound "Tokyo"', why: 'A Chinese reader says *Dōngjīng* and a Japanese reader *Tōkyō* for the same two characters. What they share is the meaning, not the sound.' },
       ],
       explain: `
@@ -223,8 +227,8 @@ export default {
         from Kyoto (京都, "capital city").
 
         You have just read a little Chinese and a little Japanese without
-        knowing how to pronounce either. That is exactly how one script
-        could serve a whole region.
+        knowing how to pronounce either. That helped one script to serve a
+        whole region.
       `,
     },
     {
@@ -235,10 +239,10 @@ export default {
       text: `
         Each of these says "hello". **Match each to its language.**
 
-        Clues: Chinese uses only dense, square characters. Japanese mixes a
-        few of them with simpler, rounder signs. Korean builds blocks out of
-        circles and short straight strokes. Mongolian is written in the
-        same letters as Russian.
+        Clues: Chinese uses only dense, square characters. Japanese has
+        simpler, rounder signs, sometimes with a few Chinese characters
+        among them. Korean builds blocks out of circles and short straight
+        strokes. Mongolian is written in the same letters as Russian.
       `,
       pairs: [
         ['你好', 'Chinese'],
@@ -247,8 +251,9 @@ export default {
         ['Сайн байна уу', 'Mongolian'],
       ],
       explain: `
-        你好 (*nǐ hǎo*) is Chinese; こんにちは (*konnichiwa*) is Japanese,
-        here written entirely in kana; 안녕하세요 (*annyeonghaseyo*) is
+        你好 (*nǐ hǎo*) is **Mandarin** Chinese, the first language of more
+        people than any other; こんにちは (*konnichiwa*) is Japanese, here
+        written entirely in kana; 안녕하세요 (*annyeonghaseyo*) is
         Korean hangul, invented in 1443 so that ordinary people could learn
         to read; Сайн байна уу is Mongolian in Cyrillic letters.
       `,
@@ -258,8 +263,9 @@ export default {
       type: 'info',
       title: 'Four traditions',
       text: `
-        Most East Asians do not belong to one religion alone. Four
-        traditions overlap, and people draw on more than one.
+        Many East Asians say they have no religion, and about one South
+        Korean in three is Christian. Yet four older traditions overlap in
+        daily life, and many people draw on more than one.
 
         - **Confucianism**, from China: a philosophy of family duty, respect
           for learning and good government. Confucius taught about 2,500
@@ -281,22 +287,23 @@ export default {
         In Japan, a baby may be blessed at a Shinto shrine and a grandparent
         mourned at a Buddhist temple: the traditions sit side by side.
 
-        **Match each tradition to its description.**
+        **Match each tradition to the scene that fits it best.**
       `,
       pairs: [
-        ['Confucianism', 'From China: a philosophy of family duty, respect for learning and good government'],
-        ['Daoism', 'From China: living in harmony with the "Way" of nature'],
-        ['Buddhism', 'From India: it reached East Asia along the Silk Roads'],
-        ['Shinto', 'From Japan: reverence for the spirits of nature and of ancestors'],
+        ['Confucianism', 'A family honours its elders and prizes study above all'],
+        ['Daoism', 'A hermit in the hills tries to live as simply and naturally as flowing water'],
+        ['Buddhism', 'Monks chant the words of a teacher who lived in India'],
+        ['Shinto', 'A simple wooden gate stands before an old tree, the home of a spirit'],
       ],
       explain: `
+        Family duty and learning: Confucianism. Harmony with nature's Way:
+        Daoism. A teaching from India: Buddhism. A gate and a spirit of
+        nature: Shinto.
+
         The ideas of **Confucius** (see *First Worlds*) shaped family life
         and schooling in China, Korea, Japan and Vietnam: the fierce
         university entrance exams of East Asia today descend from the
         examinations that once chose China's officials.
-
-        **Buddhism** came from India by way of Central Asia; **Daoism** is
-        Chinese; **Shinto** is Japan's own.
       `,
     },
     {
@@ -390,9 +397,9 @@ export default {
         The First Emperor (221 BCE), Kyoto (794), the Korean alphabet
         (1443), the Meiji era (from 1868), the first bullet train (1964).
 
-        When China was first united, Rome was still fighting Carthage for
-        the western Mediterranean. Today East Asia leads the way in fast
-        trains: China, which opened its first high-speed line in 2008, now
+        When China was first united, Rome's great war against Hannibal of
+        Carthage was still three years away. Today East Asia leads the way
+        in fast trains: China, which opened its first high-speed line in 2008, now
         has more such track than the rest of the world put together.
       `,
     },
@@ -427,39 +434,33 @@ export default {
       gen: (rng) => tapCity(rng, CITIES, { view: 'eastAsia', minKm: 500 }),
     },
     {
-      id: 'teach-culture',
-      type: 'info',
-      title: 'Shared roots, different branches',
+      id: 'sort',
+      type: 'bucket',
+      title: 'Where did it begin?',
       text: `
         Rice, tea, chopsticks and written characters are shared across the
         region. But each thing began somewhere.
 
-        - **China** gave the region the teachings of Confucius, paper and
-          printing, and the habit of drinking tea.
-        - **Japan** made the kana signs and Shinto, and in our own time
-          **manga** (comics) and **anime** (animated films).
-        - **Korea** made the hangul alphabet, **kimchi** (spicy fermented
-          cabbage) and the pop music known as **K-pop**.
+        **Sort these by where they began.** Some you have met in this
+        lesson; for the others, make your best guess.
       `,
-    },
-    {
-      id: 'sort',
-      type: 'bucket',
-      title: 'Where did it begin?',
-      text: '**Sort these by where they began.**',
       buckets: ['China', 'Japan', 'Korea'],
       items: [
         { text: 'The teachings of Confucius', bucket: 0 },
         { text: 'Paper and printing', bucket: 0, why: 'Both were invented in China (see *Crossroads*) and spread from there to the rest of the world.' },
         { text: 'Tea drinking', bucket: 0, why: 'Tea was first drunk in China. Japan later turned serving it into an art, the tea ceremony.' },
-        { text: 'Kana syllable signs', bucket: 1 },
-        { text: 'Manga and anime', bucket: 1 },
+        { text: 'Manga (comics) and anime (animated films)', bucket: 1 },
         { text: 'Shinto shrines', bucket: 1 },
         { text: 'The hangul alphabet', bucket: 2 },
-        { text: 'Kimchi', bucket: 2 },
+        { text: 'Kimchi (spicy fermented cabbage)', bucket: 2 },
         { text: 'K-pop', bucket: 2 },
       ],
+      hints: ['The oldest things, shared by the whole region, came from China. For the newer ones, the K in K-pop is a clue.'],
       explain: `
+        **China** gave the region Confucius, paper, printing and tea;
+        **Japan** made Shinto, manga and anime; **Korea** made hangul,
+        kimchi and K-pop.
+
         East Asia shares a deep inheritance from China: characters,
         Confucian ideas, Buddhism passed on along the Silk Roads, tea and
         rice. But Japan, Korea and Mongolia each turned it into something
@@ -470,7 +471,7 @@ export default {
   ],
   recap: [
     'About 94% of China\'s people live in the wetter, lower eastern half; the high, dry west is almost empty.',
-    'Chinese characters stand for meanings, so they once served all of East Asia. Japan added kana, Korea invented hangul (1443), and Mongolia writes in Cyrillic.',
+    'Classical Chinese, written in characters, once served scholars all over East Asia. Japan added kana, Korea invented hangul (1443), and Mongolia writes in Cyrillic.',
     'Confucianism and Daoism (from China), Buddhism (from India) and Shinto (in Japan) overlap: many people draw on more than one.',
     'Korea has been divided since 1945, and Taiwan governed separately from mainland China since 1949.',
   ],

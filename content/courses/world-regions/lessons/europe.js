@@ -111,9 +111,10 @@ export default {
       type: 'info',
       title: 'The Atlantic west',
       text: `
-        Now the countries, a few at a time. Each has its **capital**, the
-        seat of its government, in brackets; a [red star]{.red} shows where
-        the capital stands.
+        Now the countries, a few at a time. No need to memorise them: find
+        each one once on its map, and practice will bring them back. Most
+        have their **capital**, the seat of the government, in brackets; a
+        [red star]{.red} shows where the capital stands.
 
         **Iceland** (Reykjavík) lies far out in the north. **Ireland**
         (Dublin) and the **United Kingdom** (London) are the two countries of
@@ -146,10 +147,10 @@ export default {
     {
       id: 'slovenia',
       type: 'interact',
-      title: 'One letter apart',
+      title: 'Two letters apart',
       text: `
         **Slovakia** and **Slovenia** both became independent in the early
-        1990s. Their names differ by a few letters, and their flags are both
+        1990s. Their names differ by two letters, and their flags are both
         white, blue and red stripes with a shield.
 
         One of them has a short coast on the Adriatic Sea, next to Italy. The
@@ -227,7 +228,7 @@ export default {
         Europe has dozens of languages, but most belong to three families,
         each descended from one older language:
 
-        - [**Romance**]{.orange}, in the south-west: the daughters of the
+        - [**Romance**]{.orange}, in the south-west: the daughters of
           Latin, the language of the Roman Empire (see *First Worlds*).
         - [**Germanic**]{.blue}, in the north-west.
         - [**Slavic**]{.green}, in the east.
@@ -269,7 +270,7 @@ export default {
         **What do its numbers tell you?**
       `,
       options: [
-        { text: 'Hungarian comes from a different family than its neighbours', correct: true },
+        { text: 'Hungarian belongs to a different family', correct: true },
         { text: 'Hungarian is a Slavic language, like Polish', why: 'Compare the rows: Polish *dwa, trzy* still look like *dos, tres* and *zwei, drei*. Hungarian *kettő, három* look like none of them.' },
         { text: 'Hungarian is a kind of German', why: 'Hungary was long ruled together with Austria, but ruling a place does not change which family its language belongs to.' },
         { text: 'The six languages are unrelated to one another', why: 'Five of them clearly share their words for 2 and 3: they all descend from one ancestor, called Indo-European.' },
@@ -314,18 +315,20 @@ export default {
       type: 'match',
       title: 'Read the skyline',
       text: `
-        Europe's skylines record a second old division, inside Christianity.
-        Onion domes like these are the mark of Russian **Orthodox** churches.
-        Orthodoxy shaped the east and south-east, from Russia down to the
-        tip of the Balkan Peninsula. The **Catholic** church shaped the south
-        and the centre, from Spain to the Baltic coast east of Germany. After
-        1517 most of the north became **Protestant**: the western church split in two in the Reformation
-        (see *One World*). Islam has been part of Europe for centuries too,
-        above all in the western Balkans, near the Adriatic Sea.
+        Europe's skylines record a second old division: its faiths.
+
+        - **Orthodox** Christianity, with onion domes like these in Russia:
+          the east and south-east, down to the tip of the Balkan Peninsula.
+        - **Catholic** Christianity: the south and the centre, from Spain to
+          the Baltic coast east of Germany.
+        - **Protestant** Christianity, since the Reformation of the 1500s
+          (see *One World*): most of the north.
+        - **Islam**: for centuries in the western Balkans, near the Adriatic
+          Sea.
 
         **Match each tradition to a country it shaped.**
       `,
-      figure: landmarkFigure('st-basils', { aspect: '3:2', fit: 'cover', focus: [0.5, 0.42], maxWidth: 380 }),
+      figure: landmarkFigure('st-basils', { aspect: '3:2', fit: 'cover', focus: [0.5, 0.42], maxWidth: 280 }),
       pairs: [
         ['Orthodox Christianity', 'Greece'],
         ['Catholic Christianity', 'Poland'],
@@ -382,7 +385,7 @@ export default {
         '',
         '**BCE** ("before the common era") counts years backwards from year 1, so 432 BCE is the oldest date here. **CE** counts forwards from year 1, like the years we use today.',
         '',
-        'The Parthenon is ancient Greece, which came before the Roman Empire and its Colosseum. The great cathedrals belong to the Middle Ages. You have seen the onion domes of St Basil\'s. The **Eiffel Tower**, in the picture, is iron: it had to wait for the Industrial Revolution.',
+        'The five ages: ancient Greece, the Roman Empire, the Middle Ages, the Russia of the tsars, and the Industrial Revolution, which made the iron **Eiffel Tower** in the picture possible.',
       ].join('\n'),
       figure: landmarkFigure('eiffel-tower', { aspect: '4:5', fit: 'cover', focus: [0.5, 0.3], maxWidth: 340 }),
     },
@@ -433,7 +436,7 @@ export default {
       figure: {
         type: 'world-map', view: VIEW.europe,
         regions: [{ ids: EU, color: 'blue', label: 'Members of the European Union' }],
-        labels: ['NO', 'CH', 'GB', 'PL', 'IE', 'GR'],
+        labels: ['NO', 'CH', 'PL', 'GR', { at: [-13.5, 57.8], text: 'United Kingdom', style: 'name' }, { at: [-15.5, 52.6], text: 'Ireland', style: 'name' }],
         alt: 'A map of Europe with the 27 members of the European Union coloured. Norway, Switzerland and the United Kingdom are among the countries left grey; Poland, Ireland and Greece are coloured.',
       },
       options: [

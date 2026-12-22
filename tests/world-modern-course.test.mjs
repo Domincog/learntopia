@@ -103,7 +103,7 @@ const WHERE = {
   havana: [-82.4, 23.1, 'CU'], seoul: [127.0, 37.6, 'KR'], hanoi: [105.8, 21.0, 'VN'],
   bandung: [107.6, -6.9, 'ID'], accra: [-0.2, 5.6, 'GH'], beijing: [116.4, 39.9, 'CN'], 
   
-  suezCanal: [32.4, 30.5, 'EG'], panamaCanal: [-79.7, 9.1, 'PA'], malacca: [100.6, 3.2, ''], gibraltar: [-5.6, 36.0, ''], goodHope: [18.5, -34.4, 'ZA'],
+  suezCanal: [32.4, 30.5, 'EG'], panamaCanal: [-79.7, 9.1, 'PA'], malacca: [100.6, 3.2, ''], gibraltar: [-5.6, 36.0, ''], hormuz: [56.4, 26.6, ''],
   shenzhen: [114.1, 22.5, 'CN'], shanghai: [121.5, 31.2, 'CN'], 
 };
 // The name under which the map widget's own city table knows a place (where it has it), as a third opinion.
@@ -132,7 +132,7 @@ const CLUES = {
   'first-world-war/fronts': { 'Western Front': 'ypres', 'shots that began the war': 'sarajevo', 'Russian capital': 'stPetersburg', 'Ottoman troops threw back': 'gallipoli', 'on the Tigris': 'baghdad', 'East African port': 'tanga' },
   'second-world-war/turning-points': { Stalingrad: 'stalingrad', Midway: 'midway', 'El Alamein': 'elAlamein', Normandy: 'normandy', 'Pearl Harbor': 'pearlHarbor' },
   'cold-war-decolonisation/hot-spots': { 'divided by a wall': 'berlin', 'Soviet missiles': 'havana', 'peninsula divided in 1945': 'seoul', 'first France and then the United States': 'hanoi', '29 Asian and African countries': 'bandung', 'capital of Ghana': 'accra', 'capital of India': 'delhi' },
-  'globalisation/chokepoints': { 'Suez Canal': 'suezCanal', 'Panama Canal': 'panamaCanal', 'Strait of Malacca': 'malacca', 'Strait of Gibraltar': 'gibraltar', 'Cape of Good Hope': 'goodHope' },
+  'globalisation/chokepoints': { 'Suez Canal': 'suezCanal', 'Panama Canal': 'panamaCanal', 'Strait of Malacca': 'malacca', 'Strait of Gibraltar': 'gibraltar', 'Strait of Hormuz': 'hormuz' },
 };
 // Country questions: the name in the instruction, and the code it must lead to.
 const COUNTRY_CLUES = {
@@ -805,7 +805,7 @@ test('reviewer\'s checks: historical maps, hedged quotations, honest ranges, dro
   // dropdowns are shown in the order written: over the course the right entry is first, in the middle and last
   const positions = [];
   everyStep((lid, step) => { if (step.type === 'fill') for (const blank of one(lid, step.id).blanks) positions.push(blank.options.indexOf(blank.answer)); });
-  assert.equal(positions.length, 11, 'eleven dropdowns in three steps');
+  assert.equal(positions.length, 12, 'twelve dropdowns in three steps');
   for (const pos of [0, 1, 2]) assert.ok(positions.filter((x) => x === pos).length >= 3, `the answer is in position ${pos + 1} at least three times (${positions})`);
 });
 
@@ -987,17 +987,19 @@ test('teach before you ask: each new screen comes before the step it serves, and
   before(L, 'teach-timeline', 'when'); shows(L, 'teach-timeline', /1712.*1769.*1793.*cotton gin.*1830.*1866.*1872/);
   before(L, 'teach-spread', 'belgium'); has(L, 'teach-spread', ['Belgium was first', 'Germany', 'France', 'United States', 'Japan']);
   before(L, 'teach-chain', 'follow-cotton'); for (const [place] of one(L, 'follow-cotton').pairs) has(L, 'teach-chain', [place]);
-  shows(L, 'teach-chain', /Enslaved people planted and picked it.*cotton gin.*undersold its hand weavers/);
+  shows(L, 'teach-chain', /Enslaved people planted and picked it.*cotton gin.*Britain banned its printed cloth.*undersold its hand weavers/);
 
   L = 'age-of-revolutions';
   before(L, 'teach-france', 'rights-of-man'); shows(L, 'teach-france', /14 July.*Bastille.*seven prisoners.*National Assembly.*"Left" and "right".*Declaration of the Rights of Man/);
   shows(L, 'rights-of-man', /Ten Commandments/);
   before(L, 'teach-stories', 'myths'); shows(L, 'teach-stories', /metric system.*clubs were banned in 1793.*Rousseau.*No record connects it to her.*1\.69 m/);
-  before(L, 'find-haiti', 'teach-haiti'); before(L, 'teach-haiti', 'haiti'); shows(L, 'teach-haiti', /1791.*Toussaint Louverture.*1804.*Haiti.*Nowhere else have enslaved people freed themselves and founded a country/);
+  before(L, 'find-haiti', 'teach-haiti'); before(L, 'teach-haiti', 'haiti'); shows(L, 'teach-haiti', /1791.*Toussaint Louverture.*1804.*Haiti.*second independent state in the Americas, after the United States/);
+  // what makes it unique is for the learner to work out, and for the explanation to confirm
+  assert.doesNotMatch(shownBy(L, 'teach-haiti'), /nowhere else|the only/i); assert.match(flat(one(L, 'haiti').explain), /Nowhere else did enslaved people free themselves and found a country/);
   before(L, 'teach-liberators', 'liberators'); before(L, 'teach-liberators', 'brazil'); has(L, 'teach-liberators', [...fillAnswers(L, 'brazil'), 'Hidalgo', 'Dolores', 'Bolívar', 'Caracas', 'San Martín', 'Buenos Aires', '1810', '1822']);
 
   L = 'nations-and-empires';
-  before(L, 'teach-opium', 'opium'); before(L, 'opium', 'japan'); shows(L, 'teach-opium', /opium.*Lin Zexu.*Britain chose war.*steamships.*Treaty of Nanjing.*never made a colony/);
+  before(L, 'teach-opium', 'opium'); before(L, 'opium', 'japan'); shows(L, 'teach-opium', /opium.*Lin Zexu.*Britain chose war.*warships, some of them driven by steam.*Treaty of Nanjing.*never made a colony/);
   before(L, 'teach-tools', 'tools'); has(L, 'teach-tools', ['Quinine', 'Steamboats', 'machine gun', 'telegraph', 'malaria']);
   before(L, 'berlin', 'teach-scramble'); before(L, 'teach-scramble', 'two-free'); shows(L, 'teach-scramble', /Ethiopia, an ancient empire.*Liberia, a small republic.*freed African Americans/);
   before(L, 'teach-adwa', 'adwa'); shows(L, 'teach-adwa', /tens of thousands of modern rifles.*united behind him in an army of about 100,000.*routed/);
@@ -1005,7 +1007,9 @@ test('teach before you ask: each new screen comes before the step it serves, and
 
   L = 'first-world-war';
   before(L, 'teach-chain', 'chain'); shows(L, 'teach-chain', /28 July.*declared war on Serbia.*30 July.*Russia mobilised.*1 August.*Germany declared war on Russia.*4 August.*Belgium.*Britain/);
-  shows(L, 'trench', /barbed wire, machine guns and shellfire.*Railways rushed defenders/);
+  // the prompt does not give the reason away; the explanation gives it
+  assert.doesNotMatch(shownBy(L, 'trench'), /barbed wire|machine gun|shellfire|defend/i);
+  assert.match(flat(one(L, 'trench').explain), /barbed wire, machine guns and shellfire.*railways rushed defenders/);
   before(L, 'teach-fronts', 'fronts'); has(L, 'teach-fronts', Object.values(CLUES['first-world-war/fronts']).map((p) => PLACES[p].name));
   before(L, 'teach-1917', 'year-1917'); has(L, 'teach-1917', fillAnswers(L, 'year-1917'));
   before(L, 'teach-peace', 'four-empires'); before(L, 'teach-peace', 'versailles');
@@ -1020,10 +1024,17 @@ test('teach before you ask: each new screen comes before the step it serves, and
   for (const [left] of one(L, 'after').pairs) has(L, 'teach-after', [left.split(',')[0].replace('Universal Declaration', 'Universal Declaration of Human Rights')]);
   shows(L, 'teach-after', /meeting-place of states.*crimes against humanity.*destroying a people became a crime in international law.*rights that belong to every person/);
 
+  // the four cards are situations: none repeats the purpose as the screen above words it
+  for (const [, right] of one(L, 'after').pairs) assert.ok(!shownBy(L, 'teach-after').toLowerCase().includes(right.toLowerCase()), right);
+  // Poland was divided between Hitler and Stalin; the League did more than protest over Manchuria and Ethiopia
+  shows(L, 'teach-road', /League condemned it.*limits on trade.*Stalin secretly agreed to divide Poland.*1 September 1939.*17 September/);
+
   L = 'cold-war-decolonisation';
   before(L, 'teach-two-stories', 'un-growth'); has(L, 'teach-two-stories', ['Africa', 'Soviet Union', '1960', '1991']);
   shows(L, 'berlin-wall', /three million people had left East Germany for the West/);
   before(L, 'partition', 'teach-asia'); before(L, 'teach-asia', 'asia'); has(L, 'teach-asia', ['Indonesia', 'Dutch', 'Mao Zedong', 'Korea', 'Vietnam', 'France', 'United States', 'Bandung', '29 Asian and African states']);
+  shows(L, 'teach-asia', /People's Republic of China in 1949.*Vietnam won independence from France in 1954, but was divided.*north then fought the south and its ally, the United States, and won in 1975/);
+  has(L, 'teach-soviet', ['East Germany']);
   before(L, 'teach-places', 'hot-spots'); has(L, 'teach-places', Object.values(CLUES['cold-war-decolonisation/hot-spots']).map((p) => PLACES[p].name));
 
   L = 'globalisation';
@@ -1032,5 +1043,7 @@ test('teach before you ask: each new screen comes before the step it serves, and
   before(L, 'teach-globalisation', 'two-sides'); has(L, 'teach-globalisation', ['globalisation', ...rightOptions(L, 'two-sides').map((t) => t.replace('older industrial', 'the older industrial'))]);
   before(L, 'teach-rules', 'agreements'); for (const [left] of one(L, 'agreements').pairs) has(L, 'teach-rules', [left.split(',')[0]]);
   has(L, 'teach-rules', ['against disease', 'merged their markets', 'ozone layer', 'well below 2 °C']);
+  shows(L, 'teach-rules', /January 2026 the United States left both/);
+  for (const [, right] of one(L, 'agreements').pairs) assert.ok(!shownBy(L, 'teach-rules').toLowerCase().includes(right.toLowerCase()), right);
   before(L, 'teach-timeline', 'order'); before(L, 'teach-timeline', 'which-first');
 });

@@ -391,9 +391,9 @@ export const KITCHENS = {
 };
 
 /**
- * "Which of these is completely unknown to a cook in Calicut in 1450?" One item from the other
- * side of the Atlantic among three from the cook's own side. (The question is about the two
- * halves of the world, not about what a particular city could buy: tea was as strange as
+ * "Which one is unknown to a cook in Calicut, and to everyone else on that side of the
+ * Atlantic?" One item from the other side among three from the cook's own side. (The question
+ * is about the two halves of the world, not about what a particular city could buy: tea was as strange as
  * tomatoes in the Paris of 1450, so no claim is made about single cities.)
  */
 export function kitchenStep(rng) {
@@ -406,8 +406,8 @@ export function kitchenStep(rng) {
   const home = { americas: 'the Americas', afroeurasia: 'Africa, Asia and Europe' };
   return {
     text: side === 'afroeurasia'
-      ? `It is 1450. Three of these can be found somewhere in Africa, Asia or Europe. The fourth is found only in the Americas. **Which one is completely unknown to a cook in ${city}?**`
-      : `It is 1450. Three of these can be found somewhere in the Americas. The fourth is found only across the ocean, in Africa, Asia and Europe. **Which one is completely unknown to a cook in ${city}?**`,
+      ? `It is 1450. Three of these can be found somewhere in Africa, Asia or Europe. The fourth is found only in the Americas. **Which one is unknown to a cook in ${city}, and to everyone else on that side of the Atlantic?**`
+      : `It is 1450. Three of these can be found somewhere in the Americas. The fourth is found only across the ocean, in Africa, Asia and Europe. **Which one is unknown to a cook in ${city}, and to everyone else on that side of the Atlantic?**`,
     options: rng.shuffle([odd, ...own]).map((id) => ({ text: cap(GOODS[id].name), correct: id === odd })),
     explain: `${cap(GOODS[odd].name)} came from ${home[other]} and crossed the Atlantic only after 1492. ${cap(andList(own.map((id) => GOODS[id].name)))} were all at home in ${home[side]}.`,
   };
@@ -586,7 +586,7 @@ export const PEOPLE = {
   calvin: { group: 'print', name: 'John Calvin', did: 'led the Reformation in Geneva' },
   loyola: { group: 'print', name: 'Ignatius of Loyola', did: 'founded the Jesuit order in 1540' },
   erasmus: { group: 'print', name: 'Erasmus of Rotterdam', did: 'was the most famous humanist scholar of his day and published the New Testament in Greek' },
-  tyndale: { group: 'print', name: 'William Tyndale', did: 'translated the New Testament into English and was executed for it' },
+  tyndale: { group: 'print', name: 'William Tyndale', did: 'translated the New Testament into English and was later executed as a heretic' },
   leonardo: { group: 'print', name: 'Leonardo da Vinci', did: 'painted the *Mona Lisa* and filled notebooks with studies of anatomy and machines' },
   michelangelo: { group: 'print', name: 'Michelangelo', did: 'painted the ceiling of the Sistine Chapel and carved the marble *David*' },
   raphael: { group: 'print', name: 'Raphael', did: 'painted *The School of Athens* in the Vatican' },
@@ -598,9 +598,8 @@ export const PEOPLE = {
   kepler: { group: 'science', name: 'Johannes Kepler', did: 'showed that the planets move in ellipses, not circles' },
   galileo: { group: 'science', name: 'Galileo Galilei', did: 'turned a telescope on the sky and found four moons circling Jupiter' },
   newton: { group: 'science', name: 'Isaac Newton', did: 'explained falling apples and orbiting moons with one law of gravity, in the *Principia* of 1687' },
-  vesalius: { group: 'science', name: 'Andreas Vesalius', did: 'published an atlas of the human body in 1543, drawn from his own dissections' },
   harvey: { group: 'science', name: 'William Harvey', did: 'showed that the heart pumps the blood round the body in a circuit' },
-  leeuwenhoek: { group: 'science', name: 'Antonie van Leeuwenhoek', did: 'saw bacteria and other single-celled life through microscopes he made himself' },
+  leeuwenhoek: { group: 'science', name: 'Antonie van Leeuwenhoek', did: 'ground tiny lenses and saw "little animals", too small for the naked eye, in a drop of water' },
   merian: { group: 'science', name: 'Maria Sibylla Merian', did: 'sailed to Suriname to paint the life cycles of insects from life' },
   locke: { group: 'science', name: 'John Locke', did: 'argued that governments exist to protect people\'s natural rights and rule by their consent' },
   montesquieu: { group: 'science', name: 'Montesquieu', did: 'argued that power should be split between separate branches of government' },

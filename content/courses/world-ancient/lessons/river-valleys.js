@@ -15,8 +15,8 @@ const dot = (id, label, color, short = label, year = yearOf(id)) => ({
 });
 
 const COUNTRY = [
-  { place: 'uruk', own: 'the land of the Tigris and the Euphrates', ask: 'the ruins of **Uruk and Ur**, the first cities of Mesopotamia', hint: 'look between the Tigris and the Euphrates.', about: 'Mesopotamia, "the land between the rivers" Tigris and Euphrates, lies mostly in modern **Iraq**.' },
-  { place: 'giza', own: 'the land of the Nile', ask: 'the **pyramids of Giza**', hint: 'follow the Nile north to its delta.', about: 'the pyramids stand beside the Nile in **Egypt**, at the edge of modern Cairo.' },
+  { place: 'uruk', own: 'the land of the Tigris and the Euphrates', ask: 'the ruins of **Uruk and Ur**, the first cities of Mesopotamia', hint: 'look for two rivers that run side by side to the Persian Gulf.', about: 'Mesopotamia, "the land between the rivers" Tigris and Euphrates, lies mostly in modern **Iraq**.' },
+  { place: 'giza', own: 'the land of the Nile', ask: 'the **pyramids of Giza**', hint: 'look in the north-east corner of Africa, where the Nile reaches the Mediterranean Sea.', about: 'the pyramids stand beside the Nile in **Egypt**, at the edge of modern Cairo.' },
   { place: 'mohenjo-daro', own: 'the land of the Indus', ask: '**Mohenjo-daro and Harappa**, the great Indus cities', hint: 'follow the Indus from the mountains to the Arabian Sea.', about: 'most of the Indus flows through modern **Pakistan**. Other Indus towns lie in north-west India.' },
   { place: 'anyang', own: 'the land of the Yellow River', ask: '**Anyang**, the last capital of the Shang kings', hint: 'look for the Yellow River, far to the east.', about: 'Anyang lies on the plain of the Yellow River in northern **China**.' },
 ];
@@ -74,11 +74,11 @@ export default {
         type: 'world-map', view: [24, 8, 124, 46], rivers: RIVERS, regions: [{ ids: ['EG', 'IQ', 'PK', 'CN'], color: 'yellow', tone: 'soft' }], dim: false,
         markers: [
           mark('uruk', { color: 'red', labelPos: 'bottom' }),
-          mark('giza', { color: 'red', labelPos: 'left' }),
+          mark('giza', { color: 'red', labelPos: 'top' }),
           mark('mohenjo-daro', { color: 'red', labelPos: 'bottom' }),
           mark('anyang', { color: 'red', labelPos: 'right' }),
         ],
-        labels: ['EG', 'IQ', 'PK', 'CN', { at: [43, 23], text: 'Arabian Desert', style: 'area' }, { at: [27, 23.5], text: 'Sahara', style: 'area' }],
+        labels: ['EG', 'IQ', 'PK', 'CN', { at: [46, 19.5], text: 'Arabian Desert', style: 'area' }, { at: [28.6, 18.5], text: 'Sahara', style: 'area' }],
         alt: 'A map from Egypt to China with five rivers drawn in bold: the Nile in Egypt, the Tigris and Euphrates in Iraq, the Indus in Pakistan and the Yellow River in northern China. A city is marked on each: Giza, Uruk, Mohenjo-daro and Anyang. The four modern countries, Egypt, Iraq, Pakistan and China, are tinted and named. The Sahara and the Arabian Desert lie around the first three.',
       },
     },
@@ -162,7 +162,7 @@ export default {
           mark('ur', { color: 'red', labelPos: 'right' }),
           mark('babylon', { color: 'orange', shape: 'square', labelPos: 'left' }),
         ],
-        labels: [{ at: [41.6, 32.4], text: 'Iraq', style: 'area' }],
+        labels: [{ at: [42.2, 35.2], text: 'Iraq', style: 'area' }],
         alt: 'A map of Iraq and its neighbours with the Tigris and the Euphrates drawn in bold, flowing south-east to the Persian Gulf. Uruk and Ur, two cities of Sumer, are marked close together in the far south. Babylon is marked further north-west, on the Euphrates.',
       },
     },
@@ -220,9 +220,9 @@ export default {
         caption: 'The Great Bath, Mohenjo-daro, Pakistan, about 2500 BCE',
       }),
       options: [
-        { text: 'The cities shared rules and standards, but we do not know who set them', correct: true },
-        { text: 'One all-powerful king ruled, as in Egypt', why: 'Possible, but nothing shows it: no palace, no royal statues, no grand tombs. That absence is the puzzle.' },
-        { text: 'Nobody was in charge of anything', why: 'Matching bricks, matching weights and city-wide drains do not happen by accident. Someone planned and enforced them.' },
+        { text: 'The cities shared standards, but who set them is unknown', correct: true },
+        { text: 'One all-powerful king must have ruled them all, as in Egypt', why: 'Possible, but nothing shows it: no palace, no royal statues, no grand tombs. That absence is the puzzle.' },
+        { text: 'With no palace, nobody can have been in charge of anything', why: 'Matching bricks, matching weights and city-wide drains do not happen by accident. Someone planned and enforced them.' },
       ],
       explain: `
         The Indus cities were as large and as well built as any of their time,
@@ -431,6 +431,7 @@ export default {
         Their way of counting time and angles was never replaced.
       `,
       template: 'That is why an hour still has [[60]] minutes, a minute has [[60]] seconds, and a full circle has [[360]] degrees.',
+      hints: ['A full circle is six sixties.'],
       explain: `
         Sixty divides evenly by 2, 3, 4, 5 and 6, which makes sharing out grain
         or dividing a circle easy. Babylonian astronomers split the circle into

@@ -4,13 +4,12 @@
 // and why do they keep changing?
 import { photo } from '../../../media.js';
 import { MEDIA } from '../../../media/world-geography/index.js';
-import { place, distanceKm } from '../../../../src/widgets/world-map.js';
+import { place, distanceKm, countryInfo } from '../../../../src/widgets/world-map.js';
 import {
-  UN_MEMBERS, AREAS, LANDLOCKED, LANDLOCKED_ASIA, ISLAND_COUNTRIES, COASTAL_COUNTRIES, BORDER_FEATURES, BORDER_STORIES,
+  UN_MEMBERS, LANDLOCKED, LANDLOCKED_ASIA, ISLAND_COUNTRIES, COASTAL_COUNTRIES, BORDER_FEATURES, BORDER_STORIES,
   CAPITALS, USSR, MAP_CHANGES, range, countryName, listText, theName, theCountry, capital,
 } from '../helpers.js';
 
-const BIGGEST = ['RU', 'CA', 'CN', 'BR', 'AU', 'IN'];
 const REGION_NAME = { africa: 'Africa', 'south-america': 'South America', europe: 'Europe' };
 const VIEW_NAME = {
   'southern-africa': 'southern Africa', 'east-africa': 'East Africa', 'south-america': 'South America', 'southeast-asia': 'Southeast Asia',
@@ -22,13 +21,18 @@ const pairText = ([a, b]) => `${the(a)}${countryName(a)} and ${the(b)}${countryN
 const ALL_LANDLOCKED = [...LANDLOCKED.africa, ...LANDLOCKED['south-america'], ...LANDLOCKED.europe, ...LANDLOCKED_ASIA, 'AM', 'AZ', 'KG', 'TJ', 'TM'];
 // The natural borders of BORDER_FEATURES as the teaching map draws them: the rivers by the names the map knows, the
 // two mountain borders as lines (the part of the Andes that Chile and Argentina share, and the Pyrenees: approximate, for drawing only).
-const BORDER_RIVERS = BORDER_FEATURES.filter((f) => f.kind === 'river').map((f) => f.feature.replace('lower ', ''));
+const BORDER_RIVERS = BORDER_FEATURES.filter((f) => f.kind === 'river').map((f) => f.feature);
 const BORDER_ANDES = range('andes').line.filter(([, lat]) => lat <= -22);
 const PYRENEES = [[-1.7, 43.3], [0.7, 42.7], [3.1, 42.4]];
 // Where each capital's name goes on the teaching map, so that neighbours do not sit on each other.
 const CAPITAL_LABEL_POS = {
-  AU: 'left', BR: 'right', CA: 'top', US: 'bottom', TR: 'top', NG: 'bottom', NZ: 'bottom', CN: 'right', PK: 'left', VN: 'right', MA: 'left', TZ: 'right', KZ: 'top', MM: 'bottom',
+  AU: 'left', BR: 'right', CA: 'top', US: 'bottom', TR: 'top', NG: 'bottom', CN: 'right', PK: 'left',
 };
+
+// Most of the fifteen countries of 1991 stand too close together to be named on the wide map: a closer map names them.
+const USSR_WIDE = ['RU', 'KZ'];
+// Three are still too close to a neighbour there: these have a dot, with the name beside it.
+const USSR_DOTS = { AM: 'left', AZ: 'bottom', TJ: 'bottom' };
 
 export default {
   id: 'countries-borders',
@@ -69,7 +73,7 @@ export default {
       explain: `
         Four things: **people, territory, a government, and the capacity to enter into relations with other states**. No army is required (Costa Rica abolished its army in 1948), nor a seat at the UN: Switzerland joined only in 2002.
 
-        In practice a fifth thing matters most: **recognition**. A state is fully a state when other states treat it as one, and that is where the arguments are.
+        In practice a fifth thing matters too: **recognition**. The same treaty says a state exists whether or not others recognise it, but one that few others recognise struggles to sign treaties or join the UN. That is where the arguments are.
       `,
     },
     {
@@ -80,7 +84,7 @@ export default {
         Geography deals every country a different hand.
 
         - A [landlocked]{.orange} country has no sea coast: everything it trades by ship must first cross a neighbour. There are more than forty of them, sixteen in Africa alone.
-        - An [island country]{.teal} has the sea for a border and a moat.
+        - An [island country]{.teal} has the sea all round it, like a moat. A few still share a land border on one of their islands, as Ireland and the United Kingdom do.
         - Most countries are in between: on a mainland, with a coast of their own.
 
         **Tap a coloured country** to see its name. Zoom in for the small ones.
@@ -148,31 +152,9 @@ export default {
           },
           buckets: ['Landlocked', 'All islands', 'Mainland with a coast'],
           items: rng.shuffle(picked.map(([id, bucket]) => [countryName(id), bucket])),
-          explain: 'An island country has the sea for a border and a moat. A landlocked one depends on its neighbours for every port. Most countries are in between: on a mainland, with a coast of their own.',
+          explain: 'An island country has the sea all round it, like a moat. A landlocked one depends on its neighbours for every port. Most countries are in between: on a mainland, with a coast of their own.',
         };
       },
-    },
-    {
-      id: 'sizes',
-      type: 'order',
-      title: 'Giants',
-      text: `
-        Countries come in every size. Here are the six largest, in alphabetical order.
-
-        | Country | Area, million km² |
-        |---|---:|
-        ${BIGGEST.slice().sort((a, b) => countryName(a).localeCompare(countryName(b))).map((id) => `| ${countryName(id)} | ${(AREAS[id] / 1000).toFixed(1)} |`).join('\n        ')}
-
-        **Put these six in order of area, largest first.**
-      `,
-      items: BIGGEST.map(countryName),
-      labels: ['Largest', 'Smallest'],
-      hints: ['Start with the largest number in the table.', 'Canada and China are close: compare their numbers carefully.'],
-      explain: `
-        In millions of km²: ${BIGGEST.map((id) => `${countryName(id)} ${(AREAS[id] / 1000).toFixed(1)}`).join(', ')}. Russia alone has about a ninth of all the land on Earth. (The United States is almost exactly the size of China; which of the two is larger depends on what is counted.)
-
-        At the other end is **Vatican City**, in the middle of Rome: under half a square kilometre, which you can walk across in a quarter of an hour.
-      `,
     },
     {
       id: 'ruler',
@@ -202,7 +184,7 @@ export default {
       type: 'info',
       title: 'Two kinds of border',
       text: `
-        Some borders are **geometry**: a line of latitude or longitude, or a line ruled between two points. Others follow **nature**: a river, a mountain crest, a lake. Ten natural borders to know (zoom in to find them):
+        Some borders are **geometry**: a line of latitude or longitude, or a line ruled between two points. Others follow **nature**: a river, a mountain crest, a lake. Seven natural borders to know (zoom in to find them):
 
         ${BORDER_FEATURES.map((f) => `**${capital(f.feature)}** (${f.kind}): ${pairText(f.pair).replace(/^The /, 'the ')}`).join('  \n        ')}
       `,
@@ -214,7 +196,7 @@ export default {
           { at: [1, 39.5], text: 'Pyrenees', style: 'area' },
           { at: [-84, 49.5], text: 'Great Lakes', style: 'water' },
         ],
-        alt: `A world map with ten natural borders drawn and named. Rivers: ${listText(BORDER_FEATURES.filter((f) => f.kind === 'river').map((f) => `the ${f.feature.replace('lower ', '')} between ${pairText(f.pair).replace(/^The /, 'the ')}`))}. Mountains: the Pyrenees between France and Spain, and the Andes between Chile and Argentina. Lakes: the Great Lakes between Canada and the United States.`,
+        alt: `A world map with seven natural borders drawn and named. Rivers: ${listText(BORDER_FEATURES.filter((f) => f.kind === 'river').map((f) => `the ${f.feature} between ${pairText(f.pair).replace(/^The /, 'the ')}`))}. Mountains: the Pyrenees between France and Spain, and the Andes between Chile and Argentina. Lakes: the Great Lakes between Canada and the United States.`,
       },
     },
     {
@@ -280,22 +262,21 @@ export default {
       type: 'choice',
       title: 'Who held the ruler?',
       text: `
-        Now look at Africa today. By one often-quoted estimate, nearly half the length of its borders is made of straight lines, a far larger share than in Europe or Asia. Many of them cut straight across deserts and the lands of single peoples.
+        By one often-quoted estimate, nearly half the length of Africa's borders is made of straight lines, a far larger share than in Europe or Asia.
 
-        **How did that happen?**
+        The map shows the southern half of the continent today. Look at the three pairs of neighbours named on it. **Which border was drawn with a ruler?**
       `,
       figure: {
-        type: 'world-map', view: 'africa', zoom: false,
-        alt: 'A map of Africa showing the borders between its 54 countries. Many borders, above all across the Sahara and in the south-west, are long straight lines.',
+        type: 'world-map', view: [6, -36, 44, 7], labels: ['NA', 'BW', 'CD', 'CG', 'ZM', 'ZW'],
+        alt: 'A map of the southern half of Africa showing today\'s borders. Six countries are named: Namibia and Botswana, whose border runs in long straight lines; DR Congo and Congo, whose border bends all the way; and Zambia and Zimbabwe, whose border wanders.',
       },
       options: [
-        { text: 'European governments divided the continent between them on maps, mostly between the 1880s and 1914', correct: true },
-        { text: 'African kingdoms agreed on straight borders to avoid disputes', why: 'The older African states had frontiers, but not ruler-straight ones. The straight lines on today\'s map date from the colonial period.' },
-        { text: 'The borders follow straight rivers', why: 'Rivers wander. A long straight border is the mark of a ruler on a map.' },
-        { text: 'The United Nations drew them in 1945', why: 'They are older than the United Nations, and the UN does not draw borders.' },
+        { text: 'Namibia and Botswana', correct: true },
+        { text: 'DR Congo and Congo', why: 'Look how it bends: most of it follows the Congo River and the Ubangi, which flows into it.' },
+        { text: 'Zambia and Zimbabwe', why: 'That one wanders: it follows the Zambezi.' },
       ],
       explain: `
-        The straight lines are the mark of the Scramble: borders agreed between European governments, on maps, far from the land itself.
+        Germany and Britain agreed on most of this line in a treaty of 1890. It runs along lines of latitude and longitude (20° and 21° east, 22° south), across land they had hardly seen and the homes of people they did not ask.
 
         When the colonies became independent, mostly around 1960, the new governments agreed to keep the borders they had inherited, fearing endless wars if they tried to redraw them. So lines ruled in the 1890s are still on the map, and many peoples live on both sides of one.
       `,
@@ -314,7 +295,7 @@ export default {
         caption: 'The border between the Netherlands and Belgium, Baarle',
       }),
       options: [
-        { text: 'People cross it freely: there is no fence, gate or guard', correct: true },
+        { text: 'People can cross it freely', correct: true },
         { text: 'It follows a natural feature', why: 'It follows old property lines, straight through buildings. Nothing in nature marks it.' },
         { text: 'It is closely guarded', why: 'Café tables stand right beside it. Nobody checks anything here.' },
         { text: 'It was drawn along a line of latitude', why: 'It zigzags from plot to plot. The pieces of Belgium here are the leftovers of medieval land deals.' },
@@ -351,15 +332,15 @@ export default {
       type: 'info',
       title: 'Capital, or just big?',
       text: `
-        A country's **capital** is where its government sits. It is often the largest city, but not always. Fourteen capitals that are *not* their country's largest city:
+        A country's **capital** is usually where its government sits. It is often the largest city, but not always. Eight capitals that are *not* their country's largest city:
 
         ${CAPITALS.map((c) => `${countryName(c.country)}: **${c.capital.replace(', D.C.', '')}**, not ${c.largest}`).join('  \n        ')}
       `,
       figure: {
         type: 'world-map', legend: false,
-        regions: [{ ids: CAPITALS.map((c) => c.country), color: 'yellow', tone: 'soft', label: 'Fourteen countries' }],
+        regions: [{ ids: CAPITALS.map((c) => c.country), color: 'yellow', tone: 'soft', label: 'Eight countries' }],
         markers: CAPITALS.map((c) => ({ at: place(c.capital), label: c.capital.replace(', D.C.', ''), shape: 'star', color: 'red', size: 's', labelPos: CAPITAL_LABEL_POS[c.country] })),
-        alt: `A world map with fourteen countries highlighted and their capitals marked with stars: ${listText(CAPITALS.map((c) => `${c.capital.replace(', D.C.', '')} in ${theCountry(c.country)}`))}.`,
+        alt: `A world map with eight countries highlighted and their capitals marked with stars: ${listText(CAPITALS.map((c) => `${c.capital.replace(', D.C.', '')} in ${theCountry(c.country)}`))}.`,
       },
     },
     {
@@ -371,7 +352,7 @@ export default {
         const c = rng.pick(CAPITALS);
         let cities = [{ id: 'capital', name: c.capital }, { id: 'largest', name: c.largest }, ...(c.other ? [{ id: 'other', name: c.other }] : [])];
         const short = (name) => name.replace(', D.C.', '');
-        // Zoom to the cities, so that two close neighbours (Ottawa and Toronto, Rabat and Casablanca) can be told apart on a
+        // Zoom to the cities, so that two close neighbours (such as Ottawa and Toronto) can be told apart on a
         // phone. The third city is left out when it would force the map too far out for that.
         const window = (list) => {
           const pts = list.map((city) => place(city.name));
@@ -387,7 +368,7 @@ export default {
         const country = `${the(c.country)}${countryName(c.country)}`;
         return {
           text: `
-            A country's **capital** is where its government sits. It is often the largest city, but not always.
+            A country's **capital** is usually where its government sits. It is often the largest city, but not always.
 
             **Tap the capital of ${country}.**
           `,
@@ -411,14 +392,24 @@ export default {
 
         ${MAP_CHANGES.map((e) => `- **${e.year}**: ${e.label}`).join('\n        ')}
 
-        The Soviet Union was the largest country on Earth. The [fifteen countries]{.red} it became are coloured on the map, the largest of them Russia. **Tap them** to see their names.
+        The [fifteen countries]{.red} the Soviet Union became are coloured on the maps, the largest of them Russia. **Tap them** to see their names. Crimea is drawn with Russia, which took it from Ukraine in 2014; the UN General Assembly still counts it as part of Ukraine.
       `,
-      figure: {
-        type: 'world-map', view: [19, 34, 130, 74], legend: false,
-        regions: [{ ids: USSR, color: 'red', label: 'The fifteen countries that made up the Soviet Union until 1991' }],
-        labels: USSR,
-        alt: `A map of eastern Europe and northern Asia, from the Baltic Sea to the Pacific. The fifteen countries that made up the Soviet Union are highlighted: ${listText(USSR.map(countryName))}.`,
-      },
+      figure: [
+        {
+          type: 'world-map', view: [19, 34, 130, 74], legend: false,
+          regions: [{ ids: USSR, color: 'red', label: 'The fifteen countries that made up the Soviet Union until 1991' }],
+          labels: USSR_WIDE,
+          alt: `A map of eastern Europe and northern Asia, from the Baltic Sea to the Pacific. The fifteen countries that made up the Soviet Union are highlighted: ${listText(USSR.map(countryName))}.`,
+        },
+        {
+          type: 'world-map', view: [19, 34, 81, 61], legend: false, zoom: false, dots: false,
+          regions: [{ ids: USSR, color: 'red', label: 'The fifteen countries that made up the Soviet Union until 1991' }],
+          labels: USSR.filter((id) => !USSR_WIDE.includes(id) && !USSR_DOTS[id]),
+          markers: Object.entries(USSR_DOTS).map(([id, labelPos]) => ({ at: countryInfo(id).center, label: countryName(id), color: 'red', size: 's', labelPos })),
+          caption: 'The thirteen smaller ones, closer up',
+          alt: `A closer map of the western and southern edges, with thirteen of the fifteen named: ${listText(USSR.filter((id) => !USSR_WIDE.includes(id)).map(countryName))}.`,
+        },
+      ],
     },
     {
       id: 'ussr',
@@ -471,7 +462,7 @@ export default {
     },
   ],
   recap: [
-    `A state needs people, territory, a government and dealings with other states; in practice it also needs recognition. The United Nations has **${UN_MEMBERS}** members.`,
+    `A state needs people, territory, a government and dealings with other states; in practice, recognition by others matters too. The United Nations has **${UN_MEMBERS}** members.`,
     'Some borders follow nature (rivers, mountain crests, lakes); others are straight lines agreed on a map, like the 49th parallel or many borders in Africa, drawn by European powers.',
     'Geography shapes a country\'s chances: more than forty countries are landlocked, others are all islands. A capital is not always the largest city.',
     'Borders change. Most of today\'s countries are younger than the United Nations.',
