@@ -1115,6 +1115,8 @@ test('lesson 6: an organ\'s share of resting power, and kilojoules against kiloc
     const kcal = toKcal ? expected : number(value);
     assert.ok(kcal >= range[0] && kcal <= range[1], `${kcal} kcal is plausible for ${food}`);
     near(kcal * 4.184, toKcal ? number(value) : expected, 0.005 * kcal * 4.184, 'against the exact factor 4.184:');
+    // by hand: from kJ to kcal, the label is 10, 20 or 30 times the worked 42 kJ
+    if (toKcal) assert.ok([10, 20, 30].includes(number(value) / 42), `${value} kJ is a round number of times 42`);
     ways.add(unit);
   });
   assert.ok(n >= 20 && ways.size === 2, `${n} variants`);
@@ -1235,6 +1237,10 @@ test('lesson 7: finding the kidneys, a day\'s filtering and the water budget', (
     const expected = (Number(ml) * 24 * 60) / 1000;
     assert.ok(Number(ml) >= 90 && Number(ml) <= FACTS.balance.filterMlMin, 'a healthy filtering rate');
     checkNumeric(s, expected, { tol: 1e-6, quotes: [`**${expected} litres a day**`, `${FACTS.balance.filterLDay} litres`] });
+    // by hand: ten times the worked 14.4 litres, and at most two more
+    const extra = Number(ml) / 10 - 10;
+    assert.ok([0, 1, 2].includes(extra), `${ml} mL is ten, eleven or twelve times 10 mL`);
+    near(144 + extra * 14.4, expected, 1e-9, 'built up from the example:');
   });
   assert.ok(n >= 4, `${n} variants`);
   n = eachVariant('kidneys-balance', 'taken-back', (s, text) => {
@@ -1325,6 +1331,11 @@ test('safety: the disclaimer, no personal health data, sober steps and plain red
   assert.match(flat(raw('blood', 'anaemia').explain), /raise with a doctor/);
   assert.match(flat(raw('digestion', 'intolerance').explain), /tested \*before\* cutting out gluten/);
   assert.match(flat(raw('kidneys-balance', 'water').explain), /not a guide to how much to drink/);
+  // thirst is a good guide on an ordinary day only, not on the hot working day of the exercise (NIOSH)
+  assert.match(flat(raw('kidneys-balance', 'water').explain), /On an ordinary day \*\*thirst\*\* is a good guide for most healthy adults\. Older people and small children feel it less, and for hard work in great heat .* small, regular drinks/);
+  assert.match(flat(raw('digestion', 'transit').explain), /blood in the stool, or black stool, should be checked promptly/);
+  assert.match(flat(raw('energy', 'equation').explain), /Breathing harder on purpose does not speed this up/);
+  assert.match(flat(raw('breathing', 'altitude').text), /estimates this number.*On darker skin it can read too high/);
   assert.match(flat(raw('blood', 'anaemia').explain), /not to guess at or to treat on your own with iron tablets/);
   // the pulse note: when to ask, that a low rate alone is common in fit people, and the emergency line
   const pulseNote = flat(raw('heart-circulation', 'notice').text);
@@ -1339,7 +1350,9 @@ test('safety: the disclaimer, no personal health data, sober steps and plain red
   // choking is pointed to first aid; a core pushed out of range is an emergency; a transplant or dialysis is described plainly
   assert.match(flat(raw('digestion', 'swallow').explain), /cannot cough, speak or breathe needs help at once/);
   assert.match(flat(raw('kidneys-balance', 'dialysis').explain), /Wastes cross by diffusion, and gentle pressure draws off spare water/);
-  assert.match(flat(raw('kidneys-balance', 'dialysis').explain), /about four hours, typically three times a week/);
+  assert.match(flat(raw('kidneys-balance', 'dialysis').text), /Several times a week .* for some hours/);
+  assert.match(flat(raw('kidneys-balance', 'dialysis').explain), /A transplanted kidney does far more, but the person needs medicines every day/);
+  assert.match(flat(raw('kidneys-balance', 'dialysis').explain), /two simple tests, one of blood and one of urine\. People with diabetes or high blood pressure/);
   assert.match(flat(raw('kidneys-balance', 'dialysis').explain), /at least one adult in ten/);
   assert.match(flat(raw('blood', 'co').explain), /A carbon monoxide alarm is the reliable protection/);
   assert.ok(!/nearly empty/.test(flat(raw('blood', 'co').explain)));
@@ -1621,7 +1634,8 @@ test('teach before you ask: every lesson teaches before its first graded step, o
   serves('digestion', 'teach-tube', 'large', ['water and salts are taken back', 'ferment part of the fibre', 'vitamin K', 'nearly everything useful is absorbed']);
   assert.ok(at('digestion', 'journey') < at('digestion', 'teach-tube'), 'the rooms are named after the meal has been followed');
   for (const [enzyme, cuts] of H.ENZYME_PAIRS) serves('digestion', 'teach-enzymes', ['enzymes', 'intolerance'], [`| **${enzyme}** | ${cuts} |`]);
-  assert.match(text('digestion', 'swallow'), /a small flap, the \*\*epiglottis\*\*/);
+  assert.ok(!/flap|epiglottis/i.test(text('digestion', 'swallow')), 'the prompt does not give the flap away');
+  assert.match(flat(raw('digestion', 'swallow').explain), /a flap called the \*\*epiglottis\*\* folds down over the windpipe/);
   const throat = raw('digestion', 'swallow').figure;
   assert.ok(throat.type === 'photo' && throat.hotspots.some((h) => h.id === 'epiglottis' && h.label === 'Epiglottis'), 'the flap is named on the figure');
   assert.match(throat.alt, /larynx, the top of the windpipe, in front, and the oesophagus behind it/, 'the windpipe in front, the food pipe behind');
@@ -1644,17 +1658,19 @@ test('teach before you ask: every lesson teaches before its first graded step, o
   // "atp" was a guess; it is now reasoned from two figures in its prompt (about 0.1 kg, recharged hundreds of times)
   assert.ok(!one('energy', 'atp').mode && one('energy', 'atp').graded);
   assert.match(text('energy', 'atp'), /about a tenth of a kilogram of ATP at any moment.*recharged hundreds of times a day/s);
-  assert.match(text('energy', 'lactate'), /only 2 of about 30 ATP.*Within about an hour.*Very little of it is lost in the urine/s);
+  assert.match(text('energy', 'lactate'), /only 2 of about 30 ATP.*About an hour after hard exercise ends.*Very little of it is lost in the urine/s);
   assert.match(text('energy', 'organ-power'), /30% of 50 watts would be 50 × 30 ÷ 100 = 15 watts/);
   for (let seed = 1; seed <= 12; seed++) assert.match(text('energy', 'kj-kcal', seed), /so 10 kcal is about 42 kJ, and 84 kJ is about 20 kcal/);
   assert.ok(!H.LABEL_ENERGY.some(([kj, kcal]) => kcal === 10 || kcal === 20));
 
   // lesson 7: the responses, the kidneys, and the two loops named in a prompt
-  for (const r of H.TEMP_RESPONSES) serves('kidneys-balance', 'teach-effectors', 'effectors', [r.text]);
-  for (const [k, state] of ['Body too hot', 'Body too cold'].entries()) {
-    const line = text('kidneys-balance', 'teach-effectors').split('- **').find((l) => l.startsWith(`${state}**`));
-    for (const r of H.TEMP_RESPONSES) assert.equal(line.toLowerCase().includes(r.text.toLowerCase()), r.kind === k, `"${r.text}" stands under "${state}" only`);
-  }
+  serves('kidneys-balance', 'teach-effectors', 'effectors', [
+    '**Sweat** cools the skin', 'can widen, which brings warm blood to the surface', 'can narrow, which keeps the heat in',
+    '**Shivering** is muscle working', 'pulls each hair upright', 'traps a warm layer of air', 'moving somewhere else or changing your clothes',
+  ]);
+  // the sorting puts those mechanisms to work and does not repeat the screen
+  for (const r of H.TEMP_RESPONSES) assert.ok(!text('kidneys-balance', 'teach-effectors').toLowerCase().includes(r.text.toLowerCase()), `"${r.text}" is not copied from the teaching screen`);
+  assert.ok(!/too (hot|cold)/i.test(text('kidneys-balance', 'teach-effectors')), 'and the screen does not sort them');
   serves('kidneys-balance', 'teach-kidneys', ['kidney-where', 'filter-day', 'water', 'taken-back', 'steady', 'dialysis'], ['high at the back of the abdomen', 'each side of the spine', 'lowest ribs', '**filter**', '**takes back**', 'water and salt steady']);
   // the teaching picture shows and names both kidneys from behind; the question then turns the body round, and says so
   const kidneys = raw('kidneys-balance', 'teach-kidneys').figure;

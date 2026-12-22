@@ -22,7 +22,7 @@ export default {
       mode: 'predict',
       title: 'Pick a share, any share',
       text: r`
-        A **share** is a small slice of the ownership of a company, and a stock market is where shares are bought and sold. A researcher followed every share listed on the US stock markets from ${BESS.from} to ${BESS.to}: about ${thousands(BESS.shares)} companies. For each he compared two things: what the share earned over its whole life on the market, and what the same money would have earned in government bills, short loans to the government that are about as safe as cash.
+        A **share** is a small slice of the ownership of a company, bought and sold on a stock market. A researcher followed every share listed on the US stock markets from ${BESS.from} to ${BESS.to}, about ${thousands(BESS.shares)} companies. He compared what each earned over its whole life with what government bills would have paid: short loans to the government, about as safe as cash.
 
         Over those ninety years the stock market as a whole did far better than the bills. **What percentage of the individual shares did better than the bills?**
       `,
@@ -150,15 +150,15 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'Because the higher return of shares comes with far bigger swings: they can lose a large part of their value and stay down for years', correct: true },
-        { text: 'Because shares are only for people who are already rich', why: 'Funds let people invest small amounts. The reason is risk, not a minimum.' },
-        { text: 'Because over any five years, bonds and cash always beat shares', why: 'Usually it is the other way round. But "usually" is the point: sometimes shares do far worse.' },
-        { text: 'Because the long-run figures are a mistake', why: 'They are among the best-documented numbers in finance. They are averages, and an average hides the rough years.' },
+        { text: 'Because shares can be far down just when the money is needed', correct: true },
+        { text: 'Because over periods of five years, bonds and cash usually do better', why: 'Usually it is shares that do better, even over five years. But "usually" is the point: sometimes they do far worse.' },
+        { text: 'Because bonds and cash keep up with rising prices, and shares do not', why: `After inflation, shares have earned about ${Math.round(LONG_RUN.shares)}% a year since ${LONG_RUN.from}, and government bills about half a per cent.` },
+        { text: 'Because shares earn nothing until they are sold', why: 'Many companies pay out part of their profits every year, as a dividend.' },
       ],
       explain: r`
         **Risk and return travel together.** The yearly return on shares swings far more than that of bonds or cash, and the extra return of shares is what investors are paid for living with that. Bonds and cash are held for their calm, not for their return.
 
-        An investment that offers a high return with no risk does not exist. An offer that claims to is a warning sign, as the last lesson of this course shows.
+        No investment offers a high return with no risk, and an offer that claims to is a warning sign, as the last lesson of this course shows. The nearest thing to it is paying off expensive debt: each dollar paid off a card at 24% saves 24% a year for certain, far more than shares have earned on average.
       `,
     },
     {

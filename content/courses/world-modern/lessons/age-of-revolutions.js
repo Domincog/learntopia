@@ -61,8 +61,8 @@ export default {
         Two things met. **Ideas**: the Enlightenment claim, from *One World*, that governments exist
         to protect people's rights. And **grievances**: taxes, debts and distant rulers.
 
-        A **revolution** is the overthrow of a government by its own people, and each one set
-        off another. Britain taxed its colonists to pay for a war: **1776**. France went bankrupt
+        A **revolution** is the overthrow of a government by its own people, and one helped to
+        set off another. Britain taxed its colonists to pay for a war: **1776**. France went bankrupt
         helping the Americans: **1789**. News from Paris reached the enslaved of Saint-Domingue:
         **1791**. Napoleon, the general who had taken power in France, seized Spain in 1808, and
         its American colonies were left without a king: **1810**.
@@ -443,7 +443,7 @@ export default {
     },
   ],
   recap: [
-    'Between 1776 and 1825 revolutions in **North America, France, Haiti and Latin America** ended most European rule in the Americas, each helping to set off the next.',
+    'Between 1776 and 1825 revolutions in **North America, France, Haiti and Latin America** ended most European rule in the Americas, one helping to set off another.',
     'They joined Enlightenment **ideas** about rights to real **grievances**: taxes, debts, slavery, rule from far away.',
     '**Haiti** (1804) is the only state founded by a revolt of enslaved people, and was made to pay for it.',
     '"All men are equal" at first left out women, the enslaved and Indigenous peoples. The promise was larger than the practice, and people have held governments to it ever since.',

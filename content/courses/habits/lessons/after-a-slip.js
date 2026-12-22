@@ -139,9 +139,9 @@ export default {
       text: `
         A **lapse** is one slip. A **relapse** is a return to the old pattern. Alan Marlatt and Judith Gordon described a common path from one to the other: a lapse, then guilt and "I have no willpower", then giving up (${cite('marlatt1985')}).
 
-        The evidence supports part of this. In one study, people who relapsed had blamed their first slip on something lasting in themselves (${cite('curry1987')}). A later study followed ${F.kirchner.smokers} smokers through ${new Intl.NumberFormat('en').format(F.kirchner.lapses)} lapses. Reactions to the first lapse did not predict relapse. After later ones, guilt on its own did not predict a quicker next lapse, but **falling confidence** ("I cannot do this") did (${cite('kirchner2012')}).
+        The evidence supports part of this. In one study, people who relapsed had blamed their first slip on something lasting in themselves (${cite('curry1987')}). A later study followed ${F.kirchner.smokers} smokers through ${new Intl.NumberFormat('en').format(F.kirchner.lapses)} lapses. Reactions to the first lapse did not predict relapse. What predicted a quicker next lapse was not guilt but **falling confidence**, "I cannot do this" (${cite('kirchner2012')}).
 
-        So it seems to matter what an explanation does to confidence. Explanations come in two kinds.
+        So what matters seems to be what an explanation does to confidence. There are two kinds of explanation.
 
         | After a slip | Example |
         |---|---|

@@ -334,8 +334,9 @@ export default {
         many infections, including HIV, but protect less well against
         those passed by skin contact, such as herpes and syphilis.
 
-        That is why condoms are often used together with a second method:
-        one mainly for pregnancy, one for infection.
+        Some other methods prevent pregnancy better, so condoms are often
+        used together with one of them: one mainly for pregnancy, one for
+        infection.
       `,
     },
     {

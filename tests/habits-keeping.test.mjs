@@ -346,7 +346,7 @@ test('the sentences the lessons show carry the numbers of the second table', () 
   // lesson 6
   has('after-a-slip', 'cost', /96 people/, /no measurable difference/, /\$21 - 11 - 1 = 9\$/);
   has('after-a-slip', 'milkshake', /no milkshake, one milkshake or two/, /\*\*more\*\* ice cream after a milkshake than after none/, /"what-the-hell" effect/, /not in every group/, /in daily life, it did not show up \(Tomiyama and colleagues, 2009\)/);
-  has('after-a-slip', 'ave', /203 smokers through 1,001 lapses/, /Reactions to the first lapse did not predict relapse/, /guilt on its own did not predict a quicker next lapse, but \*\*falling confidence\*\* \("I cannot do this"\) did/, /\*\*Global and fixed\*\*/, /\*\*Specific and changeable\*\*/);
+  has('after-a-slip', 'ave', /203 smokers through 1,001 lapses/, /Reactions to the first lapse did not predict relapse/, /predicted a quicker next lapse was not guilt but \*\*falling confidence\*\*, "I cannot do this"/, /\*\*Global and fixed\*\*/, /\*\*Specific and changeable\*\*/);
   has('after-a-slip', 'kind-or-harsh', /4 right out of 10/, /about 5 minutes of study, against about 4 minutes after praise and about 3 and a half/, /86 students at one university/, /small study/);
   has('after-a-slip', 'kindness', /119 first-year students/, /84 female students/, /small studies/, /survey/);
   // lesson 7

@@ -371,6 +371,7 @@ export default {
       stretch: true,
       title: 'Six squares and too many corners',
       text: 'Which layout cannot fold into a closed cube?',
+      columns: 2,
       options: [
         { text: '', figure: layoutFig([[0, 0], [0, 1], [1, 0], [1, 1], [1, 2], [1, 3]], 'A row of four squares with two more on top of its first two.'), correct: true },
         { text: '', figure: layoutFig([[0, 1], [1, 0], [1, 1], [1, 2], [2, 1], [3, 1]], 'A row of three squares with one above and two below the centre.'), why: 'The row becomes the front and sides. The other three squares close the top, bottom and back.' },

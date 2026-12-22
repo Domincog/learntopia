@@ -229,8 +229,8 @@ export default {
         Start from healthy lungs at rest. **Change one control only, so that the blood
         leaves less than 90% loaded.**
 
-        (A finger-clip oxygen meter reads this number. In healthy people at sea level it is
-        usually 95% or more.)
+        (A finger-clip oxygen meter estimates this number. In healthy people at sea level it is
+        usually 95% or more. On darker skin it can read too high.)
       `,
       widget: { type: 'air-sac', alt: SAC_ALT },
       check: (s) => {
@@ -400,7 +400,7 @@ export default {
         **Which of these would make it harder for oxygen to reach the blood?** Choose all that apply.
       `,
       options: [
-        { text: 'Years of smoke breaking down the walls between air sacs', correct: true },
+        { text: 'Years of smoke breaking down the walls between air sacs, leaving a few big sacs in place of many small ones', correct: true },
         { text: 'Fluid collecting in the walls of the air sacs during an infection', correct: true },
         { text: 'Climbing to 4,000 metres, where the air is thinner', correct: true },
         { text: 'Breathing through the mouth instead of the nose', why: 'Both lead to the same windpipe. The nose warms, moistens and filters the air better, but the exchange surface is unchanged.' },

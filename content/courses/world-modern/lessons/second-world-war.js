@@ -340,8 +340,9 @@ export default {
 
         On 6 August 1945 a single **atomic bomb** destroyed Hiroshima. On 9 August a second fell
         on Nagasaki. By the end of the year about 110,000 to 210,000 people had died in the two
-        cities, most of them civilians (estimates vary widely). The Soviet Union attacked Japan in the same week, and on 15 August Japan surrendered. Historians still debate
-        whether the bombs were needed to end the war.
+        cities, most of them civilians (estimates vary widely). The Soviet Union attacked Japan in
+        the same week, and on 15 August Japan surrendered. Historians still debate whether the
+        bombs were needed to end the war.
 
         The hall in the photograph stood almost directly beneath the explosion. Hiroshima has
         kept its ruin as a memorial. The war had killed **70 to 85 million** people, about 3 in

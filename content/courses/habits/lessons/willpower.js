@@ -72,7 +72,7 @@ export default {
         So most of what the test "predicted" was already there in the child's circumstances and early abilities. Some researchers argue that this adjustment removes too much, and the exact size of what is left is still debated. The legend is not.
       `,
       figure: {
-        type: 'bars', yMax: 100, yStep: 25, yLabel: 'strength of the link (original = 100)', height: 240,
+        type: 'bars', yMax: 100, yStep: 25, yLabel: 'link (original = 100)', height: 240,
         data: [
           { label: 'Original', value: 100, color: 'gray' },
           { label: '2018', value: 50, color: 'blue' },

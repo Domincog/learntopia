@@ -681,6 +681,7 @@ test('long-game: generated steps', () => {
     const [pot] = grab(/has \*\*\\\$([\d,]+)\*\* in an investment fund/, text).map(number);
     const [fee] = grab(/fee of \*\*([\d.]+)% a year\*\*/, text).map(Number);
     near(s.answer, pot / 100 * fee, 1e-9);
+    assert.notEqual(fee, 1, 'at 1% the first hint would be the answer');
     quotes(s, s.answer);
   });
   eachVariant('long-game', 'regular', (s, text) => {
@@ -714,7 +715,7 @@ test('long-game: generated steps', () => {
   eachVariant('long-game', 'four-percent', (s, text) => {
     let m;
     if ((m = /retires with a pot of \*\*\\\$([\d,]+)\*\*/.exec(text))) { kinds.add('income'); near(s.answer / number(m[1]), 0.04, 1e-12); }
-    else { kinds.add('pot'); [m] = grab(/provide \*\*\\\$([\d,]+)\*\* in the first year/, text).map(number); near(m / s.answer, 0.04, 1e-12); }
+    else { kinds.add('pot'); [m] = grab(/provide \*\*\\\$([\d,]+)\*\* in the first year/, text).map(number); near(m / s.answer, 0.04, 1e-12); assert.equal(s.answer, (m / 4000) * 100000); assert.ok(Number.isInteger(m / 4000), 'the wanted income is a whole number of times $4,000'); }
     assert.ok(text.includes(`from ${FACTS.bengen[1]}`));
   });
   assert.equal(kinds.size, 2);
@@ -737,7 +738,9 @@ test('scams-and-traps: generated steps', () => {
     assert.equal(days, periods * 45);
     let v = start;
     for (let k = 0; k < periods; k++) v += v / 2;
-    near(s.answer, v, 0.005);
+    near(s.answer, v, 1e-9);
+    assert.ok(Number.isInteger(s.answer) && periods <= 3, 'a whole number of dollars after two or three steps');
+    quotes(s, s.answer);
     assert.equal(s.figures[0].type, 'photo');
     assert.equal(s.tone, 'sober');
   });
@@ -1116,8 +1119,8 @@ test('uneven-income: simulator, buffer, table and card-month steps', () => {
 /* ---------------------------------------------- 4. order, choices and care */
 
 test('order steps follow the test\'s own sequence', () => {
-  const order = raw('scams-and-traps', 'what-to-do').items.map((t) => /^(Stop|Find|Contact|If money|Report)/.exec(t)[1]);
-  assert.deepEqual(order, ['Stop', 'Find', 'Contact', 'If money', 'Report']);
+  const order = raw('scams-and-traps', 'what-to-do').items.map((t) => /^(Stop|Find|Ring|Report)/.exec(t)[1]);
+  assert.deepEqual(order, ['Stop', 'Find', 'Ring', 'Report']);
   for (const id of LESSONS) for (const s of lessons[id].steps) if (s.type === 'order') assert.equal(`${id}/${s.id}`, 'scams-and-traps/what-to-do', 'every order step is checked here');
 });
 
@@ -1423,7 +1426,7 @@ const TEACHING = [
   ['long-game', 'example-regular', 'regular', [/units/, /Average price paid/, /plain average/]],
   ['long-game', 'teach-match', 'match-calc', [/match/, /up to a limit/, /stops at/]],
   ['scams-and-traps', 'teach-ponzi', 'ponzi-photo', [/Ponzi scheme/, /Owed next round/, /new investor/, /multiplies the money by 1\.5/]],
-  ['scams-and-traps', 'teach-signs', 'signs', [/guaranteed/, /Hurry/, /secrecy/, /cannot be reversed/, /one-time code/, /remote access/, /out of the blue/]],
+  ['scams-and-traps', 'teach-signs', 'signs', [/guaranteed/, /Hurry/, /secrecy/, /hard to get back/, /one-time code/, /remote access/, /out of the blue/]],
   ['scams-and-traps', 'teach-kinds', 'which-scam', [/Phishing/, /Impersonation/, /Romance scam/, /Investment scam/, /Advance-fee scam/, /Recovery scam/]],
   ['scams-and-traps', 'teach-defence', 'what-to-do', [/stop/, /channel you found yourself/, /bank comes first/, /fraud-reporting service/, /freezes the account/]],
   ['scams-and-traps', 'teach-traps', 'mind-traps', [/Present bias/, /Loss aversion/, /Sunk-cost thinking/, /Anchoring/, /Overconfidence/, /Following the crowd/]],
@@ -1702,9 +1705,10 @@ test('teach before you ask: every worked example is re-derived here, and no gene
   // 9 · scams and traps
   const first = ponziRun({ promise: 50, deposit: 1000, first: 10, town: 5000, skim: 10 });
   near(first[1].pot - first[0].pot, first[1].joined * 900 - first[0].investors * 500, 1e-9, 'in the simulator a new deposit adds 900 to the pot and every earlier investor is paid 500');
-  const bill = 40 * 500; let needed = 0; while (needed * 900 < bill) needed++;
-  has('scams-and-traps', 'teach-ponzi', `40 × ${usd(500)} = ${usd(bill)}`, `brings ${usd(900)} (the operator keeps ${usd(100)})`, `20,000 ÷ 900 ≈ ${(bill / 900).toFixed(1)}: at least ${needed} new people`, `${40 + needed} × ${usd(500)} = ${usd((40 + needed) * 500)}`, `${usd(600)} → ${usd(600 * 1.5)} → ${usd(600 * 1.5 * 1.5)}`);
-  assert.deepEqual([needed, (40 + needed) * 500], [23, 31500]);
+  const bill = 40 * 500; let needed = 0; while (needed * 1000 < bill) needed++;
+  const bill2 = (40 + needed) * 500; const needed2 = bill2 / 1000; const bill3 = (40 + needed + needed2) * 500;
+  has('scams-and-traps', 'teach-ponzi', `40 × ${usd(500)} = ${usd(bill)}`, `brings ${usd(1000)}, so paying the bill takes ${needed} new people. Now there are ${40 + needed} investors`, `${40 + needed} × ${usd(500)} = ${usd(bill2)}: ${needed2} more new people`, `Then ${40 + needed + needed2} investors are owed ${usd(bill3)}: ${bill3 / 1000} more`, 'if the operator takes nothing', `${usd(600)} → ${usd(600 * 1.5)} → ${usd(600 * 1.5 * 1.5)}`);
+  assert.deepEqual([needed, bill2, needed2, bill3, bill3 / 1000], [20, 30000, 30, 45000, 45]);
   never('scams-and-traps', 'ponzi-photo', 'What would \\$600 be');
   const wheel = raw('scams-and-traps', 'lottery').widget;
   const weight = wheel.outcomes.reduce((t, o) => t + o.p, 0);

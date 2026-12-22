@@ -237,7 +237,7 @@ export default {
         Scraps of paper survive from before 100 BCE, and in 105 CE the court
         official Cai Lun presented an improved method to the emperor.
 
-        A state run by scholars used a great deal of it. Among them was
+        Light and cheap, paper suited a state run by scholars. Among them was
         **Ban Zhao**, the woman who completed the official history of the early
         Han. Paper took a thousand years to reach Europe.
       `,

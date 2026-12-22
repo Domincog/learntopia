@@ -175,7 +175,7 @@ export default {
       type: 'interact',
       title: 'Match each trap to its example',
       text: `
-        Each statement below falls into a different trap. Match them in the grid. Tap cells to mark ✗ (ruled out) and ✓ (match).
+        Each statement below falls into a different trap. Match them in the grid.
       `,
       widget: {
         type: 'logic-grid',
