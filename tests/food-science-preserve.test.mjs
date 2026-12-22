@@ -335,18 +335,21 @@ test('the facts as the screens state them', () => {
   assert.match(t('water-activity', 'teach-free'), /\| Bread \| 36 g \| days \| \| Jam \| 30 g \| months \| \| Honey \| 17 g \| years \|/);
   assert.match(t('water-activity', 'teach-scale'), /written \$a_w\$ and read "water activity"/);
   assert.match(t('water-activity', 'teach-scale'), /\*\*1\.00\*\* is pure water/);
+  assert.match(t('water-activity', 'teach-scale'), /bread is at about 0\.95, honey below 0\.60/);
+  for (const [id, aw] of [['bread', 0.95], ['honey', 0.59]]) { const [lo, hi] = FACTS.awWindows[id]; assert.ok(aw >= lo && aw <= hi, `${id} at ${aw} is inside the range the sources give`); }
   const ladder = t('water-activity', 'teach-ladder');
   for (const row of ['**0.91** to 1.00', '**0.86** to 0.90', '**0.80** to 0.85', '**0.60** to 0.79', 'below 0.60 | nothing']) assert.ok(ladder.includes(row), `ladder row ${row}`);
-  // what a rung means, and that the sources differ about Staphylococcus aureus (0.86 in most tables, 0.85 in
-  // several countries' rules, 0.83 recorded by ICMSF 1996): said before the first graded use and again where a margin matters
-  assert.match(ladder, /rounded from reference tables, and the tables differ a little: for \*Staphylococcus aureus\* they give 0\.86, 0\.85 or 0\.83\. Read each rung as "about here"/);
+  // what a rung means is said before the first graded use. The figures the sources give for Staphylococcus aureus
+  // (0.86 in most tables, 0.85 in several countries' rules, 0.83 recorded by ICMSF 1996) come where a margin matters
+  assert.match(ladder, /rounded from reference tables, and the tables differ a little\. Read each rung as "about here"/);
+  assert.ok(!/0\.83/.test(ladder), 'the ladder screen gives one figure for each rung');
   assert.match(e('water-activity', 'dry-meat'), /A real maker leaves a margin\..*lowest value at which growth has been found when everything else suits the microbe.*most tables give 0\.86.*down to 0\.83.*line at 0\.85/);
   assert.deepEqual(one('water-activity', 'dry-meat').solution, { aw: 0.82 }, 'the shown solution is clear of the band where the sources differ');
   // the join with lesson 2 ("in balance"), and the case the generated question asks about
   assert.match(t('water-activity', 'teach-move'), /That is the "balance" of lesson 2, made exact/);
   assert.match(t('water-activity', 'teach-move'), /The food that holds more water can even be the one that takes water in/);
   assert.match(t('water-activity', 'teach-survive'), /recovered alive from chocolate after 19 months/);
-  assert.match(t('water-activity', 'teach-survive'), /the United States investigated them in 2016, 2019, 2021 and 2023/);
+  assert.match(t('water-activity', 'teach-survive'), /health agencies have traced several outbreaks of illness to raw flour\. That is why agencies advise against eating raw dough/);
   assert.match(t('water-activity', 'teach-survive'), /your national food agency's guidance is the one to follow/);
   assert.match(t('water-activity', 'teach-move'), /\| Raisins \| 17% \| 0\.62 \| \| Cereal flakes \| 5% \| 0\.20 \|/);
   assert.match(t('water-activity', 'teach-move'), /"17% water" means 17 g of water in every 100 g/);
@@ -418,6 +421,7 @@ test('water activity: generated steps', () => {
     assert.equal(rowsFound.length, 2, 'two rows in the table');
     const [p, q] = rowsFound;
     assert.notEqual(p.water, q.water, 'water contents differ');
+    assert.ok(!/raisins|cereal flakes/i.test(text), 'the pair of the worked example is not asked again');
     grab(new RegExp(`A water content of ${p.water}% means ${p.water} g of water in every 100 g`), text);
     let expected;
     if (p.aw === q.aw) { expected = 'Neither way: they are already level'; kinds.level++; }
@@ -538,7 +542,8 @@ test('sorting, matching and ordering steps agree with the numbers on their cards
     assert.equal(item.bucket, expected, item.text);
     assert.ok(item.why.includes(aw.toFixed(2)), `${item.text}: the feedback names the value`);
   }
-  assert.deepEqual([0, 1, 2].map((b) => foods.items.filter((i) => i.bucket === b).length), [2, 3, 2]);
+  assert.deepEqual([0, 1, 2].map((b) => foods.items.filter((i) => i.bucket === b).length), [2, 2, 2]);
+  assert.ok(!foods.items.some((i) => /0\.82/.test(i.text)), 'the worked example of the screen before is not asked again');
   const does = one('water-activity', 'does-not');
   assert.deepEqual(does.items.map((i) => [/^Stop (bacteria|mould)/.test(i.text) ? 0 : 1, i.bucket]).filter(([a, b]) => a !== b), []);
   // lesson 5: the 4.6 line decides
@@ -786,7 +791,6 @@ test('care: one country\'s bodies and thresholds appear only on ungraded teachin
     }
   }
   assert.deepEqual([...new Set(found)], [
-    'water-activity/teach-survive',
     'acid-heat-cold/teach-heat', 'acid-heat-cold/teach-zone',
     'kitchen-safety/teach-clean', 'kitchen-safety/teach-cook', 'kitchen-safety/teach-chill', 'kitchen-safety/teach-leftovers', 'kitchen-safety/teach-doubt',
   ]);

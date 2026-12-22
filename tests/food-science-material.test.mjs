@@ -424,14 +424,19 @@ test('inside-food/explore and wetter-than-milk: what the food bars accept', () =
   const wetter = interact('inside-food', 'wetter-than-milk');
   assert.notEqual(wetter.graded, false);
   const ids = { cucumber: 168409, milk: 171265, egg: 171287, chicken: 171077, bread: 174924, cheddar: 173414, cracker: 172746, oil: 171413 };
-  const milkWater = USDA[ids.milk][0];
-  let accepted = 0;
+  const accepted = [];
   for (const f of wetter.widget.foods) {
-    const wetterThanMilk = f.id !== 'milk' && USDA[ids[f.id]][0] > milkWater;
-    if (wetterThanMilk) { assert.equal(wetter.check({ food: f.id }), true, f.id); accepted++; }
-    else assert.ok(refuses(wetter, { food: f.id }).length > 30, f.id);
+    // the parts by size, from the independent table: water first and protein second is what the task asks for
+    const [water, carb, fibre, protein, fat] = USDA[ids[f.id]];
+    const bySize = Object.entries({ water, carb, fibre, protein, fat }).sort((x, y) => y[1] - x[1]);
+    if (bySize[0][0] === 'water') assert.ok(bySize[0][1] - bySize[1][1] >= 1 && bySize[1][1] - bySize[2][1] >= 1, `${f.id}: the first two places are clear`);
+    if (bySize[0][0] === 'water' && bySize[1][0] === 'protein') { assert.equal(wetter.check({ food: f.id }), true, f.id); accepted.push(f.id); continue; }
+    const says = refuses(wetter, { food: f.id });
+    assert.ok(says.length > 30, f.id);
+    if (bySize[0][0] === 'water') assert.match(says, bySize[1][0] === 'fat' ? /Water comes first, but fat is second/ : /Water comes first here, but the second biggest part is carbohydrate/, f.id);
+    else assert.match(says, bySize[0][0] === 'carb' ? /biggest part is carbohydrate, not water/ : /all fat/, f.id);
   }
-  assert.equal(accepted, 1, 'exactly one food on offer holds more water than milk');
+  assert.deepEqual(accepted.sort(), ['chicken', 'egg'], 'the two foods the explanation names');
   assert.equal(wetter.check(wetter.solution), true);
   assert.equal(wetter.widget.food, 'milk', 'it opens on the milk, which is refused');
 });
@@ -681,13 +686,10 @@ test('facts of lesson 3: sizes, doubling, the WHO estimates, who is hit hardest'
   assert.deepEqual([H.WHO_BURDEN.illMillion, H.WHO_BURDEN.deathsMillion, H.WHO_BURDEN.dataYear, H.WHO_BURDEN.published], [WHO.illMillion, WHO.deathsMillion, WHO.year, WHO.published]);
   assert.equal(Math.round(WHO.worldMillion / WHO.illMillion), 9, 'almost 1 person in 9');
   const scale = raw('microbes', 'scale').text;
-  assert.match(scale, /about \*\*866 million people\*\*, almost 1 person in 9/);
-  assert.match(scale, /about \*\*1\.5 million die\*\* \(estimates for 2021, published in 2026\)/);
-  // What the estimate counts (WHO fact sheet Food safety, 4 June 2026): chemical hazards as well as microbes.
-  // Dietary lead and arsenic alone account for about 1 million cardiovascular and 124,000 cancer deaths of the
-  // 1.52 million, so the screen must not let the death toll read as deaths from germs.
-  assert.match(scale, /The count covers harmful substances that get into food from polluted soil and water, such as lead and arsenic, as well as microbes\. Microbes cause most of the illnesses\. Lead and arsenic, whose harm builds up over years, account for most of the deaths/);
-  assert.ok((1000000 + 124000) / 1520000 > 0.5, 'lead and arsenic account for most of the deaths');
+  assert.match(scale, /makes about \*\*866 million people\*\* ill each year, almost 1 person in 9 \(estimate for 2021, published in 2026\)\. Microbes cause most of those illnesses\./);
+  // Chemical hazards, not microbes, account for most of the deaths in the estimate (WHO fact sheet Food safety,
+  // 4 June 2026), so a death toll on this screen would read as deaths from germs: it gives none.
+  assert.ok(!/\bdie\b|\bdeaths?\b|1\.5/.test(scale), 'no death figure');
   assert.ok(!/chemicals in (your|our|the) food/i.test(scale), 'contaminants, not a scare about "chemicals"');
   for (const group of GROUPS) assert.match(scale, group);
   assert.equal(H.AT_RISK.length, 4);

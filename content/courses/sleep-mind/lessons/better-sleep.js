@@ -70,7 +70,7 @@ export default {
 
         **Drag the marker to the time when he is sleepiest.**
       `,
-      widget: { type: 'sleep-pressure', from: 7, to: 41, s0: PRESSURE.usualWake / 100, clock: true, cursor: 14, tick: 3, alt: 'A graph from 07:00 one day to 17:00 the next. Sleep pressure rises all the way. A dotted curve for the body clock\'s alerting signal peaks at 17:00 and is lowest at 05:00. A marker can be dragged to read both.' },
+      widget: { type: 'sleep-pressure', from: 7, to: 41, s0: PRESSURE.usualWake / 100, clock: true, cursor: 14, tick: 6, alt: 'A graph from 07:00 one day to 17:00 the next. Sleep pressure rises all the way. A dotted curve for the body clock\'s alerting signal peaks at 17:00 and is lowest at 05:00. A marker can be dragged to read both.' },
       check: (s) => {
         if (Math.abs(s.cursor - s.worst.t) <= 1) return true;
         if (s.cursor < s.worst.t) return `At ${s.clock} his sleepiness is ${s.sleepiness}. It climbs higher than that later on.`;
@@ -113,13 +113,13 @@ export default {
         Li usually sleeps from 23:00 to 07:00, and at bedtime her sleep
         pressure is about **${PRESSURE.usualBed}** (the dashed line). This Sunday she
         slept in until **10:30**. At 23:00 her pressure is only 52, and she
-        lies awake.
+        is less sleepy than usual.
 
         **Move her bedtime to the earliest time at which her pressure is
         back at its usual level.**
       `,
       widget: {
-        type: 'sleep-pressure', from: 22, to: 58, s0: 0.61, tick: 3,
+        type: 'sleep-pressure', from: 22, to: 58, s0: 0.61, tick: 6,
         blocks: [{ id: 'saturday', start: 23, end: 34.5 }, { id: 'sunday', start: 47, end: 55 }],
         sliders: [{ block: 'sunday', edge: 'start', min: 47, max: 53, step: 0.5, label: 'Sunday bedtime' }],
         bed: 'sunday', line: PRESSURE.usualBed, lineLabel: 'her usual level at bedtime',
@@ -134,13 +134,15 @@ export default {
       solution: { blocks: { sunday: { start: 51.5 } } },
       hints: ['On a normal day she needs about 16 hours awake to reach this level. After such a long sleep she starts from lower down, so it takes a little longer still.'],
       explain: `
-        Not until about **03:30**. A lie-in of three and a half hours has
-        pushed the moment she is ready for sleep back by four and a half,
-        and the Monday alarm still rings at 07:00.
+        Not until about **03:30**, going by sleep pressure alone. But the
+        body clock helps too: its alerting signal is fading by then. Count
+        both, and in this model Li is as sleepy as usual at about
+        **midnight**, an hour late. The Monday alarm still rings at 07:00.
 
         A big gap between the hours kept on free days and on working days
         is sometimes called "social jet lag". A **steady getting-up time**
-        is one of the best-supported sleep habits there is.
+        keeps it small. After a week of short nights, though, an extra
+        hour on a free morning still pays back some of the lost sleep.
       `,
     },
     {
@@ -224,12 +226,14 @@ export default {
       hints: ['100 mg falls to 50 mg in one half-life, and to 25 mg in two.', 'Two half-lives are 10 hours. Count back from 23:00.'],
       explain: `
         **13:00.** From 100 mg to 25 mg takes two half-lives, which is 10
-        hours. So an early-afternoon cup is a quarter of a cup at bedtime.
+        hours. The 25 mg is only this puzzle's target, not a rule for real
+        life.
 
-        In one trial a large dose (400 mg) taken six hours before bed still
-        cost more than an hour of sleep, and the sleepers did not notice.
-        This model treats the cup as absorbed at once; really it takes half
-        an hour or more.
+        The dose matters a great deal. In one small trial, 100 mg taken
+        four hours before bed made no clear difference to sleep. In
+        another, 400 mg taken six hours before bed cost more than an hour
+        of sleep, and the sleepers did not notice. This model treats the
+        cup as absorbed at once; really it takes half an hour or more.
       `,
     },
     {
@@ -248,7 +252,8 @@ export default {
         return {
           text: `
             ${who.name}'s body clears caffeine with a half-life of
-            **${who.halfLife} hours** (${who.why}). At **${clock(start)}**
+            **${who.halfLife} hours** (${who.why}): every ${who.halfLife} hours,
+            half of what is there is gone. At **${clock(start)}**
             ${who.name} has ${d.drink}, with about **${d.mg} mg** of
             caffeine.
 
@@ -295,15 +300,15 @@ export default {
       type: 'info',
       title: 'Sleep advice, sorted by evidence',
       text: `
-        Advice about sleep is everywhere. Trials, which are fair tests
-        that compare groups of people, sort it into three piles.
+        Advice about sleep is everywhere. Research, including trials (fair
+        tests that compare groups of people), sorts it into three piles.
 
         - **Helps.** The plain habits: regular hours, morning light, a
           bedroom that is cool, dark and quiet, and a bed kept for
           sleeping.
         - **Harms.** Caffeine late in the day, and alcohol. Alcohol does
-          bring sleep on faster, but as it wears off the second half of
-          the night is broken and short of REM sleep.
+          bring sleep on faster, but it holds back REM sleep, and as it
+          wears off the second half of the night is broken.
         - **Little or mixed evidence.** Glasses that filter out blue
           light: a 2023 Cochrane review found no clear benefit for sleep.
           (A Cochrane review pools all the good trials on a question.)
@@ -323,13 +328,15 @@ export default {
         { text: 'Getting up at the same time every day', bucket: 0 },
         { text: 'Daylight in the morning', bucket: 0, why: 'Morning light steadies the body clock (Lesson 2).' },
         { text: 'A cool, dark, quiet bedroom', bucket: 0 },
-        { text: 'A glass of wine to help you drop off', bucket: 1, why: 'Alcohol does bring sleep on faster. But as it wears off the second half of the night is broken and short of REM sleep.' },
-        { text: 'A large coffee six hours before bed', bucket: 1, why: 'After six hours nearly half of the caffeine is still there.' },
+        { text: 'A glass of wine to help you drop off', bucket: 1, why: 'Alcohol does bring sleep on faster. But it holds back REM sleep, and as it wears off the second half of the night is broken.' },
+        { text: 'Four cups of coffee (about 400 mg of caffeine) six hours before bed', bucket: 1, why: 'In one trial, 400 mg taken six hours before bed cost more than an hour of sleep. After six hours nearly half of the caffeine is still there.' },
         { text: 'Glasses that filter out blue light', bucket: 2, why: 'A 2023 Cochrane review found no clear benefit for sleep.' },
-        { text: 'Aiming for a perfect score on a sleep tracker', bucket: 2, why: 'Trackers guess at sleep stages from movement and pulse, and worrying about the score can itself keep people awake.' },
+        { text: 'Wearing a sleep tracker', bucket: 2, why: 'Trackers only guess at sleep stages, from movement and pulse, and there is little good evidence that wearing one improves sleep.' },
       ],
       explain: `
-        The plain habits have the best evidence.
+        The plain habits are a sensible place to start, though few have
+        been tested one at a time. On their own they are not enough for
+        long-term insomnia, which has a treatment of its own.
 
         Evening screens are less clear-cut. In trials they delay sleep by
         minutes rather than hours, and what is on the screen (and the sleep
@@ -392,8 +399,8 @@ export default {
         One is loud snoring with pauses in breathing, together with
         sleepiness by day. These are the signs of **sleep apnoea**, in
         which the throat collapses and the airway keeps closing during
-        sleep. (The airway is the passage that carries air to the lungs.) Breathing stops for a moment and sleep is broken, dozens
-        of times an hour. It is common, it strains the heart, and it is
+        sleep. (The airway is the passage that carries air to the lungs.) Breathing stops for a moment and sleep is broken, anywhere
+        from five to dozens of times an hour. It is common, it strains the heart, and it is
         very treatable, by keeping the airway open during sleep. The
         picture shows the moment the airway closes.
 
@@ -456,8 +463,7 @@ export default {
       explain: `
         It is called **CPAP**: continuous positive airway pressure. The
         stream of air acts as a splint for the throat, so breathing no
-        longer stops and sleep is no longer broken dozens of times an
-        hour. Many people feel the difference within days.
+        longer stops and sleep is no longer broken again and again. Many people feel the difference within days.
 
         Sleep apnoea is diagnosed with an overnight sleep test, and there
         are other treatments too. The first step is to mention the snoring
@@ -487,7 +493,7 @@ export default {
   ],
   recap: [
     'Two processes set sleepiness: **sleep pressure**, which builds while you are awake, and the **body clock**, whose alerting signal is weakest before dawn.',
-    'Long lie-ins and late naps spend pressure the next night needs. A steady getting-up time is among the best-supported habits.',
+    'Long lie-ins and late naps spend pressure the next night needs. A steady getting-up time helps.',
     'Caffeine hides sleep pressure. Its **half-life** is about 5 hours, with wide differences between people. Alcohol brings sleep on and then breaks it up.',
     'Long-term insomnia is treated first with **CBT-I**, not pills. Snoring with pauses, or sleepiness at the wheel, is a reason to see a doctor.',
   ],

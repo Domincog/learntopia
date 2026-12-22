@@ -79,8 +79,6 @@ export default {
         2 colours are the holes. Two socks might be one of each colour. A **third** has to
         join one of them, so 3 socks make a pair certain. Try it with the birds.
         :::
-
-        The principle is often named after the mathematician Dirichlet, who used it in the 19th century.
       `,
       figure: { type: 'pigeon-boxes', mode: 'place', boxes: ['black', 'white'], pigeons: 3, boxTitle: 'colour of the sock', alt: 'Three pigeons waiting above two pigeonholes, labelled black and white. However they are placed, one hole ends up with at least two.' },
     },

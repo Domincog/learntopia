@@ -326,12 +326,14 @@ export default {
       type: 'code',
       title: 'A chain of choices',
       text: [
-        'Write a program that looks at `temp` and prints **one** word:',
+        'Finish this program so that it looks at `temp` and prints **one** word. The first branch is written for you:',
         '- `Freezing` below 0\n- `Cold` from 0 up to but excluding 15\n- `Mild` from 15 up to but excluding 25\n- `Hot` at 25 and above',
         'Keep the first line: the checker changes it to try other temperatures.',
       ].join('\n\n'),
       starter: py`
         temp = 18
+        if temp < 0:
+            print("Freezing")
       `,
       solution: py`
         temp = 18
@@ -359,7 +361,7 @@ export default {
       feedback: ({ check }) => (check && check.kind === 'output' && !check.error && check.actual.includes('\n')
         ? 'Your program printed more than one word. With separate `if`s, *every* condition that is True prints something. Use `elif`, so that only the first match runs.'
         : null),
-      hints: ['Start with `if temp < 0:` and print `Freezing` under it.', 'Each later test is an `elif`. By the time Python reaches `elif temp < 15:`, it already knows `temp` is not below 0.', 'Finish with `else:` for `Hot`.'],
+      hints: ['The next test starts at the left edge, lined up with `if`: `elif temp < 15:`. Indent `print("Cold")` under it.', 'Each later test is an `elif`. By the time Python reaches `elif temp < 15:`, it already knows `temp` is not below 0.', 'Finish with `else:` for `Hot`.'],
       explain: 'Because Python stops at the first True branch, each `elif` can be simple: `elif temp < 15` is only reached when `temp` is *not* below 0.',
     },
     {

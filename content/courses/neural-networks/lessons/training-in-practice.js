@@ -121,7 +121,7 @@ export default {
       text: `
         This network predicts tomato harvest from water using 20 hidden ReLU units. The 12 training plants are made-up examples. The browser actually trains the model.
 
-        An **epoch** is one pass through all 12 plants. We record the mean squared error on all 12 after each epoch, using rescaled harvests. A miss of 2 kg counts as a miss of 1 on this scale. The goal is a loss below ${num(LAB.goal)}.
+        An **epoch** is one pass through all 12 plants. After each epoch we record the mean squared error on all 12, using rescaled harvests. The goal is a loss below ${num(LAB.goal)}.
 
         **Train with 12 plants per update, then train with 2.** Compare how many epochs it takes to cross the goal. Both runs start from the same weights.
       `,
@@ -419,7 +419,7 @@ export default {
       options: [
         { text: 'That validation set helped select the final model.', correct: true },
         { text: 'A new test set can check performance after selection.', correct: true },
-        { text: 'The lowest validation loss is an unbiased final estimate.', why: 'Repeated comparisons can favour an unusually lucky result on this set.' },
+        { text: 'The lowest validation loss shows how well the model will do on new cases, so no further test is needed.', why: 'Repeated comparisons can favour an unusually lucky result on this set.' },
         { text: 'Each small batch gives the same update as the full set.', why: 'A batch can even give a gradient with the opposite sign.' },
         { text: 'Ten runs mean each example was used exactly ten times.', why: 'A run can include several epochs. One pass through all the examples is one epoch.' },
       ],

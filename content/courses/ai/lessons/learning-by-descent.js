@@ -81,8 +81,13 @@ export default {
       type: 'fill',
       review: true,
       gen: (rng) => {
-        const steady = rng.pick([2, 4, 6, 8]);
-        const spike = steady * rng.pick([1.5, 2.5, 3, 3.5, 4.5]);
+        // Even spikes, so that spike² ÷ 4 is whole. The one-miss model wins both measures in the first row,
+        // only the average miss in the second and neither in the third.
+        const [steady, spike] = rng.pick([
+          [4, 6], [6, 10], [8, 12],
+          [5, 12], [4, 10], [4, 12], [3, 8], [6, 14], [8, 20],
+          [2, 10], [3, 14], [4, 20],
+        ]);
         const equalFirst = rng.bool();
         const a = Array(4).fill(steady);
         const b = rng.shuffle([spike, 0, 0, 0]);
@@ -290,11 +295,11 @@ export default {
       buckets: ['Closer, same side', 'Closer, crossing 4', 'No improvement'],
       items: [
         { text: '2 → 3 → 3.5', bucket: 0, why: 'All three weights are below 4. The gaps halve from 2 to 1 to 0.5.' },
-        { text: '7 → 6.4 → 5.92', bucket: 0, why: 'All three weights exceed 4. The gaps shrink from 3 to 2.4 to 1.92.' },
+        { text: '8 → 6 → 5', bucket: 0, why: 'All three weights exceed 4. The gaps halve from 4 to 2 to 1.' },
         { text: '2 → 5 → 3.5', bucket: 1, why: 'The gaps halve from 2 to 1 to 0.5. The weights switch sides.' },
-        { text: '6 → 2.4 → 5.28', bucket: 1, why: 'The gaps fall from 2 to 1.6 to 1.28. The weights switch sides.' },
+        { text: '8 → 2 → 5', bucket: 1, why: 'The gaps halve from 4 to 2 to 1. The weights switch sides.' },
         { text: '6 → 2 → 6', bucket: 2, why: 'Each gap is 2 and each squared error is 4.' },
-        { text: '2 → 6.4 → 1.12', bucket: 2, why: 'The gaps grow from 2 to 2.4 to 2.88, so the error grows too.' },
+        { text: '3 → 6 → 0', bucket: 2, why: 'The gaps grow from 1 to 2 to 4, so the error grows too.' },
       ],
       explain: 'From 2 to 5 to 3.5, the gaps halve each time, even though the weight crosses 4 twice. From 6 to 2 to 6 the gap stays at 2. The second model keeps moving without reducing its error.',
     },
@@ -322,7 +327,7 @@ export default {
       explain: `
         After enough steps the line settles near 2.93 minutes per kilometre plus 5.33 minutes. Your hand fit of 3 and 5 was close. The first few steps cut the error much more than later steps.
 
-        The lab trains on distances measured from their mean in units of one standard deviation. That puts the inputs on a more convenient scale. It converts the fitted line back to kilometres for display.
+        Behind the scenes the lab rescales the distances so that one learning rate suits both the weight and the bias. Then it converts the line back to kilometres.
       `,
     },
     {

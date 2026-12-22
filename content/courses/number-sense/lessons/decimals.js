@@ -101,14 +101,11 @@ export default {
 
         From a fraction to a decimal, rename it with 10, 100 or 1,000 at the
         bottom: $\frac{3}{5} = \frac{6}{10} = 0.6$. Or use the fact that a
-        fraction is a division: $\frac{3}{8} = 3 \div 8 = 0.375$. A calculator
-        is fine for that.
+        fraction is a division: $\frac{3}{8} = 3 \div 8 = 0.375$. That is
+        three lots of the 0.125 above.
 
         Worth knowing by heart: $\frac{1}{2} = 0.5$, $\frac{1}{4} = 0.25$,
         $\frac{3}{4} = 0.75$, $\frac{1}{5} = 0.2$, $\frac{1}{10} = 0.1$.
-
-        Some divisions never finish: $\frac{1}{3} = 0.333\ldots$, with 3s for
-        ever. Such decimals are cut short and rounded, which comes up later in this lesson.
       `,
       figure: {
         type: 'number-line', min: 0, max: 1, tick: 0.05, major: 0.25,
@@ -284,15 +281,15 @@ export default {
         now the places are to the right of the point. To round to 2 decimal
         places, keep two digits after the point and look at the third:
 
-        - 0, 1, 2, 3 or 4: the kept digits stay as they are.
-        - 5, 6, 7, 8 or 9: the last kept digit goes up by one.
+        - 0 to 4: the kept digits stay as they are.
+        - 5 to 9: the last kept digit goes up by one.
 
         So $3.14159$ becomes $3.14$ (the next digit is 1), and $2.678$ becomes
         $2.68$ (the next digit is 8). To 1 decimal place, $0.96$ becomes $1.0$:
         the 9 rounds up and carries into the ones.
 
-        This is how never-ending decimals are handled:
-        $\frac{1}{3} = 0.333\ldots \approx 0.33$ and
+        Some divisions never finish: $\frac{1}{3} = 1 \div 3 = 0.333\ldots$, with
+        3s for ever. Round those too: $\frac{1}{3} \approx 0.33$, and
         $\frac{2}{3} = 0.666\ldots \approx 0.67$. The sign $\approx$ means "is
         about", as in lesson 1.
       `,
@@ -309,22 +306,22 @@ export default {
       title: 'Spot the slips',
       text: 'Some of these statements are true and some are classic slips. **Select every statement that is true.**',
       options: [
-        { text: r`$0.5 = 0.50$`, correct: true },
-        { text: r`$0.45 > 0.5$`, why: 'Compare the tenths first: 4 tenths against 5 tenths. 0.45 is the smaller, however many digits it has.' },
-        { text: r`$0.2 \times 0.3 = 0.06$`, correct: true },
-        { text: r`$2.5 + 0.75 = 1.00$`, why: 'That lines up the last digits. With the points lined up, 2.50 + 0.75 = 3.25.' },
-        { text: r`$3.47 \times 100 = 347$`, correct: true },
-        { text: r`$\frac{1}{4} = 0.4$`, why: 'A quarter is 25 hundredths, 0.25. 0.4 is four tenths.' },
+        { text: r`$0.7 = 0.70$`, correct: true },
+        { text: r`$0.35 > 0.4$`, why: 'Compare the tenths first: 3 tenths against 4 tenths. 0.35 is the smaller, however many digits it has.' },
+        { text: r`$0.4 \times 0.2 = 0.08$`, correct: true },
+        { text: r`$0.5 + 0.25 = 0.30$`, why: 'That lines up the last digits. With the points lined up, 0.50 + 0.25 = 0.75.' },
+        { text: r`$5.06 \times 100 = 506$`, correct: true },
+        { text: r`$\frac{1}{5} = 0.5$`, why: 'A fifth is 2 tenths, 0.2. 0.5 is a half.' },
       ],
       hints: ['Take them one at a time. For each, say what every digit after the point is worth.'],
       explain: r`
-        True: $0.5 = 0.50$ (a zero on the end changes nothing),
-        $0.2 \times 0.3 = 0.06$ (tenths of tenths are hundredths) and
-        $3.47 \times 100 = 347$ (two places to the left).
+        True: $0.7 = 0.70$ (a zero on the end changes nothing),
+        $0.4 \times 0.2 = 0.08$ (tenths of tenths are hundredths) and
+        $5.06 \times 100 = 506$ (two places to the left).
 
-        The slips: $0.45$ is less than $0.5$, because 4 tenths is less than 5
-        tenths. $2.5 + 0.75$ is $3.25$ once the points are lined up. And
-        $\frac{1}{4}$ is $0.25$, not $0.4$.
+        The slips: $0.35$ is less than $0.4$, because 3 tenths is less than 4
+        tenths. $0.5 + 0.25$ is $0.75$ once the points are lined up. And
+        $\frac{1}{5}$ is $0.2$, not $0.5$.
       `,
     },
   ],

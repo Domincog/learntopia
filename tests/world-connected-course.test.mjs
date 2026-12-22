@@ -149,7 +149,7 @@ const DEEDS = [
   [/Sistine Chapel/, 'Michelangelo'], [/School of Athens/, 'Raphael'], [/dome of Florence cathedral/, 'Filippo Brunelleschi'],
   [/Earth-centred system/, 'Ptolemy'], [/Sun, not the Earth, at the centre/, 'Nicolaus Copernicus'], [/without a telescope/, 'Tycho Brahe'],
   [/ellipses/, 'Johannes Kepler'], [/moons circling Jupiter/, 'Galileo Galilei'], [/one law of gravity/, 'Isaac Newton'],
-  [/atlas of the human body/, 'Andreas Vesalius'], [/heart pumps the blood/, 'William Harvey'], [/microscopes he made himself/, 'Antonie van Leeuwenhoek'],
+  [/heart pumps the blood/, 'William Harvey'], [/"little animals"/, 'Antonie van Leeuwenhoek'],
   [/Suriname/, 'Maria Sibylla Merian'], [/natural rights/, 'John Locke'], [/separate branches/, 'Montesquieu'], [/religious toleration/, 'Voltaire'],
   [/Encyclop/, 'Denis Diderot'], [/Dare to know/, 'Immanuel Kant'], [/women should have the same education/, 'Mary Wollstonecraft'], [/his own enslavement/, 'Olaudah Equiano'],
 ];
@@ -527,7 +527,7 @@ test('lesson 1, port-pick: the marker to tap is the port named, and wrong taps a
 test('lesson 2, kitchen: exactly one item comes from the other side of the Atlantic, and it is the marked one', () => {
   const seen = new Set();
   for (const s of cover('columbian-exchange', 'kitchen')) {
-    const city = /unknown to a cook in ([^?]+)\?/.exec(s.text)[1];
+    const city = /unknown to a cook in ([^,?]+), and to everyone else on that side of the Atlantic\?/.exec(s.text)[1];
     const home = AMERICAN_KITCHENS.test(city) ? 'americas' : 'afroeurasia';
     // the question says which half of the world the three familiar things belong to, and it is the cook's own half
     assert.match(s.text, home === 'americas' ? /Three of these can be found somewhere in the Americas/ : /Three of these can be found somewhere in Africa, Asia or Europe/);
@@ -1083,7 +1083,8 @@ test('numbers in the text: the slave trade estimates add up and are quoted corre
   assert.match(recap, /12\.5 million/);
   assert.match(recap, /10\.7 million/);
   assert.match(recap, /4 in 100/);
-  assert.match(recap, /1807 to 1888/);
+  assert.match(recap, /revolt of 1791/);
+  assert.match(recap, /1888/);
   // no drag-and-drop or sorting games in this lesson
   for (const step of lessons['atlantic-world'].steps) assert.ok(!['bucket', 'match', 'order', 'fill'].includes(step.type), `atlantic-world/${step.id}: no sorting or matching games on this material`);
 });
@@ -1311,7 +1312,7 @@ test('teach before you ask: each new screen comes before the step it serves, and
   before('columbian-exchange', 'teach-homelands', 'homelands');
   has('columbian-exchange', 'teach-homelands', [...H.CROP_HOMES.map((c) => c.crop), ...Object.values(H.HOMELANDS).map((h) => h.name)]);
   assert.deepEqual(one('columbian-exchange', 'teach-homelands').figures[0].markers.map((m) => m.at), Object.values(H.HOMELANDS).map((h) => h.at));
-  before('columbian-exchange', 'name', 'disease'); shows('columbian-exchange', 'disease', /herd animals of Africa, Asia and Europe.*never known these diseases/);
+  before('columbian-exchange', 'name', 'disease'); shows('columbian-exchange', 'disease', /Africa, Asia and Europe had lived with these diseases for centuries/);
   before('columbian-exchange', 'malintzin', 'teach-conquest'); before('columbian-exchange', 'teach-conquest', 'conquest');
   shows('columbian-exchange', 'teach-conquest', /alliance.*fought hard.*smallpox.*In 1521.*steel weapons, horses and guns.*tens of thousands of Tlaxcalan and other local allies/);
   before('columbian-exchange', 'teach-new-homes', 'spread');

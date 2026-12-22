@@ -291,20 +291,23 @@ export default {
       type: 'fill',
       review: true,
       gen: (rng) => {
-        const row = rng.shuffle([1, 2, 3, 4, 5]);
-        const work = row.slice();
-        const log = [];
-        for (let i = 0; i < 2; i++) {
-          const j = work.indexOf(i + 1);
-          const action = i === j ? `${work[i]} is already in place` : `Swap ${work[j]} with ${work[i]}`;
-          [work[i], work[j]] = [work[j], work[i]];
-          log.push(`${action}. The row is **${work.join(', ')}**.`);
-        }
+        let row, work, log;
+        do { // a row that two rounds happen to finish would hide that the loose numbers still need sorting
+          row = rng.shuffle([1, 2, 3, 4, 5]);
+          work = row.slice();
+          log = [];
+          for (let i = 0; i < 2; i++) {
+            const j = work.indexOf(i + 1);
+            const action = i === j ? `${work[i]} is already in place` : `Swap ${work[j]} with ${work[i]}`;
+            [work[i], work[j]] = [work[j], work[i]];
+            log.push(`${action}. The row is **${work.join(', ')}**.`);
+          }
+        } while (work.join() === '1,2,3,4,5');
         return {
           text: `Run selection sort on **${row.join(', ')}**. Each round swaps the smallest loose number with the first loose number and locks that position. Stop after **two rounds**. What is the order of the three loose numbers?`,
           template: `Locked 1, 2. Loose [[${work[2]}]], [[${work[3]}]], [[${work[4]}]].`,
           hints: ['Write the row down. When you move 1 to the front, put the number it displaced in its old spot.', log[0]],
-          explain: log.join(' ') + ' Only the first two positions are locked. The remaining three may still be out of order.',
+          explain: log.join(' ') + ' Only the first two positions are locked. The other three are still out of order.',
         };
       },
     },

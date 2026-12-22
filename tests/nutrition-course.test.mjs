@@ -36,7 +36,7 @@ const GENERATED = {
 const INTERACT = {
   'energy-balance': { explore: 'food-makeup', build: 'food-makeup', spending: 'bars' },
   carbohydrates: { explore: 'glucose-curve', extremes: 'glucose-curve' },
-  fats: { explore: 'fatty-acid', 'build-omega3': 'fatty-acid', trans: 'fatty-acid', swap: 'bars' },
+  fats: { explore: 'fatty-acid', 'build-omega3': 'fatty-acid', swap: 'bars' },
   protein: { hook: 'bars', explore: 'food-makeup', 'plant-day': 'serving-tally' },
   'vitamins-minerals': { history: 'timeline', dose: 'plot', world: 'bars', 'salt-pack': 'photo' },
   'water-salt': { sources: 'bars', pressure: 'plot', 'salt-sources': 'bars', 'salt-day': 'serving-tally' },
@@ -402,6 +402,8 @@ test('lesson 1: the energy in 100 g, from the grams on the label', () => {
     const f = Number(grab(/\*\*(\d+) g of fat\*\*/, text)[0]);
     assert.ok(c + p + f < 100, 'the grams fit into 100 g');
     assert.match(text, /Use 4, 4 and 9 kcal per gram/);
+    // short sums on paper: every amount is a multiple of 5 g, or 2 or 3 g
+    for (const g of [c, p, f]) assert.ok(g % 5 === 0 || g <= 3, `${g} g is easy to multiply`);
     const kcal = KCAL.carb * c + KCAL.protein * p + KCAL.fat * f;
     assert.equal(step.answer, kcal);
     near(energyKcal({ carb: c, protein: p, fat: f }), kcal);
@@ -411,7 +413,7 @@ test('lesson 1: the energy in 100 g, from the grams on the label', () => {
     assert.ok(step.explain.includes(`${c} × 4 = ${4 * c}`) && step.explain.includes(`${p} × 4 = ${4 * p}`) && step.explain.includes(`${f} × 9 = ${9 * f}`));
     assert.ok(step.explain.replace(/,/g, '').includes(`**${kcal} kcal**`));
   });
-  assert.ok(n >= 100, `${n} different questions`);
+  assert.ok(n >= 12, `${n} different questions`);
 });
 
 test('lesson 1: which nutrient supplies most of the energy', () => {
@@ -479,6 +481,15 @@ test('lesson 1: the food-makeup steps accept exactly what they ask for', () => {
   assert.ok(passes(spending, { values: spending.solution.values }));
   assert.equal(spending.solution.values[0].reduce((t, v) => t + v, 0), 100);
   refuses(spending, { values: [[30, 40, 30]] });
+  assert.match(flat(spending.text), /The three should add up to about 100%/);
+  // every setting of the three bars: about 100% in all, and staying alive on top with at least half
+  for (let a = 0; a <= 100; a += 5) for (let b = 0; b <= 100; b += 5) for (let c = 0; c <= 100; c += 5) {
+    const total = a + b + c;
+    const wanted = total >= 90 && total <= 110 && a >= 50 && a > b && a > c;
+    const res = spending.check({ values: [[a, b, c]] });
+    assert.equal(res === true, wanted, `${a}, ${b}, ${c}`);
+    if (total < 90 || total > 110) assert.ok(res.includes(`add up to ${total}%`));
+  }
 });
 
 /* ---------------------------------------------------------------- lesson 2 */
@@ -527,6 +538,7 @@ test('lesson 2: sugar in a whole drink, from its label', () => {
     const per = Number(grab(/\*\*([\d.]+) g of sugars per 100 mL\*\*/, text)[0]);
     const vol = Number(grab(/\*\*(\d+) mL\*\*/, text)[0]);
     const exact = (per * vol) / 100;
+    assert.ok(Number.isInteger(per) && per <= 12 && [250, 330, 500].includes(vol), 'a product that can be done on paper');
     near(step.answer, exact, 1e-9);
     assert.equal(step.tolerance, 0.5);
     assert.ok(Math.abs(Math.round(exact) - step.answer) <= step.tolerance, 'the nearest gram is accepted');
@@ -654,14 +666,18 @@ test('lesson 3: the fatty-acid steps accept exactly what they ask for', () => {
   assert.ok(passes(omega, describeAcid(omega.solution.doubles)));
   assert.equal(describeAcid(omega.solution.doubles).name, 'alpha-linolenic acid');
 
-  const trans = interact('fats', 'trans');
-  assert.deepEqual(trans.widget.sites, [9]);
-  for (const d of [[], [9]]) for (const t of [false, true]) {
-    const state = describeAcid(d, t);
-    assert.equal(passes(trans, state), d.length === 1 && t, `${d.join(',')} trans ${t}`);
-  }
-  assert.ok(passes(trans, describeAcid(trans.solution.doubles, trans.solution.trans)));
-  assert.equal(describeAcid([9], true).name, 'elaidic acid');
+  // the cis/trans switch is the figure of a choice: what the options say is true of the molecule it draws
+  const trans = one('fats', 'trans');
+  assert.equal(trans.type, 'choice');
+  const [molecule] = trans.figures;
+  assert.ok(molecule.type === 'fatty-acid' && molecule.transSwitch && !molecule.static);
+  assert.deepEqual([molecule.doubles, molecule.sites], [[9], [9]]);
+  const cis = describeAcid([9], false);
+  const turned = describeAcid([9], true);
+  assert.equal(turned.name, 'elaidic acid');
+  assert.deepEqual([cis.hydrogens, turned.hydrogens, cis.kinks, turned.kinks, cis.solid, turned.solid], [34, 34, 1, 0, false, true]);
+  assert.match(correctText(trans), /straightens.*pack together/);
+  assert.match(trans.options.find((o) => /hydrogen/.test(o.text)).why, /34 hydrogens before the switch and 34 after/);
   assert.ok(trans.explain.includes('13 °C') && trans.explain.includes('45 °C'));
 
   const swap = interact('fats', 'swap');
@@ -1333,7 +1349,9 @@ test('static steps that state a fact are keyed as the fact tables say', () => {
   // the fibre slider and its explanation
   const guess = one('carbohydrates', 'fibre-guess');
   assert.equal(guess.mode, 'predict');
-  assert.ok(guess.answer >= 16 && guess.answer <= 20);
+  // UK 16.4 g (ages 19 to 64, NDNS 2019 to 2023); US 16.3 g (20 and over, WWEIA/NHANES 2021 to 2023)
+  assert.equal(guess.answer, Math.round((16.4 + 16.3) / 2));
+  assert.ok(guess.explain.includes(`**${guess.answer} g**`));
 });
 
 /* ------------------------------------------------------------------- safety */
@@ -1354,6 +1372,8 @@ test('safety: the disclaimer appears once, in the first lesson, on its first or 
     });
   }
   assert.equal(count, 1);
+  // the lesson with the calorie sums says so before they start, with a way out and a pointer to help
+  assert.match(flat(one('energy-balance', 'teach-jobs').text), /calorie sums.*eating disorder, it is fine to skip it\. A doctor can help, and the last lesson lists helplines/);
 });
 
 test('safety: nothing asks for the learner\'s own data, sets targets or moralises food', () => {
@@ -1604,7 +1624,12 @@ test('teach before you ask: each teaching screen holds what the questions after 
   }
   const fibre = taught('carbohydrates', 'teach-fibre');
   assert.match(fibre, /\*\*Soluble\*\* fibre.*\*\*Insoluble\*\* fibre/s);
-  assert.match(fibre, /185 long-term studies and 58 trials.*\*\*15 to 30% lower\*\*.*observational, but the trials agree.*certainty as moderate/s, 'the finding keeps its strength of evidence');
+  assert.match(fibre, /185 long-term studies.*\*\*15 to 30% lower\*\* rates/s);
+  // the strength of the evidence belongs to the question after it: what observing cannot settle, and what the trials add
+  const evidence = one('carbohydrates', 'fibre-evidence');
+  assert.match(flat(evidence.text), /185 long-term studies.*\*\*observational\*\*: they recorded what people chose to eat.*58 \*\*trials\*\*, in which people were assigned/);
+  assert.match(correctText(evidence), /may live differently in other ways/);
+  assert.match(flat(evidence.explain), /trials pointed the same way.*certainty as moderate.*25 to 29 g a day/);
   for (const bar of raw('carbohydrates', 'teach-fibre').figure.data) assert.ok(H.FIBRE_FOODS.some((f) => f.g === bar.value), `fibre chart: ${bar.label}`);
   const free = taught('carbohydrates', 'teach-free-sugars');
   // every item the generated sort can show falls under a category that the screen names
@@ -1647,8 +1672,15 @@ test('teach before you ask: each teaching screen holds what the questions after 
   // are two editions, not an "overall" figure and a "main analysis" (cochrane.org plain-language summary; Cochrane
   // PEARLS 655, May 2020).
   const trials = taught('fats', 'teach-trials').replace(/\s+/g, ' ');
-  assert.match(trials, /Cochrane review \(2020\).*fell by about 17% in the latest edition of the review, and by 21% in the edition before it.*Deaths from all causes changed little or not at all.*moderate-quality evidence/);
-  assert.ok(!/main analysis/.test(trials));
+  assert.match(trials, /Cochrane review \(2020\).*Cardiovascular events \(those of the heart and blood vessels, such as heart attacks and strokes\), counted together, fell by about 17%\. Deaths from all causes changed little or not at all.*moderate-quality evidence/);
+  assert.ok(!/main analysis|21%/.test(trials));
+  // The 17% is for events counted together (heart attacks and strokes taken separately were "unclear"), and it is not a
+  // figure about deaths.
+  const sure = one('fats', 'how-sure');
+  assert.match(correctText(sure), /probably means fewer cardiovascular events/);
+  for (const text of visible(sure)) assert.ok(!/fewer heart attacks|fewer strokes|21%/.test(text), text);
+  // The women of the hook's trial cut all fats and ate more grains, fruit and vegetables (Howard et al., JAMA 2006).
+  assert.match(flat(one('fats', 'swap').explain), /The women cut \*\*every\*\* kind of fat.*LDL hardly changed/);
   assert.deepEqual(raw('fats', 'teach-trials').figure.data.map((d) => d.value), [75, 85, 91, 100]);
   assert.match(taught('fats', 'name-it'), /oily fish such as salmon/);
   assert.match(flat(one('fats', 'eggs').text), /the liver makes most of the cholesterol in the body, and it makes less when more arrives in food/);

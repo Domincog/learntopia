@@ -309,7 +309,7 @@ export default {
       gen: (rng) => {
         const scene = rng.pick([
           { ms: [800, 1000, 1200], cases: [[10, 50], [20, 100], [10, 25], [20, 80], [15, 45]], say: (m, v, rad) => `${AAn(m)} **${m} kg** car takes a bend of radius **${rad} m** at a steady **${v} m/s**.`, by: 'Friction between the tyres and the road has to supply it.' },
-          { ms: [0.5, 2], cases: [[4, 0.8], [6, 1.2], [3, 0.75], [3, 1.5]], say: (m, v, rad) => `${AAn(m)} **${m} kg** stone is whirled on a string in a circle of radius **${rad} m** on smooth ice, at a steady **${v} m/s**.`, by: 'The string has to supply it.' },
+          { ms: [0.5, 2], cases: [[4, 0.8], [6, 1.2], [3, 0.9], [3, 1.5]], say: (m, v, rad) => `${AAn(m)} **${m} kg** stone is whirled on a string in a circle of radius **${rad} m** on smooth ice, at a steady **${v} m/s**.`, by: 'The string has to supply it.' },
           { ms: [30, 40, 50], cases: [[5, 5], [6, 4], [4, 8], [6, 9]], say: (m, v, rad) => `${AAn(m)} **${m} kg** child rides a fairground carousel, **${rad} m** from its centre, at a steady **${v} m/s**.`, by: 'The seat has to supply it.' },
         ]);
         const m = rng.pick(scene.ms);
@@ -338,15 +338,15 @@ export default {
         A car follows a level bend. In this model the only horizontal force
         is friction. Press **Hit an ice patch** to remove it completely.
 
-        What would have to change for the car to follow **a wider bend in the same direction**
-        at the original speed?
+        Which horizontal force would then take the car round
+        **a wider bend in the same direction**, at the original speed?
       `,
       figure: { type: 'whirl-ball', body: 'car', speed: 15, radius: 45, mass: 1000, timeScale: 3, readouts: [], alt: 'A car on a circular road, seen from above, with an arrow for the friction that points to the centre of the bend. A button removes the friction.' },
       options: [
-        { text: 'Restore a smaller inward force.', correct: true },
-        { text: 'Leave the horizontal force at zero.', why: 'With zero net force the car keeps moving along the tangent. A wider circle still requires a turn.' },
-        { text: 'Restore a larger inward force.', why: 'At a fixed speed, a larger force makes the radius smaller.' },
-        { text: 'Apply an equally strong outward force.', why: 'That would start a turn away from the original centre.' },
+        { text: 'A smaller inward force than before', correct: true },
+        { text: 'No horizontal force at all', why: 'With zero net force the car keeps moving along the tangent. A wider circle still requires a turn.' },
+        { text: 'A larger inward force than before', why: 'At a fixed speed, a larger force makes the radius smaller.' },
+        { text: 'An outward force as strong as the old friction', why: 'That would start a turn away from the original centre.' },
       ],
       explain: `
         On the frictionless patch the car travels straight along the
@@ -387,6 +387,7 @@ export default {
         1. Demand = supply: $\frac{900 \times v^2}{36} = 3600$.
         2. Get $v^2$ alone. Multiply both sides by 36, then divide both by
            900: $v^2 = \frac{3600 \times 36}{900} = 144$.
+           By hand, divide first: $3600 \div 900 = 4$, then $4 \times 36 = 144$.
         3. Which number squared gives 144? $12 \times 12 = 144$, so
            $v = 12$ m/s. (12 is the **square root** of 144.)
         :::
@@ -400,7 +401,7 @@ export default {
       gen: (rng) => {
         const [m, v, rad, road] = rng.pick([
           [1000, 10, 50, 'snowy'], [1000, 20, 100, 'wet'], [1000, 15, 45, 'wet'], [1200, 10, 40, 'snowy'],
-          [800, 20, 80, 'wet'], [1500, 10, 25, 'wet'], [1200, 15, 90, 'snowy'], [800, 10, 20, 'wet'],
+          [800, 20, 80, 'wet'], [1500, 10, 25, 'wet'], [1200, 20, 100, 'wet'], [800, 10, 20, 'wet'],
         ]);
         const F = (m * v * v) / rad;
         return {

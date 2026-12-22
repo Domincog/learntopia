@@ -162,7 +162,7 @@ export default {
       title: 'What if it never stops?',
       text: [
         'Someone left out the base case. Press **Run**, and scroll down the output to see how it ends.',
-        'Repair `countdown(n)` for nonnegative integers. Keep the recursive call. Count down to 1, then stop. A start of 0 should print nothing. Leave `countdown(3)` at the bottom to print `3`, `2`, `1`.',
+        'Then repair `countdown(n)` so that it counts down to 1 and stops. `countdown(0)` should print nothing at all. Keep the recursive call, and leave `countdown(3)` at the bottom: it should print `3`, `2`, `1`.',
       ].join('\n\n'),
       widget: runner(endless),
       check: (s) => {
@@ -415,7 +415,7 @@ export default {
       type: 'info',
       title: 'Boxes inside boxes',
       text: [
-        'A list can hold both numbers and lists. Recursion follows that nesting. The **depth** still matters. Each call waits for its inner list and too many waiting calls reach the interpreter’s limit.',
+        'A list can hold numbers and other lists, and those can hold lists of their own. However many loops you nest, a list can go one level deeper. Recursion can follow it all the way, because an inner list is a **smaller problem of the same kind**.',
         '`isinstance(item, list)` asks: is this item itself a list? The answer is `True` or `False`.',
         ':::example\n`count` counts the numbers in a nested list. For a number, add 1. For an inner list, the function hands it to **itself** and adds the count that comes back. A list with no lists inside it makes no further call: that is the base case.\n:::',
       ].join('\n\n'),

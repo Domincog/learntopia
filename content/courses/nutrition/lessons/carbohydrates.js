@@ -268,10 +268,10 @@ export default {
         **What do you think adults in the UK and the United States actually
         eat, on average?**
       `,
-      min: 0, max: 40, step: 1, answer: 18, tolerance: 2, unit: 'g a day', start: 30,
+      min: 0, max: 40, step: 1, answer: 16, tolerance: 2, unit: 'g a day', start: 30,
       explain: `
-        About **16 to 20 g**: roughly two thirds of the lower of the two
-        recommendations.
+        About **16 g** in both countries: roughly two thirds of the lower of
+        the two recommendations.
         The next screen shows why the gap matters.
       `,
     },
@@ -290,16 +290,10 @@ export default {
         - **Insoluble** fibre (bran, vegetable skins) adds bulk and keeps
           things moving.
 
-        A 2019 review for the WHO pooled 185 long-term studies and 58
-        trials. The people who ate the most fibre had about **15 to 30%
-        lower** rates of heart disease, stroke, type 2 diabetes and bowel
-        cancer than those who ate the least. (In type 2 diabetes, blood
-        glucose stays too high.)
-
-        An observational study records what people choose to eat and
-        follows their health. In a trial, people are assigned what to eat.
-        Most of this evidence is observational, but the trials agree, and
-        the authors graded the certainty as moderate.
+        A 2019 review for the WHO pooled 185 long-term studies. The people
+        who ate the most fibre had about **15 to 30% lower** rates of heart
+        disease, stroke, type 2 diabetes and bowel cancer than those who
+        ate the least. (In type 2 diabetes, blood glucose stays too high.)
       `,
       figure: {
         type: 'bars', yMax: 10, yStep: 2, unit: 'g', yLabel: 'fibre in one serving (g)',
@@ -312,27 +306,28 @@ export default {
       id: 'fibre-evidence',
       type: 'choice',
       text: `
-        A 2019 review for the WHO pooled 185 long-term studies and 58
-        trials. It compared the people who ate the **most** fibre with those
-        who ate the **least**.
+        The 185 long-term studies in the WHO review were **observational**:
+        they recorded what people chose to eat and followed their health.
+        The reviewers also looked at 58 **trials**, in which people were
+        assigned what to eat.
 
-        **What did it find?**
+        **Why was it worth checking the trials too?**
       `,
       options: [
-        { text: 'About 15 to 30% lower rates of heart disease, stroke, type 2 diabetes and bowel cancer', correct: true },
-        { text: 'No difference once other habits were taken into account', why: 'A difference remained after adjusting for other habits, and the trials on body weight, cholesterol and blood pressure pointed the same way.' },
-        { text: 'Fibre halved the death rate', why: 'The differences were real but more modest: about 15 to 30%.' },
-        { text: 'High-fibre eaters had more bowel disease', why: 'The opposite: bowel cancer was less common among people who ate more fibre.' },
+        { text: 'People who choose more fibre may live differently in other ways', correct: true },
+        { text: 'Trials follow people for more years', why: 'Usually the opposite: the observational studies ran for many years, most trials for much less.' },
+        { text: 'Observational studies are too small to count', why: 'They are often the larger ones. Their weakness is that people choose their own diets.' },
+        { text: 'Only a trial can measure the fibre in food', why: 'The fibre in a food can be worked out in both. What differs is who decides what people eat.' },
       ],
       columns: 1,
       explain: `
-        **15 to 30% lower** rates of early death and of several major
-        diseases, with the clearest benefit at 25 to 29 g a day or more.
+        People who eat a lot of fibre may also smoke less or move more, so
+        watching alone cannot settle what the fibre did.
 
-        People who eat more fibre differ in other ways too, which is why
-        observational evidence alone would not settle it. Here the trials
-        point the same way, and a certainty graded as moderate is good for
-        nutrition.
+        Here the trials pointed the same way: more fibre lowered body
+        weight, cholesterol and blood pressure. The reviewers graded the
+        certainty as moderate, which is good for nutrition. The clearest
+        benefit came at 25 to 29 g a day or more.
       `,
     },
     {
@@ -422,7 +417,7 @@ export default {
       keyboard: 'full',
       review: true,
       gen: (rng) => {
-        const per = rng.pick([4.5, 6, 8, 9, 10.6, 11, 12]);
+        const per = rng.pick([4, 6, 8, 9, 10, 11, 12]);
         const [vol, pack] = rng.pick([[250, 'small can'], [330, 'can'], [500, 'bottle']]);
         const exact = (per * vol) / 100;
         const shown = Math.round(exact);

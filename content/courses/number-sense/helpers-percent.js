@@ -29,6 +29,47 @@ export const pc = (p) => `${num(p)}%`;
 /** Round away the fuzz of decimal arithmetic: 0.07 * 250 → 17.5 exactly. */
 export const exact = (v) => Math.round(v * 1e6) / 1e6;
 
+/**
+ * What percentage `part` is of `whole`, worked out without a calculator: "10% of 120 is 12, and 72 is
+ * 6 of those: 60%". For whole percentages that end in 0 or 5; no full stop at the end.
+ */
+export function percentByHand(part, whole) {
+  const p = Math.round((part / whole) * 100);
+  if ([20, 25, 50].includes(whole)) {
+    const k = 100 / whole;
+    return `${whole} × ${k} = 100 and ${n(part)} × ${k} = ${p}, so it is ${p} ${p > 100 ? 'for' : 'in'} every 100: ${p}%`;
+  }
+  if (p === 100) return `${n(part)} is all of ${n(whole)}: 100%`;
+  if (p === 200) return `${n(part)} is twice ${n(whole)}: 200%`;
+  const full = Math.floor(p / 100);
+  const rest = part - full * whole;
+  const q = p - full * 100;
+  const ten = whole / 10;
+  const tens = Math.floor(q / 10);
+  let s = `10% of ${n(whole)} is ${n(ten)}`;
+  if (q === 5) s += `, and ${n(rest)} is half of that: 5%`;
+  else if (q === 15) s += `. The other ${n(ten / 2)} is half of that: 5%. Together ${q}%`;
+  else if (q % 10 === 5) s += `, so ${tens * 10}% is ${n(tens * ten)}. The other ${n(ten / 2)} is half of ${n(ten)}: 5%. Together ${q}%`;
+  else if (q > 10) s += `, and ${n(rest)} is ${tens} of those: ${q}%`;
+  if (!full) return s;
+  const lead = full === 1 ? `${n(whole)} is 100%, which leaves ${n(rest)}` : `Twice ${n(whole)} is ${n(2 * whole)}: 200%. That leaves ${n(rest)}`;
+  return `${lead}. ${s}. In all ${p}%`;
+}
+
+/** The first move of the same method, as a hint. */
+export function percentHint(part, whole) {
+  const p = Math.round((part / whole) * 100);
+  if ([20, 25, 50].includes(whole)) {
+    const k = 100 / whole;
+    return `Write it as ${n(part)}/${whole} and rename that with 100 at the bottom: ${whole} × ${k} = 100, so multiply ${n(part)} by ${k} too.`;
+  }
+  const ten = whole / 10;
+  const five = p % 10 === 5 ? ` and 5% is half of that, ${n(ten / 2)}` : '';
+  if (p > 100) return `By hand: ${n(whole)} is 100%. 10% of it is ${n(ten)}${five}. What percentage is the extra ${n(part - whole)}?`;
+  if (p === 5) return `By hand: 10% of ${n(whole)} is ${n(ten)}. What part of that is ${n(part)}?`;
+  return `By hand: 10% of ${n(whole)} is ${n(ten)}${five}. ${five ? `Which of these add up to ${n(part)}?` : `How many of those make ${n(part)}?`}`;
+}
+
 /* ------------------------------------------------------------------ figures */
 
 /** A hundred square: `hundredSquare(37, { static: true, show: [] })`. */

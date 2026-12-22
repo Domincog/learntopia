@@ -134,7 +134,7 @@ export default {
       type: 'choice',
       title: 'Lighter money',
       text: `
-        In Sichuan, in western Song China, coins were made of **iron**: a roll of silk cost more than its own weight in coins. About 1000, merchants began leaving their coins with trusted shops and paying with the shops' printed receipts. In **1024** the government took the business over.
+        In Sichuan, in western Song China, coins were made of **iron**. They were heavy and worth little, so a big purchase could take a cartload of them. About 1000, merchants began leaving their coins with trusted shops and paying with the shops' printed receipts. In **1024** the government took the business over.
 
         No Song note is known to survive. This one was printed the same way in 1287; its plate is on the left.
 
@@ -153,7 +153,7 @@ export default {
       explain: `
         Paper money is a **promise**, and it works as long as the promise is believed. When later governments printed notes to pay for wars, prices soared and the trust drained away: China also had the world's first paper-money **inflation**.
 
-        The idea did not reach Europe until the 1600s. Every banknote in your pocket is a descendant of these.
+        Marco Polo told Europe about it, but no European bank printed notes until 1661, in Sweden. The banknotes in your pocket still work the same way: on trust.
       `,
     },
     {
@@ -224,10 +224,10 @@ export default {
       text: `
         Who should run a country: the sons of great families, or the people who know most?
 
-        Song China chose its officials mainly by **written examinations** on the Confucian classics (you met Confucius in *First Worlds*). Printing made the set books cheap enough for thousands to try.
+        Song China chose its **top** officials mainly by **written examinations** on the Confucian classics (you met Confucius in *First Worlds*). Printing made the set books cheap enough for thousands to try.
 
         - Papers were numbered, and even recopied by clerks, so that no marker could recognise a name or a friend's handwriting.
-        - In principle a farmer's son could sit them. In practice it took years of study that poor families could rarely afford. Women could not sit them at all.
+        - In principle a farmer's son could sit them. In practice it took years of study that poor families could rarely afford, and officials' sons had an easier way in. Women could not sit them at all.
         - At the top level only a few hundred passed, out of many thousands.
       `,
     },
@@ -369,7 +369,7 @@ export default {
   recap: [
     'Song China (960 to 1279) had cities of a million, fed by fast-ripening rice and tied together by the Grand Canal.',
     'It printed books (Diamond Sutra, 868; movable type about 1040), issued paper money (1024), steered ships by compass and made gunpowder.',
-    'Officials were chosen by anonymous written exams, which made learning the road to power.',
+    'Top officials were chosen mainly by anonymous written exams, which made learning the road to power.',
     'Korea, Japan and Vietnam borrowed Chinese writing, Buddhism and statecraft and turned them into cultures of their own.',
   ],
   next: 'Next: the far western end of Eurasia. Was Europe after Rome really a "dark age"?',

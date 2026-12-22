@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   decodeArcs, makeProjection, PROJECTIONS, VIEWS, distanceKm, greatCircle, destination, pointInPolygon,
-  countryName, countryNameThe, countryInfo, countryIds, countryAt, inMainBody, regionNames, place, markerOnly, loadDetail, examples,
+  countryName, countryNameThe, countryInfo, countryIds, countryAt, inMainBody, regionNames, place, markerOnly, loadDetail, riverNameSpot, examples,
 } from '../src/widgets/world-map.js';
 import { COUNTRIES, REGIONS } from '../assets/geo/countries.js';
 import { PLACES } from '../assets/geo/places.js';
@@ -481,6 +481,28 @@ test('rivers', async () => {
 });
 
 /* ---------------------------------------------------------------- examples */
+
+test('a river name stands beside its own river', () => {
+  // two rivers side by side, running down a canvas 300 wide, as the Tigris and the Euphrates do on a phone
+  const down = (x) => Array.from({ length: 41 }, (_, i) => [x, 5 * i]);
+  const west = down(130);
+  const east = down(165);
+  const all = { w: 60, size: 12, u: 1, inside: (b) => b[0] >= 0 && b[2] <= 300 && b[1] >= 0 && b[3] <= 200, blocked: () => false };
+  const left = riverNameSpot({ ...all, at: west, own: west, others: east });
+  const right = riverNameSpot({ ...all, at: east, own: east, others: west });
+  assert.ok(left.b[2] < 130, 'the western name is west of its river, not over the eastern one');
+  assert.ok(right.b[0] > 165, 'the eastern name is east of its river');
+
+  // something in the way: the name moves along its own river
+  const blocked = (b) => b[1] < 100;
+  const lower = riverNameSpot({ ...all, blocked, at: west, own: west, others: east });
+  assert.ok(lower.b[2] < 130 && lower.b[1] >= 100);
+  // no free place at all: it still stays with its own river
+  assert.ok(riverNameSpot({ ...all, blocked: () => true, at: west, own: west, others: east }).b[2] < 130);
+  // one river alone takes its first choice, and a river without room gets no name
+  assert.equal(riverNameSpot({ ...all, at: west, own: west, others: [] }).x, 136);
+  assert.equal(riverNameSpot({ ...all, w: 400, at: west, own: west, others: [] }), null);
+});
 
 test('the gallery examples are sound', () => {
   assert.ok(examples.length >= 6 && examples.length <= 10);

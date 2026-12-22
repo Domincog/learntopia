@@ -137,9 +137,9 @@ export default {
       type: 'info',
       title: 'Look at the middle half',
       text: `
-        How much do the times in the **middle half** differ? Sort the times.
-        For an odd count, leave out just the middle entry when making two
-        halves. Keep any other copies of its value.
+        How much do the times in the **middle half** differ? Sort the times
+        and split them into a lower and an upper half. With an odd count,
+        leave out just the middle entry. Keep any other copies of its value.
 
         :::example The puzzle times
         Sorted: 3, 3, 4, **4**, 5, 5, 18. The median is the 4th value, 4.
@@ -149,10 +149,8 @@ export default {
         - **Interquartile range:** IQR = Q3 − Q1 = 5 − 3 = 2, the width of the middle half.
         :::
 
-        On our **box plot**, the box runs from Q1 to Q3. A line marks
+        A **box plot** draws this. The box runs from Q1 to Q3 and a line marks
         the median. Here the whiskers reach the smallest and largest times.
-        Other plots show unusually distant values as separate dots. Check
-        which convention the graph uses.
       `,
       figure: {
         type: 'dot-plot', min: 0, max: 20, major: 2, values: PUZZLE, drag: [6], show: ['box'], rows: 3, readouts: ['range', 'iqr'],
@@ -238,9 +236,9 @@ export default {
       type: 'info',
       title: 'How far from the mean?',
       text: `
-        The **standard deviation (SD)** measures spread using the distance of
-        every value from the mean. A value twice as far away contributes
-        four times as much to the sum of squared distances.
+        The **standard deviation (SD)** measures spread as a typical distance
+        from the mean. Values far from the mean count extra. The next screen
+        shows how.
 
         Each bar below joins a dot to the mean. Try moving one of the outer
         dots further out. What happens to the SD?
@@ -268,13 +266,12 @@ export default {
         4. Take the **square root**: the number that gives 9 when multiplied by itself. It is written $\sqrt{9}$, and $\sqrt{9} = 3$ because $3 \times 3 = 9$. The SD is 3 days.
         :::
 
-        Averaging the distances directly would give 2.5 days. The SD gives
-        more weight to that first parcel, five days away from the mean.
-        The square root converts days squared back to days.
+        Squaring makes the first parcel, five days from the mean, count most.
+        The square root turns squared days back into days.
 
-        For a sample used to estimate a larger population’s spread, the
-        usual **sample SD** divides the sum of squares by $n-1$. In this
-        lesson use $n$, the number of observations.
+        We divide by the number of values because we have them all. Estimating
+        the spread of a larger group from a sample takes a slightly different
+        divisor, which Statistical Inference covers.
       `,
       figure: {
         type: 'dot-plot', min: 0, max: 10, values: [1, 7, 7, 9], drag: false, layout: 'rows', show: ['mean', 'deviations', 'sd'],

@@ -82,13 +82,9 @@ export default {
 
         - **1.00** is pure water: all of it free.
         - **0** would be a food with no usable water at all: bone dry.
-        - Every food sits somewhere in between.
+        - Every food sits somewhere in between: bread is at about 0.95, honey below ${aw2(L.specialists)}.
 
         Water activity is written with two digits after the point. To compare two values, read those digits like a whole number out of 100: **0.80** is 80 steps out of 100 and **0.95** is 95 steps, so 0.95 is the higher.
-
-        :::example How it is measured
-        Seal a sample of the food in a small chamber and wait. Water escapes into the air above the food until the air is as damp as the food can make it. A sensor then compares that dampness with the air above pure water. Air over bread gets about 95 steps out of 100 as damp: bread has a water activity of about 0.95.
-        :::
 
         Water **content** says how much water is in a food. Water **activity** says how freely that water can leave it.
       `,
@@ -133,7 +129,7 @@ export default {
         | **${aw2(L.specialists)}** to ${aw2(L.moulds - 0.01)} | only a few specialist moulds and yeasts, slowly |
         | below ${aw2(L.specialists)} | nothing |
 
-        The figures are rounded from reference tables, and the tables differ a little: for *Staphylococcus aureus* they give ${aw2(L.staph)}, 0.85 or 0.83. Read each rung as "about here".
+        The figures are rounded from reference tables, and the tables differ a little. Read each rung as "about here".
 
         :::example Worked example: a salami at 0.82
         Start at the top rung. Is 0.82 at least ${aw2(L.bacteria)}? No: most bacteria are stopped. At least ${aw2(L.staph)}? No: *Staphylococcus aureus* is stopped too. At least ${aw2(L.moulds)}? **Yes.** So moulds and yeasts can grow on it, and no bacterium on the ladder can.
@@ -153,7 +149,6 @@ export default {
       items: [
         { text: 'Liver sausage, 0.96', bucket: 0, why: `0.96 is above ${aw2(L.bacteria)}, so most bacteria can grow.` },
         { text: 'Cured ham, 0.89', bucket: 0, why: `0.89 is below ${aw2(L.bacteria)}, which stops most bacteria. But it is above ${aw2(L.staph)}, so *Staphylococcus aureus* can still grow.` },
-        { text: 'Salami, 0.82', bucket: 1, why: `0.82 is below ${aw2(L.staph)}, the lowest rung for a bacterium, and above ${aw2(L.moulds)}.` },
         { text: 'Fruit cake, 0.75', bucket: 1, why: `0.75 is below every bacterium's rung, and above ${aw2(L.specialists)}: a few specialist moulds and yeasts can still grow.` },
         { text: 'Dried apricots, 0.68', bucket: 1, why: `0.68 is above ${aw2(L.specialists)}, so a few specialist moulds and yeasts can still grow, slowly.` },
         { text: 'Dried pasta, 0.50', bucket: 2, why: `0.50 is below ${aw2(L.specialists)}, the lowest rung of all.` },
@@ -193,7 +188,7 @@ export default {
       type: 'interact',
       title: 'Dry enough for what?',
       text: `
-        A maker of dried meat starts with fresh meat at 0.99 and dries it slowly, measuring as it goes. The target is a product in which the bacteria are stopped. A little mould on the outside can be brushed off, so moulds do not have to be stopped.
+        A maker of dried meat starts with fresh meat at 0.99 and dries it slowly, measuring as it goes. The target is a product in which the bacteria are stopped. This maker coats the outside with a harmless mould on purpose, so moulds do not have to be stopped.
 
         **Move the marker to a water activity where no bacterium on the ladder can grow, but most moulds and yeasts still can.**
       `,
@@ -210,7 +205,7 @@ export default {
       solution: { aw: 0.82 },
       hints: [`Watch the list under the scale. You want both lines about bacteria to say "cannot grow" while the line for most moulds and yeasts still says "can grow".`],
       explain: `
-        On this ladder, anywhere from ${aw2(L.moulds)} to ${aw2(L.staph - 0.01)} works: below the lowest rung for a bacterium, and still above the rung for most moulds. This is why a dry sausage can grow a coat of mould on its skin and yet does not rot from the inside.
+        On this ladder, anywhere from ${aw2(L.moulds)} to ${aw2(L.staph - 0.01)} works: below the lowest rung for a bacterium, and still above the rung for most moulds. This is why a dry sausage can wear a coat of its maker's chosen mould and yet does not rot from the inside.
 
         A real maker leaves a margin. Each rung is the lowest value at which growth has been found when everything else suits the microbe, and the sources differ: most tables give ${aw2(L.staph)} for *Staphylococcus aureus*, one standard reference has recorded growth down to 0.83, and the food rules of several countries draw their line at 0.85. Makers do not rely on one number alone, either. They follow tested recipes and combine drying with salt, acid and cold, as the next lesson shows.
       `,
@@ -222,11 +217,11 @@ export default {
       text: `
         Low water activity stops microbes **growing**. There are two things it does not do.
 
-        **It does not kill.** Many microbes survive drying and simply wait. *Salmonella*, a bacterium that causes food poisoning, has been recovered alive from chocolate after ${DRY_SURVIVAL.chocolateMonths} months. Flour is a raw farm product that has never been heated, and health agencies have traced outbreaks of illness to raw flour: the United States investigated them in ${DRY_SURVIVAL.flourOutbreakYears.slice(0, -1).join(', ')} and ${DRY_SURVIVAL.flourOutbreakYears.at(-1)}. That is why agencies advise against eating raw dough or batter, and why flour is safe once baked. For your own kitchen, your national food agency's guidance is the one to follow.
+        **It does not kill.** Many microbes survive drying and simply wait. *Salmonella*, a bacterium that causes food poisoning, has been recovered alive from chocolate after ${DRY_SURVIVAL.chocolateMonths} months. Flour is a raw farm product that has never been heated, and health agencies have traced several outbreaks of illness to raw flour. That is why agencies advise against eating raw dough or batter, and why flour is safe once baked. For your own kitchen, your national food agency's guidance is the one to follow.
 
         Add water back and the wait is over. Milk made up from powder, or soaked dried beans, must be treated like fresh food.
 
-        **It does not stop chemistry.** The fat in crackers, nuts and milk powder still reacts with the oxygen in air and turns rancid, as in lesson 2. A dry food past its best goes stale or bitter. It does not go mouldy.
+        **It does not stop chemistry.** The fat in crackers, nuts and milk powder still reacts with the oxygen in air and turns rancid, as in lesson 2.
       `,
     },
     {

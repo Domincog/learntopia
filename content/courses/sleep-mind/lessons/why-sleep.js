@@ -182,10 +182,9 @@ export default {
         **Well supported.** While you sleep, the day's learning is replayed
         and filed, so it lasts. Most growth hormone is released in deep
         sleep. (A hormone is a chemical signal carried in the blood. This
-        one tells the body to grow and repair.) And in studies pooled in
-        2023, people who slept less than about six hours around a
-        vaccination made fewer antibodies, the proteins that defend the
-        body against a germ.
+        one tells the body to grow and repair.) And people short of sleep
+        around a vaccination make fewer antibodies, the proteins that
+        fight a germ.
 
         **Still being worked out.** Does sleep wash waste out of the brain?
         A 2013 study in mice suggested so. A 2024 study found the
@@ -332,7 +331,8 @@ export default {
         It lies on the sea floor and pulses its bell. It has nerve cells,
         but **no brain at all**.
 
-        Does it sleep?
+        Researchers tested it for the three signs of sleep, and found all
+        three. **Which finding shows the third sign, catching up?**
       `,
       figure: pic('cassiopea', {
         alt: 'A pale orange jellyfish lying upside down on the bottom of a tank: its round bell rests on the ground and its frilly arms point upwards.',
@@ -340,13 +340,14 @@ export default {
       }),
       columns: 1,
       options: [
-        { text: 'Yes: at night it pulses more slowly, reacts more slowly, and catches up after a disturbed night', correct: true },
-        { text: 'No: sleep is something only a brain can do', why: 'That was the guess for a long time. But this animal shows every sign that biologists use to recognise sleep.' },
-        { text: 'It cannot be tested in an animal so simple', why: 'It can. Researchers counted its pulses, timed its reactions, and kept it from resting to see what happened next.' },
+        { text: 'After a night of being disturbed, it is less active the next day', correct: true },
+        { text: 'At night it pulses more slowly than by day', why: 'That is the first sign: it goes quiet at a regular time. Catching up shows only after its rest has been disturbed.' },
+        { text: 'At night it takes longer to react to a disturbance', why: 'That is the second sign: slower reactions while quiet. Catching up shows only afterwards, when it makes up for lost rest.' },
       ],
       explain: `
-        In 2017 researchers showed that it does: all three signs, in an
-        animal with no brain at all.
+        Kept from resting, it rests more afterwards. The study appeared in
+        2017: all three signs, in an animal with no brain at all. So sleep
+        does not need a brain.
 
         A habit that leaves an animal defenceless for hours, and that
         evolution has still never dropped, must be doing something vital.

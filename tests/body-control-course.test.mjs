@@ -316,7 +316,7 @@ test('teach before you ask: every lesson teaches before its first graded step, o
   assert.equal(raw('senses', 'illusion').figure.type, 'svg');
   assert.match(flat(raw('senses', 'illusion').text), /exactly the same grey/);
   // facts that moved from an explanation to a teaching screen are pinned where they now stand
-  assert.match(flat(raw('nervous-system', 'example-travel-time').text), /0\.6 ÷ 30 = 0\.02 seconds.*\*\*20 ms\*\*/, 'worked example: 0.6 m at 30 m/s is 20 ms');
+  assert.match(flat(raw('nervous-system', 'example-travel-time').text), /0\.6 × 1,000 = 600.*600 ÷ 30 = \*\*20 ms\*\*.*0\.02 seconds/, 'worked example: 0.6 m at 30 m/s is 20 ms');
   assert.ok(Math.abs((0.6 / 30) * 1000 - 20) < 1e-9);
   assert.match(flat(raw('nervous-system', 'teach-whole-brain').text), new RegExp(`about \\*\\*${H.NERVE.brainEnergyShare}%\\*\\* of the body's energy at rest`));
   assert.match(flat(raw('senses', 'teach-ear').text), /eardrum.*Three tiny bones.*cochlea.*hair cells.*hearing nerve/s, 'the ear, in the order of EAR_PATH');
@@ -331,6 +331,14 @@ test('teach before you ask: every lesson teaches before its first graded step, o
     assert.ok(raw('immune-system', 'barriers').pairs.some(([a, b]) => a === barrier && b === example), `${barrier} is asked as a case`);
   }
   for (const [sign, cause] of H.INFLAMMATION) assert.ok(flat(raw('immune-system', 'teach-inflammation').text).includes(`| ${sign} | ${cause} |`), `${sign} row`);
+  // the question after it asks for the same four causes, in a case and in other words
+  const signs = raw('immune-system', 'inflammation').pairs;
+  assert.equal(signs.length, H.INFLAMMATION.length);
+  for (const [left, right] of [[/red.*hotter/, /vessels have widened/], [/ring.*no longer slides off/, /Fluid has leaked/], [/light touch hurts/, /Nerve endings.*more sensitive/], [/yellowish blob/, /Dead white cells and microbes/]]) {
+    const hit = signs.filter(([a]) => left.test(a));
+    assert.ok(hit.length === 1 && right.test(hit[0][1]), `${left} goes with ${right}`);
+  }
+  for (const pair of signs) assert.ok(!H.INFLAMMATION.flat().includes(pair[0]) && !H.INFLAMMATION.flat().includes(pair[1]), 'not a copy of the table');
   assert.match(flat(raw('muscles-bones', 'example-lever').text), /28 ÷ 4 = 7 times.*20 × 7 = \*\*140 N\*\*/s, 'worked example: 2 kg at 28 cm, muscle at 4 cm');
   assert.equal((2 * 10 * 28) / 4, 140);
   assert.equal(raw('muscles-bones', 'example-lever').figure.reach / raw('muscles-bones', 'example-lever').figure.attach, 7);
@@ -366,7 +374,11 @@ test('lesson 1: travel time = distance ÷ speed, in milliseconds', () => {
     assert.equal(s.answer, Math.round(ms));
     assert.equal(s.unit, 'ms');
     assert.ok(speed <= 120 && speed >= 3 && metres <= 1.3);
-    assert.ok(flat(s.explain).includes(`**${Math.round(ms)} ms**`), 'the explanation quotes the answer');
+    // the taught order, × 1,000 first, never meets a decimal: a whole number divided by a round one
+    const scaled = Math.round(metres * 1000);
+    assert.ok(Math.abs(metres * 1000 - scaled) < 1e-9 && speed % 10 === 0 && scaled % speed === 0, `${scaled} ÷ ${speed} is a whole-number sum`);
+    assert.ok(flat(s.explain).includes(`${scaled.toLocaleString('en-US')} ÷ ${speed} = **${scaled / speed} ms**`), 'the explanation shows the sum and quotes the answer');
+    assert.ok(s.hints[1].includes(`× 1,000 = ${scaled.toLocaleString('en-US')}.`), 'the second hint gives the first half of the sum');
     const slips = s.wrong.map((w) => w[0]);
     assert.ok(slips.some((v) => Math.abs(v - metres / speed) < 1e-12) && slips.some((v) => Math.abs(v - metres * speed) < 1e-9));
   });
@@ -568,15 +580,20 @@ test('lesson 2: the eye experiments accept exactly what the instructions ask for
   assert.deepEqual(raw('senses', 'two-point').solution.values, [FACTS.twoPoint]);
   assert.ok(two({ values: [FACTS.twoPoint] }));
   assert.ok(!two({ values: [[20, 20, 20]] }) && !two({ values: [[40, 10, 3]] }));
-  // the tastes: sour, umami and bitter are basic tastes; chilli and strawberry are not
+  // the tastes: with a blocked nose sweet, sour and salty remain; strawberry and vanilla are smells
   const tastes = raw('senses', 'tastes');
-  assert.deepEqual(tastes.options.filter((o) => o.correct).map((o) => o.text.split(' ')[0]).sort(), ['Bitter', 'Sour', 'Umami']);
+  assert.deepEqual(tastes.options.filter((o) => o.correct).map((o) => o.text).sort(), ['The salt in a soup', 'The sharpness of lemon juice', 'The sugar in strawberry jam']);
+  assert.deepEqual(tastes.options.filter((o) => !o.correct).map((o) => o.text).sort(), ['The strawberry in strawberry jam', 'The vanilla in ice cream']);
+  assert.match(flat(tastes.text), /sweet, sour, salty, bitter and umami/);
+  // the loops sense turning; the sacs at their base sense tilt and changes of speed
+  assert.match(flat(raw('senses', 'teach-hidden-senses').text), /three loops sense turning; two tiny sacs at their base sense tilting and changes of speed/);
 });
 
 /* ---------------------------------------------------------------- lesson 3 */
 
 test('lesson 3: mmol/L and mg/dL', () => {
   const kinds = new Set();
+  const sums = new Set();
   eachVariant('hormones', 'units', (s, text) => {
     if (s.unit === 'mg/dL') {
       const [mmol] = grab(/shows \*\*([\d.]+) mmol\/L\*\*/, text).map(number);
@@ -591,7 +608,12 @@ test('lesson 3: mmol/L and mg/dL', () => {
     }
     assert.match(text, /1 mmol\/L of glucose is 18 mg\/dL/);
     assert.ok(s.answer >= 3 && s.answer <= 200);
+    assert.ok(Number.isInteger(s.answer), `${s.answer}: a whole number in either direction`);
+    for (const m of text.matchAll(/\*\*([\d.]+) m(?:mol\/L|g\/dL)\*\*/g)) assert.ok(Number.isInteger(number(m[1])), `${m[1]} is a whole number`);
+    for (const [slip] of s.wrong) assert.notEqual(slip, s.answer);
+    sums.add(`${s.unit} ${s.answer}`);
   });
+  assert.ok(sums.size >= 12, `${sums.size} different sums`);
   assert.equal(kinds.size, 2);
 });
 
@@ -1062,13 +1084,14 @@ test('safety: the disclaimer once, no requests for personal health data, sober t
   // urgent warnings are stated plainly where symptoms come up
   assert.match(flat(raw('hormones', 'no-insulin').explain), /need a doctor \*\*urgently\*\*/);
   assert.match(flat(raw('hormones', 'no-insulin').explain), /vomiting, stomach pain, fast deep breathing or drowsiness.*call your emergency number/, 'the signs of ketoacidosis are an emergency');
-  assert.match(flat(raw('hormones', 'treat').explain), /falls too low, which is dangerous/, 'low blood glucose is not played down');
+  assert.match(flat(raw('hormones', 'treat').explain), /falls too low, which is dangerous and needs sugar at once \(by mouth only if the person is awake and can swallow; if not, call your emergency number\)/, 'low blood glucose is not played down, and nobody is told to feed a person who cannot swallow');
   assert.match(flat(raw('hormones', 'treat').explain), /worked out with their diabetes team/, 'no dosing guidance');
   assert.match(flat(raw('immune-system', 'inflammation').explain), /stiff neck, a rash that does not fade when pressed, confusion or trouble breathing is an emergency: call your emergency number/);
   assert.match(flat(raw('immune-system', 'inflammation').explain), /baby under three months needs medical help \*\*urgently\*\*/);
   assert.match(flat(raw('immune-system', 'misfires').explain), /call your emergency number at once/);
   assert.match(flat(raw('immune-system', 'lymph-nodes').explain), /a week or two is worth showing to a doctor/, 'NHS (England) says 1 week, HSE (Ireland) 2 weeks: the lesson gives the range');
-  assert.match(flat(raw('senses', 'try-this').text), /sudden loss or change of sight or hearing.*medical help the same day/i);
+  assert.match(flat(raw('senses', 'try-this').text), /Suddenly losing sight\*\*, in one eye or both, is an emergency: call your emergency number.*sudden loss of hearing\*\*.*medical help the same day/, 'NHS: sudden loss of sight is for 999 or A&E, sudden loss of hearing is urgent');
+  assert.match(flat(raw('nervous-system', 'try-this').text), /face that suddenly droops, an arm that goes weak or speech that slurs can be a \*\*stroke\*\*.*call your emergency number at once/);
   // the help lines, typed in again here. Verified by the reviewer in November 2026: RAINN's National Sexual Assault Hotline
   // 800 656 4673; Rape Crisis England & Wales 24/7 line 0808 500 2222 (for ages 16 and over); Childline 0800 1111 (under 19, UK)
   assert.deepEqual(H.ASSAULT_HELP.map((line) => (/\d[\d ]{6,}\d/.exec(line) || [''])[0]), ['', '800 656 4673', '0808 500 2222', '0800 1111', '']);
@@ -1095,7 +1118,7 @@ test('safety: the disclaimer once, no requests for personal health data, sober t
 });
 
 /** Figures drawn in code that stay: a route diagram (the step says it is one) and two test patterns for the learner's own eyes. */
-const DRAWN = ['nervous-system/reflex-arc', 'senses/hook', 'senses/illusion'];
+const DRAWN = ['nervous-system/reflex-arc', 'senses/hook', 'senses/illusion', 'senses/try-this'];
 
 test('no anatomy is drawn in code: the parts marked on each picture are valid, and reproductive anatomy appears only where a step needs it', () => {
   let marked = 0;

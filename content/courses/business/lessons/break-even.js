@@ -16,6 +16,8 @@ HOOK.costs = HOOK.variable + CART.fixedMonth;
 HOOK.loss = HOOK.costs - HOOK.revenue;                                    // 100
 const PROFIT_GOAL = 100;
 const GOAL_CUPS = CART_BE + PROFIT_GOAL / CUP;                            // 350
+const CHART_GOAL = 200;                                                    // the profit to find on the chart
+const CHART_CUPS = CART_BE + CHART_GOAL / CUP;                            // 400
 const PAY_CUPS = (CART.fixedMonth + CART.pay) / CUP;                      // 1,300
 
 const AMARA_EXACT = AMARA.fixedMonth / AMARA.contribution;                // 85.71…
@@ -219,25 +221,25 @@ export default {
       text: r`
         Now you can move the number of cups.
 
-        **Find how many cups Kofi and Lena must sell in a month for a profit of exactly ${money(PROFIT_GOAL)}.**
+        **Find how many cups Kofi and Lena must sell in a month for a profit of exactly ${money(CHART_GOAL)}.**
       `,
       widget: cartChart({ sold: CART.hookCups, soldRange: [0, 500, 10], alt: 'A break-even chart of the coffee cart, with a slider for the cups sold' }),
       check: (s) => {
-        if (s.profit === PROFIT_GOAL) return true;
+        if (s.profit === CHART_GOAL) return true;
         if (s.profit < 0) return `At ${s.sold} cups there is a loss of ${money(-s.profit)}. They need to sell more.`;
         if (s.profit === 0) return `At ${s.sold} cups they break even: no loss, and no profit yet. A little further.`;
-        if (s.profit < PROFIT_GOAL) return `At ${s.sold} cups the profit is ${money(s.profit)}. A little further.`;
-        return `At ${s.sold} cups the profit is ${money(s.profit)}: more than ${money(PROFIT_GOAL)}. Come back a little.`;
+        if (s.profit < CHART_GOAL) return `At ${s.sold} cups the profit is ${money(s.profit)}. A little further.`;
+        return `At ${s.sold} cups the profit is ${money(s.profit)}: more than ${money(CHART_GOAL)}. Come back a little.`;
       },
-      solution: { sold: GOAL_CUPS },
+      solution: { sold: CHART_CUPS },
       hints: [
         'Slide "cups sold" to the right of the crossing, and read the profit beside the marker.',
-        r`Past break-even, each cup leaves its ${money(CUP)} as profit. How many cups make ${money(PROFIT_GOAL)}?`,
+        r`Past break-even, each cup leaves its ${money(CUP)} as profit. How many cups make ${money(CHART_GOAL)}?`,
       ],
       explain: r`
-        **${GOAL_CUPS} cups.** That is ${GOAL_CUPS - CART_BE} cups past the break-even point of ${CART_BE}, and each of those ${GOAL_CUPS - CART_BE} leaves its whole ${money(CUP)}: ${GOAL_CUPS - CART_BE} × ${money(CUP)} = ${money(PROFIT_GOAL)}.
+        **${CHART_CUPS} cups.** That is ${CHART_CUPS - CART_BE} cups past the break-even point of ${CART_BE}, and each of those ${CHART_CUPS - CART_BE} leaves its whole ${money(CUP)}: ${CHART_CUPS - CART_BE} × ${money(CUP)} = ${money(CHART_GOAL)}.
 
-        The gap between the lines is as wide at ${GOAL_CUPS} cups as it was at ${CART.hookCups}. Fifty cups short of break-even lost ${money(HOOK.loss)}. Fifty cups past it earns ${money(PROFIT_GOAL)}.
+        Every cup past the crossing widens the gap between the lines by ${money(CUP)}. Fifty cups short of it lost ${money(HOOK.loss)}. A hundred cups past it earns ${money(CHART_GOAL)}.
       `,
     },
     {
@@ -251,7 +253,9 @@ export default {
 
         At ${GOAL_CUPS} cups: (${GOAL_CUPS} − ${CART_BE}) × ${money(CUP)} = ${money(PROFIT_GOAL)}.
 
-        So far nobody has been paid. Lesson 3 said that the owner's hours are a real cost. Suppose Kofi and Lena each need ${money(CART.pay / 2)} a month from the cart: ${money(CART.pay)} together. Treat that as a **target** for the cups to cover on top of the fixed costs:
+        So far nobody has been paid: the ${money(CART.variable)} that a cup costs leaves out the owners' hours. Count an owner's pay once, either in the cost of one unit (as in lesson 3) or as a target here, never both.
+
+        Suppose Kofi and Lena each need ${money(CART.pay / 2)} a month from the cart: ${money(CART.pay)} together. Treat that as a **target** for the cups to cover on top of the fixed costs:
 
         **units needed = (fixed costs + target) ÷ contribution per unit**
 
@@ -344,7 +348,7 @@ export default {
       text: r`
         A business that makes things can usually make more. A service run by one person runs out of hours.
 
-        Mei charges ${money(MEI.price)} for a maths lesson, with almost no variable cost. Her fixed costs (software, a faster internet connection, an advert) are ${money(MEI.fixedMonth)} a month, so she breaks even at ${money(MEI.fixedMonth)} ÷ ${money(MEI.price)} = ${MEI_BE} lessons.
+        Mei charges ${money(MEI.price)} for a maths lesson, with almost no variable cost (her own hours come in below, as pay). Her fixed costs (software, a faster internet connection, an advert) are ${money(MEI.fixedMonth)} a month, so she breaks even at ${money(MEI.fixedMonth)} ÷ ${money(MEI.price)} = ${MEI_BE} lessons.
 
         Each lesson takes ${MEI.hoursPerLesson} of her hours, with the preparing and marking, and she has ${MEI.capacity * MEI.hoursPerLesson} free hours a month. Her limit is **${MEI.capacity} lessons**.
 

@@ -178,8 +178,7 @@ export default {
 
         :::example Amara's batch
         1. The batch: ${money(A.ingredients.cost)} of ingredients + ${A.filled} jars, lids and labels at ${m2(A.packEach)} = **${money(A.batchCost)}**.
-        2. If all ${A.filled} were sold: ${money(A.batchCost)} ÷ ${A.filled} = ${m2(A.perFilled)} a jar. (In cents: ${(A.batchCost * 100).toLocaleString('en-US')} ÷ ${A.filled} = ${Math.round(A.perFilled * 100)}.)
-        3. With ${A.good} good jars: ${money(A.batchCost)} ÷ ${A.good} = **${m2(A.perGood)}** a jar. (In cents: ${(A.batchCost * 100).toLocaleString('en-US')} ÷ ${A.good} = ${Math.round(A.perGood * 100)}.)
+        2. With ${A.good} good jars: ${money(A.batchCost)} ÷ ${A.good} = **${m2(A.perGood)}** a jar. (In cents: ${(A.batchCost * 100).toLocaleString('en-US')} ÷ ${A.good} = ${Math.round(A.perGood * 100)}.)
         :::
 
         Add the ${cents(A.cardFee)} of card fee, and a jar that is sold has cost Amara **${m2(A.unitCost)}**. Her first figure was ${m2(A.paperIngredients)}.
@@ -366,6 +365,8 @@ export default {
         Each lesson takes Mei an hour to teach and about another to prepare and mark. Those two hours could have earned money elsewhere, or been an evening off.
 
         Counting her time does not mean that she has to charge more. It means that when she sets a price, she knows what she is really giving for it.
+
+        From the next lesson on, the variable cost of a unit leaves the owner's hours out. Lesson 5 brings them back, as pay that the month's sales have to cover.
       `,
     },
     {

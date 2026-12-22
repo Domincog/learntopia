@@ -716,8 +716,14 @@ test('lesson 3: the all-nighter, the lie-in and the nap accept exactly what they
   assert.ok(sundayPressure(51) < lw.line && sundayPressure(51.5) >= lw.line, '03:30 is the first half-hour at which the line is reached');
   assert.equal(lie.solution.blocks.sunday.start, 51.5);
   assert.match(flat(lie.explain), /Not until about \*\*03:30\*\*/);
-  assert.match(flat(lie.explain), /three and a half hours has pushed .* back by four and a half/);
-  near(span('07:00', '10:30'), 3.5); near(span('23:00', '03:30'), 4.5);
+  // counting the body clock too, Li is as sleepy at midnight as on an ordinary Sunday at 23:00
+  const usual = myPressure(lw.s0, lw.from, [[23, 31]], 47) - myAlert(47);
+  const late = (t) => sundayPressure(t) / 100 - myAlert(t);
+  near(late(48), usual, 0.01);
+  assert.ok(late(47) < usual - 0.08 && late(47.5) < usual - 0.03 && late(48.5) > usual + 0.03, 'an hour late, not more and not less');
+  assert.match(flat(lie.explain), /going by sleep pressure alone.*as sleepy as usual at about \*\*midnight\*\*, an hour late/);
+  // every label of the time axis has room on a phone: at most seven of them in the window
+  for (const x of [w, lw]) assert.ok((x.to - x.from) / x.tick <= 6, 'time labels do not run into one another');
 
   const nap = one('better-sleep', 'nap');
   const nw = nap.widget;
@@ -769,6 +775,8 @@ test('lesson 3: the coffee that leaves 25 mg at bedtime', async () => {
   assert.deepEqual(ok, [13]);
   assert.equal(step.solution.events[0].t, 13);
   assert.match(flat(step.explain), /\*\*13:00\.\*\* From 100 mg to 25 mg takes two half-lives, which is 10 hours/);
+  // the target belongs to the puzzle, and each trial is quoted with its dose
+  assert.match(flat(step.explain), /only this puzzle's target.*100 mg taken four hours before bed made no clear difference.*400 mg taken six hours before bed cost more than an hour/);
 });
 
 test('lesson 3: how much caffeine is left after one, two or three half-lives', () => {
@@ -776,6 +784,7 @@ test('lesson 3: how much caffeine is left after one, two or three half-lives', (
   const n = eachVariant('better-sleep', 'caffeine-left', (step) => {
     const text = flat(step.text);
     const [half] = grab(/half-life of \*\*(\d+) hours\*\*/, text).map(Number);
+    assert.ok(text.includes(`: every ${half} hours, half of what is there is gone.`), 'the question itself says what a half-life is');
     const [start] = grab(/At \*\*(\d\d:\d\d)\*\*/, text);
     const [mg] = grab(/about \*\*(\d+) mg\*\* of caffeine/, text).map(Number);
     const [end] = grab(/is left at (\d\d:\d\d)\?/, text);
@@ -839,8 +848,8 @@ test('lesson 3: habits, insomnia and the signs worth a doctor\'s visit', () => {
   assert.deepEqual(habits.buckets, ['Helps sleep', 'Harms sleep', 'Little or mixed evidence']);
   const mine = [
     [/same time every day/, 0], [/Daylight in the morning/, 0], [/cool, dark, quiet/, 0],
-    [/glass of wine/, 1], [/large coffee six hours before bed/, 1],
-    [/filter out blue light/, 2], [/sleep tracker/, 2],
+    [/glass of wine/, 1], [/400 mg of caffeine\) six hours before bed/, 1],
+    [/filter out blue light/, 2], [/^Wearing a sleep tracker$/, 2],
   ];
   assert.equal(habits.items.length, mine.length);
   for (const item of habits.items) { const hit = mine.find(([re]) => re.test(item.text)); assert.ok(hit, item.text); assert.equal(item.bucket, hit[1], item.text); }
@@ -1682,12 +1691,12 @@ const TEACHING = {
   'body-clock': [
     ['teach-master-clock', ['reset-signal', 'light-rule'], [/\*\*master clock\*\*/, /\*\*hypothalamus\*\*/, /cells in the retina/, /how bright the world is/]],
     ['teach-light-rule', ['light-rule', 'jet-east', 'sort'], [/\*\*before\*\* the low point.*\*\*later\*\*/s, /\*\*after\*\* the low point.*\*\*earlier\*\*/s, /afternoon, light hardly moves it/, /\*\*melatonin\*\*/]],
-    ['teach-jet-lag', ['body-time', 'jet-east', 'jet-days'], [/\*\*jet lag\*\*/, /Fly \*\*east\*\*, and the local clocks are \*\*ahead\*\*/, /Fly \*\*west\*\*, and they are \*\*behind\*\*/, /4 hours earlier: it shows \*\*04:00\*\*/]],
+    ['teach-jet-lag', ['body-time', 'jet-east', 'jet-days'], [/\*\*jet lag\*\*/, /Fly \*\*east\*\*, and the local clocks are \*\*ahead\*\*/, /Fly \*\*west\*\*, and they are \*\*behind\*\*/, /4 hours earlier: it shows \*\*04:00\*\*/, /4 hours behind her home, at 22:00 in the evening, her body clock would show 4 hours later: \*\*02:00\*\*/]],
     ['teach-shift-work', ['shift-work'], [/stay half-adjusted/, /sleep problems, accidents, type 2 diabetes and heart disease/, /"probably" cancer-causing/, /evidence is limited/]],
   ],
   'better-sleep': [
     ['teach-two-curves', ['all-nighter', 'two-processes', 'lie-in', 'nap', 'which-process'], [/\*\*Sleep pressure\*\*.*builds up for every hour awake and drains away during sleep/s, /\*\*alerting signal\*\*/, /strongest in the early evening and weakest shortly before dawn/, /a model of an ordinary day/, /model's own scale of 0 to 100, which is not a measurement/]],
-    ['teach-habits', ['habits', 'insomnia'], [/regular hours/, /morning light/, /cool, dark and quiet/, /second half of the night is broken and short of REM sleep/, /2023 Cochrane review found no clear benefit/, /guess at sleep stages from movement and pulse/]],
+    ['teach-habits', ['habits', 'insomnia'], [/regular hours/, /morning light/, /cool, dark and quiet/, /holds back REM sleep, and as it wears off the second half of the night is broken/, /2023 Cochrane review found no clear benefit/, /guess at sleep stages from movement and pulse/]],
     ['teach-insomnia', ['insomnia', 'red-flags'], [/at least 3 nights a week, for 3 months or more/, /\*\*insomnia\*\*/, /CBT-I/, /Sleeping pills.*second choice, for short periods/s]],
     ['teach-apnoea', ['red-flags', 'cpap'], [/loud snoring with pauses in breathing/, /\*\*sleep apnoea\*\*/, /airway keeps closing during sleep/, /by keeping the airway open/, /nodding off at the wheel/]],
   ],
@@ -1781,6 +1790,7 @@ test('teach before you ask: each worked example uses numbers that its generated 
   // body-time and jet-days: the examples are 4 hours ahead; no flight in the table is
   assert.ok(H.FLIGHTS.every((f) => Math.abs(f.ahead) !== 4));
   assert.equal(8 - 4, 4);
+  assert.equal((22 + 4) % 24, 2);
   eachSeed('body-clock', 'jet-days', (s) => assert.match(flat(s.text), /Clocks that are ahead mean a flight east, so 4 hours ahead would take about 4 ÷ 1 = 4 days/));
   // drift: the exploration's own arithmetic is spelled out in its explanation
   assert.match(flat(one('body-clock', 'cave').explain), /0\.2 hours too long, which is 12 minutes, and 10 × 0\.2 = 2/);

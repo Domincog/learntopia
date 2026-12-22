@@ -642,6 +642,7 @@ test('lesson 1: place the pin on a continent', () => {
     const name = grab(/Place the pin anywhere on (.+?)\.\*\*/, flat(step.text))[0];
     seen.add(name);
     assert.equal(step.widget.mode, 'place');
+    assert.ok(!step.widget.pin.label.includes(name), 'the name is not printed where the unplaced pin starts');
     assert.equal(step.check(placeState(step.widget, step.solution.pin)), true, `${name}: the solution passes`);
     assert.ok(isMessage(step.check(placeState(step.widget, [0, 0], false))), 'an unmoved pin is sent back');
     for (const [where, pin] of FACTS.points) {
@@ -723,7 +724,11 @@ test('lesson 1: fixed steps', () => {
   // the Pacific against the land
   const pacific = one('continents-oceans', 'pacific');
   assert.ok(pacific.review);
-  assert.deepEqual(pacific.blanks[0].numbers, [Math.round(71 * 0.46)]);
+  const share = Math.round(71 * 0.46);
+  assert.equal(pacific.blanks[0].numbers[0], share, 'the answer shown is the rounded one');
+  assert.deepEqual([...pacific.blanks[0].numbers].sort((a, b) => a - b), [-2, -1, 0, 1, 2].map((d) => share + d));
+  assert.match(pacific.text, /within 2 is close enough/);
+  assert.ok(pacific.blanks[0].numbers.every((n) => n > 29 && n < 71 / 2), 'every accepted estimate is more than the land and less than half the ocean');
   assert.equal(pacific.blanks[1].answer, 71 * 0.46 > 29 ? 'more' : 'less');
   assert.doesNotMatch(pacific.text, /33%|32\.66/);
   assert.ok(flat(pacific.explain).includes('169 million') && flat(pacific.explain).includes('149 million') && flat(pacific.explain).includes('1520'));
@@ -825,7 +830,7 @@ test('lesson 2: which is really larger', () => {
     // the wording of the ratio is honest
     const ex = flat(step.explain);
     const said = /about (\d+(?:\.\d)?) times/.exec(ex);
-    if (said) assert.ok(Math.abs(Number(said[1]) - ratio) <= 0.3, `"about ${said[1]} times" for a ratio of ${ratio.toFixed(2)}`);
+    if (said) assert.ok(Math.abs(Number(said[1]) - ratio) <= 0.07, `"about ${said[1]} times" for a ratio of ${ratio.toFixed(2)}`);
     else if (/about twice/.test(ex)) assert.ok(ratio >= 1.9 && ratio < 2.25);
     else if (/nearly twice/.test(ex)) assert.ok(ratio >= 1.65 && ratio < 1.9);
     else { assert.match(ex, /about one and a half times/); assert.ok(ratio < 1.65); }
@@ -1154,9 +1159,10 @@ test('lesson 4: place the pin in a desert', () => {
   for (const step of covers('land-and-water', 'place-desert')) {
     const text = flat(step.text);
     const within = Number(grab(/Anywhere within (\d+) km of its heart counts/, text)[0]);
-    const d = H.DESERTS.find((x) => step.widget.pin.label === x.name);
-    assert.ok(d, 'the pin is labelled with the desert');
-    assert.ok(text.includes(d.name.startsWith('Australian') ? 'the deserts of central Australia' : `the ${d.name}`));
+    const d = H.DESERTS.find((x) => text.includes(`Place the pin in ${x.name.startsWith('Australian') ? 'the deserts of central Australia' : `the ${x.name}`}.`));
+    assert.ok(d, 'the question names a desert');
+    assert.ok(!step.widget.pin.label.includes(d.name), 'the name is not printed where the unplaced pin starts');
+    assert.equal(step.widget.targets[0].label, d.name, 'the right place is named afterwards');
     seen.add(d.name);
     assert.equal(within, d.within);
     assert.equal(step.widget.view, d.view);
@@ -1224,7 +1230,7 @@ test('lesson 4: fixed steps', () => {
   assert.ok(FACTS.continents.find((c) => c[0] === 'Antarctica')[1] > 9.2, 'Antarctica is larger than the Sahara');
   assert.match(correctOf(one('land-and-water', 'everest')).text, /sea floor/);
   const rivers = one('land-and-water', 'rivers');
-  assert.deepEqual(rivers.figures[0].rivers.slice().sort(), Object.keys(FACTS.rivers).sort());
+  assert.deepEqual(rivers.figures.flatMap((f) => f.rivers).sort(), Object.keys(FACTS.rivers).sort(), 'each river is on exactly one of the maps');
 });
 
 /* ============================================================================ lesson 5 */
@@ -1691,8 +1697,13 @@ test('teach before you ask, lesson 2: projections, true sizes and the big countr
   // every country the Pacific-centred map can ask for is named on the map before it, and in the table beside it
   before(L, 'teach-big-countries', 'recentred');
   const big = one(L, 'teach-big-countries');
-  sameSet(big.figures[0].labels, H.BIG_COUNTRIES);
-  sameSet(big.figures[0].regions[0].ids, H.BIG_COUNTRIES);
+  assert.deepEqual(big.figures.flatMap((f) => f.labels).sort(), [...H.BIG_COUNTRIES].sort(), 'each country is named on exactly one of the two maps');
+  for (const f of big.figures) sameSet(f.regions[0].ids, H.BIG_COUNTRIES);
+  const [west, south, east, north] = big.figures[1].view;
+  for (const code of big.figures[1].labels) {
+    const [lon, lat] = countryInfo(code).center;
+    assert.ok(lon > west && lon < east && lat > south && lat < north, `${code} is inside the closer map`);
+  }
   for (const code of H.BIG_COUNTRIES) says(L, 'teach-big-countries', countryName(code));
   for (const step of variants(L, 'recentred', 60)) assert.ok(H.BIG_COUNTRIES.includes(step.solution.picked));
 });
@@ -1726,7 +1737,7 @@ test('teach before you ask, lesson 4: every range, river, desert and sea is on a
   const L = 'land-and-water';
   assert.equal(one(L, 'fit').type, 'info');
   says(L, 'fit', 'Pangaea', '200 million years ago', 'Wegener', 'Marie Tharp');
-  says(L, 'plates', '50 million years ago');
+  says(L, 'plates', '50 million years ago', 'slide past each other');
   before(L, 'fit', 'deep-time');
   before(L, 'plates', 'deep-time', 'field-notes', 'everest');
   says(L, 'plates', 'youngest rock', 'sinking plate', 'crust thickens');
@@ -1749,14 +1760,14 @@ test('teach before you ask, lesson 4: every range, river, desert and sea is on a
   for (const name of Object.keys(FACTS.ranges)) says(L, 'teach-ranges', name);
   for (const [name, [continentName]] of Object.entries(FACTS.ranges)) if (name !== 'Ural Mountains' && name !== 'Great Dividing Range') says(L, 'teach-ranges', new RegExp(`${name}\\*\\*, in ${continentName}`));
   says(L, 'teach-ranges', /between Europe and Asia/, /east coast of Australia/);
-  // rivers: the sea and the city of each are in the table, and the inset compares the two neighbouring seas
+  // rivers: the sea and the city of each are in the table, and one map compares the two neighbouring seas
   before(L, 'rivers', 'river-facts', 'cities');
   const rivers = one(L, 'rivers');
   for (const [name, [, sea]] of Object.entries(FACTS.rivers)) says(L, 'rivers', new RegExp(`\\| ${name} \\| ${sea} \\| [^|]+ \\|`));
   for (const [city, river] of Object.entries(FACTS.cityRivers)) says(L, 'rivers', new RegExp(`\\| ${river} \\| [^|]+ \\| ${city} \\|`));
   const detail = rivers.figures[1];
-  assert.deepEqual(detail.rivers, ['Nile', 'Danube']);
-  sameSet(detail.labels.map((l) => l.text), detail.rivers.map((id) => FACTS.rivers[id][1]));
+  assert.deepEqual(detail.rivers, ['Nile', 'Danube', 'Congo']);
+  sameSet(detail.labels.map((l) => l.text), ['Nile', 'Danube'].map((id) => FACTS.rivers[id][1]));
   for (const l of detail.labels) assert.equal(countryAt(l.at, 'low', 0), null, `"${l.text}" is printed on the water`);
   // deserts: the six of the table are shaded and named on the map of the step before
   before(L, 'deserts', 'place-desert');

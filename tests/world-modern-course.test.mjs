@@ -805,7 +805,7 @@ test('reviewer\'s checks: historical maps, hedged quotations, honest ranges, dro
   // dropdowns are shown in the order written: over the course the right entry is first, in the middle and last
   const positions = [];
   everyStep((lid, step) => { if (step.type === 'fill') for (const blank of one(lid, step.id).blanks) positions.push(blank.options.indexOf(blank.answer)); });
-  assert.equal(positions.length, 11, 'eleven dropdowns in three steps');
+  assert.equal(positions.length, 12, 'twelve dropdowns in three steps');
   for (const pos of [0, 1, 2]) assert.ok(positions.filter((x) => x === pos).length >= 3, `the answer is in position ${pos + 1} at least three times (${positions})`);
 });
 
@@ -987,17 +987,19 @@ test('teach before you ask: each new screen comes before the step it serves, and
   before(L, 'teach-timeline', 'when'); shows(L, 'teach-timeline', /1712.*1769.*1793.*cotton gin.*1830.*1866.*1872/);
   before(L, 'teach-spread', 'belgium'); has(L, 'teach-spread', ['Belgium was first', 'Germany', 'France', 'United States', 'Japan']);
   before(L, 'teach-chain', 'follow-cotton'); for (const [place] of one(L, 'follow-cotton').pairs) has(L, 'teach-chain', [place]);
-  shows(L, 'teach-chain', /Enslaved people planted and picked it.*cotton gin.*undersold its hand weavers/);
+  shows(L, 'teach-chain', /Enslaved people planted and picked it.*cotton gin.*Britain banned its printed cloth.*undersold its hand weavers/);
 
   L = 'age-of-revolutions';
   before(L, 'teach-france', 'rights-of-man'); shows(L, 'teach-france', /14 July.*Bastille.*seven prisoners.*National Assembly.*"Left" and "right".*Declaration of the Rights of Man/);
   shows(L, 'rights-of-man', /Ten Commandments/);
   before(L, 'teach-stories', 'myths'); shows(L, 'teach-stories', /metric system.*clubs were banned in 1793.*Rousseau.*No record connects it to her.*1\.69 m/);
-  before(L, 'find-haiti', 'teach-haiti'); before(L, 'teach-haiti', 'haiti'); shows(L, 'teach-haiti', /1791.*Toussaint Louverture.*1804.*Haiti.*Nowhere else have enslaved people freed themselves and founded a country/);
+  before(L, 'find-haiti', 'teach-haiti'); before(L, 'teach-haiti', 'haiti'); shows(L, 'teach-haiti', /1791.*Toussaint Louverture.*1804.*Haiti.*second independent state in the Americas, after the United States/);
+  // what makes it unique is for the learner to work out, and for the explanation to confirm
+  assert.doesNotMatch(shownBy(L, 'teach-haiti'), /nowhere else|the only/i); assert.match(flat(one(L, 'haiti').explain), /Nowhere else did enslaved people free themselves and found a country/);
   before(L, 'teach-liberators', 'liberators'); before(L, 'teach-liberators', 'brazil'); has(L, 'teach-liberators', [...fillAnswers(L, 'brazil'), 'Hidalgo', 'Dolores', 'Bolívar', 'Caracas', 'San Martín', 'Buenos Aires', '1810', '1822']);
 
   L = 'nations-and-empires';
-  before(L, 'teach-opium', 'opium'); before(L, 'opium', 'japan'); shows(L, 'teach-opium', /opium.*Lin Zexu.*Britain chose war.*steamships.*Treaty of Nanjing.*never made a colony/);
+  before(L, 'teach-opium', 'opium'); before(L, 'opium', 'japan'); shows(L, 'teach-opium', /opium.*Lin Zexu.*Britain chose war.*warships, some of them driven by steam.*Treaty of Nanjing.*never made a colony/);
   before(L, 'teach-tools', 'tools'); has(L, 'teach-tools', ['Quinine', 'Steamboats', 'machine gun', 'telegraph', 'malaria']);
   before(L, 'berlin', 'teach-scramble'); before(L, 'teach-scramble', 'two-free'); shows(L, 'teach-scramble', /Ethiopia, an ancient empire.*Liberia, a small republic.*freed African Americans/);
   before(L, 'teach-adwa', 'adwa'); shows(L, 'teach-adwa', /tens of thousands of modern rifles.*united behind him in an army of about 100,000.*routed/);
@@ -1005,7 +1007,9 @@ test('teach before you ask: each new screen comes before the step it serves, and
 
   L = 'first-world-war';
   before(L, 'teach-chain', 'chain'); shows(L, 'teach-chain', /28 July.*declared war on Serbia.*30 July.*Russia mobilised.*1 August.*Germany declared war on Russia.*4 August.*Belgium.*Britain/);
-  shows(L, 'trench', /barbed wire, machine guns and shellfire.*Railways rushed defenders/);
+  // the prompt does not give the reason away; the explanation gives it
+  assert.doesNotMatch(shownBy(L, 'trench'), /barbed wire|machine gun|shellfire|defend/i);
+  assert.match(flat(one(L, 'trench').explain), /barbed wire, machine guns and shellfire.*railways rushed defenders/);
   before(L, 'teach-fronts', 'fronts'); has(L, 'teach-fronts', Object.values(CLUES['first-world-war/fronts']).map((p) => PLACES[p].name));
   before(L, 'teach-1917', 'year-1917'); has(L, 'teach-1917', fillAnswers(L, 'year-1917'));
   before(L, 'teach-peace', 'four-empires'); before(L, 'teach-peace', 'versailles');

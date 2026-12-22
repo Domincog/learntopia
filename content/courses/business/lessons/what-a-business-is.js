@@ -147,8 +147,8 @@ export default {
       text: r`
         Three words describe the money.
 
-        - **Revenue** is the money that comes in from customers. It is also called *sales* or *turnover*.
-        - **Costs** are the money that goes out to provide the offer.
+        - **Revenue** is what the sales add up to: the number sold times the price. It is also called *sales* or *turnover*.
+        - **Costs** are what it took to provide what was sold, and to be open for business.
         - **Profit** is what is left: revenue − costs.
 
         :::example Two Saturdays at Amara's stall
@@ -157,7 +157,7 @@ export default {
         **A wet one.** She sells ${WET.jars} jars: revenue ${WET.jars} × ${money(AMARA.price)} = **${money(WET.revenue)}**. Costs: ${money(WET.jarCosts)} + ${money(WET.pitch)} = **${money(WET.costs)}**. This time the costs are the bigger number, by ${money(WET.gap)}. That is a **loss** of ${money(WET.gap)}.
         :::
 
-        A loss is a profit below zero: more went out than came in.
+        A loss is a profit below zero: the costs were bigger than the revenue.
       `,
     },
     {
@@ -262,7 +262,7 @@ export default {
       mode: 'predict',
       title: 'How many last?',
       text: r`
-        The ${SURVIVAL.us.country} counts the new businesses that have employees, and checks every year which are still open.
+        The ${SURVIVAL.us.country} counts new workplaces that have employees, new branches included, and checks every year which are still open.
 
         Take 100 that opened in ${SURVIVAL.us.opened}. **Drag the two bars to your guess: how many were still open one year later, and how many five years later?**
       `,
@@ -291,7 +291,7 @@ export default {
 
         - **Closing is not always failing.** Owners retire, sell up, take a job or move on. In one study in the ${CLOSURE.country}, ${CLOSURE.share} of the owners of closed businesses said the business was a success when it closed (Headd, ${CLOSURE.year}).
         - **A good product is not enough.** A business can close although people liked what it sold: because each sale left too little, because the money ran out before customers paid, or because too few people ever heard of it.
-        - **The figures are a record, not a forecast.** They count what happened to many businesses in every trade. They cannot say what will happen to one.
+        - **The figures are a record, not a forecast.** They follow workplaces with staff (in the ${SURVIVAL.us.country}) or businesses registered for sales or payroll taxes (in the ${SURVIVAL.uk.country}), so many one-person businesses are left out. And they cannot say what will happen to any one business.
       `,
     },
     {
@@ -364,8 +364,8 @@ export default {
   ],
   recap: [
     'A **business** turns something people want into more money than it costs to provide, again and again. It has an **offer** (a product or a service), a **customer**, a **cost** and a **price**.',
-    '**Revenue** is the money that comes in from customers. **Profit** is revenue − costs, and when the costs are bigger the difference is a **loss**. A busy business is not always a profitable one.',
-    'Most businesses are very small: in the UK and the US, about three in four or more have no employees. Fewer than half of new ones are still open after five years, and closing is not always failing.',
+    '**Revenue** is what the sales add up to. **Profit** is revenue − costs, and when the costs are bigger the difference is a **loss**. A busy business is not always a profitable one.',
+    'Most businesses are very small: in the UK and the US, about three in four or more have no employees. Fewer than half of the new ones that official figures follow are still open after five years, and closing is not always failing.',
     'Five questions organise the rest of the course: who is it for, what does one cost, what does one earn, will the money last, and how do more people find it?',
   ],
   next: 'Next: the first of the five questions. Who is it for, and how do you find out what people want when most of them are too polite to tell you?',

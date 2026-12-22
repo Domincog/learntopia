@@ -21,7 +21,7 @@ import { roundCounts, stepCounts } from '../src/widgets/markov-flow.js';
 
 const SEEDS = 200;
 // How a probability is to be typed, and how much rounding that allows: 3 decimal places are at most 0.0005 off.
-const PROB_HOW = 'Give a fraction, or a decimal rounded to 3 decimal places.';
+const PROB_HOW = 'Give a fraction (no need to simplify it), or a decimal rounded to 3 decimal places.';
 const PROB_TOL = 0.0006;
 const LESSONS = ['counting-arrangements', 'binomial', 'random-variables', 'normal-curve', 'waiting-times', 'markov-chains'];
 
@@ -372,6 +372,7 @@ test('lesson 1: orders of n things, and line-ups of k out of n', () => {
     else if (/a president, a secretary and a treasurer/.test(text) || /gold, silver and bronze medals/.test(text)) k = 3;
     else k = Number(grab(/lay (\d) of them in a row/, text)[0]);
     assert.match(text, /Nobody can hold two posts|with no ties|letter tiles/);
+    assert.notEqual(n, 8, 'eight runners are the question of the podium step');
     assert.equal(s.answer, lineups(n, k).length, `${k} of ${n}`);
     assert.ok(s.explain.includes(`= ${commas(s.answer)}$`));
     // the slip "groups, ignoring order" quotes the number of groups
@@ -396,7 +397,7 @@ test('lesson 1: groups where order does not matter', () => {
     const count = groups(n, k).length;
     assert.equal(s.answer, count, `${n} choose ${k}`);
     assert.equal(count, C(n, k));
-    assert.ok(count <= 126, 'small enough to type');
+    assert.ok(k <= 3 && count <= 84, 'small enough to work out on paper');
     const ordered = lineups(n, k).length;
     assert.ok(s.explain.includes(`\\dfrac{${ordered}}{${factorial(k)}} = ${count}$`), s.explain);
     assert.ok(s.hints[0].includes(`= ${ordered}$`));
@@ -848,6 +849,10 @@ test('lesson 3: expected value, variance and SD from a table', () => {
     near(sd, m.sd, 1e-9, 'SD');
     for (const v of [mean, variance, sd]) assert.ok(Number.isInteger(v) && v >= 0, `whole numbers: ${[mean, variance, sd]}`);
     assert.ok(sd > 0);
+    if (Math.abs(rows[0][1] - 0.9) < 1e-9) {
+      assert.equal(rows[1][0] - rows[0][0], 10, 'one chance in ten: a gap of 10 keeps the squares small');
+      assert.notEqual(mean, sd);
+    }
     assert.ok(flat(s.explain).includes(`= ${mean}$`) && flat(s.explain).includes(`= ${variance}$`) && flat(s.explain).includes(`\\sqrt{${variance}} = ${sd}$`));
     const dists = rows.map(([v]) => Math.abs(v - m.mean));
     for (const d of dists) assert.ok(s.hints[1].includes(String(Math.round(d * 1e6) / 1e6)), `hint names the distance ${d}`);
@@ -1304,7 +1309,16 @@ test('lesson 5: expected waits and the chance of still waiting', () => {
     }
     let p;
     if ((m = /grabs a prize on 1 try in (\d+), and every try is independent/.exec(text))) p = 1 / m[1];
-    else p = Number(grab(/with probability ([\d.]+), independently/, text)[0]);
+    else if ((m = /with probability \$\\frac\{(\d+)\}\{(\d+)\}\$, independently of her other throws/.exec(text))) {
+      p = m[1] / m[2];
+      assert.match(text, /A fraction is fine/);
+      if (m[1] > 1) assert.ok(s.explain.includes(`= \\frac{${m[2]}}{${m[1]}} = `), s.explain);
+    } else {
+      p = Number(grab(/with probability ([\d.]+), independently/, text)[0]);
+      assert.ok(s.hints[1].includes(`Write ${p} as a fraction first`));
+      assert.ok(s.explain.startsWith(`$${p} = \\frac{1}{${Math.round(1 / p)}}$, so `), s.explain);
+    }
+    assert.match(s.hints[1], /turn the fraction upside down/);
     near(s.answer, expectedWait(p), 1e-6, `expected wait at p = ${p}`);
     assert.match(text, /Count the successful one too/);
     assert.ok(['tries', 'packs', 'throws'].includes(s.unit));
@@ -1319,6 +1333,7 @@ test('lesson 5: the wait for the next new sticker', () => {
     const text = plain(s.text);
     const [n, have] = grab(/room for (\d+) different stickers\. Every pack holds one sticker, equally likely to be any of the \d+, independently of the other packs\. You already have (\d+) different stickers/, text).map(Number);
     assert.ok(have >= 1 && have < n);
+    assert.match(text, /a whole number, a fraction or a decimal/);
     const p = (n - have) / n;
     near(s.answer, expectedWait(p), 1e-6, `${have} of ${n}`);
     assert.ok(s.explain.includes(`missing ${n - have} of the ${n}`));
@@ -1343,6 +1358,12 @@ test('lesson 5: at least two the same', () => {
     const clash = picks.filter((q) => new Set(q).size < k).length;
     checkProbability(s, clash, picks.length, `${k} picks from ${days}`);
     near(s.answer, shared(k, days), 1e-12);
+    // the worked solution leaves out the first factor, which is 1, and stays within reach of paper
+    const den = days ** (k - 1);
+    const none = lineups(days, k).length / days;
+    assert.ok(den <= 1000, `${k} picks from ${days}: products too long for paper`);
+    assert.ok(s.explain.includes(`1 - \\frac{${none}}{${den}} = \\frac{${den - none}}{${den}}`), s.explain);
+    assert.ok(!s.explain.includes(`\\frac{${days}}{${days}}`), s.explain);
     const diff = s.wrong.find(([, msg]) => /all \d are different/.test(msg));
     near(diff[0], (picks.length - clash) / picks.length, 1e-12);
   }
@@ -1541,6 +1562,7 @@ test("lesson 6: the gambler's chain", () => {
     if ((m = /starts with (\d+) coins?\. Each round she wins or loses 1 coin on the flip of a fair coin\. She stops when she has (\d+) coins, or when she has none/.exec(text))) { k = Number(m[1]); goal = Number(m[2]); }
     else { m = grab(/stands on square (\d+) of a track numbered 0 to (\d+)\. Each turn a fair coin decides whether it moves one square up or one square down\. The game ends when the token reaches square 0 or square \d+/, text); k = Number(m[0]); goal = Number(m[1]); }
     assert.ok(k >= 1 && k < goal);
+    assert.notEqual(2 * k, goal, 'a start in the middle could be answered by symmetry alone');
     // a walk on 0 … goal with both ends absorbing: step a crowd until it has all been absorbed
     const walk = Array.from({ length: goal + 1 }, (_, i) => Array.from({ length: goal + 1 }, (_, j) => (i === 0 || i === goal ? (i === j ? 1 : 0) : (Math.abs(i - j) === 1 ? 0.5 : 0))));
     const start = Array.from({ length: goal + 1 }, (_, i) => (i === k ? 1 : 0));
@@ -1556,6 +1578,7 @@ test('lesson 6: a steady split can exist without being reached', () => {
   for (const step of variants('markov-chains', 'shuttles')) {
     assert.equal(step.review, true);
     const [, n, a] = /fleet of (\d+) shuttles.*noon (\d+) are at A/.exec(plain(step.text)).map(Number);
+    assert.ok(a >= 2 && n - a >= 2, 'at least two shuttles at each terminal');
     let state = Array.from({ length: n }, (_, k) => k < a);
     const [one, two, fixed] = step.blanks.map((b) => b.numbers[0]);
     for (let trip = 1; trip <= 10; trip++) {
@@ -1883,7 +1906,7 @@ const TAUGHT = [
   ['normal-curve', 'teach-z', 'z-score', [/\*\*z-score\*\*/, /\\frac\{\\text\{value\} - \\text\{mean\}\}\{\\text\{SD\}\}/, /\\frac\{32\.5 - 40\}\{5\} = -1\.5/], 'added'],
   ['waiting-times', 'geometric', 'wait', [/\*\*geometric distribution\*\*/, /\(1-p\)\^k/, /\\dfrac\{1\}\{p\}/, /1 \\div \\frac\{1\}\{7\} = \\frac\{7\}\{1\} = 7/, /\\frac\{6\}\{7\} \\times \\frac\{6\}\{7\} = \\frac\{36\}\{49\}/]],
   ['waiting-times', 'collector-hook', 'collector-sum', [/one for each new toy/, /1 \\div \\frac\{5\}\{6\} = \\frac\{6\}\{5\} = 1\.2/, /1 \\div \\frac\{4\}\{6\} = \\frac\{6\}\{4\} = 1\.5/]],
-  ['waiting-times', 'example-match', 'same-pick', [/all are different/, /Subtract it from 1/, /\\dfrac\{24\}\{64\} = \\dfrac\{3\}\{8\}/], 'added'],
+  ['waiting-times', 'example-match', 'same-pick', [/all are different/, /Subtract it from 1/, /\\dfrac\{6\}\{16\} = \\dfrac\{3\}\{8\}/], 'added'],
   ['markov-chains', 'teach-crowd', 'crowd', [/1000 towns/, /0\.1 \\times 1000 = 100/, /900 sunny, 100 rainy/], 'added'],
   ['markov-chains', 'name', 'balance', [/\*\*Markov chain\*\*/, /\*\*states\*\*/, /\*\*steady state\*\*/]],
   ['markov-chains', 'teach-balance', 'shuttles', [/flows balance/]],

@@ -158,6 +158,18 @@ test('facts: secret-codes lesson', () => {
   assert.equal(digitSum(2491), 16);
   assert.equal(primesUpTo(100).length, 25);
   assert.equal(primesUpTo(10000).length, 1229);
+  // the timetable of the hunt, at one prime a second
+  const { text, options, explain } = codes.steps.find((s) => s.id === 'scale');
+  const rows = [...text.matchAll(/^\s*\| (\d+) \| ([\d,]+) \| (?:about )?(\d+) (\w+) \|/gm)].map(([, digits, primesToTest, time, unit]) => [Number(digits), Number(plain(primesToTest)), Number(time), unit]);
+  const SECONDS = { seconds: 1, minutes: 60, days: 86400 };
+  assert.deepEqual(rows.map(([digits, count]) => [digits, count]), [[4, 25], [8, 1229], [16, 5761455]]);
+  for (const [, count, time, unit] of rows) assert.equal(Math.round(count / SECONDS[unit]), time, `${count} seconds is about ${time} ${unit}`);
+  assert.deepEqual([Math.round(1229 / 25 / 10) * 10, Math.round(5761455 / 1229 / 100) * 100], [50, 4700]);
+  assert.match(plain(explain), /about 50, the second by about 4700/);
+  assert.ok(50 * 20 * 60 < 86400 && options.some((o) => /less than a day/.test(o.why)));
+  const years = 279238341033925 / (365.25 * 86400); // the number of primes below 10^16, in seconds
+  assert.ok(years > 8.7e6 && years < 9e6);
+  assert.match(explain, /almost 9 million years/);
 });
 
 /* ------------------------------------------------------- generated problems */
@@ -285,7 +297,7 @@ test('fixed steps: answers agree with the arithmetic', () => {
   const step = (lesson, id) => resolveStep(lesson.steps.find((s) => s.id === id), makeRng(1), id);
   assert.equal(step(gcdEuclid, 'hook').answer, gcd(48, 18));
   assert.deepEqual(blanks(step(gcdEuclid, 'bridge')).map(Number), [1, 6, 2, 0]);
-  assert.deepEqual(blanks(step(clock, 'add-first')).map(Number), [61 % 7, 45 % 7, (61 + 45) % 7]);
+  assert.deepEqual(blanks(step(clock, 'add-first')).map(Number), [61 % 7, 45 % 7, 61 % 7 + 45 % 7, (61 + 45) % 7]);
   assert.equal(step(clock, 'multiply').answer, (5 * 4) % 7);
   assert.equal(step(codes, 'how-many-keys').answer, 25);
   assert.equal(step(codes, 'multiply').answer, 37 * 61);
@@ -516,22 +528,31 @@ test('generated: public-keys', () => {
     assert.equal(step.review, true);
     assert.equal(step.answer, bigPowMod(c, 7, 33));
     assert.equal(bigPowMod(step.answer, 3, 33), c);
-    assert.deepEqual(step.wrong.map(([v]) => v), [bigPowMod(c, 3, 33), c]);
+    assert.deepEqual(step.wrong.map(([v]) => v), [bigPowMod(c, 3, 33), c, bigPowMod(c, 6, 33)]);
+    assert.equal(new Set(step.wrong.map(([v]) => v)).size, 3);
     for (const [v] of step.wrong) assert.notEqual(v, step.answer);
-    const [square, fourth, x, y, sixth, z, a, answer, original, , cube, q, n, check] = ints(step.explain).slice(3);
-    assert.deepEqual([square, fourth, x, y, sixth, z, a], [2, 4, 4, 2, 6, 6, 1].map(k => bigPowMod(c, k, 33)));
-    assert.deepEqual([answer, original, cube, q * n + check, n, check], [step.answer, step.answer, step.answer ** 3, cube, 33, c]);
+    // the question gives the square and the fourth power, and never the answer
+    const [square, fourth, sixth] = [2, 4, 6].map((k) => bigPowMod(c, k, 33));
+    assert.ok(step.text.includes(`$${c}^2$ gives ${square} and $${c}^4$ gives ${fourth}.`));
+    assert.ok(!ints(step.text).includes(step.answer), `${c}: the answer is printed in the question`);
+    // what is left: two multiplications, each with small factors and a product below 450
+    const first = fourth * square;
+    assert.ok(first < 450 && sixth * c < 450 && sixth * c > 33, `${c}: friendly sums`);
+    assert.ok(step.hints[0].includes(`$${fourth} \\times ${square} = ${first}$`));
+    assert.ok(step.hints[1].includes(`$${sixth} \\times ${c}$`));
+    assert.deepEqual(ints(step.explain), [fourth, square, first, first < 33 ? 33 : sixth, sixth, c, sixth * c, step.answer]);
   });
-  assert.equal(messages.size, 16);
+  assert.equal(messages.size, 8);
   eachVariant(keys, 'lock', (step) => {
     const m = Number(step.text.match(/the number \*\*(\d+)\*\*/)[1]);
     const [base, e, N] = step.text.match(/(\d+)\^(\d+) \\bmod (\d+)/).slice(1).map(Number);
     assert.deepEqual([base, e, N], [m, 3, 33]);
     assert.equal(step.answer, bigPowMod(m, 3, 33));
     assert.equal(bigPowMod(step.answer, 7, 33), m, 'the private key opens what the public key locked');
-    const [, , cube, q, , rem] = ints(step.explain); // m^3 = cube = q × 33 + rem
-    assert.equal(cube, m ** 3);
-    assert.deepEqual([q * 33 + rem, rem], [cube, step.answer]);
+    // one multiplication at a time: m × m, reduced, then × m, reduced
+    const square = bigPowMod(m, 2, 33);
+    assert.deepEqual(ints(step.explain), [m, m, m * m, m * m < 33 ? 33 : square, square, m, square * m, square * m < 33 ? 33 : step.answer, step.answer]);
+    assert.deepEqual(ints(step.hints[0]), [m, m, m * m, m * m < 33 ? 33 : square, m]);
     assert.ok(m > 1 && m < 33);
     for (const [value, message] of step.wrong) {
       if (/private power/.test(message)) assert.equal(value, bigPowMod(m, 7, 33));
@@ -673,7 +694,7 @@ const TEACHING = {
   ],
   'public-keys': [
     ['recipe', 'lock', [/\*\*public key\*\*/, /\*\*private key\*\*/, /m\^3 \\bmod 33/, /power 7/]],
-    ['example-lock', 'lock', [/:::example/, /13\^3 = 13 \\times 13 \\times 13 = 2197/, /2197 = 66 \\times 33 \+ 19/]],
+    ['example-lock', 'lock', [/:::example/, /13 \\times 13 = 169 = 5 \\times 33 \+ 4/, /4 \\times 13 = 52 = 1 \\times 33 \+ 19/, /13\^3 \\bmod 33 = 19/]],
     ['teach-key-rule', 'find-d', [/\(p - 1\) \\times \(q - 1\)/, /\*\*remainder 1\*\*/, /:::example/, /21, 41, 61/, /d = 7/, /two different odd primes/]],
     ['signature', 'sign', [/\*\*digital signature\*\*/, /public key/, /before/, /fingerprint/]],
     ['real', 'truths', [/\*\*RSA\*\*/, /\*\*Padding\.\*\*/]],
@@ -792,7 +813,7 @@ test('worked examples: the arithmetic is right, and no generator can ask the exa
   eachVariant(cycles, 'fermat-use', (step) => assert.notEqual(Number(step.text.match(/(\d+)\^\{/)[1]), 5));
 
   // public keys
-  assert.deepEqual([13 ** 3, 66 * 33 + 19, bigPowMod(13, 3, 33), bigPowMod(19, 7, 33)], [2197, 2197, 19, 13]);
+  assert.deepEqual([13 * 13, 5 * 33 + 4, 4 * 13, 33 + 19, bigPowMod(13, 3, 33), bigPowMod(19, 7, 33)], [169, 169, 52, 52, 19, 13]);
   eachVariant(keys, 'lock', (step) => assert.notEqual(Number(step.text.match(/the number \*\*(\d+)\*\*/)[1]), 13));
   assert.deepEqual([21, 41, 61].map((v) => [v % 20, v % 3 === 0]), [[1, true], [1, false], [1, false]]);
   assert.match(lessonStep(keys, 'find-d').text, /primes 3 and 23/); // not the toy lock of the worked example

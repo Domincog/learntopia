@@ -376,10 +376,13 @@ export default {
           force is $\frac{12}{0.1} = 120$ N.
         - Moving your hands back makes the catch last 0.5 s. The force
           averages $\frac{12}{0.5} = 24$ N.
+
+        To divide by a decimal, multiply both numbers by 10 first:
+        $12 ÷ 0.5$ is the same as $120 ÷ 5 = 24$.
         :::
 
-        Both forces point against the motion. These numbers give their
-        sizes. They cannot tell us the biggest force at any one instant.
+        Both forces point against the motion. They are averages, so they
+        cannot tell us the biggest force at any one instant.
       `,
     },
     {
@@ -406,6 +409,7 @@ export default {
           hints: [
             r`Change in momentum: $${m} \times ${v} = ${num(p)}$ kg·m/s.`,
             'Average force = change in momentum ÷ time.',
+            `Multiply both numbers by 10 to lose the decimal: ${num(p)} ÷ ${t} is the same as ${num(p * 10)} ÷ ${t * 10}.`,
           ],
           explain: r`Momentum to remove: $${m} \times ${v} = ${num(p)}$ kg·m/s. Force $= \frac{${num(p)}}{${t}} = ${num(F)}$ N. If the same change happened in 0.01 s, the average force would be $\frac{${num(p)}}{0.01} = ${num(hard)}$ N: ${num(hard / F)} times as much.`,
         };

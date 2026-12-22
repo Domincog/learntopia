@@ -221,8 +221,8 @@ export const GLANDS = {
   pineal: ['Pineal gland', 'melatonin', 'Signals darkness and night'],
 };
 
-/** Example glucose readings for the unit conversions, in mmol/L (each × 18 is a whole number of mg/dL). */
-export const GLUCOSE_READINGS = [4, 4.5, 5, 5.5, 6, 6.5, 7, 8, 10];
+/** Example glucose readings for the unit conversions, in mmol/L (whole numbers, so that both directions can be done on paper). */
+export const GLUCOSE_READINGS = [4, 5, 6, 7, 8, 10];
 
 /** Thyroid feedback cases: what the thyroid does → what the pituitary's signal (TSH) does. */
 export const THYROID_CASES = [

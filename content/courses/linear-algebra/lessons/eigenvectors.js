@@ -53,10 +53,11 @@ export default {
       mode: 'predict',
       title: 'Knocked off course',
       text: r`
-        The matrix $A = ${mat(A)}$ moves every arrow. In the picture it has sent the violet arrow
+        The matrix $A = ${mat(A)}$ acts on every arrow. In the picture it has sent the violet arrow
         to the green one, knocking it off its own dashed line.
 
-        Turn the arrow to any other direction and the same thing happens. Or does it?
+        Now imagine the arrow pointing in some other direction. Would it be knocked off its
+        line too?
 
         **On how many lines through the origin does an arrow stay on its own line?**
       `,

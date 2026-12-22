@@ -91,9 +91,7 @@ export default {
         | 2 | ${money(1140)} | ${money(1144.9, 2)} |
         | 3 | ${money(1210)} | ${money(1225.04, 2)} |
 
-        The factor here is 1.07: 7% is 0.07 as a decimal (7 ÷ 100), and keeping the whole balance while adding 0.07 of it is multiplying by 1.07. So ${money(1000)} × 1.07 = ${money(1070)}, then ${money(1070)} × 1.07 = ${money(1144.9, 2)}. Three such multiplications are written $1.07^3$: the small raised number counts them.
-
-        As a formula: $A = P(1 + r)^n$, where $P$ is the starting sum, $r$ the yearly rate as a decimal, $n$ the number of years and $A$ the amount at the end.
+        Keeping the whole balance and adding 7% of it is the same as multiplying by **1.07** (7% is 0.07 as a decimal). So ${money(1000)} × 1.07 = ${money(1070)}, then ${money(1070)} × 1.07 = ${money(1144.9, 2)}. Three such multiplications are written $1.07^3$: the small raised number counts them.
       `,
     },
     {
@@ -106,11 +104,13 @@ export default {
         :::example
         1. As a decimal, ${EX.rate}% is ${EX.rate / 100}. Each year multiplies the balance by ${num(1 + EX.rate / 100)}.
         2. Year by year: ${money(EX.principal)} → ${money(EX.path[0])} → ${money(EX.path[1], 2)} → ${money(EX.path[2], 2)}.
-        3. Or in one go, with the formula: $\mathord{${EX.principal} \times ${num(1 + EX.rate / 100)}^{${EX.years}} \approx ${num(EX.path[2], 2)}}$. (The sign ≈ means "is about".)
+        3. Or in one go: $\mathord{${EX.principal} \times ${num(1 + EX.rate / 100)}^{${EX.years}} \approx ${num(EX.path[2], 2)}}$. (The sign ≈ means "is about".)
         4. To the nearest dollar: **${money(Math.round(EX.path[2]))}**.
         :::
 
         Simple interest would add the same ${money((EX.principal * EX.rate) / 100)} three times: ${money(simple(EX.principal, EX.rate, EX.years))}. The extra amount, about ${money(Math.round(EX.path[2]) - simple(EX.principal, EX.rate, EX.years))}, is interest earned on interest.
+
+        As a formula: $A = P(1 + r)^n$, where $P$ is the starting sum, $r$ the yearly rate as a decimal, $n$ the number of years and $A$ the amount at the end.
       `,
     },
     {
@@ -122,8 +122,9 @@ export default {
         const name = rng.pick(PEOPLE);
         const principal = rng.pick([500, 1000, 2000, 4000, 5000]);
         const rate = rng.pick([5, 10, 20]);
-        const years = rng.pick([2, 3]);
+        const years = rate === 5 ? 2 : rng.pick([2, 3]);
         const value = compound(principal, rate, years);
+        const afterOne = money(compound(principal, rate, 1));
         const factor = num(1 + rate / 100);
         return {
           text: r`
@@ -136,7 +137,7 @@ export default {
           display: thousands(Math.round(value * 100) / 100, Number.isInteger(Math.round(value * 100) / 100) ? 0 : 2),
           prefix: r`\$`,
           wrong: [[simple(principal, rate, years), r`That adds the same ${money((principal * rate) / 100)} each year: simple interest. Here each year's interest is ${rate}% of the *new* balance.`]],
-          hints: [r`Each year the balance is multiplied by ${factor}.`, r`$${principal} \times ${factor}^{${years}}$`],
+          hints: [r`Each year the balance is multiplied by ${factor}.`, r`After year 1: ${afterOne}. For year 2, add ${rate}% of ${afterOne}.${years === 3 ? ' Then do the same once more for year 3.' : ''}`],
           explain: r`Multiply by ${factor} once for each year: $${principal} \times ${factor}^{${years}} = ${num(value, 2)}$, so about **${money(Math.round(value))}**. With simple interest it would be ${money(simple(principal, rate, years))}: the difference is interest earned on interest.`,
         };
       },
@@ -232,14 +233,14 @@ export default {
     {
       id: 'teach-effective',
       type: 'info',
-      title: 'Advertised rate, real growth',
+      title: 'The plain rate and the full year',
       text: r`
-        Interest is often added more than once a year. The advertised yearly rate, the **nominal rate**, is then split into equal parts, and each part earns interest in the periods after it. The true growth over a full year is the **effective annual rate** (banks label it APY, AER or EAR).
+        Interest is often added more than once a year. The plain yearly rate, the **nominal rate**, is then split into equal parts, and each part earns interest in the periods after it. The true growth over a full year is the **effective annual rate** (banks label it APY, AER or EAR). Savings adverts usually quote this one: the extra is already counted in it.
 
         :::example ${EFF_EX.nominal}% a year, added every six months
         1. Each half-year adds ${EFF_EX.nominal}% ÷ 2 = ${EFF_EX.nominal / 2}%: the balance is multiplied by ${num(1 + EFF_EX.nominal / 200)}.
         2. That happens twice in a year: $\mathord{${num(1 + EFF_EX.nominal / 200)}^2 = ${num(1 + effectiveRate(EFF_EX.nominal, 2) / 100, 4)}}$.
-        3. Multiplying by ${num(1 + effectiveRate(EFF_EX.nominal, 2) / 100, 4)} keeps the whole balance and adds ${num(effectiveRate(EFF_EX.nominal, 2) / 100, 4)} of it: the balance grows by **${effectiveRate(EFF_EX.nominal, 2).toFixed(2)}%**, a little more than the advertised ${EFF_EX.nominal}%.
+        3. Multiplying by ${num(1 + effectiveRate(EFF_EX.nominal, 2) / 100, 4)} keeps the whole balance and adds ${num(effectiveRate(EFF_EX.nominal, 2) / 100, 4)} of it: the balance grows by **${effectiveRate(EFF_EX.nominal, 2).toFixed(2)}%**, a little more than the plain ${EFF_EX.nominal}%.
         :::
 
         Added every three months (${EFF_EX.nominal / 4}%, four times), it would be $\mathord{${num(1 + EFF_EX.nominal / 400)}^4 \approx ${num(1 + effectiveRate(EFF_EX.nominal, 4) / 100, 4)}}$: a growth of ${effectiveRate(EFF_EX.nominal, 4).toFixed(2)}%.
@@ -248,31 +249,27 @@ export default {
     {
       id: 'effective',
       type: 'numeric',
+      keyboard: 'full',
       gen: (rng) => {
-        const [nominal, periods, how, each] = rng.pick([
-          [12, 12, 'every month', 'month'], [6, 12, 'every month', 'month'], [24, 12, 'every month', 'month'],
-          [8, 4, 'every three months', 'quarter'], [12, 4, 'every three months', 'quarter'], [20, 4, 'every three months', 'quarter'],
-          [10, 2, 'every six months', 'half-year'],
-        ]);
-        const per = nominal / periods;
-        const ear = effectiveRate(nominal, periods);
+        const nominal = rng.pick([6, 8, 10, 12, 14, 20]);
+        const half = nominal / 2;
+        const ear = effectiveRate(nominal, 2);
         const answer = Math.round(ear * 100) / 100;
-        const factor = num(1 + per / 100);
         return {
           text: r`
-            An account is advertised at **${nominal}% a year**, with interest added **${how}**: ${num(per)}% each ${each}, ${periods} times a year. (An example rate.)
+            An account pays a nominal rate of **${nominal}% a year**, with interest added **every six months**: ${half}% each half-year, 2 times a year. (An example rate.)
 
-            Because each addition earns interest in the following ${each}s, a full year brings more than ${nominal}%. **By what percentage does the balance really grow in a year?** Give two decimal places.
+            Because the first addition earns interest in the second half-year, a full year brings more than ${nominal}%. **By what percentage does the balance really grow in a year?** (Two decimal places if needed.)
           `,
           answer,
           tolerance: 0.006,
           unit: '%',
-          wrong: [[nominal, r`${nominal}% is the advertised (nominal) rate. With interest added ${periods} times a year, the balance is multiplied by ${factor} each time.`]],
-          hints: [r`Each ${each} the balance is multiplied by ${factor}. How many times in a year?`, r`$${factor}^{${periods}}$ means ${factor} multiplied by itself ${periods} times. (A calculator's power key, often marked $x^y$, does it in one step.) Then read off the growth: a result of 1.0404 would be a growth of 4.04%.`],
+          wrong: [[nominal, r`${nominal}% is the nominal rate. The interest added after the first half-year earns interest in the second.`]],
+          hints: [r`Try it with ${money(100)}. After the first half-year it is ${money(100 + half)}.`, r`The second half-year adds ${half}% of ${money(100 + half)}, which is ${money((half * (100 + half)) / 100)}. How much has the ${money(100)} grown in the whole year?`],
           explain: r`
-            $${factor}^{${periods}} = ${num(1 + ear / 100, 4)}$, a growth of **${answer.toFixed(2)}%**.
+            $${num(1 + half / 100)}^2 = ${num(1 + ear / 100, 4)}$, a growth of **${num(answer, 2)}%**. Added every month instead, it would be about ${effectiveRate(nominal, 12).toFixed(2)}%.
 
-            The advertised ${nominal}% is the nominal rate; ${answer.toFixed(2)}% is the effective annual rate. It is the fair number for comparing accounts, and the same thing works against a borrower, as a later lesson shows.
+            The ${nominal}% is the nominal rate; ${num(answer, 2)}% is the effective annual rate. It is the fair number for comparing accounts, and the same thing works against a borrower, as a later lesson shows.
           `,
         };
       },
@@ -402,7 +399,7 @@ export default {
       text: r`
         Every chart in this lesson used one steady rate. Real interest rates move, investments can fall as well as rise, and no return is guaranteed. Rising prices also eat into what the money can buy: that is the next lesson.
 
-        Some people do not pay or receive interest, for religious reasons, and forms of finance built on sharing profit and risk instead are widely used. The arithmetic of growth is the same whatever it is called.
+        Some people do not pay or receive interest, for religious reasons. Islamic banks, for example, sell things at an agreed mark-up, lease them, or share profit and risk. Gains that are put back in still compound; a mark-up fixed at the start does not.
 
         If you like, one thing to try this week: find an interest rate on any account, loan or advert, and use the rule of 72 to see how long it would take to double a sum at that rate.
       `,
@@ -412,7 +409,7 @@ export default {
   recap: [
     r`**Simple interest** adds the same amount each year. **Compound interest** multiplies: $A = P(1 + r)^n$, a curve that keeps getting steeper.`,
     'The **rule of 72**: years to double ≈ 72 ÷ the yearly rate in per cent.',
-    'Interest added more than once a year makes the **effective annual rate** (APY, AER, EAR) higher than the advertised nominal rate.',
+    'Interest added more than once a year makes the **effective annual rate** (APY, AER, EAR) higher than the nominal rate.',
     'Time is the main ingredient: early money compounds longest. How much that matters depends on the rate, and no rate is guaranteed.',
   ],
   next: r`Next: a \$100 note in twenty years will still say 100 on it. What will it buy?`,

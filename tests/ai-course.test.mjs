@@ -284,6 +284,7 @@ test('prediction-machines/use-recipe: the recipe worked out from the question te
     const answer = num(w) * x + num(b);
     assert.equal(s.answer, answer, s.text);
     assert.equal(s.unit, units[output]);
+    assert.ok(num(w) <= 10, 'a one-digit weight or 10: no long multiplication');
     assert.ok(s.explain.startsWith(`$${w} \\times ${x} + ${b} = ${num(w) * x} + ${b} = ${answer}$`), s.explain);
     assert.ok(s.hints[0].includes(`Put ${x} in place of “${input}”`), s.hints[0]);
     assert.ok(s.hints[1].includes(`$${w} \\times ${x} = ${num(w) * x}$. Now add ${b}.`), s.hints[1]);
@@ -423,6 +424,7 @@ test('learning-by-descent/compare-errors: derive both rankings from the given mi
     const mae = rows.map(mean);
     const spike = rows.findIndex((r) => r.filter(Boolean).length === 1);
     assert.equal(s.blanks[0].numbers[0], mse[spike]);
+    assert.ok(Number.isInteger(mse[spike]) && Math.max(...rows[spike]) <= 20, 'a square and a quarter that can be done by hand');
     const key = ([a, b]) => { assert.notEqual(a, b); return a < b ? 'A' : 'B'; };
     assert.deepEqual(s.blanks.slice(1).map((b) => b.answer), [key(mae), key(mse)]);
     cases.add(key(mae) + key(mse));
@@ -494,6 +496,9 @@ test('predicting-words/count-to-chance: counts add up to the total and give a wh
     assert.equal(s.answer, (counts[asked] * 100) / num(total), s.text);
     assert.equal(s.unit, '%');
     assert.ok(s.explain.startsWith(`${counts[asked]} ÷ ${total} = ${counts[asked] / num(total)}, and times 100 that is ${s.answer}%.`), s.explain);
+    const each = 100 / num(total);
+    assert.ok(Number.isInteger(each) && s.explain.endsWith(`is worth ${each}%, and ${counts[asked]} × ${each} = ${s.answer}.`), s.explain);
+    assert.ok(s.hints[1].endsWith(`100 ÷ ${total} = ${each}%. Now count ${counts[asked]} of them.`), s.hints[1]);
     assert.ok(String(counts[asked] / num(total)).length <= 4, 'the decimal is short enough to read: at most two places');
     assert.ok(!/ 1 times/.test(s.text));
   }
@@ -547,6 +552,8 @@ test('limits/final-test: model selected on validation cases, error reported on u
     assert.equal(s.blanks[0].answer, selected);
     const [, total, errors] = /(\d+) separate test cases\. It gets (\d+) wrong/.exec(s.text);
     assert.equal(s.blanks[1].numbers[0], 100 * num(errors) / num(total));
+    const scale = { 25: `the ${errors} and the 25 by 4.`, 50: `the ${errors} and the 50 by 2.`, 100: 'exactly 100 test cases', 200: `Halve both the ${errors} and the 200.` }[total];
+    assert.ok(s.hints[1].includes(scale), s.hints[1]);
     keys.add(selected + total);
   }
   assert.equal(keys.size, 8);
@@ -1092,6 +1099,7 @@ test('teach before you ask, lesson 3: a worked step, the learning rate, one roun
   }
   for (const { text, bucket } of raw(L, 'rate-symptoms').items) {
     assert.equal(classify(text), bucket, text);
+    assert.ok(text.split(' → ').every((v) => Number.isInteger(2 * v)), 'whole or half weights: the gaps from 4 can be read off');
     cases.add(bucket);
   }
   assert.equal(cases.size, 3);

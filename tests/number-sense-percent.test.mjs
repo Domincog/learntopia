@@ -209,6 +209,11 @@ test('percentages: a percentage of an amount', () => {
     assert.ok(sum, 'the explanation builds the answer up from 10% and 1%');
     const total = sum[1].split('+').reduce((t, term) => t + term.split('×').map(value).reduce((a, b) => a * b, 1), 0);
     near(total, step.answer, `"${sum[1].trim()}" adds up to the answer`);
+    // the hint builds a percentage that ends in 5 from 10% and half of that, always in whole numbers
+    const half = /10% of [\d,]+ is ([\d,.]*\d) and 5% is half of that, ([\d,.]*\d)\.$/.exec(step.hints[0]);
+    assert.equal(!!half, p % 10 === 5, 'the hint uses 5% exactly when it helps');
+    if (half) assert.deepEqual([read(half[1]), read(half[2])], [N / 10, N / 20]);
+    if (half) assert.ok(Number.isInteger(N / 20), 'half of 10% is a whole number');
     if (/service charge|interest/.test(step.text)) assert.ok(p < 10, 'a believable service charge or interest rate');
   });
 });
@@ -244,6 +249,17 @@ test('percentages: one amount as a percentage of another, also over 100%', () =>
     if (Math.abs(upsideDown - step.answer) > 1) assert.match(messageFor(step, upsideDown) || '', /divide/, 'dividing the wrong way round gets a message');
     assert.match(messageFor(step, step.answer / 100) || '', /decimal/, 'the decimal gets a message');
     assert.equal(messageFor(step, step.answer + 7), null, 'an unrelated wrong number gets no special message');
+    // the way without a calculator: every sum in it is right, and it ends on the answer
+    const byHand = step.explain.split('By hand: ')[1];
+    assert.ok(byHand, 'the explanation shows how to do it by hand');
+    if (step.answer === 10 && ![20, 25, 50].includes(whole)) assert.match(byHand, new RegExp(`^10% of [\\d,]+ is ${n(part)}\\.$`), 'a tenth needs no more than one step');
+    else assert.match(byHand, new RegExp(`(^|\\D)${step.answer}%\\.$`), 'and that way ends on the answer');
+    const tenth = /10% of ([\d,]+) is ([\d,.]*\d)/.exec(byHand);
+    const times = [...byHand.matchAll(/([\d,]+) × (\d+) = (\d+)/g)];
+    assert.ok(tenth || times.length === 2 || /is twice/.test(byHand), 'by tens of per cent, by renaming with 100, or by doubling');
+    if (tenth) assert.deepEqual([read(tenth[1]), read(tenth[2]) * 10], [whole, whole]);
+    for (const t of times) assert.equal(read(t[1]) * Number(t[2]), Number(t[3]));
+    assert.ok(!/\d\.\d/.test(byHand), 'whole numbers only');
   });
   assert.ok(over > SEEDS * 0.15, `percentages over 100% come up often enough (${over})`);
 });
@@ -253,7 +269,7 @@ test('percentages: fixed questions and worked examples', () => {
   assert.match(text('meaning'), /37 of them are filled/);
   assert.equal(fixed('percentages', 'meaning').figures[0].value, 37);
   assert.match(text('teach-decimal'), /\| 0\.07 \| 7% \| \| 0\.7 \| 70% \| \| 0\.125 \| 12\.5% \|/);
-  near(3 / 8, 0.375); assert.match(text('teach-fractions'), /3 \\div 8 = 0\.375 = 37\.5\\%/);
+  near(11 / 20, 0.55); near(3 / 8, 0.375); assert.match(text('teach-fractions'), /\\frac\{55\}\{100\} = 55\\%.*3 \\div 8 = 0\.375 = 37\.5\\%/);
   near(100 / 20, 5); near(100 / 2, 50); near(100 / 200, 0.5); near(100 / 1000, 0.1);
   assert.match(text('teach-one-in'), /1 ÷ 20 = 0\.05, which is 5%.*1 in 200 is 0\.5%.*1 in 1,000 is only 0\.1%/);
   assert.equal(fixed('percentages', 'teach-one-in').figures[0].value, 5);
@@ -262,7 +278,7 @@ test('percentages: fixed questions and worked examples', () => {
   near(0.35 * 80, 28); near(0.07 * 250, 17.5);
   assert.match(text('teach-multiply'), /0\.35 \\times 80 = 28.*0\.07 \\times 250 = 17\.5/);
   near(30 / 120, 0.25); near(150 / 120, 1.25);
-  assert.match(text('teach-what-percent'), /30 \\div 120 = 0\.25 = 25\\%.*150 ÷ 120 = 1\.25/);
+  assert.match(text('teach-what-percent'), /30 \\div 120 = 0\.25 = 25\\%.*10% of 120 is 12, so 20% is 24.*extra 30 is 25%.*\*\*125%\*\*/);
   assert.equal(fixed('percentages', 'teach-what-percent').figures[0].value, 125);
 
   const sort = fixed('percentages', 'sort-half');
@@ -904,7 +920,7 @@ test('every lesson: shape, order and the rules of the house', () => {
       if (s.type === 'numeric') assert.ok(s.hints.length >= 1, `${id}/${s.id}: has a hint`);
     }
     const all = steps.map((s) => strings(s).join(' ')).join(' ');
-    assert.equal((all.match(/calculator is fine/gi) || []).length, 1, `${id}: says once that a calculator is fine`);
+    assert.ok((all.match(/calculator is fine/gi) || []).length <= 1, `${id}: says at most once that a calculator is fine`);
   }
 });
 

@@ -49,8 +49,9 @@ export const PROVERBS = [
 export const MYTHS = [
   // [K] Brain imaging and the brain's energy use (about 2% of body mass, about 20% of resting energy).
   { id: 'ten', claim: 'We use only 10% of our brains', verdict: false, why: 'Scans show activity all through the brain over a day, and damage to almost any part has effects. The brain is about 2% of your weight and uses about a fifth of your resting energy: no body could afford a 90% spare.' },
-  // [K] Pashler, McDaniel, Rohrer & Bjork 2008, Psychological Science in the Public Interest 9.
-  { id: 'styles', claim: 'People learn better when taught in their own "learning style" (visual, auditory…)', verdict: false, why: 'People do have preferences, but when studies match teaching to the preferred style, learning does not improve (review by Pashler and colleagues, 2008).' },
+  // [K] Pashler, McDaniel, Rohrer & Bjork 2008, Psychological Science in the Public Interest 9. [S] Clinton-Lisell &
+  // Litzinger 2024, Frontiers in Psychology 15: g = 0.31, "too small and too infrequent to warrant widespread adoption".
+  { id: 'styles', claim: 'People learn better when taught in their own "learning style" (visual, auditory…)', verdict: false, why: 'People do have preferences, but matching teaching to them brings little or nothing: a 2008 review found no good evidence for it, and a 2024 one found a gain too small and patchy to be worth the effort.' },
   // [K] Rauscher, Shaw & Ky 1993 (Nature; 36 students); Pietschnig, Voracek & Formann 2010 meta-analysis.
   { id: 'mozart', claim: 'Playing Mozart to babies makes them more intelligent', verdict: false, why: 'The 1993 study tested 36 college students, not babies, and found a small gain on one kind of puzzle lasting about a quarter of an hour. A 2010 analysis of about 40 later studies found very little, and no more for Mozart than for other music.' },
   // [K] Nielsen et al. 2013, PLoS ONE (1,011 brain scans).
@@ -103,11 +104,13 @@ export const FINDINGS = [
 ];
 
 // What changed after 2015.
+// [S] Medical journals (ICMJE) made registration in a public registry a condition of publication for trials enrolling
+// from 1 July 2005.
 export const REFORMS = [
-  ['Pre-registration', 'The plan and the analysis are written down and time-stamped before the data are seen'],
-  ['Registered report', 'A journal agrees to publish before the results are known, whatever they turn out to be'],
-  ['Multi-lab replication', 'Many laboratories run the same study and pool thousands of participants'],
-  ['Open data', 'The raw numbers are published so that anyone can re-check the analysis'],
+  ['Pre-registration', 'The plan and the analysis are written down before the data are seen'],
+  ['Registered report', 'A journal agrees to publish before the results are known'],
+  ['Multi-lab replication', 'Many laboratories run the same study and pool their participants'],
+  ['Open data', 'The raw numbers are published for anyone to re-check'],
 ];
 // A problem, and the reform (a name from REFORMS) that answers it.
 export const REFORM_CASES = [
@@ -123,8 +126,8 @@ export const CLAIMS = [
   { flaw: 'size', headline: 'cold showers lift mood', detail: (n) => `${n} volunteers were assigned by lot to cold showers and ${n} to warm ones. The cold group reported better mood. A second laboratory found the same.` },
   { flaw: 'compare', headline: 'a breathing app reduces stress', detail: (n) => `${n} people used the app for a month and their stress scores fell. Nobody without the app was measured. A second team repeated this and found the same drop.` },
   { flaw: 'compare', headline: 'brain-training games raise test scores', detail: (n) => `${n} pupils played the games for a term and scored higher afterwards than before. No other pupils were tested. Another school reports the same.` },
-  { flaw: 'repeat', headline: 'blue walls make workers more creative', detail: (n) => `${n} workers were assigned by lot to a blue room and ${n} to a white one. The blue group produced more ideas. Nobody has run the study again.` },
-  { flaw: 'repeat', headline: 'handwriting notes beats typing them', detail: (n) => `${n} students were assigned by lot to write by hand and ${n} to type. The handwriting group did better on a test. This is the only study of its kind so far.` },
+  { flaw: 'repeat', headline: 'a plant on the desk makes people more honest', detail: (n) => `${n} workers were assigned by lot to a desk with a plant and ${n} to one without. More of the plant group owned up to being overpaid. Nobody has run the study again.` },
+  { flaw: 'repeat', headline: 'square tables make meetings shorter', detail: (n) => `${n} workers were assigned by lot to meet at square tables and ${n} to meet at round ones. The square-table meetings ended sooner. This is the only study of its kind so far.` },
 ];
 export const CLAIM_SIZES = { small: [9, 12, 14, 16], large: [240, 400, 650, 1200] };
 export const THREE_QUESTIONS = { size: 'How many people?', compare: 'Compared with what?', repeat: 'Has anyone repeated it?' };
@@ -171,7 +174,7 @@ export const ATTENTION_CASES = [
   { effect: 'stroop', text: 'You are asked how many digits are in "4 4 4". The answer "four" pushes forward before "three" arrives.' },
   { effect: 'stroop', text: 'The word BLUE is printed in red ink. Naming the ink takes longer than naming the ink of a row of red crosses.' },
   { effect: 'cocktail', text: 'In a noisy café you follow your friend\'s story easily, and still turn round when someone at another table says your name.' },
-  { effect: 'cocktail', text: 'Wearing headphones that play a different talk in each ear, a listener can repeat one talk word for word and afterwards cannot say what language the other was in.' },
+  { effect: 'cocktail', text: 'Wearing headphones that play a different talk in each ear, a listener repeats one talk word for word and takes in almost nothing of the other, until her own name comes up in it.' },
 ];
 
 /* -------------------------------------------------------- 3 · conditioning */
@@ -235,7 +238,7 @@ export const CONSEQUENCES = [
 export const SCHEDULES = {
   fr: { name: 'Fixed ratio', rule: 'a reward after a set number of responses', examples: ['A free coffee after every tenth one bought', 'Pay for every 20 shirts sewn', 'A badge after every five lessons finished'] },
   vr: { name: 'Variable ratio', rule: 'a reward after a number of responses that keeps changing', examples: ['A slot machine that pays out after an unpredictable number of plays', 'Scratch cards: most lose, now and then one wins', 'Opening packs of trading cards to find a rare one'] },
-  fi: { name: 'Fixed interval', rule: 'a reward for the first response after a set time', examples: ['A wage paid every Friday', 'A weekly quiz every Monday morning', 'A bus that leaves every hour on the hour'] },
+  fi: { name: 'Fixed interval', rule: 'a reward for the first response after a set time', examples: ['A game with a free prize to collect once every 24 hours', 'Opening the oven to see if a 40-minute cake is done', 'A shop app that gives a coupon for your first visit each week'] },
   vi: { name: 'Variable interval', rule: 'a reward for the first response after a time that keeps changing', examples: ['Checking whether a message has arrived', 'Fishing: a bite comes after an unpredictable wait', 'Looking out of the window for a parcel van'] },
 };
 
@@ -266,6 +269,9 @@ export const LOFTUS = {
 // [S] Loftus & Pickrell 1995 (Psychiatric Annals 25): 24 participants, 6 of whom (25%) came to "remember" an
 // invented event. [S] Murphy et al. 2023 (Memory 31), preregistered: 123 participants, 35%.
 // [K] Scoboria et al. 2017 pooled eight such studies: 423 participants, about 30%.
+// [S] Andrews & Brewin 2024 (Applied Cognitive Psychology) re-read the 2023 transcripts: people counted as having a
+// false memory recalled fewer than two of the six suggested details on average, and about half may have described
+// something real. Wade, Loftus and others replied in 2025.
 export const MALL = { year: 1995, participants: 24, remembered: 6, repeatYear: 2023, repeatN: 123, repeatPct: 35, pooledN: 423, pooledPct: 30 };
 // [S] Neisser & Harsch 1992: 106 students wrote down how they heard of the Challenger explosion the next
 // morning; 44 were asked again two and a half years later. Mean accuracy 2.95 of 7, mean confidence 4.17 of 5.

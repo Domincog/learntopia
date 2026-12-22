@@ -303,7 +303,7 @@ export default {
         In 1603 **Tokugawa Ieyasu** became shogun, ending a century of civil
         war. The shoguns ruled from **Edo**, today's Tokyo. Fearing that
         foreign missionaries, priests sent to spread Christianity, would bring
-        foreign armies, Ieyasu's heirs banned
+        foreign armies, Ieyasu and his heirs banned
         Christianity, expelled the Portuguese and forbade Japanese to sail
         abroad.
 

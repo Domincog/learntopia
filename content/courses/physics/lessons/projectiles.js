@@ -207,22 +207,22 @@ export default {
       title: 'Where will it land?',
       text: `
         Roll a ball horizontally off the 20 m ledge. A flag stands
-        30 m out from the foot of the ledge.
+        40 m out from the foot of the ledge.
 
         What speed will bring the ball down by the flag? Try your
         prediction before changing the slider again.
       `,
-      widget: { ...CLIFF, speed: 5, speedRange: [5, 25, 5], target: { x: 30, width: 3 } },
+      widget: { ...CLIFF, speed: 5, speedRange: [5, 25, 5], target: { x: 40, width: 3 } },
       check: (s) => {
         if (!s.launched) return 'Press **Play** to test your speed.';
         if (s.hit) return true;
         return s.miss === 'short'
-          ? `Too short: it lands ${num(s.range, 1)} m out. In its 2 s of flight the ball has to cover 30 m sideways.`
-          : `Too long: it lands ${num(s.range, 1)} m out. In its 2 s of flight the ball should cover only 30 m sideways.`;
+          ? `Too short: it lands ${num(s.range, 1)} m out. In its 2 s of flight the ball has to cover 40 m sideways.`
+          : `Too long: it lands ${num(s.range, 1)} m out. In its 2 s of flight the ball should cover only 40 m sideways.`;
       },
-      solution: { speed: 15 },
-      hints: ['The ball is in the air for 2 s, whatever you choose.', 'Which steady speed covers 30 m in 2 s?'],
-      explain: r`The fall takes 2 s. To cover 30 m sideways in that time: $\frac{30}{2} = 15$ m/s.`,
+      solution: { speed: 20 },
+      hints: ['The ball is in the air for 2 s, whatever you choose.', 'Which steady speed covers 40 m in 2 s?'],
+      explain: r`The fall takes 2 s. To cover 40 m sideways in that time: $\frac{40}{2} = 20$ m/s.`,
     },
     {
       id: 'max-range',

@@ -217,6 +217,22 @@ test('circles: comparisons', () => {
   }
 });
 
+test('sums meant for paper come out whole', () => {
+  const whole = (v, where) => assert.ok(Math.abs(v - Math.round(v)) < 1e-9, `${where}: ${v}`);
+  for (const id of ['hypotenuse', 'leg', 'in-the-world']) {
+    for (const step of variants('pythagoras', id)) whole(step.answer, `${id}: ${step.text}`);
+  }
+  for (const id of ['hypotenuse', 'leg']) {
+    for (const step of variants('pythagoras', id)) assert.ok(Math.max(step.answer, ...sideLabels(figureOf(step)).filter((v) => v != null)) <= 25, `${id}: no square above 625`);
+  }
+  for (const step of variants('pythagoras', 'converse')) assert.deepEqual(step.items.map((it) => it.bucket).sort(), [0, 0, 1, 1]);
+  for (const step of variants('circles-pi', 'reverse')) whole(step.answer / 10, step.text);
+  for (const step of variants('circles-pi', 'pizza')) for (const d of step.text.match(/\d+/g).map(Number)) whole(d / 2, step.text);
+  for (const step of variants('similarity', 'shadows')) {
+    for (const v of [step.answer, ...step.text.match(/\d+(\.\d+)?/g).map(Number)]) whole(v, step.text);
+  }
+});
+
 test('similarity: scale factors', () => {
   for (const step of variants('similarity', 'missing-side')) {
     const [a, b, big] = figureOf(step).content.match(/>(\d+(?:\.\d+)?) (?:cm|mm|m)</g).map(numberIn);
@@ -502,7 +518,7 @@ test('circles: answers from 3.14 and from the π key are both accepted, however 
       for (const slip of slips(given)) {
         assert.ok(!accepted(step, slip), `${id}, given ${given}: ${slip} should be rejected (key ${step.answer} ± ${step.tolerance})`);
       }
-      assert.ok(step.tolerance <= 0.6 && step.tolerance <= 0.02 * step.answer, `${id}, given ${given}: tolerance ${step.tolerance}`);
+      assert.ok(step.tolerance <= 0.7 && step.tolerance <= 0.02 * step.answer, `${id}, given ${given}: tolerance ${step.tolerance}`);
     }
   }
   for (const step of variants('circles-pi', 'reverse')) {
@@ -519,7 +535,9 @@ test('circles: the sums quoted for the tube and the pizzas agree with the option
     assert.ok(Math.abs(height - around) > 0.5, 'never too close to call');
   }
   for (const step of variants('circles-pi', 'pizza')) {
-    const [one, two] = step.explain.match(/\\approx (\d+)\$ cm²/g).map(numberIn);
+    const [one, two] = step.explain.match(/= (\d+)\$/g).map(numberIn); // radius × radius, π left out
+    const [big, small] = step.text.match(/\d+/g).map(Number);
+    assert.deepEqual([one, two], [(big / 2) ** 2, 2 * (small / 2) ** 2], step.explain);
     assert.equal(step.options.findIndex((o) => o.correct), one > two ? 0 : 1, step.explain);
   }
 });

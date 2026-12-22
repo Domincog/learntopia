@@ -364,7 +364,7 @@ export default {
         for every $n$. The list owner adds it at the top and shifts
         the old entries down by one.
 
-        **What happens if you repeat the construction?**
+        **What happens if you repeat the construction on this new list?**
       `,
       columns: 1,
       options: [
@@ -444,8 +444,9 @@ export default {
       text: `
         Which of these collections can be written as one endless list, with every member appearing at some position?
 
-        Two things to keep in mind: counting numbers of any one kind can be listed in order of
-        size, and a collection that contains one that cannot be listed cannot be listed either.
+        Two things to keep in mind. Any collection of counting numbers can be listed in order of
+        size. And if one part of a collection cannot be listed, the whole collection cannot be
+        listed either.
       `,
       buckets: ['Can be listed', 'Cannot be listed'],
       items: [

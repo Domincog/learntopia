@@ -191,10 +191,8 @@ export default {
       title: 'The deadliest passengers',
       text: `
         The worst of the exchange could not be seen. Smallpox, measles and
-        influenza crossed with the first ships. Many of these diseases had
-        jumped to humans from the herd animals of Africa, Asia and Europe, and
-        people there had lived with them for centuries. The Americas had
-        almost no herd animals, and had never known these diseases.
+        influenza crossed with the first ships. People in Africa, Asia and
+        Europe had lived with these diseases for centuries.
 
         Smallpox reached the Caribbean by 1518 and the mainland by 1520, and
         it ran ahead of the Europeans themselves.
@@ -202,7 +200,7 @@ export default {
         **Why did these diseases kill so many more people in the Americas?**
       `,
       options: [
-        { text: 'They were new there: nobody had met them before, so nobody\'s body had built up a defence (immunity) against them', correct: true },
+        { text: 'Nobody there had met them before, so nobody had built up a defence (immunity)', correct: true },
         { text: 'Medicine in the Americas was more backward', why: 'Mexica and Inca healers were skilled, and European doctors of 1520 could do nothing against smallpox either.' },
         { text: 'American cities were dirtier', why: 'Tenochtitlan, with its aqueducts and daily street cleaning, amazed the Spaniards by its cleanliness.' },
         { text: 'Europeans released them on purpose everywhere', why: 'The great epidemics of the 1500s spread with no plan behind them. But conquest made them far deadlier: war, enslavement, forced labour and hunger left the sick with no one to nurse them.' },
@@ -355,7 +353,7 @@ export default {
         ['Cassava, from South America', 'West and Central Africa'],
         ['Chilli, from Mexico', 'India, Thailand and Sichuan'],
         ['Horse, from Europe', 'The Great Plains of North America'],
-        ['Sugar cane, from Asia', 'Brazil and the Caribbean'],
+        ['Sugar cane, from New Guinea', 'Brazil and the Caribbean'],
       ],
       explain: `
         The new food crops helped populations grow in Europe, in Africa and in
@@ -461,7 +459,11 @@ export default {
       id: 'order',
       type: 'order',
       title: 'Eighty years',
-      text: '**Put these in order, earliest first.** Each made the next one possible.',
+      text: `
+        **Put these in order, earliest first.** Three clues: Pizarro hoped to
+        repeat what Cortés had done in Mexico; Potosí lay in the lands of the
+        Inca empire; the Manila galleons carried American silver.
+      `,
       items: [
         EVENTS.columbus.label,
         EVENTS.tenochtitlanFalls.label,

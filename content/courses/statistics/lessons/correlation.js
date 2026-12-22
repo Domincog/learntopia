@@ -171,7 +171,7 @@ export default {
       type: 'info',
       title: 'The line of best fit',
       text: r`
-        To measure a typical miss, square each vertical gap, take the mean of those squares and find its square root. Squaring penalises a miss of 20 four times as much as a miss of 10. The **line of best fit** here is the straight line with the smallest such error.
+        The **line of best fit** is the straight line with the smallest typical gap. As with the SD, the gaps are squared before they are averaged, so big misses count extra.
 
         :::example Using the line
         At 20 °C the line is at about 100 ice creams, and it climbs about 10 for every extra degree. So for 30 °C it says about $100 + 10 \times 10 = 200$.
@@ -307,7 +307,7 @@ export default {
         **Which check most directly tests whether heat could explain the link?**
       `,
       options: [
-        { text: 'Compare sales and rescues within temperature bands', correct: true },
+        { text: 'Compare only weeks that were about equally warm', correct: true },
         { text: 'Collect a second summer of sales and rescue totals', why: 'More weeks can confirm the pattern. Each summer may still include the same mix of hot and cool weeks.' },
         { text: 'Divide both counts by the town’s population', why: 'This adjusts for town size. The number of swimmers can vary with temperature within a single town.' },
         { text: 'Check whether sales usually rise before rescues', why: 'The order matters for a causal claim. Heat could push one up earlier than the other.' },

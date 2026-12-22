@@ -831,8 +831,10 @@ test('selection sort after two rounds tests the displaced items, including when 
     }
     assert.deepEqual(ints(s.template), work);
     assert.ok(s.explain.includes('**' + work.join(', ') + '**.'));
+    assert.notDeepEqual(work, [1, 2, 3, 4, 5], 'two rounds never finish the row: writing the numbers in order is never right');
+    assert.match(s.explain, /The other three are still out of order\.$/);
   }
-  assert.equal(rows.size, 120);
+  assert.equal(rows.size, 100, 'every row that two rounds leave unsorted can turn up');
 });
 
 test('worst-case (generated): bubble sort on a reversed row really makes that many swaps, and no row needs more', () => {
@@ -1419,7 +1421,9 @@ test('queue, recipe and weights: the stated queue, a run of the five-line recipe
   const km = ints(weights.figure.alt.replace(/Towns A and B/, ''));
   assert.deepEqual(km, [12, 3, 4]);
   assert.ok(3 + 4 < 12);
-  assert.equal(correctOf(weights)[0].text, 'Through C: 2 edges, 7 km');
+  assert.equal(correctOf(weights).length, 1);
+  assert.equal(correctOf(weights)[0].text, 'BFS picks the single road, but the way through C is shorter');
+  assert.doesNotMatch(weights.text + weights.options.map((o) => o.text).join(' '), /\d|counts/, 'the edges and the kilometres are left to the learner');
 
   const uses = fixed('graphs-bfs', 'uses');
   assert.deepEqual(uses.options.filter((o) => o.correct).map((o) => o.text.split(' ')[1]).sort(), ['clicks', 'flights', 'introductions']);

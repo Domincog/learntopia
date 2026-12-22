@@ -88,12 +88,12 @@ export default {
       solution: { weights: LOADED, n: 30 },
       hints: ['Tap a bar in the small "one die" chart to change that face\'s weight. Then move the slider to 30.'],
       explain: `
-        Compare the spread of the bars with the orange curve. With a very
-        lopsided die, 30 rolls may still leave a long tail.
+        No, the dice need not be fair. Whatever loading you chose, adding more dice pulls the
+        outline of the bars towards the orange bell. A very lopsided die gets there more slowly:
+        after 30 rolls it may still have a longer tail on one side.
 
-        Try leaving only 1 and 6 possible. Each 6 adds five to the total
-        you would get from all ones. The bars are five apart, even when
-        their overall outline begins to look like a bell.
+        Try leaving only 1 and 6 possible. The bars are then five apart, because swapping a 1 for
+        a 6 adds five to the total, but their outline still looks like a bell.
       `,
     },
     {
@@ -101,25 +101,23 @@ export default {
       type: 'info',
       title: 'The central limit theorem',
       text: r`
-        A loaded die may show mostly ones. Add 30 independent rolls and
-        very different sequences can give the same middle total. Extreme
-        totals have fewer ways to occur.
+        Why does the bell keep coming back? Very different sequences of 30 rolls can give the same
+        middle total. Extreme totals have fewer ways to occur.
 
         :::key
-        For **independent** draws from the same distribution with a finite,
-        positive variance, the sum, measured in standard deviations from
-        its mean, approaches a **normal curve** as the number of draws grows.
-        This is one form of the **central limit theorem**.
+        Add up many **independent** draws from the same distribution. As the number of draws grows,
+        the outline of the chart of the total gets closer and closer to a smooth bell, the
+        **normal curve**. This is the **central limit theorem**.
         :::
 
-        The normal curve is the smooth bell in the plots. Its mean fixes
-        the centre and its standard deviation sets the width. The plots
-        illustrate the theorem. They cannot prove it for all distributions.
+        The mean fixes the centre of the bell, and the standard deviation sets its width.
 
-        **How many draws are enough?** Imagine 100 independent tickets,
-        each with a 1 in 1,000 chance of a prize. The chance of no prize
-        is $0.999^{100}$, about 90%. The count piles up at zero. Even 100
-        draws can be too few when a success is rare.
+        (The full theorem also asks for a finite, positive variance: a variance that is an actual
+        number above zero. Every die that can show two or more faces has one.)
+
+        **How many draws are enough?** It depends. Take 100 independent tickets, each with a 1 in
+        1,000 chance of a prize. In about 90% of cases none of them wins, so the count piles up at
+        zero. When a success is rare, even 100 draws can be too few.
       `,
     },
     {
@@ -260,7 +258,7 @@ export default {
       gen: (rng) => {
         const f = rng.pick([2, 3, 4, 5, 10]);
         const scene = rng.pick([
-          { n0: rng.pick([100, 400, 500]), text: (n0) => `A poll asks **${n0} people**, chosen at random and independently of each other. The pollster wants to divide the standard deviation of the sample proportion by **${f}**, keeping the question and population the same.\n\n**How many people must be asked?**`, unit: 'people' },
+          { n0: rng.pick([100, 400, 500]), text: (n0) => `A poll asks **${n0} people**, chosen at random and independently of each other, and reports the share who say yes. That share is an average: each yes counts 1 and each no counts 0. The pollster wants to divide the standard deviation of the share by **${f}**, keeping the question and population the same.\n\n**How many people must be asked?**`, unit: 'people' },
           { n0: rng.pick([6, 8, 12]), text: (n0) => `A lab reports the average of **${n0} independent measurements**. It wants to divide the standard deviation of that average by **${f}**, keeping the same measurement process.\n\n**How many measurements must it average?**`, unit: 'measurements' },
         ]);
         const n0 = scene.n0;

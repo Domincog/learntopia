@@ -924,6 +924,10 @@ test('sorting and matching steps agree with this file\'s notes', () => {
   assert.deepEqual(bucketed('east-asia', 'sort'), { 'The teachings of Confucius': 'China', 'Paper and printing': 'China', 'Tea drinking': 'China', 'Kana syllable signs': 'Japan', 'Manga and anime': 'Japan', 'Shinto shrines': 'Japan', 'The hangul alphabet': 'Korea', Kimchi: 'Korea', 'K-pop': 'Korea' });
   const pairs = (lesson, id) => Object.fromEntries(resolveStep(raw(lesson, id), makeRng(1), id).pairs);
   assert.deepEqual(pairs('europe', 'faiths'), { 'Orthodox Christianity': 'Greece', 'Catholic Christianity': 'Poland', 'Protestant (Lutheran) Christianity': 'Sweden', Islam: 'Albania' });
+  // each custom carries the clue that settles its place
+  const customs = Object.entries(pairs('middle-east-north-africa', 'everyday'));
+  for (const [clue, where] of [[/^Ramadan.*Muslims/, 'Across the whole region'], [/^Nowruz.*Persian/, 'Iran'], [/^Couscous.*Amazigh/, 'Morocco, Algeria and Tunisia'], [/^Çay/, 'Turkey']]) assert.deepEqual(customs.filter(([left]) => clue.test(left)).map(([, right]) => right), [where]);
+  assert.equal(customs.length, 4);
   assert.deepEqual(pairs('east-asia', 'whose-script'), { '你好': 'Chinese', 'こんにちは': 'Japanese', '안녕하세요': 'Korean', 'Сайн байна уу': 'Mongolian' });
   // the scripts really are what the step says: Han characters, kana, hangul, Cyrillic
   const scripts = Object.keys(pairs('east-asia', 'whose-script'));
@@ -1056,7 +1060,7 @@ test('review: facts corrected in review stay corrected', () => {
 // The teaching screens that were added so that every place, name and date is shown before it is asked for.
 const TEACH = {
   europe: ['teach-anchors', 'teach-west', 'teach-centre', 'teach-north', 'teach-south-east', 'teach-landmarks'],
-  'middle-east-north-africa': ['teach-gates', 'teach-maghreb', 'teach-arabia', 'teach-heart', 'teach-holy-cities', 'teach-landmarks', 'teach-customs'],
+  'middle-east-north-africa': ['teach-gates', 'teach-maghreb', 'teach-arabia', 'teach-heart', 'teach-holy-cities', 'teach-landmarks'],
   'sub-saharan-africa': ['teach-anchors', 'teach-west', 'teach-middle', 'teach-south', 'teach-history', 'teach-landmarks'],
   'south-asia': ['teach-anchors', 'teach-countries', 'teach-faiths', 'teach-landmarks', 'teach-cities'],
   'east-asia': ['teach-china', 'teach-beliefs', 'teach-landmarks', 'teach-history', 'teach-cities', 'teach-culture'],
@@ -1224,7 +1228,8 @@ test('teach before you ask: each added teaching screen comes before the step it 
     ['middle-east-north-africa', 'languages', 'not-arabic', ['Persian', 'Turkish', 'Hebrew', 'Arabic']],
     ['middle-east-north-africa', 'teach-holy-cities', 'holy-cities', ['Mecca', 'Medina', 'Jerusalem']],
     ['middle-east-north-africa', 'teach-landmarks', 'which-landmark', ['pyramids of Giza', 'Treasury at Petra']],
-    ['middle-east-north-africa', 'teach-customs', 'everyday', ['Ramadan', 'Nowruz', 'Couscous', 'tea', 'Iran', 'Turkey', 'Morocco']],
+    // the match of customs is reasoned from the languages: Persian, Amazigh, Turkish in Latin letters
+    ['middle-east-north-africa', 'languages', 'everyday', ['Persian** in Iran', 'Turkish** in Turkey, written in Latin letters', 'Maghreb', 'Amazigh']],
     ['sub-saharan-africa', 'teach-middle', 'two-congos', ['DR Congo', 'Congo River']],
     ['sub-saharan-africa', 'teach-history', 'official', ['Britain', 'France', 'Portugal', 'Belgium', 'Nigeria', 'Ghana', 'Kenya', 'Senegal', 'Ivory Coast', 'DR Congo', 'Angola', 'Mozambique']],
     ['sub-saharan-africa', 'teach-history', 'when', ['Great Zimbabwe', 'Adwa', '1896', '1957', '1994', '2011']],

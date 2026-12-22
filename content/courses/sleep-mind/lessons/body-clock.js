@@ -297,8 +297,11 @@ export default {
         :::example What time is it for the body?
         Ama flies east to a city where the clocks are 4 hours ahead. At
         08:00 on her first morning there, her body clock is still on home
-        time, 4 hours earlier: it shows **04:00**, close to the low point
-        of her night.
+        time, 4 hours earlier: it shows **04:00**.
+
+        Flying **west** it is the other way round. In a city 4 hours
+        behind her home, at 22:00 in the evening, her body clock would
+        show 4 hours later: **02:00**.
         :::
       `,
       figure: { type: 'body-clock', offset: 4, light: false, static: true, alt: `${DIAL_ALT} Here the body ring is turned four hours behind local time, so the body's night lasts until late in the local morning and its low point falls at 08:30.` },
@@ -446,7 +449,7 @@ export default {
 
         A small version reaches whole countries when the clocks change:
         in the days after they spring forward, studies find slightly more
-        road accidents and heart attacks.
+        road accidents. On heart attacks the studies disagree.
       `,
     },
     {

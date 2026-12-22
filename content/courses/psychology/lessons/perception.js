@@ -103,7 +103,7 @@ export default {
         The upper line is 200 units long. Someone leaves the [blue line]{.blue} at 170, as drawn here.
 
         - It is 200 − 170 = **30 units** short.
-        - As a share of the true length: 30 ÷ 200 = **15%**. (The division gives 0.15, which means 15 in every 100: 15 per cent.)
+        - As a share of the true length: 30 ÷ 200 = **15%**. (Per cent means "in every 100". 200 is two hundreds, so 30 in 200 is 15 in every 100.)
 
         For this person the illusion is 15%.
         :::
@@ -117,7 +117,7 @@ export default {
       title: 'Putting a number on it',
       gen: (rng) => {
         const who = rng.pick(PEOPLE);
-        const truth = rng.pick([100, 150, 200, 250, 300, 400]);
+        const truth = rng.pick([200, 300, 400]) // whole hundreds: a one-digit division by hand;
         const off = rng.pick([8, 10, 12, 14, 16, 18, 20, 22, 24]);
         const setting = truth - (truth * off) / 100;
         const bySetting = pctOff(truth, setting);
@@ -127,16 +127,16 @@ export default {
 
             **How big is the illusion for ${who}, as a percentage of the true ${truth} mm?**
 
-            (A setting 75 mm short of a true 500 mm would be 75 ÷ 500 = 15%.)
+            (Example: 75 mm short of a true 500 mm. Per cent means "in every 100", and 500 is five hundreds: 75 ÷ 5 = 15, so 15%.)
           `,
           answer: off,
           unit: '%',
           wrong: [
-            ...(truth - setting !== off ? [[truth - setting, `That is the difference in millimetres. Turn it into a percentage of ${truth} mm.`]] : []),
+            [truth - setting, `That is the difference in millimetres. Turn it into a percentage of ${truth} mm.`],
             ...(Math.abs(bySetting - off) > 0.05 ? [[bySetting, `You divided by ${who}'s setting. Compare the difference with the true length, ${truth} mm.`]] : []),
           ],
-          hints: [`How many millimetres short is the line? Then: what fraction of ${truth} is that?`],
-          explain: `The line is ${truth} − ${setting} = ${truth - setting} mm short, and ${truth - setting} ÷ ${truth} = ${off}% (the division gives ${(off / 100).toFixed(2)}, which is ${off} in every 100). Measuring an illusion by adjustment turns "it looks longer" into a number that can be compared between people and between figures.`,
+          hints: [`How many millimetres short is the line? Then share that among the ${truth / 100} hundreds in ${truth}.`],
+          explain: `The line is ${truth} − ${setting} = ${truth - setting} mm short, and ${truth - setting} ÷ ${truth} = ${off}% (${truth} is ${truth / 100} hundreds, and ${truth - setting} ÷ ${truth / 100} = ${off} in every 100). Measuring an illusion by adjustment turns "it looks longer" into a number that can be compared between people and between figures.`,
         };
       },
     },

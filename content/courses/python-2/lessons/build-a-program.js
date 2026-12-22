@@ -75,7 +75,7 @@ const BUGS = [
       'assert in_order([1, 2, 3]) == True',
       'assert in_order([3, 1, 2]) == False',
       'assert in_order([1, 3, 2]) == False',
-      'assert in_order([5]) == True',
+      'assert in_order([4, 6]) == True',
     ],
     explain: '`range(len(nums) - 2)` stops one step too early, so the **last pair** is never compared. `[1, 3, 2]` goes wrong only in its last pair, and slips through. A list that goes wrong at the start is caught, and the easy cases pass.',
   },
@@ -302,7 +302,7 @@ export default {
       title: 'Past z, back to a',
       text: [
         'For a program, moving a letter is arithmetic on its **position**: `a` is at 0 and `z` at 25, and `letters.find(ch)` gives the position of a letter. But there is no position past 25. The remainder operator `%` makes the count **wrap round**, like the hours on a clock.',
-        ':::example\n`q` is at position 16. Twelve places on is 28, past the end of the alphabet. `28 % 26` is the remainder after dividing by 26: that is 2, the position of `c`. A sum below 26 is left alone: `19 % 26` is 19.\n:::',
+        ':::example\n`q` is at position 16. Twelve places on is 28, past the end of the alphabet. `28 % 26` is the remainder after dividing by 26: that is 2, the position of `c`. A sum below 26 is left alone: `19 % 26` is 19. Backwards works too: in Python `-1 % 26` is 25, the position of `z`.\n:::',
       ].join('\n\n'),
       figure: example(wrapping, 'A six-line program in an editor that finds the position of the letter q, adds 12 and takes the remainder after dividing by 26. Its output: 16, 28, 2 and the letter c.'),
     },
@@ -322,7 +322,7 @@ export default {
         const answer = Number(out(code));
         const wraps = pos + key >= 26;
         return {
-          text: 'The remainder operator `%` can make a count wrap round, like the hours on a clock. **What does this program print?**',
+          text: 'The remainder operator `%` can make a count wrap round, like the hours on a clock. In `letters`, `a` is at position 0 and `z` at position 25, so you can count back from `z`. **What does this program print?**',
           figure: listing(code),
           answer,
           wrong: slips(answer, [
@@ -339,7 +339,7 @@ export default {
     {
       id: 'code-shift',
       type: 'code',
-      title: 'Step 1: one letter',
+      title: 'One letter first',
       text: [
         'Write `shift(ch, key)`. For a letter from `a` to `z`, return the letter `key` places along the English alphabet.',
         '- Past `z` it wraps round to `a`: `shift("y", 3)` is `"b"`. Use `% 26`.\n- A negative key moves backwards: `shift("d", -3)` is `"a"`.\n- Return every other character unchanged, including capital letters, spaces and `!`.',
@@ -415,10 +415,10 @@ export default {
     {
       id: 'code-decode',
       type: 'code',
-      title: 'Step 3: and back again',
+      title: 'And back again',
       text: [
         'Write `decode(text, key)` to undo `encode`. The same key should restore the original message, so `decode("khoor", 3)` gives `"hello"`.',
-        'Test that going there and back restores the spaces and punctuation too.',
+        'Nothing calls `decode` yet, so **Run** prints nothing. To see your function at work, add a last line with no spaces in front of it: `print(decode("khoor", 3))`. **Check** also sends a whole message there and back, with its space and its `!`.',
       ].join('\n\n'),
       starter: program(SHIFT, ENCODE, py`
         def decode(text, key):
@@ -462,8 +462,8 @@ export default {
       solution: { code: machine(`print(decode(secret, ${KEY}))`) },
       hints: ['Change the 1 in the last line to another key and run again. Or let a loop do the trying.', 'Replace the last line with `for key in range(26):` and, indented under it, `print(key, decode(secret, key))`. Read down the output for the rehearsal notice. Use its number in the original last line and run that one line in place of the loop.'],
       explain: [
-        `The key was ${KEY}. The notice reads “${PLAIN}”. Trying all 26 shifts took a few lines of code. This is a puzzle, and offers no privacy.`,
-        'If only the spaces disappeared, test `shift(" ", 1)` before tracing the whole message. If one character works but the words appear backwards, inspect how `encode` joins its results.',
+        `The key was ${KEY}. The notice reads “${PLAIN}”. There are only 26 keys, so a computer can try them all in a moment.`,
+        'That is why this cipher is a puzzle and offers no privacy. Modern encryption has far too many keys to try one by one.',
       ].join('\n\n'),
     },
     {

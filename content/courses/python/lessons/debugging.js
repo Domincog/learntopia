@@ -15,8 +15,7 @@ const typoCrash = py`
   print(widht * 2)
 `;
 
-// The kinds of error this lesson uses. The teaching table shows all of them;
-// the matching question is built from the first four, so the two cannot disagree.
+// The kinds of error this lesson uses, as listed in the teaching table.
 const ERROR_KINDS = [
   ['NameError', 'A misspelled name, or one used before it has a value'],
   ['TypeError', 'Two kinds of value that do not mix, like text + number'],
@@ -159,9 +158,14 @@ export default {
       id: 'match-errors',
       type: 'match',
       review: true,
-      text: 'The first word of an error message already narrows things down. Match each kind of error with its usual cause.',
-      pairs: ERROR_KINDS.slice(0, 4).map(([kind, cause]) => [`\`${kind}\``, cause]),
-      explain: 'You do not need to memorise every error. Read the first word, go to the line it names, and look for the usual suspect.',
+      text: 'Each of these pieces of code goes wrong. Match each kind of error with the code that causes it.',
+      pairs: [
+        ['`NameError`', '`coutn` typed where the name is `count`'],
+        ['`TypeError`', '`"Total: " + 5`'],
+        ['`IndexError`', '`names[5]` when `names` has two items'],
+        ['`SyntaxError`', '`if age > 17` with no colon at the end'],
+      ],
+      explain: '`coutn` is a name Python has not met. `"Total: " + 5` mixes text and a number. Index 5 is past the end of a list with two items. Without its colon, Python cannot read the `if` line. You do not need to memorise every error: read the first word, then go to the line it names.',
     },
     {
       id: 'code-name',
@@ -169,7 +173,7 @@ export default {
       review: true,
       title: 'Fix a name',
       text: [
-        'This program should print the mean of the numbers in `marks`. Add them and divide by the count. Here `12 / 3` gives `4.0`, a floating-point number. Keep the first line so the checker can try other nonempty lists.',
+        'This program should print the mean of the numbers in `marks`. Add them and divide by the count. Here `12 / 3` gives `4.0`: in Python, `/` always gives a number with a decimal point. Keep the first line so the checker can try other nonempty lists.',
         'Press **Run** and read the message. Which line? What kind of error? Then fix it.',
       ].join('\n\n'),
       starter: py`
@@ -393,5 +397,5 @@ export default {
     'Not every bug has a message. Then the clue is the gap between the output you expected and the output you got.',
     'Debug with a method: reproduce, make a testable guess, test it with a `print` or the tracer, and change one thing at a time.',
   ],
-  next: 'That is the end of the course. You can now read, trace, write and repair small programs, and every program you write will give you something new to debug. Next in the path is Algorithms: no code at all, just the recipes behind programs and how to tell a fast one from a slow one.',
+  next: 'That is the end of the course. You can now read, trace, write and repair small programs. To write your own outside Learntopia, get Python for a computer: it is a free download from python.org. Every program you write will give you something new to debug. Next in the path is Algorithms: no code at all, just the recipes behind programs and how to tell a fast one from a slow one.',
 };

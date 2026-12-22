@@ -234,7 +234,7 @@ export default {
       gen: (rng) => {
         const scene = rng.pick(SE_SCENES);
         const sd = rng.pick(scene.sds);
-        const root = rng.pick([2, 3, 4, 5, 6, 8, 10].filter((k) => (sd * 100) % k === 0));
+        const root = rng.pick([2, 3, 4, 5, 6, 8, 10].filter((k) => (sd * 10) % k === 0));
         const n = root * root;
         const answer = round(sd / root, 2);
         return {

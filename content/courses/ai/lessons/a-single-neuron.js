@@ -98,7 +98,7 @@ export default {
       type: 'info',
       title: 'Inside the neuron',
       text: `
-        This **artificial neuron** is a mathematical rule for making a yes-or-no decision. A biological nerve cell works differently.
+        This **artificial neuron** is a mathematical rule for making a yes-or-no decision. The name is a loose comparison. A biological nerve cell works differently.
 
         1. **Weighted sum.** Multiply each input by its weight, add them up, then add one more number, the **bias** (the head start $b$ of lesson 1).
         2. **Threshold.** If the total is above 0, answer “yes”. Otherwise answer “no”, including at exactly 0.
@@ -108,7 +108,7 @@ export default {
         Without the bias it would be 8 − 9 = −1: one below 0, so “no”.
         :::
 
-        A weight of 0 leaves its input out of the score. A **score** of 0 puts a point on the border. These are different uses of zero.
+        A weight of 0 leaves its input out of the score. A **score** of 0 puts a point on the border.
 
         Drag the pink diamond around and watch the sum being worked out.
       `,
@@ -116,7 +116,6 @@ export default {
         w1: { value: 1 }, w2: { value: 1 }, b: { value: -10 }, lock: ['w1', 'w2', 'b'],
         probe: { x: 6, y: 7, drag: true },
         alt: 'The mango neuron with weights 1 and 1 and bias −10, and a test point that can be dragged.',
-        caption: 'The name comes from a loose comparison with brain cells. Do not read much into it: an artificial neuron is exactly this bit of arithmetic.',
       }),
     },
     {
@@ -270,7 +269,7 @@ export default {
           text: `
             Given inputs **${x}** and **${y}**, a neuron uses weights **${w}** and **1** and bias **−${-b}**. It says “yes” only for a positive score.
 
-            ${change ? `Add **${factor}** to the bias only.` : `Multiply both weights and the bias by **${factor}**.`} Keep the fruit measurements fixed.
+            ${change ? `Add **${factor}** to the bias only.` : `Multiply both weights and the bias by **${factor}**.`} Keep the two inputs the same.
           `,
           template: `
             Original score [[${score}]]

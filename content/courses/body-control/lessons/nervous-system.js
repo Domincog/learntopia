@@ -3,7 +3,7 @@
 // Driving question: why does your hand leave a hot pan before you feel the pain?
 import { photo } from '../../../media.js';
 import { MEDIA } from '../../../media/body-control/index.js';
-import { DISCLAIMER, NERVE, NERVE_PATHS, NERVE_FIBRES, SYNAPSE_STEPS, BRAIN, AUTONOMIC, REFLEX_FIGURE, tidyNum } from '../helpers.js';
+import { DISCLAIMER, NERVE, NERVE_PATHS, NERVE_FIBRES, SYNAPSE_STEPS, BRAIN, AUTONOMIC, REFLEX_FIGURE, tidyNum, grouped } from '../helpers.js';
 
 const BRAIN_IDS = Object.keys(BRAIN);
 
@@ -168,8 +168,10 @@ export default {
         A signal has **0.6 m** to travel, along a fibre that carries it at
         **30 metres per second**.
 
-        - Time = distance ÷ speed = 0.6 ÷ 30 = 0.02 seconds.
-        - One second is 1,000 milliseconds, so that is 0.02 × 1,000 = **20 ms**.
+        - Time = distance ÷ speed. We want milliseconds, and one second is
+          1,000 ms, so multiply by 1,000 **first**: 0.6 × 1,000 = 600.
+        - Then divide by the speed: 600 ÷ 30 = **20 ms**. (That is 0.02
+          seconds.)
         :::
       `,
       figure: NERVES_PICTURE,
@@ -198,9 +200,9 @@ export default {
             [metres / speed, 'That is the time in seconds. Multiply by 1,000 to get milliseconds.'],
             [metres * speed, 'Time is distance divided by speed, not multiplied by it.'],
           ],
-          hints: ['Time = distance ÷ speed. That gives seconds.', `${tidyNum(metres)} ÷ ${speed} = ${tidyNum(metres / speed, 4)} s. Now turn it into milliseconds.`],
+          hints: ['Time = distance ÷ speed. To avoid small decimals, multiply the distance by 1,000 first: the answer then comes out in milliseconds.', `${tidyNum(metres)} × 1,000 = ${grouped(metres * 1000)}. Now divide by ${speed}.`],
           explain: `
-            ${tidyNum(metres)} m ÷ ${speed} m/s = ${tidyNum(metres / speed, 4)} s, which is **${ms} ms**.
+            ${tidyNum(metres)} × 1,000 = ${grouped(metres * 1000)}, and ${grouped(metres * 1000)} ÷ ${speed} = **${ms} ms**.
 
             So the wiring is quick. Of a ${NERVE.reaction[0]} to ${NERVE.reaction[1]} ms reaction, the journeys along
             nerves take only a small share. Most of the time goes on the
@@ -528,7 +530,9 @@ export default {
           typing a new word). A few minutes on a few different days will
           feel different by the end of the week. That is synapses changing.
 
-        None of this is a test. It is simply your own wiring, working.
+        One thing is not for watching: a face that suddenly droops, an arm
+        that goes weak or speech that slurs can be a **stroke**. Any one of
+        them is enough to call your emergency number at once.
       `,
       cta: 'Finish',
     },

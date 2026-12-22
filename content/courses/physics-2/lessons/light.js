@@ -222,8 +222,8 @@ export default {
       solution: { angle: 50 },
       hints: ['The ray will bend towards the normal as it goes in. So where must it come from?'],
       explain: `
-        The ray has to come in at **50°**, well to the flat side of the dashed
-        line, to end up at 35.1° in the water.
+        The ray has to come in at **50°** from the normal, further from it
+        than the dashed line, to end up at 35.1° in the water.
 
         Light coming *from* the coin follows the same path backwards. It
         speeds up as it leaves the water, and bends **away** from the normal.
@@ -267,21 +267,19 @@ export default {
         written nm, is a billionth of a metre.
 
         All those waves travel through empty space at the same speed,
-        about **300,000 km/s** (more exactly 299,792 km/s).
+        about **300,000 km/s**.
         Shorter wavelengths mean higher frequencies. When light enters a
         material, its **frequency stays the same**. By the wave equation,
-        halving the speed halves the distance between crests.
+        the wavelength then changes in step with the speed: halving the speed
+        halves the distance between crests. At two thirds of the speed, that
+        distance is two thirds as long.
 
         **White light** can contain many frequencies, as sunlight does.
-        A screen can also look white by mixing red, green and blue light.
 
         :::example
         Light takes 600,000 ÷ 300,000 = 2 s to travel 600,000 km through
         empty space. Unlike sound, it needs no material to carry it.
         :::
-
-        Light also behaves like a stream of particles in experiments such as
-        knocking electrons off metal. Here we use its wave properties.
       `,
     },
     {
@@ -329,7 +327,8 @@ export default {
           answer: after,
           unit: 'nm',
           wrong: [[before, 'The same number of crests cross each second. In the slower material they must be closer together.']],
-          hints: ['Use speed = frequency × wavelength. If the frequency stays fixed, the wavelength changes in the same ratio as speed.'],
+          hints: ['Use speed = frequency × wavelength. If the frequency stays fixed, the wavelength changes in the same ratio as speed.',
+            `Every ${enters ? whole : part} nm of wavelength in ${enters ? 'air' : medium} becomes ${enters ? part : whole} nm in ${enters ? medium : 'air'}. Divide by ${enters ? whole : part}, then multiply by ${enters ? part : whole}.`],
           explain: `At the same frequency, the faster wave travels further between crests. In ${medium} the speed is ${part}/${whole} of the speed in air. The new wavelength is ${before} × ${enters ? part : whole} ÷ ${enters ? whole : part} = ${after} nm.`,
         };
       },
@@ -445,7 +444,13 @@ export default {
         ['Dispersion', 'Each colour is slowed differently'],
         ['The Doppler effect', 'Motion towards or away shifts the frequency'],
       ],
-      explain: 'A mirror sends light back. A lens changes the path of light passing through it. A prism separates colours already present. A source moving away gives you fewer crests each second.',
+      explain: `
+        A mirror sends light back. A lens changes the path of light passing through it. A prism separates colours already present. A source moving away gives you fewer crests each second.
+
+        Light also behaves like a stream of particles in some experiments,
+        such as knocking electrons off metal. This lesson used its wave
+        properties.
+      `,
     },
   ],
   recap: [

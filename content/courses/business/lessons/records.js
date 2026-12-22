@@ -81,12 +81,7 @@ export default {
       type: 'info',
       title: 'What records are for',
       text: r`
-        **Records** are the written track of every amount that comes into a business and goes out of it. They answer four questions:
-
-        - **Is it working?** Profit is revenue minus costs (lesson 1). Without both written down, it is a guess.
-        - **What should the price be?** The cost of one unit (lesson 3) comes out of the records.
-        - **How much tax is due?** A tax authority asks for figures, and may ask for the proof.
-        - **Can I show it?** A lender or a grant-maker wants to see the numbers.
+        **Records** are the written track of every amount that comes into a business and goes out of it. They show whether the business is working, what a price has to cover and how much tax is due, and they are what a lender asks to see.
 
         Three habits make them possible:
 
@@ -114,7 +109,7 @@ export default {
       explain: r`
         A mixed account answers one question, "did all my money together go up?", and nothing about the business. To find the business's profit Tomás would have to go through every line and decide which life it belongs to.
 
-        A separate account does that sorting as the money moves, and it makes the proof simple. Tax authorities expect records to be kept for years: at least ${RECORD_KEEPING[0].years} in the ${RECORD_KEEPING[0].country} and ${RECORD_KEEPING[1].years} in ${RECORD_KEEPING[1].country}, for example (${RECORD_KEEPING[0].source} and ${RECORD_KEEPING[1].source}, ${RECORD_KEEPING[0].asOf}).
+        A separate account does that sorting as the money moves, and it makes the proof simple. Tax authorities expect records to be kept for years. In the ${RECORD_KEEPING[0].country} it is at least ${RECORD_KEEPING[0].years} years after the tax return is due for a self-employed person, and at least ${RECORD_KEEPING[0].companyYears} for a company or for records of the tax on sales. In ${RECORD_KEEPING[1].country} it is ${RECORD_KEEPING[1].years} years (${RECORD_KEEPING[0].source} and ${RECORD_KEEPING[1].source}, ${RECORD_KEEPING[0].asOf}).
       `,
     },
     {
@@ -170,7 +165,7 @@ export default {
           [`**${EXPENSE_BUCKETS[1]}**`, 'what it costs to be in business, whatever was sold', 'pitch fee, insurance, phone'],
           [`**${EXPENSE_BUCKETS[2]}**`, 'the owner\'s own spending, and money the owner takes out to live on', r`her groceries; \$200 moved to her own account`],
         ]),
-        r`Money the owner takes out is not an expense of a one-person business: it is the owner collecting some of the profit. (This differs by legal form. A company is a separate legal person, as lesson 10 explains, and can pay its owner a wage.) Equipment that lasts for years, such as a cooker, is usually recorded on its own: lesson 3 called it a start-up cost.`,
+        r`Money the owner takes out is not an expense of a one-person business: it is the owner collecting some of the profit. Equipment that lasts for years, such as a cooker, is usually recorded on its own, as a start-up cost (lesson 3).`,
       ),
     },
     {
@@ -179,14 +174,14 @@ export default {
       review: true,
       title: 'Which category?',
       text: r`
-        Amara makes chilli sauce and sells it at a market. **Sort these payments from her bank account.**
+        Kofi and Lena run a coffee cart. **Sort these payments from its bank account.**
 
-        *${EXPENSE_BUCKETS[0]}* means what went into the jars she sold. *${EXPENSE_BUCKETS[1]}* are what it costs to be in business whatever she sells. *${EXPENSE_BUCKETS[2]}* is her own spending, and money she takes out to live on.
+        *${EXPENSE_BUCKETS[0]}* means what went into the coffees they sold. *${EXPENSE_BUCKETS[1]}* are what it costs to be in business whatever they sell. *${EXPENSE_BUCKETS[2]}* is their own spending, and money they take out to live on.
       `,
       buckets: EXPENSE_BUCKETS,
       items: EXPENSES_TO_SORT.map(([text, bucket]) => ({ text, bucket })),
       explain: r`
-        Ingredients, jars and labels go into every jar, so they are the cost of what was sold. The pitch fee, the insurance and the phone are paid whether she sells ten jars or two hundred. Her groceries and the money she takes out are hers, not the business's: they come out of profit and are not costs that reduce it.
+        Beans, milk, cups and lids go into the coffees, so they are the cost of what was sold. The pitch fee, the insurance and the card reader are paid whether they sell ten coffees or two hundred. The present and the money they take out are theirs, not the business's: they come out of profit and are not costs that reduce it.
       `,
     },
     {
@@ -196,13 +191,13 @@ export default {
       text: paras(
         r`Sorted records add up to a **profit and loss statement** (also called an *income statement*): revenue at the top, profit at the bottom, for one period. This is Amara's ${A.month}, her busiest month: ${A.jars} jars, all sold at the market at ${money(A.price)}.`,
         table(['', ''], [
-          ['Revenue (money from customers)', money(A_PNL.revenue)],
+          ['Revenue (sales made this month)', money(A_PNL.revenue)],
           ['− Cost of what was sold', money(A_PNL.costOfSold)],
           ['= **Gross profit**', `**${money(A_PNL.gross)}**`],
           ['− Other running costs (pitch, insurance, phone)', money(A_PNL.running)],
           ['= **Net profit** (before tax)', `**${money(A_PNL.net)}**`],
         ], ['l', 'r']),
-        r`**Gross profit** is what sales leave after paying for the goods themselves. **Net profit** is what is left after the running costs too. Only jars that were *sold* count in the second line: the cost of stock still on the shelf (lesson 6) waits until it sells.`,
+        r`**Gross profit** is what sales leave after paying for the goods themselves. **Net profit** is what is left after the running costs too. The statement runs on the profit clock (lesson 6). Only the cost of jars *sold* this month counts, and a sale on invoice counts in the month it is made: the ${money(CB.rows.find((row) => /August invoice/.test(row.what)).in)} that the shop paid her in September belongs to August.`,
       ),
       figure: pnlBar,
     },
@@ -252,7 +247,7 @@ export default {
         - **Net margin** = net profit ÷ revenue = ${money(A_PNL.net)} ÷ ${money(A_PNL.revenue)} = ${(A_PNL.net / A_PNL.revenue).toFixed(2)}, which is **${A_PNL.netMargin}%**.
         :::
 
-        Of every ${money(100)} that customers paid, ${money(A_PNL.grossMargin)} was left after the cost of the jars, and ${money(A_PNL.netMargin)} after everything. A wide gap between the two margins means that running costs take most of what the sales leave.
+        By hand, count the hundreds: ${money(A_PNL.revenue)} is ${A_PNL.revenue / 100} hundreds, and ${money(A_PNL.gross)} ÷ ${A_PNL.revenue / 100} = ${money(A_PNL.grossMargin)}. So of every ${money(100)} that customers paid, ${money(A_PNL.grossMargin)} was left after the cost of the jars, and in the same way ${money(A_PNL.netMargin)} after everything. A wide gap between the two margins means that running costs take most of what the sales leave.
       `,
     },
     {
@@ -261,7 +256,7 @@ export default {
       review: true,
       gen: (rng) => {
         const owner = rng.pick(['Hanna', 'Tomás', 'Priya', 'Dara', 'Mei', 'Farid', 'Noor']);
-        const revenue = rng.pick([800, 1000, 1200, 1500, 2000, 2500, 4000]);
+        const revenue = rng.pick([800, 1000, 2000, 3000, 4000, 5000]);
         const grossPct = rng.pick([40, 50, 60, 70]);
         const netPct = rng.pick([10, 15, 20, 25, 30]);
         const gross = (revenue * grossPct) / 100;
@@ -306,7 +301,9 @@ export default {
         3. On Saturday they sell ${COFFEE.cups} coffees and collect ${COFFEE.cups} × ${money(COFFEE.price + COFFEE_TAX, 2)} = ${money(TAKINGS)}. Of that, ${COFFEE.cups} × ${money(COFFEE_TAX, 2)} = **${money(COFFEE.cups * COFFEE_TAX)}** is the government's, and ${COFFEE.cups} × ${money(COFFEE.price, 2)} = **${money(COFFEE.cups * COFFEE.price)}** is revenue.
         :::
 
-        So ${money(COFFEE.cups * COFFEE_TAX)} of that Saturday's ${money(TAKINGS)} was never theirs. It sits in their account until it is due, which is why it is easy to spend by mistake.
+        So ${money(COFFEE.cups * COFFEE_TAX)} of that Saturday's ${money(TAKINGS)} was never theirs, and it is easy to spend by mistake.
+
+        With VAT and GST, the price a shopper sees often includes the tax already, and a registered business can usually take off the tax it paid on its own purchases before it passes on the rest.
       `,
     },
     {
@@ -323,13 +320,13 @@ export default {
           text: r`
             In ${VERDIA.name}, an invented country, the tax on sales is **${VERDIA.salesTaxPct}%**, added to the price.
 
-            ${owner} ${verb} ${one} at **${money(price)} before tax**. This month ${n} ${many} are sold, each with the tax added. **How much of the money collected has to be passed on to the tax authority?**
+            ${owner} ${verb} ${one} at **${money(price)} before tax**. This month ${n} ${many} are sold, each with the tax added. **How much of the money collected is tax, and not revenue?**
           `,
           answer,
           prefix: r`\$`,
           wrong: [
             [n * price, 'That is the revenue: the price before tax, times the number sold. The tax is collected on top of it.'],
-            [n * price + answer, 'That is everything the customers paid. Only the tax part of it is passed on.'],
+            [n * price + answer, 'That is everything the customers paid. The question asks only for the tax part of it.'],
             [taxEach, `That is the tax on one sale. There were ${n} sales.`],
           ],
           hints: [
@@ -356,9 +353,7 @@ export default {
         Kofi and Lena's profit for the last three months is ${money(QUARTER_PROFIT)}. Set aside: ${money(QUARTER_PROFIT)} × ${VERDIA.incomeTaxSetAsidePct} ÷ 100 = **${money((QUARTER_PROFIT * VERDIA.incomeTaxSetAsidePct) / 100)}**.
         :::
 
-        Real rates and rules differ by country and by how much is earned. The national tax authority publishes them, and an accountant or a small-business advice service can explain them.
-
-        One more name you will meet: a **balance sheet** lists what a business owns and what it owes on one day. This course does not go into it.
+        Real rates and rules differ by country and by how much is earned. For tax, some countries let a small business count a sale when the money arrives (the cash clock of lesson 6). The national tax authority publishes the rules, and an accountant or a small-business advice service can explain them.
       `,
     },
     {

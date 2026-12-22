@@ -77,7 +77,7 @@ export default {
         **At least one?** Another team runs **8 independent tests** at 0.05. One test stays quiet with probability 0.95, so all eight stay quiet with probability $0.95^{8} \approx 0.66$. The chance of at least one false alarm is $1 - 0.66 = 0.34$, or 34%.
         :::
 
-        We can add expected counts even when tests overlap. Multiplying the chances of staying quiet needs independence. If eight tests are copies of the same one, they all cross together or none do. The chance of at least one false alarm stays at 5%.
+        Multiplying the chances of staying quiet only works when the tests are independent.
       `,
     },
     {
@@ -120,6 +120,8 @@ export default {
           text: r`
             ${study} measures **${k} different outcomes**. In truth the treatment affects none of them. Assume independent tests with a false-alarm rate of 0.05 each.
 
+            You may need one of these: $0.95^2 \approx 0.90$, $0.95^3 \approx 0.86$, $0.95^4 \approx 0.81$, $0.95^5 \approx 0.77$, $0.95^{10} \approx 0.60$.
+
             **What is the chance that at least one outcome comes out significant?** Give a percentage, to the nearest whole number.
           `,
           answer,
@@ -134,9 +136,9 @@ export default {
           hints: [
             'The opposite of "at least one" is "none". What is the chance of no false alarms? See [And, Or, Not](#/learn/probability/and-or).',
             r`One test stays quiet with probability 0.95. All ${k} stay quiet with probability $0.95^{${k}}$.`,
-            r`$0.95^{${k}} \approx ${num(quiet, 3)}$. Subtract from 1.`,
+            'Take that value from 1, then write it as a percentage.',
           ],
-          explain: r`$1 - 0.95^{${k}} = 1 - ${num(quiet, 3)} \approx ${num(answer, 0)}\%$. Measuring ${k} outcomes instead of one turns a 5% risk of a false alarm into ${num(answer, 0)}%.`,
+          explain: r`$1 - 0.95^{${k}} \approx 1 - ${quiet.toFixed(2)} = ${num(answer, 0)}\%$. Measuring ${k} outcomes instead of one turns a 5% risk of a false alarm into ${num(answer, 0)}%.`,
         };
       },
     },
@@ -188,19 +190,19 @@ export default {
       type: 'numeric',
       title: 'What if we check early?',
       text: `
-        We simulated **100,000 studies** of 100 independent scores with a bell-shaped distribution, known spread and no true change. A two-sided test at 0.05, run only at the end, gave 4,969 false alarms.
+        We simulated **100,000 studies** of 100 independent scores with a bell-shaped distribution, known spread and no true change. A two-sided test at 0.05, run only at the end, gave a false alarm in **5.0%** of them.
 
         Now check the same studies after every 20 scores and stop at the first p below 0.05.
 
-        | Scores so far | First false alarms |
+        | Scores so far | First false alarm at this check (% of all studies) |
         |---|---:|
-        | 20 | 4,961 |
-        | 40 | 3,254 |
-        | 60 | 2,367 |
-        | 80 | 1,841 |
-        | 100 | 1,543 |
+        | 20 | 5.0 |
+        | 40 | 3.3 |
+        | 60 | 2.4 |
+        | 80 | 1.8 |
+        | 100 | 1.5 |
 
-        **What percentage of studies give a false alarm under this stopping rule?** Round to the nearest whole per cent.
+        **What percentage of studies give a false alarm under this stopping rule?**
       `,
       unit: '%',
       answer: 13.966,
@@ -208,12 +210,12 @@ export default {
       tolerance: 0.5,
       wrong: [
         [5, 'That is roughly the rate when you use the test only at the end. The new rule counts a false alarm at any of five checks.'],
-        [23, 'That would fit five independent studies. Later checks here reuse the earlier scores. Use the counts in the table.'],
-        [1.54, 'Those are only the studies crossing for the first time at the last check. Include earlier stops too.'],
+        [23, 'That would fit five independent studies. Later checks here reuse the earlier scores. Use the figures in the table.'],
+        [1.5, 'Those are only the studies crossing for the first time at the last check. Include earlier stops too.'],
       ],
-      hints: ['Each study can appear on only one row. Add those counts, then divide by 100,000.'],
+      hints: ['Each study can appear on only one row, so the percentages can be added.'],
       explain: `
-        The five rows add to 13,966. That’s about **14%** of 100,000. The 4,969 describe a different rule, so leave them out.
+        The five rows add to 14.0, so about **14%** of the studies give a false alarm (13,966 of the 100,000). The 5.0% for a single test at the end describes a different rule, so leave it out.
 
         Repeated checking gives more chances for a false alarm. These five checks share data, so the rate is lower than the 23% for five independent studies.
 

@@ -177,23 +177,21 @@ export default {
       type: 'choice',
       review: true,
       text: `
-        On a 26-letter clock, a Caesar cipher moves every letter forward
-        by the same number of places. The message grows from one word to
-        a whole page. What happens to the number of distinct shifts that
-        change the text?
+        A friend writes a whole page in English with a Caesar cipher, which moves
+        every letter on by the same number of places. She says: "A page is much
+        harder to crack than a single word." Is she right?
       `,
       options: [
-        { text: 'It stays at 25.', correct: true },
-        { text: 'It grows by 25 per word.', why: 'The same shift applies to every word. Adding a word adds no new choice.' },
-        { text: 'It stays at 26.', why: 'One of the 26 shifts moves each letter back to itself.' },
-        { text: 'It doubles with each letter.', why: 'There is one shift for the whole page. The letters do not get separate choices.' },
+        { text: 'No: there are still only 25 keys to try, and more letters to count', correct: true },
+        { text: 'Yes: every extra word adds 25 more keys to try', why: 'The same key is used for every word, so extra words add no new keys.' },
+        { text: 'Yes: a long text hides which letters are most common', why: 'It is the other way round. In a long text the common letters, such as E, stand out more clearly.' },
+        { text: 'No: the longer the text, the fewer keys there are to try', why: 'The number of keys does not depend on the length. It is 25 for one word and 25 for a whole page.' },
       ],
       explain: `
-        Shifts 1 to 25 each change the text. A shift of 26 brings every
-        letter back to its start. Larger shifts repeat the same possibilities.
+        Shifts 1 to 25 are the only ones that change the text, however long it is.
 
-        Even a very long message has only 25 possible nonzero shifts.
-        That small number of keys is a weakness of this cipher.
+        A longer message even helps the attacker. With more letters to count,
+        the letter standing in for E is easier to spot.
       `,
     },
     {
@@ -243,28 +241,28 @@ export default {
     {
       id: 'scale',
       type: 'choice',
-      title: 'How many primes to check?',
+      title: 'How long would the hunt take?',
       text: `
-        Suppose you check for prime factors by trial division, stopping
-        at the square root. The table gives the upper limit on the number
-        of candidate primes for each length.
+        Hunt for a prime factor as you just did, trying the primes up to the
+        square root. Say you test one prime every second. In the worst case
+        it takes this long:
 
-        | Digits | Candidate primes |
-        |---:|---:|
-        | 4 | 25 |
-        | 8 | 1,229 |
-        | 16 | 5,761,455 |
+        | Digits in the number | Primes to test | Time |
+        |---:|---:|---:|
+        | 4 | 25 | 25 seconds |
+        | 8 | 1,229 | about 20 minutes |
+        | 16 | 5,761,455 | about 67 days |
 
-        Compare the two jumps. Which has the larger **multiplication factor**?
+        Each row has twice as many digits as the one before. **What happens to the time?**
       `,
       options: [
-        { text: 'The jump from 8 to 16 digits', correct: true },
-        { text: 'The jump from 4 to 8 digits', why: 'Divide 1,229 by 25, then divide 5,761,455 by 1,229. The second ratio is much larger.' },
-        { text: 'Both have the same factor', why: 'The digit count doubles each time. The candidate count grows by a different factor.' },
+        { text: 'It is multiplied by more and more each time', correct: true },
+        { text: 'It doubles each time, like the digits', why: 'Twice 25 seconds is under a minute. The table says about 20 minutes.' },
+        { text: 'It is multiplied by the same amount each time, about 50', why: 'That is right for the first jump. But 50 times 20 minutes is less than a day, not 67 days.' },
       ],
       explain: `
-        From 4 to 8 digits the limit grows by about 49 times.
-        From 8 to 16 it grows by about 4,688 times.
+        The first jump multiplies the time by about 50, the second by about 4,700.
+        One more doubling, to 32 digits, and the hunt could take almost 9 million years.
 
         These figures describe one method. A number with a small factor
         needs far fewer checks, and faster factoring methods exist. The
@@ -281,13 +279,14 @@ export default {
         can be shared even with people you have never met.
 
         One example is **RSA**. In the two-prime version the owner multiplies
-        two huge secret primes to get a public number $N$. A second public
-        number gives a power to use on that clock. The owner uses the
-        factors to work out a private power.
+        two huge secret primes and publishes the product, $N$, together with
+        a second number. Those two numbers are the open padlock: anyone can
+        lock a message with them.
 
-        Knowing the factors of $N$ would let someone work out the private
-        power too. For carefully chosen large primes, no practical way to
-        recover the factors is known on ordinary computers.
+        Opening it takes a private number, which the owner works out from the
+        two primes. So anyone who found the factors of $N$ could open the
+        padlock too. For carefully chosen large primes, no practical way to
+        find them is known on ordinary computers.
 
         :::note
         Nobody has *proved* that factoring must be slow. And a hard
@@ -319,17 +318,18 @@ export default {
       type: 'reflect',
       text: 'A friend thinks a public key is a contradiction. Which information in two-prime RSA can be public, and which information must stay private?',
       model: `
-        The product of the primes and a power used in the calculation
-        can be public. The factors and the private power must stay secret.
-        Recovering the factors from a properly chosen large product is
-        believed to be hard. The next lessons show why the powers matter.
+        The product of the primes and the second number used for locking
+        can be public. The two primes and the owner's private number must
+        stay secret. Finding the primes from a properly chosen large product
+        is believed to be hard. The next two lessons show how the locking
+        and unlocking work.
       `,
     },
   ],
   recap: [
     'A Caesar shift adds one number to every letter modulo 26. There are 25 shifts that change the letters.',
     'Trial division tests possible prime factors up to the square root. A table for this method cannot rule out a faster one.',
-    'Two-prime RSA publishes a product and a power. The two factors stay private. With well-chosen large keys, finding them from their product is believed to be hard.',
+    'Two-prime RSA publishes a product and a second number for locking. The two factors stay private. With well-chosen large keys, finding them from their product is believed to be hard.',
   ],
   next: 'How can you find the last digit of a huge power without writing the number out?',
 };

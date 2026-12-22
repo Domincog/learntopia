@@ -120,7 +120,8 @@ export const TEASPOON_SUGAR_G = 4;
 
 // Fibre for adults, grams a day. WHO carbohydrate guideline 2023: at least 25. EFSA 2010: 25. UK SACN 2015: 30.
 // United States (Dietary Guidelines 2020-2025): 14 g per 1,000 kcal, about 25 to 34.
-// Average intakes are lower: about 18 to 20 g in the UK (NDNS) and 16 to 17 g in the US (NHANES).
+// Average intakes are lower: 16.4 g in the UK (ages 19 to 64, NDNS 2019 to 2023) and 16.3 g in the US (20 and over,
+// What We Eat in America, NHANES August 2021 to August 2023).
 export const FIBRE = { who: 25, efsa: 25, uk: 30, usPer1000kcal: 14 };
 // What counts as "free sugars" in the WHO definition (2015): sugars added by the manufacturer, cook or consumer,
 // and the sugars naturally present in honey, syrups, fruit juices and fruit juice concentrates. Sugars inside
@@ -199,7 +200,10 @@ export const SWAPS = [
 // combined cardiovascular events by about 17% (RR 0.83, 12 trials; the current edition, CD011737.pub3, August 2020),
 // with little or no effect on deaths from all causes (RR 0.96), both graded moderate quality. The edition of May
 // 2020 (pub2, 11 trials) had put the fall in events at 21% (RR 0.79): the two figures are two editions of the same
-// review, not an overall and a main analysis.
+// review, not an overall and a main analysis. The 17% is for events counted together: for heart attacks and for strokes
+// taken separately the review calls the effect unclear (very low quality evidence).
+// Steen et al., Annals of Internal Medicine, December 2025 (17 trials, 66,337 people): for people at low cardiovascular
+// risk, little or no benefit over five years; important reductions for those at high risk.
 export const COCHRANE_SATFAT = { events: 17, year: 2020 };
 
 /* ----------------------------------------------------------------- protein */

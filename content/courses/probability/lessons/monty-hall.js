@@ -374,9 +374,9 @@ export default {
       type: 'info',
       title: 'Change the rules, change the answer',
       text: `
-        Start with a random pick among three doors. Keep a tally of
-        **rounds in which a switch is offered**. Divide the number of
-        switching wins by that tally. Leave out any void rounds.
+        The same three doors give three different answers, depending on what
+        the host does. The table shows how often switching wins, out of the
+        **rounds in which a switch is offered**. That leaves out any void rounds.
 
         | The host… | Switching wins |
         |:---|:---:|
@@ -402,13 +402,15 @@ export default {
         const wins = counted - right;
         return {
           text: `
-            In a three-door game, a player picks one door. The host opens
-            one of the other two at random. Revealing the prize voids the
-            round. Otherwise the player switches.
+            In a three-door game, a player picks one door. The host then
+            opens one of the other two **at random**. If that shows the prize,
+            the round is void and does not count. In every other round the
+            player switches.
 
             A log shows **${total} rounds**. The first pick was right
             **${right} times**. The host revealed the prize **${voids} times**.
-            Find the observed results for the rounds that counted.
+
+            **What happened in the rounds that counted?**
           `,
           template: `Rounds counted [[${counted}]]\n\nWins by switching [[${wins}]]\n\nShare won (as a fraction) [[${wins}/${counted}]]`,
           hints: [

@@ -207,7 +207,7 @@ export default {
           explain: `
             The height of the Pole Star above the horizon **is** your latitude: ${a}° N, about ${(Math.round((a * KM_PER_DEGREE) / 100) * 100).toLocaleString('en-US')} km north of the Equator (each degree is about ${KM_PER_DEGREE} km).
 
-            Arab pilots in the Indian Ocean measured it with a knotted cord and a small wooden board, the *kamal*; later sailors used the astrolabe and, from the 1700s, the sextant. *One World* follows them across the oceans. South of the Equator, where the Pole Star is out of sight, the height of the Sun at noon does the same job.
+            Arab pilots in the Indian Ocean measured it with a knotted cord and a small wooden board, the *kamal*; later sailors used the astrolabe and, from the 1700s, the sextant. *One World* follows them across the oceans. South of the Equator, where the Pole Star is out of sight, sailors used the height of the Sun at noon and a table for the date.
           `,
         };
       },
@@ -291,7 +291,7 @@ export default {
         { text: 'The oversized watch, H4', correct: true },
       ],
       explain: `
-        H4, the watch. On a voyage to Jamaica in ${EVENTS.harrisonH4.year}–62 its error was about **five seconds** after more than two months. Compare that with the two minutes allowed for an error of half a degree.
+        H4, the watch. On a voyage to Jamaica in ${EVENTS.harrisonH4.year}–62 its error was about **five seconds** after more than two months, once its steady daily loss was allowed for. Compare that with the two minutes allowed for an error of half a degree.
 
         The trial tested the idea that you could carry a reference time across the ocean. Other navigators also calculated longitude by measuring the Moon’s position relative to other objects in the sky.
       `,

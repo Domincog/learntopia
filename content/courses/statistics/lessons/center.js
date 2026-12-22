@@ -207,7 +207,7 @@ export default {
 
         :::example
         A list rarely arrives in order. Take 9, 2, 12, 3, 7. **Sort first:** 2, 3, 7, 9, 12.
-        The middle one, with two values on each side, is **7**. Now replace 9 with another 7. The sorted list becomes 2, 3, **7**, 7, 12. Only one value is strictly above the median, but two positions still lie to its right.
+        The middle one, with two values on each side, is **7**. If the 9 had been another 7, keep both 7s: 2, 3, **7**, 7, 12. The median is still 7.
         :::
       `,
     },
@@ -262,9 +262,8 @@ export default {
       type: 'info',
       title: 'Which average should you quote?',
       text: r`
-        Both the mean and the median are called averages. Suppose one
-        income is an **outlier**, far from the others. Which average helps
-        you plan a budget?
+        Both the mean and the median are called averages. An **outlier**, a
+        value far from the others, can pull them apart.
 
         :::example
         Five incomes, in thousands: 20, 30, 40, 50, 60. The mean is 40 and so is the median. Then the 60 becomes **200**.
@@ -273,12 +272,8 @@ export default {
         - The middle value has not changed: the median is still **40**.
         :::
 
-        For these incomes, **the median describes a typical value better**.
-        Four of the five people earn less than the mean.
-
-        But for a payroll budget you need the whole cost. Multiply the
-        **mean** by five and you get $68 \times 5 = 340$ thousand.
-        Using the median would leave you $340 - 200 = 140$ thousand short.
+        - For a **typical income** here, quote the **median**. Four of the five people earn less than the mean.
+        - For the **whole cost** of paying them, use the **mean**: $68 \times 5 = 340$ thousand, the full payroll.
 
         The median can change too. If the lowest earner now earns 70, the
         sorted incomes become 30, 40, 50, 70, 200. The middle moves to 50.
@@ -296,24 +291,24 @@ export default {
       review: true,
       gen: (rng) => {
         const scene = rng.pick([
-          { intro: 'Seven houses on one street were sold last year. Their prices, in thousands of dollars', what: 'what a typical house on this street sold for', forTotal: 'the total sale price, in thousands of dollars', unit: 10, lo: 18, hi: 34, top: [130, 260] },
-          { intro: 'Seven people work at a small company. Their yearly pay, in thousands of dollars', what: 'what a typical person at this company earns', forTotal: 'the total yearly payroll, in thousands of dollars', unit: 2, lo: 14, hi: 24, top: [140, 220] },
-          { intro: 'Seven classmates compare how many followers they have online', what: 'how many followers a typical classmate has', forTotal: 'the sum of the seven follower counts', unit: 50, lo: 3, hi: 9, top: [400, 1200] },
+          { intro: 'Five houses on one street were sold last year. Their prices, in thousands of dollars', what: 'what a typical house on this street sold for', forTotal: 'the total sale price, in thousands of dollars', unit: 10, lo: 18, hi: 34, top: [130, 260] },
+          { intro: 'Five people work at a small company. Their yearly pay, in thousands of dollars', what: 'what a typical person at this company earns', forTotal: 'the total yearly payroll, in thousands of dollars', unit: 2, lo: 14, hi: 24, top: [140, 220] },
+          { intro: 'Five classmates compare how many followers they have online', what: 'how many followers a typical classmate has', forTotal: 'the sum of the five follower counts', unit: 50, lo: 3, hi: 9, top: [400, 1200] },
         ]);
         let base;
         let big;
         let meanValue;
         for (let tries = 0; tries < 80; tries++) {
-          base = rng.sample(Array.from({ length: scene.hi - scene.lo + 1 }, (_, i) => (scene.lo + i) * scene.unit), 6).sort((a, b) => a - b);
-          meanValue = scene.unit * Math.round((sum(base) + scene.unit * rng.int(scene.top[0], scene.top[1])) / (7 * scene.unit));
-          big = 7 * meanValue - sum(base);
-          if (big > 3 * base[5] && meanValue > base[5]) break;
+          base = rng.sample(Array.from({ length: scene.hi - scene.lo + 1 }, (_, i) => (scene.lo + i) * scene.unit), 4).sort((a, b) => a - b);
+          meanValue = scene.unit * Math.round((sum(base) + scene.unit * rng.int(scene.top[0], scene.top[1])) / (5 * scene.unit));
+          big = 5 * meanValue - sum(base);
+          if (big > 3 * base[3] && meanValue > base[3]) break;
         }
-        const med = base[3];
+        const med = base[2];
         const values = rng.shuffle([...base, big]);
         const wantTotal = rng.bool();
         const ask = wantTotal
-          ? `Which single number could you multiply by seven to get ${scene.forTotal}?`
+          ? `Which single number could you multiply by five to get ${scene.forTotal}?`
           : `Which single number, the mean or the median, better describes ${scene.what}?`;
         const total = sum(values);
         return {
@@ -321,16 +316,16 @@ export default {
           answer: wantTotal ? meanValue : med,
           wrong: [
             [wantTotal ? med : meanValue, wantTotal
-              ? `That is the median. Seven times that is ${thousands(7 * med)}, short of the total of ${thousands(total)}.`
-              : `That is the mean. Six of the seven values lie below it because of the one unusually large value.`],
+              ? `That is the median. Five times that is ${thousands(5 * med)}, short of the total of ${thousands(total)}.`
+              : `That is the mean. Four of the five values lie below it because of the one unusually large value.`],
             [total, 'That is the sum. Which average serves the purpose here?'],
           ],
           hints: [wantTotal
-            ? 'Imagine replacing all seven entries by equal shares, keeping the total fixed.'
-            : 'Sort the values. Is one of the two averages larger than six of the entries?'],
+            ? 'Imagine replacing all five entries by equal shares, keeping the total fixed.'
+            : 'Sort the values. Is one of the two averages larger than four of the entries?'],
           explain: wantTotal
-            ? `The sum is ${thousands(total)}. Divide by seven to get the **mean**, ${thousands(meanValue)}. Even the largest entry, ${thousands(big)}, has to be included in full. The median of ${thousands(med)} would give too small a total.`
-            : `In order, ${[...base, big].map(thousands).join(' · ')}. The fourth value, **${thousands(med)}**, is the median. The mean is ${thousands(meanValue)}, above six of the seven entries. The median better describes the middle of this group.`,
+            ? `The sum is ${thousands(total)}. Divide by five to get the **mean**, ${thousands(meanValue)}. Even the largest entry, ${thousands(big)}, has to be included in full. The median of ${thousands(med)} would give too small a total.`
+            : `In order, ${[...base, big].map(thousands).join(' · ')}. The third value, **${thousands(med)}**, is the median. The mean is ${thousands(meanValue)}, above four of the five entries. The median better describes the middle of this group.`,
         };
       },
     },

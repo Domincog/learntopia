@@ -261,8 +261,7 @@ export default {
         ablest general, **Toussaint Louverture**, had been born in slavery. On 1 January **1804**
         the colony declared its independence under a new name: **Haiti**.
 
-        It was the second independent state in the Americas, after the United States. Nowhere
-        else have enslaved people freed themselves and founded a country.
+        It was the second independent state in the Americas, after the United States.
       `,
       figure: {
         type: 'world-map', view: [-86, 16, -64, 24], zoom: false, dots: false,
@@ -371,7 +370,10 @@ export default {
       id: 'brazil',
       type: 'fill',
       title: 'Brazil takes another road',
-      text: 'Portugal\'s colony became independent with hardly a battle. **Complete the story.**',
+      text: `
+        Portugal's colony broke away with far less fighting than Spain's, though Portuguese troops
+        held out in the north-east until 1823. **Complete the story.**
+      `,
       template: `
         In 1807 the Portuguese royal family fled Napoleon's army and moved its court to [[*Rio de Janeiro|Lima|Buenos Aires]].
         When the king went home, his [[general|bishop|*son]] Pedro stayed, and in 1822 declared Brazil independent.
@@ -387,12 +389,12 @@ export default {
       id: 'order',
       type: 'order',
       review: true,
-      text: 'Each of these helped to cause the next. **Put them in order, earliest first.**',
+      text: 'Five moments from the age of revolutions. **Put them in order, earliest first.**',
       items: inOrder(['usDeclaration', 'bastille', 'haitiIndependence', 'napoleonSpain', 'ayacucho']),
       labels: ['Earliest', 'Latest'],
       explain: `
         **1776**, **1789**, **1804**, **1808**, **1824**: less than fifty years from Philadelphia to
-        the last Spanish army on the mainland.
+        Spain's last great defeat in South America.
       `,
     },
     {

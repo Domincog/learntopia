@@ -12,9 +12,9 @@ export default {
   color: 'pink',
   cover: 'heartbeat',
   requires: [],
-  description: 'You are a city of about thirty trillion cells, and every one of them needs fuel, oxygen and a way to get rid of waste. Follow a red blood cell round the double loop of the circulation, a breath down to the air sacs, and a meal from plate to bloodstream. Then see how the body burns its fuel and how it keeps temperature, water and salt steady without your ever thinking about it.',
+  description: 'You are a city of about thirty trillion cells, and nearly all of them need fuel, oxygen and a way to get rid of waste. Follow a red blood cell round the double loop of the circulation, a breath down to the air sacs, and a meal from plate to bloodstream. Then see how the body burns its fuel and how it keeps temperature, water and salt steady without your ever thinking about it.',
   outcomes: [
-    'Explain how cells, tissues, organs and systems fit together, and what every cell needs',
+    'Explain how cells, tissues, organs and systems fit together, and what cells need',
     'Trace blood through the heart and round both loops of the circulation, and explain pulse and blood pressure',
     'Say what the parts of blood do',
     'Explain how the lungs exchange gases and what controls breathing',
@@ -25,14 +25,14 @@ export default {
     {
       title: 'Built from cells',
       lessons: [
-        { id: 'cells-to-systems', title: 'Thirty Trillion Cells', summary: 'From one cell to a whole body: what cells need, and how organs team up to supply it.', minutes: 16 },
+        { id: 'cells-to-systems', title: 'Thirty Trillion Cells', summary: 'From one cell to a whole body: what cells need, and how organs team up to supply it.', minutes: 15 },
       ],
     },
     {
       title: 'The supply lines',
       lessons: [
         { id: 'heart-circulation', title: 'The Pump and the Loop', summary: 'One heart, two circuits: follow the blood, feel your pulse, and see what blood pressure measures.', minutes: 19 },
-        { id: 'blood', title: 'What Blood Carries', summary: 'Red cells, white cells, platelets and plasma: a delivery service, a defence force and a repair crew.', minutes: 15 },
+        { id: 'blood', title: 'What Blood Carries', summary: 'Red cells, white cells, platelets and plasma: a delivery service, a defence force and a repair crew.', minutes: 16 },
         { id: 'breathing', title: 'Every Breath', summary: 'Down the airway to hundreds of millions of air sacs, where oxygen is swapped for carbon dioxide.', minutes: 16 },
       ],
     },

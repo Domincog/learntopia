@@ -395,7 +395,8 @@ export default {
           700,000 in 1790 to nearly 4 million in 1860.
         - **Liverpool** landed the bales.
         - **Manchester** spun and wove them by steam.
-        - **India**, once the world's weaver, became a huge market. Machine-made cloth
+        - **India** had been the world's weaver. In the 1700s Britain banned its printed cloth
+          to protect British makers. Now India became a huge market, and machine-made cloth
           undersold its hand weavers.
       `,
       figure: {

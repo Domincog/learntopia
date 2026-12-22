@@ -417,7 +417,7 @@ export default {
       title: 'Inside a transformer layer',
       text: `
         - **Positional information.** In our unmasked grid, swapping the ends of “dog bites man” and “man bites dog” leaves the mix at “bites” unchanged. Information about position helps distinguish the two orders.
-        - **Query, key and value weights.** Learned transformations give each token a vector for asking (the query), one for matching (the key) and one to mix in (the value). A common rule divides the query–key dot product by the square root of the key length in coordinates. With four coordinates a score of 6 becomes 3 before softmax.
+        - **Query, key and value weights.** Learned transformations give each token three vectors: one for asking (the query), one for matching (the key) and one to mix in (the value).
         - **Normalisation** adjusts the scale of a token’s features.
         - **Feed-forward layers** apply a small network with a nonlinear step to each position.
 

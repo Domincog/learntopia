@@ -59,18 +59,19 @@ export default {
       id: 'debrief',
       type: 'choice',
       text: `
-        The word "${DRM.lure}" was never on the list, yet a large share of people remember it being there.
+        Another list from this kind of experiment: *door, glass, pane, shade, ledge, sill, curtain, frame, view*.
 
-        **What is the best explanation?**
+        Later, a careful listener is sure she heard a word that was **not** on it. **Which word is it most likely to be?**
       `,
       columns: 1,
       options: [
-        { text: 'Every word pointed to the same idea, and memory stored the idea more firmly than the exact words', correct: true },
-        { text: 'People who remember it were not paying attention', why: 'Careful, attentive readers do it too. Even people warned about the trick in advance still produce false memories of this kind, though fewer.' },
-        { text: 'The word was shown too briefly to notice', why: 'It was not shown at all. That is the point: the memory is of something that never happened.' },
+        { text: 'window', correct: true },
+        { text: 'pane', why: 'That one was on the list, so remembering it is no mistake.' },
+        { text: 'kettle', why: 'Nothing on the list points to a kettle, so nothing woke that idea.' },
+        { text: 'Any word at all: such slips are random', why: 'They are not random. They follow the meaning that the words on the list share.' },
       ],
       explain: `
-        The gist was stored, and the exact words were rebuilt from it. Attention is not the issue: even people warned about the trick in advance still produce false memories of this kind, though fewer.
+        **Window.** Every word on the list points to it, so memory keeps "something about a window" and rebuilds the word from that. It is not carelessness: even people warned about the trick in advance still produce false memories of this kind, though fewer.
       `,
     },
     {
@@ -79,7 +80,7 @@ export default {
       graded: false,
       title: 'The small workspace',
       text: `
-        Before anything can be stored it passes through **working memory**: what you are holding in mind right now. Find its size.
+        What you are holding in mind right now is in your **working memory**. Find its size.
 
         You will see rows of digits for a few seconds each. **Type each row back from memory.**
       `,
@@ -172,7 +173,7 @@ export default {
       explain: `
         About **${Math.round(speed('smashed'))} mph**: nine more, from one verb. The other verbs fell in between: collided ${speed('collided')}, bumped ${speed('bumped')}, hit ${speed('hit').toFixed(1)}.
 
-        Was it only the estimate that changed, or the memory? In a second experiment, students answered the speed question and were asked a week later, "Did you see any broken glass?" There was none in the film. ${pct(LOFTUS.glass.smashed, LOFTUS.glass.group)}% of the "smashed" group said yes, against ${pct(LOFTUS.glass.hit, LOFTUS.glass.group)}% of those asked about cars that "hit". The word had been built into the memory.
+        Was it only the estimate that changed, or the memory? In a second experiment, students answered the speed question and were asked a week later, "Did you see any broken glass?" There was none in the film. ${pct(LOFTUS.glass.smashed, LOFTUS.glass.group)}% of the "smashed" group said yes, against ${pct(LOFTUS.glass.hit, LOFTUS.glass.group)}% of those asked about cars that "hit". The word seems to have worked its way into the memory, though some of those answers may have been guesses that the word made more likely.
       `,
     },
     {
@@ -211,7 +212,9 @@ export default {
       explain: `
         **${pct(MALL.remembered, MALL.participants)}%**: ${MALL.remembered} of ${MALL.participants}. That is a very small study, and it was rightly criticised for it.
 
-        So it was repeated. A pre-registered version in ${MALL.repeatYear} with ${MALL.repeatN} people found ${MALL.repeatPct}%, and eight such studies pooled give about ${MALL.pooledPct}% of ${MALL.pooledN} people. How "full" these memories are is still argued over, but the core finding stands: a sizeable minority of people can come to remember, in detail, something that was only suggested to them.
+        So it was repeated. A pre-registered version in ${MALL.repeatYear} with ${MALL.repeatN} people found ${MALL.repeatPct}%, and eight such studies pooled give about ${MALL.pooledPct}% of ${MALL.pooledN} people.
+
+        How full these memories are is still argued over: a 2024 re-check of the 2023 study found that those counted as remembering recalled fewer than two of six suggested details on average, and some may have been recalling a real event. The safe conclusion is that suggestion can lead some people to say they remember something that did not happen.
       `,
     },
     {
@@ -223,7 +226,7 @@ export default {
 
         ${Object.values(MEMORY_EFFECTS).map((e) => `- **${e.name}**: ${e.what}.`).join('\n        ')}
 
-        The third is named after a camera flash. After the space shuttle *Challenger* exploded in 1986, ${FLASHBULB.first} students wrote down how they had heard. Two and a half years later ${FLASHBULB.retested} of them were asked again. Their new accounts scored about ${Math.round(FLASHBULB.accuracy)} out of ${FLASHBULB.outOf} for agreement with the first ones, and they were highly confident in them (Neisser and Harsch, ${FLASHBULB.year}).
+        The third is named after a camera flash: it feels as if the whole scene had been photographed at that moment. The next question puts that feeling to the test.
       `,
     },
     {
@@ -243,7 +246,7 @@ export default {
         { text: 'People lose both the details and their confidence at the same rate', why: 'The details fade and change like those of any memory. The confidence and vividness are what stay.' },
       ],
       explain: `
-        Checked against what people wrote at the time, such memories drift like any others: in one study, of the *Challenger* explosion in 1986, later accounts scored about ${Math.round(FLASHBULB.accuracy)} out of ${FLASHBULB.outOf} for agreement with the first ones, and their owners were highly confident in them (Neisser and Harsch, ${FLASHBULB.year}). A ${FLASHBULB.talaricoYear} study of memories of 11 September 2001 found the same pattern.
+        Checked against what people wrote at the time, such memories drift like any others. After the space shuttle *Challenger* exploded in 1986, ${FLASHBULB.first} students wrote down how they had heard. Two and a half years later ${FLASHBULB.retested} of them were asked again: their new accounts scored about ${Math.round(FLASHBULB.accuracy)} out of ${FLASHBULB.outOf} for agreement with the first ones, and they were highly confident in them (Neisser and Harsch, ${FLASHBULB.year}). A ${FLASHBULB.talaricoYear} study of memories of 11 September 2001 found the same pattern.
 
         Emotion makes a memory feel strong. It does not stop it being rebuilt.
       `,
@@ -379,7 +382,7 @@ export default {
         { text: 'Recalling a memory rebuilds it, and the rebuilt version can differ from the original', correct: true },
         { text: 'A memory can be vivid, detailed and confidently held, and still be wrong', correct: true },
         { text: 'Memory works like a video camera: everything is recorded, and the right method can play it back', why: 'Nothing like a complete recording exists to be played back. What is not rebuilt from traces and gist is simply gone.' },
-        { text: 'Some adults have a "photographic memory" that keeps whole pages like snapshots', why: 'No such case has stood up to testing in adults. People with astonishing memories turn out to use practised techniques, and are ordinary outside their speciality.' },
+        { text: 'Some adults have a "photographic memory" that keeps whole pages like snapshots', why: 'No such case has stood up to testing in adults. Memory champions rely on practised techniques. A few rare people can recall almost every day of their own lives, but even their memories are rebuilt and can be wrong.' },
         { text: 'Hypnosis reliably brings back accurate lost memories', why: 'Hypnosis makes people produce more "memories" and feel surer of them, but not more accurate ones.' },
       ],
       explain: `

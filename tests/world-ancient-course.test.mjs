@@ -557,7 +557,7 @@ test('guard: every generated step in the course is covered by this file', () => 
 // minimum distance the generator promises between markers.
 const MARKER_KEYS = {
   'peopling/find-places': { minKm: 2500, keys: [[/oldest known fossils/, 'jebel-irhoud'], [/part of Australia with the oldest known traces of people/, 'madjedbebe'], [/Beringia/, 'beringia'], [/French cave/, 'chauvet'], [/Indonesian island/, 'sulawesi'], [/settled by sailors from Borneo/, 'madagascar'], [/Hawaii/, 'hawaii'], [/Rapa Nui/, 'rapa-nui'], [/Aotearoa New Zealand/, 'aotearoa']] },
-  'farming/find-centres': { minKm: 2500, keys: [[/wheat and barley/, 'fertile-crescent'], [/rice/, 'yangtze-rice'], [/maize/, 'balsas'], [/potatoes/, 'titicaca'], [/bananas and sugar cane/, 'kuk-swamp'], [/sorghum and pearl millet/, 'sahel'], [/sunflowers/, 'eastern-woodlands']] },
+  'farming/find-centres': { minKm: 2500, keys: [[/wheat and barley/, 'fertile-crescent'], [/rice/, 'yangtze-rice'], [/maize/, 'balsas'], [/potatoes/, 'titicaca'], [/bananas and sugar cane/, 'kuk-swamp'], [/where pearl millet was/, 'sahel'], [/sunflowers/, 'eastern-woodlands']] },
   'persia-greece/find-greek': { minKm: 500, keys: [[/Marseille/, 'massalia'], [/Naples/, 'neapolis'], [/Sicily/, 'syracuse'], [/strait between Europe and Asia/, 'byzantion'], [/coast of Africa/, 'cyrene'], [/\*\*Athens\*\*/, 'athens']] },
   'rome-han/find-cities': { minKm: 1300, keys: [[/\*\*Rome\*\*/, 'rome'], [/Antioch/, 'antioch'], [/Merv/, 'merv'], [/Dunhuang/, 'dunhuang'], [/Chang'an/, 'changan'], [/Pataliputra/, 'pataliputra'], [/Meroë/, 'meroe'], [/Aksum/, 'aksum']] },
   'beliefs/where-began': { minKm: 1000, keys: [[/Socrates, Plato and Aristotle/, 'athens'], [/Jerusalem/, 'jerusalem'], [/Armenia/, 'etchmiadzin'], [/Aksum/, 'aksum'], [/Ganges/, 'sarnath'], [/Confucius/, 'qufu']] },
@@ -1159,6 +1159,6 @@ test('reviewer: the word for five, and what memory could and could not do', () =
   // writing was needed for exact detail in bulk, across distance and time; trained memory carried long texts and skills
   const mem = one('writing', 'memory-vs-writing');
   assert.match(flat(mem.text), /really needed writing/);
-  for (const o of mem.options) assert.equal(!!o.correct, /agreement|exact message|debts/.test(o.text), o.text);
+  for (const o of mem.options) assert.equal(!!o.correct, /agreement|messenger|debts/.test(o.text), o.text);
   for (const o of mem.options) if (!o.correct) assert.ok(o.why && o.why.length > 40, 'each wrong option explains what memory could do');
 });

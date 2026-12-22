@@ -80,9 +80,9 @@ export default {
       id: 'read-the-bars',
       type: 'choice',
       text: `
-        Compare “dog” with two other possible next words after “the”.
+        Look at the possible next words after “the”. Treat “mat” and “rug” as a pair: picking either one counts.
 
-        **How likely is the model to pick “mat” or “rug” compared with “dog”?**
+        **How likely is the pair, compared with “dog”?**
       `,
       figure: catModel({
         static: true,
@@ -129,8 +129,8 @@ export default {
             [100 / 3, 'The three words are not equally likely: the counts differ.'],
             ...(answer === 50 ? [] : [[100 - answer, `That is the chance of anything *except* “${set.nexts[which]}”.`]]),
           ],
-          hints: [`How many of the ${total} times is “${set.word}” followed by “${set.nexts[which]}”?`, `${counts[which]} out of ${total}: divide ${counts[which]} by ${total}, then multiply by 100.`],
-          explain: `${counts[which]} ÷ ${total} = ${counts[which] / total}, and times 100 that is ${answer}%.`,
+          hints: [`How many of the ${total} times is “${set.word}” followed by “${set.nexts[which]}”?`, `All ${total} times together make 100%, so each time is worth 100 ÷ ${total} = ${100 / total}%. Now count ${counts[which]} of them.`],
+          explain: `${counts[which]} ÷ ${total} = ${counts[which] / total}, and times 100 that is ${answer}%. A quick way by hand: each of the ${total} times is worth ${100 / total}%, and ${counts[which]} × ${100 / total} = ${answer}.`,
         };
       },
     },
@@ -343,13 +343,13 @@ export default {
         A common first stage, **pretraining**, uses text as a source of prediction problems.
 
         :::example One prediction in “Thank you very much”
-        1. Give the model “Thank you very”. Keep the next token hidden. Suppose that token is “ much”, including the space.
+        1. Give the model “Thank you very”. Keep the next token hidden: “ much”, including the space.
         2. The model assigns probabilities to the next token. Say “ much” gets 20%.
         3. Score the prediction using the probability of the token that really followed. Giving it 20% incurs more loss, or training error, than giving it 80%.
         4. Average the losses for many predictions. Use gradient descent to update the network’s weights.
         :::
 
-        An update aims to lower the average loss. Individual predictions can get worse. This task rewards predicting the recorded text, even if it contains a factual mistake.
+        This task rewards predicting the recorded text, even if it contains a factual mistake.
 
         During ordinary generation the model uses its trained weights to choose a token, adds it to the context and predicts again. It may produce a new sentence or repeat one it memorised.
       `,
@@ -369,6 +369,8 @@ export default {
       labels: ['First', 'Last'],
       explain: `
         The training text supplies the target tokens. Predictions let us measure loss. The loss lets us calculate slopes for the update.
+
+        To turn such a model into a chatbot, developers often train it further on example conversations and on people’s ratings of its replies.
 
         When the trained network generates a reply, it has no answer key for the rest of your conversation. It can choose a new token without updating the weights.
       `,

@@ -119,15 +119,18 @@ export default {
       review: true,
       gen: (rng) => {
         if (rng.bool(0.55)) {
+          const [hit, of] = rng.pick([[1, 4], [2, 5], [4, 5]]);
+          // The chance of success is a/b, so the expected wait is b/a.
           const scene = rng.pick([
-            { m: rng.pick([4, 8, 10, 12, 20, 25]), text: (m) => `A claw machine grabs a prize on **1 try in ${m}**, and every try is independent of the others.`, what: 'tries', p: (m) => rawFrac(1, m) },
-            { m: rng.pick([10, 20, 50]), text: (m) => `Each pack of trading cards contains a rare card with probability **${num(1 / m)}**, independently of the other packs.`, what: 'packs', p: (m) => num(1 / m) },
-            { m: rng.pick([1.25, 2.5, 4]), text: (m) => `A basketball player scores each free throw with probability **${num(1 / m)}**, independently of her other throws.`, what: 'throws', p: (m) => num(1 / m) },
+            { a: 1, b: rng.pick([4, 8, 10, 12, 20, 25]), text: (a, b) => `A claw machine grabs a prize on **1 try in ${b}**, and every try is independent of the others.`, what: 'tries', first: 'the first prize' },
+            { a: 1, b: rng.pick([10, 20, 50]), text: (a, b) => `Each pack of trading cards contains a rare card with probability **${num(a / b)}**, independently of the other packs.`, what: 'packs', first: 'the first rare card' },
+            { a: hit, b: of, text: (a, b) => `A basketball player scores each free throw with probability $${rawFrac(a, b)}$, independently of her other throws.`, what: 'throws', first: 'her first score' },
           ]);
-          const m = scene.m;
-          const first = scene.what === 'tries' ? 'the first prize' : scene.what === 'packs' ? 'the first rare card' : 'her first score';
+          const { a, b } = scene;
+          const m = b / a;
+          const packs = scene.what === 'packs';
           return {
-            text: `${scene.text(m)}\n\n**On average, how many ${scene.what} does it take to get ${first}?** Count the successful one too.`,
+            text: `${scene.text(a, b)}\n\n**On average, how many ${scene.what} does it take to get ${scene.first}?** Count the successful one too.${scene.what === 'throws' ? ' A fraction is fine.' : ''}`,
             answer: m,
             unit: scene.what,
             wrong: slips(m, [
@@ -135,8 +138,11 @@ export default {
               [m / 2, 'The average wait is not half-way. A few very long waits pull the average up to 1 divided by the probability.'],
               [m - 1, 'Count the successful try as well.'],
             ]),
-            hints: [r`The expected wait is $\dfrac{1}{p}$, where $p$ is the probability of success on one try.`],
-            explain: r`$\dfrac{1}{p} = 1 \div ${scene.p(m)} = ${num(m)}$ ${scene.what}, on average.`,
+            hints: [
+              r`The expected wait is $\dfrac{1}{p}$, where $p$ is the probability of success on one try.`,
+              `${packs ? `Write ${num(a / b)} as a fraction first. ` : ''}To divide 1 by a fraction, turn the fraction upside down.`,
+            ],
+            explain: r`${packs ? `$${num(a / b)} = ${rawFrac(a, b)}$, so ` : ''}$\dfrac{1}{p} = 1 \div ${rawFrac(a, b)} = ${a > 1 ? `${rawFrac(b, a)} = ` : ''}${num(m)}$ ${scene.what}, on average.`,
           };
         }
         const m = rng.pick([2, 3, 4, 5]);
@@ -283,6 +289,7 @@ export default {
             likely to be any of the ${n}, independently of the other packs. You already have **${have} different stickers**.
 
             **On average, how many packs must you open to get a sticker you do not have yet?**
+            You can give a whole number, a fraction or a decimal.
           `,
           answer,
           unit: 'packs',
@@ -366,7 +373,8 @@ export default {
         :::example
         Three friends each pick one of **4 ice-cream flavours** at random, independently.
 
-        - All different: $\dfrac{4}{4} \times \dfrac{3}{4} \times \dfrac{2}{4} = \dfrac{24}{64} = \dfrac{3}{8}$
+        - All different: $\dfrac{4}{4} \times \dfrac{3}{4} \times \dfrac{2}{4}$
+        - The first factor is 1, so leave it out: $\mathord{\dfrac{3}{4} \times \dfrac{2}{4} = \dfrac{6}{16} = \dfrac{3}{8}}$
         - At least two the same: $1 - \dfrac{3}{8} = \dfrac{5}{8}$
         :::
 
@@ -386,12 +394,16 @@ export default {
           { m: 12, text: (k) => `**${k} people** are chosen at random. Assume each is equally likely to have been born in any of the 12 months, independently of the others.`, same: 'were born in the same month', pick: 'month' },
         ]);
         const m = scene.m;
-        const k = rng.pick([2, 3, 4]);
+        // Four picks only where the products stay short enough for paper.
+        const k = rng.pick([5, 6, 10].includes(m) ? [2, 3, 4] : [2, 3]);
         let top = 1;
         for (let i = 0; i < k; i++) top *= m - i;
         const den = Math.pow(m, k);
         const answer = 1 - top / den;
-        const factors = Array.from({ length: k }, (_, i) => rawFrac(m - i, m)).join(' \\times ');
+        const factors = Array.from({ length: k }, (_, i) => rawFrac(m - i, m));
+        // The first factor is m/m = 1: the worked solution leaves it out.
+        const t = top / m;
+        const d = den / m;
         return {
           text: `${scene.text(k, m)}\n\n**What is the probability that at least two of them ${scene.same}?** ${PROB_HOW}`,
           answer: `${den - top}/${den}`,
@@ -405,11 +417,12 @@ export default {
           feedback: probFeedback(answer),
           hints: [
             `The opposite of "at least two the same" is "all ${k} different". Find that chance first.`,
-            r`All different: $${factors}$. Each new ${scene.pick} must avoid the ones already taken.`,
+            r`All different: $${factors.join(' \\times ')}$. The first factor is 1, so you can leave it out. Each new ${scene.pick} must avoid the ones already taken.`,
           ],
           explain: r`
-            All different: $${factors} = ${fracChain(top, den)}$. So the chance of at least one match is
-            $1 - ${rawFrac(top, den)} = ${fracChain(den - top, den)} ${eqDec(answer)}$.
+            All different, leaving out the first factor, which is 1:
+            $${k > 2 ? `${factors.slice(1).join(' \\times ')} = ` : ''}${fracChain(t, d)}$.
+            So the chance of at least one match is $1 - ${rawFrac(t, d)} = ${fracChain(d - t, d)} ${eqDec(answer)}$.
           `,
         };
       },

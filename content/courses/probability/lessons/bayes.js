@@ -240,8 +240,7 @@ export default {
 
         The test flags a person with the illness ten times as often as a
         person without it in **both** groups. What changed was the
-        starting mix. The **base rate** is the share with the illness
-        before the test.
+        **base rate**, the starting mix.
 
         A second result can help if it gives fresh information.
         Reading the same report twice tells us nothing new.

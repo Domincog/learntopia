@@ -88,9 +88,11 @@ export const PAY_WORDS = [
   { country: 'Australia', tax: 'Income tax, "PAYG withholding"', social: 'Medicare levy', pension: 'Superannuation ("super")' },
 ];
 
-// [S] A real cliff. UK, tax year 2026-27: the tax-free Personal Allowance (12,570 pounds) is withdrawn
+// [S] A real taper, and a real cliff at the same line. UK, tax year 2026-27: the tax-free Personal Allowance (12,570 pounds) is withdrawn
 // by 1 pound for every 2 pounds of income above 100,000, so income between 100,000 and 125,140 pounds
 // is in effect taxed at about 60%. Sources: HMRC rates; widely reported (MoneyWeek, Rathbones 2026).
+// The cliff: gov.uk/check-eligible-free-childcare-if-youre-working, not eligible if expected adjusted net
+// income is over 100,000 pounds.
 export const UK_TAPER = { from: 100000, to: 125140, effectivePct: 60, year: '2026-27' };
 
 /* ----------------------------------------------------------- 2 · budgeting */

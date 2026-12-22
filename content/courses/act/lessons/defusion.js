@@ -3,7 +3,7 @@
 // Driving question: what can a person do with a thought, other than obey it, argue with it or push it away?
 // Two things to try (the arm, and the word "milk") are optional, neutral, done in the head or aloud, and
 // never recorded. Every study named here has a row in ../helpers-idea.js (STUDIES).
-import { NOOR, PROCESSES } from '../helpers.js';
+import { crisisPointers, NOOR, PROCESSES } from '../helpers.js';
 import {
   cite, FACTS, OPTIONAL, MILD, NOT_THE_PLACE, PEOPLE, MILK_WIDGET, stepBackFigure,
   FUSION_CASES, FUSION_WHY, TECHNIQUES, THOUGHT_BUCKETS, THOUGHT_SETS, THOUGHT_WHY, MISUSE_BUCKETS, MISUSE_ITEMS,
@@ -127,15 +127,17 @@ export default {
       type: 'choice',
       columns: 1,
       text: `
-        **What does the arm demonstration show?**
+        Mei stands up to sing her solo. Her mind says: *"I can't do this."*
+
+        **Going by the arm demonstration, what is possible?**
       `,
       options: [
-        { text: 'A thought can be present without deciding what the body does', correct: true },
-        { text: 'Thoughts are usually false', why: 'This thought happened to be false, and that is not the point. The point is that the arm went up while the thought was running.' },
-        { text: 'A thought has to be removed before a person can act against it', why: 'The thought was not removed. It was still being said while the arm went up.' },
-        { text: 'Thinking something often enough makes it come true', why: 'The demonstration shows the reverse: the thought was repeated, and the arm did the opposite.' },
+        { text: 'The thought can go on running while she opens her mouth and sings', correct: true },
+        { text: 'She has to stop the thought before she can sing', why: 'The arm went up while the thought was still being said. The thought did not have to stop first.' },
+        { text: 'The thought is false, so she will sing well', why: 'The demonstration does not say how well the singing will go. It shows only that a thought does not control the body.' },
+        { text: 'If the thought is repeated often enough, her voice will not work', why: 'The demonstration shows the reverse: the thought was repeated, and the arm still moved.' },
       ],
-      explain: 'The thought and the action came apart. Noor\'s "If I speak, I\'ll sound stupid" can be running while her mouth opens. That is harder than the arm, because her thought feels true, which is why stepping back is a skill and not a trick.',
+      explain: 'In the demonstration the thought and the action came apart, and they can for Mei too. Noor\'s "If I speak, I\'ll sound stupid" can be running while her mouth opens. That is harder than the arm, because her thought feels true, which is why stepping back is a skill and not a trick.',
     },
     {
       id: 'teach-techniques',
@@ -170,11 +172,11 @@ export default {
       text: `
         One technique rests on a very old observation: **word repetition**. More than a century ago the psychologist Edward Titchener described how a word said aloud over and over soon loses its meaning and becomes a mere sound.
 
-        In 2004 a small study tested it (${cite('masuda2004')}). **${M.students === 8 ? 'Eight' : M.students}** female students each chose two negative thoughts about herself and cut each down to one word. After a practice with the word "milk", each said one of her words aloud, as fast as she could, for **${M.seconds} seconds**. Before and after, she rated how uncomfortable the thought was and how much she believed it, from 0 to ${M.scaleTop}.
+        In 2004 a small study tested it (${cite('masuda2004')}). **${M.students === 8 ? 'Eight' : M.students}** female students each cut two negative thoughts about herself down to one word each. One word she said aloud, as fast as she could, for **${M.seconds} seconds**. The other thought got a comparison task, such as reading about something else. Before and after, she rated how uncomfortable each thought was and how much she believed it.
 
-        For all eight, both ratings were lower after repetition than after a comparison task: reading about something else, or trying to control the thought (by arguing with it, thinking positively, or a breathing exercise).
+        For all eight, both ratings were lower after repetition than after the comparison task.
 
-        **How far to trust it.** Eight students, rating themselves, with one of ACT's developers among the researchers. The authors wrote that this does not show the technique helps in therapy. A 2012 review by ACT researchers pooled ${FACTS.levin.studies} laboratory studies of ACT's separate skills, and found that stepping back did better than inactive comparison tasks, in short tests.
+        **How far to trust it.** Eight students, rating themselves, with one of ACT's developers among the researchers. The authors wrote that this does not show the technique helps in therapy.
       `,
     },
     {
@@ -213,15 +215,19 @@ export default {
       tone: 'sober',
       title: 'What stepping back is not',
       text: `
-        This skill is easy to misuse. It is **not**:
+        Stepping back is **not**:
 
-        - **arguing with the thought.** Checking a thought against the evidence is a legitimate method, and the heart of classic CBT. ACT's point is only that an argument can turn into another struggle.
+        - **arguing with the thought.** Checking a thought against the evidence is a legitimate method, and the heart of classic CBT. It is a different one.
         - **mocking yourself.** A silly voice is aimed at the words, never at the person having them.
         - **pretending the thought is false.** It may be true. Stepping back does not rule on that.
         - **a way to get rid of thoughts.** Used to make a thought go away, it has become avoidance again.
         - **for a thought you need to act on.** "The pan is on fire." "This person is hurting me." Those call for action, not distance.
 
         The test is workability: **is this thought helpful to act on, here, now?**
+
+        :::note If a thought is about harming yourself
+        Do not handle it alone. Tell someone you trust, or call your local emergency number or a crisis line. Help works, and with support most people come through. ${crisisPointers()}.
+        :::
       `,
     },
     {

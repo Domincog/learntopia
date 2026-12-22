@@ -207,8 +207,8 @@ export default {
         - **Everyday languages.** Print rewarded writing in the languages
           people spoke, not only in Latin, and a bestseller could fix how a
           language was written. Martin Luther's Bible did that for German.
-          William Tyndale's New Testament, for which he was executed, did
-          much the same for English.
+          William Tyndale, later executed as a heretic, did much the same
+          for English with his New Testament.
         - **Identical copies.** Scholars in different cities could work from
           the same page. Erasmus of Rotterdam published a corrected Greek New
           Testament for all of Europe at once.

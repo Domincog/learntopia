@@ -183,8 +183,6 @@ test('every figure has an alt text, and every widget type used is one that exist
 const FACTS = {
   // US Census Bureau, Annual Retail Trade Survey: gross margin as a percentage of sales, 2022
   retail: { year: 2022, all: 31.1, 'Grocery stores': 28.0, 'Clothing stores': 50.6, 'Furniture stores': 51.0, 'Electronics and appliance stores': 29.4 },
-  // US Census Bureau, Annual Wholesale Trade Survey: gross margin as a percentage of sales, merchant wholesalers, 2022
-  wholesale: { year: 2022, all: 20.3, Groceries: 16.2, 'Clothing and cloth': 43.7 },
   // JPMorgan Chase Institute, "Cash is King: Flows, Balances, and Buffer Days", September 2016
   buffer: { published: 2016, dataYear: 2015, businesses: 597000, medianDays: 27, quarterBelowDays: 13 },
 };
@@ -194,27 +192,20 @@ test('fact tables: the helper agrees with a second copy typed from the sources',
   assert.equal(H.RETAIL_MARGINS.country, 'United States');
   assert.equal(H.RETAIL_MARGINS.all, FACTS.retail.all);
   for (const row of H.RETAIL_MARGINS.rows) assert.equal(row.pct, FACTS.retail[row.kind], row.kind);
-  assert.equal(H.WHOLESALE_MARGINS.year, FACTS.wholesale.year);
-  assert.equal(H.WHOLESALE_MARGINS.all, FACTS.wholesale.all);
-  for (const row of H.WHOLESALE_MARGINS.rows) assert.equal(row.pct, FACTS.wholesale[row.kind], row.kind);
   for (const key of Object.keys(FACTS.buffer)) assert.equal(H.CASH_BUFFER[key], FACTS.buffer[key], key);
   assert.equal(H.CASH_BUFFER.country, 'United States');
-  for (const t of [H.RETAIL_MARGINS, H.WHOLESALE_MARGINS, H.CASH_BUFFER]) assert.ok(t.source.length > 10, 'each table names its source');
+  for (const t of [H.RETAIL_MARGINS, H.CASH_BUFFER]) assert.ok(t.source.length > 10, 'each table names its source');
 });
 
 test('fact screens: the lessons state those figures, with country, year and source', () => {
   const shops = flat(raw('price-and-margin', 'teach-through-others').text);
   assert.match(shops, /United States, 2022/);
-  assert.match(shops, /US Census Bureau, Annual Retail Trade Survey and Annual Wholesale Trade Survey, 2022/);
+  assert.match(shops, /US Census Bureau, Annual Retail Trade Survey, 2022/);
   assert.match(shops, /Grocery stores \| \\\$28 \|/);
   assert.match(shops, /Clothing stores \| \\\$51 \|/);
-  assert.match(shops, /Distributors of groceries \| \\\$16 \|/);
-  assert.match(shops, /Distributors of clothing and cloth \| \\\$44 \|/);
   assert.match(shops, /examples, not rules/);
   assert.equal(Math.round(FACTS.retail['Grocery stores']), 28);
   assert.equal(Math.round(FACTS.retail['Clothing stores']), 51);
-  assert.equal(Math.round(FACTS.wholesale.Groceries), 16);
-  assert.equal(Math.round(FACTS.wholesale['Clothing and cloth']), 44);
 
   const buffer = flat(raw('cash', 'teach-runway').text);
   assert.match(buffer, /597,000 small businesses in the United States \(JPMorgan Chase Institute, 2016, from bank accounts in 2015\)/);
@@ -263,7 +254,7 @@ test('lesson 4, worked sums: the jar, the two percentages, the conversions, the 
   const jar = flat(raw('price-and-margin', 'teach-contribution').text);
   assert.equal(600 - 250, 350);
   assert.match(jar, /\\\$6 − \\\$2\.50 = \*\*\\\$3\.50\*\*/);
-  assert.match(jar, /\*\*gross profit\*\* per unit/);
+  assert.match(jar, /\*\*contribution per unit\*\*/);
 
   // a shirt that costs 8 and sells for 10: the gap is 25 hundredths of the cost and 20 hundredths of the price
   const two = flat(raw('price-and-margin', 'teach-two-ways').text);
@@ -271,7 +262,9 @@ test('lesson 4, worked sums: the jar, the two percentages, the conversions, the 
   assert.equal(2 * 100, 20 * 10);
   assert.match(two, /\\\$2 ÷ \\\$8 = 0\.25, and 0\.25 × 100 = \*\*25%\*\*/);
   assert.match(two, /\\\$2 ÷ \\\$10 = 0\.20, and 0\.20 × 100 = \*\*20%\*\*/);
-  assert.match(two, /6 ÷ 4 = 1\.5, and 1\.5 × 100 = 150%/);
+  assert.match(two, /When the gap is bigger than the cost, the markup passes 100%\. The margin is always the smaller number/);
+  // the worked example's own pair is not asked again
+  for (const c of H.MARKUP_CASES) assert.ok(!c.pairs.some(([cost, price]) => cost === 8 && price === 10));
 
   // the table of pairs, each checked on goods that cost 300 (not the 100 of the lesson)
   const convert = flat(raw('price-and-margin', 'teach-convert').text);
@@ -313,12 +306,9 @@ test('lesson 4, worked sums: the jar, the two percentages, the conversions, the 
   assert.equal(2000 - 1200, 800);
   assert.equal(2000 - (2000 * 15) / 100 - 1200, 500);
   assert.equal(2000 / 2 - 800, 200);
-  assert.equal(1000 - (1000 * 20) / 100, 800);
   assert.match(routes, /contribution \*\*\\\$8\*\*/);
   assert.match(routes, /20 × 15 ÷ 100 = \\\$3\. She receives \\\$17\. Costs \\\$12: contribution \*\*\\\$5\*\*/);
   assert.match(routes, /the wholesale price, \\\$10\. No postage, so her cost is \\\$8: contribution \*\*\\\$2\*\*/);
-  assert.match(routes, /keeping 20% of that \\\$10, would leave her \\\$8: exactly her cost/);
-  assert.match(routes, /collected for the government\. It is not revenue/);
 });
 
 test('lesson 5, worked sums: the count, the rule, rounding up, pay, hours and the other job', () => {
@@ -712,7 +702,7 @@ test('price-and-margin/discount-explore: only the 30% cut needs four times the s
   assert.match(flat(step.explain), /At 40% off, the price would be \\\$12/);
 });
 
-test('break-even/chart-profit: only 350 cups give a profit of exactly 100', () => {
+test('break-even/chart-profit: only 400 cups give a profit of exactly 200', () => {
   const step = raw('break-even', 'chart-profit');
   const w = step.widget;
   const accepted = [];
@@ -722,10 +712,13 @@ test('break-even/chart-profit: only 350 cups give a profit of exactly 100', () =
     assert.equal(state.profit, profit);
     const res = step.check(state);
     if (res === true) accepted.push(sold); else assert.equal(typeof res, 'string');
-    assert.equal(res === true, profit === 100);
+    assert.equal(res === true, profit === 200);
   }
-  assert.deepEqual(accepted, [350]);
-  assert.deepEqual(step.solution, { sold: 350 });
+  assert.deepEqual(accepted, [400]);
+  assert.deepEqual(step.solution, { sold: 400 });
+  assert.match(flat(step.explain), /100 × \\\$2 = \\\$200/);
+  // the answer is not a row of the table that opens the lesson
+  assert.ok(!flat(raw('break-even', 'teach-count').text).includes('| 400 |'));
 });
 
 test('break-even/what-moves: of all single changes within 10%, only the price at its top is accepted', () => {
@@ -878,8 +871,6 @@ test('care: money is written for any country, and no dash is used as punctuation
     assert.ok(!/[£€¥₹]|\bUSD\b|\bdollars? \(US\)/.test(t), `${id}: a real currency in: ${t.slice(0, 160)}`);
     assert.ok(!/\b(IRS|HMRC|LLC|Ltd|401\(k\)|Inc\.)/.test(t), `${id}: one country's system in: ${t.slice(0, 160)}`);
   }
-  // the tax on sales is named with its three common names, as one sentence, and not computed here
-  assert.match(flat(raw('price-and-margin', 'teach-routes').text), /sales tax, VAT or GST, depending on the country/);
 });
 
 test('care: the model\'s limits and the "not a verdict" notes are said in the lessons', () => {

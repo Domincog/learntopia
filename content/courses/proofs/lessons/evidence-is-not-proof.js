@@ -435,13 +435,13 @@ export default {
             For $n = 1, 2, 3, 4$ it gives ${row.join(', ')}.
 
             Do not test it number by number. Think about how it is built:
-            **what is the smallest whole number $n$, from 1 upwards, for which all three terms, $n^2$, $n$ and $${p}$, are multiples of ${p}$?**
+            **what is the smallest whole number $n$, from 1 upwards, for which all three terms, $n^2$, $n$ and $${p}$, are multiples of ${p}?**
           `,
           answer: p,
           prefix: '$n =$',
           wrong: [
             [1, r`For $n = 1$ the terms are 1, 1 and ${p}. Only the last is a multiple of ${p}.`],
-            [p + 1, r`For $n = ${p + 1}$ the value is $${p} \times ${p + 2}$, so the formula does fail there. But $n^2$ and $n$ are not multiples of ${p}$, and a smaller $n$ already fails.`],
+            [p + 1, r`For $n = ${p + 1}$ the value is $${p} \times ${p + 2}$, so the formula does fail there. But $n^2$ and $n$ are not multiples of ${p}, and a smaller $n$ already fails.`],
             [2 * p, r`That works, but it is not the smallest: try $n = ${p}$ itself.`],
           ],
           hints: [

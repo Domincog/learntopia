@@ -185,8 +185,8 @@ export default {
         const story = rng.pick([
           { thing: 'logo', needs: 'ink', sizes: [[2, 3], [3, 6], [4, 10]], unit: 'cm' },
           { thing: 'sticker', needs: 'vinyl', sizes: [[4, 12], [5, 20], [6, 30]], unit: 'cm' },
-          { thing: 'photo', needs: 'photo paper', sizes: [[10, 80], [12, 96], [15, 150]], unit: 'cm' },
-          { thing: 'stencil', needs: 'card', sizes: [[8, 40], [10, 60], [20, 240]], unit: 'cm' },
+          { thing: 'photo', needs: 'photo paper', sizes: [[10, 80], [12, 100], [15, 200]], unit: 'cm' },
+          { thing: 'stencil', needs: 'card', sizes: [[8, 40], [10, 60], [20, 200]], unit: 'cm' },
         ]);
         const [w, area] = rng.pick(story.sizes);
         return {
@@ -263,12 +263,10 @@ export default {
       type: 'numeric',
       title: 'Measure a tree without climbing it',
       gen: (rng) => {
-        const pole = rng.pick([1, 2, 3]);
-        const ratio = rng.pick([0.5, 1.5, 2]);         // shadow length ÷ height at this time of day
+        const [pole, poleShadow] = rng.pick([[1, 2], [2, 1], [2, 3], [2, 4], [3, 2], [3, 4], [3, 6]]);
         const times = rng.pick([3, 4, 5, 6]);          // how many times taller the tree is
         const tree = pole * times;
-        const poleShadow = pole * ratio;
-        const treeShadow = tree * ratio;
+        const treeShadow = poleShadow * times;
         return {
           text: `
             On a sunny day, a ${pole} m pole casts a shadow ${num(poleShadow)} m long.
@@ -447,7 +445,7 @@ export default {
         const story = rng.pick([
           { maker: 'A sculptor', small: 'model', big: 'statue', cover: 'paint needed to cover it', fill: 'weight (it is made of the same stone)' },
           { maker: 'A baker', small: 'test cake', big: 'showpiece cake', cover: 'icing needed to cover it', fill: 'weight (it is the same recipe)' },
-          { maker: 'A toy company', small: 'toy building brick', big: 'display brick', cover: 'paint needed to cover it', fill: 'amount of plastic in it (it is solid)' },
+          { maker: 'A toy company', small: 'toy building brick', big: 'display brick', cover: 'paint needed to cover it', fill: 'weight (both bricks are solid plastic)' },
         ]);
         return {
           text: `${story.maker} makes a ${story.big} with exactly the same shape as a ${story.small}, but **${k} times as tall**. Compared with the ${story.small}:`,

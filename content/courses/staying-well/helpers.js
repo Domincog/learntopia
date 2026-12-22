@@ -121,14 +121,17 @@ export const MEASLES = {
   target: 95,                         // % coverage with two doses that WHO asks for
   pneumoniaOneIn: 20,                 // children with measles
   encephalitisOneIn: 1000,            // swelling of the brain
-  deathsPerThousand: [1, 3],
+  deathsPerThousand: [1, 3],          // children with measles, where health care is good (CDC)
+  world2024: { deaths: 95000, infections: 11000000 },   // all ages, worldwide (WHO, 28 November 2025): close to 1 in 100
   febrileSeizureOneIn: 3000,          // after a dose of MMR: about 1 in 3,000 to 4,000
   severeAllergyOneIn: 1000000,        // any vaccine: about 1.3 per million doses (McNeil et al., J Allergy Clin Immunol 2016)
 };
 
 // The 1998 claim of a link between MMR and autism, and what followed (The Lancet retraction, 2 February 2010;
 // UK General Medical Council, May 2010; Hviid et al., Annals of Internal Medicine 2019).
-export const AUTISM_CLAIM = { year: 1998, children: 12, retracted: 2010, danishChildren: 657461, danishYear: 2019 };
+// In November 2025 the CDC page "Autism and Vaccines" was rewritten; WHO's Global Advisory Committee on Vaccine Safety
+// reviewed 31 studies from 2010-2025 and reaffirmed that vaccines do not cause autism (statement of 11 December 2025).
+export const AUTISM_CLAIM = { year: 1998, children: 12, retracted: 2010, danishChildren: 657461, danishYear: 2019, cdcChange: 2025 };
 
 // Kinds of vaccine with familiar examples (WHO, "Vaccines and immunization: what is vaccination?"; CDC).
 export const VACCINE_TYPES = [

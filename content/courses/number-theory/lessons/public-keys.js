@@ -67,8 +67,8 @@ export default {
         Say the message is the number 13. To lock it with the public key, raise it to the power 3 and keep the remainder mod 33.
 
         :::example Lock 13
-        - $13^3 = 13 \times 13 \times 13 = 2197$
-        - $2197 = 66 \times 33 + 19$
+        - $13 \times 13 = 169 = 5 \times 33 + 4$, so keep 4
+        - $4 \times 13 = 52 = 1 \times 33 + 19$, so keep 19
         - so $13^3 \bmod 33 = 19$
 
         The locked message is **19**. That is what gets sent.
@@ -85,6 +85,9 @@ export default {
         const m = rng.pick([2, 4, 5, 6, 7, 8, 9]);
         const cube = m * m * m;
         const answer = cube % N;
+        const square = (m * m) % N;
+        const product = square * m;
+        const reduced = m * m >= N;
         return {
           text: r`
             Your message is the number **${m}**. Lock it with the public key:
@@ -97,8 +100,8 @@ export default {
             [(m * 3) % N, r`That is ${m} times 3. Locking means ${m} *to the power* 3.`],
             [powMod(m, D, N), r`That uses the private power 7. Locking uses the public power 3.`],
           ].filter(([v], i, all) => v !== answer && all.findIndex(([u]) => u === v) === i),
-          hints: [r`$${m}^3 = ${cube}$. What is left after taking away as many 33s as you can?`],
-          explain: r`$${m}^3 = ${cube} = ${Math.floor(cube / N)} \times 33 + ${answer}$, so the locked message is **${answer}**. Anyone could have done that. Undoing it is another matter.`,
+          hints: [r`Multiply and reduce, one step at a time: $${m} \times ${m} = ${m * m}$, which ${reduced ? `leaves ${square}` : 'is under 33, so keep it'}. Multiply by ${m} once more, and reduce if you need to.`],
+          explain: r`$${m} \times ${m} = ${m * m}$ ${reduced ? `leaves ${square}` : 'is under 33'}, and $${square} \times ${m} = ${product}$ ${product >= N ? `leaves ${answer}` : 'is under 33 too'}. So the locked message is **${answer}**. Anyone could have done that. Undoing it is another matter.`,
         };
       },
     },
@@ -132,36 +135,42 @@ export default {
       type: 'numeric',
       review: true,
       gen: (rng) => {
-        // Avoid the worked pairs, fixed points and messages where either power works.
-        const c = rng.pick([3, 4, 5, 6, 7, 8, 9, 13, 14, 15, 16, 18, 20, 24, 25, 26]);
+        // Two short multiplications each, no fixed points, and no answer that is already printed in the question.
+        const c = rng.pick([2, 6, 8, 14, 18, 24, 26, 30]);
         const square = (c * c) % N;
         const fourth = (square * square) % N;
-        const sixth = (fourth * square) % N;
+        const first = fourth * square;
+        const sixth = first % N;
         const answer = powMod(c, D, N);
         return {
-          text: `
+          text: r`
             Your public key in the toy code has clock size 33 and power 3.
             Your private power is 7. You receive the locked number **${c}**.
+            To unlock it, work out $${c}^7 \bmod 33$.
+
+            The squaring is done for you: on the 33-clock, $${c}^2$ gives ${square} and $${c}^4$ gives ${fourth}.
+            Since $7 = 4 + 2 + 1$, multiply those two results, then multiply by ${c} once more.
+            Reduce after each multiplication.
 
             What was the **original message**?
           `,
           answer,
           wrong: [
-            [powMod(c, E, N), 'That locks the number a second time. Which power undoes the first lock?'],
-            [c, 'That is what was sent. Locking that number again would change it.'],
+            [powMod(c, E, N), 'That locks the number a second time. Unlocking uses the private power 7.'],
+            [c, 'That is the locked number you received. Unlocking it gives a different number.'],
+            [sixth, r`That is $${c}^6 \bmod 33$. Multiply by ${c} once more and reduce.`],
           ],
           hints: [
-            r`Find $${c}^7 \bmod 33$. Start with the square and the fourth power.`,
-            r`On this clock the square gives ${square} and the fourth power gives ${fourth}. Use $7 = 4 + 2 + 1$.`,
+            first < N
+              ? r`Start with $${fourth} \times ${square} = ${first}$. That is under 33, so keep it.`
+              : r`Start with $${fourth} \times ${square} = ${first}$. What is left after taking away as many 33s as you can?`,
+            first < N
+              ? r`Now work out $${sixth} \times ${c}$ and take away as many 33s as you can.`
+              : r`${first} leaves ${sixth}. Now work out $${sixth} \times ${c}$ and reduce again.`,
           ],
           explain: r`
-            Unlock with power 7. On the 33-clock, squaring ${c} gives ${square}
-            and squaring again gives ${fourth}.
-
-            Multiply the fourth and second powers. $${fourth} \times ${square}$ leaves ${sixth}.
-            One more factor gives $${sixth} \times ${c}$, with remainder **${answer}**.
-
-            Lock it to check. $${answer}^3 = ${answer ** 3} = ${Math.floor(answer ** 3 / N)} \times 33 + ${c}$.
+            $${fourth} \times ${square} = ${first}$ ${first < N ? 'is under 33, so keep it' : `leaves ${sixth}`}.
+            One more factor: $${sixth} \times ${c} = ${sixth * c}$ leaves **${answer}**.
           `,
         };
       },
@@ -182,18 +191,15 @@ export default {
         And 21 leaves remainder [[1]] when divided by 20.
       `,
       explain: r`
-        We want $m^{21}$ to land on $m$ on the 33-clock.
-        Check the two prime clocks separately.
+        21 is 20 steps and then 1 more. By Fermat’s little theorem, the powers of $m$
+        are back on 1 every 2 steps on the 3-clock and every 10 steps on the 11-clock.
+        Both 2 and 10 fit exactly into 20.
 
-        - On the 3-clock, if $m$ is a multiple of 3, both give 0.
-          Otherwise Fermat’s little theorem gives 1 after 2 powers.
-          Ten such groups and one extra copy give $m$ again.
-        - On the 11-clock the same reasoning works. For multiples of
-          11 both give 0. Otherwise use two groups of 10 and one extra copy.
+        So after 20 steps both clocks show 1, and step 21 lands on the message again.
+        (If $m$ is a multiple of 3 or of 11, that clock simply shows 0 throughout.)
 
-        The difference $m^{21} - m$ is divisible by both 3 and 11.
-        They are different primes, so the difference is divisible by 33.
-        That means the remainders match for every message.
+        Two numbers that match on the 3-clock and on the 11-clock also match on the
+        33-clock, because 3 and 11 are different primes. So 7 undoes 3 for every message.
       `,
     },
     {

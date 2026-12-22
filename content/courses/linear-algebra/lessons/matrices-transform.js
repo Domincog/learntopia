@@ -52,7 +52,8 @@ export default {
 
         $$ 2\,\blue{${vec(2, 1)}} + 3\,\orange{${vec(-1, 1)}} = ${vec(1, 5)} $$
 
-        Two arrows decide everything. Time to steer such a machine yourself.
+        Two arrows decide everything. Drawing programs and video games turn, stretch and tilt
+        pictures with machines like this one. Time to steer one yourself.
       `,
     },
     {
@@ -370,7 +371,7 @@ export default {
         { text: 'Slide every point 2 to the right', correct: true },
         { text: 'Turn the plane a quarter turn about the origin', why: r`$${mat(TURN)}$ does exactly that.` },
         { text: 'Flip the plane left to right', why: r`$${mat([[-1, 0], [0, 1]])}$ does that: the first basis arrow turns round and the second stays.` },
-        { text: 'Squash the whole plane onto a single line', why: r`That is possible. If both columns lie along one line, as in $${mat([[1, 2], [1, 2]])}$, every point lands on that line.` },
+        { text: 'Lean the plane over, so that higher points slide further to the right', why: r`That is a shear: $${mat(SHEAR)}$ does exactly that. Points level with the origin stay where they are.` },
       ],
       hints: [r`Where does a matrix send the point $(0, 0)$? It is 0 of the first column plus 0 of the second.`],
       explain: r`

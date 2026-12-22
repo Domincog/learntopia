@@ -201,7 +201,10 @@ export default {
             [Math.round(answer * 1e6) / 1e4, `As a percentage, yes. As a decimal that is ${num(answer)}.`],
           ].filter(([value], i, slips) => Math.abs(value - answer) > 0.001001
             && slips.slice(0, i).every(([other]) => Math.abs(value - other) > 0.001001)),
-          hints: [`The question is how often we get ${scene.event(k)} if ${scene.nothing}. Include ties.`],
+          hints: [
+            `The question is how often we get ${scene.event(k)} if ${scene.nothing}. Include ties.`,
+            { 2000: 'To divide by 2,000, halve the count and divide by 1,000.', 5000: 'To divide by 5,000, double the count and divide by 10,000.', 10000: 'To divide by 10,000, move the decimal point four places to the left.' }[sims],
+          ],
           explain: r`
             $(${same} + ${more}) \div ${sims} = ${num(answer)}$. The simulation estimates how often we would see ${scene.event(k)} if ${scene.nothing}.
 

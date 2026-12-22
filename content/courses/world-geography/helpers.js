@@ -315,7 +315,7 @@ export const KM_PER_DEGREE = 111;
 export const RANGES = [
   { id: 'himalaya', name: 'Himalaya', continent: 'asia', at: [84, 28.6],
     line: [[73.5, 35.5], [78, 32], [83, 29], [88, 27.8], [92, 27.8], [95.5, 29]],
-    fact: 'The Himalaya, in Asia, hold Mount Everest (8,849 m) and all the highest peaks on Earth. They rose, and are still rising, where India pushes into the rest of Asia.' },
+    fact: 'The Himalaya, in Asia, hold Mount Everest (8,849 m) and most of the world\'s peaks above 8,000 m. They rose, and are still rising, where India pushes into the rest of Asia.' },
   { id: 'andes', name: 'Andes', continent: 'south-america', at: [-70, -20],
     line: [[-73, 10], [-77, 3], [-78.5, -2], [-77, -10], [-72, -15], [-68.5, -20], [-69.5, -28], [-70, -33], [-71.5, -41], [-73, -49]],
     fact: 'The Andes run for more than 7,000 km down the whole western edge of South America: the longest mountain chain on land.' },
@@ -443,7 +443,6 @@ export const CITY_RIVERS = [['Cairo', 'Nile'], ['Shanghai', 'Yangtze'], ['Kinsha
 export const RING_OF_FIRE_WEST = [[178, -38], [180, -30], [168, -16], [155, -6], [147, -5], [128, 2], [125, 8], [121, 16], [124, 24], [131, 32], [140, 37], [147, 44], [158, 52], [170, 53], [179.9, 51.5]];
 export const RING_OF_FIRE_EAST = [[-179.9, 51.5], [-165, 54], [-152, 59], [-135, 57], [-123, 47], [-120, 38], [-105, 20], [-91, 14.5], [-84, 10], [-78, 0], [-72, -16], [-69, -23], [-71.5, -38], [-73, -46]];
 export const MID_ATLANTIC_RIDGE = [[-18, 66], [-30, 58], [-33, 50], [-30, 43], [-39, 35], [-45, 25], [-45, 15], [-33, 6], [-25, 0.5], [-13, -5], [-13, -20], [-15, -35], [-10, -45], [0, -54]];
-export const GREAT_RIFT = [[36, 33], [35, 29], [38, 20], [42, 12], [38, 7], [36, 0], [35, -5], [34.5, -13], [35, -18]];
 
 /* --------------------------------------------------------------------- climate */
 

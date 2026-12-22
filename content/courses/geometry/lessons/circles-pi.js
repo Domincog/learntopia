@@ -37,33 +37,34 @@ const PARTS = {
 };
 
 const circumferenceStories = [
-  { thing: 'bicycle wheel', sizes: [50, 60, 65, 70], u: 'cm', ask: 'How far does it roll in one full turn?' },
-  { thing: 'round table', sizes: [80, 90, 110, 120], u: 'cm', ask: 'How long is its edge, all the way round?' },
+  { thing: 'bicycle wheel', sizes: [50, 60, 70], u: 'cm', ask: 'How far does it roll in one full turn?' },
+  { thing: 'round table', sizes: [80, 90, 100], u: 'cm', ask: 'How long is its edge, all the way round?' },
   { thing: 'trampoline', sizes: [3, 4, 5], u: 'm', ask: 'How long is the padding that runs all the way round its edge?' },
-  { thing: 'pizza', sizes: [20, 25, 30, 35], u: 'cm', ask: 'How long is its crust, all the way round?' },
-  { thing: 'circular pond', sizes: [6, 8, 12, 15], u: 'm', ask: 'How long is a walk all the way round its edge?' },
+  { thing: 'pizza', sizes: [20, 30, 40], u: 'cm', ask: 'How long is its crust, all the way round?' },
+  { thing: 'circular pond', sizes: [6, 8, 10, 20], u: 'm', ask: 'How long is a walk all the way round its edge?' },
 ];
 
 const radiusStories = [
-  { setup: (v) => `The minute hand of a clock is ${v} cm long.`, ask: 'How far does its tip travel in one hour?', sizes: [8, 10, 12, 15], u: 'cm' },
-  { setup: (v) => `A horse on a fairground roundabout is ${v} m from the centre.`, ask: 'How far does it travel in one full turn?', sizes: [3, 4, 5, 6], u: 'm' },
-  { setup: (v) => `A sprinkler throws water ${v} m in every direction.`, ask: 'How long is the edge of the circle it waters?', sizes: [4, 5, 7, 9], u: 'm' },
-  { setup: (v) => `You draw a circle with compasses opened to ${v} cm.`, ask: 'How long is the line you have drawn?', sizes: [4, 5, 6, 9], u: 'cm' },
+  { setup: (v) => `The minute hand of a clock is ${v} cm long.`, ask: 'How far does its tip travel in one hour?', sizes: [5, 10, 15], u: 'cm' },
+  { setup: (v) => `A horse on a fairground roundabout is ${v} m from the centre.`, ask: 'How far does it travel in one full turn?', sizes: [3, 4, 5], u: 'm' },
+  { setup: (v) => `A sprinkler throws water ${v} m in every direction.`, ask: 'How long is the edge of the circle it waters?', sizes: [3, 4, 5, 10], u: 'm' },
+  { setup: (v) => `You draw a circle with compasses opened to ${v} cm.`, ask: 'How long is the line you have drawn?', sizes: [3, 4, 5], u: 'cm' },
 ];
 
 const reverseStories = [
-  { text: (c) => `A tape measure wrapped once round a tree trunk reads ${c} cm. **How thick is the trunk?**`, sizes: [30, 40, 50, 60, 80], u: 'cm' },
-  { text: (c) => `A ribbon ${c} cm long fits exactly once round a cake tin. **How wide is the tin?**`, sizes: [15, 20, 25, 30], u: 'cm' },
-  { text: (c) => `One lap of a circular running track is ${c} m. **How far is it straight across the middle of the circle?**`, sizes: [100, 150, 200], u: 'm' },
-  { text: (c) => `A wheel rolls ${c} cm in one full turn. **What is its diameter?**`, sizes: [35, 45, 55, 70], u: 'cm' },
+  { text: (c) => `A tape measure wrapped once round a tree trunk reads ${c} cm. **How thick is the trunk?**`, sizes: [30, 40, 50, 60], u: 'cm' },
+  { text: (c) => `A ribbon ${c} cm long fits exactly once round a cake tin. **How wide is the tin?**`, sizes: [20, 30], u: 'cm' },
+  { text: (c) => `One lap of a circular running track is ${c} m. **How far is it straight across the middle of the circle?**`, sizes: [100, 200], u: 'm' },
+  { text: (c) => `A wheel rolls ${c} cm in one full turn. **What is its diameter?**`, sizes: [40, 50, 60, 70], u: 'cm' },
 ];
 
-// (no radius of 2 anywhere: there πr² and 2πr are the same number, so a mix-up could not be caught)
+// (no radius of 2 anywhere: there πr² and 2πr are the same number, so a mix-up could not be caught;
+// no radius of 1 either: there πr² and πr are the same)
 const areaStories = [
-  { setup: (v) => `A sprinkler waters everything within ${v} m of it.`, ask: 'What area of lawn does it water?', sizes: [3, 4, 5, 6, 8], u: 'm' },
-  { setup: (v) => `A circular rug has a radius of ${v} m.`, ask: 'What area of floor does it cover?', sizes: [1, 1.5, 2.5, 3], u: 'm' },
-  { setup: (v) => `A round pond has a radius of ${v} m.`, ask: 'What is the area of its surface?', sizes: [3, 4, 5, 7, 9], u: 'm' },
-  { setup: (v) => `A circular pizza has a radius of ${v} cm.`, ask: 'What is its area?', sizes: [10, 12, 15, 18], u: 'cm' },
+  { setup: (v) => `A sprinkler waters everything within ${v} m of it.`, ask: 'What area of lawn does it water?', sizes: [3, 4, 5, 6, 10], u: 'm' },
+  { setup: (v) => `A round stage has a radius of ${v} m.`, ask: 'What area of floor does it cover?', sizes: [3, 4, 5], u: 'm' },
+  { setup: (v) => `A round pond has a radius of ${v} m.`, ask: 'What is the area of its surface?', sizes: [3, 4, 5, 6, 10], u: 'm' },
+  { setup: (v) => `A circular pizza has a radius of ${v} cm.`, ask: 'What is its area?', sizes: [10, 20], u: 'cm' },
 ];
 
 export default {
@@ -258,7 +259,7 @@ export default {
             ${story.text(c)}
 
             Circumference $= \pi \times$ diameter, so the rule runs backwards too: diameter $=$ circumference $\div \pi$.
-            Use $\pi \approx 3.14$.
+            Use $\pi \approx 3.14$. (The diameter is a whole number of tens.)
           `,
           answer: d,
           tolerance: 0.3,
@@ -267,7 +268,7 @@ export default {
             [PI * PI * d, 'Multiplying by π makes the distance even longer. The diameter is the *short* one: about a third of the way round.'],
             [d / 2, 'That is the radius. The question asks for the full distance across.'],
           ],
-          hints: [r`Circumference $= \pi \times$ diameter. You know the circumference this time.`, `Undo the "× 3.14": work out $${c} \\div 3.14$.`],
+          hints: [r`Circumference $= \pi \times$ diameter. You know the circumference this time.`, `Undo the "× 3.14": work out $${c} \\div 3.14$. A circle 10 ${story.u} across is 31.4 ${story.u} around, so ask how many lots of 31.4 make ${c}.`],
           explain: `Circumference $= 3.14 \\times$ diameter, so diameter $= ${c} \\div 3.14 = ${d}$ ${story.u}.`,
         };
       },
@@ -401,23 +402,27 @@ export default {
       stretch: true,
       shuffle: false,
       gen: (rng) => {
-        const [big, small] = rng.pick([[30, 20], [40, 30], [36, 24], [35, 25], [45, 30], [28, 20]]);
-        const one = PI * (big / 2) ** 2;
-        const two = 2 * PI * (small / 2) ** 2;
-        const sums = `One ${big} cm pizza: $3.14 \\times ${num(big / 2)}^2 \\approx ${num(one, 0)}$ cm². Two ${small} cm pizzas: $2 \\times 3.14 \\times ${num(small / 2)}^2 \\approx ${num(two, 0)}$ cm².`;
+        const [big, small] = rng.pick([[30, 20], [40, 30], [28, 20], [24, 16], [26, 20]]);
+        const one = (big / 2) ** 2; // radius × radius: both sides share the factor π
+        const two = 2 * (small / 2) ** 2;
+        const sums = `One ${big} cm pizza: $${big / 2} \\times ${big / 2} = ${one}$. Two ${small} cm pizzas: $2 \\times ${small / 2} \\times ${small / 2} = ${two}$.`;
         return {
           text: `
             Pizzas are sold by their **diameter**. For the same price you can have one ${big} cm pizza or two ${small} cm pizzas.
 
+            Every area here is multiplied by the same $\\pi$, so you can leave it out and compare radius × radius.
+
             **Which choice gives you more pizza?**
           `,
           options: [
-            { text: `One ${big} cm pizza`, correct: one > two, why: one > two ? undefined : `Work out both areas, using the radius. ${sums}` },
+            { text: `One ${big} cm pizza`, correct: one > two, why: one > two ? undefined : `Compare radius × radius. ${sums}` },
             { text: `Two ${small} cm pizzas`, correct: two > one, why: two > one ? undefined : `Two sounds like more, but area depends on the radius *squared*. ${sums}` },
             { text: 'Exactly the same amount', why: `Compare the areas, not the diameters. ${sums}` },
           ],
           hints: ['The amount of pizza is its area. Halve each diameter to get the radius first.'],
-          explain: `${sums} Because the radius is squared, a slightly wider pizza is a lot more pizza.`,
+          explain: `${sums} ${one > two
+            ? 'Because the radius is squared, the wider pizza gains more than its width suggests.'
+            : 'Two pizzas win here, but by less than the widths suggest, because the radius is squared.'}`,
         };
       },
     },

@@ -15,7 +15,7 @@ const CENTRES = [
   { place: 'balsas', ask: 'where maize was first farmed', about: 'maize was bred from a wild grass in southern Mexico, about 9,000 years ago.', label: 'maize', pos: 'left' },
   { place: 'titicaca', ask: 'where potatoes were first farmed', about: 'potatoes come from the high Andes of South America.', label: 'potato', pos: 'left' },
   { place: 'kuk-swamp', ask: 'where bananas and sugar cane were first farmed', about: 'people in the highlands of New Guinea were growing bananas and taro by about 7,000 years ago.', label: 'banana, taro', pos: 'bottom' },
-  { place: 'sahel', ask: 'where sorghum and pearl millet were first farmed', about: 'sorghum and pearl millet were first grown in the Sahel, south of the Sahara.', label: 'sorghum, millet', pos: 'bottom' },
+  { place: 'sahel', ask: 'where pearl millet was first farmed', about: 'pearl millet was first grown in the Sahel, south of the Sahara. Sorghum was first grown further east, in what is now Sudan.', label: 'pearl millet', pos: 'bottom' },
   { place: 'eastern-woodlands', ask: 'where sunflowers were first farmed', about: 'sunflowers were first grown in eastern North America, about 4,000 to 5,000 years ago.', label: 'sunflower', pos: 'top' },
 ];
 
@@ -74,7 +74,7 @@ export default {
       figure: {
         type: 'world-map', view: 'world', zoom: false,
         markers: CENTRES.map((c) => ({ at: at(c.place), label: c.label, color: 'green', shape: 'square', labelPos: c.pos })),
-        alt: 'A world map with seven green squares, each labelled with crops: wheat and barley in south-west Asia, rice and millet in China, maize in Mexico, potato in the Andes, banana and taro in New Guinea, sorghum and millet in West Africa, sunflower in eastern North America.',
+        alt: 'A world map with seven green squares, each labelled with crops: wheat and barley in south-west Asia, rice and millet in China, maize in Mexico, potato in the Andes, banana and taro in New Guinea, pearl millet in West Africa, sunflower in eastern North America.',
       },
     },
     {
@@ -261,7 +261,7 @@ export default {
     {
       id: 'teach-surplus',
       type: 'info',
-      title: 'One word explains the rest: surplus',
+      title: 'One word explains a lot: surplus',
       text: `
         A good field gives more grain than the family who works it can eat.
         The extra is the **surplus**. Unlike a forager's catch, grain keeps:
@@ -272,7 +272,7 @@ export default {
         - It can feed people who do not farm. A village can now keep
           **specialists**: potters, priests, soldiers.
         - It can be counted, taxed and taken. Whoever commands the stores
-          commands the village. That makes **rulers**, and **inequality**.
+          commands the village. That can make **rulers**, and **inequality**.
       `,
       figure: {
         type: 'svg', viewBox: '0 0 360 200', maxWidth: 460,
@@ -296,12 +296,12 @@ export default {
       labels: ['First', 'Last'],
       hints: ['Start with the food itself. What must happen before anyone can live without farming?'],
       explain: `
-        **Surplus** is the first link, and every later one hangs on it. Only
-        stored grain can feed people who do not farm, and only stores that
-        somebody commands can make a ruler.
+        **Surplus** is the first link: stored food can feed people who do not
+        farm, and whoever commands the stores holds power.
 
-        Foragers owned little and shared most of it. Farming villages had
-        something worth guarding.
+        This was a common path, not a law. Çatalhöyük farmed with no sign of a
+        ruler, and some foragers who could store food, such as the salmon
+        fishers of North America's north-west coast, had chiefs and slaves.
       `,
     },
     {
@@ -367,8 +367,8 @@ export default {
         far. In the Americas and Africa, which run **north–south**, each step
         meant a new climate: maize needed thousands of years to adapt its way
         from Mexico to what is now the eastern United States. The geographer
-        Jared Diamond made this argument famous. It is one part of the story,
-        not the whole of it.
+        Jared Diamond made this argument famous. It is disputed: a 2024 study
+        found Eurasia no more uniform in its environments than other continents.
       `,
     },
     {
@@ -419,7 +419,7 @@ export default {
         than find food. Everything later (cities, writing, science) rests on that.
 
         It cost the first farmers **health and freedom**: harder work, a poorer
-        diet, new diseases, and for the first time rulers and inequality. It was
+        diet, new diseases, and, in time, rulers and deeper inequality. It was
         less a decision than a slow trap: once there were more mouths than
         foraging could feed, nobody could go back.
       `,
@@ -429,7 +429,7 @@ export default {
     'Farming began **independently** in at least seven regions, first in the Fertile Crescent about 11,500 years ago, soon after the Ice Age ended.',
     'Each region domesticated what it had: wheat and sheep, rice and millet, maize, potatoes. **Domestication** changed the plants, the animals and the people.',
     'Stored **surplus** made villages, specialists, rulers and inequality possible. Early farmers were more numerous than foragers, not healthier.',
-    'Crops spread most easily **east and west**, along the same latitudes, which gave Eurasia a head start.',
+    'Crops spread most easily **east and west**, along the same latitudes. How much that helped Eurasia is still debated.',
   ],
   next: 'Next: in a few dry valleys, farmers learned to use a river. The surplus that followed built the first cities.',
 };

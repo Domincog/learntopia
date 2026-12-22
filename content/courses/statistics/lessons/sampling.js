@@ -201,7 +201,7 @@ export default {
       type: 'numeric',
       review: true,
       gen: (rng) => {
-        const [n, m] = rng.pick([[100, 10], [400, 5], [625, 4], [1000, 3], [2500, 2]]);
+        const [n, m] = rng.pick([[100, 10], [400, 5], [1000, 3], [2500, 2]]);
         const k = rng.pick([2, 3, 4, 5, 10]);
         const words = { 2: 'half', 3: 'a third', 4: 'a quarter', 5: 'a fifth', 10: 'a tenth' };
         return {

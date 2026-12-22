@@ -231,7 +231,7 @@ const FACTS = {
   // Canada Revenue Agency, small supplier limit (2026)
   thresholds: { 'United Kingdom': ['VAT', '90,000 pounds'], Australia: ['GST', '75,000 Australian dollars'], Canada: ['GST/HST', '30,000 Canadian dollars'] },
   // gov.uk, Business records if you're self-employed; ATO, record keeping rules for business (both 2026)
-  recordYears: { 'United Kingdom': 5, Australia: 5 },
+  recordYears: { 'United Kingdom': 5, Australia: 5 }, companyRecordYears: 6,
   taxNames: ['sales tax', 'VAT', 'GST'],
   // US Census Bureau, Annual Survey of Entrepreneurs, reference year 2014: personal or family savings
   startupCapital: { country: 'United States', year: 2014, pct: 63.9, said: 'about 64 in every 100' },
@@ -276,6 +276,7 @@ test('the helper tables agree with an independent table of the facts', () => {
     assert.ok(rk.source && /^20\d\d$/.test(String(rk.asOf)) && rk.mark === 'S');
   }
   assert.equal(H.RECORD_KEEPING.length, 2);
+  assert.equal(H.RECORD_KEEPING[0].companyYears, FACTS.companyRecordYears);
   assert.equal(H.SALES_TAX_NAMES.length, 3);
   FACTS.taxNames.forEach((n, i) => assert.ok(H.SALES_TAX_NAMES[i].name.startsWith(n), n));
   assert.ok(/United States/.test(H.SALES_TAX_NAMES[0].where) && /United Kingdom/.test(H.SALES_TAX_NAMES[1].where) && /European Union/.test(H.SALES_TAX_NAMES[1].where));
@@ -439,7 +440,7 @@ test('records: every combination of the cash-book and statement pools gives whol
   }
   // the sorting step: each bucket holds what the teaching screen put there
   const sort = resolveStep(raw('records', 'sort-expenses'), makeRng(1), 'x');
-  const want = { 0: /chillies|jars|labels/i, 1: /pitch|insurance|phone/i, 2: /groceries|own account/i };
+  const want = { 0: /beans|cups/i, 1: /pitch|insurance|card reader/i, 2: /present|own account/i };
   for (const it of sort.items) assert.ok(want[it.bucket].test(it.text), it.text);
   const traps = resolveStep(raw('records', 'traps'), makeRng(1), 'x');
   for (const it of traps.items) assert.equal(it.bucket, /unrecorded|from memory|as the week's profit/.test(it.text) ? 1 : 0, it.text);
@@ -490,6 +491,7 @@ test('records: generated steps', () => {
     assert.equal(s.answer * rev, part * 100, 'margin is the profit out of every hundred of revenue');
     assert.equal(s.unit, '%');
     assert.ok(Number.isInteger(s.answer) && net < gross && gross < rev);
+    assert.ok([8, 10, 20, 30, 40, 50].includes(rev / 100), 'by hand: a division by 8 or by a whole number of tens');
     // the three slips: the other margin, the profit in dollars, the share used up
     const slips = made.wrong.map((w) => w[0]);
     const otherMargin = (which === 'net' ? gross : net) * 100 / rev;
@@ -774,7 +776,9 @@ test('care: every real-world figure in a lesson is in the helper\'s fact tables,
   }
   // records/mixed: the years for keeping records, with the source named beside them
   const mixed = flat(raw('records', 'mixed').explain);
-  for (const rk of H.RECORD_KEEPING) assert.ok(mixed.includes(`${rk.years} in ${rk.country === 'United Kingdom' ? 'the ' : ''}${rk.country}`) && mixed.includes(rk.source) && mixed.includes(String(rk.asOf)), rk.country);
+  for (const rk of H.RECORD_KEEPING) assert.ok(mixed.includes(rk.source) && mixed.includes(String(rk.asOf)), rk.country);
+  assert.ok(mixed.includes(`In the United Kingdom it is at least ${FACTS.recordYears['United Kingdom']} years after the tax return is due for a self-employed person, and at least ${FACTS.companyRecordYears} for a company`));
+  assert.ok(mixed.includes(`In Australia it is ${FACTS.recordYears.Australia} years (`));
   // records/teach-sales-tax: names only, no figure about a real country; the sums are Verdia's
   const st = textOfStep('records', 'teach-sales-tax');
   for (const n of H.SALES_TAX_NAMES) assert.ok(st.includes(n.where), n.where);

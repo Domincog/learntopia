@@ -186,8 +186,9 @@ export default {
         This line shows **years ago**, and every step to the left is ten times
         further back.
 
-        **Drag each card to its place.** This far back all dates are estimates,
-        so anywhere in the right stretch counts.
+        **Drag each card to its place.** Once it is on the line, the card shows
+        its date. This far back all dates are estimates, so anywhere in the
+        right stretch counts.
       `,
       widget: {
         type: 'timeline', scale: 'log-ago', fromAgo: 500000, toAgo: 1000, now: NOW,
@@ -323,9 +324,6 @@ export default {
           800 years before year 1. So the bigger a BCE number, the **earlier**
           the year. Some books write BC.
 
-        To turn a BCE year into "years ago", add about 2,000: the Great
-        Pyramid, about 4,600 years old, dates from about 2560 BCE.
-
         **Put these four years in order, earliest first.**
       `,
       figure: {
@@ -343,8 +341,9 @@ export default {
         'Among BCE years the bigger number is the earlier one: 2500 BCE is long before 800 BCE. CE years run the usual way.',
       ],
       explain: `
-        2500 BCE was about 4,500 years ago, 800 BCE about 2,800 years ago,
-        1000 CE about 1,000 years ago and 1280 CE about 750 years ago.
+        To turn a BCE year into "years ago", add about 2,000. So 2500 BCE was
+        about 4,500 years ago and 800 BCE about 2,800 years ago; 1000 CE was
+        about 1,000 years ago and 1280 CE about 750.
 
         A year written with no letters, such as 1972, is CE. These four dates
         belong to the story that comes next.

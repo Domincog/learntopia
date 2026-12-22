@@ -7,17 +7,17 @@ const EXPLORE = foods('oil', 'almonds', 'cheese', 'white', 'lentils', 'potato', 
 // The worked example before the label arithmetic: a real food whose grams no generated product can have.
 const CHEESE = food('cheese');
 
-// Invented products for the label arithmetic: grams per 100 g within believable ranges (never more than 97 g
-// together, so that some water is left), no fibre to keep the sum short.
+// Invented products for the label arithmetic: believable grams per 100 g, chosen so that the sum is short on paper
+// (never 100 g together: the rest is water, with some fibre in the dry ones).
 const PRODUCTS = [
-  { name: 'a plain yogurt', c: [4, 7], p: [3, 6], f: [1, 4] },
-  { name: 'a soft cheese', c: [1, 3], p: [8, 14], f: [10, 25] },
-  { name: 'a rice pudding', c: [14, 20], p: [2, 4], f: [1, 4] },
-  { name: 'a cream cracker', c: [60, 66], p: [8, 11], f: [10, 16] },
-  { name: 'a nut butter', c: [8, 14], p: [20, 28], f: [45, 55] },
-  { name: 'a bean stew', c: [8, 14], p: [5, 8], f: [1, 5] },
-  { name: 'a shortbread biscuit', c: [55, 60], p: [5, 6], f: [25, 30] },
-  { name: 'a fish finger', c: [14, 20], p: [11, 15], f: [7, 11] },
+  { name: 'a plain yogurt', c: [5], p: [5], f: [2, 3] },
+  { name: 'a soft cheese', c: [2], p: [10], f: [20] },
+  { name: 'a rice pudding', c: [15, 20], p: [3], f: [2] },
+  { name: 'a cream cracker', c: [65], p: [10], f: [10] },
+  { name: 'a nut butter', c: [10], p: [25], f: [50] },
+  { name: 'a bean stew', c: [10, 15], p: [5], f: [2] },
+  { name: 'a shortbread biscuit', c: [60], p: [5], f: [20, 30] },
+  { name: 'a fish finger', c: [15, 20], p: [10], f: [10] },
 ];
 const SOURCE_NAMES = { carb: 'Carbohydrate', protein: 'Protein', fat: 'Fat' };
 
@@ -58,6 +58,8 @@ export default {
       title: 'Three jobs',
       text: `
         > **A note before we start.** This course is general education about health. It cannot take account of your own circumstances, so it is not a substitute for advice from a health professional who knows you.
+        >
+        > This lesson has some calorie sums and a little about body weight. If numbers like these are hard for you, or you have had an eating disorder, it is fine to skip it. A doctor can help, and the last lesson lists helplines.
 
         Food does three jobs for a body, and water carries them all.
 
@@ -187,15 +189,15 @@ export default {
       review: true,
       gen: (rng) => {
         const item = rng.pick(PRODUCTS);
-        const c = rng.int(item.c[0], item.c[1]);
-        const p = rng.int(item.p[0], item.p[1]);
-        const f = rng.int(item.f[0], item.f[1]);
+        const c = rng.pick(item.c);
+        const p = rng.pick(item.p);
+        const f = rng.pick(item.f);
         const answer = KCAL_PER_G.carb * c + KCAL_PER_G.protein * p + KCAL_PER_G.fat * f;
         return {
           text: `
             The label of ${item.name} says that 100 g contains
             **${c} g of carbohydrate**, **${p} g of protein** and
-            **${f} g of fat** (the rest is water).
+            **${f} g of fat** (count the rest as 0).
 
             **How much energy is in that 100 g?** Use 4, 4 and 9 kcal per gram.
           `,
@@ -305,7 +307,7 @@ export default {
         moving, and digesting food.
 
         **Drag the bars** to show roughly what share of a typical day's
-        energy goes to each.
+        energy goes to each. The three should add up to about 100%.
       `,
       widget: {
         type: 'bars', adjust: true, step: 5, yMax: 100, yStep: 20, unit: '%', yLabel: 'share of the day\'s energy',
@@ -316,7 +318,13 @@ export default {
         ],
         alt: 'Three adjustable bars for the share of daily energy spent on staying alive at rest, on moving, and on digesting food.',
       },
-      check: (s) => s.values[0][0] > s.values[0][1] && s.values[0][0] > s.values[0][2],
+      check: (s) => {
+        const [rest, moving, digesting] = s.values[0];
+        const total = rest + moving + digesting;
+        if (total < 90 || total > 110) return `Your three bars add up to ${total}%. Move them until they make about 100%.`;
+        if (rest <= moving || rest <= digesting) return false;
+        return rest >= 50 || 'That is the right bar to have on top, but it takes more than half of the total. Raise it and lower the others.';
+      },
       solution: { values: [[65, 25, 10]] },
       hints: ['One of the three takes well over half of the total.'],
       explain: `
@@ -443,7 +451,7 @@ export default {
         { text: 'Hormones that signal hunger and fullness to the brain', correct: true },
         { text: 'How much sleep a person gets', correct: true },
         { text: 'The food around them: price, portion sizes, advertising', correct: true },
-        { text: 'Strength of character', why: 'There is no evidence that people with a higher weight have less willpower. Appetite is regulated largely below the level of conscious choice.' },
+        { text: 'Strength of character', why: 'Some studies find a link between self-control and weight, but it explains only a little of the difference between people. Appetite is regulated largely below the level of conscious choice.' },
       ],
       explain: `
         Genes, hormones, sleep and surroundings all shape appetite, largely

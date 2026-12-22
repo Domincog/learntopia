@@ -336,9 +336,7 @@ export default {
           and the tone sounds **louder**.
 
         Play a low note and a high note together. Both reach the back of the
-        hall at nearly the same time. This shortcut has limits. For ripples
-        on deep water, waves of different wavelengths can travel at different
-        speeds.
+        hall at nearly the same time.
       `,
     },
     {

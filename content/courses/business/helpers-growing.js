@@ -106,14 +106,13 @@ export const CASH_BOOKS = [
 // INVENTED. Expenses to sort. bucket 0: cost of what was sold · 1: other running costs · 2: not a business cost.
 export const EXPENSE_BUCKETS = ['Cost of what was sold', 'Other running costs', 'Not a business cost'];
 export const EXPENSES_TO_SORT = [
-  ['Chillies and vinegar for the sauce', 0],
-  ['Jars and lids', 0],
-  ['Labels for the jars', 0],
-  ['The market pitch fee', 1],
-  ['Insurance for the stall', 1],
-  ['The phone plan she uses for orders', 1],
-  ['Groceries for her family', 2],
-  [r`\$200 she moves to her own account to live on`, 2],
+  ['Coffee beans and milk', 0],
+  ['Paper cups and lids', 0],
+  ['The pitch fee at the station', 1],
+  ['Insurance for the cart', 1],
+  ['Rent for the card reader', 1],
+  ['A birthday present for their son', 2],
+  [r`\$200 they move to their own account to live on`, 2],
 ];
 
 // INVENTED. Pools for the generated profit and loss statement: [label, amounts to pick from].
@@ -168,11 +167,13 @@ export const REGISTRATION_THRESHOLDS = [
 
 // How long business records must be kept.
 // [S] UK: self-employed people keep records for at least 5 years after the 31 January submission deadline
-//     of the tax year (gov.uk, "Business records if you're self-employed", 2026).
+//     of the tax year (gov.uk, "Business records if you're self-employed", 2026). Companies: 6 years from the end of
+//     the financial year (gov.uk, "Running a limited company: your responsibilities"). VAT records: at least
+//     6 years (HM Revenue & Customs, VAT Notice 700/21).
 // [S] Australia: most business records for 5 years (Australian Taxation Office, "Overview of record
 //     keeping rules for business", 2026).
 export const RECORD_KEEPING = [
-  { country: 'United Kingdom', years: 5, source: 'HM Revenue & Customs', asOf: 2026, mark: 'S' },
+  { country: 'United Kingdom', years: 5, companyYears: 6, source: 'HM Revenue & Customs', asOf: 2026, mark: 'S' },
   { country: 'Australia', years: 5, source: 'Australian Taxation Office', asOf: 2026, mark: 'S' },
 ];
 

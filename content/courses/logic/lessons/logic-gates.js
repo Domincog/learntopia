@@ -33,14 +33,14 @@ export default {
         A calculator represents numbers with electrical signals.
         Tiny circuits called **gates** combine those signals.
 
-        **What is the smallest number of gate types on this list that would be enough to build an adder?**
+        **How many different kinds of gate do you need to build a circuit that adds?**
       `,
       shuffle: false,
       columns: 1,
       options: [
-        { text: 'Three kinds', correct: true },
-        { text: 'Ten kinds' },
-        { text: 'A hundred kinds' },
+        { text: 'Three or fewer', correct: true },
+        { text: 'About ten' },
+        { text: 'About a hundred' },
       ],
       explain: `
         Three is plenty: **AND**, **OR** and **NOT**, the same three ideas you met in the last lesson.

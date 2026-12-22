@@ -35,7 +35,8 @@ export default {
       text: `
         Between the early 1500s and the 1860s, about **12.5 million** African
         men, women and children were forced onto ships and carried across the
-        Atlantic to be sold. It was the largest forced migration in history.
+        Atlantic to be sold. It was the largest forced migration across an
+        ocean in history.
 
         Out of every 100 who survived the crossing,
         **about how many do you think were landed in what became the United States?**
@@ -255,7 +256,7 @@ export default {
         could be stowed: the number that a new British law allowed the ship to
         carry. On earlier voyages it had carried more than 600.
 
-        The print shows no whips and no chains. **Why did it persuade so many people?**
+        The print shows no whips and no blood. **Why did it persuade so many people?**
       `,
       figure: photo(MEDIA.brookes, {
         alt: 'A printed plan headed "Stowage of the British slave ship Brookes under the regulated slave trade, Act of 1788". A side view and two deck plans of a ship are filled with rows of small human figures lying side by side, in sections marked women, boys and men. Small cross-sections show figures lying on shelves one above another.',
@@ -395,10 +396,10 @@ export default {
       check: (s) => s.seenCount >= 1 || 'Tap a landmark on the line to read its note.',
       solution: { selected: 'brazilAbolition' },
       explain: `
-        From Britain's law against the trade to the last abolition took most
-        of a century: the trade ban in 1807, Brazil's abolition in
-        **1888**. Freedom came without land or compensation for the freed, and
-        the idea of "race" that slavery had built did not end with it. Those
+        In the Americas it took almost a century: the revolt in Saint-Domingue
+        in 1791, Britain's law against the trade in 1807, and at last Brazil's
+        abolition in **1888**. Freedom came without land or compensation for
+        the freed, and the idea of "race" that slavery had built did not end with it. Those
         are threads to follow in *The Modern World*.
       `,
     },
@@ -432,7 +433,7 @@ export default {
     'Sugar plantations created a huge demand for forced labour; about 12.5 million Africans were embarked for the Americas and about 10.7 million survived the crossing.',
     'Nearly half of the survivors were landed in Brazil and most of the rest in the Caribbean; about 4 in 100 in mainland North America.',
     'Atlantic slavery was chattel slavery: people as inherited property, justified by ideas of race.',
-    'The enslaved resisted, from shipboard revolts to Palmares and Haiti, and created cultures that shape the Americas today. Abolition took from 1807 to 1888.',
+    'The enslaved resisted, from shipboard revolts to Palmares and Haiti, and created cultures that shape the Americas today. Ending slavery in the Americas took from the revolt of 1791 that led to Haiti until Brazil\'s law of 1888.',
   ],
   next: 'You have followed three and a half centuries in which the oceans joined the world: its crops, its silver, its faiths, its science, and its crimes. Next in the World path, *The Modern World: 1750 to Today*: coal, revolutions, empires and the planet we share now.',
 };

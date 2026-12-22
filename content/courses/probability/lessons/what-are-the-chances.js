@@ -236,6 +236,9 @@ export default {
         | $\frac{3}{4}$ | 0.75 | 75% |
         | $\frac{1}{100}$ | 0.01 | 1% |
 
+        A shortcut when the bottom number goes into 100: one quarter is
+        $100\% \div 4 = 25\%$, so $\frac{3}{4}$ is $3 \times 25\% = 75\%$.
+
         :::example
         A raffle has 40 tickets and you hold 6 of them, so
         $P(\text{win}) = \frac{6}{40}$. Divide: $6 \div 40 = 0.15$.
@@ -264,7 +267,7 @@ export default {
       keyboard: 'full',
       review: true,
       gen: (rng) => {
-        const n = rng.pick([4, 5, 8, 10, 20, 25, 50]);
+        const n = rng.pick([4, 5, 10, 20, 25, 50]);   // all go into 100, so the answer is whole
         const k = rng.int(1, n - 1);
         const answer = (100 * k) / n;
         const story = rng.pick([
@@ -283,9 +286,12 @@ export default {
           ],
           hints: [
             r`Write the fraction first: $\frac{${k}}{${n}}$.`,
-            r`$\frac{${k}}{${n}} = ${num(k / n)}$. Multiply by 100 to get a percentage.`,
+            k === 1
+              ? `As a percentage, one out of ${n} is 100% ÷ ${n}.`
+              : `One out of ${n} is 100% ÷ ${n} = ${100 / n}%. Here it is ${k} out of ${n}.`,
           ],
-          explain: r`$P = \frac{${k}}{${n}} = ${num(k / n)} = ${num(answer)}\%$.`,
+          explain: r`$P = \frac{${k}}{${n}} = ${num(k / n)} = ${num(answer)}\%$.`
+            + (k === 1 ? '' : r` In your head: one out of ${n} is $${100 / n}\%$, so ${k} out of ${n} is $${k} \times ${100 / n}\% = ${num(answer)}\%$.`),
         };
       },
     },

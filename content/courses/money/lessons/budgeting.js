@@ -38,7 +38,7 @@ const noorGroup = (g) => NOOR.items.filter((it) => it.group === g).reduce((t, it
 const NOOR_SHARE = (g) => Number(((noorGroup(g) / NOOR.income) * 100).toFixed(2));
 // Worked examples for a yearly cost and for a unit price (none of them in the generators' lists).
 const YEAR_EX = { monthly: 11, weekly: 7, bill: 600 };
-const UNIT_EX = [{ grams: 500, price: 2.1 }, { grams: 750, price: 2.85 }];
+const UNIT_EX = [{ grams: 500, price: 2.1 }, { grams: 900, price: 3.42 }];
 const unitCents = (p) => Math.round((p.price / (p.grams / 100)) * 100);
 
 const LINA = [1400, 3100, 2200, 1800, 3600, 2300];
@@ -96,7 +96,7 @@ export default {
 
         He wants to save **${money(600)} a month**. **Move the sliders until he saves at least that and no dollar is left without a job.**
       `,
-      widget: builder(T, { guide: [RULE.needs, RULE.wants, RULE.saving], alt: 'A bar showing a monthly take-home pay of 3,000 dollars shared between needs, wants and saving, with sliders for groceries, transport, eating out and saving.' }),
+      widget: builder(T, { alt: 'A bar showing a monthly take-home pay of 3,000 dollars shared between needs, wants and saving, with sliders for groceries, transport, eating out and saving.' }),
       check: (s) => {
         if (s.left < 0) return `That plans ${money(-s.left)} more than comes in. Something has to give.`;
         if (s.saving < 600) return `He is saving ${money(s.saving)} so far. Raise it to at least ${money(600)}.`;
@@ -381,9 +381,9 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'By the end of the month the money has usually found other uses; plan A takes the decision before that can happen', correct: true },
+        { text: 'The money is saved before it can find other uses', correct: true },
         { text: 'Banks pay a higher interest rate on money moved on payday', why: 'The rate does not depend on the day of the transfer. The difference is in behaviour, not in the bank.' },
-        { text: 'Money moved automatically does not count as income', why: 'It is income like the rest. It has only been given its job first.' },
+        { text: 'Plan A sets a higher target than plan B', why: r`Both plans aim at \$200 a month. What differs is when the money is moved.` },
       ],
       explain: r`
         This is called **paying yourself first**. It works because it does not rely on willpower at the end of the month: the saving is treated like a fixed cost, and the rest of the plan is built round it. (The Psychology course looks at why "later" so reliably loses to "now".)

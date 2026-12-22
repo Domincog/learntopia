@@ -19,6 +19,17 @@ const birthday = py`
   print(age)
 `;
 
+// The same program with its result stored: the learner steps through this one.
+const birthdayKept = py`
+  def birthday(age):
+      age = age + 1
+      return age
+
+  age = 10
+  age = birthday(age)
+  print(age)
+`;
+
 // Worked examples for the teaching screens. Each uses other names and numbers than the questions after it.
 const leftExample = py`
   def left(money, price):
@@ -256,11 +267,11 @@ export default {
       id: 'watch-locals',
       type: 'interact',
       graded: false,
-      text: 'Step through the same program. While the function is running, the tracer lists **its** variables separately from the main program\'s. Watch the two `age`s.',
-      widget: tracer(birthday),
+      text: 'Here is the repaired program. Line 6 now stores what the call returns. Step through it and watch the two `age`s. **When does the outer `age` become 11?**',
+      widget: tracer(birthdayKept),
       check: reachedEnd('Keep pressing Step until the program has finished.'),
       solution: { done: true },
-      explain: 'In the tracer, `age = age + 1` changes the local name. After the call, the outer `age` is still 10. To change it to 11, save the returned number with `age = birthday(age)`.',
+      explain: 'Not on line 2: that line changes only the function\'s own `age`. The outer `age` stays 10 until the call is over. Then line 6 ties it to the 11 that came back, so the last line prints `11`.',
     },
     {
       id: 'example-early-return',

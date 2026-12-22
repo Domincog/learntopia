@@ -248,9 +248,6 @@ export default {
         - Expected prize: $\frac{1}{50} \times 100 = 2$ coins.
         - Minus the price: $2 - 4 = -2$ coins per ticket.
 
-        The raffle pays back half of the money it takes in, so the average
-        ticket loses half its price.
-
         **A bet:** heads you win 5 coins, tails you lose 3.
 
         - $\frac{1}{2} \times 5 + \frac{1}{2} \times (-3) = 2.5 - 1.5 = +1$ coin.

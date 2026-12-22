@@ -52,9 +52,9 @@ export default {
         { text: 'More than 1.6 million', correct: true },
       ],
       explain: `
-        **${group(fibCalls(30))} times**, for a job that needs only ${30 - 2} additions.
+        **${group(fibCalls(30))} times**, for a job that needs only ${30 - 2} additions. Following the recipe takes ${group(fib(30) - 1)} additions.
 
-        To compare additions alone, leave out the first call. The other ${group(fibCalls(30) - 1)} calls come in pairs, one pair for each addition. That makes ${group(fib(30) - 1)} additions. Look for a calculation the recipe repeats.
+        It must be doing the same work again and again. Look for a calculation it repeats.
       `,
     },
     {
@@ -139,7 +139,7 @@ export default {
       explain: `
         Eight additions, and fib(10) = ${fib(10)} is in the table. The forgetful recipe makes ${fibCalls(10)} calls for the same number.
 
-        Why might you see 177 calls for the same answer in Python II? That program stops at 0 and 1. Here we stop at 1 and 2. Each of the ${fibRepeats(10, 2)} calls to fib(2) would make two more calls under the other rule. So 109 + 68 = 177.
+        The number of calls depends on where the recipe stops. If it stopped at 0 and 1 instead of 1 and 2, each of the ${fibRepeats(10, 2)} calls to fib(2) would start two more: 109 + 68 = 177 calls.
       `,
     },
     {
@@ -277,7 +277,7 @@ export default {
       type: 'info',
       title: 'Which coin comes last?',
       text: `
-        To pay with the **fewest coins**, suppose we have an unlimited supply of each kind. A table asks about the **last** coin. If there were a way to pay the remainder with fewer coins, we could use it and still add that same last coin.
+        To pay with the **fewest coins**, with as many of each kind as you like, a table asks about the **last** coin. Whatever that coin is, the rest must also be paid with as few coins as possible. Otherwise we could improve the whole payment.
 
         :::example Coins of ${listAnd(SHOW_COINS)}: the cell for ${SHOW_AMOUNT}
         ${SHOW_COINS.map((c) => `- Last coin ${c === 8 ? 'an' : 'a'} ${c}: ${SHOW_AMOUNT - c} is left. That cell holds ${SHOW_TABLE[SHOW_AMOUNT - c]}.`).join('\n        ')}
@@ -285,7 +285,7 @@ export default {
         The smallest is ${SHOW_LEAST}. Add the last coin itself, and ${SHOW_AMOUNT} needs ${SHOW_LEAST} + 1 = **${SHOW_TABLE[SHOW_AMOUNT]} coins**: ${bestChange(SHOW_COINS, SHOW_AMOUNT).join(' + ')}. Greedy would pay ${greedyChange(SHOW_COINS, SHOW_AMOUNT).join(' + ')}.
         :::
 
-        Start with zero coins for 0. For each positive amount try every coin that fits. The answer is **1 + the smallest of the cells it reads**. With only one 5 available, the answer for 10 would change. We would have to track which coins were left.
+        Start with zero coins for 0. For each amount after that, try every coin that fits as the last one. The answer is **1 + the smallest of the cells it reads**.
       `,
       figure: { type: 'dp-grid', kind: 'coins', coins: SHOW_COINS, max: SHOW_AMOUNT, static: true, alt: `A table of the fewest coins of ${listAnd(SHOW_COINS)} for the amounts 0 to ${SHOW_AMOUNT}: ${SHOW_TABLE.join(', ')}.` },
     },

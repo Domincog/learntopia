@@ -159,22 +159,20 @@ export default {
       type: 'info',
       title: 'What Big O tells you',
       text: r`
-        Big O gives an **upper bound** on growth. For example, $O(n)$ says that for all large enough inputs, the work stays below some fixed multiple of $n$.
+        **Big O** is a short label for how work grows as the input gets big. $O(n)$ says that for all large enough inputs, the work stays below some fixed multiple of $n$. That makes it an **upper bound**.
 
-        A job that always takes 5 steps also fits $O(n)$, since 5 is less than $n$ once $n$ exceeds 5. The tighter description is $O(1)$. In this lesson choose the **tightest** label offered for the worst case.
-
-        Here are typical counts for each label.
+        Fixed factors drop out. Bubble sort makes about half of $n^2$ comparisons, and its label is $O(n^2)$.
 
         | Label | Example growth |
         |-------|------------|
         | $O(1)$ | the same work, however big the input |
-        | $O(\log n)$ | grows with the number of halvings |
-        | $O(n)$ | grows in proportion to $n$: twice the input, twice the work |
+        | $O(\log n)$ | one step per halving |
+        | $O(n)$ | twice the input, twice the work |
         | $O(n \log n)$ | $n$ items on each of about $\log_2 n$ levels |
-        | $O(n^2)$ | grows with the square of $n$, that is $n$ times $n$ |
+        | $O(n^2)$ | ten times the input, 100 times the work |
         | $O(2^n)$ | doubles with every extra item |
 
-        Bubble sort makes about half of $n^2$ comparisons. The fixed factor of a half drops out of the label $O(n^2)$.
+        A job that always takes 5 steps also fits $O(n)$, but $O(1)$ says more. In this lesson choose the **tightest** label offered for the worst case.
       `,
     },
     {

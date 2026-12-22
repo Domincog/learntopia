@@ -93,7 +93,7 @@ export default {
         return {
           text: `This map has no names and no borders: only the outlines of the land. **Place the pin anywhere on ${c.name}.** Choose a spot well inside it. Drag the pin or tap the map.`,
           widget: {
-            type: 'world-map', mode: 'place', borders: false, pin: { label: c.name, color: 'red' },
+            type: 'world-map', mode: 'place', borders: false, pin: { label: 'Your pin', color: 'red' },
             alt: 'A world map without borders or names: only the outlines of the land',
           },
           check: (s) => {
@@ -151,9 +151,9 @@ export default {
       keyboard: 'full',
       title: 'How much of Earth is Pacific?',
       text: `
-        Oceans cover ${100 - LAND_SHARE}% of Earth. Land covers ${LAND_SHARE}%. The Pacific accounts for about ${ocean('pacific').share}% of **ocean area**.
+        Oceans cover ${100 - LAND_SHARE}% of Earth and land covers ${LAND_SHARE}%. Picture the surface as 100 equal tiles: ${100 - LAND_SHARE} of ocean and ${LAND_SHARE} of land. The Pacific takes about ${ocean('pacific').share}% of the **ocean** tiles.
 
-        **What share of the whole planet does the Pacific cover?** Use these figures and round to the nearest whole percent.
+        **About what share of the whole planet does the Pacific cover?** An estimate within 2 is close enough.
       `,
       figure: {
         type: 'world-map', projection: 'orthographic', center: [-160, 0], maxWidth: 400,
@@ -161,13 +161,13 @@ export default {
         alt: 'A globe turned so that the Pacific Ocean fills almost the whole visible side. Only the edges of Asia, Australia and the Americas show around the rim.',
       },
       template: `
-        About [[33]]% of Earth.
+        About [[33;32;34;31;35]]% of Earth.
 
         That is [[*more|less]] than all the land combined.
       `,
-      hints: ['Imagine Earth’s surface as 100 equal tiles. How many of those tiles are ocean?', 'Take 46% of the 71 ocean tiles. Compare the result with 29 tiles of land.'],
+      hints: ['46% is a little less than half. What is half of the 71 ocean tiles?', 'Half of 71 is about 35. Go a little lower, then compare your number with the 29 tiles of land.'],
       explain: `
-        Out of 100 equal tiles, 71 are ocean. The Pacific takes 0.46 × 71 = 32.66 tiles. That rounds to **33% of Earth**, more than the 29% covered by land. Using 46% for the whole planet would count some land as ocean.
+        Out of 100 equal tiles, 71 are ocean. Half of them would be 35.5, and the Pacific takes a little less: 0.46 × 71 = 32.66. That rounds to **33% of Earth**, more than the 29% covered by land. Using 46% for the whole planet would count some land as ocean.
 
         In area, that’s about ${ocean('pacific').area} million km² against ${LAND_AREA} million km² of land. Pacific islanders had been sailing between islands for thousands of years when Ferdinand Magellan called it *Mar Pacífico* in ${EVENTS.pacificNamed.year}.
       `,
@@ -367,7 +367,7 @@ export default {
   ],
   recap: [
     `Only about ${LAND_SHARE}% of the Earth's surface is land. One connected ocean covers the rest, and the Pacific alone is bigger than all the land together.`,
-    'By the usual convention there are **seven continents** (from largest to smallest: Asia, Africa, North America, South America, Antarctica, Europe, Australia) and **five oceans** (Pacific, Atlantic, Indian, Southern, Arctic).',
+    'This course counts **seven continents** (from largest to smallest: Asia, Africa, North America, South America, Antarctica, Europe, Australia) and **five oceans** (Pacific, Atlantic, Indian, Southern, Arctic).',
     'Follow the land as well as the country label. French Guiana is part of France in South America. Russia spans Europe and Asia.',
     'About two-thirds of the land, and nearly nine in ten people, are north of the Equator.',
   ],

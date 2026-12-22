@@ -124,7 +124,8 @@ export default {
         Back to the two dice. Here are all 36 outcomes. Your friend said
         yes: **at least one die shows a six**.
 
-        **Tap every outcome that is still possible.**
+        **Tap every outcome that is still possible.** You can also drag across
+        cells to mark several at once.
       `,
       widget: { type: 'dice-grid', show: 'pair', counter: 'Still possible' },
       check: (s) => {

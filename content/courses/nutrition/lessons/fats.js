@@ -114,15 +114,14 @@ export default {
         - **Polyunsaturated**: two or more. Sunflower oil, walnuts, seeds,
           oily fish such as salmon.
 
-        Polyunsaturated fats come in two families, named by counting carbons
-        from the far end (the **omega** end) to the first double bond:
-        **omega-6** and **omega-3**. In the picture the first double bond
-        comes after carbon 6, so this is an omega-6. The body cannot make
-        either family from scratch, so one fatty acid of each is
-        **essential**: it must be eaten.
+        Polyunsaturated fats come in two families, **omega-6** and
+        **omega-3**. The number says where the first double bond sits,
+        counting carbons from the far (**omega**) end: in the picture, after
+        carbon 6, so it is an omega-6. The body cannot make either family
+        from scratch, so one fatty acid of each is **essential**: it must be
+        eaten.
 
-        Fat does other jobs too. Every cell membrane is built from it, and
-        vitamins A, D, E and K can only be absorbed along with it.
+        Fat also helps the body absorb vitamins A, D, E and K.
       `,
       figure: { type: 'fatty-acid', doubles: FATTY_ACIDS.linoleic.doubles, static: true, alt: 'Linoleic acid: a chain of 18 carbon atoms with two double bonds, each putting a kink in the chain. Small numbers count the carbons from the omega end: the first double bond comes after carbon 6, so it is an omega-6 fatty acid.' },
     },
@@ -211,7 +210,7 @@ export default {
     },
     {
       id: 'trans',
-      type: 'interact',
+      type: 'choice',
       title: 'Straightening the kink',
       text: `
         A century ago, industry found a way to make cheap liquid oils solid
@@ -219,17 +218,21 @@ export default {
         **partial hydrogenation**. A side effect is that some double bonds
         are left twisted into a different form, called **trans**.
 
-        This is oleic acid from olive oil. **Turn its double bond to trans.**
+        This is oleic acid from olive oil. **Turn its double bond to trans**,
+        and watch the shape and the melting point. **Why does this help to
+        make an oil solid?**
       `,
-      widget: { type: 'fatty-acid', doubles: [9], sites: [9], transSwitch: true, alt: 'Oleic acid: a chain of 18 carbon atoms with one double bond that kinks the chain. A switch turns the double bond between its cis and trans forms.' },
-      check: (s) => {
-        if (s.count === 0) return 'The double bond has gone: this is now a saturated fat. Tap the ring to put it back, then use the switch.';
-        return s.trans || 'Use the switch under the molecule to turn the bond.';
-      },
-      solution: { doubles: [9], trans: true },
+      figure: { type: 'fatty-acid', doubles: [9], sites: [9], transSwitch: true, alt: 'Oleic acid: a chain of 18 carbon atoms with one double bond that kinks the chain. A switch turns the double bond between its cis and trans forms.' },
+      options: [
+        { text: 'The chain straightens, so the chains can pack together', correct: true },
+        { text: 'The chain gains hydrogen atoms', why: 'Look at the count: 34 hydrogens before the switch and 34 after. Only the shape changed.' },
+        { text: 'The chain gets longer', why: 'It still has 18 carbons. Only the shape changed.' },
+      ],
+      columns: 1,
+      hints: ['Think back to the first molecule: which chains could pack like pencils in a box?'],
       explain: `
-        Same atoms, different shape: the chain is straight again, and the
-        melting point jumps from ${FATTY_ACIDS.oleic.melt} °C to
+        Same atoms, different shape: the chain is straight again and packs
+        side by side with its neighbours, so the melting point jumps from ${FATTY_ACIDS.oleic.melt} °C to
         ${FATTY_ACIDS.elaidic.melt} °C.
 
         **Industrial trans fat** turned out to be the most harmful fat in
@@ -316,9 +319,10 @@ export default {
         | whole grains | 9% lower |
         | refined starch and sugar | no change |
 
-        This explains the low-fat experiment. People who cut fat mostly ate
-        more refined carbohydrate instead, and many "low-fat" products of
-        the time replaced their fat with sugar and starch.
+        This helps to explain the low-fat experiment. The women cut **every**
+        kind of fat, the helpful ones along with the saturated, and their
+        LDL hardly changed. In the shops, meanwhile, many "low-fat" products
+        had replaced their fat with sugar and starch.
       `,
     },
     {
@@ -335,11 +339,10 @@ export default {
 
         A Cochrane review (${COCHRANE_SATFAT.year}) pooled the trials in
         which people were assigned to eat less saturated fat for at least
-        two years. Heart attacks, strokes and other cardiovascular events
-        (those of the heart and blood vessels) fell by about ${COCHRANE_SATFAT.events}% in the latest edition of the
-        review, and by 21% in the edition before it. Deaths from all causes
-        changed little or not at all. The reviewers graded this as
-        moderate-quality evidence.
+        two years. Cardiovascular events (those of the heart and blood
+        vessels, such as heart attacks and strokes), counted together, fell
+        by about ${COCHRANE_SATFAT.events}%. Deaths from all causes changed little or not at all.
+        The reviewers graded this as moderate-quality evidence.
       `,
       figure: {
         type: 'bars', yMax: 120, yStep: 20, yLabel: 'heart disease risk (no swap = 100)',
@@ -358,26 +361,28 @@ export default {
         were assigned to eat less saturated fat for two years or more
         (Cochrane review, ${COCHRANE_SATFAT.year}).
 
-        **Which summary fits what they found?**
+        **Which headline is fair to what they found?**
       `,
       options: [
-        { text: 'About a sixth to a fifth fewer heart attacks and strokes; little or no effect on overall deaths', correct: true },
-        { text: 'No effect of any kind', why: 'There was an effect: about 17 to 21% fewer cardiovascular events, and larger where blood cholesterol fell further.' },
-        { text: 'Deaths from all causes were halved', why: 'The trials found little or no effect on deaths from all causes, and a moderate reduction in heart attacks and strokes.' },
-        { text: 'Saturated fat turned out to protect the heart', why: 'No. Eating less of it lowered cardiovascular events in the pooled trials.' },
+        { text: 'Eating less saturated fat probably means fewer cardiovascular events', correct: true },
+        { text: 'Eating less saturated fat is proven to make people live longer', why: 'Deaths from all causes changed little or not at all in these trials, and moderate-quality evidence is not proof.' },
+        { text: 'Eating less saturated fat prevents one death in six', why: 'The 17%, about one in six, counts cardiovascular events, not deaths. Deaths from all causes changed little or not at all.' },
+        { text: 'Eating less saturated fat makes no difference to the heart', why: 'There was a difference: about 17% fewer cardiovascular events, and larger where blood cholesterol fell further.' },
       ],
       columns: 1,
-      hints: ['The last screen gave the figures: about 17% and 21% fewer heart attacks and strokes, and little change in deaths. One in six is about 17%, and one in five is 20%.'],
+      hints: ['Keep two results apart: one for cardiovascular events, one for deaths from all causes.'],
       explain: `
-        17% is about a sixth, and 21% about a fifth: a moderate benefit,
-        graded as moderate-quality evidence. It agrees
-        with the observational studies and with what is known about LDL.
+        About ${COCHRANE_SATFAT.events}% fewer events is roughly one in six: a moderate benefit. The
+        evidence was graded as moderate quality, so "probably" is the right
+        word. The finding agrees with the observational studies and with
+        what is known about LDL.
 
         So the mainstream position is: keep saturated fat to no more than
         about ${FAT_LIMITS.saturatedPct}% of energy (WHO, 2023), and let
         unsaturated fats or whole grains take its place. Scientists still
-        argue about the size of the effect, and whether the saturated fat in
-        foods such as yogurt and cheese acts differently.
+        argue about the size of the effect. A 2025 review of trials found
+        that the change matters most for people already at high risk, with
+        little or no benefit over five years for those at low risk.
       `,
     },
     {
@@ -476,7 +481,7 @@ export default {
     'Fats are built from fatty acids. **Saturated** chains are straight and pack into solids; each double bond of an **unsaturated** chain adds a kink, so oils pour.',
     'Two polyunsaturated families, **omega-3** and **omega-6**, are essential: the body cannot make them. Fat also carries vitamins A, D, E and K.',
     'Industrial **trans fat** is clearly harmful and is being removed from food worldwide.',
-    'Replacing saturated fat with **unsaturated fat** lowers LDL and heart disease; replacing it with refined starch and sugar does not. Total fat was the wrong target.',
+    'Replacing saturated fat with **unsaturated fat** lowers LDL and heart disease; replacing it with refined starch and sugar does not. For the heart, the kind of fat matters more than the total.',
   ],
   next: 'Next: protein. Twenty building blocks, nine you must eat, and how much a body really needs.',
 };

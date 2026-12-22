@@ -106,7 +106,7 @@ export default {
         - The instructions tell it which step to take next.
         - It must **finish** for every input the method promises to handle.
 
-        Suppose an oven can measure time and temperature. “Bake for 12 minutes at 180 °C” gives it two settings. “Bake until golden” needs another way to tell when to stop. What could the oven measure?
+        Suppose an oven can measure time and temperature. “Bake for 12 minutes at 180 °C” gives it two settings. “Bake until golden” does not: this oven cannot see colour, so it would never know when to stop.
       `,
     },
     {

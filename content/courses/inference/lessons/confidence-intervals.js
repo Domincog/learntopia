@@ -338,17 +338,17 @@ export default {
       type: 'info',
       title: 'Polls: an interval for a percentage',
       text: r`
-        A poll estimates a **percentage**, and that too comes with a 95% margin. For a result not too far from 50% there is a shortcut: the margin is about $1 \div \sqrt{n}$ as a fraction, where $n$ is the number of people asked. This assumes a simple random sample from a much larger population. The [polling table](#/learn/statistics/sampling) uses the same shortcut.
+        A poll estimates a **percentage**, and that too comes with a 95% margin. For a result not too far from 50% there is a shortcut: the margin is about $100 \div \sqrt{n}$ percentage points, where $n$ is the number of people asked. This assumes a simple random sample from a much larger population. The [polling table](#/learn/statistics/sampling) uses the same shortcut.
 
         :::example
         A poll of **900** people finds **56%** in favour of a plan.
 
-        1. Margin: $1 \div \sqrt{900} = 1 \div 30 \approx 0.033$, or about 3.3 percentage points.
+        1. Margin: $100 \div \sqrt{900} = 100 \div 30 \approx 3.3$ percentage points.
         2. Interval: from $56 - 3.3 = 52.7\%$ to $56 + 3.3 = 59.3\%$.
-        3. Reading: the whole interval lies above 50%, so the poll backs "most people are in favour". An interval that reached both sides of 50% would be too close to call, and one wholly below 50% would speak against the claim.
+        3. Reading: the whole interval lies above 50%, so the poll backs "most people are in favour". An interval that reached both sides of 50% would be too close to call. One wholly below 50% would speak against the claim.
         :::
 
-        Read the interval as a range of values compatible with the data under the sampling assumptions. The margin leaves out bias from missing groups.
+        The margin leaves out bias from missing groups.
       `,
     },
     {
@@ -371,12 +371,12 @@ export default {
           unit: 'points',
           tolerance: 0.05,
           wrong: [
-            [round(1 / root, 4), `As a fraction, yes. In percentage points that is ${num(answer)}.`],
-            [root, r`That is $\sqrt{n}$ itself. Take 1 divided by it, then turn the fraction into percentage points.`],
+            [round(1 / root, 4), `That is the margin as a fraction. In percentage points it is ${num(answer)}.`],
+            [root, r`That is $\sqrt{n}$ itself. Divide 100 by it.`],
           ],
-          hints: [r`Use $1 \div \sqrt{n}$ as a fraction. Here $\sqrt{${n}} = ${root}$.`, r`$1 \div ${root} = ${num(1 / root)}$. As a percentage?`],
+          hints: [r`Use $100 \div \sqrt{n}$. Here $\sqrt{${n}} = ${root}$.`, r`Now work out $100 \div ${root}$.`],
           explain: r`
-            $\sqrt{${n}} = ${root}$, so the margin is about $\frac{1}{${root}} = ${num(1 / root)}$: **${num(answer)} percentage ${answer === 1 ? 'point' : 'points'}**.
+            $\sqrt{${n}} = ${root}$, so the margin is about $100 \div ${root}$: **${num(answer)} percentage ${answer === 1 ? 'point' : 'points'}**.
 
             This is the margin for one share. In a two-way vote with no abstentions the margin on the lead would be twice as large.
           `,

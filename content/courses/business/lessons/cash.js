@@ -34,21 +34,20 @@ const WINTER_NET = W.cashOut - W.cashIn;                                // 600
 const WINTER_MONTHS = W.cash / WINTER_NET;                              // 3
 
 const TIMELINE = (() => {
-  const col = (i) => 10 + i * 170;
-  const card = (i, month, fill, lines, tag, hue) => `<rect class="fill-surface stroke-ink" stroke-width="2.5" x="${col(i)}" y="4" width="160" height="30" rx="8"/>`
-    + `<text class="fig-label" x="${col(i) + 80}" y="25" text-anchor="middle">${month}</text>`
-    + `<rect class="${fill} stroke-ink" stroke-width="2.5" x="${col(i)}" y="44" width="160" height="82" rx="8"/>`
-    + lines.map((line, k) => `<text class="fig-label-sm" x="${col(i) + 80}" y="${65 + k * 18}" text-anchor="middle">${line}</text>`).join('')
-    + `<text class="fig-label-sm text-${hue}" x="${col(i) + 80}" y="115" text-anchor="middle">${tag}</text>`;
+  const row = (i) => 4 + i * 68;
+  const card = (i, month, fill, lines, tag, hue) => `<text class="fig-label" x="2" y="${row(i) + 36}">${month}</text>`
+    + `<rect class="${fill} stroke-ink" stroke-width="2.5" x="60" y="${row(i)}" width="180" height="60" rx="8"/>`
+    + lines.map((line, k) => `<text class="fig-label-sm" x="150" y="${row(i) + 18 + k * 16}" text-anchor="middle">${line}</text>`).join('')
+    + `<text class="fig-label-sm text-${hue}" x="150" y="${row(i) + 51}" text-anchor="middle">${tag}</text>`;
   return {
-    type: 'svg', viewBox: '0 0 520 172', maxWidth: 520,
+    type: 'svg', viewBox: '0 0 360 204', maxWidth: 440,
     caption: 'A diagram: the jars that go to the shop in April',
-    alt: `Three months in a row. March: Amara pays for ingredients and jars, cash out. April: she delivers ${AMARA.shopJars} jars with an invoice; the sale is counted and no cash moves. May: the shop pays ${SHOP_INVOICE} dollars, cash in. A bracket joins March to May: two months between paying and being paid.`,
+    alt: `Three months, one under the other. March: Amara pays for ingredients and jars, cash out. April: she delivers ${AMARA.shopJars} jars with an invoice; the sale is counted and no cash moves. May: the shop pays ${SHOP_INVOICE} dollars, cash in. A bracket joins March to May: two months between paying and being paid.`,
     content: card(0, 'March', 'fill-orange-soft', ['She pays for the', 'ingredients and jars'], 'cash out', 'orange')
       + card(1, 'April', 'fill-yellow-soft', [`She delivers ${AMARA.shopJars} jars`, 'with an invoice'], 'sale counted, no cash', 'gray')
       + card(2, 'May', 'fill-green-soft', ['The shop pays', `the $${SHOP_INVOICE}`], 'cash in', 'green')
-      + '<path class="stroke-ink fill-none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M90 134v8H430v-8"/>'
-      + '<text class="fig-label-sm" x="260" y="164" text-anchor="middle">two months between paying and being paid</text>',
+      + '<path class="stroke-ink fill-none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M250 34h8V170h-8"/>'
+      + ['two months', 'between', 'paying and', 'being paid'].map((line, k) => `<text class="fig-label-sm" x="268" y="${82 + k * 16}">${line}</text>`).join(''),
   };
 })();
 
@@ -257,7 +256,7 @@ export default {
 
         **What frees it**
 
-        - Being paid sooner: on delivery, or after 14 days and not 30.
+        - Being paid sooner: part of the price as a deposit with the order, payment on delivery, or 14 days and not 30.
         - Paying suppliers later, where they allow it.
         - Buying less at a time, so that less sits on the shelf.
 
@@ -322,7 +321,7 @@ export default {
 
         For those two months the order leaves her account ${money(HOTEL.cash)} *lower*, not higher. The bigger the order, the more cash it takes to carry.
 
-        This is why a growing business so often runs short of money: every new sale has to be paid for before it pays.
+        This is why a growing business so often runs short of money: every order that is paid for after delivery has to be carried until then. A deposit from the customer makes the gap smaller.
       `,
     },
     {

@@ -184,7 +184,7 @@ export default {
       explain: `
         The bars crowd around the pump in **Broad Street** and thin out with every step away from it. More than ${Math.floor(SNOW.deaths / 100) * 100} people died.
 
-        Snow took his evidence to the local officials, and on ${SNOW.handleRemoved} they had the pump's handle removed. A leaking cesspit was later found a metre from its well.
+        Snow took his evidence to the local officials, and on ${SNOW.handleRemoved} they had the pump's handle removed. By then, as Snow himself wrote, the outbreak was already fading. A leaking cesspit was later found a metre from its well.
       `,
     },
     {
@@ -289,9 +289,9 @@ export default {
           ],
           hints: [
             `Round 1 has ${R} new cases. Each of them infects ${R} more, so round 2 has ${R} × ${R} = ${R * R}.`,
-            `Multiply by ${R} once for every round: $${R}^{${n}}$, which means ${n} ${R}s multiplied together.`,
+            `Multiply by ${R} once for every round, ${n} times in all: ${Array(n).fill(R).join(' × ')}.`,
           ],
-          explain: r`Each round multiplies the last by ${R}: ${chain}${n > 4 ? ' → …' : ''} So round ${n} has $${R}^{${n}} = ${thousands(answer)}$ new cases. Growth like this, by multiplying, is why outbreaks seem to come from nowhere.`,
+          explain: r`Each round multiplies the last by ${R}: ${chain}${n > 4 ? ' → …' : '.'} So round ${n} has $${R}^{${n}} = ${thousands(answer)}$ new cases. Growth like this, by multiplying, is why outbreaks seem to come from nowhere.`,
         };
       },
     },
@@ -461,7 +461,7 @@ export default {
           explain: r`
             ${hours * 60} minutes is ${k} doublings, and $2^{${k}} = ${2 ** k}$. So ${start} bacteria become $${start} \times ${2 ** k} = ${thousands(answer)}$.
 
-            Hence the World Health Organization's advice: do not leave cooked food at room temperature for more than ${FOOD.roomHours} hours, keep raw and cooked food apart, cook thoroughly, and reheat leftovers until steaming hot. A fridge slows bacteria down. It does not kill them.
+            Hence the World Health Organization's advice: do not leave cooked food at room temperature for more than ${FOOD.roomHours} hours, keep raw and cooked food apart, cook thoroughly, and reheat leftovers until steaming hot. A fridge slows bacteria down without killing them. And reheating cannot rescue food that stood out too long: some bacteria leave poisons that heat does not destroy.
           `,
         };
       },

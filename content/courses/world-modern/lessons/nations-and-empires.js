@@ -121,8 +121,8 @@ export default {
         British merchants sold **opium**, grown in India and illegal in China.
 
         In 1839 the official Lin Zexu seized and destroyed more than a thousand tonnes of it at
-        [Guangzhou]{.red}. Britain chose war. In the **First Opium War** (1839 to 1842) its iron
-        steamships beat China's wooden junks.
+        [Guangzhou]{.red}. Britain chose war. In the **First Opium War** (1839 to 1842) its
+        warships, some of them driven by steam, beat China's wooden junks.
 
         By the **Treaty of Nanjing**, China gave up Hong Kong, opened five ports such as
         [Shanghai]{.blue} and paid for the destroyed opium. More "unequal treaties" with other
@@ -150,7 +150,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'Sent steam-powered warships and forced China to open its ports', correct: true },
+        { text: 'Sent warships and forced China to open its ports', correct: true },
         { text: 'Accepted the ban and stopped the opium trade', why: 'The trade was too profitable: it paid for Britain\'s tea. The government chose war.' },
         { text: 'Conquered China and ruled it as a colony', why: 'China was never made a colony. It was forced into treaties that gave foreigners privileges on its soil.' },
       ],
@@ -288,8 +288,9 @@ export default {
       ],
       explain: `
         Fourteen governments met for three months. **Not one African was invited.** The conference
-        did not draw the borders itself. It agreed that a claim counted only if a power actually
-        occupied the land, which turned a race into a stampede: the **Scramble for Africa**.
+        did not draw the borders itself. It agreed that any new claim on the coast must be announced
+        and backed by real control. In the years that followed, the race inland became a stampede:
+        the **Scramble for Africa**.
 
         Many of the lines drawn in those years are borders today, as you saw in *The World at a Glance*.
       `,

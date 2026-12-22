@@ -343,7 +343,7 @@ export default {
       title: 'Two terminals',
       gen: (rng) => {
         const total = 2 * rng.int(8, 30);
-        const start = rng.intExcept(1, total - 1, [total / 2]);
+        const start = rng.intExcept(2, total - 2, [total / 2]);
         const other = total - start;
         return {
           text: `
@@ -454,7 +454,7 @@ export default {
       stretch: true,
       gen: (rng) => {
         const goal = rng.pick([4, 5, 6, 8, 10]);
-        const k = rng.int(1, goal - 1);
+        const k = rng.intExcept(1, goal - 1, [goal / 2]);
         const answer = k / goal;
         const story = rng.pick([
           `A gambler starts with **${k === 1 ? '1 coin' : `${k} coins`}**. Each round she wins or loses 1 coin on the flip of a fair coin. She stops when she has **${goal} coins**, or when she has none.\n\n**What is the probability that she reaches ${goal} coins?**`,
@@ -492,7 +492,7 @@ export default {
       `,
       options: [
         { text: 'No: start a gambler with 3 coins instead of 1, and she reaches 4 far more often', correct: true },
-        { text: 'Yes: every Markov chain settles into shares that do not depend on the start', why: 'The weather chain does, because every state can be reached from every other. Here, a gambler who lands in tank 0 or 4 never leaves, so where she started decides where she is likely to be trapped.' },
+        { text: 'Yes: every Markov chain settles into shares that do not depend on the start', why: 'Not every chain does. The shuttles kept alternating and never settled. And here, a gambler who lands in tank 0 or 4 never leaves, so where she started decides where she is likely to be trapped.' },
         { text: 'Yes, because the game is fair', why: 'Fairness keeps the average fortune fixed. That is exactly why the start matters: a higher start means a better chance of the top tank.' },
       ],
       explain: `

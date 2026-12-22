@@ -203,9 +203,10 @@ export default {
         great care.
 
         His assistant **Johannes Kepler** tried to fit a circle to Tycho's
-        figures for Mars. The best circle missed them by a tiny amount: about a
-        quarter of the width of the full Moon. Kepler wrote that this small
-        gap pointed the way to a complete reform of astronomy.
+        figures for Mars. The best circle missed them by a tiny amount, eight
+        minutes of arc: about a quarter of the width of the full Moon. Kepler
+        wrote that this small gap pointed the way to a complete reform of
+        astronomy.
 
         **What did he do about it?**
       `,
@@ -364,12 +365,10 @@ export default {
       type: 'interact',
       title: 'Looking closely at life',
       text: `
-        The same habit turned on living things. In 1543, the year of
-        Copernicus's book, Andreas Vesalius published an atlas of the human
-        body from his own dissections. William Harvey showed that the heart
-        pumps the blood round the body. In Delft the cloth merchant Antonie
-        van Leeuwenhoek ground tiny lenses and found "little animals" in a
-        drop of water.
+        The same habit turned on living things. **William Harvey** showed that
+        the heart pumps the blood round the body. In Delft the cloth merchant
+        **Antonie van Leeuwenhoek** ground tiny lenses and found "little
+        animals" in a drop of water.
 
         In 1699 the artist **Maria Sibylla Merian** sailed to Suriname, in
         South America, to paint insects from life. Here she shows one insect
@@ -399,11 +398,11 @@ export default {
       hints: ['It does not move or feed, and it hangs from the fruit like a small brown parcel.'],
       explain: `
         The brown case is the **chrysalis**, in which the caterpillar turns
-        into a butterfly. Many scholars still thought insects grew out of mud
-        or rotting meat. By drawing all three stages on the plant the
-        caterpillar eats, Merian showed that they are one animal with one
-        life. She learned much from Indigenous and enslaved African people in
-        Suriname, a sugar colony of the kind you will meet in the next lesson.
+        into a butterfly. Many people still thought insects grew out of mud
+        or rotting meat. By drawing all three stages together, Merian showed
+        that they are one animal with one life. She learned much from
+        Indigenous and enslaved African people in Suriname, a sugar colony of
+        the kind you will meet in the next lesson.
       `,
     },
     {

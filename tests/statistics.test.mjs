@@ -210,9 +210,9 @@ test('generated arithmetic is what the text says it is', async () => {
     assert.equal(summarize(numbers(med.text)).median, med.answer);
     const pick = resolveStep(stepOf(center, 'which-average'), rng(), 'which-average');
     const data = summarize(numbers(pick.text));
-    assert.equal(data.n, 7);
-    assert.equal(pick.answer, pick.text.includes('multiply by seven') ? data.mean : data.median);
-    assert.ok(Number.isInteger(data.mean) && data.sorted.filter((v) => v < data.mean).length === 6);
+    assert.equal(data.n, 5);
+    assert.equal(pick.answer, pick.text.includes('multiply by five') ? data.mean : data.median);
+    assert.ok(Number.isInteger(data.mean) && data.sorted.filter((v) => v < data.mean).length === 4);
     const range = resolveStep(stepOf(spread, 'range'), rng(), 'range');
     assert.equal(summarize(numbers(range.text)).range, range.answer);
     const iqr = resolveStep(stepOf(spread, 'iqr-calc'), rng(), 'iqr-calc');
@@ -374,15 +374,15 @@ test('center/which-average: an extreme value does not determine which summary to
   for (const s of variants('center', 'which-average')) {
     const t = flat(s.text);
     const list = grab(/: \*\*([\d,· ]+)\*\*\. Which single number/, t)[1].split(' · ').map(plain);
-    assert.equal(list.length, 7, t);
+    assert.equal(list.length, 5, t);
     const sorted = asc(list);
-    const median = sorted[3];
+    const median = sorted[2];
     const mean = avg(list);
-    assert.ok(Number.isInteger(mean) && list.filter((v) => v < mean).length === 6, t);
-    assert.ok(sorted[6] > 3 * sorted[5], t);
-    const total = /multiply by seven/.test(t);
+    assert.ok(Number.isInteger(mean) && list.filter((v) => v < mean).length === 4, t);
+    assert.ok(sorted[4] > 3 * sorted[3], t);
+    const total = /multiply by five/.test(t);
     if (total) {
-      assert.equal(s.answer * 7, add(list), t);
+      assert.equal(s.answer * 5, add(list), t);
       assert.match(s.explain, /short|too small/);
     } else {
       assert.match(t, /typical/);
@@ -899,6 +899,7 @@ test('sampling/margin-calc: k times smaller needs k² times the sample, and the 
     assert.deepEqual(s.wrong.map((w) => w[0]), [n * k, n * k * k * k]);
     assert.equal(typeof s.feedback(n), 'string');
     assert.ok(s.explain.includes(`$${n} \\times ${k * k} = ${n * k * k}$`), s.explain);
+    assert.ok(String(n).replace(/0+$/, '').length <= 2, `${n} × ${k * k} is long multiplication`);
   }
 });
 
@@ -1069,6 +1070,11 @@ test('misleading-data/compare-routes: derive rates from delivery counts, with an
     assert.deepEqual(s.blanks.slice(2).map((b) => b.answer), [leader(short), leader(total)]);
     assert.equal(leader(short) === leader(total), short[1] === short[3]);
     assert.equal(s.explain.includes('matching mix'), short[1] === short[3]);
+    // the hand method in the first hint works in every cell: 1 of 20 and 4 of 80 are both worth 5%
+    for (const [part, whole] of [short, long].flatMap((row) => [row.slice(0, 2), row.slice(2)])) {
+      assert.ok(whole === 20 || (whole === 80 && part % 4 === 0), `${part} of ${whole}`);
+    }
+    assert.match(s.hints[0], /Out of 20, each delivery is worth 5%\. Out of 80, every 8 deliveries are worth 10%, so every 4 are worth 5%/);
     cases.add(leader(short) + leader(total));
   }
   assert.deepEqual(cases, new Set(['AA', 'AB', 'BA', 'BB']));
@@ -1125,7 +1131,9 @@ test('misleading-data: fixed steps recomputed from what the learner is shown', (
   assert.ok(mild[0] / mild[1] > mild[2] / mild[3] && severe[0] / severe[1] > severe[2] / severe[3], 'Hospital A records a higher rate within each group');
   assert.ok(all[0] / all[1] < all[2] / all[3], 'Hospital B records a higher rate overall');
   assert.deepEqual([mild[0] / mild[1], mild[2] / mild[3], severe[0] / severe[1], severe[2] / severe[3]].map((v) => Math.round(v * 100)), [95, 90, 50, 40]);
-  assert.match(simpson.text, /80% of its patients recovered, against 59% at Hospital A/);
+  assert.match(simpson.text, /80% against 59% at Hospital A/);
+  assert.match(simpson.text, /19 of 20 is \*\*95%\*\*.*72 of 80 is \*\*90%\*\*/);
+  assert.match(simpson.text, /40 of 80 is \*\*50%\*\*.*8 of 20 is \*\*40%\*\*/);
   assert.match(simpson.text, /same patients.*other hospital/);
   assert.equal(rawStep('misleading-data', 'checklist').text.match(/^\s*\d\. \*\*/gm).length, 6);
 });
@@ -1153,13 +1161,13 @@ const SERVES = [
   ['center', 'mean-idea', 'mean-calc', ['**mean**', 'divide by how many there are']],
   ['center', 'teach-total', 'missing-weight', ['total = mean × count']],
   ['center', 'median-idea', 'median-calc', ['**median**', 'Sort first', 'halfway between them']],
-  ['center', 'teach-typical', 'which-average', ['**outlier**', 'the median describes a typical value better', 'payroll budget', 'Multiply the **mean**']],
+  ['center', 'teach-typical', 'which-average', ['**outlier**', 'For a **typical income** here, quote the **median**', 'For the **whole cost** of paying them, use the **mean**', '68 \\times 5 = 340']],
   ['center', 'teach-typical', 'outlier-effect', ['so the mean rises by', 'the median is still']],
   ['spread', 'teach-range', 'range', ['**range**', 'the largest value minus the smallest']],
   ['spread', 'teach-range', 'consistent', ['**consistent**']],
   ['spread', 'iqr-idea', 'iqr-calc', ['**lower quartile, Q1**', '**upper quartile, Q3**', 'IQR = Q3 − Q1']],
   ['spread', 'iqr-idea', 'box-task', ['**box plot**', 'whiskers']],
-  ['spread', 'sd-idea', 'biggest-sd', ['**standard deviation (SD)**', 'from the mean']],
+  ['spread', 'sd-idea', 'biggest-sd', ['**standard deviation (SD)**', 'typical distance from the mean']],
   ['spread', 'example-sd', 'sd-recipe', ['**Square**', '**Average**', '**square root**']],
   ['distributions', 'name-it', 'build-bins', ['at least 10 but less than 15', 'Count each journey once']],
   ['distributions', 'name-it', 'bins-review', ['**bins**', 'bin width']],
@@ -1191,7 +1199,7 @@ const SERVES = [
   ['misleading-data', 'teach-cherry', 'fair-headline', ['**cherry-picking**', 'the whole record']],
   ['misleading-data', 'teach-cherry', 'dual-axes', ['measured against where it *started*', '\\div 242', '\\div 520']],
   ['misleading-data', 'teach-relative', 'extra-cases', ['**relative**', '**absolute**', '"doubles"', '"triples"', '"up 50%"']],
-  ['misleading-data', 'simpson', 'compare-routes', ['within each row', 'divide 19 by 20', 'different mix']],
+  ['misleading-data', 'simpson', 'compare-routes', ['within each row', 'each one is worth 5%', 'every 8 are worth 10%', 'different mix']],
   ['misleading-data', 'checklist', 'questions', ['Where does the axis start?', 'Percent of what?']],
 ];
 
@@ -1367,7 +1375,7 @@ test('teach before you ask: the worked examples are right, and are not questions
   const listed = (t) => (/\*\*([\d, ·]+)\*\*/.exec(t)[1].match(/\d[\d,]*/g) || []).map(plain);
   never('center', 'mean-calc', (t) => asc(listed(t)).join() === '1,2,3,4,10');
   never('center', 'median-calc', (t) => listed(t).some((v) => v < 4));
-  never('center', 'which-average', (t) => listed(t).length !== 7);
+  never('center', 'which-average', (t) => [20, 200].every((v) => listed(t).includes(v)));
   never('center', 'outlier-effect', (t) => /\*\*20, 30, 40, 50, 60\*\*/.test(t));
   never('spread', 'range', (t) => listed(t).length !== 7);
   never('spread', 'iqr-calc', (t) => listed(t).some((v) => v < 12));

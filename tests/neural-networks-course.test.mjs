@@ -382,12 +382,15 @@ test('scores-to-probabilities: the worked examples', () => {
   // with e
   const withE = fixed('scores-to-probabilities', 'with-e');
   const exact = softmaxOf([2, 1, 0]);
-  near(blankNumber(withE, 0), 7.39 + 2.72 + 1, 1e-9, 'the total of the rounded powers');
+  near(blankNumber(withE, 0), 7.4 + 2.7 + 1, 1e-9, 'the total of the rounded powers');
+  assert.equal(withE.tolerance, 0.05);
   [0, 1, 2].forEach((i) => {
-    assert.equal(blankNumber(withE, i + 1), round(exact[i], 2), `probability ${i} to 2 decimals`);
-    near([7.39, 2.72, 1][i] / 11.11, blankNumber(withE, i + 1), withE.tolerance, 'worked from the table');
+    assert.equal(blankNumber(withE, i + 1), round(exact[i], 1), `probability ${i} to 1 decimal`);
+    near([7.4, 2.7, 1][i] / 11.1, blankNumber(withE, i + 1), withE.tolerance, 'worked from the table');
+    near(round(exact[i], 2), blankNumber(withE, i + 1), withE.tolerance, 'two decimals are accepted as well');
+    assert.ok(withE.explain.includes(String(round(exact[i], 2))), 'the explanation gives the two decimals');
   });
-  near(Math.exp(1), 2.72, 0.005); near(Math.exp(2), 7.39, 0.005); near(Math.exp(3), 20.09, 0.005);
+  near(Math.exp(1), 2.7, 0.05); near(Math.exp(2), 7.4, 0.05); near(Math.exp(3), 20.1, 0.05);
   // "with base 2 these scores would have given 0.57, 0.29 and 0.14"
   assert.deepEqual(softmaxOf([2, 1, 0], 2).map((p) => round(p, 2)), [0.57, 0.29, 0.14]);
   assert.match(withE.explain, /0\.57, 0\.29 and 0\.14/);
@@ -431,25 +434,35 @@ test('scores-to-probabilities: aiming for 0.8 with powers of 2', () => {
 });
 
 test('scores-to-probabilities: softmax from a table of powers of e', () => {
-  const E = { 0: 1, 1: 2.72, 2: 7.39, 3: 20.09 };
+  const E = { 0: 1, 1: 2.7, 2: 7.4, 3: 20.1 };
+  const cases = new Set();
   eachVariant('scores-to-probabilities', 'softmax-gen', (step) => {
     const rows = tableRows(step.text);
     const names = rows[0];
     const scores = rows[1].map(Number);
     assert.equal(scores.length, 3);
     assert.deepEqual(rows[2].slice(1).map(Number), [0, 1, 2, 3]);
-    assert.deepEqual(rows[3].slice(1).map(Number), [1, 2.72, 7.39, 20.09], 'the table of powers');
+    assert.deepEqual(rows[3].slice(1).map(Number), [1, 2.7, 7.4, 20.1], 'the table of powers');
     const asked = /probability of “([^”]+)”/.exec(step.text)[1];
     const which = names.indexOf(asked);
     assert.ok(which >= 0);
     const exact = softmaxOf(scores)[which];
-    near(step.answer, exact, 0.005 + 1e-9, 'the answer is the exact value to 2 decimals');
+    assert.equal(step.answer, round(exact, 1), 'the answer is the exact value to 1 decimal');
     const total = scores.reduce((t, v) => t + E[v], 0);
-    assert.equal(round(E[scores[which]] / total), step.answer, 'working from the table gives the same hundredth');
-    assert.equal(step.tolerance, 0.005);
-    assert.ok(step.explain.includes(`${Math.round(total * 100) / 100}`), 'the explanation quotes the total');
-    for (const [wrong, why] of step.wrong) if (/raw scores/.test(why)) near(wrong, scores[which] / (scores[0] + scores[1] + scores[2]), 0.0051);
+    assert.equal(round(E[scores[which]] / total, 1), step.answer, 'working from the table gives the same tenth');
+    assert.equal(step.tolerance, 0.04);
+    assert.ok(step.explain.includes(`total of $${round(total, 1)}$`), 'the explanation quotes the total');
+    // the sum is done in tenths of the total: the count that fits must be clear, without a long division
+    const count = E[scores[which]] / (total / 10);
+    assert.equal(Math.round(count), Math.round(step.answer * 10));
+    assert.ok(Math.abs(count - Math.floor(count) - 0.5) > 0.14, 'never a close call between two tenths');
+    assert.ok(step.hints[1].includes(`One tenth of that is ${round(total / 10, 2)}.`) && step.explain.includes(`about ${Math.round(count)} of those fit into ${E[scores[which]]}`));
+    const raw = scores[which] / (scores[0] + scores[1] + scores[2]);
+    assert.ok(Math.abs(raw - step.answer) > step.tolerance + 0.01 && round(raw, 1) !== step.answer, 'dividing the raw scores is never accepted');
+    for (const [wrong, why] of step.wrong) if (/raw scores/.test(why)) near(wrong, raw, 0.0051);
+    cases.add(`${scores[which]};${scores.filter((v, i) => i !== which).sort()}`);
   });
+  assert.equal(cases.size, 12, 'twelve different sums');
 });
 
 test('scores-to-probabilities: adding the same number to every score changes nothing', () => {
@@ -528,6 +541,9 @@ test('scores-to-probabilities: the loss, confident and right against confident a
   const sol = softmaxOf(step.solution.scores);
   assert.equal(step.check({ scores: step.solution.scores, probs: sol, loss: -Math.log(sol[0]), lowestLoss }), true);
   near(-Math.log(1 / 3), 1.1, 0.005, 'three equal scores: a loss of about 1.1');
+  const equal = fixed('scores-to-probabilities', 'truths').options.find((o) => /all three scores equal/.test(o.text));
+  assert.match(equal.text, /larger than it would be at a correct probability of 0\.5/);
+  assert.equal(equal.correct, -Math.log(softmaxOf([1, 1, 1])[0]) > -Math.log(0.5));
   assert.ok(softmaxOf([6, -4, 0])[0] > 0.99 && -Math.log(softmaxOf([6, -4, 0])[0]) < 0.1, 'a loss below 0.1 can be reached');
   // the curve in the next step is −ln(p)
   const curve = compile(fixed('scores-to-probabilities', 'loss-name').figures[0].fns[0].expr, { vars: ['x'] });
@@ -535,19 +551,20 @@ test('scores-to-probabilities: the loss, confident and right against confident a
   near(-Math.log(0.5), 0.69, 0.005);
 });
 
-test('scores-to-probabilities: each halving of the probability adds 0.693 to the loss', () => {
+test('scores-to-probabilities: each halving of the probability adds about 0.7 to the loss', () => {
   eachVariant('scores-to-probabilities', 'loss-halving', (step) => {
     const p = N(bolds(step.text)[0]);
     const exact = -Math.log(p);
-    near(step.answer, exact, 0.005 + 1e-9, 'the answer is −ln(p) to 2 decimals');
+    assert.equal(step.answer, round(exact, 1), 'the answer is −ln(p) to 1 decimal');
     const k = Math.round(Math.log2(1 / p));
     near(2 ** -k, p, 1e-12, 'p is 1 halved a whole number of times');
-    assert.equal(round(k * 0.69315), step.answer, 'the supplied value agrees with the exact logarithm at two places');
-    assert.equal(step.tolerance, 0.005);
+    assert.ok(step.text.includes('adds about 0.7 to the loss'));
+    assert.equal(round(k * 0.7, 1), step.answer, 'the supplied value agrees with the exact logarithm at one place');
+    assert.equal(step.tolerance, 0.05);
     assert.ok(step.hints[2].includes(`2^{${k}}`) && step.explain.includes(`halved ${k} times`));
     for (const [wrong, why] of step.wrong) {
       if (/wrong answers together/.test(why)) near(wrong, 1 - p, 0.0051);
-      if (/Count the halvings/.test(why)) near(wrong, (k - 1) * Math.LN2, 0.0051);
+      if (/Count the halvings/.test(why)) near(wrong, (k - 1) * 0.7);
     }
   });
 });
@@ -1039,7 +1056,7 @@ test('embeddings: dot products and cosines', () => {
   assert.deepEqual(hand.blanks.map((b) => b.numbers[0]), [3 * 4 + 4 * 3, 3 * 2 + 4 * -4]);
   eachVariant('embeddings', 'cosine-gen', (step) => {
     const [a, b] = vectorsIn(step.text);
-    assert.ok([5, 10, 15].includes(norm(a)) && [5, 10, 15].includes(norm(b)));
+    assert.ok([5, 10].includes(norm(a)) && [5, 10].includes(norm(b)), 'dividing by 25, 50 or 100');
     assert.ok(step.explain.includes(`lengths are ${norm(a)} and ${norm(b)}`));
     const cos = dot(a, b) / (norm(a) * norm(b));
     near(step.answer, cos, 1e-9);
@@ -1496,30 +1513,28 @@ test('review: more of each generated step, re-read from its own text', () => {
     assert.ok(flat(s.hints[1]).includes(`$${relu(x - kinks[0])}$ and $${relu(x - kinks[1])}$`), s.hints[1]);
   });
   // softmax from the table: every case there is, not only the ones the seeds happen to draw
-  const E = [1, 2.72, 7.39, 20.09];
+  const E = [1, 2.7, 7.4, 20.1];
   for (const a of [0, 1, 2, 3]) for (const b of [0, 1, 2, 3]) for (const c of [0, 1, 2, 3]) {
     if (a === b && b === c) continue;
     const exact = softmaxOf([a, b, c]);
     const total = E[a] + E[b] + E[c];
     [a, b, c].forEach((score, i) => {
-      const key = round(exact[i], 2);
-      const fromTable = E[score] / total;
-      assert.equal(round(fromTable, 2), key, `scores ${a}, ${b}, ${c}: the table gives the same two decimals as e itself`);
-      near(Math.floor(fromTable * 100) / 100, key, 0.01 + 1e-12, 'an answer cut off after two decimals is still accepted (the player allows the tolerance plus 1e-12)');
+      assert.equal(round(E[score] / total, 1), round(exact[i], 1), `scores ${a}, ${b}, ${c}: the table gives the same tenth as e itself`);
     });
   }
   again('scores-to-probabilities', 'softmax-gen', (s) => {
-    assert.equal(s.tolerance, 0.005);
     const quoted = /is \$([\d.]+) \\div ([\d.]+) \\approx ([\d.]+)\$/.exec(flat(s.explain));
     assert.ok(quoted, s.explain);
-    near(Number(quoted[1]) / Number(quoted[2]), Number(quoted[3]), 0.005 + 1e-9, 'the division in the explanation');
+    const share = Number(quoted[1]) / Number(quoted[2]);
+    assert.equal(round(share, 1), Number(quoted[3]), 'the division in the explanation');
+    for (const typed of [share, round(share), Math.floor(share * 100) / 100, round(share, 3)]) near(typed, s.answer, s.tolerance + 1e-12, `${typed} is accepted`);
     assert.equal(Number(quoted[3]), s.answer);
   });
   again('scores-to-probabilities', 'loss-halving', (s) => {
     const p = N(bolds(s.text)[0]);
     const k = Math.round(-Math.log2(p));
-    for (const typed of [k * 0.69315, round(k * 0.69315), round(-Math.log(p)), -Math.log(p)]) near(typed, s.answer, s.tolerance + 1e-12, `${typed} is accepted`);
-    near(Number(/\\approx ([\d.]+)\$\.\)/.exec(flat(s.explain))[1]), -Math.log(p), 0.00051, 'the logarithm quoted in the explanation');
+    for (const typed of [k * 0.7, k * 0.69, k * 0.693, round(-Math.log(p)), -Math.log(p)]) near(typed, s.answer, s.tolerance + 1e-12, `${typed} is accepted`);
+    near(Number(/which gives \$([\d.]+)\$\.\)/.exec(flat(s.explain))[1]), -Math.log(p), 0.0051, 'the logarithm quoted in the explanation');
   });
   again('backpropagation', 'chain-gen', (s) => {
     const rates = tableRows(s.text).slice(1).map((row) => N(/\$(-?\d+)\$\s*$/.exec(row[1])[1]));
@@ -1557,6 +1572,10 @@ test('review: more of each generated step, re-read from its own text', () => {
     const d = dot(a, b);
     assert.ok(flat(s.hints[1]).includes(`$${d}$`), 'the hint quotes the dot product');
     assert.equal(round(s.answer, 2), s.answer, 'a number with two decimals at most');
+    const shortcut = /To divide by (\d+), multiply both numbers by (\d+)/.exec(s.hints[1]);
+    const lengths = norm(a) * norm(b);
+    assert.equal(Boolean(shortcut), d !== 0 && lengths < 100);
+    if (shortcut) assert.deepEqual([Number(shortcut[1]), shortcut[1] * shortcut[2]], [lengths, 100]);
   });
   again('attention', 'mix-gen', (s) => {
     const names = tableRows(s.text)[0];
@@ -1738,8 +1757,8 @@ test('teach before you ask: the worked examples are right, and no generated ques
   never('scores-to-probabilities', 'loss-halving', /\*\*0\.0156/, 'a probability of 1/64');
 
   /* lesson 3 */
-  near(5 * 2.1, 10.5); near((5 * 2.1 - 5 * 2) / 0.1, 5); near(0.02 * 5, 0.1);
-  said('backpropagation', 'teach-rate', 'y = 5 × w', '0.5 \\div 0.1 = 5', '0.02 \\times 5 = 0.1');
+  near(5 * 2.1, 10.5); near((5 * 2.1 - 5 * 2) / 0.1, 5);
+  said('backpropagation', 'teach-rate', 'y = 5 × w', '0.5 \\div 0.1 = 5', 'the change is nudge × rate', 'a close estimate for a small nudge');
   near(7 * -1 * 3, -21); near(0.1 * -21, -2.1);
   said('backpropagation', 'name-chain', 'rates 7, −1 and 3', '7 \\times (-1) \\times 3 = -21', '0.1 \\times (-21) = -2.1');
   never('backpropagation', 'chain-gen', /\$7\$|\$-1\$/, 'a rate of 7 or of −1');
@@ -1821,14 +1840,13 @@ test('teach before you ask: the worked examples are right, and no generated ques
   const pairs = new Set();
   for (let seed = 1; seed <= SEEDS; seed++) {
     const vectors = vectorsIn(resolveStep(raw('embeddings', 'cosine-gen'), makeRng(seed * 6007 + 3), 'cosine-gen').text);
-    const lengths = vectors.map(norm);
-    assert.notDeepEqual(lengths, [5, 10], 'a generated pair never repeats the worked example');
-    pairs.add(lengths.join('/'));
+    assert.notDeepEqual(vectors.map(String).sort(), [String(u), String(v)], 'a generated pair never repeats the worked example');
+    pairs.add(vectors.map(norm).join('/'));
   }
-  assert.equal(pairs.size, 5);
+  assert.deepEqual([...pairs].sort(), ['10/10', '10/5', '5/10', '5/5']);
   never('embeddings', 'learned', /starts at \*\*3\*\*\. The two uses/, 'the worked update');
   assert.equal(MAP.length * MAP[0].at.length, 24);
-  assert.deepEqual(tableRows(fixed('embeddings', 'teach-table').text).slice(1, 4), ['cat', 'dog', 'kitten'].map((word) => [word, ...at(word).map(String)]));
+  assert.deepEqual(tableRows(fixed('embeddings', 'teach-table').text).slice(1), [...['cat', 'dog'].map((word) => [word, ...at(word).map(String)]), ['…', '…', '…']]);
   said('embeddings', 'teach-table', '12 rows and 2 columns', '12 \\times 2 = 24');
   never('embeddings', 'table-size', /\*\*12 tokens\*\*|\*\*2 numbers\*\*/, '12 tokens, 2 numbers each');
   assert.deepEqual([at('dog')[0] - at('cat')[0], at('dog')[1] - at('cat')[1]], [1, -1]);

@@ -100,7 +100,7 @@ export default {
         { text: 'COVID-19', bucket: 1, why: 'Caused by a virus.' },
       ],
       explain: `
-        Bacterial infections on the left, viral ones on the right. For a viral illness, rest, fluids and something for the pain and fever are what help while the immune system does the work.
+        For most viral illnesses, rest, fluids and something for the pain and fever are what help while the immune system does the work. Flu and COVID-19 also have **antiviral** medicines, used mainly for people at higher risk. They work best in the first days, so it matters to ask early.
 
         Antibiotics changed medicine. **Alexander Fleming** noticed in ${PENICILLIN.fleming} that a mould was killing the bacteria on one of his culture plates; **Howard Florey** and **Ernst Chain** turned its product, penicillin, into a medicine by ${PENICILLIN.medicine}. Before that, an infected scratch could kill.
       `,
@@ -135,9 +135,9 @@ export default {
       review: true,
       title: 'Who becomes resistant?',
       text: `
-        This time the 200 bacteria include **no** resistant ones at the start. Try as many courses as you like.
+        Here are 200 bacteria from the gut, and **none** of them resists the antibiotic. Give as many courses of it as you like (a course is one full treatment), and watch whether any resistant ones appear.
 
-        **What does "antibiotic resistance" mean?**
+        **So what does "antibiotic resistance" mean?**
       `,
       figure: { ...GUT, resistant: 0, alt: 'Two hundred dots stand for bacteria in the gut, none of them resistant. Buttons give a course of an antibiotic and let the survivors multiply.' },
       columns: 1,
@@ -256,8 +256,8 @@ export default {
 
         :::example Worked example: the Sample Capsules
         - **The most in 24 hours, in milligrams.** 6 capsules of 250 mg each: 6 × 250 = **1,500 mg**.
-        - **How many more today?** Hanna has taken 2 capsules, twice. That is 4 so far, and 6 − 4 = **2** more.
-        - **The earliest next dose.** She took the last one at 07:30. The gap is 8 hours, so not before **15:30**.
+        - **How many more today?** Hanna has taken 1 capsule, and later 2. That is 3 so far, and 6 − 3 = **3** more.
+        - **The earliest next dose.** She took her last dose at 14:00. The gap is 8 hours, so not before **22:00**.
         :::
 
         Where a label gives a range, such as "every 4 to 6 hours", the smaller number is the shortest gap it allows.
@@ -371,16 +371,16 @@ export default {
         const over = total > PARACETAMOL_MAX_MG;
         const lines = [
           `- two 500 mg paracetamol tablets, ${TIMES[tab - 1]}`,
-          sach ? `- ${plural(sach, 'cold-and-flu sachet')}, each with 1,000 mg of paracetamol` : null,
+          sach ? `- ${plural(sach, 'cold-and-flu sachet')}, ${sach > 1 ? 'each ' : ''}with 1,000 mg of paracetamol` : null,
           night ? '- one dose of a night-time cough liquid, with 1,000 mg of paracetamol' : null,
         ].filter(Boolean).join('\n');
         const choice = rng.bool() ? `${over ? '*' : ''}over|${over ? '' : '*'}within` : `${over ? '' : '*'}within|${over ? '*' : ''}over`;
         return {
           text: `${who} has flu, and in one 24 hours takes:\n\n${lines}\n\nEach pack on its own was used as its label says. Every one of them also says: no more than **${thousands(PARACETAMOL_MAX_MG)} mg** of paracetamol in 24 hours, from all medicines together.`,
           template: `Total paracetamol: [[${total}]] mg. That is [[${choice}]] the limit.`,
-          hints: [`The tablets alone: ${tab} × 2 × 500 mg = ${thousands(tab * 1000)} mg.`, 'Add 1,000 mg for each sachet and for the night-time dose.'],
+          hints: [`The tablets alone: ${tab} × 2 × 500 mg = ${thousands(tab * 1000)} mg.`, `Now add ${[sach ? `1,000 mg for ${sach > 1 ? 'each' : 'the'} sachet` : null, night ? '1,000 mg for the night-time dose' : null].filter(Boolean).join(' and ')}.`],
           explain: `
-            ${thousands(tab * 1000)} mg from the tablets${sach ? ` + ${thousands(sach * 1000)} mg from the sachets` : ''}${night ? ' + 1,000 mg from the night-time liquid' : ''} = **${thousands(total)} mg**${over ? `, which is over the ${thousands(PARACETAMOL_MAX_MG)} mg limit` : `, within the ${thousands(PARACETAMOL_MAX_MG)} mg limit, though with little room left`}.
+            ${thousands(tab * 1000)} mg from the tablets${sach ? ` + ${thousands(sach * 1000)} mg from the ${sach > 1 ? 'sachets' : 'sachet'}` : ''}${night ? ' + 1,000 mg from the night-time liquid' : ''} = **${thousands(total)} mg**${over ? `, which is over the ${thousands(PARACETAMOL_MAX_MG)} mg limit` : `, within the ${thousands(PARACETAMOL_MAX_MG)} mg limit, though with little room left`}.
 
             Paracetamol (acetaminophen) is safe at label doses and can seriously damage the liver above them. It is in hundreds of cold, flu and sleep remedies, so always check the active-ingredient line. Anyone who may have taken too much needs medical help **at once**, even if they feel well: the harm does not show for a day or more, and early treatment works.
 
@@ -398,7 +398,7 @@ export default {
 
         | | A caution that applies |
         |---|---|
-        | **Ibuprofen** | Can irritate the stomach. Unsuitable for some people with asthma, ulcers or kidney disease |
+        | **Ibuprofen** | Can irritate the stomach. Not for use in pregnancy unless a doctor or pharmacist advises it. Unsuitable for some people with asthma, ulcers or kidney disease |
         | **Aspirin** | Not for children: linked to a rare, serious illness called Reye's syndrome |
         | **St John's wort** (a herbal remedy) | Can stop other medicines from working, including the contraceptive pill |
         | **Grapefruit juice** | Raises the blood level of several medicines |
@@ -409,15 +409,17 @@ export default {
     {
       id: 'cautions',
       type: 'match',
-      title: 'Not for everyone',
-      text: 'Medicines you can buy without a prescription are safe for most people, used as the label says. Each has its cautions. **Match each one with a caution that applies to it.**',
+      title: 'Who should ask first?',
+      text: 'Each of these four people has a reason to ask a pharmacist about one thing first. **Match each thing with the person who should ask about it.** Use each one once.',
       pairs: [
-        ['Ibuprofen', 'Can irritate the stomach, and is unsuitable for some people with asthma, ulcers or kidney disease'],
-        ['Aspirin', 'Not for children: linked to a rare, serious illness called Reye\'s syndrome'],
-        ['St John\'s wort, a herbal remedy', 'Can stop other medicines from working, including the contraceptive pill'],
-        ['Grapefruit juice', 'A food that raises the blood level of several medicines'],
+        ['Ibuprofen', 'Rosa is pregnant, and her back aches'],
+        ['Aspirin', 'Sam is 8 years old, and has a fever'],
+        ['St John\'s wort', 'Lena takes the contraceptive pill, and wants to try a herbal remedy'],
+        ['Grapefruit juice', 'Omar takes tablets for his heart every morning, with his breakfast'],
       ],
       explain: `
+        Ibuprofen is not for use in pregnancy unless a doctor or pharmacist advises it. Aspirin is linked to Reye's syndrome in children. St John's wort can stop the contraceptive pill from working. Grapefruit juice raises the blood level of several medicines.
+
         "Natural" does not mean safe, and "sold in a shop" does not mean safe for everybody. Herbal remedies and supplements contain active chemicals too, and can interact with medicines.
 
         This is what a **pharmacist** is for: they are trained in exactly these questions, and asking costs nothing. Tell them everything you take, including supplements. (The age below which aspirin is ruled out differs between countries.)
@@ -434,9 +436,9 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'Give half the volunteers, chosen at random, the drug and the other half a look-alike dummy, with nobody knowing who got which until the end', correct: true },
+        { text: 'Give half, chosen at random, the drug and the other half a look-alike dummy; nobody knows who got which until the end', correct: true },
         { text: 'Give it to 100 people and count how many feel better', why: 'Many would feel better with a dummy tablet too. Without a comparison group, there is no telling what the drug added.' },
-        { text: 'Let the volunteers choose between the drug and the dummy', why: 'People who choose the new drug may differ from those who do not, and knowing what you took changes how you rate your pain.' },
+        { text: 'Give half, chosen at random, the drug and the other half nothing; then ask both halves how much better they feel', why: 'Random halves are right, but people who get nothing know it, so part of the difference would be the placebo effect. A look-alike dummy gives both halves the same hopes.' },
         { text: 'Ask the doctors running the trial which patients improved most', why: 'Doctors who know who got the drug may, without meaning to, see more improvement in those patients. That is why the doctors are kept "blind" too.' },
       ],
       explain: `

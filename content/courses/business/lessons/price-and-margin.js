@@ -1,11 +1,11 @@
 // Starting a Small Business · Lesson 4 · Price, Margin and Markup
 //
 // Driving question: what does one sale leave, and why do people describe the same gap with two numbers?
-// The people and their numbers are invented (see ../helpers-numbers.js). The real figures (what shops and
-// distributors keep of their sales) are in the fact tables there, with source and year.
+// The people and their numbers are invented (see ../helpers-numbers.js). The real figures (what shops
+// keep of their sales) are in the fact table there, with source and year.
 import { r } from '../../../kit.js';
 import {
-  AMARA, PRIYA, TOMAS, DARA, RETAIL_MARGINS as RETAIL, WHOLESALE_MARGINS as WHOLESALE,
+  AMARA, PRIYA, TOMAS, DARA, RETAIL_MARGINS as RETAIL,
   CONTRIBUTION_CASES, MARKUP_CASES, MARKUPS, MARGINS, marginOfMarkup, markupOfMargin, CONVERT_SELLERS,
   TRACE_MAKERS, SHOP_KEEPS, MARKETPLACE_FEES, money, wholeUp, wholePct, splitBars,
 } from '../helpers-numbers.js';
@@ -25,7 +25,6 @@ const shirtsNeeded = (d) => wholeUp(WEB_TOTAL / cutContribution(d));
 const QUADRUPLE = 30;                                                      // the price cut at which four times the sales are needed
 
 const marketFee = (PRIYA.shelf * PRIYA.marketplacePct) / 100;             // 3
-const distributorCut = (PRIYA.wholesale * PRIYA.distributorPct) / 100;    // 2
 const daraCut = (DARA.price * 20) / 100;                                   // 1
 
 const JAR = splitBars([
@@ -139,10 +138,6 @@ export default {
         The gap is what one sale leaves over: ${money(AMARA.price)} − ${money(AMARA.unitCost)} = **${money(AMARA.contribution)}**.
 
         This is the jar's **contribution per unit**: what each sale contributes towards the fixed costs (her pitch, insurance and phone: ${money(AMARA.fixedMonth)} a month, however many jars she sells). It is not yet profit. The fixed costs come out of it first.
-
-        :::note Another name you will meet
-        When only the cost of the goods themselves is counted (her ingredients, jar and label, without the card fee), the same kind of gap is usually called the **gross profit** per unit.
-        :::
       `,
       figure: JAR,
     },
@@ -190,7 +185,7 @@ export default {
         - **Margin** compares the gap with the **price**: ${money(2)} ÷ ${money(10)} = 0.20, and 0.20 × 100 = **20%**. She keeps 20% of the price.
         :::
 
-        A markup can pass 100%. A mug that costs ${money(4)} and sells for ${money(10)} has a gap of ${money(6)}: 6 ÷ 4 = 1.5, and 1.5 × 100 = 150%. The margin is always the smaller number: the price is bigger than the cost.
+        When the gap is bigger than the cost, the markup passes 100%. The margin is always the smaller number, because the price is bigger than the cost.
       `,
       figure: TWO_WAYS,
     },
@@ -265,7 +260,7 @@ export default {
               **What is its margin: the gap as a percentage of the selling price?** Give the nearest whole per cent. (One way: try it on goods that cost ${money(100)}.)
             `,
             answer, tolerance: 0.5, unit: '%', display: String(whole),
-            wrong: [[markup, 'A markup and a margin of the same size are never the same gap. The markup is measured against the cost, the margin against the price, which is bigger: so the margin is the smaller number.']],
+            wrong: [[markup, 'That is the markup again. The markup is measured against the cost, the margin against the price, which is bigger: so the margin is the smaller number.']],
             hints: [
               r`Goods that cost ${money(100)} sell for ${money(100 + markup)}. The gap is ${money(markup)}.`,
               r`Margin = gap ÷ price = ${markup} ÷ ${100 + markup}, then × 100.`,
@@ -284,7 +279,7 @@ export default {
             **What markup on cost is that?** Give the nearest whole per cent. (One way: try it on a price of ${money(100)}.)
           `,
           answer, tolerance: 0.5, unit: '%', display: String(whole),
-          wrong: [[margin, 'A markup and a margin of the same size are never the same gap. The markup is measured against the cost, which is the smaller amount: so the markup is the bigger number.']],
+          wrong: [[margin, 'That is the margin again. The markup is measured against the cost, which is the smaller amount: so the markup is the bigger number.']],
           hints: [
             r`On a price of ${money(100)} the gap is ${money(margin)}, so the goods cost ${money(100 - margin)}.`,
             r`Markup = gap ÷ cost = ${margin} ÷ ${100 - margin}, then × 100.`,
@@ -321,13 +316,13 @@ export default {
       type: 'info',
       title: 'Three ways to arrive at a price',
       text: r`
-        So far the price was given. Where does a price come from? There are three places to start.
+        So far the price was given. Where does a price come from?
 
         - **From cost** (*cost-plus*): take what a unit costs and add a markup. It is simple, and it ignores the customer: nobody pays more because the seller's costs are high.
-        - **From competitors and alternatives**: look at what customers pay now for the nearest thing. Lesson 2 called this the customer's **alternative**. A supermarket bottle of chilli sauce is ${money(AMARA.supermarket)}, and the other sauce stall at Amara's market charges ${money(AMARA.rival)}.
+        - **From competitors and alternatives**: look at what customers pay now for the nearest thing. Lesson 2 called this the customer's **alternative**. The supermarket's chilli sauce is ${money(AMARA.supermarket)}, but it is too mild for Amara's customers. The other sauce stall at her market charges ${money(AMARA.rival)}.
         - **From value to the customer**: ask what the thing is worth to the person buying it. A repair that saves a courier a lost day of work is worth far more than the parts.
 
-        In practice all three fence the price in. The cost is the **floor**: below it, every sale loses money. What the customer could do instead is the **ceiling**.
+        In practice all three fence the price in. The cost is the **floor**: below it, every sale loses money, and right at it nothing is left for the fixed costs or the owner's hours. What the customer could do instead is the **ceiling**.
       `,
       figure: FENCE,
     },
@@ -433,7 +428,6 @@ export default {
         Many makers do not sell every unit themselves. Whoever stands in between takes a share.
 
         - A shop buys from the maker at the **wholesale price** and sells to the public at the **retail price**, the price on the shelf. The gap pays the shop's rent and staff.
-        - A **distributor** buys from many makers, supplies many shops and takes its own share.
         - A marketplace website or a card company takes a **percentage fee** from each sale.
 
         The size of the share varies a great deal from trade to trade. Some examples, not rules:
@@ -442,10 +436,8 @@ export default {
         |---|--:|
         | Grocery stores | ${money(Math.round(share(RETAIL.rows, 'Grocery stores')))} |
         | Clothing stores | ${money(Math.round(share(RETAIL.rows, 'Clothing stores')))} |
-        | Distributors of groceries | ${money(Math.round(share(WHOLESALE.rows, 'Groceries')))} |
-        | Distributors of clothing and cloth | ${money(Math.round(share(WHOLESALE.rows, 'Clothing and cloth')))} |
 
-        *What was left after paying for the goods themselves, to the nearest dollar. Source: ${RETAIL.source} and Annual Wholesale Trade Survey, ${RETAIL.year}.*
+        *What was left after paying for the goods themselves, to the nearest dollar. Source: ${RETAIL.source}, ${RETAIL.year}.*
       `,
     },
     {
@@ -458,12 +450,6 @@ export default {
         - **Her own web shop.** She receives the whole ${money(PRIYA.shelf)}. Her costs are ${money(PRIYA.webCost)}: contribution **${money(PRIYA.webContribution)}**.
         - **A marketplace website** keeping a fee of, say, ${PRIYA.marketplacePct}%: ${PRIYA.shelf} × ${PRIYA.marketplacePct} ÷ 100 = ${money(marketFee)}. She receives ${money(PRIYA.shelf - marketFee)}. Costs ${money(PRIYA.webCost)}: contribution **${money(PRIYA.shelf - marketFee - PRIYA.webCost)}**.
         - **A local shop** keeping ${PRIYA.shopKeepsPct}% of the shelf price. She receives the wholesale price, ${money(PRIYA.wholesale)}. No postage, so her cost is ${money(PRIYA.make)}: contribution **${money(PRIYA.wholesale - PRIYA.make)}**.
-
-        A distributor in between, keeping ${PRIYA.distributorPct}% of that ${money(PRIYA.wholesale)}, would leave her ${money(PRIYA.wholesale - distributorCut)}: exactly her cost.
-
-        :::note Not the business's money
-        A tax on sales added to the price (sales tax, VAT or GST, depending on the country) is collected for the government. It is not revenue. Lesson 7 comes back to it.
-        :::
       `,
       figure: ROUTES,
     },
@@ -526,7 +512,7 @@ export default {
     '**Markup** = gap ÷ cost. **Margin** = gap ÷ price. One gap, two percentages: a 50% markup is a 33% margin, and a 100% markup is a 50% margin.',
     'A price is fenced in: the cost is the floor, and what the customer could do instead, or finds it worth, is the ceiling.',
     'A price cut comes straight out of the contribution. 20% off a 40% margin halves it, so sales must double just to stand still.',
-    'A shop buys at the **wholesale** price and sells at the **retail** price. Distributors, marketplaces and card companies take shares too. The maker\'s sums start from the price the maker receives.',
+    'A shop buys at the **wholesale** price and sells at the **retail** price. Marketplaces and card companies take shares too. The maker\'s sums start from the price the maker receives.',
   ],
   next: r`Next: each jar leaves Amara \$3.50, and her stall costs \$300 a month whatever she sells. How many jars is that before she has earned anything?`,
 };

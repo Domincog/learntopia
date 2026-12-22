@@ -165,14 +165,14 @@ export default {
       type: 'info',
       title: 'Dijkstra\'s algorithm',
       text: `
-        Use **Dijkstra's algorithm** when every road costs zero or more. A finite label is the cost of a route we have found. It can still fall until we settle the town.
+        What you just did by hand is **Dijkstra's algorithm**. It works when every road costs zero or more.
 
         1. The start gets the label 0. Every other place gets ∞.
         2. **Settle** the unsettled place with the smallest label. That label is now final.
         3. **Update** its neighbours: if *label of the settled place + length of the road* is smaller than a neighbour's label, the neighbour gets the smaller number.
-        4. Repeat while there is a finite unsettled label. Any towns still marked ∞ are unreachable from the start.
+        4. Repeat until every place is settled, or only places marked ∞ are left: those cannot be reached.
 
-        If the lowest labels tie, either can go first. If you only want one destination, wait until you settle it. Its first label could be too high.
+        If the smallest labels tie, either can go first. If you want only one destination, stop when it is **settled**, not when it first gets a label.
 
         :::note
         The Dutch computer scientist Edsger Dijkstra thought of it in 1956 and published it in 1959. Route planners still build on it.

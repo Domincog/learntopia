@@ -69,7 +69,7 @@ export const AW_MOVES = [
 ];
 
 // Foods with one typical value each, for the reading questions. No value sits on a rung of the ladder.
-// FDA (1984): liverwurst 0.96, cheese spread 0.95, salami 0.82, peanut butter 0.70.
+// FDA (1984): liverwurst 0.96, cheese spread 0.95, salami 0.82.
 // IFT/FDA (2001): baked cake 0.90 to 0.94, fruit cake 0.73 to 0.83, sugar 0.19, dried whole egg 0.40.
 // Beuchat (1981): most fruit juice concentrates 0.80 to 0.87, marshmallows 0.65 to 0.75, pasta 0.50, corn flakes 0.20.
 // Nothing from 0.83 to 0.86, where the sources disagree about Staphylococcus aureus (see the ladder above).
@@ -86,7 +86,6 @@ export const AW_SAMPLES = [
   { food: 'a jar of marmalade', aw: 0.77, zone: 'specialists' },
   { food: 'a fruit cake', aw: 0.75, zone: 'specialists' },
   { food: 'a bag of marshmallows', aw: 0.70, zone: 'specialists' },
-  { food: 'a jar of peanut butter', aw: 0.70, zone: 'specialists' },
   { food: 'a bag of dried apricots', aw: 0.68, zone: 'specialists' },
   { food: 'a jar of honey', aw: 0.56, zone: 'none' },
   { food: 'a pack of dried pasta', aw: 0.50, zone: 'none' },
@@ -145,7 +144,6 @@ export const PACK_PAIRS = [
   { a: { name: 'sponge cake', water: [22, 26], aw: [0.88, 0.92] }, b: { name: 'jam filling', water: [30, 34], aw: [0.76, 0.81] }, why: 'the sugar in the jam holds its water tightly' },
   { a: { name: 'rolled oats', water: [9, 11], aw: [0.64, 0.70] }, b: { name: 'honey', water: [16, 18], aw: [0.54, 0.59] }, why: 'the sugar in the honey holds its water tightly' },
   { a: { name: 'bread', water: [35, 38], aw: [0.94, 0.96] }, b: { name: 'dry-cured ham', water: [52, 58], aw: [0.88, 0.91] }, why: 'the salt in the ham holds its water tightly' },
-  { a: { name: 'raisins', water: [15, 18], aw: [0.58, 0.64] }, b: { name: 'cereal flakes', water: [3, 5], aw: [0.18, 0.28] }, why: null },
   { a: { name: 'caramel', water: [8, 11], aw: [0.48, 0.58] }, b: { name: 'biscuit', water: [2, 4], aw: [0.22, 0.32] }, why: null },
   { a: { name: 'soft cheese filling', water: [48, 54], aw: [0.95, 0.97] }, b: { name: 'cracker', water: [3, 5], aw: [0.24, 0.32] }, why: null },
 ];

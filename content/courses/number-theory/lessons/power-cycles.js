@@ -147,10 +147,10 @@ export default {
       id: 'sixth-power',
       type: 'numeric',
       text: r`
-        A cycle of length 2, 3 or 6 always fits a whole number of times into 6 steps. So on the
-        7-clock, *every* base should be back on 1 at the sixth power.
+        On the 7-clock the cycles have length 2, 3 or 6, and each of those fits a whole number of
+        times into 6 steps. So at the sixth power, *every* base from 2 to 6 should land on the same place.
 
-        Check it for the base 5. **What is $5^6 \bmod 7$?**
+        Which place? Try it with the base 5. **What is $5^6 \bmod 7$?**
       `,
       figure: { type: 'power-cycle', m: 7, base: 5, max: 6, alt: 'A dial with seven places, set up for powers of 5.' },
       answer: 1,
@@ -259,8 +259,8 @@ export default {
         If 91 were prime the answer would have to be 1. It is not, so 91 cannot be prime
         (it is $7 \times 13$). Notice that the test proved this **without finding a factor**.
 
-        The converse fails. For example, $2^{340} \bmod 341 = 1$, yet
-        $341 = 11 \times 31$. Getting 1 alone cannot establish primality.
+        It does not work the other way round. $2^{340} \bmod 341 = 1$, yet
+        $341 = 11 \times 31$. So getting 1 does not prove that a number is prime.
       `,
     },
     {

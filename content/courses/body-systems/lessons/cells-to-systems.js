@@ -6,39 +6,7 @@ import { MEDIA } from '../../../media/body-systems/index.js';
 import { CELL_SIZES, SYSTEMS, LEVELS, ORGANS, TRUNK_PARTS, systemById, grouped, say } from '../helpers.js';
 
 // The labelled plate "Human anatomy" (Mikael Häggström, public domain): a see-through figure seen from the
-// front, with printed names and leader lines. Where an organ's edge can be seen it is outlined (the same
-// outlines as on the unlabelled drawing of the trunk, TRUNK_PARTS in helpers.js, moved to this plate's
-// scale and checked on it). Where it cannot, the part is a small ring on the spot where the plate's own
-// leader line ends. `system` is the id of the part's organ system in SYSTEMS, and the colour follows it.
-// The stomach, the pancreas, the gallbladder, the pharynx, the arteries and the bone marrow are named on
-// the plate too, but their lines end too close to a neighbour to be tapped apart on a small screen.
-const PLATE_PARTS = [
-  { id: 'brain', x: 0.47, y: 0.155, label: 'Brain', system: 'nervous', color: 'yellow', note: 'Part of the nervous system: it senses, decides and sends fast electrical signals.',
-    shape: [[0.415, 0.125], [0.44, 0.108], [0.47, 0.103], [0.5, 0.105], [0.525, 0.118], [0.535, 0.15], [0.53, 0.185], [0.51, 0.2], [0.47, 0.205], [0.435, 0.2], [0.412, 0.18], [0.405, 0.15]] },
-  { id: 'larynx', x: 0.468, y: 0.352, label: 'Voice box (larynx)', system: 'respiratory', color: 'blue', note: 'Part of the respiratory system: the top of the windpipe, which air passes on its way to the lungs.', r: 0.035 },
-  { id: 'right-lung', x: 0.399, y: 0.536, label: 'Right lung', system: 'respiratory', color: 'blue', note: 'Part of the respiratory system: the lungs bring oxygen into the blood and let carbon dioxide out.',
-    shape: [[0.426, 0.438], [0.436, 0.462], [0.433, 0.505], [0.43, 0.566], [0.433, 0.603], [0.406, 0.609], [0.379, 0.615], [0.37, 0.566], [0.379, 0.505], [0.396, 0.462], [0.413, 0.438]] },
-  { id: 'left-lung', x: 0.535, y: 0.536, label: 'Left lung', system: 'respiratory', color: 'blue', note: 'Part of the respiratory system: the lungs bring oxygen into the blood and let carbon dioxide out.',
-    shape: [[0.501, 0.438], [0.518, 0.444], [0.538, 0.475], [0.555, 0.53], [0.564, 0.591], [0.562, 0.627], [0.538, 0.618], [0.518, 0.609], [0.516, 0.566], [0.508, 0.523], [0.498, 0.499], [0.496, 0.462]] },
-  { id: 'heart', x: 0.47, y: 0.566, label: 'Heart', system: 'circulatory', color: 'red', note: 'Part of the circulatory system: the pump that drives the blood round the body.',
-    shape: [[0.44, 0.505], [0.453, 0.49], [0.474, 0.496], [0.492, 0.508], [0.504, 0.53], [0.513, 0.56], [0.515, 0.591], [0.504, 0.606], [0.481, 0.612], [0.457, 0.612], [0.44, 0.603], [0.431, 0.578], [0.431, 0.542]] },
-  { id: 'veins', x: 0.678, y: 0.75, label: 'Veins', system: 'circulatory', color: 'red', note: 'Part of the circulatory system: the vessels that carry blood back to the heart.', r: 0.035 },
-  { id: 'muscles', x: 0.355, y: 0.478, label: 'Muscles', system: 'muscles', color: 'pink', note: 'A system of their own: the muscles move the body by pulling on bones.', r: 0.035 },
-  { id: 'liver', x: 0.406, y: 0.676, label: 'Liver', system: 'digestive', color: 'orange', note: 'Part of the digestive system: it makes bile, which helps to digest fat.',
-    shape: [[0.367, 0.633], [0.396, 0.618], [0.43, 0.618], [0.45, 0.627], [0.464, 0.652], [0.464, 0.685], [0.443, 0.701], [0.43, 0.707], [0.413, 0.725], [0.396, 0.737], [0.368, 0.74], [0.362, 0.688]] },
-  { id: 'intestines', x: 0.464, y: 0.872, label: 'Intestines', system: 'digestive', color: 'orange', note: 'Part of the digestive system: here food is broken down and absorbed into the blood.',
-    shape: [[0.365, 0.81], [0.385, 0.798], [0.43, 0.804], [0.464, 0.823], [0.504, 0.798], [0.549, 0.792], [0.579, 0.823], [0.583, 0.872], [0.566, 0.908], [0.525, 0.92], [0.464, 0.914], [0.406, 0.92], [0.372, 0.902], [0.362, 0.859]] },
-  { id: 'right-kidney', x: 0.402, y: 0.771, label: 'Right kidney', system: 'urinary', color: 'violet', note: 'Part of the urinary system: the kidneys filter the blood and make urine.',
-    shape: [[0.38, 0.749], [0.396, 0.746], [0.416, 0.749], [0.425, 0.762], [0.421, 0.783], [0.409, 0.795], [0.396, 0.792], [0.384, 0.777]] },
-  { id: 'left-kidney', x: 0.545, y: 0.749, label: 'Left kidney', system: 'urinary', color: 'violet', note: 'Part of the urinary system: the kidneys filter the blood and make urine.',
-    shape: [[0.521, 0.756], [0.532, 0.774], [0.543, 0.781], [0.555, 0.774], [0.564, 0.749], [0.566, 0.719], [0.559, 0.701], [0.545, 0.707], [0.532, 0.725], [0.521, 0.74]] },
-  { id: 'bladder', x: 0.469, y: 0.963, label: 'Bladder', system: 'urinary', color: 'violet', note: 'Part of the urinary system: it stores urine until it is passed.',
-    shape: [[0.436, 0.936], [0.464, 0.927], [0.491, 0.933], [0.506, 0.951], [0.509, 0.975], [0.498, 0.991], [0.436, 0.991], [0.428, 0.972], [0.43, 0.948]] },
-  { id: 'lymph-nodes', x: 0.596, y: 0.52, label: 'Lymph nodes', system: 'immune', color: 'green', note: 'Part of the immune and lymphatic system: small filters where immune cells catch germs.', r: 0.035 },
-  { id: 'spleen', x: 0.568, y: 0.646, label: 'Spleen', system: 'immune', color: 'green', note: 'Part of the immune and lymphatic system: it filters the blood and removes worn-out red cells.', r: 0.035 },
-  { id: 'bone', x: 0.273, y: 0.745, label: 'Bone', system: 'skeleton', color: 'teal', note: 'Part of the skeleton, which supports and protects the body.', r: 0.035 },
-];
-const PLATE_SYSTEM = Object.fromEntries(PLATE_PARTS.map((part) => [part.id, part.system]));
+// front, with printed names and leader lines.
 const PLATE_ALT = 'A see-through drawing of a person from the front, from the head to the hips, with printed names joined by lines to the parts: brain, pharynx, larynx, heart, arteries, muscles, liver, gallbladder, kidneys, skeleton, intestines, lymph nodes, lungs, spleen, bone marrow, stomach, veins, pancreas and urinary bladder. The heart lies in the middle of the chest between the lungs, the liver under them on the person\'s right, the intestines fill the lower abdomen and the bladder lies low in the pelvis.';
 
 // The four systems this course follows, and the seven it leaves to The Body II. Both teaching screens are
@@ -69,8 +37,8 @@ export default {
       ],
       explain: `
         About **30 trillion**: 30,000,000,000,000. Careful counts published since 2013
-        land between 30 and 37 trillion for an adult, depending on body size
-        and on how the counting is done.
+        give 30 to 37 trillion for a typical man and 20 to 30 trillion for a typical
+        woman, who is usually smaller and has fewer red blood cells.
 
         That is several thousand cells for every person on Earth, and every one of them
         has to be kept alive.
@@ -179,8 +147,8 @@ export default {
         return {
           text: `
             Cells are measured in **micrometres** (µm). A micrometre is a
-            thousandth of a millimetre: 1 mm = 1,000 µm. So cells 10 µm wide would
-            line up 300 to every 3 mm: 3 mm is 3,000 µm, and 3,000 ÷ 10 = 300.
+            thousandth of a millimetre: 1 mm = 1,000 µm. Take cells 10 µm wide, side by
+            side along 3 mm: 3 mm is 3,000 µm, and 3,000 ÷ 10 = 300 cells.
 
             ${c.a} is about **${c.um} µm** ${c.measure}. **How many of them, lined up in a row, would stretch ${say(span)} mm?**
           `,
@@ -198,11 +166,13 @@ export default {
     {
       id: 'teach-needs',
       type: 'info',
-      title: 'What every cell needs',
+      title: 'What cells need',
       text: `
-        Whatever its shape, every cell needs the same five things: **oxygen**,
-        **fuel**, **water**, a way to get rid of its **wastes**, and **steady
+        Whatever their shape, almost all cells need the same five things: **oxygen**,
+        **fuel**, **water**, a way to get rid of their **wastes**, and **steady
         surroundings** (not too hot, too salty or too acidic).
+
+        (One exception: red blood cells carry oxygen but use none of it themselves.)
 
         The body keeps a reserve of the first three, but the reserves are far
         from equal.
@@ -222,18 +192,18 @@ export default {
       type: 'choice',
       title: 'The one that cannot wait',
       text: `
-        Your heart and lungs never take a break, while a meal or a drink can
-        wait for hours.
+        Your stomach can sit empty all night. Your heart and lungs work on, even while
+        you sleep.
 
-        **Which supply to the cells can never pause, because the body stores the least of it?**
+        **Why can't they take an hour off as well?**
       `,
       options: [
-        { text: 'Oxygen', correct: true },
-        { text: 'Fuel', why: 'The body stores fuel as fat and as a starch-like reserve in liver and muscle: enough for weeks.' },
-        { text: 'Water', why: 'More than half of your body is water. A shortage becomes dangerous over days, not minutes.' },
+        { text: 'The body holds only a few minutes\' worth of oxygen', correct: true },
+        { text: 'The body\'s fuel would run out within the hour', why: 'The body stores fuel as fat and as a starch-like reserve in liver and muscle: enough for weeks.' },
+        { text: 'The body would run short of water within the hour', why: 'More than half of your body is water. A shortage becomes dangerous over days, not minutes.' },
       ],
       explain: `
-        **Oxygen.** With only a few minutes' worth in reserve, the delivery has to run
+        **Oxygen cannot wait.** With so little in reserve, the delivery has to run
         without a break: brain cells begin to suffer after a few minutes without it.
         A water shortage takes days to become dangerous, a fuel shortage weeks.
       `,
@@ -267,7 +237,7 @@ export default {
         '',
         ...SUPPLY.map((id) => systemLine(systemById(id))),
         '',
-        'The picture is **facing you**, so the person\'s right side is on your left. It is drawn see-through, so that organs lying behind one another all show: the kidneys, for example, lie at the back, behind the liver, the stomach and the intestines. The liver and the large intestine belong to the digestive system too.',
+        'The picture is **facing you**, so the person\'s right side is on your left. It is see-through: the kidneys, for example, lie at the back, behind the other organs. The liver and the large intestine belong to the digestive system too.',
       ].join('\n'),
       figure: photo(MEDIA['internal-organs'], {
         alt: PLATE_ALT,
@@ -304,40 +274,6 @@ export default {
           explain: `The ${organ.name} ${organ.verb} ${organ.where}.`,
         };
       },
-    },
-    {
-      id: 'systems-map',
-      type: 'interact',
-      graded: false,
-      title: 'Eleven systems',
-      text: `
-        One body holds all eleven systems. This drawing shows parts of **eight** of them. It
-        is **facing you**, so the person's left side is on your right.
-
-        **Tap at least six parts from at least three different systems** to read what each
-        one does and which system it belongs to.
-      `,
-      widget: photo(MEDIA['internal-organs'], {
-        alt: PLATE_ALT,
-        creditLabel: 'Illustration',
-        mode: 'explore',
-        hotspots: PLATE_PARTS.map(({ system, ...part }) => part),
-      }),
-      check: (s) => {
-        const systems = new Set(s.seen.map((id) => PLATE_SYSTEM[id]).filter(Boolean));
-        if (s.seenCount >= 6 && systems.size >= 3) return true;
-        if (s.seenCount < 6) return `You have looked at ${s.seenCount} ${s.seenCount === 1 ? 'part' : 'parts'} so far. Tap ${6 - s.seenCount} more.`;
-        return 'Now tap a part of a different system: the brain, a muscle, a bone or a lymph node, for example.';
-      },
-      solution: { seen: ['heart', 'left-lung', 'liver', 'intestines', 'right-kidney', 'brain'] },
-      explain: `
-        The **respiratory** system loads oxygen, the **digestive** system loads fuel, the
-        **circulatory** system delivers both to every cell, and the **urinary** system
-        cleans the blood: the four supply lines.
-
-        The brain, the lymph nodes, the bones and the muscles belong to four of the other
-        seven systems. The next screen names all seven.
-      `,
     },
     {
       id: 'teach-rest',
@@ -489,8 +425,8 @@ export default {
     },
   ],
   recap: [
-    'An adult body has roughly **30 to 37 trillion** cells of a few hundred kinds, each shaped for its job.',
-    'Every cell needs **oxygen, fuel, water, waste removal and steady surroundings**. Oxygen is the one that cannot wait.',
+    'An adult body has roughly **30 trillion** cells of a few hundred kinds, each shaped for its job.',
+    'Almost every cell needs **oxygen, fuel, water, waste removal and steady surroundings**. Oxygen is the one that cannot wait.',
     '**Cell → tissue → organ → system → body.** The circulatory, respiratory, digestive and urinary systems are the supply lines.',
     'Cells are replaced at very different rates: gut lining in days, red cells in about 120 days, cortex neurons never. "A new body every seven years" is a myth.',
   ],

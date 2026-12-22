@@ -107,10 +107,10 @@ export default {
         Blood has four parts. Three of them are cells or pieces of cells, all made in the
         **bone marrow**, the soft tissue inside your bones.
 
-        **Match each part to its main job.**
+        **Match each part to the work it does in your day.**
       `,
       figure: SPUN,
-      pairs: BLOOD_PARTS.map((p) => [p.part, p.job]),
+      pairs: BLOOD_PARTS.map((p) => [p.part, p.example]),
       explain: `
         **Plasma** is the river: water carrying fuel, salts, hormones, wastes and heat.
         **Red cells** carry oxygen. **White cells** are the defence force (their story is in
@@ -185,10 +185,8 @@ export default {
         A **molecule** is the smallest particle of a substance: a group of atoms joined
         together. **Proteins** are large molecules that cells build to do most of their work.
 
-        **Haemoglobin** is a protein built round atoms of **iron**. Each molecule can hold
-        four molecules of oxygen, and every red cell is packed with about ${BLOOD.haemPerCell} million of them.
-
-        A red cell is little more than a flexible bag of haemoglobin.
+        **Haemoglobin** is a protein built round atoms of **iron**, and the iron is what holds
+        the oxygen. A red cell is little more than a flexible bag of haemoglobin.
 
         - It is made in the **bone marrow**: about ${BLOOD.redPerSecond} million new ones every second.
         - As it matures it throws out its own **nucleus**, the control centre of a cell, to make room.
@@ -227,12 +225,13 @@ export default {
         const d = rng.pick(DONATIONS);
         const [name, their] = rng.pick(PEOPLE);
         const total = d.litres * 1000;
-        const answer = Math.round((d.ml / total) * 100);
+        const one = total / 100;            // 1% of the blood, in mL
+        const answer = d.ml / one;
         return {
           text: `
             Giving blood is safe for a healthy adult because the body soon replaces what is taken.
-            How big a share is taken? Divide the part by the whole: 300 mL out of 6,000 mL would be
-            300 ÷ 6,000 = 0.05, which is 5%.
+            How big a share is taken? Find 1% first, then see how many times it fits. For 300 mL
+            out of 6,000 mL: 1% is a hundredth, 60 mL, and 300 ÷ 60 = 5, so that is 5%.
 
             ${name} has about **${say(d.litres)} litres** of blood and donates **${d.ml} mL**.
             **What percentage of ${their} blood is that?** (1 litre = 1,000 mL)
@@ -240,13 +239,13 @@ export default {
           answer,
           unit: '%',
           wrong: [
-            [Math.round((total / d.ml) * 10) / 10, `That is how many donations would fit into ${their} blood. For a percentage, divide the part by the whole: ${d.ml} ÷ ${grouped(total)}.`],
+            [Math.round((total / d.ml) * 10) / 10, `That is how many donations would fit into ${their} blood. For a percentage, ask how many times 1% of ${their} blood (${one} mL) fits into ${d.ml} mL.`],
             [d.ml / d.litres, 'Change the litres into millilitres first, so that both amounts are in the same unit.'],
           ],
-          hints: [`${say(d.litres)} litres is ${grouped(total)} mL.`, `${d.ml} ÷ ${grouped(total)} = ${say(d.ml / total, 3)}. Multiply by 100 for a percentage.`],
+          hints: [`${say(d.litres)} litres is ${grouped(total)} mL, so 1% (a hundredth) is ${one} mL.`, `How many times does ${one} mL fit into ${d.ml} mL?`],
           explain: `
-            ${d.ml} ÷ ${grouped(total)} = ${say(d.ml / total, 3)}, which is **${answer}%**: under a tenth. The plasma is replaced
-            within a day or two, the red cells over several weeks. That is why blood services set a
+            1% of ${grouped(total)} mL is ${one} mL, and ${d.ml} ÷ ${one} = ${answer}, so that is **${answer}%**: under a
+            tenth. The plasma is replaced within a day or two, the red cells over several weeks. That is why blood services set a
             minimum gap between donations (the length differs from country to country).
           `,
         };
@@ -301,8 +300,8 @@ export default {
         work, the heart works, and the blood arrives at the tissues short of oxygen.
 
         Warning signs are headache, dizziness, nausea and sleepiness, especially when several
-        people in one building feel ill and feel better outdoors. **Get everyone into fresh air
-        and call your emergency number.** A carbon monoxide alarm is the reliable protection.
+        people in one building feel ill and feel better outdoors. **Get everyone out into
+        fresh air, stay out, and call your emergency number.** A carbon monoxide alarm is the reliable protection.
       `,
     },
     {
@@ -316,7 +315,7 @@ export default {
         '',
         'On the skin the clot dries to a scab, and new cells grow underneath.',
         '',
-        'The picture shows the result of the last move in a real clot.',
+        'Firm, steady pressure with a clean cloth helps the plug to hold. Bleeding that spurts or will not stop is an emergency: call your emergency number.',
       ].join('\n'),
       figure: CLOT,
     },
@@ -362,8 +361,8 @@ export default {
       solution: { tried: [{ donor: 'A+', recipient: 'B+' }, { donor: 'B+', recipient: 'B+' }, { donor: 'O-', recipient: 'B+' }], donor: 'O-' },
       explain: `
         A group B+ patient has **anti-A** antibodies. Any donor cell with an A marker (groups A
-        and AB) is attacked: the antibodies stick the cells into clumps that block small
-        vessels. Donors of group B or O carry nothing this patient's blood objects to.
+        and AB) is attacked: the antibodies make the cells clump and burst, which can quickly
+        damage the kidneys. Donors of group B or O carry nothing this patient's blood objects to.
       `,
     },
     {
@@ -377,13 +376,16 @@ export default {
         The donor's cells must carry **no marker that the patient lacks**.
         :::
 
+        Why does **D** count, if plasma has no ready-made antibody against it? Because a person
+        without D can start making one after meeting it, in a transfusion or a pregnancy, and
+        the next D+ blood would then be attacked.
+
         Group **O−** cells carry none of the three markers, so they can be given to anyone:
         the "universal donor". Group **AB+** people have all three markers and can receive
         any group.
 
-        Blood groups were discovered by Karl Landsteiner in 1901. Before that, transfusions
-        often killed. Today a hospital also checks that the patient's and the donor's blood
-        are compatible before every transfusion.
+        Before a transfusion a hospital also checks that the patient's and the donor's blood
+        are compatible. When an emergency leaves no time for that, O− is the safest choice.
       `,
     },
     {
@@ -426,25 +428,33 @@ export default {
       type: 'choice',
       review: true,
       gen: (rng) => {
-        const recipient = rng.pick(TYPES.filter((t) => TYPES.filter((d) => !canGive(d, t)).length >= 3));
-        const good = rng.pick(TYPES.filter((d) => canGive(d, recipient)));
-        const bad = rng.sample(TYPES.filter((d) => !canGive(d, recipient)), 3);
+        // Every [unit, patient of another group who can be given it]. AB+ can be given anything, so it is
+        // the answer only for a unit that suits no other group.
+        const pairs = TYPES.filter((d) => TYPES.filter((t) => !canGive(d, t)).length >= 3).flatMap((d) => {
+          const fits = TYPES.filter((t) => t !== d && canGive(d, t));
+          return (fits.length > 1 ? fits.filter((t) => t !== 'AB+') : fits).map((t) => [d, t]);
+        });
+        const [unit, good] = rng.pick(pairs);
+        const bad = rng.sample(TYPES.filter((t) => !canGive(unit, t)), 3);
+        const marks = antigens(unit).map((m) => MARKER_NAME[m]);
         return {
           text: `
-            A patient with blood group **${showType(recipient)}** needs red cells urgently. The hospital
-            fridge holds four units.
+            One unit of group **${showType(unit)}** red cells is in the hospital fridge. The donor's cells
+            must carry no marker (A, B or D) that the patient lacks. Group O has neither A nor B, and
+            a **+** means the D marker is present.
 
-            **Which one can be given?**
+            **Which of these patients can be given it?**
           `,
           options: rng.shuffle([
             { text: `Group ${showType(good)}`, correct: true },
-            ...bad.map((d) => ({ text: `Group ${showType(d)}`, why: `Group ${showType(d)} cells carry the ${clashes(d, recipient).map((m) => MARKER_NAME[m]).join(' and the ')}, which a group ${showType(recipient)} patient lacks.` })),
+            ...bad.map((t) => ({ text: `Group ${showType(t)}`, why: `A group ${showType(t)} patient lacks the ${clashes(unit, t).map((m) => MARKER_NAME[m]).join(' and the ')}, which these cells carry.` })),
           ]),
           shuffle: false,
-          hints: ['The donor\'s cells must carry no marker (A, B or D) that the patient lacks.'],
+          hints: ['List the markers on the unit first. The patient must have every one of them.'],
           explain: `
-            Group ${showType(good)} cells carry ${antigens(good).length ? `only the ${antigens(good).map((m) => MARKER_NAME[m]).join(' and the ')}, which the patient has too` : 'none of the three markers'}.
-            Each of the other three has at least one marker that a group ${showType(recipient)} patient lacks.
+            Group ${showType(unit)} cells carry ${marks.length === 1 ? 'only ' : ''}the ${marks.join(' and the ')}. A group ${showType(good)}
+            patient has ${marks.length === 1 ? 'it' : 'both'} too, so nothing on the cells is foreign. Each of the other three
+            lacks at least one marker that these cells carry.
           `,
         };
       },

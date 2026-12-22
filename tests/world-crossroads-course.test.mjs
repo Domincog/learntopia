@@ -957,6 +957,7 @@ test('the credit shown under every picture is a clean name, and names the photog
 
 test('steps that deal with atrocity or mass death are marked tone: sober, and no others', () => {
   const SOBER = [
+    'silk-roads/teach-passengers',                                            // the slave trade along the Silk Roads
     'african-kingdoms/middlemen', 'african-kingdoms/teach-swahili', 'african-kingdoms/swahili',          // the trans-Saharan and Indian Ocean slave trades
     'medieval-europe/teach-crusades', 'medieval-europe/crusades',             // massacres of 1096 and 1099, the sack of 1204
     'mongols/rise', 'mongols/stopped', 'mongols/plague-path', 'mongols/teach-aftermath', 'mongols/plague-effects', 'mongols/after', 'mongols/who', 'mongols/verdict',
@@ -992,6 +993,16 @@ test('corrections made in review stay made', () => {
   assert.ok(/geugeu/.test(one('african-kingdoms', 'musa').explain));
   // Swahili: estimates of the number of speakers vary too widely for "well over 100 million"
   assert.ok(/estimates vary/.test(one('african-kingdoms', 'swahili').explain));
+  // the Norse had reached Newfoundland by 1021, so no screen may say that nobody in the Old World had seen or known of the Americas
+  for (const [lesson, id] of [['silk-roads', 'teach-passengers'], ['silk-roads', 'what-else'], ['african-kingdoms', 'hook']]) {
+    const s = one(lesson, id);
+    const words = [s.text, s.explain, ...(s.options || []).map((o) => o.why)].filter(Boolean).join(' ');
+    assert.ok(/America/.test(words) && !/seen the Americas|knew the Americas|had not met/.test(words), `${lesson}/${id}`);
+  }
+  // Hungary became a big gold producer in the 1300s
+  assert.ok(/About 1300/.test(one('african-kingdoms', 'hook').text) && /Hungary/.test(one('african-kingdoms', 'hook').explain));
+  // Song notes were known of in Europe long before the first European banknotes, which are not proven to descend from them
+  assert.ok(/1661/.test(one('song-china', 'money').explain) && !/descendant/.test(one('song-china', 'money').explain));
   // Hagia Sophia: 1453 + 481 = 1934, the year of the decree that made it a museum
   assert.ok(/1934/.test(one('medieval-europe', 'hagia-sophia').explain));
   // the March page of the Très Riches Heures was begun by the Limbourgs and finished a generation later
@@ -1120,7 +1131,7 @@ test('teach before you ask: each new screen comes before the step it serves, and
   before('african-kingdoms', 'gold-salt', 'middlemen'); before('african-kingdoms', 'gold-salt', 'musa'); shows('african-kingdoms', 'gold-salt', /Sahel.*Koumbi Saleh, Timbuktu, Gao/);
   before('african-kingdoms', 'teach-swahili', 'swahili'); shows('african-kingdoms', 'teach-swahili', /monsoon.*Bantu.*Arabic/);
   assert.equal(one('african-kingdoms', 'teach-swahili').figures[0].type, 'world-map');
-  shows('african-kingdoms', 'zimbabwe', /local African make and of the right age/); shows('african-kingdoms', 'lalibela', /not a block or a joint/);
+  shows('african-kingdoms', 'zimbabwe', /Chinese pottery.*everyday pots and tools.*made by people of the region/); shows('african-kingdoms', 'lalibela', /not a block or a joint/);
   before('african-kingdoms', 'teach-africa-map', 'find-site'); before('african-kingdoms', 'teach-africa-map', 'match-sites');
   has('african-kingdoms', 'teach-africa-map', H.AFRICA_SITES.map((r) => r.name));
   for (const it of one('african-kingdoms', 'two-doors').items) assert.ok(taughtAbove('african-kingdoms', 'two-doors').includes(it.text.replace(/^The salt mines of |, capital of .*$/g, '')), `two-doors: ${it.text}`);

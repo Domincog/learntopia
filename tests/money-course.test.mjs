@@ -368,6 +368,7 @@ test('pay-and-tax: generated steps', () => {
     const [income, stated] = grab(/earns \*\*\\\$([\d,]+)\*\* a year and pays \*\*\\\$([\d,]+)\*\*/, text).map(number);
     assert.equal(stated, sliceTax(income, bands));
     assert.ok(![10000, 40000, 80000].includes(income));
+    assert.ok(Number.isInteger((stated / income) * 200), 'the average rate is a whole or a half per cent: a sum for paper');
     const marginal = sliceTax(income + 100, bands) - sliceTax(income, bands);
     assert.equal(s.blanks.length, 2);
     assert.deepEqual(s.blanks[0].numbers, [marginal]);
@@ -445,6 +446,7 @@ test('compound-growth: generated steps', () => {
     const [n] = grab(/after (\d+) years\?/, text).map(Number);
     let v = p;
     for (let y = 0; y < n; y++) v += v * r / 100;
+    assert.ok(Number.isInteger(Math.round(v * 1e6) / 1e4), 'the amount comes out in whole cents');
     near(s.answer, v, 0.0051);
     assert.ok(Math.abs(Math.round(v) - s.answer) <= s.tolerance, 'the nearest dollar is accepted');
     assert.equal(Number(made.wrong[0][0]), p + n * p * r / 100, 'the listed slip is simple interest');
@@ -461,14 +463,20 @@ test('compound-growth: generated steps', () => {
     assert.ok(flat(s.explain).includes(`${Math.round(exact * 10) / 10} years`), `exact doubling time ${exact} is quoted`);
   });
   eachVariant('compound-growth', 'effective', (s, text) => {
-    const [nominal] = grab(/advertised at \*\*(\d+)% a year\*\*/, text).map(Number);
+    const [nominal] = grab(/a nominal rate of \*\*(\d+)% a year\*\*/, text).map(Number);
     const [per, , times] = grab(/: ([\d.]+)% each ([a-z-]+), (\d+) times a year/, text);
     near(Number(per) * Number(times), nominal, 1e-9, 'the period rate times the number of periods is the nominal rate');
     let v = 100;
     for (let k = 0; k < Number(times); k++) v *= 1 + Number(per) / 100;
-    near(s.answer, v - 100, 0.005);
+    assert.equal(Number(times), 2, 'two half-years: a sum for paper');
+    near(s.answer, v - 100, 1e-9, 'exact to two decimal places, not rounded');
     assert.ok(s.answer > nominal);
-    assert.ok(flat(s.explain).includes(`**${s.answer.toFixed(2)}%**`));
+    assert.ok(flat(s.explain).includes(`a growth of **${s.answer}%**`));
+    const monthly = grab(/every month instead, it would be about ([\d.]+)%/, flat(s.explain)).map(Number)[0];
+    near(monthly, ((1 + nominal / 1200) ** 12 - 1) * 100, 0.0051);
+    // the hint follows 100 dollars through the year
+    const [start, first, , second] = dollars(s.hints.join(' '));
+    near(first + second - start, s.answer, 1e-9);
   });
   eachVariant('compound-growth', 'contrib', (s, text) => {
     const [pay] = grab(/pays \*\*\\\$([\d,]+)\*\* into an account at the start of each year/, text).map(number);
@@ -1279,7 +1287,12 @@ test('review: statements corrected in review stay true', () => {
   const cliff = flat(raw('pay-and-tax', 'cliff').explain);
   assert.match(cliff, /gradual/);
   assert.ok(FACTS.ukTaper[2] < 100, 'a taper below 100% always leaves more after a rise');
+  assert.match(cliff, new RegExp(`the next £${grouped(FACTS.ukTaper[1] - FACTS.ukTaper[0])} is in effect taxed at about ${FACTS.ukTaper[2]}%`));
+  assert.match(cliff, /childcare costs for working parents stops dead/, 'the same line is a real cliff for some');
   assert.match(cliff, /tax bands alone never make a rise cost you money/);
+  // the rise of the first screen, worked out: 39,000 to 42,000
+  const kept = 3000 - (sliceTax(42000, FACTS.verdia) - sliceTax(39000, FACTS.verdia));
+  assert.ok(flat(raw('pay-and-tax', 'myth').explain).includes(`\\$200 of tax at 20% and \\$600 at 30%, so she keeps \\$${grouped(kept)} of the \\$3,000`));
   for (const [text] of raw('pay-and-tax', 'self-employed').items.map((it) => (Array.isArray(it) ? it : [it.text]))) assert.ok(!/change a lot from month to month/.test(text), 'irregular pay is not offered as a mark of self-employment: many employees have it too');
   assert.ok(course.description.includes('never takes back what you already earned') && !/pay rise can never/i.test(course.description + course.chapters.flatMap((c) => c.lessons.map((l) => l.summary)).join(' ')));
   assert.match(lessons['pay-and-tax'].recap.join(' '), /because of tax bands alone/);
@@ -1363,8 +1376,8 @@ const TEACHING = [
   ['budgeting', 'example-shares', 'shares', [/share/, /÷/, /rule of thumb/]],
   ['budgeting', 'teach-yearly', 'yearly', [/12 months/, /52 weeks/, /× 12/, /× 52/, /÷ 12/]],
   ['budgeting', 'teach-unit', 'unit-price', [/unit price/, /per 100 g/, /cents/]],
-  ['compound-growth', 'name', 'calc', [/simple interest/, /compound interest/, /\(1 \+ r\)\^n/]],
-  ['compound-growth', 'example-compound', 'calc', [/multiplies the balance by 1\.04/, /nearest dollar/, /Simple interest/]],
+  ['compound-growth', 'name', 'calc', [/simple interest/, /compound interest/, /multiplying by \*\*1\.07\*\*/, /1\.07\^3/]],
+  ['compound-growth', 'example-compound', 'calc', [/multiplies the balance by 1\.04/, /nearest dollar/, /Simple interest/, /\(1 \+ r\)\^n/]],
   ['compound-growth', 'teach-rule72', 'rule72', [/rule of 72/, /72 ÷/, /rule of thumb/]],
   ['compound-growth', 'teach-effective', 'effective', [/nominal rate/, /effective annual rate/, /APY, AER or EAR/, /1\.02\^2/]],
   ['compound-growth', 'example-contrib', 'contrib', [/start of each year/, /interest twice/]],
@@ -1531,7 +1544,7 @@ test('teach before you ask: every worked example is re-derived here, and no gene
   assert.equal(packs.length, 2);
   for (const [grams, price, cents] of packs) near((price * 100) / (grams / 100), cents, 1e-9, `${grams} g for ${price}`);
   assert.ok(packs[0][0] < packs[1][0] && packs[1][2] < packs[0][2], 'in the example the larger pack is the cheaper per 100 g');
-  never('budgeting', 'unit-price', '**500 g for', '**750 g for');
+  never('budgeting', 'unit-price', '**500 g for', '**900 g for');
 
   // 3 · compound growth
   const three = [1, 2, 3].map((n) => grow(3000, 4, n));
@@ -1543,7 +1556,7 @@ test('teach before you ask: every worked example is re-derived here, and no gene
   assert.ok(ruleFig.static && ruleFig.series[0].rate === 5 && grow(1000, 5, 14) < 2000 && grow(1000, 5, 15) > 2000, 'the chart doubles between years 14 and 15');
   never('compound-growth', 'rule72', 'grows at **5%**', 'doubled in **10 years**');
   has('compound-growth', 'teach-effective', '4% ÷ 2 = 2%', `1.02^2 = ${1.02 * 1.02}`, `grows by **${((1.02 * 1.02 - 1) * 100).toFixed(2)}%**`, `1.01^4 \\approx ${(1.01 ** 4).toFixed(4)}`, `a growth of ${((1.01 ** 4 - 1) * 100).toFixed(2)}%`);
-  never('compound-growth', 'effective', 'advertised at **4% a year**');
+  never('compound-growth', 'effective', 'a nominal rate of **4% a year**');
   const paidIn = (800 * 1.04 + 800) * 1.04;
   has('compound-growth', 'example-contrib', `${usd(800)} × 1.04 = ${usd(832)}`, `${usd(832)} + ${usd(800)} = ${usd(1632)}`, `${usd(1632)} × 1.04 = **${usd(1697.28)}**`);
   near(paidIn, 1697.28, 1e-9); near(planValue({ pay: 800, rate: 4 }, 2), 1697.28, 1e-9);

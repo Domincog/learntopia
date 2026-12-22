@@ -165,7 +165,7 @@ export const EVENTS = {
   'oracle-bones': { text: 'Questions are carved on oracle bones in China', when: 'about 1250 BCE', year: -1250, pm: 80 },
   'phoenician': { text: 'Phoenician traders use an alphabet of 22 letters', when: 'about 1050 BCE', year: -1050, pm: 100 },
   'greek-alphabet': { text: 'The Greeks add vowels to the alphabet', when: 'about 800 BCE', year: -800, pm: 60 },
-  'maya-writing': { text: 'Maya scribes paint glyphs at San Bartolo', when: 'about 300 BCE', year: -300, pm: 100 },
+  'maya-writing': { text: 'Maya scribes paint some of their earliest known glyphs, in Central America', when: 'about 300 BCE', year: -300, pm: 100 },
   'rosetta-carved': { text: 'The decree on the Rosetta Stone is carved', when: 'in 196 BCE', year: -196, pm: 0 },
   'last-hieroglyphs': { text: 'The last known hieroglyphs are carved, at Philae', when: 'in 394 CE', year: 394, pm: 0 },
   'champollion': { text: 'Champollion announces that he can read hieroglyphs', when: 'in 1822', year: 1822, pm: 0 },

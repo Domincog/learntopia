@@ -5,16 +5,23 @@ import { photo } from '../../../media.js';
 import { MEDIA } from '../../../media/world-geography/index.js';
 import {
   RANGES, range, RIVERS, OTHER_SEAS, DESERTS, WATERS, water, spreadMarkers, DEEP_TIME, CITY_RIVERS, continent,
-  RING_OF_FIRE_WEST, RING_OF_FIRE_EAST, MID_ATLANTIC_RIDGE, GREAT_RIFT, howFarOff, theCountry, listText,
+  RING_OF_FIRE_WEST, RING_OF_FIRE_EAST, MID_ATLANTIC_RIDGE, howFarOff, theCountry, listText,
 } from '../helpers.js';
 
 const LETTERS = 'ABCDEFG';
 const SCHOOL_RANGES = ['himalaya', 'andes', 'rockies', 'alps', 'atlas'].map(range);
 const RANGE_LABEL_POS = { himalaya: 'bottom', andes: 'right', rockies: 'right', alps: 'top', atlas: 'left', urals: 'right', dividing: 'left' };
-// A second map separates the two river mouths whose names overlap at world scale.
+// Beside the shaded patches, not on them: on a phone a name would hide a small desert.
+const DESERT_LABEL_AT = { sahara: [8, 23], arabian: [66, 13], gobi: [104, 54], kalahari: [2, -24], atacama: [-92, -24], australian: [134, -40] };
 const WATER_LABEL_POS = { mediterranean: 'bottom', 'black-sea': 'top', 'red-sea': 'left', caspian: 'right', 'arabian-sea': 'bottom', bengal: 'top', 'south-china': 'bottom', caribbean: 'bottom', 'gulf-mexico': 'bottom', 'great-lakes': 'right', hudson: 'top', baikal: 'top', victoria: 'bottom' };
 /** Labelled markers for some of the seas (dots) and lakes (diamonds). */
 const waterMarkers = (ids) => ids.map(water).map((w) => ({ at: w.at, label: w.name.replace(/^(Mediterranean|Caribbean) Sea$/, '$1'), shape: w.kind === 'lake' ? 'diamond' : 'dot', color: w.kind === 'lake' ? 'teal' : 'blue', size: 's', labelPos: WATER_LABEL_POS[w.id] }));
+
+/** A regional map of some of the seven rivers: on one world map their names would print over each other on a phone. */
+const riverMap = (names, map) => ({
+  type: 'world-map', zoom: false, rivers: names, ...map,
+  alt: `A map with rivers in bold. ${RIVERS.filter((r) => names.includes(r.name)).map((r) => `The ${r.name} in ${continent(r.continent).name} flows into the ${r.into}.`).join(' ')}`,
+});
 
 export default {
   id: 'land-and-water',
@@ -65,11 +72,11 @@ export default {
       type: 'info',
       title: 'What happens at a plate edge?',
       text: `
-        Earth’s rigid outer layer is divided into moving pieces called **plates**. Many move just a few centimetres a year. Compare three kinds of evidence.
+        Earth’s rigid outer layer is divided into moving pieces called **plates**. Many move just a few centimetres a year. Some slide past each other, as at the San Andreas Fault in California, and cause earthquakes. Compare three other kinds of plate edge.
 
-        - **Spreading.** At the [Mid-Atlantic Ridge]{.blue} plates pull apart. Hot rock rises and cools to make new sea floor. The youngest rock is at the ridge. Older rock lies on both sides.
+        - **Spreading.** At the [Mid-Atlantic Ridge]{.blue} plates pull apart. Hot rock rises and cools to make new sea floor. The youngest rock is at the ridge, with older rock on both sides.
         - **Subduction.** A plate carrying ocean floor bends down under another plate. A deep trench forms. Earthquakes trace the sinking plate and volcanoes can form above it, as along parts of the Pacific [Ring of Fire]{.red}.
-        - **Continental collision.** Two thick continental edges push together. Layers of rock fold and the crust thickens. [India]{.violet} met Asia about ${DEEP_TIME[2].ago / 1e6} million years ago. The Himalaya are still rising.
+        - **Continental collision.** Two thick continental edges push together. Layers of rock fold and the crust thickens. [India]{.violet} met Asia about ${DEEP_TIME[2].ago / 1e6} million years ago, and the Himalaya are still rising.
       `,
       figure: {
         type: 'world-map', zoom: false,
@@ -77,10 +84,9 @@ export default {
           { points: RING_OF_FIRE_EAST, curve: 'straight', color: 'red', width: 3, label: 'Ring of Fire' },
           { points: RING_OF_FIRE_WEST, curve: 'straight', color: 'red', width: 3 },
           { points: MID_ATLANTIC_RIDGE, curve: 'straight', color: 'blue', width: 3, dashed: true, label: 'Mid-Atlantic Ridge' },
-          { points: GREAT_RIFT, curve: 'straight', color: 'orange', width: 3, label: 'Great Rift Valley' },
-          { points: [[78, 9], [80, 25]], curve: 'straight', color: 'violet', width: 3.5, arrow: true, label: 'India pushing north' },
+          { points: [[78, 9], [80, 25]], curve: 'straight', color: 'violet', width: 3.5, arrow: true, label: 'India pushing north', labelOn: 'legend' },
         ],
-        alt: 'A world map with four features drawn on it: a red horseshoe around the rim of the Pacific Ocean, from New Zealand up through Japan and Alaska and down the west coast of the Americas; a dashed blue line down the middle of the Atlantic; an orange line from the Red Sea down through East Africa; and an arrow pointing north through India.',
+        alt: 'A world map with three features drawn on it: a red horseshoe around the rim of the Pacific Ocean, from New Zealand up through Japan and Alaska and down the west coast of the Americas; a dashed blue line down the middle of the Atlantic; and an arrow pointing north through India.',
       },
     },
     {
@@ -157,7 +163,7 @@ export default {
       `,
       buckets: ['Spreading', 'Subduction', 'Continental collision'],
       items: [
-        ['Sea-floor rock is 8 million years old at the centre and 25 million years old on both sides.', 0],
+        ['Sea-floor rock is almost brand new at the centre and 25 million years old on both sides.', 0],
         ['Quakes start just below a trench. Further inland they start hundreds of kilometres down.', 1],
         ['Two continental edges have shortened into thick folds below a high plateau.', 2],
         ['An offshore trench runs parallel to a chain of active coastal volcanoes.', 1],
@@ -176,23 +182,19 @@ export default {
       text: `
         Some rainfall evaporates or soaks into the ground. The rest can drain into streams and rivers. Many rivers reach the sea. Others end in inland lakes or dry up.
 
-        Find the Nile in Africa on the first map. On the second, follow it north to the Mediterranean. The Danube flows into a different sea just to the north. Use the table to check their names.
+        Find each river on the maps. The Nile runs north to the Mediterranean. The Danube ends in a different sea just to the north, the Black Sea.
 
         | River | Flows into | City on it |
         |---|---|---|
         ${RIVERS.map((r) => `| ${r.name} | ${r.into} | ${r.city} |`).join('\n        ')}
       `,
       figure: [
-        {
-          type: 'world-map', rivers: RIVERS.map((r) => r.name),
-          alt: `Seven rivers in bold. ${RIVERS.map((r) => `The ${r.name} in ${continent(r.continent).name} flows into the ${r.into}.`).join(' ')}`,
-        },
-        {
-          type: 'world-map', view: [4, 16, 48, 52], rivers: ['Nile', 'Danube'],
-          labels: [{ at: [18, 34.5], text: 'Mediterranean Sea', style: 'water' }, { at: [35, 43.3], text: 'Black Sea', style: 'water' }],
-          caption: 'From the Nile delta to the Danube delta',
-          alt: 'The Nile enters the Mediterranean Sea from the south. Further north the Danube enters the Black Sea from the west.',
-        },
+        riverMap(['Mississippi', 'Amazon'], { view: [-116, -22, 8, 50] }),
+        riverMap(['Nile', 'Danube', 'Congo'], {
+          view: [-10, -16, 48, 53], maxWidth: 300,
+          labels: [{ at: [18, 34.5], text: 'Mediterranean Sea', style: 'water' }, { at: [38, 41.6], text: 'Black Sea', style: 'water' }],
+        }),
+        riverMap(['Ganges', 'Yangtze'], { view: [66, 6, 128, 44] }),
       ],
     },
     {
@@ -241,7 +243,7 @@ export default {
       `,
       figure: {
         type: 'world-map', zoom: false, legend: false,
-        areas: DESERTS.map((d) => ({ polygon: d.area, color: 'orange', label: d.name.replace(' Desert', '').replace(' deserts', ''), labelAt: d.cores[0] })),
+        areas: DESERTS.map((d) => ({ polygon: d.area, color: 'orange', label: d.name.replace(' Desert', '').replace(' deserts', ''), labelAt: DESERT_LABEL_AT[d.id] })),
         alt: 'A world map with six deserts shaded and named: the Sahara across North Africa, the Arabian Desert, the Gobi in Mongolia and China, the Kalahari in southern Africa, the Atacama on the west coast of South America and the deserts of central Australia.',
       },
       shuffle: false,
@@ -267,7 +269,7 @@ export default {
         return {
           text: `**Place the pin in ${name}.** Anywhere within ${d.within} km of its heart counts.`,
           widget: {
-            type: 'world-map', view: d.view, mode: 'place', pin: { label: d.name, color: 'red' },
+            type: 'world-map', view: d.view, mode: 'place', pin: { label: 'Your pin', color: 'red' },
             targets: d.cores.map((at, i) => ({ id: `core${i}`, at, label: i === 0 ? d.name : '' })),
             alt: `A map of ${{ africa: 'Africa', 'middle-east': 'the Middle East', asia: 'Asia', 'south-america': 'South America', australia: 'Australia' }[d.view]} without names, with a pin to place.`,
           },
@@ -298,7 +300,7 @@ export default {
       text: `
         A few seas and lakes come up again and again in the story of the world. The maps name thirteen; find each one.
 
-        The **Mediterranean**, the **Red Sea**, the **Black Sea** and the **South China Sea** have been highways of trade since ancient times. The **Caribbean** became one after 1492.
+        The **Mediterranean**, the **Red Sea**, the **Black Sea** and the **South China Sea** have been highways of trade since ancient times. On the **Caribbean**, people traded by canoe long before Columbus came in 1492.
 
         The **Caspian Sea** is really a lake, the largest on Earth. **Lake Baikal** in Siberia is the deepest, **Lake Victoria** the largest in Africa, and North America's **Great Lakes** the largest group of freshwater lakes anywhere.
       `,
