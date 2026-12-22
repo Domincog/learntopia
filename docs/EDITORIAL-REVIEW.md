@@ -163,7 +163,7 @@ The readers were AI agents. One took each course as a newcomer would, answered e
 
 - Nobody has watched a learner use these versions. Whether they are easier to follow or better remembered is unverified.
 - The crisis screen in *Sleep, Stress and Mental Health* gained a sentence about putting anything dangerous out of reach. The telephone numbers were read again on each service’s own page. The specialist review of the earlier wording did not cover the new sentence.
-- Length still helps a guess a little. `node tools/course-audit.mjs --cues` listed 178 questions whose right option stood out by its length, and now lists eleven. Always picking the longest option would score 40%, down from 50%. A blind guess scores 28%.
+- Length still helps a guess a little. `node tools/course-audit.mjs --cues` listed 178 questions whose right option stood out by its length, and now lists eleven. Always picking the longest option would score 41%, down from 50%. A blind guess scores 28%.
 - Some facts will date: the European Commission’s fine in *Built to Keep You Scrolling*, which is due to be appealed, the 2026 disruption in the Strait of Hormuz, the United States’ exits from the World Health Organization and the Paris Agreement, and Canada’s two sets of drinking limits.
 
 ### Changes by course
@@ -208,7 +208,7 @@ The step count includes the two that were added. The last column names the main 
 | The Body II: Control, Defence and Movement | 7 of 7 | 30 | Danger signs for stroke, sight and low glucose; contraception figures |
 | Food and Nutrition | 8 of 8 | 49 | Fibre and trial evidence corrected; labels compared by a rough count |
 | Food Science: Why Food Keeps, Spoils and Changes | 10 of 10 | 58 | Label sums in steps of 5%; garlic oil, *Listeria* and anaphylaxis advice |
-| Movement and Fitness | 6 of 6 | 31 | Whole heart-rate sums; more back-pain danger signs |
+| Movement and Fitness | 6 of 6 | 32 | Whole heart-rate sums; more back-pain danger signs |
 | Sleep, Stress and Mental Health | 7 of 7 | 26 | The lie-in puzzle corrected; stopping medicines safely; crisis advice |
 | Staying Well: Prevention and Everyday Medicine | 8 of 8 | 52 | BMI and risk sums by hand; withdrawal, vaccine and screening facts |
 | First Aid: When Minutes Matter | 6 of 6 | 34 | Check breathing after a seizure; markers that no longer show the answer |
