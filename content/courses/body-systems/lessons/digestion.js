@@ -441,7 +441,7 @@ export default {
         **What happens when such a person drinks a large glass of milk?**
       `,
       options: [
-        { text: 'The uncut milk sugar reaches the large intestine, where bacteria ferment it', correct: true },
+        { text: 'The sugar reaches the large intestine, where bacteria ferment it', correct: true },
         { text: 'The milk sugar is absorbed whole and poisons the blood', why: 'Uncut, the sugar is too big to be absorbed at all. It stays in the gut.' },
         { text: 'The immune system attacks the milk, as in an allergy', why: 'That would be a milk allergy, a different and rarer condition. This is a missing enzyme, not an immune reaction.' },
       ],

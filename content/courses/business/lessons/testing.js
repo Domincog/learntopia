@@ -295,7 +295,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'What each coming Saturday is likely to bring him, at the market or at the shop', correct: true },
+        { text: 'What each coming Saturday would bring him at either place', correct: true },
         { text: r`He has already paid \$900 for the pitch`, why: 'That money is spent whether he turns up or not. The decision cannot change it, so it cannot be a reason for the decision.' },
         { text: 'Four months of Saturdays at the market would be wasted', why: 'Those months are in the past as well. They did buy something: he now knows what a Saturday there brings.' },
         { text: 'He has told everyone that he will be at the market all year', why: 'That may be uncomfortable, and it is also in the past. It does not change what the coming Saturdays will bring.' },

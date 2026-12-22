@@ -220,7 +220,7 @@ export default {
         **Why is the soft cheese the clearer case?**
       `,
       options: [
-        { text: 'In soft, moist food, mould threads and toxins spread further below the surface than the eye can see', correct: true },
+        { text: 'In soft, moist food, mould spreads further than the eye can see', correct: true },
         { text: 'Mould on hard cheese is always the harmless kind used to make blue cheese', why: 'A mould that arrives by accident is not the one a cheese maker adds on purpose, on hard cheese or soft.' },
         { text: 'Hard cheese is too dry for any mould to grow on it', why: 'The spot of mould on the block shows that it can grow there. It grows into hard, dry food more slowly.' },
         { text: 'Scraping the spot off soft cheese would spoil its taste', why: 'The reason is safety, not taste: what can be seen is only the surface of the mould.' },

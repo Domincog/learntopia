@@ -200,7 +200,7 @@ export default {
           `,
           columns: 1,
           options: rng.shuffle([
-            { text: `${c.she} did the exercise ${times}: each return was one go at the skill`, correct: true },
+            { text: `${c.she} did the exercise ${times}: each return was one go`, correct: true },
             { text: `${c.she} should try harder to hold ${c.her} mind still`, why: 'No mind can be held still by force. The skill is in the coming back, not in never leaving.' },
             { text: 'The exercise does not suit people with busy minds', why: 'Every mind wanders. A busy one gives more chances to practise the return.' },
             { text: 'It only counts when the mind does not wander at all', why: 'There would be nothing to practise. Noticing and returning is the exercise.' },

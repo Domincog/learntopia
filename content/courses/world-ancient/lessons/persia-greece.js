@@ -254,7 +254,7 @@ export default {
         **Herodotus**. **What should a careful reader keep in mind?**
       `,
       options: [
-        { text: 'We hear one side. For Persia this was a setback on a far frontier', correct: true },
+        { text: 'We hear one side: the Persians would tell it differently', correct: true },
         { text: 'Herodotus cannot be trusted about anything', why: 'Too harsh. Much of what he reports fits inscriptions and archaeology, and he asked people on both sides. One-sided is not the same as worthless.' },
         { text: 'Free men will always defeat the subjects of a king', why: 'That is the story the winners told. Many Greek cities fought for Xerxes, and ships, supplies and narrow waters decided the battles.' },
       ],

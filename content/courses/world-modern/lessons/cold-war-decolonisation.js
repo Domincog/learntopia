@@ -359,7 +359,7 @@ export default {
       }),
       columns: 1,
       options: [
-        { text: 'Everyone needs salt, so it was a law every Indian understood and could break', correct: true },
+        { text: 'Everyone needs salt, so every Indian could break that law', correct: true },
         { text: 'Salt was India\'s most valuable export', why: 'It was an everyday necessity, not a rich trade. That was the point: the tax touched the poorest.' },
         { text: 'British soldiers could not fight without Indian salt', why: 'The march was not aimed at the army. It was aimed at opinion, in India, Britain and the world.' },
       ],

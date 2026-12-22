@@ -349,7 +349,7 @@ export default {
         caption: 'The Rosetta Stone, 196 BCE, now in the British Museum',
       }),
       options: [
-        { text: 'It gives the same text three times, and scholars could read the Greek', correct: true },
+        { text: 'The same text is there in Greek, which scholars could read', correct: true },
         { text: 'It is the oldest Egyptian text ever found', why: 'It is a late one. By 196 BCE hieroglyphs had been in use for 3,000 years.' },
         { text: 'It has a picture beside each hieroglyph to explain it', why: 'There are no pictures on it, only three bands of text.' },
       ],

@@ -93,7 +93,7 @@ export default {
       text: 'A baker kneads a bread dough well but forgets the yeast, and bakes it anyway. **What comes out of the oven?**',
       columns: 1,
       options: [
-        { text: 'A flat, dense loaf: the gluten net is there, but there is no gas to fill it', correct: true },
+        { text: 'A flat, dense loaf: there is no gas to fill the gluten net', correct: true },
         { text: 'A normal loaf: the heat of the oven makes the holes', why: 'The oven sets the dough around bubbles that are already there. The gas in those bubbles comes from the yeast, as it feeds on sugars in the dough.' },
         { text: 'A loaf that stays raw: yeast is what makes dough turn solid', why: 'Heat makes dough solid, by setting its proteins and swelling its starch. The job of the yeast is to make gas.' },
       ],

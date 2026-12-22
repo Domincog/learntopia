@@ -179,7 +179,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'Before costs, investors together earn the market\'s return, and active funds then take higher fees', correct: true },
+        { text: 'Together they can only earn the market\'s return, less their higher fees', correct: true },
         { text: 'Most active managers are unskilled, and better ones would beat the index', why: 'They are skilled and well informed. But they compete with one another, so better managers would still share the market\'s return between them, less their fees.' },
         { text: 'Index funds are allowed to buy shares at lower prices', why: 'Everyone buys at the same market prices. The difference is in costs, not prices.' },
         { text: 'Index funds drop a company as soon as its shares start to fall', why: 'An index fund does not judge companies. It holds every share in the index, the poor ones too.' },

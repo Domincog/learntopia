@@ -77,7 +77,7 @@ export default {
         creditLabel: 'Painting',
       }),
       options: [
-        { text: 'A trading city: shops, stalls, cargo boats and crowds of ordinary people', correct: true },
+        { text: 'A trading city: shops, stalls, cargo boats and crowds', correct: true },
         { text: 'A fortress city: soldiers, walls and weapons everywhere', why: 'Look for soldiers: there are hardly any. The crowd is busy buying, selling and carrying.' },
         { text: 'A holy city: temples and pilgrims fill the picture', why: 'There are a few monks in the scroll, but the painter\'s eye is on commerce.' },
       ],
@@ -118,7 +118,7 @@ export default {
         **What did the Grand Canal make possible?**
       `,
       options: [
-        { text: 'Barges could carry southern grain to the northern capital, cheaply and in bulk', correct: true },
+        { text: 'Barges could carry southern grain cheaply to the capital', correct: true },
         { text: 'Ships from the Indian Ocean could sail directly to the capital', why: 'Ocean ships stopped at ports such as Guangzhou and Quanzhou. The canal was for flat-bottomed barges.' },
         { text: 'The south could be defended against invaders from the north', why: 'A canal is a road, not a wall. If anything it helped northern armies move south.' },
         { text: 'The Yellow River stopped flooding', why: 'It did not: the Yellow River went on flooding and changing its course, and often silted up the canal.' },

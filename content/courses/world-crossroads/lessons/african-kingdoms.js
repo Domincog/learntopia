@@ -75,7 +75,7 @@ export default {
         **So how did they become so rich?**
       `,
       options: [
-        { text: 'Their lands lay between the two, and they taxed and protected the trade', correct: true },
+        { text: 'They ruled the land between, and taxed the trade', correct: true },
         { text: 'They conquered North Africa and seized its treasure', why: 'No West African army crossed the desert. The traffic came to them.' },
         { text: 'They sold gold directly to Europe by ship', why: 'Sea trade down the Atlantic coast began only after 1440, with the Portuguese. Until then everything crossed the sand.' },
         { text: 'They mined the salt themselves', why: 'Taghaza lay far out in the desert. The salt was dug by enslaved workers who belonged to a desert people, the Massufa, not to the kings.' },

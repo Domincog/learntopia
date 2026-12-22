@@ -235,7 +235,7 @@ export default {
         **Which statement about the flour is right?**
       `,
       options: [
-        { text: 'Bacteria cannot have multiplied in it, but any that were there at the start may still be alive', correct: true },
+        { text: 'Bacteria have not multiplied in it, but some may still be alive', correct: true },
         { text: 'It is free of living bacteria: nothing survives six months without water', why: 'Many bacteria survive dryness for months or even years. They cannot grow, but they are not dead.' },
         { text: 'Bacteria have been multiplying slowly in it all along', why: 'Not at this water activity: it is far below the lowest rung for any bacterium. They wait, they do not multiply.' },
         { text: 'Drying kills bacteria in the same way that cooking does', why: 'Heat destroys bacteria. Dryness only stops them growing, and most of them last through it.' },

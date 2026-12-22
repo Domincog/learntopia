@@ -337,7 +337,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'Nothing about genes: here it comes entirely from the soil, although heritability within each tray is high', correct: true },
+        { text: 'Nothing about genes: here the difference comes from the soil', correct: true },
         { text: 'That the rich-soil seeds had better genes, because height is highly heritable', why: 'Both trays were filled from the same bag. High heritability inside each tray tells you nothing about why the trays differ from each other.' },
         { text: 'That heritability must really be low', why: 'Within each tray it is high. A trait can be highly heritable within groups while the gap between groups is wholly environmental.' },
       ],
@@ -359,7 +359,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'Treating a test score as a fixed, inherited measure of a person\'s worth', correct: true },
+        { text: 'Treating a test score as a measure of inherited worth', correct: true },
         { text: 'Using tests that were too short to be reliable', why: 'Longer tests would not have helped. The fault lay in what the scores were taken to mean.' },
         { text: 'Testing adults with questions written for children', why: 'That happened too, but it was not the root of the harm. The root was the belief about what a score reveals.' },
       ],

@@ -414,7 +414,7 @@ export default {
         **What will the shakes mostly give him?**
       `,
       options: [
-        { text: 'Extra fuel, at a high price', correct: true },
+        { text: 'Extra fuel, and an expensive way to buy it', correct: true },
         { text: 'Extra muscle, even if he trains no harder', why: 'Muscle grows in response to training. Protein beyond what the body can use does not add more.' },
         { text: 'A reserve of protein for days when he eats less', why: 'There is no such store. Surplus amino acids are broken down, mainly in the liver.' },
         { text: 'More muscle, if he drinks them straight after training', why: 'Pooled trials found that the day\'s total matters, not a narrow window after exercise. His total was already enough.' },

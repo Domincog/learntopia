@@ -502,7 +502,7 @@ export default {
         most. **Which headline tells readers the most?**
       `,
       options: [
-        { text: `"About 1 extra case in every 100 people over a lifetime"`, correct: true },
+        { text: `"About 1 extra case in every 100 people"`, correct: true },
         { text: `"Bacon raises cancer risk by ${PROCESSED_MEAT.relativePct}%"`, why: 'True, but a percentage on its own hides whether the starting risk was large or tiny. Here it means 66 instead of 56 in 1,000.' },
         { text: '"Processed meat as dangerous as smoking"', why: 'Both are in the agency\'s top category, but that category grades how sure the evidence is, not how big the risk is. Smoking is far more dangerous.' },
         { text: `"${PROCESSED_MEAT.relativePct} in 100 bacon eaters will get cancer"`, why: 'That misreads a relative rise as an absolute risk. The rise is from about 56 to about 66 in 1,000.' },

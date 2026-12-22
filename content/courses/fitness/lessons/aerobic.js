@@ -415,7 +415,7 @@ export default {
         alt: 'Two heart-rate traces over 30 minutes. The steady session rises to about 130 beats a minute and stays there. The interval session swings five times between about 115 and 170.',
       },
       options: [
-        { text: 'Both improve fitness; intervals can do it in less time, and steady effort is easier to keep up', correct: true },
+        { text: 'Both improve fitness; intervals can do it in less time', correct: true },
         { text: 'Only the interval session improves fitness', why: 'Steady moderate activity is what most of the evidence for health is built on.' },
         { text: 'Only the steady session is safe', why: 'Interval training has been used safely in trials with many groups, including older people. Anyone with a medical condition should check first.' },
         { text: 'The interval session does not count, because part of it is easy', why: 'Every minute counts, and the vigorous minutes count double.' },

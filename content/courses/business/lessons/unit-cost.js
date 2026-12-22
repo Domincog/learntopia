@@ -356,7 +356,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'Her hours: teaching, preparing and marking take time that has a value, whether or not anyone sends a bill for it', correct: true },
+        { text: 'Her hours: teaching, preparing and marking take time that has a value', correct: true },
         { text: 'Nothing: a service that uses no materials has no costs', why: 'It has no *materials*. It still uses up the one thing she cannot buy more of: her evenings.' },
         { text: 'The price of the laptop, which has to be added in full to the cost of every lesson', why: 'The laptop was bought once. It is a one-off cost, not a cost of each lesson.' },
         { text: 'A fixed cost such as rent, which every business has to pay', why: 'Mei has no rent. Not every business has every kind of cost. The one she has missed is her own time.' },

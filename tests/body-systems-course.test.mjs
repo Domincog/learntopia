@@ -346,7 +346,7 @@ test('every choice has exactly one correct option, no duplicates, and says why e
   assert.match(right('cells-to-systems', 'needs'), /only a few minutes' worth of oxygen/);
   assert.match(right('cells-to-systems', 'seven-years'), /some cells last days, others a lifetime/);
   assert.equal(right('heart-circulation', 'hook'), 'Only to the lungs');
-  assert.match(right('heart-circulation', 'why-thicker'), /much further, against much higher pressure/);
+  assert.match(right('heart-circulation', 'why-thicker'), /^The left must push against much higher pressure$/);
   assert.equal(right('heart-circulation', 'blue-blood'), 'Dark red');
   assert.match(right('heart-circulation', 'harvey'), /only towards the heart/);
   assert.match(right('blood', 'oxygen-carrier'), new RegExp(`About ${FACTS.blood.o2PerLitre} mL`));

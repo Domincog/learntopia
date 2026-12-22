@@ -300,7 +300,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'A small positive rate leaves a safety margin against falling prices', correct: true },
+        { text: 'It leaves a safety margin against falling prices', correct: true },
         { text: 'Inflation of 2% makes everyone 2% richer each year', why: 'Rising prices do not create wealth. If wages and prices both rise 2%, people can buy exactly what they could before.' },
         { text: 'Prices cannot be measured, so any number would do', why: 'They are measured, month by month, with the basket. The figure is imperfect but far from arbitrary.' },
         { text: 'Zero inflation would mean that no price ever changed', why: 'Zero inflation means the average does not change: some prices rise while others fall.' },

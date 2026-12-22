@@ -323,7 +323,7 @@ export default {
         **What can a person with a nut allergy conclude about pack B?**
       `,
       options: [
-        { text: 'Nothing certain: its maker may simply have chosen not to print a warning', correct: true },
+        { text: 'Nothing certain: printing a warning is the maker\'s choice', correct: true },
         { text: 'It is guaranteed free of nuts', why: 'A voluntary warning that is missing promises nothing. Pack B may come from a line that also handles nuts.' },
         { text: 'It has been tested for nuts and has passed', why: 'In most countries no test is required before the sentence is left off.' },
         { text: 'It is safer than pack A, which has nuts in its recipe', why: 'Pack A has no nuts in its recipe either. "May contain" is about traces from shared equipment, not about ingredients.' },

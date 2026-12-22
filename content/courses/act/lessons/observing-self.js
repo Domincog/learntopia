@@ -307,7 +307,7 @@ export default {
       columns: 1,
       options: [
         { text: '"There is the \'quiet person\' story again. It can come along"', correct: true },
-        { text: '"No. From today I am a confident person"', why: 'A new story in place of the old one. If her heart pounds in the meeting, the new story breaks, and the old one is waiting.' },
+        { text: '"No. From today on I am a completely confident person"', why: 'A new story in place of the old one. If her heart pounds in the meeting, the new story breaks, and the old one is waiting.' },
         { text: '"It is true, so there is no point in trying"', why: 'That is the story in charge. Whether it is true matters less than whether it decides for her.' },
         { text: '"I must stop describing myself at all"', why: 'Nobody could, and nobody needs to. The skill is to hold a description lightly.' },
       ],

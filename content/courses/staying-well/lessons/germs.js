@@ -201,7 +201,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'They breathed the same air as their neighbours, but did not drink from the pump', correct: true },
+        { text: 'They shared the air, but not the water from the pump', correct: true },
         { text: 'They show that beer protects against cholera', why: 'The workhouse inmates were spared too, and they drank well water. What the two groups share is that neither used the Broad Street pump.' },
         { text: 'They show that cholera cannot pass from person to person', why: 'Cholera does pass on, through water and food contaminated by the waste of people who have it. The exceptions point to which water.' },
         { text: 'They show the deaths were a matter of chance', why: 'Chance would not spare two whole buildings in the middle of the worst-hit streets. A pattern with exceptions that fit the explanation is strong evidence.' },

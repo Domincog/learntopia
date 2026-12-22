@@ -297,7 +297,7 @@ export default {
         caption: 'Lions in Chauvet Cave, France (museum replica)',
       }),
       options: [
-        { text: 'Lions lived in Ice Age Europe, and the artist had watched them closely', correct: true },
+        { text: 'Lions lived in Ice Age Europe, and the artist knew them well', correct: true },
         { text: 'The artist had travelled to Africa and back', why: 'There is a simpler explanation. A kind of lion, now extinct, lived in Europe during the Ice Age.' },
         { text: 'Early people could only make rough, childlike drawings', why: 'Look again: the shading, the overlapping heads, the sense of movement. This is a skilled artist, not a beginner.' },
       ],

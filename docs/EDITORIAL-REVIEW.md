@@ -146,7 +146,7 @@ The readers were AI agents. One took each course as a newcomer would, answered e
 | --- | --- | --- |
 | A sum needed long division, a root or a decimal power that few people can do on paper. | Numbers that come out evenly, the awkward value supplied, or a range accepted. A hint gives a route in steps. | The idea being tested and fresh numbers each time |
 | A question could be answered by copying the screen above it. | Ask about a new case, a person, a map or a drawing. | The teaching screen and the step’s place in review |
-| The right option stood out by its length or its careful wording. | Options of similar length. A wrong one states something people do believe. | A reason for each wrong choice |
+| The right option stood out by its length or its careful wording. | A shorter right option, with the detail in the explanation. A wrong one states something people do believe. | A reason for each wrong choice |
 | A teaching screen carried several ideas, or a list that no later step used. | Cut what no question needs. Eight steps went because another screen did their job. | Names, sources and safety facts |
 | Feedback described a slip the learner had not made, or pointed at “the third explanation” after the order was shuffled. | Name the slip that leads to that answer, or quote the option. | Scoring, second attempts and hints |
 | A figure was out of date, or a debated claim was told as settled. | Correct the figure, name the source and year, and say what is in doubt. | Findings that have held up |
@@ -163,6 +163,7 @@ The readers were AI agents. One took each course as a newcomer would, answered e
 
 - Nobody has watched a learner use these versions. Whether they are easier to follow or better remembered is unverified.
 - The crisis screen in *Sleep, Stress and Mental Health* gained a sentence about putting anything dangerous out of reach. The telephone numbers were read again on each service’s own page. The specialist review of the earlier wording did not cover the new sentence.
+- Length still gives some answers away. `node tools/course-audit.mjs --cues` lists the questions whose right option stands out by its length: 178 before, 67 now. Always picking the longest option would score 44%, down from 50%. A blind guess scores 28%.
 - Some facts will date: the European Commission’s fine in *Built to Keep You Scrolling*, which is due to be appealed, the 2026 disruption in the Strait of Hormuz, the United States’ exits from the World Health Organization and the Paris Agreement, and Canada’s two sets of drinking limits.
 
 ### Changes by course

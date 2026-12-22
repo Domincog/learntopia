@@ -388,7 +388,7 @@ export default {
         **How has the advice changed?**
       `,
       options: [
-        { text: 'Rest: protect it for the first days, then start gentle movement as pain allows', correct: true },
+        { text: 'Rest: protect it for the first days, then start gentle movement', correct: true },
         { text: 'Rest: it should now be kept completely still for three weeks', why: 'The move has been the other way. Long immobility weakens the tissue; early gentle loading helps it heal.' },
         { text: 'Ice: it should now be applied for hours at a time', why: 'Ice is now recommended less, not more. It can ease pain, but it has not been shown to speed healing.' },
         { text: 'Nothing has changed', why: 'Sports-medicine advice has moved towards protection followed by early movement, though not every health service words it the same way.' },

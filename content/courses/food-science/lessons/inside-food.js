@@ -148,7 +148,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'The cracker keeps for months in its pack, while the bread changes within days', correct: true },
+        { text: 'The cracker keeps for months, the bread only for days', correct: true },
         { text: 'The bread keeps longer, because water protects food', why: 'It is the other way round. Water lets substances move and react, and microbes need it, so the wetter food changes faster.' },
         { text: 'They keep equally long, because the ingredients are the same', why: `The ingredients are nearly the same, but the amount of water is not: ${FOODS.bread.water} g against ${FOODS.cracker.water} g. Water is what lets things move and react.` },
       ],
@@ -177,7 +177,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'The starch grains soaked up hot water, swelled and burst', correct: true },
+        { text: 'The starch grains soaked up water and burst', correct: true },
         { text: 'Water boiled away, leaving less liquid', why: 'With the lid on, hardly any water left the pan, and a few minutes of simmering would not boil much away in any case. The water is still there: the swollen starch is holding it.' },
         { text: 'The starch dissolved, the way sugar does', why: 'Sugar dissolves in cold water and leaves it thin. Starch grains do not dissolve: in the cold stock they only floated, which is why it was cloudy. They thicken a liquid by swelling in the heat.' },
         { text: 'The starch melted, the way fat does', why: 'Starch grains do not melt. They take in hot water and swell until they burst.' },

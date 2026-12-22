@@ -52,7 +52,7 @@ export default {
       columns: 1,
       text: 'The famous follow-up rested on fewer than 100 children from one university\'s nursery school. **Why is that a reason for care?**',
       options: [
-        { text: 'So few children, from such similar families, may not stand for children in general', correct: true },
+        { text: 'So few children, from such similar families, may not be typical', correct: true },
         { text: 'A study from the 1970s is too old to be true', why: 'Age does not make a result wrong. What matters is who was studied and whether the result holds when the study is run again.' },
         { text: 'Children of four are too young to be studied in a scientific way', why: 'They can be studied, and were. The difficulty is the size and the make-up of this group.' },
         { text: 'The researchers did not measure the waiting time carefully enough', why: 'They measured it carefully. The open question was whether the link to later life would hold in a larger and more varied group.' },
@@ -176,7 +176,7 @@ export default {
         **What happened when this was tested in large studies, planned in advance and run across many laboratories?**
       `,
       options: [
-        { text: 'The effect was close to zero', correct: true },
+        { text: 'They found an effect that was close to zero', correct: true },
         { text: 'It was confirmed, and turned out stronger than first thought', why: 'That was the picture from the early published studies. The large registered replications found almost nothing.' },
         { text: 'It held, but only for people who had not had sugar', why: 'The sugar claim did not hold up either: a re-examination found too little evidence for it.' },
         { text: 'They showed that effort never makes anyone tired', why: 'Nobody showed that. Tiredness after effort is real. What failed was the claim of a store that one act of self-control drains for the next.' },

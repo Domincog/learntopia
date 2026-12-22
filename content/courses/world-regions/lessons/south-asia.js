@@ -155,7 +155,7 @@ export default {
         **Where would you expect rice, rather than bread, to be the everyday food?**
       `,
       options: [
-        { text: 'In the east and the south: Bengal, the coasts, Sri Lanka', correct: true },
+        { text: 'In the east and south: Bengal and Sri Lanka', correct: true },
         { text: 'In the north-west: Punjab and Pakistan', why: 'That is the drier side. There the staple is wheat, baked into flat breads such as roti and naan.' },
         { text: 'High in the Himalaya', why: 'Too cold and too steep for much rice: mountain farmers grow barley, millet and potatoes.' },
       ],

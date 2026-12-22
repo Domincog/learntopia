@@ -172,7 +172,7 @@ export default {
       `,
       options: [
         { text: 'The link could run the other way, or something else could cause both', correct: true, why: 'A teenager who is unhappy may turn to a screen more. Or something else, such as trouble at home, may raise screen use and lower well-being together.' },
-        { text: 'Many thousands of people is too few to find anything', why: 'It is a very large number. Size is not the weakness here: a huge survey still only shows what goes together.' },
+        { text: 'Many thousands of people is still too few to find anything', why: 'It is a very large number. Size is not the weakness here: a huge survey still only shows what goes together.' },
         { text: 'A link that small must be an accident', why: 'With this many people the link is very unlikely to be an accident. It is real and small. What the survey cannot say is what causes what.' },
         { text: 'People never answer surveys honestly', why: 'Self-report has limits, but that is not the main problem. Perfectly honest answers would still not show which came first.' },
       ],

@@ -381,7 +381,8 @@ test('lesson 1: the fixed questions have the keys this file expects', () => {
   assert.deepEqual(notCheck.options.filter((o) => o.correct).map((o) => o.text.slice(0, 20)).sort(), ['Its acceptance is ab', 'Its aim is to help a']);
   for (const o of notCheck.options) if (!o.correct) assert.ok(o.why, 'each wrong statement says why');
   const evidence = fixed('what-act-is', 'evidence-check');
-  assert.match(oneCorrect(evidence, 'evidence-check').text, /^One small early trial was striking, and across many trials ACT and CBT come out about equally helpful$/);
+  assert.match(oneCorrect(evidence, 'evidence-check').text, /^Across many trials, ACT and CBT come out about equally helpful$/);
+  assert.match(flat(evidence.explain), /^A single small trial, however striking, is a beginning\./);
   // the map sort: this file's own key, by a word in each item
   const MAP_KEY = [[/as a thought/, 0], [/heart pound/, 0], [/attention back/, 1], [/watches her worries/, 1], [/what kind of colleague/, 2], [/Asking one question/, 2]];
   const map = fixed('what-act-is', 'map-sort');

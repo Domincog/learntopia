@@ -425,7 +425,7 @@ export default {
         **What is the most likely reason for so many languages?**
       `,
       options: [
-        { text: 'Steep mountains, swamps and forests kept small communities apart for thousands of years', correct: true },
+        { text: 'The land kept small communities apart for thousands of years', correct: true },
         { text: 'Many colonial powers ruled it, and each left a language', why: 'Colonial rule added only a handful: English, and trade languages that grew up around it. The 840 are far older.' },
         { text: 'It has more people than its neighbours', why: 'Indonesia has almost thirty times as many people, and fewer languages.' },
         { text: 'The islanders arrived only recently, from many different places', why: 'People have lived on New Guinea for about 50,000 years: time enough for one language to become hundreds.' },

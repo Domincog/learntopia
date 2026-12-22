@@ -543,7 +543,7 @@ export const AFTER_STOPPING = [
   { name: 'Arjun', story: 'Arjun planned to read with his daughter every evening this week, and did it once.', thought: 'I can\'t even manage that.', small: 'one page together this evening' },
   { name: 'Marta', story: 'Marta planned to visit her father on Sunday, and did not go.', thought: 'I\'m a terrible daughter.', small: 'a ten-minute phone call to him this evening' },
 ];
-export const AFTER_RIGHT = 'Notice the miss, drop the insult, and choose a smaller step for this week';
+export const AFTER_RIGHT = 'Notice the miss, and choose a smaller step for this week';
 export const AFTER_WRONG = [
   { text: 'Promise never to miss again', why: 'A promise never to slip is broken by the first slip. Commitment in ACT means coming back, not never leaving.' },
   { text: 'Do double next week to make up for it', why: 'The step was already too big to happen. Doubling it makes it bigger. The usual repair is a smaller step.' },

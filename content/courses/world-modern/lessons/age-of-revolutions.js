@@ -292,7 +292,7 @@ export default {
       }),
       columns: 1,
       options: [
-        { text: 'It is the only revolt of enslaved people that founded a state', correct: true },
+        { text: 'Enslaved people freed themselves and founded a state', correct: true },
         { text: 'It created the first republic in the Americas', why: 'The United States was a republic first. Haiti was the second independent state in the Americas.' },
         { text: 'It ended slavery throughout the Americas', why: 'It terrified slave owners everywhere and inspired the enslaved, but slavery lasted until 1865 in the United States and 1888 in Brazil.' },
       ],

@@ -295,7 +295,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: r`Raise her profit by 10 cents a jar, and take ${money(BULK.pay)} out of the account at once: the gap in April gets much bigger`, correct: true, why: r`Both are true. The saving of ${money(BULK.saving)} arrives slowly, jar by jar. The ${money(BULK.pay)} leaves today.` },
+        { text: r`Raise her profit by 10 cents a jar, and make the gap in April much bigger`, correct: true, why: r`Both are true. The saving of ${money(BULK.saving)} arrives slowly, jar by jar. The ${money(BULK.pay)} leaves today.` },
         { text: 'Only good: cheaper jars mean more profit, and profit is what pays the bills', why: r`The extra profit is counted jar by jar as they sell, over many months. The ${money(BULK.pay)} leaves in one go. Bills are paid with cash that is there, not with profit that is on its way.` },
         { text: 'No difference: she needs the jars anyway', why: 'She needs them over the coming months. Paying for all of them today moves months of spending to the front.' },
         { text: r`Lower her profit, because ${money(BULK.pay)} is far more than ${money(BULK.monthly)}`, why: r`${money(BULK.pay)} buys ${thousands(BULK.jars)} jars. For each jar the bulk price is lower, so the profit on each jar is higher. What suffers is the cash.` },

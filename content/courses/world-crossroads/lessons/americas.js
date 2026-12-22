@@ -278,7 +278,7 @@ export default {
         caption: 'Cliff Palace, Mesa Verde, Colorado, built in the 1200s',
       }),
       options: [
-        { text: 'The Pueblo peoples of the south-western United States', correct: true },
+        { text: 'The Pueblo peoples of the region today', correct: true },
         { text: 'Nobody: they disappeared without trace', why: 'They moved, mostly south and east to places with more reliable water. Their descendants say so, and so does the archaeology.' },
         { text: 'The Aztecs', why: 'The Mexica built their empire about 2,000 km to the south, two centuries later.' },
         { text: 'The Inuit', why: 'The Inuit are peoples of the Arctic, thousands of kilometres to the north.' },

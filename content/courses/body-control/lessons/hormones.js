@@ -272,7 +272,7 @@ export default {
         **What does a healthy pancreas do?**
       `,
       options: [
-        { text: 'Releases glucagon, which makes the liver release stored glucose', correct: true },
+        { text: 'Releases glucagon, which makes the liver release glucose', correct: true },
         { text: 'Releases more insulin, to make cells work harder', why: 'Insulin moves glucose out of the blood. More of it would push a low level lower still.' },
         { text: 'Nothing: only eating can raise blood glucose', why: 'The liver holds a store of glucose (as glycogen) for exactly this, and can make more. That is how the level holds overnight.' },
         { text: 'Releases glucose that it has stored itself', why: 'The pancreas sends the signal. The store is in the liver.' },

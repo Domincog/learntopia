@@ -270,7 +270,7 @@ export default {
         **What do its numbers tell you?**
       `,
       options: [
-        { text: 'Hungarian comes from a different family than its neighbours', correct: true },
+        { text: 'Hungarian belongs to a different family', correct: true },
         { text: 'Hungarian is a Slavic language, like Polish', why: 'Compare the rows: Polish *dwa, trzy* still look like *dos, tres* and *zwei, drei*. Hungarian *kettő, három* look like none of them.' },
         { text: 'Hungarian is a kind of German', why: 'Hungary was long ruled together with Austria, but ruling a place does not change which family its language belongs to.' },
         { text: 'The six languages are unrelated to one another', why: 'Five of them clearly share their words for 2 and 3: they all descend from one ancestor, called Indo-European.' },

@@ -209,7 +209,7 @@ export default {
         ${covered(80)} people in 100. **Which reply is fair?**
       `,
       options: [
-        { text: 'Probably enough: 80 mg covers most people, though nobody can be certain about one person', correct: true },
+        { text: 'Probably enough: 80 mg covers most people, but not all', correct: true },
         { text: 'He is right: everyone needs at least the recommended intake', why: `The recommended intake is set above what nearly everyone needs. Only 2 or 3 people in 100 need ${C.recommended} mg or more.` },
         { text: 'Certainly enough: 80 mg is above the average requirement', why: `Above the average requirement means enough for more than half, not for everyone. In the model, about ${100 - covered(80)} people in 100 need more than 80 mg.` },
         { text: 'Nothing at all can be said about one person', why: `Something can be said: the chances. An intake that covers about ${covered(80)} people in 100 is much more likely than not to be enough for any one of them.` },
@@ -263,7 +263,7 @@ export default {
         **What follows about Friday?**
       `,
       options: [
-        { text: 'Nothing much: his body drew on its store, and the week as a whole supplied enough', correct: true },
+        { text: 'Nothing much: the week as a whole supplied enough', correct: true },
         { text: 'On Friday he had a deficiency', why: 'A deficiency comes from weeks or months of low intake, as the store slowly runs down. One low day does not empty it.' },
         { text: 'He had to take in exactly 150 mg on Saturday to make up for it', why: 'No day-by-day book-keeping is needed. Ordinary varied eating averages itself out, as it did in his week.' },
         { text: 'The lowest day is the one that counts, not the average', why: 'For nutrients that the body stores it is the other way round: single days matter little, and the average over weeks is what counts.' },

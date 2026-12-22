@@ -55,7 +55,7 @@ export default {
         **In the 1987 study, what was the rebound?**
       `,
       options: [
-        { text: 'After a spell of holding the thought off, students had it more often than students who had never held it off', correct: true },
+        { text: 'After a spell of holding the thought off, students had it more often', correct: true },
         { text: 'Students thought of the bear more while trying not to than while trying to', why: `This is how the study is often retold, and it is not what happened. While trying not to, the count was about ${W.whileSuppressing} in five minutes. While free to think of it, it was ${W.fromTheStart} or more. Holding the thought off lowered the count. The cost came afterwards.` },
         { text: 'Holding the thought off worked completely while it lasted', why: `It did not: the bear still turned up about ${W.whileSuppressing} times in five minutes.` },
         { text: 'The thought faded away once students were allowed to have it', why: `The opposite: the students who had held it off thought of it about ${W.afterSuppressing} times, against about ${W.fromTheStart} for the others.` },
@@ -293,7 +293,7 @@ export default {
       `,
       options: [
         { text: 'She stops trying to get rid of the fear first, and works on what to say', correct: true },
-        { text: 'She finally beats the fear by trying harder to stay calm', why: 'That is pulling harder on the rope: the first ending, winning.' },
+        { text: 'She finally beats the fear by trying harder than ever to stay calm', why: 'That is pulling harder on the rope: the first ending, winning.' },
         { text: 'She agrees with the fear and stops going to meetings', why: 'That is being dragged into the pit: the second ending, losing. Dropping the rope is neither.' },
         { text: 'The fear goes away once she stops fighting it', why: 'In the image the monster is still there after the rope is dropped. What changes is that her hands are free.' },
       ],

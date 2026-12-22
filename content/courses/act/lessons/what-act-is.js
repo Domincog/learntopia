@@ -286,7 +286,7 @@ export default {
             **Which plan is a trial with random assignment and a comparison group?**
           `,
           options: [
-            { text: `Split the ${n} people by chance into two groups of ${n / 2}. One group gets the new therapy and the other gets the usual care. Measure both groups after ${months} months`, correct: true },
+            { text: `Split the ${n} people by chance into two groups of ${n / 2}, one for the new therapy and one for usual care, and measure both after ${months} months`, correct: true },
             { text: `Give the new therapy to all ${n} people, and count how many feel better after ${months} months`, why: 'With no comparison group there is no way to tell how many would have felt better anyway.' },
             { text: `Let each of the ${n} people choose the new therapy or the usual care, then compare the two groups after ${months} months`, why: 'There are two groups, but choice made them. People who pick a new therapy may differ from those who do not, for instance in how unwell they are. Chance is what makes the groups alike.' },
             { text: `Ask the therapists which of their ${n} patients improved over ${months} months`, why: 'Therapists hope their therapy works, and there is still nothing to compare it with.' },
@@ -338,7 +338,7 @@ export default {
         **Which of these is a fair summary of the evidence in this lesson?**
       `,
       options: [
-        { text: 'One small early trial was striking, and across many trials ACT and CBT come out about equally helpful', correct: true },
+        { text: 'Across many trials, ACT and CBT come out about equally helpful', correct: true },
         { text: 'The 2002 trial proves that ACT works better than other therapies', why: 'It compared ACT with usual care, not with another therapy, and it had only 80 people. Across many trials ACT does about as well as established therapies, not better.' },
         { text: 'ACT failed in the 2002 trial, because more of its group reported symptoms', why: 'Fewer symptoms was never the aim. Half as many people in the ACT group went back into hospital.' },
         { text: 'ACT is now a proven treatment for psychosis', why: 'The reviews disagree, and the trials are few: one review of six trials of ACT alone found no clear effect on the symptoms of psychosis and rated the trials as weak. Treatment for psychosis is a matter for a doctor or a mental health professional.' },

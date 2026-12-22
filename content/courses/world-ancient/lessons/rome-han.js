@@ -477,7 +477,7 @@ export default {
         **What was the great difference in what came afterwards?**
       `,
       options: [
-        { text: 'China was reunited as one empire, again and again; western Europe never was', correct: true },
+        { text: 'China became one empire again; western Europe never did', correct: true },
         { text: 'Roman civilisation vanished without trace', why: 'Latin, Roman law and Christianity all lived on, and the eastern half of the empire, ruled from Constantinople, lasted almost another thousand years.' },
         { text: 'China gave up its writing and its Confucian learning', why: 'It kept both through centuries of division. That shared script and schooling made reunion easier.' },
       ],

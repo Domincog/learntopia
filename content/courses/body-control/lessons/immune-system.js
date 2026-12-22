@@ -247,7 +247,7 @@ export default {
         Why not?
       `,
       options: [
-        { text: 'Each antibody fits the shape of one particular molecule', correct: true },
+        { text: 'Each antibody fits the shape of one molecule', correct: true },
         { text: 'Antibodies are used up after one infection', why: 'They do fade, but the memory cells that make them remain. The trouble is fit, not supply.' },
         { text: 'Antibodies only work against bacteria', why: 'Antibodies work against viruses, bacteria and toxins alike. Measles and flu are both viruses.' },
         { text: 'Flu is too mild to need antibodies', why: 'Flu can be severe, and the body makes antibodies against it too: different ones.' },

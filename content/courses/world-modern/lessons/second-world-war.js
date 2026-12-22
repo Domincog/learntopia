@@ -409,7 +409,7 @@ export default {
       }),
       columns: 1,
       options: [
-        { text: 'The rights are claimed for every person on Earth, women and men of every nation', correct: true },
+        { text: 'It claims rights for the women and men of every nation', correct: true },
         { text: 'It is a law that every government is forced to obey', why: 'It is a declaration, not an enforceable law. Its power is as a standard: later treaties and many constitutions are built on it.' },
         { text: 'It was written by the winners of the war for themselves', why: 'Its drafters came from China, Lebanon, France, Canada, India and elsewhere, and it was adopted without a single vote against.' },
       ],

@@ -331,7 +331,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'The conversations: far fewer people, but they are the right people, and they were asked what they did', correct: true },
+        { text: 'The conversations: the right people, asked about what they did', correct: true },
         { text: 'The poll: 200 answers are bound to be more reliable than 8', why: 'A large number does not help when the wrong people are answering the wrong question. Friends are kind, few of them are cyclists, and "would you buy?" asks for a guess.' },
         { text: 'The poll: 170 out of 200 is a clear yes', why: 'It is a clear yes to "will you be nice to Priya?". Saying yes in a poll costs nothing.' },
         { text: 'Neither: only a survey of thousands of people could tell her anything', why: 'She is not measuring a whole country. A few careful conversations inside the segment are enough to hear the same things come up again.' },

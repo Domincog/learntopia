@@ -788,7 +788,7 @@ test('lesson 4: the protein steps accept exactly what they ask for', () => {
   const shakes = one('protein', 'nitrogen-route');
   assert.equal(shakes.type, 'choice');
   assert.match(flat(shakes.text), /healthy and lifts weights.*already supply all the protein that his training can use/);
-  assert.deepEqual(shakes.options.filter((o) => o.correct).map((o) => o.text), ['Extra fuel, at a high price']);
+  assert.deepEqual(shakes.options.filter((o) => o.correct).map((o) => o.text), ['Extra fuel, and an expensive way to buy it']);
   const wrongShakes = shakes.options.filter((o) => !o.correct);
   assert.deepEqual(wrongShakes.map((o) => /muscle.*train|train.*muscle/i.test(o.text) || /reserve/.test(o.text)), [true, true, true]);
   for (const o of wrongShakes) assert.ok(o.why && o.why.length > 40, `${o.text} says why it is wrong`);
