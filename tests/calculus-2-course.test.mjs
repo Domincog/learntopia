@@ -1192,8 +1192,11 @@ test('Taylor series: estimating e^x with a few terms', () => {
     near(Number(told[2]), round(Math.abs(Math.exp(x) - value), 4), 'the error quoted');
     assert.ok(Number(told[2]) > 0, 'the error is never quoted as zero');
     // the sum written out in the explanation is the sum of the terms it lists
-    const summed = match1(/the terms are \$(.+?) \\approx (-?[\d.]+)\$/, step.explain, 'the sum in the explanation');
-    near(Number(summed[2]), round(value, 3), 'the sum quoted');
+    const summed = match1(/the terms are \$(.+?) (=|\\approx) (-?[\d.]+)\$/, step.explain, 'the sum in the explanation');
+    near(Number(summed[3]), round(value, 3), 'the sum quoted');
+    // "=" only where nothing was rounded: every term shown in full, and a sum with at most three places
+    const inFull = terms.every((term, k) => Math.abs(term - x ** k / fact(k)) < 1e-12) && Math.abs(value - round(value, 3)) < 1e-12;
+    assert.equal(summed[2], inFull ? '=' : '\\approx', 'the sign between the terms and their sum');
     near(summed[1].split(' + ').map((t) => Number(t.replace(/[()]/g, ''))).reduce((a, b) => a + b, 0), value, 'the listed terms add up to it', 2e-4);
   }, 10);
 });

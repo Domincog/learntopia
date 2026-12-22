@@ -187,7 +187,7 @@ export default {
         **What can fairly be said from the 2004 word-repetition study?**
       `,
       options: [
-        { text: 'In a very small study, a repeated thought became less believable', correct: true },
+        { text: 'In a very small study, a thought repeated aloud became less believable', correct: true },
         { text: 'Word repetition is a proven treatment', why: 'The authors said the opposite: their data do not show that the technique helps in therapy. It was a laboratory test with eight students.' },
         { text: 'Repeating a word makes the thought behind it disappear', why: 'The thoughts were not removed. They were rated, straight afterwards, as less uncomfortable and less believable.' },
         { text: 'Students believed their thoughts more after repeating them', why: 'The ratings went the other way: believability was lower after repetition than after the comparison task.' },
@@ -273,7 +273,7 @@ export default {
       text: `
         Stepping back from a thought (defusion) means seeing it as a thought, without trying to get rid of it.
 
-        Tomás has learned the phrase "I'm having the thought that…". Now, whenever *"${PEOPLE.tomas.thought}"* turns up, he says the phrase twenty times, and gets angry that the thought is still there.
+        Tomás wants to phone the friend he fell out with. He has learned the phrase "I'm having the thought that…". Now, whenever *"${PEOPLE.tomas.thought}"* turns up, he says the phrase twenty times, and gets angry that the thought is still there.
 
         **What would put this right?**
       `,

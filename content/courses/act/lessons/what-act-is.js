@@ -166,7 +166,7 @@ export default {
         **What would ACT actually say?**
       `,
       options: [
-        { text: 'Change the situation: acceptance is not for being shouted at', correct: true },
+        { text: 'Change the situation: being shouted at is not something to accept', correct: true },
         { text: 'Accept the shouting: ACT is about putting up with what is hard', why: 'This is the most common misreading of the name. Acceptance in ACT is about thoughts and feelings inside a person. Being shouted at is a situation, and a situation that can and should be changed calls for action.' },
         { text: 'Think more positively about the instructor', why: 'ACT is not positive thinking, and a kinder view of the instructor would leave the shouting as it is.' },
         { text: 'Wait until she feels calm, then decide what to do', why: 'ACT does not ask a person to feel calm before acting. She can act on this today, nervous or not.' },

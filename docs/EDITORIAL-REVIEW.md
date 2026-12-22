@@ -163,7 +163,7 @@ The readers were AI agents. One took each course as a newcomer would, answered e
 
 - Nobody has watched a learner use these versions. Whether they are easier to follow or better remembered is unverified.
 - The crisis screen in *Sleep, Stress and Mental Health* gained a sentence about putting anything dangerous out of reach. The telephone numbers were read again on each service’s own page. The specialist review of the earlier wording did not cover the new sentence.
-- Length still gives some answers away. `node tools/course-audit.mjs --cues` lists the questions whose right option stands out by its length: 178 before, 67 now. Always picking the longest option would score 44%, down from 50%. A blind guess scores 28%.
+- Length still helps a guess a little. `node tools/course-audit.mjs --cues` listed 178 questions whose right option stood out by its length, and now lists ten. Always picking the longest option would score 40%, down from 50%. A blind guess scores 28%.
 - Some facts will date: the European Commission’s fine in *Built to Keep You Scrolling*, which is due to be appealed, the 2026 disruption in the Strait of Hormuz, the United States’ exits from the World Health Organization and the Paris Agreement, and Canada’s two sets of drinking limits.
 
 ### Changes by course

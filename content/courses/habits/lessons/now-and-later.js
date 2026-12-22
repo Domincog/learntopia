@@ -296,7 +296,7 @@ export default {
             ...no.map((n) => ({ text: n.text, why: n.why })),
           ],
           explain: `
-            A commitment device changes the later choice itself: an option is taken away, or made to cost something. A promise, a hope, a feeling of guilt or a piece of information leaves the later choice exactly as open as before.
+            A commitment device changes the later choice itself: an option is taken away, or made to cost something. A promise to oneself, a hope, a feeling of guilt or a piece of information leaves the later choice exactly as open as before.
           `,
         };
       },

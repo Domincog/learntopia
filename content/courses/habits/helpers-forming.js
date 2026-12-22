@@ -378,7 +378,7 @@ export const CURVE = { soon: { amount: 500, day: 90 }, late: { amount: 600, day:
 // One person who shows a preference reversal, and people who do not.
 export const REVERSALS = [
   'Offered \\$20 in 50 weeks or \\$25 in 51 weeks, Sami picks the \\$25. Offered \\$20 today or \\$25 in a week, Sami picks the \\$20.',
-  'On Monday, Lena books Saturday\'s early train, for a longer day out. On the day she takes the late one and stays in bed.',
+  'On Monday, Lena books Saturday\'s early train, for a longer day out. On Saturday she stays in bed and takes the late one.',
   'In spring, Dev signs up for an evening course in autumn. On the first evening he stays at home with a film.',
   'A month ahead, Halima chooses the longer hike. On the morning itself she asks to be moved to the short walk.',
 ];

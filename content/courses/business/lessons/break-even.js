@@ -193,7 +193,7 @@ export default {
       columns: 1,
       options: [
         { text: r`He should divide by what a cup leaves over: ${CART.fixedMonth} ÷ ${CUP} = ${CART_BE} cups`, correct: true, why: r`${money(CART.fixedMonth)} ÷ ${money(CUP)} = ${CART_BE}. The other ${money(CART.variable)} of each cup's price has already gone on the cup itself.` },
-        { text: r`Nothing: at ${CART.fixedMonth / CART.price} cups, ${money(CART.fixedMonth)} has come in, and that pays the ${money(CART.fixedMonth)}`, why: r`The ${money(CART.fixedMonth)} that came in is not all free to pay the pitch: ${money((CART.fixedMonth / CART.price) * CART.variable)} of it has gone on coffee, milk and cups. At ${CART.fixedMonth / CART.price} cups they are still ${money((CART.fixedMonth / CART.price) * CART.variable)} short.` },
+        { text: r`Nothing: at ${CART.fixedMonth / CART.price} cups, ${money(CART.fixedMonth)} has come in, and that pays the ${money(CART.fixedMonth)}`, why: r`The ${money(CART.fixedMonth)} that came in is not all free to pay the fixed costs: ${money((CART.fixedMonth / CART.price) * CART.variable)} of it has gone on coffee, milk and cups. At ${CART.fixedMonth / CART.price} cups the cart is still ${money((CART.fixedMonth / CART.price) * CART.variable)} short.` },
         { text: r`He should divide by what a cup costs: ${CART.fixedMonth} ÷ ${CART.variable} = ${CART.fixedMonth / CART.variable} cups`, why: r`The ${money(CART.variable)} is what each cup uses up, not what it leaves. What it leaves is the price minus that cost: ${money(CUP)}.` },
         { text: 'He forgot to round up', why: r`${CART.fixedMonth} ÷ ${CART.price} comes out whole, so rounding is not the trouble. The trouble is what he divided by.` },
       ],

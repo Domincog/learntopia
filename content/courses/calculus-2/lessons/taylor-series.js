@@ -301,7 +301,7 @@ export default {
             `The terms are ${Array.from({ length: n + 1 }, (_, k) => num(x ** k / factorial(k), 4)).join(', ')}. Add them up.`,
           ],
           explain: r`
-            With $x = ${num(x)}$ the terms are $${Array.from({ length: n + 1 }, (_, k) => num(x ** k / factorial(k), 4)).map((t, i) => (i && t.startsWith('-') ? `(${t})` : t)).join(' + ')} \approx ${num(answer, 3)}$.
+            With $x = ${num(x)}$ the terms are $${Array.from({ length: n + 1 }, (_, k) => num(x ** k / factorial(k), 4)).map((t, i) => (i && t.startsWith('-') ? `(${t})` : t)).join(' + ')} ${n === 2 ? '=' : '\\approx'} ${num(answer, 3)}$.
 
             The true value is $${target} \approx ${num(exact, 4)}$, so the estimate is off by about ${num(Math.abs(exact - answer), 4)}.
           `,

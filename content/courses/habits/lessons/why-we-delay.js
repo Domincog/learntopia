@@ -183,7 +183,7 @@ export default {
       ],
       hints: ['What does a person get out of putting the practice off, according to the idea? Can these students still get it?'],
       explain: `
-        If delay can no longer buy relief, there is no reason for it. That is also what happened. Students in a low mood who thought their mood could change turned to the amusements and left the practice until the last minute. Those who believed their mood was fixed did not: the extra procrastination disappeared.
+        If delay can no longer buy relief, there is no reason for it, so these students should stop. That is also what happened. Students in a low mood who thought their mood could change turned to the amusements and left the practice until the last minute. Those who believed their mood was fixed did not: the extra procrastination disappeared.
 
         **How solid is it?** It is one laboratory's result with small groups of students, and no large team has repeated it. It agrees with many survey and diary studies in which putting things off goes together with escaping a bad feeling. So the explanation is well supported. It is not proven.
       `,

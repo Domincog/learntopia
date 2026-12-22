@@ -65,7 +65,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'It shows that the default itself moves people', correct: true },
+        { text: 'It shows that the default itself changes what people choose', correct: true },
         { text: 'Nothing new: it repeats the chart', why: 'The chart compares countries, which differ in history, law and much else. Here chance formed the groups, so only the wording differed.' },
         { text: 'The people who saw version B were more generous', why: 'Chance decided who saw which version, so the two groups were alike in generosity and everything else.' },
         { text: 'Version B left people no choice', why: 'Both versions offered the same two answers, one click apart. Nobody was forced.' },

@@ -417,7 +417,7 @@ export default {
         { text: 'Advisers who charge a fee are not allowed to recommend anything', why: 'They can and do. The fee pays for the recommendation, whichever product it turns out to be.' },
       ],
       explain: r`
-        An adviser paid by commission earns more from some products than from others. That is not dishonest in itself, but it creates a **conflict of interest**, and some countries have banned it for investment advice for that reason. Two questions are always fair to ask: "Are you regulated, and by whom?" and "How are you paid?"
+        An adviser paid by commission earns more from some products than from others. That is not dishonest in itself, but it creates a **conflict of interest**, and for that reason some countries have banned commission on investment advice. Two questions are always fair to ask: "Are you regulated, and by whom?" and "How are you paid?"
 
         If you like, one thing to try this week: find the yearly fee, as a percentage, on any fund, pension or investment account you can look up. It is usually in a document called the key facts or the fund factsheet.
       `,
