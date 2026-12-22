@@ -113,7 +113,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'He spent two hours on tiring work, only not on the report', correct: true },
+        { text: 'He sorted files for two hours', correct: true },
         { text: 'The report is due on Friday', why: 'The deadline shows that he knew the date. That speaks against "bad at planning", not against "lazy".' },
         { text: 'He did not start the report', why: 'Not starting is the thing to be explained. It fits every explanation equally well.' },
         { text: 'It was Wednesday evening', why: 'The day of the week says nothing about effort.' },
@@ -177,13 +177,13 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'Stop putting off the practice: delay can no longer buy relief', correct: true },
+        { text: 'Stop putting the practice off', correct: true },
         { text: 'Put the practice off even more', why: 'More delay makes sense only if delay still pays. For these students it could not: their mood was fixed, as far as they knew.' },
         { text: 'Behave just like everyone else', why: 'That is what would happen if mood had nothing to do with it. The idea being tested says that mood is the point.' },
       ],
       hints: ['What does a person get out of putting the practice off, according to the idea? Can these students still get it?'],
       explain: `
-        That is what happened. Students in a low mood who thought their mood could change turned to the amusements and left the practice until the last minute. Those who believed their mood was fixed did not: the extra procrastination disappeared.
+        If delay can no longer buy relief, there is no reason for it. That is also what happened. Students in a low mood who thought their mood could change turned to the amusements and left the practice until the last minute. Those who believed their mood was fixed did not: the extra procrastination disappeared.
 
         **How solid is it?** It is one laboratory's result with small groups of students, and no large team has repeated it. It agrees with many survey and diary studies in which putting things off goes together with escaping a bad feeling. So the explanation is well supported. It is not proven.
       `,

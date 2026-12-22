@@ -161,13 +161,14 @@ export default {
       figure: { ...HYP, mode: 'cut', alarm: 480, alt: `${NIGHT_ALT} An alarm marker can be dragged earlier; bars show how much deep sleep, REM sleep and total sleep are left.` },
       columns: 1,
       options: [
-        { text: 'Nearly half of her REM sleep, and none of her deep sleep', correct: true },
+        { text: 'Nearly half of her REM sleep', correct: true },
         { text: 'A quarter of every stage alike', why: 'A quarter of the *time* goes. But the stages are not spread evenly through the night, so they are not lost evenly.' },
         { text: 'Mostly deep sleep', why: 'Her deep sleep was all finished before 03:00. Look at the top bar: it does not shrink.' },
       ],
       explain: `
         Two hours is a quarter of the night, but those two hours hold 52 of
-        her 114 minutes of REM sleep: **46%**. A night cut short at the end is
+        her 114 minutes of REM sleep: **46%**. They hold none of her deep
+        sleep. A night cut short at the end is
         not a smaller copy of a whole night. It is a night with the last
         part missing.
       `,

@@ -215,7 +215,7 @@ export default {
         were among his generals. **Which of these fits a ruler like that?**
       `,
       options: [
-        { text: 'Ended the tax on non-Muslims and brought Hindu princes into his government and his family', correct: true },
+        { text: 'Ended the tax that only non-Muslims had to pay', correct: true },
         { text: 'Forced his subjects to convert to Islam', why: 'He did the opposite. A later emperor, Aurangzeb, brought the tax back in 1679, and faced revolts.' },
         { text: 'Split the empire into a Muslim half and a Hindu half', why: 'He kept it together and made it larger.' },
         { text: 'Ruled through soldiers from Central Asia only', why: 'He relied heavily on Hindu Rajput generals and Persian officials too.' },
@@ -344,14 +344,14 @@ export default {
         **What did that do to the balance of power inside a country?**
       `,
       options: [
-        { text: 'It favoured rulers rich enough to afford cannon, over local lords behind castle walls', correct: true },
+        { text: 'It favoured rulers who could afford cannon', correct: true },
         { text: 'It let every village defend itself', why: 'Siege guns were far beyond the means of a village, or of most nobles.' },
         { text: 'It made armies smaller and cheaper', why: 'Armies grew larger and much more expensive, which is why states needed more tax.' },
         { text: 'It ended the use of cavalry at once', why: 'Horsemen stayed important for centuries, especially in Iran and on the steppe.' },
       ],
       explain: `
-        Guns helped big states swallow small ones, in Asia and in Europe
-        alike. But the label has limits. Gunpowder was a Chinese invention, as
+        A castle wall no longer protected a local lord, and guns helped big
+        states swallow small ones, in Asia and in Europe alike. But the label has limits. Gunpowder was a Chinese invention, as
         you saw in *Crossroads*, and Japan and Europe used it just as much. And
         no empire lasts on guns alone: these ones also ran on tax records,
         trade and rulers who claimed to protect the faith.

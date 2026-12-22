@@ -191,7 +191,7 @@ export default {
         maxWidth: 480,
       }),
       options: [
-        { text: 'Folding packs a much larger working surface into a small space', correct: true },
+        { text: 'It makes room for a larger working surface', correct: true },
         { text: 'The folds stir the contents, like paddles', why: 'The folds do not move. They matter because of their area: the ATP-making machinery is built into the membrane itself.' },
         { text: 'The folds are fuel waiting to be burned', why: 'The fuel arrives dissolved, from outside. The folds are the workbench, not the wood.' },
       ],

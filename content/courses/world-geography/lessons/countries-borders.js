@@ -295,7 +295,7 @@ export default {
         caption: 'The border between the Netherlands and Belgium, Baarle',
       }),
       options: [
-        { text: 'People cross it freely: there is no fence, gate or guard', correct: true },
+        { text: 'People may cross it freely', correct: true },
         { text: 'It follows a natural feature', why: 'It follows old property lines, straight through buildings. Nothing in nature marks it.' },
         { text: 'It is closely guarded', why: 'Café tables stand right beside it. Nobody checks anything here.' },
         { text: 'It was drawn along a line of latitude', why: 'It zigzags from plot to plot. The pieces of Belgium here are the leftovers of medieval land deals.' },
@@ -392,7 +392,7 @@ export default {
 
         ${MAP_CHANGES.map((e) => `- **${e.year}**: ${e.label}`).join('\n        ')}
 
-        The [fifteen countries]{.red} the Soviet Union became are coloured on the map, the largest of them Russia. **Tap them** to see their names. Crimea is drawn with Russia, which took it from Ukraine in 2014; the UN General Assembly still counts it as part of Ukraine.
+        The [fifteen countries]{.red} the Soviet Union became are coloured on the maps, the largest of them Russia. **Tap them** to see their names. Crimea is drawn with Russia, which took it from Ukraine in 2014; the UN General Assembly still counts it as part of Ukraine.
       `,
       figure: [
         {

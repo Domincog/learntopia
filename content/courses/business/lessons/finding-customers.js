@@ -332,7 +332,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'Ten people are too few, and parents she knows are not typical of the 2,000', correct: true },
+        { text: 'Ten parents who know her are too few, and not typical', correct: true },
         { text: 'Nothing is wrong: 3 out of 10 is 30%', why: 'The arithmetic is right. The trouble is what it is asked to carry: three people standing in for six hundred.' },
         { text: 'She should have divided 3 by 2,000', why: 'Only 10 parents were offered a lesson, so 10 is the right number to divide by. The problem is the size and the make-up of those ten.' },
         { text: 'A conversion rate can never be used for planning', why: 'It can, once it comes from enough people of the right kind. Three of ten acquaintances is not that.' },

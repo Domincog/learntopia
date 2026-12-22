@@ -384,14 +384,14 @@ export default {
         creditLabel: 'Object',
       }),
       options: [
-        { text: 'It never died out: today\'s Chinese characters descend from it', correct: true },
+        { text: 'It never fell out of use', correct: true },
         { text: 'It is the oldest writing in the world', why: 'Cuneiform is about 2,000 years older.' },
         { text: 'It was an alphabet', why: 'Each character stands for a word or part of a word, and there are thousands of them.' },
       ],
       explain: `
         The last known cuneiform tablet was written about 80 CE and the last
         hieroglyphs in 394 CE. Chinese writing has been in use without a break for
-        more than 3,000 years.
+        more than 3,000 years, and today's characters descend from these signs.
 
         Each character stands for a word or part of a word, and most also hold
         a clue to its sound. Speakers of very different kinds of Chinese learned

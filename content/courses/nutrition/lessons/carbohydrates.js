@@ -195,7 +195,7 @@ export default {
       `,
       figure: { type: 'glucose-curve', foods: SERVINGS, shown: ['watermelon'], max: 2, alt: 'A graph of blood glucose over two hours after eating everyday servings. Buttons choose which foods to draw. A slice of watermelon holds 11 grams of carbohydrate and a bowl of white rice 50 grams.' },
       options: [
-        { text: `A slice holds only ${GI.watermelon.carbs} g of carbohydrate; the bowl of rice holds ${GI.rice.carbs} g`, correct: true },
+        { text: 'A slice holds much less carbohydrate', correct: true },
         { text: 'Fruit sugar never reaches the blood', why: 'It does. Watermelon contains glucose as well as fructose, which is why its GI is high.' },
         { text: 'Watermelon is full of fibre', why: 'It has very little fibre. It is mostly water.' },
         { text: 'The GI of watermelon must be wrong', why: 'The score is right, but it describes 50 g of carbohydrate, which would be more than half a kilogram of watermelon.' },
@@ -203,8 +203,9 @@ export default {
       columns: 1,
       explain: `
         The curve depends on **how fast** (the GI) and on **how much**
-        carbohydrate is eaten. A slice of watermelon is mostly water and
-        holds little carbohydrate, so its curve barely lifts.
+        carbohydrate is eaten. A slice of watermelon is mostly water. It
+        holds only ${GI.watermelon.carbs} g of carbohydrate, where the bowl of rice holds ${GI.rice.carbs} g,
+        so its curve barely lifts.
 
         This is the main reason a GI table on its own can mislead.
       `,

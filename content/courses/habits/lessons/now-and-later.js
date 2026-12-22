@@ -238,13 +238,13 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'About as full as her March, with the talk as hard to fit in as it would be today', correct: true },
+        { text: 'About as full as her March is now', correct: true },
         { text: 'Quiet, as the calendar shows', why: 'The calendar is empty because October\'s demands have not been written into it yet, not because there will be none.' },
         { text: 'Far busier than any other month', why: 'Nothing suggests that. New demands keep arriving at about the usual rate, so the safest guess is a month much like this one.' },
       ],
       hints: ['What did people in the studies expect about their spare time a month ahead, and why does a far-off month look empty?'],
       explain: `
-        An empty calendar is not spare time. A fair test for a far-off request is: **would I say yes if it were next week?**
+        An empty calendar is not spare time: in October the talk will be as hard to fit in as it would be today. A fair test for a far-off request is: **would I say yes if it were next week?**
       `,
     },
     {

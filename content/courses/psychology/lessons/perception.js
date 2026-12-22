@@ -219,7 +219,7 @@ export default {
       figure: B13,
       columns: 1,
       options: [
-        { text: 'A "B" when read across and a "13" when read down, though the marks are the same', correct: true },
+        { text: 'Both: a B across, and a 13 down', correct: true },
         { text: 'It is a B; reading it as 13 is a mistake', why: 'Between 12 and 14, "13" is every bit as good a reading. The ink does not settle it.' },
         { text: 'It is a 13; reading it as B is a mistake', why: 'Between A and C, "B" is every bit as good a reading. The ink does not settle it.' },
       ],

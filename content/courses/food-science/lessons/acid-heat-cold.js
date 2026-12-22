@@ -129,7 +129,7 @@ export default {
         **Apart from the taste, what has the fermentation done for keeping the food?**
       `,
       options: [
-        { text: `It has moved the milk across the ${LINE} line, into the acid group, where many harmful bacteria cannot grow`, correct: true },
+        { text: `It has taken the milk below pH ${LINE}, where many harmful bacteria cannot grow`, correct: true },
         { text: 'It has made the food sterile: yoghurt contains no living microbes', why: 'Yoghurt is full of living bacteria: the ones that made the acid. They are harmless, and their acid is what protects the food.' },
         { text: 'Nothing: fermenting changes only the flavour', why: `The pH has dropped from about 6.5 to about 4.1, which is below ${LINE}. That changes what can grow.` },
         { text: 'It has removed the water that microbes need', why: 'Yoghurt is still mostly water, and its water activity is high. The protection here comes from acid, not dryness.' },
@@ -170,7 +170,7 @@ export default {
       options: [
         { text: 'Less than 15 seconds', why: '68 °C is cooler than 72 °C. A lower temperature kills more slowly, so it needs more time, not less.' },
         { text: '15 seconds, the same as at 72 °C', why: 'The same time at a lower temperature kills fewer microbes. Time has to make up for the missing heat.' },
-        { text: 'Longer than 15 seconds, but less than 30 minutes', correct: true },
+        { text: 'Between 15 seconds and 30 minutes', correct: true },
         { text: 'Longer than 30 minutes', why: 'That is longer than 63 °C needs, and 68 °C is hotter than 63 °C.' },
       ],
       explain: '68 °C lies between the two, so its time does too. Heat and time trade against each other: cooler means longer, hotter means shorter. A real dairy does not guess the time in between: it uses a treatment its food authority accepts.',
@@ -307,12 +307,12 @@ export default {
         **Which change would do that?**
       `,
       options: [
-        { text: `Seal it and heat it to about ${RETORT_C} °C under pressure, using a tested process`, correct: true },
+        { text: `Seal it and heat it under pressure to about ${RETORT_C} °C`, correct: true },
         { text: 'Pasteurise it for twice as long', why: 'Pasteurising kills growing microbes, however long it lasts. Spores survive it, and in a low-acid soup at room temperature they can grow.' },
         { text: 'Pack it without any air', why: '*Clostridium botulinum* grows without air. A low-acid food, sealed away from air at room temperature, is exactly the situation to avoid.' },
         { text: 'Freeze it first, then sell it from the shelf', why: 'Freezing kills very few microbes. Once thawed on the shelf, they would carry on growing.' },
       ],
-      explain: `At pH 6 the soup is a low-acid food, so nothing in it holds back spores at room temperature. They have to be destroyed, and that takes about ${RETORT_C} °C under pressure. The other route would be to change the food itself: enough acid to bring it to pH ${LINE} or lower, after which heating to about boiling would do.`,
+      explain: `At pH 6 the soup is a low-acid food, so nothing in it holds back spores at room temperature. They have to be destroyed, and that takes about ${RETORT_C} °C under pressure, in a tested process. The other route would be to change the food itself: enough acid to bring it to pH ${LINE} or lower, after which heating to about boiling would do.`,
     },
   ],
   recap: [

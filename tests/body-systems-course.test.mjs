@@ -357,7 +357,8 @@ test('every choice has exactly one correct option, no duplicates, and says why e
   assert.match(flat(raw('breathing', 'surface').text), new RegExp(`about \\*\\*${FACTS.breath.surface} square metres\\*\\*: the floor of a small flat`));
   assert.match(flat(raw('breathing', 'surface').text), new RegExp(`\\*\\*${FACTS.breath.sacs} million\\*\\* air sacs`));
   assert.match(right('breathing', 'drive'), /Carbon dioxide building up/);
-  assert.match(right('breathing', 'blackout'), /flushes out carbon dioxide/);
+  assert.match(right('breathing', 'blackout'), /delays the urge to breathe/);
+  assert.match(flat(raw('breathing', 'blackout').explain), /adds almost no oxygen, but it washes out carbon dioxide, the signal that says "breathe"/);
   assert.match(right('breathing', 'airways-care'), /more coughing and more infections/);
   assert.equal(right('digestion', 'hook'), 'Slightly sweet');
   assert.match(right('digestion', 'swallow'), /flap folds over the top of the windpipe/);

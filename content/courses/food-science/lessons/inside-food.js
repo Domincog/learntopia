@@ -237,7 +237,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'The gas has nothing stretchy to hold it, so most of it escapes', correct: true },
+        { text: 'Nothing stretchy holds the gas in', correct: true },
         { text: 'Yeast cannot make gas without wheat', why: 'Yeast makes gas from the sugars in any flour. In this dough the gas is made, but it leaks away.' },
         { text: 'Rice flour contains no starch', why: 'Rice is mostly starch, and it swells in the oven just as wheat starch does. What is missing is the stretchy protein network.' },
       ],
@@ -280,11 +280,11 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'Its lecithin coats each tiny droplet of oil, so the droplets cannot merge', correct: true },
+        { text: 'Its lecithin keeps the oil droplets from merging', correct: true },
         { text: 'It makes the oil dissolve in the lemon juice', why: 'The oil never dissolves. Mayonnaise is still oil and watery juice: the oil is in tiny separate droplets, each one wrapped in emulsifier.' },
         { text: 'Its proteins set, as they do in a boiled egg', why: 'Nothing is heated here, so nothing sets. Mayonnaise is thick because it is crowded with oil droplets, not because proteins have formed a net.' },
       ],
-      explain: 'An emulsifier does not turn oil and water into one liquid. It keeps one of them as tiny droplets inside the other. Lecithin and other emulsifiers appear in many ingredient lists for exactly this job: they keep sauces, dressings and spreads from separating.',
+      explain: 'Lecithin coats each tiny droplet of oil. So an emulsifier does not turn oil and water into one liquid: it keeps one of them as droplets inside the other. Lecithin and other emulsifiers appear in many ingredient lists for exactly this job: they keep sauces, dressings and spreads from separating.',
     },
     {
       id: 'jobs',

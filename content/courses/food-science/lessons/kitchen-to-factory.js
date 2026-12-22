@@ -247,10 +247,10 @@ export default {
         **Which of these foods has no kill step?**
       `,
       options: [
-        { text: 'A trail mix: nuts, seeds and dried fruit, mixed and bagged', correct: true },
+        { text: 'A trail mix of nuts and fruit', correct: true },
         { text: 'Tinned soup', why: 'The soup is heated in its sealed tin until nothing that can grow is left alive.' },
-        { text: 'Pasteurised milk', why: 'Pasteurising is the kill step: a measured heating for a measured time.' },
-        { text: 'A baked loaf of bread', why: 'Baking heats the loaf right through.' },
+        { text: 'Pasteurised milk in a bottle', why: 'Pasteurising is the kill step: a measured heating for a measured time.' },
+        { text: 'A loaf of wholemeal bread', why: 'Baking heats the loaf right through.' },
       ],
       explain: `
         Mixing and bagging kill nothing. If one ingredient of the **trail mix** arrives carrying *Salmonella*, it is still there in the bag. So the maker's control is at the door: trusted suppliers, a check of each delivery, clean and dry handling.

@@ -93,13 +93,13 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'Ones that let it keep dividing when it should stop, and slip past the body\'s checks', correct: true },
+        { text: 'Ones that let it go on dividing when it should stop', correct: true },
         { text: 'Ones that make the cell die too early', why: 'Cells that die are simply replaced. The danger is the opposite: a cell that will not stop.' },
         { text: 'Ones that let germs get into the cell', why: 'Cancer is not an infection and cannot be caught from another person. A few infections, such as HPV, do raise the risk by damaging cells.' },
         { text: 'Any mistake at all: every one is dangerous', why: 'Almost all copying mistakes do nothing. It takes several particular ones, in the same cell, to remove its brakes.' },
       ],
       explain: `
-        A cancer begins with **one cell** that will not stop: a cell that dies is simply replaced, and a cell with a harmless mistake carries on as before.
+        A cancer begins with **one cell** that will not stop dividing and slips past the body's checks. A cell that dies is simply replaced, and a cell with a harmless mistake carries on as before.
 
         Mistakes build up with every division, which is why age is the biggest risk factor, and why chance plays a large part.
       `,

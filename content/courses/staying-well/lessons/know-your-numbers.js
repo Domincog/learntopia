@@ -278,7 +278,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'The average glucose level over the last two to three months', correct: true },
+        { text: 'The average glucose level over recent months', correct: true },
         { text: 'The exact glucose level at this moment', why: 'That is what a single glucose reading gives. HbA1c changes slowly, over weeks.' },
         { text: 'How much sugar the person ate yesterday', why: 'One day barely moves it: the coating builds up over the whole life of each red cell.' },
         { text: 'How much insulin the pancreas is making', why: 'It measures the result, glucose in the blood, and not the insulin. Insulin can be measured, but by a different test.' },

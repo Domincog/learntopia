@@ -538,7 +538,7 @@ test('the fixed graded steps have the answers this file expects', () => {
   assert.deepEqual(correct('values', 'what-shown'), ['Promising, and thin: a few small, short studies, mostly with students']);
   assert.deepEqual(correct('values', 'caution-check'), ['As information: it shows where his next small step is']);
   assert.deepEqual(correct('committed-action', 'noor-thursday'), ['She acted on her value with the fear still present']);
-  assert.deepEqual(correct('committed-action', 'evidence-check'), ['A therapy of planned, valued activity did as well as CBT for these adults']);
+  assert.deepEqual(correct('committed-action', 'evidence-check'), ['Behavioural activation did as well as CBT for these adults']);
   assert.deepEqual(correct('evidence', 'read-forest'), ['No difference between ACT and established therapies was shown']);
   assert.deepEqual(correct('evidence', 'help-check'), ['Talk to a doctor or mental health professional now. A book can go alongside']);
   assert.deepEqual(correct('evidence', 'summary-check').sort(), ['ACT does about as well as established therapies such as CBT', 'ACT does better than a waiting list', 'ACT does better than usual care']);

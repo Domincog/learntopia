@@ -316,17 +316,18 @@ test('lesson 1: the hook, the curve and the published steps down', () => {
   // the three study results are now given in the prompts (they were guesses before), and the questions ask what follows from them
   const buses = one('why-move', 'buses');
   assert.match(flat(buses.text), /conductors had roughly \*\*half\*\* the rate of fatal heart attacks \(Morris, 1953\)/);
-  assert.match(correctOption(buses).text, /^Trials in which volunteers take up an activity programme/);
+  assert.match(correctOption(buses).text, /^Trials in which volunteers take up activity and are measured$/);
   const sitting = one('why-move', 'sitting');
   assert.match(flat(sitting.text), /\*\*most active quarter\*\*, with 60 to 75 minutes of moderate activity a day, long sitting hours made almost no difference/);
   assert.match(flat(sitting.text), /\*\*least active\*\* people, those who sat more than eight hours a day were more likely to die/);
-  assert.match(correctOption(sitting).text, /mattered most for people who moved little; with plenty of activity it stopped showing up as a risk/);
+  assert.match(correctOption(sitting).text, /^Long sitting mattered most for people who moved little$/);
+  assert.match(flat(sitting.explain), /shrank as activity rose, and was no longer measurable in the most active group/);
   const stepsStep = one('why-move', 'steps');
   assert.equal(stepsStep.type, 'choice');
   assert.ok(flat(stepsStep.text).includes(`Compared with 2,000 steps a day, **7,000 steps a day** went with a ${FACTS.steps.lower}% lower risk`), stepsStep.text);
   assert.ok(flat(stepsStep.text).includes('sold from about 1965'));
-  assert.match(correctOption(stepsStep).text, /Most of the gain is already there at about 7,000 steps; 10,000 is a catchy name, not a research finding/);
-  assert.ok(flat(stepsStep.explain).includes('47% lower'));
+  assert.match(correctOption(stepsStep).text, /^Most of the gain is there by about 7,000 steps$/);
+  assert.ok(flat(stepsStep.explain).includes('47% lower') && flat(stepsStep.explain).includes('The number 10,000 began as a product name.'));
   const guide = flat(one('why-move', 'guideline').text);
   assert.match(guide, /\*\*150 to 300 minutes a week\*\* of \*moderate\* activity, \*\*or\*\* 75 to 150 minutes of \*vigorous\*/);
   assert.match(guide, /on \*\*2 or more days\*\*/);
@@ -507,12 +508,12 @@ test('lesson 2: the fixed steps say what the model shows', () => {
   const match = one('aerobic', 'adaptations');
   assert.deepEqual(match.pairs.map((p) => p[0]), ['A larger stroke volume', 'A lower resting pulse', 'More capillaries in the muscles', 'More mitochondria in the muscles']);
   assert.match(match.pairs[0][1], /every heartbeat/); assert.match(match.pairs[2][1], /shorter path/); assert.match(match.pairs[3][1], /burned with oxygen/);
-  assert.match(correctOption(one('aerobic', 'spread')).text, /formulas give an average/);
+  assert.match(correctOption(one('aerobic', 'spread')).text, /formulas only give an average/);
   const spread = flat(one('aerobic', 'spread').explain);
   assert.ok(spread.includes('64 to 76% of maximum') && spread.includes('50 to 70%'), 'both bodies\' bands are named, neither is graded');
   assert.ok(spread.includes('moderate is about 5 or 6 and vigorous about 7 or 8'));
   assert.equal(208 - 0.7 * 40, 220 - 40, 'at 40 the two formulas agree, as the step says');
-  assert.match(correctOption(one('aerobic', 'fuel')).text, /larger share, but of a much smaller total/);
+  assert.match(correctOption(one('aerobic', 'fuel')).text, /^Fat's share is largest when the total is smallest$/);
   assert.match(correctOption(one('aerobic', 'intervals')).text, /Both improve fitness/);
   // the two traces: the steady one settles at 130, the interval one swings between about 116 and 168 five times
   const [steady, bursts] = one('aerobic', 'intervals').figures[0].fns.map((f) => compile(f.expr, { vars: ['x'] }));
@@ -1172,7 +1173,7 @@ test('lesson 6: habits, if-then plans and building up', () => {
   const hook = one('habits', 'hook');
   assert.equal(hook.answer, FACTS.habit.median);
   assert.ok(flat(hook.explain).includes('**66 days**') && flat(hook.explain).includes('from 18 to 254') && flat(hook.explain).includes('"21 days" comes from a 1960'));
-  assert.match(correctOption(one('habits', 'gap')).text, /deciding afresh each day/);
+  assert.match(correctOption(one('habits', 'gap')).text, /Deciding afresh each day/);
   const loop = one('habits', 'loop');
   assert.deepEqual(loop.pairs.map((p) => p[0]), ['Cue', 'Routine', 'Reward', 'Repetition']);
   assert.match(loop.pairs[0][1], /kettle is switched on/); assert.match(loop.pairs[1][1], /Ten squats/); assert.match(loop.pairs[2][1], /sip of tea/);

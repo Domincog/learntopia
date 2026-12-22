@@ -117,7 +117,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'The cigarette relieves the tension that the lack of nicotine has caused since the last one', correct: true },
+        { text: 'It ends the tension that the lack of nicotine has caused', correct: true },
         { text: 'Nicotine is a relaxant that lowers stress in anyone', why: 'Nicotine is a stimulant: it raises the pulse and blood pressure. People who have stopped for a few months report *lower* stress than when they smoked.' },
         { text: 'Smoking supplies oxygen to the brain', why: 'Smoke does the opposite: its carbon monoxide takes up room on the red blood cells that oxygen needs.' },
         { text: 'It is imagination: cigarettes have no effect on mood', why: 'The relief is real. What causes the need for relief is the previous cigarette wearing off.' },

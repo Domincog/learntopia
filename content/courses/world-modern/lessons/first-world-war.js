@@ -216,7 +216,7 @@ export default {
       }),
       columns: 1,
       options: [
-        { text: 'The European powers drew their colonies into the fight', correct: true },
+        { text: 'Europe\'s colonies were drawn into it', correct: true },
         { text: 'India had declared war on Germany', why: 'India had no government of its own to do so. Britain declared war on its behalf, as it did for the whole empire.' },
         { text: 'The fighting had spread to India', why: 'There was no front in India. Its soldiers were shipped to France, East Africa and the Middle East.' },
       ],

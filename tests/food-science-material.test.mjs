@@ -565,7 +565,7 @@ test('static questions: one right answer, every wrong option explained, sorts an
   // answers that carry a fact
   const correct = (lesson, id) => one(lesson, id).options.filter((o) => o.correct).map((o) => o.text);
   assert.match(correct('food-changes', 'hook')[0], /stale anyway/);
-  assert.match(correct('food-changes', 'grey-stew')[0], /could not get hotter than about 100 °C/);
+  assert.match(correct('food-changes', 'grey-stew')[0], /^In the stock it stayed at 100 °C or below$/);
   assert.match(correct('food-changes', 'store-bread')[0], /freezer/);
   assert.match(correct('food-changes', 'tin')[0], /biscuits have gone soft, and the cake has become drier/);
   assert.match(correct('inside-food', 'cracker')[0], /cracker keeps for months/);

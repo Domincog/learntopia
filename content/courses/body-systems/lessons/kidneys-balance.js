@@ -458,7 +458,7 @@ export default {
       }),
       options: [
         { text: 'Take wastes and spare water out of the blood', correct: true },
-        { text: 'Pump the blood round the body', why: 'The person\'s own heart still does that. The machine borrows only a small stream of blood at a time.' },
+        { text: 'Pump the blood round the whole of the body', why: 'The person\'s own heart still does that. The machine borrows only a small stream of blood at a time.' },
         { text: 'Add oxygen to the blood', why: 'That is the work of the lungs, which are unaffected.' },
       ],
       explain: `

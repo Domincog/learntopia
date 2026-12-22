@@ -87,9 +87,9 @@ export default {
         Europe movable type swept all before it. **Why the difference?**
       `,
       options: [
-        { text: 'An alphabet needs a few dozen different letters; Chinese writing needs thousands of different characters', correct: true },
-        { text: 'Only Europe had paper', why: 'Paper was invented in China and reached Europe through the Islamic world, centuries after East Asia had it.' },
-        { text: 'Asian rulers banned printing', why: 'Korean kings paid for metal type, and block printing flourished in China, Korea and Japan.' },
+        { text: 'An alphabet needs far fewer different signs', correct: true },
+        { text: 'Only Europe had paper and ink to print with', why: 'Paper was invented in China and reached Europe through the Islamic world, centuries after East Asia had it.' },
+        { text: 'Asian rulers banned the use of metal type', why: 'Korean kings paid for metal type, and block printing flourished in China, Korea and Japan.' },
         { text: 'Europeans had more to read', why: 'China had by far the larger book trade at the time.' },
       ],
       explain: `
@@ -331,10 +331,10 @@ export default {
         creditLabel: 'Painting',
       }),
       options: [
-        { text: 'Printers spread his words across Germany within weeks, and a prince protected him', correct: true },
-        { text: 'The pope agreed with him', why: 'The pope expelled him from the Church in 1521.' },
-        { text: 'He kept his ideas among scholars', why: 'The opposite: he wrote short, punchy pamphlets in German for ordinary readers.' },
-        { text: 'He raised an army', why: 'Luther never led soldiers. His weapons were pamphlets, hymns and a Bible in German.' },
+        { text: 'Printers spread his words, and a prince protected him', correct: true },
+        { text: 'The pope agreed with much of what he wrote', why: 'The pope expelled him from the Church in 1521.' },
+        { text: 'He kept his ideas among a small circle of scholars', why: 'The opposite: he wrote short, punchy pamphlets in German for ordinary readers.' },
+        { text: 'He raised an army to defend his church', why: 'Luther never led soldiers. His weapons were pamphlets, hymns and a Bible in German.' },
       ],
       explain: `
         Luther sent his theses to his archbishop on 31 October 1517 (whether he

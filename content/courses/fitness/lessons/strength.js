@@ -339,7 +339,7 @@ export default {
         alt: 'A curve of bone mass against age: it rises steeply in childhood, peaks at about 30, falls slowly to 50 and faster afterwards. From age 30 on, a dashed horizontal line marks the level below which bones are fragile. A slider raises or lowers the peak, and with it the whole later curve.',
       },
       options: [
-        { text: 'The line is crossed years later, because the whole later curve sits higher', correct: true },
+        { text: 'The dashed line is crossed years later', correct: true },
         { text: 'Bone is lost more slowly afterwards', why: 'In this model the slope after 30 is the same whatever the peak. What changes is the height it starts from.' },
         { text: 'Nothing after the age of 50', why: `Compare the readout at 90% and at 110%: about age ${fragileAge(90)} against about ${fragileAge(110)}.` },
         { text: 'Bone stops being lost at all', why: 'The curve still falls. A higher peak buys time, it does not stop the loss.' },

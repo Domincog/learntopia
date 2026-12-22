@@ -150,13 +150,13 @@ export default {
         **How did it most likely get there?**
       `,
       options: [
-        { text: 'It changed hands many times, each merchant carrying it one stretch of the way', correct: true },
+        { text: 'It was sold on from merchant to merchant', correct: true },
         { text: 'One caravan carried it the whole way', why: 'Hardly anyone travelled the whole distance. Merchants knew their own stretch, its languages and its rulers, and sold on.' },
         { text: 'Roman buyers came to China to fetch it', why: 'Almost no one from the Mediterranean reached China in these centuries, and almost no Chinese reached the Mediterranean.' },
         { text: 'The Chinese government delivered it', why: 'The Tang state guarded the roads and taxed the trade, but private merchants did the carrying.' },
       ],
       explain: `
-        A **relay**: by the time the silk reached Constantinople it had been sold on many times, and its price had risen at every hand.
+        A **relay**: each merchant carried the silk one stretch of the way. By the time it reached Constantinople it had been sold on many times, and its price had risen at every hand.
 
         Chinese potters often modelled the Sogdian runners of that relay, bearded and in pointed caps, leading camels like the one you saw.
       `,

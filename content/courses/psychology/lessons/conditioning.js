@@ -296,12 +296,12 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'Long runs without a reward were normal all along, so nothing signals that the rewards have ended', correct: true },
+        { text: 'Long runs without a reward were always normal', correct: true },
         { text: 'The total amount of reward was larger', why: 'It was smaller: a reward for every response gives many times as much, and that behaviour stops almost at once.' },
         { text: 'The animal has stopped caring about the reward', why: 'If it did not care, it would not work so hard. It is working *for* the reward, which might be one response away.' },
       ],
       explain: `
-        On this schedule "nothing this time" has always been followed, sooner or later, by a win. The next try might be the one. Slot machines pay out this way, and so do scratch cards, loot boxes and feeds that sometimes show something wonderful when you pull to refresh.
+        On this schedule "nothing this time" has always been followed, sooner or later, by a win, so nothing signals that the rewards have ended. The next try might be the one. Slot machines pay out this way, and so do scratch cards, loot boxes and feeds that sometimes show something wonderful when you pull to refresh.
 
         It also answers this lesson's question: a habit can keep its grip long after it stopped being enjoyable, if its rewards were unpredictable.
       `,

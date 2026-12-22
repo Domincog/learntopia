@@ -257,7 +257,8 @@ test('lesson 1: the model night matches the textbook pattern and the widget\'s d
   assert.equal(Math.round((lostRem / 114) * 100), 46);
   assert.equal(myMinutes(H.NIGHT, 'N3', 360, 480), 0);
   assert.match(flat(cut.explain), /52 of her 114 minutes of REM sleep: \*\*46%\*\*/);
-  assert.match(correctText(cut), /Nearly half of her REM sleep, and none of her deep sleep/);
+  assert.match(correctText(cut), /^Nearly half of her REM sleep$/);
+  assert.match(flat(cut.explain), /They hold none of her deep sleep/);
   assert.deepEqual([...one('why-sleep', 'halves').template.matchAll(/\[\[[^\]]*\*([a-z0-9]+)/g)].map((m) => m[1]), ['first', 'second', '90']);
 });
 
@@ -861,7 +862,8 @@ test('lesson 3: habits, insomnia and the signs worth a doctor\'s visit', () => {
   assert.match(flat(flags.explain), /sleep apnoea/);
   assert.match(flat(flags.explain), /stop driving/);
   const cpap = one('better-sleep', 'cpap');
-  assert.match(correctText(cpap), /room air.*slight pressure holds the airway open/);
+  assert.match(correctText(cpap), /blows air gently to keep the airway open/);
+  assert.match(cpap.options.find((o) => /extra oxygen/.test(o.text)).why, /ordinary room air.*gentle pressure/);
   assert.ok(cpap.options.some((o) => /not extra oxygen/.test(o.why || '')));
   assert.equal(cpap.figures[0].type, 'photo');
   const two = one('better-sleep', 'two-processes');

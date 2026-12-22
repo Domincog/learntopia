@@ -240,7 +240,7 @@ export default {
         **Which reply fits what you have seen?**
       `,
       options: [
-        { text: 'Heavy use on its own is not a diagnosis. The app is built so that stopping takes effort, and that is a fact about the app.', correct: true },
+        { text: 'Heavy use is not a diagnosis, and the app is built to be hard to stop', correct: true },
         { text: 'Three hours is over the medical limit, so the colleague is right', why: 'There is no medical limit in hours. A diagnosis looks at loss of control and serious harm over months, not at a number on a clock.' },
         { text: '"Social media addiction" is an official diagnosis, so it depends on a test', why: 'It is not a formal diagnosis. Gambling disorder and gaming disorder are listed. Social media use is not.' },
         { text: 'Design has nothing to do with it: three hours is purely Lin\'s free choice', why: 'The autoplay experiment says otherwise: chance alone decided who switched autoplay off, and that one change made a difference of about 21 minutes a day between the groups.' },

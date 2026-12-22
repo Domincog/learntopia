@@ -226,7 +226,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'The deposit on the room: the best other thing the same money could have done', correct: true },
+        { text: 'The room nearer his work, which he gives up', correct: true },
         { text: r`\$900`, why: 'That is the price. The opportunity cost is what he gives up by paying it: the best alternative use of the money.' },
         { text: 'Nothing, because he already had the money', why: 'Money he already has can still only be spent once. Choosing the phone means not choosing something else.' },
         { text: 'The interest the phone shop earns', why: 'The cost is counted from Kofi\'s side: what he can no longer do with the money.' },

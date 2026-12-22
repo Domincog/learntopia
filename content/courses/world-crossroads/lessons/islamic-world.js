@@ -169,7 +169,7 @@ export default {
         alt: 'A map showing the lands under the caliphs about 750 as one shaded area from Spain and Morocco across North Africa, Egypt, Arabia, Syria, Iraq and Iran to Central Asia and the Indus. Baghdad is marked on the Tigris near the middle, where the Tigris and the Euphrates run close together.',
       },
       options: [
-        { text: 'Two rivers, a road east and a water route to the ocean meet there', correct: true },
+        { text: 'Trade routes by land and by water met there', correct: true },
         { text: 'It was the birthplace of Muhammad', why: 'That is Mecca, 1,400 km to the south.' },
         { text: 'It was the old capital of the caliphs', why: 'The earlier caliphs, the Umayyads, had ruled from Damascus. The Abbasids wanted a fresh start further east.' },
         { text: 'It stood on the Mediterranean coast', why: 'Baghdad is far inland, on the Tigris.' },

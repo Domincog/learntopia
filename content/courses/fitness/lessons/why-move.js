@@ -210,7 +210,7 @@ export default {
         **Which later evidence answers that objection best?**
       `,
       options: [
-        { text: 'Trials in which volunteers take up an activity programme, and their blood pressure, blood sugar and fitness are measured', correct: true },
+        { text: 'Trials in which volunteers take up activity and are measured', correct: true },
         { text: 'The same comparison of drivers and conductors in another city', why: 'The same objection would apply there: those men chose their jobs too.' },
         { text: 'The size of the difference: half is too much to be chance', why: 'A large difference can still come from who took which job. Its size does not show what caused it.' },
         { text: 'Asking the conductors whether they felt fit', why: 'How people feel does not show what the stairs did to their hearts.' },
@@ -463,7 +463,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'Sitting time mattered most for people who moved little; with plenty of activity it stopped showing up as a risk', correct: true },
+        { text: 'Long sitting mattered most for people who moved little', correct: true },
         { text: 'Long sitting is harmless for everyone', why: 'Among the least active people, long sitting went with a higher risk of dying during the study.' },
         { text: 'Sitting protects people who are very active', why: 'Sitting was never protective. In the most active group it simply stopped showing up as a risk.' },
         { text: 'Activity only helps from 60 minutes a day', why: 'The analysis compared sitting hours. It did not test where the benefit of activity begins, and the dose–response curve shows gains from the first minutes.' },
@@ -497,7 +497,7 @@ export default {
         **Which statement fits both facts?**
       `,
       options: [
-        { text: `Most of the gain is already there at about ${grouped(STEPS.benefit)} steps; ${grouped(STEPS.slogan)} is a catchy name, not a research finding`, correct: true },
+        { text: `Most of the gain is there by about ${grouped(STEPS.benefit)} steps`, correct: true },
         { text: `The benefit only begins at ${grouped(STEPS.slogan)} steps`, why: `In the review the risk was nearly halved by about ${grouped(STEPS.benefit)} steps, well short of ${grouped(STEPS.slogan)}.` },
         { text: `Steps beyond ${grouped(STEPS.benefit)} do harm`, why: 'A curve that flattens means that more steps add little. Nothing in the review says they harm.' },
         { text: 'A day of 4,000 steps is wasted', why: `Fewer steps are far from wasted. The comparison is with ${grouped(STEPS.reference)} steps a day, and the curve has the shape you walked along earlier: steepest at the start.` },

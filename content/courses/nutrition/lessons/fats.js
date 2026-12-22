@@ -224,7 +224,7 @@ export default {
       `,
       figure: { type: 'fatty-acid', doubles: [9], sites: [9], transSwitch: true, alt: 'Oleic acid: a chain of 18 carbon atoms with one double bond that kinks the chain. A switch turns the double bond between its cis and trans forms.' },
       options: [
-        { text: 'The chain straightens, so the chains can pack together', correct: true },
+        { text: 'Straight chains can pack together', correct: true },
         { text: 'The chain gains hydrogen atoms', why: 'Look at the count: 34 hydrogens before the switch and 34 after. Only the shape changed.' },
         { text: 'The chain gets longer', why: 'It still has 18 carbons. Only the shape changed.' },
       ],

@@ -95,7 +95,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'Stops reaching and looks away, as if the toy were gone', correct: true },
+        { text: 'Stops reaching, as if the toy were gone', correct: true },
         { text: 'Pulls the cloth off to get the toy', why: 'Babies do this a few months later, typically from about eight or nine months. At six months most do not.' },
         { text: 'Cries until the toy is uncovered', why: 'Usually not: most simply lose interest, as if there were nothing left to want.' },
       ],
@@ -376,7 +376,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'Most of the link comes from other things, such as the family\'s circumstances, that go with both waiting and later results', correct: true },
+        { text: 'Most of the link comes from other things, such as family background', correct: true },
         { text: 'Self-control at four decides how a child will do at school', why: 'A link half as strong, most of which goes once background is allowed for, cannot carry a claim that large.' },
         { text: 'Waiting for a treat has nothing at all to do with later results', why: 'A modest link was there. It was allowing for background that took most of it away.' },
       ],

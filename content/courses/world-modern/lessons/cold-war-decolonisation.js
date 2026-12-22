@@ -328,13 +328,13 @@ export default {
       },
       columns: 1,
       options: [
-        { text: 'Each could still destroy the other after being attacked, so neither dared to start', correct: true },
+        { text: 'Whoever attacked first would be destroyed too', correct: true },
         { text: 'The United Nations had the power to stop them', why: 'Both held a veto in the UN Security Council, so it could never act against either.' },
         { text: 'They agreed on most questions', why: 'They disagreed about almost everything, from elections to who should own factories.' },
       ],
       explain: `
-        Strategists called it **mutually assured destruction**. So the war stayed "cold": an arms
-        race, spies, propaganda, and a race into space (the Soviet *Sputnik* in 1957, Americans on
+        Strategists called it **mutually assured destruction**: each side could still destroy the
+        other after being attacked, so neither dared to start. The war stayed "cold": an arms race, spies, propaganda, and a race into space (the Soviet *Sputnik* in 1957, Americans on
         the Moon in 1969).
 
         It turned hot in other people's countries, such as Korea, Vietnam and Afghanistan. The

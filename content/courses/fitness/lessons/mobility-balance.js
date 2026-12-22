@@ -130,7 +130,7 @@ export default {
         it?
       `,
       options: [
-        { text: 'A warm-up: easy running, then balance, strength and jumping drills that build up to match pace', correct: true },
+        { text: 'A warm-up of running, balance, strength and jumping', correct: true },
         { text: 'A minute of held stretching for each leg muscle', why: 'Held stretches alone have not reduced injuries in trials, and long holds briefly reduce power.' },
         { text: 'Sitting quietly to save energy for the game', why: 'Cold muscles and an unprepared nervous system are the opposite of what the evidence supports.' },
         { text: 'Nothing: preparation makes no difference', why: 'Structured warm-up programmes have cut injuries in several large trials.' },

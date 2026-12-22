@@ -124,7 +124,7 @@ export default {
       columns: 1,
       text: 'In the milkshake experiment, students who were restricting what they ate had **more** ice cream after a milkshake than after none. **Which explanation fits the results?**',
       options: [
-        { text: 'Their rule was all or nothing. Once it was broken, it no longer held them back that day', correct: true },
+        { text: 'Their rule was all or nothing, and now it was broken', correct: true },
         { text: 'The milkshake made them hungrier', why: 'The other students ate less after the same milkshake. It filled people up, as you would expect.' },
         { text: 'They were people with less willpower', why: 'The same students ate little while their rule was intact. What changed was the state of the rule, not the kind of person.' },
         { text: 'They did not notice how much they had already had', why: 'Nothing in the study suggests that. The pattern depended on having a rule, and on the rule having been broken.' },
@@ -228,7 +228,7 @@ export default {
         **What do the studies you have just seen suggest?**
       `,
       options: [
-        { text: 'In these small studies it went the other way: people who met a failure with kindness tried more afterwards', correct: true },
+        { text: 'The other way round: people who were kind to themselves tried more afterwards', correct: true },
         { text: 'She is right: the harshest groups kept going longest', why: 'No study in this lesson found that. Harsh, global explanations went with giving up.' },
         { text: 'Kindness means telling herself that the missed days did not matter', why: 'Self-compassion is honest about the miss. It leaves out the insult and keeps the facts.' },
         { text: 'The studies prove that self-kindness always works', why: 'They are small studies with students. They point one way, and that is all.' },

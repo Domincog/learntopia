@@ -278,7 +278,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'It is a scam: a bank never asks a customer to move money to a "safe account". Hang up and ring the number on your card', correct: true },
+        { text: 'It is a scam: hang up, and ring the number on your card', correct: true },
         { text: 'It is probably real, because the caller knew your name and your bank', why: 'Names, banks and even parts of card numbers are bought and sold among criminals. Knowing them proves nothing.' },
         { text: 'It is safe as long as the caller does not ask for your password', why: 'The caller does not need the password. The victim is being talked into making the transfer themselves.' },
         { text: 'Move a small amount first to test whether it is real', why: 'Any amount sent to the "safe account" goes to the criminals. Check by ringing the bank yourself instead.' },

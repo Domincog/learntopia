@@ -126,7 +126,7 @@ export default {
         creditLabel: 'Image',
       }),
       options: [
-        { text: 'People in North Korea have far less electricity, not that nobody lives there', correct: true },
+        { text: 'North Korea has far less electricity', correct: true },
         { text: 'Almost nobody lives in North Korea', why: 'About 26 million people live there: half as many as in South Korea.' },
         { text: 'That part of the peninsula is under the sea', why: 'It is land. The coastline is simply invisible without lights.' },
         { text: 'Clouds were covering the north', why: 'The picture was made from cloud-free nights. The darkness is real.' },

@@ -375,7 +375,7 @@ export default {
         **Why is this dangerous?**
       `,
       options: [
-        { text: 'It flushes out carbon dioxide, so the urge to breathe comes too late', correct: true },
+        { text: 'It delays the urge to breathe', correct: true },
         { text: 'It fills the blood with too much oxygen', why: 'Blood leaving healthy lungs is already about 97% loaded, so over-breathing adds almost nothing.' },
         { text: 'It tires the breathing muscles', why: 'The real danger is different: the alarm that should force the swimmer to the surface is delayed.' },
       ],

@@ -86,7 +86,7 @@ export default {
         **Which statement fits the evidence on pushing a thought away?**
       `,
       options: [
-        { text: 'It can make a thought come less often for a while, it is unreliable when the mind is busy, and a strong rebound afterwards is not established', correct: true },
+        { text: 'It can work for a while; a strong rebound afterwards is not established', correct: true },
         { text: 'A thought that is pushed away always comes back stronger', why: 'This is the popular version of the white bear study. Pooled over 31 studies the rebound was small, and after correction it could not be told apart from zero.' },
         { text: 'Pushing a thought away never works at all', why: 'While people held a thought off with nothing else to do, it came less often. The trouble is that it still came, and came more in a busy mind.' },
         { text: 'The later studies show that thoughts can be switched off at will', why: 'None shows that. Even in the original study the bear turned up more than once a minute during suppression.' },
@@ -292,7 +292,7 @@ export default {
         **What would that look like?**
       `,
       options: [
-        { text: 'She stops trying to get rid of the fear first, and puts her effort into what she wants to say', correct: true },
+        { text: 'She stops trying to get rid of the fear first, and works on what to say', correct: true },
         { text: 'She finally beats the fear by trying harder to stay calm', why: 'That is pulling harder on the rope: the first ending, winning.' },
         { text: 'She agrees with the fear and stops going to meetings', why: 'That is being dragged into the pit: the second ending, losing. Dropping the rope is neither.' },
         { text: 'The fear goes away once she stops fighting it', why: 'In the image the monster is still there after the rope is dropped. What changes is that her hands are free.' },

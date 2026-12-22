@@ -131,7 +131,7 @@ export default {
         **What explains the gap best?**
       `,
       options: [
-        { text: 'A plan that depends on deciding afresh each day loses to tiredness, weather and a full diary', correct: true },
+        { text: 'Deciding afresh each day loses to tiredness and weather', correct: true },
         { text: 'People who do not exercise are lazy', why: 'Blame explains nothing. The same person keeps some routines effortlessly and not others, and time, money, safety, health and caring for others shape what is possible.' },
         { text: 'They have not been given enough information', why: 'These are people who already know, and already intend to. More facts do not close the gap.' },
         { text: 'Exercise only suits a sporty minority', why: 'Almost everyone can find some form of movement that suits their body. The gap is about how routines form, not about who people are.' },

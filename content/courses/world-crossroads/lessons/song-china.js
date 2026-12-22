@@ -145,7 +145,7 @@ export default {
         caption: 'Banknote of 1287 and its printing plate, Yuan China',
       }),
       options: [
-        { text: 'Because the issuer promised to honour it, and people trusted the promise', correct: true },
+        { text: 'Because people trusted the issuer to honour it', correct: true },
         { text: 'Because paper was rare and valuable in itself', why: 'Paper was cheap in China. The note is worth only what its issuer will give or accept for it.' },
         { text: 'Because the notes were made of silk', why: 'They were printed on paper. Their value came from a promise, not from the material.' },
         { text: 'Because the law forbade the use of coins', why: 'Coins stayed in use everywhere. Notes won because they were easier to carry.' },
@@ -172,7 +172,7 @@ export default {
         credit: 'British Library',           // the record's author field holds a description of the colophon, not a name
       }),
       options: [
-        { text: 'Chinese is written with thousands of different characters', correct: true },
+        { text: 'Chinese has thousands of different characters', correct: true },
         { text: 'Movable type was banned by the emperor', why: 'It was never banned. Printers tried clay, wood and metal type, and found blocks more practical for most jobs.' },
         { text: 'Wood was cheaper than paper', why: 'Both were cheap. The question is how much work it takes to prepare a page.' },
         { text: 'Bi Sheng kept his method secret', why: 'His method was written up in detail by the scholar Shen Kuo in 1088, which is how we know about it.' },

@@ -242,7 +242,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'A therapy of planned, valued activity did as well as CBT for these adults', correct: true },
+        { text: 'Behavioural activation did as well as CBT for these adults', correct: true },
         { text: 'A person with depression should just keep busy', why: 'The trial tested a structured therapy, with a trained worker, over many sessions. It did not test advice to keep busy alone. Depression is something to talk over with a doctor or mental health professional.' },
         { text: 'Behavioural activation cures depression', why: 'Average scores fell in both groups, but an average is not a cure for everyone, and with no untreated group the trial cannot say how much of the change was due to the therapy.' },
         { text: 'CBT does not work', why: 'The opposite reading is fairer. CBT is a well-tested therapy, and a simpler therapy matched it.' },

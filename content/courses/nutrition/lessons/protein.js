@@ -387,7 +387,7 @@ export default {
         **What happens to amino acids the body has no immediate use for?**
       `,
       options: [
-        { text: 'They are burned as fuel or converted, and their nitrogen leaves in the urine', correct: true },
+        { text: 'They are used as fuel, or turned into glucose or fat', correct: true },
         { text: 'They are stored in the muscles until needed', why: 'Muscle is working tissue, not a storeroom. It grows in response to use, not to extra protein alone.' },
         { text: 'They pass straight through the gut unabsorbed', why: 'Protein is digested and absorbed very efficiently. The surplus is dealt with after absorption, mainly in the liver.' },
         { text: 'They build up in the blood', why: 'The liver removes them. Their nitrogen is turned into urea, which the kidneys excrete.' },

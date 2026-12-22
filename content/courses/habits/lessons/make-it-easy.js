@@ -65,7 +65,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'The wording itself moves people: similar groups, split by chance, ended up far apart', correct: true },
+        { text: 'It shows that the default itself moves people', correct: true },
         { text: 'Nothing new: it repeats the chart', why: 'The chart compares countries, which differ in history, law and much else. Here chance formed the groups, so only the wording differed.' },
         { text: 'The people who saw version B were more generous', why: 'Chance decided who saw which version, so the two groups were alike in generosity and everything else.' },
         { text: 'Version B left people no choice', why: 'Both versions offered the same two answers, one click apart. Nobody was forced.' },
@@ -287,14 +287,14 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'Keep the guitar on a stand by the sofa, and plan: "When I put my plate in the sink, I will play one scale"', correct: true },
+        { text: 'Keep the guitar by the sofa, and tie playing to a daily cue', correct: true },
         { text: 'Put up a note that says "Practise!" where he will see it', why: 'A reminder gives information. In the reviews, information and reminders were the weakest kind of change, and the case is still under the bed.' },
         { text: 'Wait for an evening when he really feels like playing', why: 'A feeling is a cue that may not come. A plan needs a moment that is sure to arrive.' },
         { text: 'Agree that effort of will is what the studies found to matter', why: 'None of these studies measured will. The same kinds of people acted very differently when the first step was made easier.' },
       ],
       hints: ['Which reply changes the first step itself, and ties it to a moment?'],
       explain: `
-        Fewer steps to the first note, and a cue that arrives every evening: both changes are in the situation and neither asks Kwabena to be a different person. Lesson 7 looks at what "willpower" is and what the research on it found.
+        Fewer steps to the first note, and a cue that arrives every evening ("When I put my plate in the sink, I will play one scale"): both changes are in the situation and neither asks Kwabena to be a different person. Lesson 7 looks at what "willpower" is and what the research on it found.
       `,
     },
     {

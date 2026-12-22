@@ -412,12 +412,12 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'An adviser paid by commission earns more from some products than from others, which can pull against the customer\'s interest', correct: true },
+        { text: 'A commission can pull the adviser away from the customer\'s interest', correct: true },
         { text: 'Advice paid for by commission is free, so it is always the better deal', why: 'The commission is paid out of the product\'s charges, which means out of the customer\'s money in the end.' },
         { text: 'Advisers who charge a fee are not allowed to recommend anything', why: 'They can and do. The fee pays for the recommendation, whichever product it turns out to be.' },
       ],
       explain: r`
-        Commission is not dishonest in itself, but it creates a **conflict of interest**, and some countries have banned it for investment advice for that reason. Two questions are always fair to ask: "Are you regulated, and by whom?" and "How are you paid?"
+        An adviser paid by commission earns more from some products than from others. That is not dishonest in itself, but it creates a **conflict of interest**, and some countries have banned it for investment advice for that reason. Two questions are always fair to ask: "Are you regulated, and by whom?" and "How are you paid?"
 
         If you like, one thing to try this week: find the yearly fee, as a percentage, on any fund, pension or investment account you can look up. It is usually in a document called the key facts or the fund factsheet.
       `,

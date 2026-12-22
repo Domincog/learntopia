@@ -562,7 +562,7 @@ test('health claims: generated steps', () => {
     assert.ok(flat(s.explain).includes(`The other ${people - 1} take it`));
   });
 
-  const CLUE = [[/ice cream/, /Hot weather/], [/coffee/, /smoke/], [/vitamin pills/, /exercise more, smoke less/], [/night-light/, /parents/], [/chocolate/, /Rich countries/], [/bigger feet/, /Older children/]];
+  const CLUE = [[/ice cream/, /Hot weather/], [/coffee/, /smoke/], [/vitamin pills/, /exercise more and smoke less/], [/night-light/, /parents/], [/chocolate/, /Rich countries/], [/bigger feet/, /Older children/]];
   const n = eachVariant('health-claims', 'spot-confounder', (s, text) => {
     const pair = CLUE.find(([re]) => re.test(text));
     assert.ok(pair, 'the finding is in the test\'s own table');

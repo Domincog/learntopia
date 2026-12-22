@@ -79,7 +79,7 @@ export default {
         caption: 'A ger on the Mongolian steppe',
       }),
       options: [
-        { text: 'It can be taken down, loaded on animals and put up again in an hour or two', correct: true },
+        { text: 'It can be packed up in about an hour and moved', correct: true },
         { text: 'It is built to stand in one place for generations', why: 'The herds must move to fresh grass several times a year, and the home goes with them.' },
         { text: 'It is large enough to shelter the herds in winter', why: 'The animals stay outside. A ger is a family home, a few metres across.' },
       ],
@@ -226,13 +226,13 @@ export default {
         caption: 'Silver paiza of Özbeg Khan of the Golden Horde, 1300s',
       }),
       options: [
-        { text: 'A passport: it ordered every station to give its bearer horses, food and safe passage', correct: true },
-        { text: 'Money: it could be exchanged for goods', why: 'Money in the Mongol lands was silver or, in China, paper (lesson 4). The tablet could not be spent.' },
+        { text: 'A passport: stations had to help whoever carried it', correct: true },
+        { text: 'Money: it could be exchanged for goods on the way', why: 'Money in the Mongol lands was silver or, in China, paper (lesson 4). The tablet could not be spent.' },
         { text: 'A medal for bravery in battle', why: 'It gave its bearer rights, not honour. It hung from the ring near the top, to be shown at every station.' },
         { text: 'A charm to keep away evil spirits', why: 'It calls on heaven, but its message is an order to human officials.' },
       ],
       explain: `
-        A **passport**. The writing says, in Mongolian, that by the power of heaven this is the khan's order, and that whoever does not respect it will be punished.
+        A **passport**: stations had to give whoever carried it horses, food and safe passage. The writing says, in Mongolian, that by the power of heaven this is the khan's order, and that whoever does not respect it will be punished.
 
         Envoys, officials and favoured merchants carried such tablets. Marco Polo's family was given one for the journey home.
       `,
@@ -296,7 +296,7 @@ export default {
         alt: 'A map from western Europe to Central Asia. A dashed line shows the probable way overland from Lake Issyk-Kul across the steppe to Kaffa on the Black Sea. Solid lines then run by sea from Kaffa to Constantinople and on to Alexandria in Egypt, to Messina in Sicily and to Marseille in France.',
       },
       options: [
-        { text: 'The trade routes: caravans, and above all ships, moving from port to port', correct: true },
+        { text: 'Caravans and ships on the trade routes', correct: true },
         { text: 'Mongol armies marching across Europe', why: 'No Mongol army went near Italy or France in the 1340s. Look at how the solid lines travel: across water, between ports.' },
         { text: 'Poisoned wells', why: 'This was a rumour of the time, used to blame innocent people. The cause was a bacterium, carried by fleas, rats and people.' },
         { text: 'The wind', why: 'Many people at the time blamed "bad air". But the disease hopped from harbour to harbour, at the speed of a ship.' },

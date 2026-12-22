@@ -123,7 +123,7 @@ export default {
         **Which change is the new bag meant to slow?**
       `,
       options: [
-        { text: 'The fat going rancid: the layer keeps out oxygen and light, which both speed it up', correct: true },
+        { text: 'The fat going rancid, which light and oxygen speed up', correct: true },
         { text: 'Bacteria growing in the nuts', why: 'Roasted nuts are too dry for bacteria to grow, whatever the bag is made of.' },
         { text: 'The starch going stale', why: 'Staling is what happens to the starch of bread. The peanut\'s weak point is its fat.' },
         { text: 'None: a metal layer is only there to look shiny', why: 'The layer does a job. Clear plastic film lets light through, and many films let oxygen through.' },

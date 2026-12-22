@@ -177,7 +177,7 @@ export default {
         **What is wrong with the cook's reasoning?**
       `,
       options: [
-        { text: 'An allergen is a protein, not a living thing: heat that kills microbes does not reliably remove it', correct: true },
+        { text: 'Allergens are proteins, not living things that heat can kill', correct: true },
         { text: 'Nothing: heat that kills bacteria destroys allergens as well', why: 'This is the slip. Killing is something that happens to living cells. A protein is not alive, and enough of it comes through frying to set off a reaction.' },
         { text: 'The oil is not hot enough: at 200 °C the chips would be safe', why: 'No ordinary cooking temperature makes an allergen reliably safe.' },
         { text: 'Only raw shellfish causes reactions', why: 'Cooked shellfish causes reactions too. Heat does not reliably remove an allergen.' },
@@ -381,7 +381,7 @@ export default {
         **Which answer does her duty to the customer call for?**
       `,
       options: [
-        { text: '"I cannot tell you for certain. I no longer have the label of the spice blend, so please treat them as not safe for him."', correct: true },
+        { text: '"I cannot be sure, so please treat them as not safe for him."', correct: true },
         { text: '"No, I never add sesame."', why: 'She did not add any herself, but she does not know what is in the blend, and some spice blends contain sesame seeds.' },
         { text: '"Probably not, and a little would not hurt."', why: 'A trace can be enough to set off a reaction, and "probably" is a guess.' },
         { text: '"They are baked at a high heat, so it would not matter."', why: 'Heat does not reliably remove an allergen. It is a protein, not a germ.' },

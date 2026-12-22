@@ -220,9 +220,9 @@ export default {
         caption: 'The Great Bath, Mohenjo-daro, Pakistan, about 2500 BCE',
       }),
       options: [
-        { text: 'The cities shared rules and standards, but we do not know who set them', correct: true },
-        { text: 'One all-powerful king ruled, as in Egypt', why: 'Possible, but nothing shows it: no palace, no royal statues, no grand tombs. That absence is the puzzle.' },
-        { text: 'Nobody was in charge of anything', why: 'Matching bricks, matching weights and city-wide drains do not happen by accident. Someone planned and enforced them.' },
+        { text: 'The cities shared standards, but who set them is unknown', correct: true },
+        { text: 'One all-powerful king must have ruled them all, as in Egypt', why: 'Possible, but nothing shows it: no palace, no royal statues, no grand tombs. That absence is the puzzle.' },
+        { text: 'With no palace, nobody can have been in charge of anything', why: 'Matching bricks, matching weights and city-wide drains do not happen by accident. Someone planned and enforced them.' },
       ],
       explain: `
         The Indus cities were as large and as well built as any of their time,

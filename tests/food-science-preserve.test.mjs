@@ -365,7 +365,7 @@ test('the facts as the screens state them', () => {
   // a temperature between the two equal treatments needs a time between theirs
   assert.match(t('acid-heat-cold', 'heat-trade'), /\*\*63 °C for 30 minutes\*\*, or \*\*72 °C for 15 seconds\*\*.*holds the milk at \*\*68 °C\*\*/);
   assert.ok(63 < 68 && 68 < 72);
-  assert.equal(correctText(one('acid-heat-cold', 'heat-trade')), 'Longer than 15 seconds, but less than 30 minutes');
+  assert.equal(correctText(one('acid-heat-cold', 'heat-trade')), 'Between 15 seconds and 30 minutes');
   assert.match(t('acid-heat-cold', 'teach-levels'), /never gets hotter than 100 °C/);
   assert.match(t('acid-heat-cold', 'teach-cold'), /about −18 °C \(18 degrees below the freezing point of water\)/);
   assert.match(t('acid-heat-cold', 'teach-cold'), /1 \+ 2 = \*\*3 hours\*\*/);

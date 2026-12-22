@@ -33,14 +33,14 @@ const CONFOUNDED = [
   {
     finding: 'People who take vitamin pills every day have fewer heart attacks than people who do not.',
     direct: 'Vitamin pills protect the heart',
-    third: 'People who choose to take vitamins also tend to exercise more, smoke less and have more money',
+    third: 'People who take vitamins also tend to exercise more and smoke less',
     reverse: 'Having a healthy heart makes people buy vitamins',
     note: 'When vitamins were given at random in large trials, the heart attacks were no fewer.',
   },
   {
     finding: 'Young children who sleep with a night-light on are more often short-sighted.',
     direct: 'Night-lights damage children\'s eyes',
-    third: 'Short-sighted parents more often leave a light on, and short-sightedness runs in families',
+    third: 'Short-sighted parents leave lights on more, and pass on short sight',
     reverse: 'Being short-sighted makes a baby ask for a light',
     note: 'This one made headlines in 1999. Later studies that asked about the parents\' eyesight found no effect of the lights.',
   },

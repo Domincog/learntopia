@@ -187,7 +187,7 @@ export default {
         **What can fairly be said from the 2004 word-repetition study?**
       `,
       options: [
-        { text: 'In a very small study, students rated a thought as less uncomfortable and less believable after repeating it for half a minute', correct: true },
+        { text: 'In a very small study, a repeated thought became less believable', correct: true },
         { text: 'Word repetition is a proven treatment', why: 'The authors said the opposite: their data do not show that the technique helps in therapy. It was a laboratory test with eight students.' },
         { text: 'Repeating a word makes the thought behind it disappear', why: 'The thoughts were not removed. They were rated, straight afterwards, as less uncomfortable and less believable.' },
         { text: 'Students believed their thoughts more after repeating them', why: 'The ratings went the other way: believability was lower after repetition than after the comparison task.' },
@@ -278,7 +278,7 @@ export default {
         **What would put this right?**
       `,
       options: [
-        { text: 'Drop the aim of making the thought go: say the phrase once, let the thought stay, and turn to dialling the number', correct: true },
+        { text: 'Drop the aim of making the thought go, and start dialling', correct: true },
         { text: 'Say the phrase more often, and faster', why: 'That is more of the same fight. The trouble is the aim, not the number of repetitions.' },
         { text: 'Find a stronger technique that removes the thought properly', why: 'No stepping-back technique is meant to remove a thought. Used for that, any of them turns into avoidance.' },
         { text: 'Put off phoning until the thought has stopped coming', why: 'That hands the decision back to the thought, and it may never stop coming.' },

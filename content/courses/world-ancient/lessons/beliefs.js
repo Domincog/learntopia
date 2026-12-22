@@ -337,7 +337,7 @@ export default {
         creditLabel: 'Manuscript',
       }),
       options: [
-        { text: 'Scribes copied the text with great care, generation after generation', correct: true },
+        { text: 'Scribes copied the text with great care', correct: true },
         { text: 'The text was written in the Middle Ages', why: 'The scroll proves the opposite: it is a thousand years older than the medieval copies.' },
         { text: 'Not one letter ever changed', why: 'There are more than two thousand small differences, mostly spellings and slips. What is striking is how small they are.' },
       ],

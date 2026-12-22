@@ -456,7 +456,7 @@ export default {
       }),
       columns: 1,
       options: [
-        { text: 'It blows room air in gently, and the slight pressure holds the airway open', correct: true },
+        { text: 'It blows air gently to keep the airway open', correct: true },
         { text: 'It supplies extra oxygen', why: 'It uses ordinary room air. What helps is the gentle pressure, which stops the throat from collapsing, not extra oxygen.' },
         { text: 'It gives a sleeping medicine as a mist', why: 'There is no medicine in it. The problem in sleep apnoea is a blocked airway, and the machine is a pump.' },
       ],

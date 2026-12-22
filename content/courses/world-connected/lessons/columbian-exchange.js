@@ -200,14 +200,14 @@ export default {
         **Why did these diseases kill so many more people in the Americas?**
       `,
       options: [
-        { text: 'Nobody there had met them before, so nobody had built up a defence (immunity)', correct: true },
+        { text: 'They were new there, so nobody had any defence', correct: true },
         { text: 'Medicine in the Americas was more backward', why: 'Mexica and Inca healers were skilled, and European doctors of 1520 could do nothing against smallpox either.' },
         { text: 'American cities were dirtier', why: 'Tenochtitlan, with its aqueducts and daily street cleaning, amazed the Spaniards by its cleanliness.' },
         { text: 'Europeans released them on purpose everywhere', why: 'The great epidemics of the 1500s spread with no plan behind them. But conquest made them far deadlier: war, enslavement, forced labour and hunger left the sick with no one to nurse them.' },
       ],
       explain: `
         Across the ocean, people had lived with these diseases for centuries.
-        In the Americas they were new, and nobody had any defence against them.
+        In the Americas they were new, and nobody had any defence (**immunity**) against them.
 
         Nobody knows the numbers for certain. Many historians think 50 to 60
         million people lived in the Americas in 1492. Within about a century, in
@@ -443,14 +443,14 @@ export default {
         maxWidth: 480,
       }),
       options: [
-        { text: 'The Old World and the New, joined under the Spanish crown', correct: true },
+        { text: 'The Old World and the New', correct: true },
         { text: 'The Sun and the Moon', why: 'They are maps, not heavenly bodies: look for the outlines of land on them.' },
         { text: 'Spain and Portugal', why: 'The two kingdoms were separate when these coins were struck. The pillars stand for the Strait of Gibraltar, the old edge of the known world.' },
         { text: 'Silver and gold', why: 'The coin is silver, but the globes are two halves of the Earth.' },
       ],
       explain: `
-        The motto round the globes reads *utraque unum*: "both are one". This
-        coin was the first money used all over the world, and it left traces.
+        The Old World and the New, joined under the Spanish crown: the motto
+        round them reads *utraque unum*, "both are one". This coin was the first money used all over the world, and it left traces.
         The words *peso* and *dollar* were both names for it, and the \\$ sign
         most likely began as a clerk's shorthand for "pesos".
       `,

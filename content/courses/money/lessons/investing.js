@@ -79,7 +79,7 @@ export default {
       }),
       columns: 1,
       options: [
-        { text: 'A small part of the ownership of the railway, and with it a claim on a part of its future profits', correct: true },
+        { text: 'A small part of the railway, and of its future profits', correct: true },
         { text: 'A loan to the railway, which it had to repay with interest', why: 'That would be a bond. A share is not a loan: the company never has to pay it back.' },
         { text: 'A guarantee of getting the money back', why: 'Shares carry no guarantee. If the company fails, its shareholders can lose everything they put in.' },
         { text: 'Four free railway journeys a year', why: 'A share is a slice of the company, not a ticket.' },
@@ -293,7 +293,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'Their prices swing violently, in many countries they are largely unregulated, and buyers should be prepared to lose all the money they put in', correct: true },
+        { text: 'Buyers should be prepared to lose all the money they put in', correct: true },
         { text: 'They are protected by the same guarantee as bank deposits', why: 'Deposit protection covers money in bank accounts. Crypto-assets are not covered by it.' },
         { text: 'Their price can only rise over time, because the supply is limited', why: 'A limited supply does not put a floor under a price. Crypto prices have fallen by more than half several times.' },
         { text: 'They are illegal to own in every country', why: 'In most countries owning them is legal. The warnings are about risk, not legality.' },

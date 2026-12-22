@@ -275,13 +275,13 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'It may still cause illness: spores survived the cooking, grew overnight, and their toxin survives reheating', correct: true },
+        { text: 'It may still cause illness, because some toxins survive reheating', correct: true },
         { text: 'It is safe, because it looked and smelled normal', why: 'Looks and smell reveal spoilage microbes, and only once there are millions of them. Pathogens and their toxins usually change nothing you can sense.' },
         { text: 'It is safe, because thorough reheating kills everything', why: 'Reheating kills growing bacteria. But some bacteria leave a toxin behind in the food, and some toxins survive the heat.' },
         { text: 'It is safe, because rice is a dry food', why: `Rice in the packet is dry. Cooked rice is about ${QUOTED.riceCooked.water} g of water in every 100 g: moist, warm and full of starch, which suits bacteria well.` },
       ],
       explain: `
-        Some bacteria form spores that survive cooking, and some make toxins that survive reheating. Neither can be seen or smelled. So **"it smells fine" is not a safety test**: your senses detect spoilage, not pathogens.
+        Some bacteria form spores that survive cooking and grow overnight on a warm counter, and some of those make toxins that survive reheating. None of this can be seen or smelled. So **"it smells fine" is not a safety test**: your senses detect spoilage, not pathogens.
 
         Rice is not unusually dangerous. Cooled quickly and kept cold, it is handled safely every day, and lesson 6 has the practical rules. For your own kitchen, the guidance of your national food-safety body is the one to follow.
       `,

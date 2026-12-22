@@ -341,7 +341,7 @@ export default {
         at **195**. What is the best explanation?
       `,
       options: [
-        { text: 'Nothing is wrong: the formulas give an average, and people commonly differ from it by 10 to 20 beats', correct: true },
+        { text: 'The formulas only give an average', correct: true },
         { text: 'The one at 195 must be much fitter', why: 'Training hardly changes maximum heart rate. It changes how much blood each beat moves.' },
         { text: 'The one at 165 has a heart problem', why: 'A lower maximum is usually just individual variation. The spread around the formula is about 10 beats a minute to either side, and wider for some.' },
         { text: 'One of the tests was done wrongly', why: 'Differences of this size between healthy people of the same age are ordinary.' },
@@ -376,7 +376,7 @@ export default {
       `,
       figure: { type: 'effort-lab', effort: 20, show: ['fuel'], alt: 'A heart, lungs and a speech bubble for an example adult, with one bar for energy use, split into a part from fat and a part from carbohydrate.' },
       options: [
-        { text: 'At gentle effort fat supplies a larger share, but of a much smaller total', correct: true },
+        { text: 'Fat\'s share is largest when the total is smallest', correct: true },
         { text: 'Only gentle exercise uses any fat', why: 'Slide to moderate effort: the fat part of the bar is longer there than at gentle effort. Only near maximum does it shrink away.' },
         { text: 'The mix stays the same at every effort', why: 'Watch the striped part: the harder the effort, the more of the energy comes from carbohydrate.' },
         { text: 'Exercise runs on carbohydrate alone', why: 'At rest and at gentle effort more than half of the energy comes from fat.' },

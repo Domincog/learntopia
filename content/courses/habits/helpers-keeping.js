@@ -442,17 +442,17 @@ export const REFRESH_SIM = {
 export const REFRESH_RUNS = 20;
 
 export const VR_YES = [
-  'Selling from door to door: most people say no, and now and then one buys',
-  'Scratch cards: most lose, and now and then one wins',
-  'Looking through second-hand stalls: most have nothing for you, and now and then one has a real find',
+  'Selling from door to door: now and then, somebody buys',
+  'Scratch cards: now and then, one of them wins',
+  'Looking through second-hand stalls: now and then, a real find',
   'Opening sealed packs of collectable cards, hoping for a rare one',
 ];
 export const VR_NO = [
   { text: 'A drinks machine that gives one drink for every coin', why: 'That pays every time. Behaviour that is rewarded every time stops soon after the reward stops.' },
-  { text: 'A wage paid on the last day of every month', why: 'That depends on the date and is fully predictable. No number of actions brings it sooner.' },
-  { text: 'A coffee card: every tenth coffee is free', why: 'That is a fixed count. You always know how far away the reward is.' },
+  { text: 'A wage that is paid on the last day of every month', why: 'That depends on the date and is fully predictable. No number of actions brings it sooner.' },
+  { text: 'A coffee card: every tenth coffee you buy is free', why: 'That is a fixed count. You always know how far away the reward is.' },
   { text: 'A bus that leaves every hour, on the hour', why: 'That runs by the clock and is fully predictable. Nothing you do changes when it comes.' },
-  { text: 'A bonus paid for every 100 parcels packed', why: 'That is a fixed count. You always know how far away the reward is.' },
+  { text: 'A bonus that is paid for every 100 parcels packed', why: 'That is a fixed count. You always know how far away the reward is.' },
 ];
 
 export const CLAIM_BUCKETS = ['These studies support it', 'Goes beyond them'];

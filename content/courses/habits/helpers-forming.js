@@ -378,16 +378,16 @@ export const CURVE = { soon: { amount: 500, day: 90 }, late: { amount: 600, day:
 // One person who shows a preference reversal, and people who do not.
 export const REVERSALS = [
   'Offered \\$20 in 50 weeks or \\$25 in 51 weeks, Sami picks the \\$25. Offered \\$20 today or \\$25 in a week, Sami picks the \\$20.',
-  'On Monday, Lena books the early train for Saturday, to have a longer day out. On Saturday morning she changes to the late train and stays in bed.',
-  'In spring, Dev signs up for an evening course that starts in autumn. On the first evening of the course he stays at home with a film.',
-  'A month ahead, Halima chooses the longer hike for the club outing. On the morning itself she asks to be moved to the short walk.',
+  'On Monday, Lena books Saturday\'s early train, for a longer day out. On the day she takes the late one and stays in bed.',
+  'In spring, Dev signs up for an evening course in autumn. On the first evening he stays at home with a film.',
+  'A month ahead, Halima chooses the longer hike. On the morning itself she asks to be moved to the short walk.',
 ];
 export const NO_REVERSALS = [
   { text: 'Offered \\$20 today or \\$25 in a week, Noor takes the \\$20. Offered \\$20 in 50 weeks or \\$25 in 51 weeks, she takes the \\$20 again.', why: 'Noor is impatient both times. Her choice does not change as the rewards come closer, so nothing reverses.' },
-  { text: 'Kwame picks the larger, later amount whether the wait starts today or next year.', why: 'Kwame chooses the same way from far off and from close up. Nothing reverses.' },
+  { text: 'Kwame picks the larger, later amount when the wait starts today. He picks it again when the wait starts next year.', why: 'Kwame chooses the same way from far off and from close up. Nothing reverses.' },
   { text: 'Rosa prefers \\$25 in a week to \\$20 today, and still prefers the \\$25 when both are moved a year into the future.', why: 'Rosa waits both times. Her choice is the same from far off and from close up.' },
   { text: 'Pavel takes \\$20 today instead of \\$25 in a week, because a bill is due tomorrow.', why: 'This is one choice with a reason. A reversal needs the same pair of rewards chosen differently from far off and from close up.' },
-  { text: 'Greta chooses the cheaper of two phone contracts after adding up both over two years.', why: 'One choice, made by adding up the costs. No pair of rewards is seen from two distances.' },
+  { text: 'Greta adds up what two phone contracts cost over two years, and chooses the one that comes out cheaper.', why: 'One choice, made by adding up the costs. No pair of rewards is seen from two distances.' },
 ];
 
 // Effort now and benefit later, or pleasure now and cost later.
@@ -420,15 +420,15 @@ export const CHOICE_SETTERS = [
 export const DEVICES = [
   'Sara asks her bank to move part of each wage into an account she cannot open until December.',
   'Before the exam term, Emil gives his games console to his sister to keep until June.',
-  'Yuki goes to the market with only the cash she has planned to spend and leaves her bank card at home.',
-  'Amal arranges to meet a friend at the pool at 7 every Tuesday, so that staying in bed means standing someone up.',
+  'Yuki goes to the market with a fixed sum in cash and leaves her bank card at home.',
+  'Amal arranges to meet a friend at the pool at 7, so that staying in bed lets someone down.',
 ];
 export const NOT_DEVICES = [
-  { text: 'Jonas promises himself that from now on he will be stricter.', why: 'A promise to oneself leaves the later choice exactly as open as before. Nothing is bound and nothing costs more.' },
-  { text: 'Wanjiru reads an article about why saving matters.', why: 'Information may change what she intends. It does not change the later choice itself.' },
-  { text: 'Felix feels guilty every time he has spent the evening on games.', why: 'A feeling afterwards comes too late to bind the choice.' },
-  { text: 'Dora decides afresh each evening whether to study.', why: 'Deciding afresh in the moment is the very thing a commitment device avoids.' },
-  { text: 'Tomasz hopes he will feel more like it next month.', why: 'A hope about the future self binds nothing.' },
+  { text: 'Jonas promises himself that from now on he will be stricter about his evenings.', why: 'A promise to oneself leaves the later choice exactly as open as before. Nothing is bound and nothing costs more.' },
+  { text: 'Wanjiru reads an article about why saving matters, and agrees with all of it.', why: 'Information may change what she intends. It does not change the later choice itself.' },
+  { text: 'Felix feels guilty every time he has spent the evening on games and not on his course.', why: 'A feeling afterwards comes too late to bind the choice.' },
+  { text: 'Dora decides afresh each evening whether to study or to watch something.', why: 'Deciding afresh in the moment is the very thing a commitment device avoids.' },
+  { text: 'Tomasz hopes that next month he will feel more like getting up early to swim.', why: 'A hope about the future self binds nothing.' },
 ];
 
 /* ----------------------------------------------------------------------- 3 · how a habit forms */

@@ -231,7 +231,7 @@ export default {
         creditLabel: 'Engraving', credit: 'Daniel Orme, after William Denton (1789)',
       }),
       options: [
-        { text: 'That the author is a thinking, believing man, the equal of any reader', correct: true },
+        { text: 'That the author is the equal of any reader', correct: true },
         { text: 'That slavery had treated him well', why: 'His book describes its cruelty in detail. The fine clothes are those of a free man who earned them.' },
         { text: 'That he had become a priest', why: 'He holds a Bible as a Christian reader, not as a clergyman.' },
         { text: 'That he wished to hide where he came from', why: 'The title page names him "Olaudah Equiano, or Gustavus Vassa, the African".' },
@@ -264,7 +264,7 @@ export default {
         creditLabel: 'Print',
       }),
       options: [
-        { text: 'It used the ship\'s real measurements and the law\'s own figure, so it could not be waved away as exaggeration', correct: true },
+        { text: 'Its figures were real and could not be called invented', correct: true },
         { text: 'It was drawn by the most famous artist of the day', why: 'It was drawn by campaigners few people had heard of. Its force came from its plainness.' },
         { text: 'It showed the worst voyage ever recorded', why: 'The opposite: it showed what was legal and normal. That was the point.' },
         { text: 'It was kept secret, which made people curious', why: 'It was printed by the thousand and hung in homes, taverns and meeting rooms.' },
@@ -272,7 +272,8 @@ export default {
       explain: `
         Abolitionists, the campaigners who wanted the trade abolished (ended by
         law), printed it in Plymouth and London by the thousand for
-        walls, pamphlets and Parliament. A plain, measured drawing let people
+        walls, pamphlets and Parliament. A plain drawing, made with the ship's real measurements
+        and the number the law itself allowed, let people
         work out the horror for themselves, and it became one of the most
         influential images any campaign has produced.
 

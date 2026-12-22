@@ -601,7 +601,8 @@ test('lesson 2: the glucose-curve steps accept exactly what they ask for', () =>
   const melon = fig.foods.find((f) => f.id === 'watermelon');
   const rice = fig.foods.find((f) => f.id === 'rice');
   assert.ok(melon.gi > rice.gi && peakRise(melon.gi, melon.carbs) < peakRise(rice.gi, rice.carbs) / 3);
-  assert.ok(correctText(servings).includes(`${melon.carbs} g`) && correctText(servings).includes(`${rice.carbs} g`));
+  assert.equal(correctText(servings), 'A slice holds much less carbohydrate');
+  assert.ok(melon.carbs * 3 < rice.carbs && flat(servings.explain).includes(`only ${melon.carbs} g of carbohydrate, where the bowl of rice holds ${rice.carbs} g`));
   assert.ok(50 / 0.075 > 500, '50 g of carbohydrate is more than half a kilogram of watermelon');
 });
 
@@ -674,7 +675,8 @@ test('lesson 3: the fatty-acid steps accept exactly what they ask for', () => {
   const turned = describeAcid([9], true);
   assert.equal(turned.name, 'elaidic acid');
   assert.deepEqual([cis.hydrogens, turned.hydrogens, cis.kinks, turned.kinks, cis.solid, turned.solid], [34, 34, 1, 0, false, true]);
-  assert.match(correctText(trans), /straightens.*pack together/);
+  assert.match(correctText(trans), /^Straight chains can pack together$/);
+  assert.match(flat(trans.explain), /the chain is straight again and packs side by side with its neighbours/);
   assert.match(trans.options.find((o) => /hydrogen/.test(o.text)).why, /34 hydrogens before the switch and 34 after/);
   assert.ok(trans.explain.includes('13 °C') && trans.explain.includes('45 °C'));
 

@@ -381,13 +381,13 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'It is multiplied by the same factor each year, so each year\'s gain in dollars is larger than the last', correct: true },
+        { text: 'Each year\'s gain in dollars is larger than the last', correct: true },
         { text: 'It gains the same number of dollars each year', why: 'That is simple interest: a straight line. With compound growth, each gain is 10% of a larger sum than the year before.' },
         { text: 'It gains quickly at first and then levels off', why: 'It is the other way round: slow at first, then faster and faster, as long as the rate holds.' },
         { text: 'It doubles every 10 years', why: 'That would be simple interest again (10 lots of 10%). By the rule of 72 it doubles about every 7 years.' },
       ],
       explain: r`
-        Compound growth multiplies; it does not add. That is why its graph is a curve that keeps getting steeper.
+        Compound growth multiplies by the same factor each year; it does not add the same amount. That is why its graph is a curve that keeps getting steeper.
 
         Human intuition is built for straight lines. When researchers ask people to estimate compound growth, most guess far too low: it is called **exponential-growth bias** (${GROWTH_BIAS.authors}, ${GROWTH_BIAS.year}). It makes saving look less worthwhile than it is, and borrowing look cheaper than it is.
       `,

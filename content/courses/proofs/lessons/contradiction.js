@@ -312,9 +312,9 @@ export default {
       columns: 1,
       options: [
         { text: r`"$\frac{p}{q}$ is in lowest terms" and "$p$ and $q$ are both even"`, correct: true },
-        { text: r`"$p^2 = 2q^2$" and "$p$ is even"`, why: r`These agree with each other. In fact the second was deduced from the first.` },
-        { text: r`"$p$ is even" and "$q$ is even"`, why: 'Two numbers can both be even. The trouble is that the top and bottom of a fraction in lowest terms cannot.' },
-        { text: r`"$p^2$ is even" and "$2$ is even"`, why: 'Nothing wrong with either of those. The clash came at the end, with "lowest terms".' },
+        { text: r`"$p^2$ is twice $q^2$" and "$p$ is an even number"`, why: r`These agree with each other. In fact the second was deduced from the first.` },
+        { text: r`"$p$ is an even number" and "$q$ is an even number"`, why: 'Two numbers can both be even. The trouble is that the top and bottom of a fraction in lowest terms cannot.' },
+        { text: r`"$p^2$ is an even number" and "$2$ is an even number"`, why: 'Nothing wrong with either of those. The clash came at the end, with "lowest terms".' },
       ],
       explain: r`
         The fraction was chosen in lowest terms, and then its top and bottom turned out to share

@@ -241,7 +241,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'The later accounts had changed about as much as ordinary memories, but people stayed very confident in them', correct: true },
+        { text: 'The details drift as in any memory, but the confidence stays', correct: true },
         { text: 'These memories stay accurate for life, as if photographed', why: 'They feel that way, which is where the name "flashbulb memory" comes from. Checked against what people wrote at the time, they are not.' },
         { text: 'People lose both the details and their confidence at the same rate', why: 'The details fade and change like those of any memory. The confidence and vividness are what stay.' },
       ],
@@ -361,7 +361,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'Memory is more than one system: a skill can be kept where events and facts are lost', correct: true },
+        { text: 'Skills and events are kept by different systems', correct: true },
         { text: 'His memory for events had quietly recovered', why: 'He said each day that he had never done the task before. The events were still lost; only the skill was kept.' },
         { text: 'Learning a skill needs no memory at all', why: 'Getting better from one day to the next means something was kept overnight. That is memory, though not memory of the practice sessions.' },
       ],

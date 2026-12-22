@@ -6,7 +6,7 @@ Start with a particular reader on a particular screen. What are they trying to w
 
 A common complaint about AI-assisted writing is that it sounds the same wherever you encounter it. Three habits make that particularly costly in a course. An introduction can promise a result before the learner has tried anything. An explanation can praise an answer the learner never gave. A summary can repeat the introduction when the learner needs a way to check their work. Each has the same practical test. Read it with the actual answer, current screen and next action in view.
 
-For a quick decision, go to the [rubric](#decision-rubric). For the review records, see [website pages](#website-review-for-1142) and [coverage by course](#coverage-by-course).
+For a quick decision, go to the [rubric](#decision-rubric). For the review records, see [the learner review](#learner-review-for-1200), [website pages](#website-review-for-1142) and [coverage by course](#coverage-by-course).
 
 ## What we can learn from readers
 
@@ -133,6 +133,89 @@ These are invented examples for reviewers.
 | An unusual joke that helps someone remember which quantity changes | Keep. | Distinctive language can carry the idea. |
 
 For each accepted edit, record the location, the cost, the supporting context, what improves and what must stay true. Compare the old and new versions in the app. Reconsider any change that needs an unrelated explanation or a weaker test to justify it.
+
+## Learner review for 1.20.0
+
+The baseline was [1.19.1](https://github.com/Domincog/learntopia/tree/v1.19.1), with 45 courses, 327 lessons and 5,454 steps. I asked three things of every screen. Could someone new to the subject follow it? Could they do the sum with a pencil and no calculator? Would answering teach them something?
+
+The readers were AI agents. One took each course as a newcomer would, answered each question before opening its key, and wrote down the step, what it cost the learner and a repair. A second reader checked the facts in 19 courses on health, money, business, the mind and the world against current sources. Another then compared every changed line with the original. They reported 938 findings. Nearly all led to a change, often smaller than the one proposed, and nine were dropped on a second look. In all, 281 lessons changed.
+
+### What got in the way
+
+| Reader cost | Repair | What stayed |
+| --- | --- | --- |
+| A sum needed long division, a root or a decimal power that few people can do on paper. | Numbers that come out evenly, the awkward value supplied, or a range accepted. A hint gives a route in steps. | The idea being tested and fresh numbers each time |
+| A question could be answered by copying the screen above it. | Ask about a new case, a person, a map or a drawing. | The teaching screen and the step’s place in review |
+| The right option stood out by its length or its careful wording. | Options of similar length. A wrong one states something people do believe. | A reason for each wrong choice |
+| A teaching screen carried several ideas, or a list that no later step used. | Cut what no question needs. Eight steps went because another screen did their job. | Names, sources and safety facts |
+| Feedback described a slip the learner had not made, or pointed at “the third explanation” after the order was shuffled. | Name the slip that leads to that answer, or quote the option. | Scoring, second attempts and hints |
+| A figure was out of date, or a debated claim was told as settled. | Correct the figure, name the source and year, and say what is in doubt. | Findings that have held up |
+| Health advice left out a danger sign, or who the advice does not suit. | Put the sign, the limit and what to do on the same screen. | Crisis lines and the order of the emergency steps |
+| Names on a map or chart covered each other on a phone. | A closer map, a shorter label, or a name beside the thing it names. | Zoom, keyboard use and the text description |
+
+### What stayed
+
+- Lesson names and step ids are the same, so progress and review schedules carry over. A lesson left half-way resumes at the first unanswered step.
+- The screens on botulism, severe allergy, choking and crisis support are still long. Someone may need any line of them on its own.
+- *Price, Margin and Markup* and *Money to Grow* are lighter and still among the heaviest lessons. Twenty-two lessons have 19 or 20 steps, above the usual limit of 18. They include all eight in *Around the World*.
+
+### What still needs checking
+
+- Nobody has watched a learner use these versions. Whether they are easier to follow or better remembered is unverified.
+- The crisis screen in *Sleep, Stress and Mental Health* gained a sentence about putting anything dangerous out of reach. The telephone numbers were read again on each service’s own page. The specialist review of the earlier wording did not cover the new sentence.
+- Some facts will date: the European Commission’s fine in *Built to Keep You Scrolling*, which is due to be appealed, the 2026 disruption in the Strait of Hormuz, the United States’ exits from the World Health Organization and the Paris Agreement, and Canada’s two sets of drinking limits.
+
+### Changes by course
+
+The step count includes the two that were added. The last column names the main change. It is not the full list.
+
+| Course | Lessons changed | Steps | Main change |
+| --- | ---: | ---: | --- |
+| Welcome to Learntopia | 2 of 2 | 5 | One plain question about sync instead of a four-part order |
+| How to Learn Anything | 6 of 8 | 10 | Percentages for paper; questions that apply the idea to a new case |
+| Number Sense | 7 of 10 | 22 | A route by hand for every percentage, best-buy and unit question |
+| Algebra Foundations | 7 of 9 | 7 | The ball question no longer accepts a wrong method |
+| Geometry: Shape & Space | 3 of 6 | 14 | Whole diagonals, circles in tens, pizzas compared by radius × radius |
+| Algebra II: Functions & Growth | 3 of 7 | 6 | The balcony throw, quadratic formula and logarithms by hand |
+| Trigonometry: Circles & Waves | 5 of 6 | 17 | Triangle laws with easy table values; hearing-test tones instead of notes |
+| Calculus in Pictures | 5 of 7 | 7 | The fence lesson no longer gives away its answer |
+| Calculus II: The Toolkit | 6 of 6 | 7 | Definite integrals and series estimates by hand |
+| Probability & Chance | 8 of 8 | 12 | Whole percentages; waiting times as fractions |
+| Probability II: Random Variables | 6 of 6 | 20 | Smaller products; a plainer central limit theorem |
+| The Secret Life of Numbers | 4 of 7 | 13 | RSA by multiplying and reducing; the size of prime hunts told as time |
+| Linear Algebra: Vectors & Matrices | 3 of 6 | 5 | Smaller products; what the matrices are used for |
+| Logic & Deduction | 2 of 6 | 3 | Both conditions of the truth-teller puzzle spelled out |
+| Proofs: How to Be Certain | 4 of 6 | 8 | Triangular numbers with easy square roots; clearer directions |
+| Aptitude & Cognitive Tests | 18 of 20 | 38 | Shorter shortcut screens; drawn cube nets; one table for if-then rules |
+| Thinking in Code | 3 of 7 | 4 | Real code in the error question; how to get Python outside the site |
+| Algorithms | 5 of 6 | 6 | Plainer Big O; route questions ask about steps and distance together |
+| Python II: Building Programs | 3 of 6 | 11 | The tracer runs the repaired program |
+| Algorithms II: Clever Strategies | 5 of 6 | 11 | Clearer Dijkstra, hashing and P versus NP |
+| Physics: Motion & Forces | 5 of 6 | 20 | Two short teaching screens before the reversing cart and the return trip |
+| Physics II: Orbits & Waves | 5 of 6 | 14 | Hints that show how to divide by a decimal |
+| Data & Statistics | 5 of 6 | 11 | Five values instead of seven; a plainer standard deviation |
+| Statistical Inference | 6 of 6 | 11 | Poll margins by square roots of round numbers; powers supplied |
+| How AI Learns | 6 of 6 | 14 | Whole or one-decimal sums; how chatbots are trained further |
+| Inside Neural Networks | 6 of 6 | 12 | One-decimal sums; feedback that names the actual slip |
+| The World at a Glance | 7 of 7 | 36 | River, desert and border maps that a phone can show |
+| First Worlds: To 500 CE | 7 of 7 | 34 | Debated claims named as debated; rivers named beside their courses |
+| Crossroads: 500 to 1500 | 7 of 7 | 37 | The trade in enslaved people told on the Silk Roads; scenes in place of recall |
+| One World: 1450 to 1800 | 6 of 6 | 14 | Abolition dates, disease origins and banknotes corrected |
+| The Modern World: 1750 to Today | 7 of 7 | 34 | One-sided claims corrected; events of 2026 dated |
+| Around the World: Places and Cultures | 8 of 8 | 51 | Countries left out before now placed; faiths and music worked out from clues |
+| The Body I: Fuel, Air and Blood | 7 of 7 | 38 | Blood and kidney sums by counting; thirst and transplants corrected |
+| The Body II: Control, Defence and Movement | 7 of 7 | 28 | Danger signs for stroke, sight and low glucose; contraception figures |
+| Food and Nutrition | 8 of 8 | 44 | Fibre and trial evidence corrected; labels compared by a rough count |
+| Food Science: Why Food Keeps, Spoils and Changes | 9 of 10 | 42 | Label sums in steps of 5%; garlic oil, *Listeria* and anaphylaxis advice |
+| Movement and Fitness | 5 of 6 | 22 | Whole heart-rate sums; more back-pain danger signs |
+| Sleep, Stress and Mental Health | 7 of 7 | 25 | The lie-in puzzle corrected; stopping medicines safely; crisis advice |
+| Staying Well: Prevention and Everyday Medicine | 8 of 8 | 45 | BMI and risk sums by hand; withdrawal, vaccine and screening facts |
+| First Aid: When Minutes Matter | 6 of 6 | 30 | Check breathing after a seizure; markers that no longer show the answer |
+| Psychology: How Minds Work | 8 of 8 | 39 | Weaker claims where studies failed to repeat; new cases to judge |
+| Habits and Motivation: The Science of Follow-Through | 8 of 8 | 46 | If-then plans, defaults and willpower toned down to the evidence |
+| Acceptance and Commitment Therapy: Skills for a Flexible Mind | 9 of 9 | 34 | Shorter exercises; the cautious review of the evidence told beside the others |
+| Money: Financial Literacy for Real Life | 10 of 10 | 41 | Loan, rate and pay-rise sums on paper; debt and scam advice |
+| Starting a Small Business: Customers, Costs and Cash | 9 of 10 | 42 | Lighter screens; tax on sales and record keeping corrected |
 
 ## Website review for 1.14.2
 

@@ -299,7 +299,7 @@ export default {
             **What does research say about that kind of first explanation?**
           `,
           options: [
-            { text: 'We tend to overrate character and underrate the situation when explaining what other people do', correct: true },
+            { text: 'We tend to overrate character and underrate the situation', correct: true },
             { text: 'First impressions of character are usually right', why: 'Sometimes they are. But studies show a steady tilt: observers explain behaviour by personality even when they have been told the person had no choice.' },
             { text: 'We tend to blame the situation too much and let people off', why: 'That is closer to how we explain our own slips. For other people, the tilt goes the other way.' },
           ],

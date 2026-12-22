@@ -69,7 +69,7 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'The cowpox virus looks enough like the smallpox virus for the immune system\'s memory of one to recognise the other', correct: true },
+        { text: 'The two viruses are alike, so the memory of one recognises both', correct: true },
         { text: 'Cowpox stays in the blood and kills smallpox viruses when they arrive', why: 'The cowpox infection is cleared within weeks. What stays behind is the immune system\'s memory of it.' },
         { text: 'Cowpox uses up the cells that smallpox needs', why: 'The skin cells grow back. Protection lasts for years because memory cells stand ready, as you saw in *The Body II*.' },
         { text: 'Catching any mild illness makes the body stronger in general', why: 'Immune memory is specific. Cowpox protects against smallpox because the two viruses are close relatives, and it does nothing against measles or flu.' },
@@ -360,12 +360,12 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'Antibodies passed on from the mother would neutralise the weakened virus before the baby\'s own immune system could learn from it', correct: true },
+        { text: 'The mother\'s antibodies would stop the vaccine virus too early', correct: true },
         { text: 'A newborn cannot catch measles', why: 'Newborns can, and measles is most dangerous in the very young. For the first months they rely on their mother\'s antibodies and on the immunity of the people around them.' },
         { text: 'A baby\'s immune system does not work at all in the first year', why: 'It works from birth: several other vaccines are given in the first weeks and months. The timing of each one is set by evidence on when it works best.' },
       ],
       explain: `
-        The vaccine is timed for when the mother's antibodies have gone, and until then the baby depends on herd immunity.
+        The mother's antibodies would clear the weakened virus before the baby's own immune system could learn from it. So the vaccine is timed for when they have gone, and until then the baby depends on herd immunity.
 
         Other timings have their own reasons. Several doses build a stronger and longer memory. Tetanus protection fades, so boosters are offered. Flu viruses change, so the flu vaccine is updated every year. A pharmacist, nurse or doctor can tell you what is recommended where you live.
       `,
