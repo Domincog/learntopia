@@ -17,7 +17,7 @@
 /* ------------------------------------------------------------------------------ care */
 
 // docs/HEALTH.md and the course brief: this note, word for word, on the first or second step of lesson 1.
-export const NOTE = '> **A note before we start.** This course is general education about how motivation and habits work in most people. Long-lasting difficulty getting started, concentrating or feeling any interest can be part of a health condition such as depression or ADHD, which are common and treatable. If that sounds familiar, a doctor or mental health professional is the right person to talk to, and nothing here replaces them.';
+export const NOTE = '> **A note before we start.** This course is general education. Long-lasting difficulty getting started, concentrating or feeling any interest can be part of a treatable health condition, such as depression or ADHD. If that sounds familiar, the right person to talk to is a doctor or mental health professional, and nothing here replaces them.';
 
 // The plain line that goes wherever a lesson touches smoking, alcohol, drugs, gambling or eating problems.
 export const DEPENDENCE = 'Dependence on nicotine, alcohol, other drugs or gambling is a health condition, not a habit problem to be fixed from a lesson. Effective help exists, and a doctor is the place to start.';
@@ -29,7 +29,7 @@ export const STUDIES = {
     authors: 'Piers Steel', cite: 'Steel, 2007', year: 2007,
     source: 'The nature of procrastination: a meta-analytic and theoretical review of quintessential self-regulatory failure. Psychological Bulletin 133(1), 65–94.',
     sample: 'A review that pools 691 correlations from earlier studies. Its prevalence figures are quoted from older surveys, mostly of North American students.',
-    finding: 'Defines procrastination as voluntarily delaying an intended course of action despite expecting to be worse off for the delay. Strong, consistent predictors: an unpleasant task, a reward or deadline that is far off, low confidence of doing the task well, impulsiveness. Procrastinators intend to work as hard as anyone else (8 studies, almost no link between procrastination and intended work).',
+    finding: 'Defines procrastination as voluntarily delaying an intended course of action despite expecting to be worse off for the delay. Strong, consistent predictors: an unpleasant task, a reward or deadline that is far off, low confidence of doing the task well, impulsiveness, poor organisation. Procrastinators intend to work as hard as anyone else (8 studies, almost no link between procrastination and intended work).',
     status: 'A review, not one experiment. The prevalence figures are self-reports from older surveys and differ with the definition used.',
     checked: '[P] author\'s postprint: prevalence paragraph, definition, abstract, section on the intention-action gap',
   },
@@ -190,6 +190,14 @@ export const STUDIES = {
     status: 'One study with self-report, at one university.',
     checked: '[P] full text (the author\'s university page)',
   },
+  quinn2010: {
+    authors: 'Jeffrey Quinn, Anthony Pascoe, Wendy Wood and David Neal', cite: 'Quinn and colleagues, 2010', year: 2010,
+    source: 'Can\'t control yourself? Monitor those bad habits. Personality and Social Psychology Bulletin 36(4), 499–511.',
+    sample: 'Two diary studies, in which people noted how they tried to hold back an unwanted action, and one laboratory experiment.',
+    finding: 'Of the ways people used in the moment against strong habits, only watching for slips and thinking "don\'t do it" helped. It worked by holding the action back, and it left the habit itself as strong as before.',
+    status: 'One research group; the diaries are the participants\' own reports. It compares what people do once the habit is triggered, not a change of setting made beforehand.',
+    checked: '[P] full text (an author\'s page)',
+  },
   johnson2003: {
     authors: 'Eric Johnson and Daniel Goldstein', cite: 'Johnson and Goldstein, 2003', year: 2003,
     source: 'Do defaults save lives? Science 302, 1338–1339.',
@@ -197,6 +205,14 @@ export const STUDIES = {
     finding: 'In four countries where people must sign up to be organ donors, 4% to 28% were registered as willing. In seven where people are donors unless they sign out, 86% to nearly 100% were. In the experiment, 42% agreed when they had to opt in and 82% when they had to opt out. Actual donations were estimated to be about 16% higher in opt-out countries.',
     status: 'Register figures from around the year 2000. Being on a register is not the same as donating: the paper\'s own estimate of the gain in actual donations is far smaller than the gap between the registers.',
     checked: '[P] full text (an author\'s page)',
+  },
+  dallacker2024: {
+    authors: 'Mattea Dallacker, Ludwig Appelius, Andreas Brandmaier, Ana Morais and Ralph Hertwig', cite: 'Dallacker and colleagues, 2024', year: 2024,
+    source: 'Opt-out defaults do not increase organ donation rates. Public Health 236, 436–440.',
+    sample: 'Yearly rates of donation after death in five countries that changed from opt-in to opt-out: Argentina, Chile, Sweden, Uruguay and Wales.',
+    finding: 'The change of rule was not followed by a rise in donation rates in any of the five.',
+    status: 'Only five of the countries that switched had long enough records. Older comparisons between countries do find somewhat higher donation under opt-out, so the question is still argued about. A 24-country comparison over time (PNAS Nexus, 2025) also found no clear rise.',
+    checked: '[R] the Max Planck Society\'s account of the paper, with its full citation',
   },
   madrian2001: {
     authors: 'Brigitte Madrian and Dennis Shea', cite: 'Madrian and Shea, 2001', year: 2001,
@@ -206,6 +222,14 @@ export const STUDIES = {
     status: 'One company; the result was repeated at other companies by Choi, Laibson, Madrian and Metrick.',
     checked: '[P] NBER abstract; [R] the size of the rise as quoted in Choi, Laibson, Madrian and Metrick (NBER working paper 8651)',
     leftOut: 'The exact before and after percentages (37% and 86% in most accounts; not confirmed from the paper, so given as a rise of "about 48 in every 100, to more than 8 in 10").',
+  },
+  choi2024: {
+    authors: 'James Choi, David Laibson, Jordan Cammarota, Richard Lombardo and John Beshears', cite: 'Choi and colleagues, 2024', year: 2024,
+    source: 'Smaller than we thought? The effect of automatic savings policies. NBER working paper 32828.',
+    sample: 'Nine company pension plans in the United States that introduced automatic enrolment or automatic increases.',
+    finding: 'Automatic enrolment greatly raised the share of staff who joined, but in the long run it raised saving by only about 0.6% of income, partly because people leave their jobs and take the money out.',
+    status: 'A working paper by researchers who earlier reported the large jump in joining.',
+    checked: '[P] full text (version of December 2024)',
   },
   mertens2022: {
     authors: 'Stephanie Mertens, Mario Herberz, Ulf Hahnel and Tobias Brosch', cite: 'Mertens and colleagues, 2022', year: 2022,
@@ -228,25 +252,24 @@ export const STUDIES = {
     source: 'Implementation intentions and goal achievement: a meta-analysis of effects and processes. Advances in Experimental Social Psychology 38, 69–119.',
     sample: '94 studies with more than 8,000 participants.',
     finding: 'People who made an if-then plan reached their goal more often than people who only held the goal: a medium to large average effect.',
-    status: 'Many of the studies were short and used students. A later review by the same group (Sheeran, Listrom and Gollwitzer, 2024: 642 tests) reports effects from small to medium-to-large, depending on what was measured. Publication bias has not been ruled out.',
+    status: 'Many of the studies were short and used students. A later review by the same group (Sheeran, Listrom and Gollwitzer, 2024: 642 tests) found a smaller average effect and substantial publication bias, and a small effect after a correction.',
     checked: '[P] published abstract; [R] the US National Cancer Institute\'s page on implementation intentions; a later chapter by the authors for the number of participants',
   },
   sheeran2024: {
     authors: 'Paschal Sheeran, Olivia Listrom and Peter Gollwitzer', cite: 'Sheeran, Listrom and Gollwitzer, 2024', year: 2024,
     source: 'The when and how of planning: meta-analysis of the scope and components of implementation intentions in 642 tests. European Review of Social Psychology.',
     sample: '642 tests of if-then plans.',
-    finding: 'Effects between small and medium-to-large, depending on the outcome, the people and how the plan was made.',
-    status: 'A review by the originators\' group.',
-    checked: '[P] published abstract as quoted in search results',
+    finding: 'An average effect of d = 0.36, smaller than the 0.65 of the 2006 review, with substantial publication bias. One correction (trim and fill) left 0.35, a stricter one (robust Bayesian) left 0.15, which the authors call robust but small. Effects differed widely between outcomes.',
+    status: 'A review by the originators\' group, who themselves advise caution because of the publication bias.',
+    checked: '[P] full text (University of Konstanz repository)',
   },
-  milne2002: {
-    authors: 'Sarah Milne, Sheina Orbell and Paschal Sheeran', cite: 'Milne, Orbell and Sheeran, 2002', year: 2002,
-    source: 'Combining motivational and volitional interventions to promote exercise participation: protection motivation theory and implementation intentions. British Journal of Health Psychology 7(2), 163–184.',
-    sample: '248 students, put by chance into three groups and followed for two weeks.',
-    finding: 'Reading about the benefits of exercise raised the intention to exercise but not exercise itself. Adding a written plan of when and where to exercise had a large effect on what people then did.',
-    status: 'One short study with students; exercise was self-reported.',
-    checked: '[P] published abstract (University of Essex repository)',
-    leftOut: 'The much-quoted percentages for the three groups (not confirmed from the paper).',
+  carrera2018: {
+    authors: 'Mariana Carrera, Heather Royer, Mark Stehr, Justin Sydnor and Dmitry Taubinsky', cite: 'Carrera and colleagues, 2018', year: 2018,
+    source: 'The limits of simple implementation intentions: evidence from a field experiment on making plans to exercise. Journal of Health Economics 62, 95–104.',
+    sample: '877 members of a gym in the United States, put by chance into two groups. Visits were taken from the gym\'s own records for two weeks.',
+    finding: 'Members who chose the days and times of their visits in advance went no more often than members who did not.',
+    status: 'One large, precise experiment. The plan was a schedule, not an if-then sentence tied to a cue.',
+    checked: '[P] full text (an author\'s page)',
   },
 };
 
@@ -293,8 +316,10 @@ export const FACTS = {
   pensionRisePoints: 48,
   // mertens2022, maier2022
   nudgeStudies: 200,
-  // gollwitzer2006, sheeran2024, milne2002
-  ifThenStudies: 94, ifThenPeople: 8000, ifThenLaterTests: 642, milnePeople: 248,
+  // gollwitzer2006, sheeran2024
+  ifThenStudies: 94, ifThenPeople: 8000, ifThenLaterTests: 642,
+  // carrera2018
+  gymPlanners: 877,
 };
 
 /* --------------------------------------------------------------------------- wording */
@@ -324,21 +349,22 @@ export const CASE_BUCKETS = ['Procrastination', 'Not procrastination'];
 // deadline is far away, and tasks the person doubts they can do well.
 export const TASK_SETS = [
   { who: 'Dana', risky: 'Writing the first page of a report she finds dull and is not sure she can do well, due in six weeks',
-    others: ['Answering a friend who is waiting to hear about Saturday', 'Paying a bill online that is due today and takes two minutes'] },
+    others: ['Answering a friend who is waiting to hear about Saturday', 'Ringing the gym to cancel before it renews tonight, a call she dislikes'] },
   { who: 'Kofi', risky: 'Starting a long funding application he dreads, with a deadline three months away',
-    others: ['Watering the plants, which he enjoys and which takes five minutes', 'Signing a form his colleague is standing waiting for'] },
+    others: ['Watering the plants, which he enjoys and which takes five minutes', 'Taking out the smelly bins before the lorry comes this evening'] },
   { who: 'Mei', risky: 'Revising a subject she finds boring and feels bad at, for an exam two months off',
-    others: ['Returning a library book on her way past the library today', 'Choosing a film for tonight with her flatmate'] },
+    others: ['Ringing the landlord about the rent before his office closes today, a call she dislikes', 'Choosing a film for tonight with her flatmate'] },
   { who: 'Ravi', risky: 'Sorting a year of unpleasant paperwork for a tax return that is due in four months',
-    others: ['Collecting a parcel he has been looking forward to', 'Sending the short reply his manager asked for by noon'] },
+    others: ['Collecting a parcel he has been looking forward to', 'Sending the awkward short reply his manager asked for by noon'] },
 ];
 
-// The four words about evidence that the whole course leans on.
+// The four words about evidence that the whole course leans on, each as a part of one small test: does a text
+// message bring library books back on time?
 export const EVIDENCE_TERMS = [
-  ['Experiment', 'The researcher changes one thing on purpose and measures what follows'],
-  ['Random assignment', 'Chance, such as a coin toss, decides who goes into which group'],
-  ['Control group', 'People who are measured in the same way but do not get the change'],
-  ['Replication', 'The study is run again, ideally by other people, to see whether the result holds'],
+  ['Experiment', 'The library sends some members a message and measures how many books come back late'],
+  ['Random assignment', 'A coin toss decides which members get the message'],
+  ['Control group', 'The members who get no message, and whose late books are counted in the same way'],
+  ['Replication', 'The next year, another library carries out the whole test again'],
 ];
 
 /* -------------------------------------------------------------------- 2 · now against later */
@@ -379,19 +405,15 @@ export const STRUCTURES = [
 ];
 export const STRUCTURE_BUCKETS = ['Effort now, benefit later', 'Pleasure now, cost later'];
 
-// One choice that shows present bias, and choices that do not.
-export const BIASED = [
-  'Planning the week on Sunday, Hugo puts a run in for Wednesday at 7 am. On Wednesday at 7 am he decides to go "next week instead".',
-  'Ordering library books for next month, Nadia picks a classic she has long meant to read. Choosing something for tonight, she picks up a gossip magazine again.',
-  'Asked in the morning, Theo wants to spend the evening on his coursework. At 8 pm he chooses the sofa.',
-  'In January, Bea agrees to save \\$50 from her March wages. When the March wages arrive, she spends the \\$50 on a night out.',
-];
-export const UNBIASED = [
-  { text: 'Maya compares two phone contracts and takes the one that costs less over two years.', why: 'Maya is weighing the long run, the opposite of giving extra weight to right now.' },
-  { text: 'Omar skips his run because he has sprained his ankle.', why: 'Omar has a reason that has nothing to do with now against later.' },
-  { text: 'Lucia prefers tea to coffee at any time of day.', why: 'This is a steady taste. Nothing changes as the moment comes closer.' },
-  { text: 'Ben has set aside part of his pay every month for years.', why: 'Ben keeps choosing the later benefit, month after month.' },
-  { text: 'Ingrid planned a quiet evening and has a quiet evening.', why: 'Ingrid does what she planned. Present bias shows when the plan made for later is dropped once later has become now.' },
+// People who set up a choice for others and would like more of them to end up with the option that is better in
+// the long run. In each, the easy option is the one that pulls when the moment comes.
+export const CHOICE_SETTERS = [
+  'A canteen wants more people to eat fruit with their lunch.',
+  'A film club wants its members to watch more of the serious films they say they mean to see.',
+  'A walking club wants more of its members to take the long route they say they would like to walk.',
+  'A company wants more of its staff to put part of their yearly bonus into savings, as many say they mean to.',
+  'A library wants its reading group to choose more of the long classics they say they have always meant to read.',
+  'A music school wants more of its pupils to play the harder piece they say they would like to learn.',
 ];
 
 // Commitment devices: a choice made now that binds or prices the later choice. None of them stakes money on failing.
@@ -477,8 +499,8 @@ export function donorChart() {
     type: 'svg', viewBox: '0 0 360 274', maxWidth: 440,
     content: `<text class="fig-label" x="${x0}" y="20">You must sign up to be a donor</text>` +
       `<text class="fig-label" x="${x0}" y="${secondHead}">You are a donor unless you sign out</text>${bars}`,
-    alt: `A bar chart of the share of people registered as willing organ donors in eleven European countries around the year 2000. In the four countries where people must sign up, the bars are short: ${FACTS.donorOptIn.map(([n, v]) => `${n} ${Math.round(v)}%`).join(', ')}. In the seven countries where people are donors unless they sign out, the bars are nearly full: ${FACTS.donorOptOut.map(([n, v]) => `${n} ${v >= 99 ? 'over 99' : Math.round(v)}%`).join(', ')}.`,
-    caption: 'Share of people on record as willing donors. Data: Johnson and Goldstein, 2003.',
+    alt: `A bar chart of the share of people counted as organ donors in eleven European countries around the year 2000. In the four countries where people must sign up, the bars are short: ${FACTS.donorOptIn.map(([n, v]) => `${n} ${Math.round(v)}%`).join(', ')}. In the seven countries where people are donors unless they sign out, the bars are nearly full: ${FACTS.donorOptOut.map(([n, v]) => `${n} ${v >= 99 ? 'over 99' : Math.round(v)}%`).join(', ')}.`,
+    caption: 'Share of people counted as organ donors. Data: Johnson and Goldstein, 2003.',
   };
 }
 
@@ -509,20 +531,20 @@ export const PLANS = [
   { text: 'If I feel motivated, then I will tidy one shelf of my desk.', fault: 'cue' },
   { text: 'When I get round to it, I will read two pages.', fault: 'cue' },
   { text: 'When I put my cup down after breakfast, I will get fit.', fault: 'action' },
-  { text: 'When I close the front door behind me in the evening, I will learn the whole piano piece.', fault: 'action' },
-  { text: 'When my alarm rings at seven, I will sort out my entire flat.', fault: 'action' },
+  { text: 'When I sit down at the piano after dinner, I will learn the whole piece.', fault: 'action' },
+  { text: 'When I put my breakfast plate in the sink, I will sort out my entire flat.', fault: 'action' },
   { text: 'When I sit down on the morning train, I will practise the piano for five minutes.', fault: 'place' },
   { text: 'When I step into the shower, I will write three lines in my notebook.', fault: 'place' },
   { text: 'When I hang up my coat after work, I will play one scale on the piano in the hall.', fault: 'none' },
   { text: 'When I pour my glass of water at breakfast, I will read one page of the book on the table.', fault: 'none' },
 ];
 
-// Versions of one intention, from the smallest first step to the largest.
-export const STEP_SIZES = [
-  'Sit down at the piano and play one scale',
-  'Play for five minutes',
-  'Practise for half an hour',
-  'Practise for an hour and learn a whole new piece',
+// Four plans for one evening, from the easiest to start on to the hardest: first the friction grows, then the action.
+export const EVENING_PLANS = [
+  'Sketchbook open on the table, with a pencil beside it: sit down and draw one small thing',
+  'Sketchbook in the table drawer: take it out, find a pencil, then draw one small thing',
+  'Sketchbook in a box on top of the wardrobe: fetch a chair, lift the box down, find a pencil, then draw one small thing',
+  'Sketchbook in a box on top of the wardrobe: fetch a chair, lift the box down, find a pencil, then draw for an hour',
 ];
 
 /* ------------------------------------------------------------------------ small diagrams */

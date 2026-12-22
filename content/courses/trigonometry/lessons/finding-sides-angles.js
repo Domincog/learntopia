@@ -158,7 +158,7 @@ function sideQuestion(rng, stories, divide) {
       wrong: divide ? wholeSlips(slips) : slips.map(([v, why]) => [roundTo(v, 1), why]),
       hints: [
         `Seen from the ${angle}° angle, the ${num(size)} m is the ${SIDE[story.known]} and the unknown is the ${SIDE[story.want]}. Which ratio uses exactly those two?`,
-        r`$${TEX[fn]} ${angle}^\circ = \dfrac{${top}}{${bottom}}$, and $${TEX[fn]} ${angle}^\circ \approx ${fixed(value, places)}$.${divide ? r` Multiply top and bottom by 10: $\dfrac{${num(size)}}{${fixed(value, places)}}$ is the same as $${byHand}$.` : ''}`,
+        r`$${TEX[fn]} ${angle}^\circ = \dfrac{${top}}{${bottom}}$, and $${TEX[fn]} ${angle}^\circ \approx ${fixed(value, places)}$.${divide ? r` So the unknown is about $\dfrac{${num(size)}}{${fixed(value, places)}}$. Multiply top and bottom by 10: that is the same as $${byHand}$.` : ''}`,
       ],
       explain: divide
         ? r`${setUp}: $${TEX[fn]} ${angle}^\circ = \dfrac{${top}}{${bottom}}$. Multiply both sides by the unknown, then divide by $${TEX[fn]} ${angle}^\circ$: $\;? \approx \dfrac{${num(size)}}{${fixed(value, places)}}$, which is the same as $${byHand} = ${key.display}$ m.`

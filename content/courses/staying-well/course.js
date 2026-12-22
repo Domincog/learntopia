@@ -36,7 +36,7 @@ export default {
       title: 'Looking after yourself',
       lessons: [
         { id: 'everyday-care', title: 'Teeth, Skin, Eyes and Ears', summary: 'Small daily habits that protect the parts of you that do not grow back.', minutes: 17 },
-        { id: 'know-your-numbers', title: 'Know Your Numbers', summary: 'Blood pressure, cholesterol, blood sugar and waist: what they measure and what they predict.', minutes: 18 },
+        { id: 'know-your-numbers', title: 'Know Your Numbers', summary: 'Blood pressure, cholesterol, blood sugar and BMI: what they measure and what they predict.', minutes: 18 },
         { id: 'screening', title: 'Catching Things Early', summary: 'What cancer is, how screening finds it, and why a positive test does not always mean disease.', minutes: 19 },
       ],
     },

@@ -5,11 +5,11 @@
 import { PLACES, pic, marker, at, inOrder, timelineEvents, whichFirst, markerQuiz, pinCheck } from '../helpers.js';
 
 const CHOKEPOINTS = [
-  { id: 'suezCanal', clue: 'the Suez Canal, the short cut between Europe and Asia', where: 'the narrow neck of land where Africa meets Asia', more: 'Opened in 1869, it carries roughly a tenth of the world\'s sea trade. When one giant container ship ran aground in it in 2021, hundreds of ships queued for six days.' },
+  { id: 'suezCanal', clue: 'the Suez Canal, the short cut between Europe and Asia that saves sailing round Africa', where: 'the narrow neck of land where Africa meets Asia', more: 'Opened in 1869, it carries roughly a tenth of the world\'s sea trade. When one giant container ship ran aground in it in 2021, hundreds of ships queued for six days.' },
   { id: 'panamaCanal', clue: 'the Panama Canal, the short cut between the Atlantic and the Pacific', where: 'the narrowest part of the Americas', more: 'Opened in 1914, it saves ships a voyage of about 13,000 km round South America.' },
   { id: 'malacca', clue: 'the Strait of Malacca, the main sea lane between the Indian Ocean and East Asia', where: 'the gap between the Malay Peninsula and the island of Sumatra', more: 'Monsoon traders sailed it 2,000 years ago, as you saw in *Crossroads*. It is now one of the busiest shipping lanes on Earth.' },
   { id: 'gibraltar', clue: 'the Strait of Gibraltar, the gateway between the Atlantic and the Mediterranean', where: 'the gap between Spain and Morocco', more: 'At its narrowest it is only 14 km wide. Every ship from the Suez Canal to northern Europe passes through it.' },
-  { id: 'goodHope', clue: 'the Cape of Good Hope, the long way round between Europe and Asia', where: 'the southern tip of Africa', more: 'Portuguese ships first rounded it in 1488. Ships still go this way when the Suez route is closed or unsafe.' },
+  { id: 'hormuz', clue: 'the Strait of Hormuz, the only way out of the Persian Gulf by sea', where: 'the narrow gap between Iran and Oman', more: 'In 2025 about a quarter of all the oil shipped by sea passed through it. In 2026 war cut the traffic to a fraction.' },
 ];
 
 const capFirst = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -32,8 +32,8 @@ export default {
       mode: 'predict',
       title: 'Better or worse?',
       text: `
-        "Extreme poverty" means living on less than about three dollars a day: not enough for
-        secure food, shelter and clean water.
+        "Extreme poverty" means living each day on less than about three dollars would buy in the
+        United States: not enough for secure food, shelter and clean water.
 
         **Since 1990, what has happened to the share of the world's people who live like that?**
       `,
@@ -47,7 +47,8 @@ export default {
       explain: `
         It has fallen from **more than a third** of humanity in 1990 to about **a tenth** in the
         2020s, although the world gained almost three billion people in the same years. Most
-        people guess the opposite.
+        people guess the opposite. But since about 2020 the fall has stalled, and most of the
+        very poor now live in Africa south of the Sahara.
 
         This last lesson asks **what has changed faster since 1950 than in all of history
         before, and what that speed costs**.
@@ -194,7 +195,7 @@ export default {
       gen: (rng) => markerQuiz(rng, {
         items: CHOKEPOINTS,
         lead: 'The world\'s shipping squeezes through a few narrow passages.',
-        alt: 'A world map with five lettered markers: one in Central America, one between Spain and Morocco, one at the north-east corner of Africa, one at the southern tip of Africa and one beside the Malay Peninsula.',
+        alt: 'A world map with five lettered markers: one in Central America, one between Spain and Morocco, one at the north-east corner of Africa, one at the mouth of the Persian Gulf and one beside the Malay Peninsula.',
       }),
     },
     {
@@ -203,11 +204,10 @@ export default {
       tone: 'sober',
       title: 'The workshop moves east',
       text: `
-        In 1978 China was one of the poorest countries on Earth. Under Mao Zedong it had lived
-        through the famine of the Great Leap Forward (1959 to 1961), in which tens of millions
-        died, and the turmoil of the Cultural Revolution. His successors now began to open farms
-        and factories to markets and foreign trade. Their first experimental zone was a small border
-        town on the **south coast**, at the mouth of the Pearl River, right beside Hong Kong.
+        In 1978 China was one of the poorest countries on Earth. Under Mao Zedong tens of
+        millions had died in the famine of the Great Leap Forward (1959 to 1961). His successors
+        now began to open farms and factories to markets and foreign trade. Their first
+        experimental zone was a small border town on the **south coast**, right beside Hong Kong.
 
         **Place the pin on that town, Shenzhen.** Anywhere within 400 km counts.
       `,
@@ -239,7 +239,8 @@ export default {
         **globalisation**. People argue about it, with facts on both sides.
 
         - Poverty fell fastest in countries that joined world trade, above all in East Asia.
-        - Many factory jobs left the older industrial regions of Europe and North America.
+        - Many factory jobs left the older industrial regions of Europe and North America. Some
+          went to cheaper countries; machines replaced others.
         - The gains were very uneven: large for many Asian workers and for the wealthy
           everywhere, small or negative for many workers in older industrial towns. The gap
           between the world's richest and poorest people is still very wide.
@@ -290,7 +291,7 @@ export default {
         xFormat: (v) => String(Math.round(v)), yFormat: (v) => String(Math.round(v)),
         segments: CO2.slice(1).map((p, i) => ({ from: CO2[i], to: p, color: 'red' })),
         hlines: [{ y: 280, color: 'gray', dashed: true }],
-        labels: [{ x: 1800, y: 268, text: 'level before 1750', color: 'gray' }, { x: 1950, y: 430, text: 'about 427 in 2025', color: 'red' }],
+        labels: [{ x: 1800, y: 268, text: 'level before 1750', color: 'gray' }, { x: 1925, y: 430, text: 'about 427 in 2025', color: 'red' }],
         alt: 'A line graph of carbon dioxide in the atmosphere from 1750 to 2025. The line starts near 280 parts per million, climbs slowly to about 311 by 1950, then bends sharply upwards to about 427 in 2025.',
       },
       columns: 1,
@@ -324,6 +325,9 @@ export default {
         - **Montreal Protocol**, 1987: phase out the chemicals that destroy the ozone layer.
           Every country joined, and the ozone layer is healing.
         - **Paris Agreement**, 2015: hold global warming well below 2 °C.
+
+        Countries can also walk out. In January 2026 the United States left both the World
+        Health Organization and the Paris Agreement.
       `,
       figure: {
         type: 'timeline', from: 1940, to: 2020, step: 10, showYears: true, mode: 'static',
@@ -341,13 +345,13 @@ export default {
       type: 'match',
       title: 'Which rule for which problem?',
       text: `
-        **Match each agreement with its aim.**
+        **Match each agreement with a case it was made for.**
       `,
       pairs: [
-        ['World Health Organization, 1948', 'Countries work together against disease'],
-        ['Treaty of Rome, 1957', 'Six European countries merge their markets'],
-        ['Montreal Protocol, 1987', 'Phase out the chemicals that destroy the ozone layer'],
-        ['Paris Agreement, 2015', 'Hold global warming well below 2 °C'],
+        ['World Health Organization, 1948', 'A new virus appears, and countries share what they know'],
+        ['Treaty of Rome, 1957', 'A French factory sells to Italy without paying tax at the border'],
+        ['Montreal Protocol, 1987', 'Fridge makers must give up a gas that harms the ozone layer'],
+        ['Paris Agreement, 2015', 'A government sets a target for burning less coal and oil'],
       ],
       explain: `
         The **Treaty of Rome** grew into the European Union, 27 countries in the mid-2020s, built
@@ -365,18 +369,13 @@ export default {
       type: 'info',
       title: 'Seventy years on one line',
       text: `
-        Put the lesson on one line.
+        Here is the lesson on one line. The grey dots come from earlier lessons, and most of the
+        others you have already met. Two are new.
 
-        - **1956**: the first container ship sails.
-        - **1968**: the crew of *Apollo 8* photograph the Earth from lunar orbit: "Earthrise".
-        - **1978**: China begins its market reforms.
-        - **1987** and **2015**: the Montreal Protocol and the Paris Agreement.
-        - **1989**: Tim Berners-Lee proposes the World Wide Web.
-        - **2007**: half of humanity lives in towns and cities.
-        - **2022**: 8 billion people.
-
-        Three dates from earlier lessons are on it in grey: the United Nations (1945), the
-        first people on the Moon (1969) and the opening of the Berlin Wall (1989).
+        - **1968**: the crew of *Apollo 8* photograph the Earth from lunar orbit, a picture
+          called "Earthrise".
+        - **1989**: Tim Berners-Lee proposes the World Wide Web, in the same year that the
+          Berlin Wall opens.
       `,
       figure: {
         type: 'timeline', from: 1940, to: 2030, step: 10, showYears: true, mode: 'static',

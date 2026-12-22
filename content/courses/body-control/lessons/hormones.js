@@ -501,5 +501,5 @@ export default {
     '**Type 1 diabetes**: no insulin is made. **Type 2**: cells respond weakly to it. Neither is anyone\'s fault, and both can be treated.',
     'Other glands work the same way: the pituitary and thyroid form a feedback loop that sets the body\'s pace.',
   ],
-  next: 'Next: the body is under constant attack by microbes. Meet the defence system that learns every enemy it has ever fought.',
+  next: 'Next: the body is under constant attack by microbes. Meet the defence system that learns from the enemies it has fought.',
 };

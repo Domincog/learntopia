@@ -6,7 +6,7 @@
 import { r, num } from '../../../kit.js';
 import { photo } from '../../../media.js';
 import { MEDIA } from '../../../media/staying-well/index.js';
-import { PEOPLE, NCD, HYPERTENSION, BP_GUIDELINES, UNITS, DIABETES, BMI_BANDS, bmi, RESTING_HR, RISK_MODEL } from '../helpers.js';
+import { PEOPLE, NCD, HYPERTENSION, BP_GUIDELINES, UNITS, DIABETES, LDL, BMI_BANDS, bmi, RESTING_HR, RISK_MODEL } from '../helpers.js';
 
 // The middle stage of atherosclerosis in a published illustration: an artery of the heart, enlarged and cut
 // open, narrowed by fatty plaque. The rings name the parts the teaching screen talks about.
@@ -57,13 +57,17 @@ const RISK = {
 const UNIT_CASES = [
   // [what, mmol/L, factor]
   ['cholesterol', 2, UNITS.cholesterol], ['cholesterol', 3, UNITS.cholesterol], ['cholesterol', 4, UNITS.cholesterol], ['cholesterol', 5, UNITS.cholesterol], ['cholesterol', 6, UNITS.cholesterol],
-  ['glucose', 4, UNITS.glucose], ['glucose', 5, UNITS.glucose], ['glucose', 6, UNITS.glucose], ['glucose', 7, UNITS.glucose], ['glucose', 10, UNITS.glucose],
+  ['glucose', 4, UNITS.glucose], ['glucose', 5, UNITS.glucose], ['glucose', 6, UNITS.glucose], ['glucose', 10, UNITS.glucose],
 ];
 const PLACES_MMOL = ['Canada', 'Britain', 'Australia', 'Sweden'];
 const PLACES_MGDL = ['the United States', 'Germany', 'Japan', 'Brazil'];
 
-// [height in metres, weight in kg]: example adults
-const BODIES = [[1.5, 54], [1.6, 64], [1.6, 77], [1.65, 60], [1.7, 65], [1.7, 78], [1.75, 70], [1.8, 81], [1.8, 68], [1.9, 90], [1.85, 80]];
+// [height in metres, its square, weight in kg]: example adults. The square is given on the screen, and rounded to a
+// number that divides the weight without a calculator.
+const BODIES = [
+  ...[60, 63, 66, 69, 72, 75, 78, 81, 84].map((kg) => [1.73, 3, kg]),
+  ...[50, 55, 60, 65, 70].map((kg) => [1.58, 2.5, kg]),
+];
 
 export default {
   id: 'know-your-numbers',
@@ -193,9 +197,9 @@ export default {
       type: 'info',
       title: 'What counts as high?',
       text: `
-        Risk rises steadily with pressure, with no sharp edge, so where to draw the line is a judgement. Expert bodies draw it in different places:
+        Risk rises steadily with pressure, with no sharp edge, so expert bodies draw the line in different places:
 
-        - **Europe**, and most of the world: **${BP_GUIDELINES.europe.highFrom.join('/')}** or above
+        - **Europe**, and most of the world: **${BP_GUIDELINES.europe.highFrom.join('/')}** or above in a clinic, or **${BP_GUIDELINES.europe.homeFrom.join('/')}** as an average at home, where readings tend to run lower
         - **United States**: **${BP_GUIDELINES.us.highFrom.join('/')}** or above
 
         All of them agree that around 120/80 or below is where arteries fare best, and that the higher the average, the more there is to gain from lowering it.
@@ -213,12 +217,14 @@ export default {
       text: `
         A blood test adds two more numbers. **LDL cholesterol** is the cholesterol that ends up in artery walls. **Blood glucose** is the sugar dissolved in the blood, usually measured after a night without food.
 
-        Laboratories report both in one of two units, depending on the country.
+        Laboratories use one of two units.
 
-        | | 1 mmol/L is about |
-        |---|---|
-        | LDL cholesterol | ${UNITS.cholesterol} mg/dL |
-        | Glucose | ${UNITS.glucose} mg/dL |
+        | | 1 mmol/L is about | A common guide |
+        |---|---|---|
+        | LDL cholesterol | ${UNITS.cholesterol} mg/dL | below ${LDL.bestMgDl} mg/dL (${LDL.bestMmol} mmol/L) is best; ${LDL.highMgDl} (${LDL.highMmol}) or more is high |
+        | Glucose (fasting) | ${UNITS.glucose} mg/dL | ${DIABETES.fastingMgDl} mg/dL (${DIABETES.fastingMmol} mmol/L) or more, on two tests, points to diabetes |
+
+        A doctor reads them together with everything else about a person.
 
         :::example Worked example: a glucose result of 8 mmol/L
         - To mg/dL, **multiply**: 8 × ${UNITS.glucose} = **${8 * UNITS.glucose} mg/dL**.
@@ -236,7 +242,7 @@ export default {
       gen: (rng) => {
         const [what, mmol, factor] = rng.pick(UNIT_CASES);
         const mgdl = mmol * factor;
-        const toMg = rng.bool(0.6);
+        const toMg = rng.bool(0.6) || (what === 'cholesterol' && mmol > 4);   // dividing by 39 stays short
         const who = rng.pick(PEOPLE);
         const intro = what === 'cholesterol'
           ? '**LDL cholesterol** is the cholesterol that ends up in artery walls: the lower, the better.'
@@ -252,7 +258,7 @@ export default {
           wrong: toMg
             ? [[Math.round((mmol / factor) * 1000) / 1000, `That divides by ${factor}. A value in mg/dL is the bigger number: multiply.`]]
             : [[mgdl * factor, `That multiplies by ${factor}. A value in mmol/L is the smaller number: divide.`]],
-          hints: [toMg ? `Each mmol/L is worth ${factor} mg/dL.` : `Every ${factor} mg/dL make 1 mmol/L.`],
+          hints: toMg ? [`Each mmol/L is worth ${factor} mg/dL.`] : [`Every ${factor} mg/dL make 1 mmol/L.`, `Count up in ${factor}s (${factor}, ${2 * factor} and so on) until you reach ${mgdl}. How many did you need?`],
           explain: toMg
             ? r`$${mmol} \times ${factor} = ${mgdl}$ mg/dL. The two numbers describe the same blood. ${what === 'glucose' ? `(For glucose, a fasting value of ${DIABETES.fastingMmol} mmol/L, which is ${DIABETES.fastingMgDl} mg/dL, or more on two occasions is one of the ways diabetes is diagnosed.)` : 'Which LDL level calls for treatment depends on a person\'s overall risk, so there is no single cut-off.'}`
             : r`$${mgdl} \div ${factor} = ${mmol}$ mmol/L. The two numbers describe the same blood. ${what === 'glucose' ? `(For glucose, a fasting value of ${DIABETES.fastingMgDl} mg/dL, which is ${DIABETES.fastingMmol} mmol/L, or more on two occasions is one of the ways diabetes is diagnosed.)` : 'Which LDL level calls for treatment depends on a person\'s overall risk, so there is no single cut-off.'}`,
@@ -289,25 +295,25 @@ export default {
       keyboard: 'full',
       title: 'A number for populations',
       gen: (rng) => {
-        const [height, weight] = rng.pick(BODIES);
-        const answer = Math.round(bmi(weight, height) * 10) / 10;
+        const [height, squared, weight] = rng.pick(BODIES);
+        const answer = Math.round(bmi(weight, height));
         return {
           text: r`
             The **body mass index (BMI)** compares weight with height: $\text{BMI} = \dfrac{\text{weight in kg}}{(\text{height in m})^2}$. The small raised 2 means *squared*: the height multiplied by itself. Then the weight is divided by the result.
 
-            Health agencies use it to track whole populations. A worked example, for a height of 2 m and a weight of 88 kg: 2 × 2 = 4, and 88 ÷ 4 = 22.
+            Health agencies use it to track whole populations. A worked example, for a height of 1.5 m and a weight of 45 kg: 1.5 × 1.5 = 2.25, and 45 ÷ 2.25 = 20.
 
-            An example adult is **${num(height)} m** tall and weighs **${weight} kg**. **What is this person's BMI?** Round to one decimal place.
+            An example adult is **${num(height)} m** tall and weighs **${weight} kg**. ${num(height)} × ${num(height)} is about ${num(squared)}. **What is this person's BMI, to the nearest whole number?**
           `,
           answer,
-          tolerance: 0.051,
+          tolerance: 0.3,
           wrong: [
             [Math.round((weight / height) * 10) / 10, 'That divides by the height once. Square the height first.'],
             [Math.round(weight / (height * 2) * 10) / 10, 'Squaring means multiplying the height by itself, not by 2.'],
           ],
-          hints: [r`First the height squared: $${num(height)} \times ${num(height)} = ${num(height * height, 4)}$.`, `Then ${weight} ÷ ${num(height * height, 4)}.`],
+          hints: [`The height squared is about ${num(squared)}. The weight is divided by that.`, squared === 3 ? `${weight} ÷ 3.` : `${weight} ÷ ${num(squared)} is the same as ${weight * 2} ÷ ${num(squared * 2)}.`],
           explain: r`
-            $${num(height)} \times ${num(height)} = ${num(height * height, 4)}$, and ${weight} ÷ ${num(height * height, 4)} is about **${num(answer, 1)}**.
+            ${num(height)} × ${num(height)} is about ${num(squared)}, and ${weight} ÷ ${num(squared)} = **${answer}**.
 
             Health agencies use BMI to track whole **populations**: across millions of people, risks of diabetes and heart disease climb as it rises above about ${BMI_BANDS[1]}, and also when it falls below about ${BMI_BANDS[0]}. For one person it is only a rough first look. It cannot tell muscle from fat, or say where fat is carried, and its bands fit some ethnic groups poorly. That is why waist size is often measured as well: fat around the organs matters most.
           `,
@@ -343,7 +349,7 @@ export default {
         - Smoking stopped as well: 24 ÷ 2 = **12** in 100.
         :::
 
-        This is a teaching model with rounded numbers. Real calculators, built from the records of millions of people, work in a similar way, and also count things nobody can change: age, sex and family history.
+        This is a teaching model with rounded numbers. In life the extra risk fades over months and years, and some of it can stay. Real calculators, built from the records of millions of people, also count things nobody can change: age, sex and family history.
       `,
       figure: { ...RISK, factors: RISK_MODEL.factors.map((f) => ({ ...f, on: true })), static: true, sentence: false, alt: 'One hundred dots stand for 100 people like Sam with all four risk factors: smoking, high blood pressure, high LDL cholesterol and diabetes. 48 of them are marked as affected within ten years, against 4 with none of the factors.' },
     },
@@ -429,7 +435,7 @@ export default {
       text: `
         One number you can find in a minute, if you like: your **resting pulse**. Sit quietly for a few minutes, rest two fingertips on the inside of your wrist below the thumb, as in the picture, and count the beats for 30 seconds. Double it.
 
-        For adults at rest, ${RESTING_HR[0]} to ${RESTING_HR[1]} beats a minute is typical, and fit people are often lower. It varies from day to day, and nobody needs to write it down.
+        For adults at rest, ${RESTING_HR[0]} to ${RESTING_HR[1]} beats a minute is typical, and fit people are often lower. It varies from day to day, and nobody needs to write it down. A rhythm that keeps feeling uneven is worth mentioning to a doctor: one common kind raises the risk of stroke, and it can be treated.
 
         :::note Check-ups
         A routine check-up usually covers blood pressure, a blood test for cholesterol and glucose, weight and waist, and questions about smoking and family history. Who is invited, and how often, differs between countries. Many pharmacies will measure blood pressure on the spot.
@@ -444,7 +450,7 @@ export default {
   ],
   recap: [
     'Most deaths today come from diseases that build silently for decades. Heart attacks and strokes start with plaque in artery walls.',
-    `**Blood pressure**: two numbers, judged on the average of resting readings. What counts as high differs (${BP_GUIDELINES.europe.highFrom.join('/')} in Europe, ${BP_GUIDELINES.us.highFrom.join('/')} in the United States), and it usually causes no symptoms.`,
+    `**Blood pressure**: two numbers, judged on the average of resting readings. What counts as high differs (${BP_GUIDELINES.europe.highFrom.join('/')} in Europe, or ${BP_GUIDELINES.europe.homeFrom.join('/')} measured at home; ${BP_GUIDELINES.us.highFrom.join('/')} in the United States), and it usually causes no symptoms.`,
     '**LDL cholesterol** feeds the plaque; **HbA1c** is a three-month average of blood glucose; **BMI** is a rough guide made for populations.',
     'Risk factors multiply, so dealing with two or three brings the risk down fast. A ten-year risk is a probability about many people alike, not a verdict on one.',
   ],

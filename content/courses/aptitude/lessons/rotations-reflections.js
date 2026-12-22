@@ -191,23 +191,23 @@ export default {
       type: 'info',
       title: 'Unfold one crease at a time',
       text: `
-        Fold a square sheet in half, left over right. Fold the top half down. Your stack is now the size of the **bottom right quarter** of the sheet. Each fold doubled the layers. Punch through all four away from the edges and you get four holes.
+        Fold a square sheet in half, left over right. Then fold the top half down. Each fold doubles the layers, so the stack is four layers thick. It covers the **bottom right quarter**. Punch one hole near its top left corner.
 
-        Where will they be? Undo the folds in reverse. Each new hole is **the same distance across the crease** as its partner.
+        Undo the folds in reverse. Each new hole is **the same distance across the crease** as its partner.
 
-        1. Lift the top half. A hole near the top of your stack has a partner near the bottom of the top right quarter.
-        2. Open the left half. Each hole on the right now has a partner on the left. The heights stay the same.
+        1. Lift the top half. The hole was just below the crease, so its partner is just above it.
+        2. Open the left half. Each hole was just right of the crease, so its partner is just left of it.
 
-        A punch at the centre of the stack makes the pattern below. Off centre, pay attention to which edge of the stack is a crease.
+        Four layers give four holes, one in each quarter.
       `,
       figure: {
         type: 'pattern-matrix',
         grid: [
-          [{ shape: 'none', dot: 8 }, { shape: 'none', dot: 8 }],
-          [{ shape: 'none', dot: 8 }, { shape: 'none', dot: 8 }],
+          [{ shape: 'none', dot: 4 }, { shape: 'none', dot: 6 }],
+          [{ shape: 'none', dot: 2 }, { shape: 'none', dot: 0 }],
         ],
-        alt: 'A 2 by 2 grid representing the four unfolded quarters of the square paper sheet, with one orange punched hole centred in each of the four quarters.',
-        caption: 'Unfolded sheet after 2 folds and 1 centred hole punch: 4 symmetric holes, one in each quarter.',
+        alt: 'Four quarters of the unfolded sheet. The hole is near the bottom right corner of the top left quarter, the bottom left corner of the top right quarter, the top right corner of the bottom left quarter and the top left corner of the bottom right quarter.',
+        caption: 'Punched near the top left corner of the stack: four holes that mirror each other across the creases.',
       },
     },
     {
@@ -243,7 +243,8 @@ export default {
       type: 'choice',
       review: true,
       gen: (rng) => {
-        const dot = rng.pick([0, 2, 4, 6]);
+        // The teaching screen already works through a punch near the top left (0).
+        const dot = rng.pick([2, 4, 6]);
         const [quarter, result, reason] = rng.pick([
           ['top right', V_FLIP_DOT[dot], 'Cross the horizontal crease. Top and bottom exchange places. The side stays the same.'],
           ['bottom left', H_FLIP_DOT[dot], 'Cross the vertical crease. Left and right exchange places. The height stays the same.'],

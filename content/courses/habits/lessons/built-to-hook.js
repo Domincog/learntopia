@@ -22,16 +22,16 @@ export default {
 
         In a 2025 experiment, ${F.autoplay.people} viewers were split at random into two groups. One group switched autoplay off for a week or two. The other left it on.
 
-        **What do you think happened to the viewing of the group that switched it off?** This is a guess.
+        **What do you think happened to the viewing of the group that switched it off, compared with the other group?** This is a guess.
       `,
       columns: 1,
       options: [
         { text: 'Nothing much: people watch what they have decided to watch', why: 'That is the natural guess. The experiment found a clear difference.' },
-        { text: `They watched about ${F.autoplay.minutesLess} minutes a day less`, correct: true },
-        { text: 'They watched more, because choosing for themselves was more fun', why: 'It went the other way: they watched less.' },
+        { text: `They watched about ${F.autoplay.minutesLess} minutes a day less than the others`, correct: true },
+        { text: 'They watched more than the others, because choosing for themselves was more fun', why: 'It went the other way: they watched less than the group that left it on.' },
       ],
       explain: `
-        With autoplay off, people watched about **${F.autoplay.minutesLess} minutes a day less**, and each sitting was about ${F.autoplay.sessionShorter} minutes shorter (${cite('schaffner2025')}). Nobody had been told to watch less. The only change was that each next episode now needed a tap.
+        With autoplay off, people watched about **${F.autoplay.minutesLess} minutes a day less than the other group**, and each sitting was about ${F.autoplay.sessionShorter} minutes shorter (${cite('schaffner2025')}). Nobody had been told to watch less. The only change was that each next episode now needed a tap.
 
         It is one small study of volunteers on one service, so do not lean on the exact figure. This lesson is about what that one tap replaced.
       `,
@@ -89,10 +89,10 @@ export default {
     {
       id: 'match-features',
       type: 'match',
-      text: '**Match each thing an app does with what it changes.**',
+      text: '**Match each feature with the change that would undo its effect.**',
       pairs: FEATURE_PAIRS,
-      hints: ['Two of these remove a moment of choice. One adds a cue. One makes leaving cost something.'],
-      explain: `A streak makes stopping cost something. A badge is a cue sent from outside. Autoplay makes carrying on the default. Infinite scroll removes the bottom of the page. None of them forces anyone: each one shifts effort, so that going on is the easy path.\n\nRegulators have begun to name these features. In ${DESIGN.euFindingYear} the European Commission named infinite scroll, autoplay and push notifications in a preliminary finding against one video app, which the company disputes.`,
+      hints: ['Ask what each feature does: takes away an end, starts the next one for you, sends a cue, or makes a miss costly. Then look for the change that reverses it.'],
+      explain: `A "more" button puts back the bottom of the page. A still screen makes stopping the default. Without the red dot, no cue is sent from outside. With a total that never resets, a missed day costs nothing already built up. None of these features forces anyone: each one shifts effort, so that going on is the easy path.\n\nRegulators have begun to name these features. In December ${DESIGN.euDecisionYear} the European Commission fined the company behind one video app €1.91 billion over the way the app is designed, and named infinite scroll and autoplay among the features. The company says it will appeal.`,
     },
     {
       id: 'refresh',
@@ -125,7 +125,7 @@ export default {
 
         A reward that comes after an unpredictable number of actions is called a **variable-ratio schedule**. It lasts because "nothing this time" has always been followed, sooner or later, by a reward.
 
-        Skinner pointed to the slot machine as the plainest human case. A feed takes no money, but pulling to refresh pays out the same way: mostly nothing, sometimes something good, never on a timetable.
+        Skinner pointed to the slot machine as the plainest human case. A feed takes no money, but when every pull deals a fresh set of posts, it pays out the same way: mostly nothing, sometimes something good.
       `,
     },
     {
@@ -183,7 +183,7 @@ export default {
       type: 'info',
       title: 'An experiment: paid to leave',
       text: `
-        In 2018 researchers recruited ${n(F.facebook.recruited)} Facebook users in the United States (${cite('allcott2020')}). The ${n(F.facebook.assigned)} who said they would leave for a payment were split at random into two groups. About a third of them, ${F.facebook.paid} people, were paid \\$${F.facebook.payment} to stay off for ${F.facebook.weeks} weeks. The other ${n(F.facebook.notPaid)} carried on as usual.
+        In 2018 researchers found ${n(F.facebook.assigned)} Facebook users in the United States who said they would leave for a payment, and split them at random into two groups (${cite('allcott2020')}). Of these, ${F.facebook.paid} were paid \\$${F.facebook.payment} to stay off for ${F.facebook.weeks} weeks. The other ${n(F.facebook.notPaid)} carried on as usual.
 
         Those who left:
 
@@ -243,9 +243,9 @@ export default {
         { text: 'Heavy use on its own is not a diagnosis. The app is built so that stopping takes effort, and that is a fact about the app.', correct: true },
         { text: 'Three hours is over the medical limit, so the colleague is right', why: 'There is no medical limit in hours. A diagnosis looks at loss of control and serious harm over months, not at a number on a clock.' },
         { text: '"Social media addiction" is an official diagnosis, so it depends on a test', why: 'It is not a formal diagnosis. Gambling disorder and gaming disorder are listed. Social media use is not.' },
-        { text: 'Design has nothing to do with it: three hours is purely Lin\'s free choice', why: 'The autoplay experiment says otherwise: one design change moved viewing by about 20 minutes a day, with the same people and the same wishes.' },
+        { text: 'Design has nothing to do with it: three hours is purely Lin\'s free choice', why: 'The autoplay experiment says otherwise: chance alone decided who switched autoplay off, and that one change made a difference of about 21 minutes a day between the groups.' },
       ],
-      explain: 'Two things are true together. Products are designed so that carrying on is easy and stopping is hard, which moves everyone\'s use. And heavy use is not an illness. Nobody needs a label to decide they would like an evening to go differently.',
+      explain: 'Two things are true together. Products are designed so that carrying on is easy and stopping is hard, which raises use on average. And heavy use is not an illness. Nobody needs a label to decide they would like an evening to go differently.',
     },
     {
       id: 'what-helps',
@@ -258,7 +258,7 @@ export default {
         |---|---|---|
         | Notifications in ${F.batching.timesADay} batches a day | ${F.batching.people} phone owners in India, ${F.batching.weeks} weeks (${cite('fitz2019')}) | Felt more in control and less stressed. Switching them all off made people anxious about missing something |
         | A tool for setting your own daily limits on apps | About ${n(F.limits.peopleAbout)} adults in the United States, ${F.limits.weeks} weeks (${cite('allcott2022')}) | About ${F.limits.minutesLess} minutes a day less on the six apps studied. About ${F.limits.keptInTen} in 10 kept the limits on |
-        | Autoplay off | ${F.autoplay.people} viewers (this lesson's first screen) | About ${F.autoplay.minutesLess} minutes a day less |
+        | Autoplay off | ${F.autoplay.people} viewers (this lesson's first screen) | About ${F.autoplay.minutesLess} minutes a day less than the group with autoplay on |
 
         A limit set in advance is a commitment device, from lesson 2. These are modest effects from short studies with volunteers.
       `,
@@ -294,7 +294,7 @@ export default {
   ],
   recap: [
     'A **stopping cue** marks the end of a unit and makes carrying on a decision. Infinite scroll and autoplay remove it.',
-    'A reward after an unpredictable number of actions (a **variable-ratio schedule**) keeps behaviour going longest. Pull-to-refresh pays out this way.',
+    'A reward after an unpredictable number of actions (a **variable-ratio schedule**) keeps behaviour going longest. Pulling for a fresh set of posts pays out this way.',
     'Surveys show a very small link between screen use and well-being, and cannot show cause. One large experiment found a small improvement after leaving a platform. Researchers disagree about the whole.',
     'Heavy use is not a diagnosis. "Social media addiction" is not a formal one.',
     'What has evidence: friction and fewer cues, set up in advance. Batched notifications, self-set limits, autoplay off.',

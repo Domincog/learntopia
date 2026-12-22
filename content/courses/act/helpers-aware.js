@@ -65,15 +65,6 @@ export const STUDIES = {
     since: 'The same pattern was found in patients with panic disorder (Levitt and colleagues, 2004). Small, with students, and one of its authors writes ACT treatment books.',
     checked: '[P] full text, re-read December 2026: screening of 482 female undergraduates for anxiety sensitivity, final sample of 60, 20 per group, mean age 19.4, two 10-minute periods of 10% carbon dioxide, withdrawals (9 in all: 4 breathing, 5 no instructions, none acceptance), no heart rate or skin conductance differences between groups',
   },
-  campbellSills2006: {
-    authors: 'Laura Campbell-Sills, David Barlow, Timothy Brown and Stefan Hofmann', cite: 'Campbell-Sills and colleagues, 2006', year: 2006,
-    journal: 'Effects of suppression and acceptance on emotional responses of individuals with anxiety and mood disorders. Behaviour Research and Therapy 44(9), 1251-1263.',
-    sample: '60 people diagnosed with anxiety or mood disorders, assigned at random to two groups.',
-    comparison: 'One group heard reasons for suppressing their emotions, the other reasons for accepting them. Both then watched an upsetting film and did as they had been told.',
-    result: 'During the film both groups reported about the same distress. In the minutes afterwards the acceptance group reported less negative feeling. Heart rate went up in the suppression group and down in the acceptance group; two other bodily measures did not differ.',
-    since: 'Counted in the 2012 review of 30 such experiments (Kohl, Rief and Glombiewski), which found no reliable difference in reported negative feeling overall. One session, one film.',
-    checked: '[P] published abstract (PubMed record 16300723): sample, random assignment, measures, results',
-  },
   kohl2012: {
     authors: 'Annika Kohl, Winfried Rief and Julia Glombiewski', cite: 'Kohl, Rief and Glombiewski, 2012', year: 2012,
     journal: 'How effective are acceptance strategies? A meta-analytic review of experimental results. Journal of Behavior Therapy and Experimental Psychiatry 43(4), 988-1001.',
@@ -177,15 +168,6 @@ export const STUDIES = {
     since: 'Recent.',
     checked: '[P] published abstract (PubMed record 40723695)',
   },
-  francis2016: {
-    authors: 'Ashley Francis, David Dawson and Nima Golijani-Moghaddam', cite: 'Francis, Dawson and Golijani-Moghaddam, 2016', year: 2016,
-    journal: 'The development and validation of the Comprehensive assessment of Acceptance and Commitment Therapy processes (CompACT). Journal of Contextual Behavioral Science 5, 134-145.',
-    sample: '377 adults who were not patients, answering a questionnaire written to cover all six of ACT\'s processes.',
-    comparison: 'A statistical analysis of which answers went together.',
-    result: 'The answers fell into three groups and not six: openness to experience, awareness, and valued action. Each group covers two of the six processes.',
-    since: 'Later versions of the questionnaire in other languages kept the three groups. ACT\'s developers themselves describe the six processes as overlapping and interrelated (Hayes and colleagues, 2006).',
-    checked: '[P] authors\' manuscript (Association for Contextual Behavioral Science copy): 377 participants, exploratory factor analysis, three factors',
-  },
 };
 
 /** "Levitt and colleagues, 2004" */
@@ -245,7 +227,6 @@ export const SOURCES = {
 export const FACTS = {
   levitt: { people: 60, tapeMinutes: 10, co2Minutes: 15 },
   eifert: { people: 60, perGroup: 20, droppedBreathing: 4, droppedNothing: 5, droppedAcceptance: 0 },
-  campbellSills: { people: 60 },
   kohl: { studies: 30 },
   killingsworth: { people: 2250, elsewherePercent: 47, exactPercent: 46.9, usPercent: 74, meanAge: 34, pointsLower: 9 },
   poerio: { people: 24, days: 7 },
@@ -256,7 +237,6 @@ export const FACTS = {
   levin: { studies: 66 },
   godbee: { studies: 20, papers: 14, lab: 7, trials: 2, questionnaire: 11 },
   stockton: { people: 16, sessions: 8 },
-  francis: { people: 377, groups: 3 },
 };
 
 // The review of mindfulness trials and the school trial, exactly as content/courses/sleep-mind/helpers.js
@@ -534,16 +514,24 @@ export const NOTICINGS = [
 export const STORY_WHY = 'A summary of many past moments, stated as what this person is. It says nothing about what is happening now.';
 export const NOTICING_WHY = 'A report of what is being experienced at this moment. A minute from now it may be different.';
 
-// The same experience said as something a person is, and as something a person has or notices.
-export const HAVE_BUCKETS = ['"I am it"', '"I have it" or "I notice it"'];
-export const HAVE_PAIRS = [
-  { am: '"I am anxious"', have: '"I notice anxiety in my chest"' },
-  { am: '"I\'m a failure"', have: '"I\'m having the thought that I\'m a failure"' },
-  { am: '"I\'m an angry person"', have: '"Anger is here right now"' },
-  { am: '"I\'m useless"', have: '"There is the \'useless\' story again"' },
-  { am: '"I\'m a worrier"', have: '"A worry has just shown up"' },
-  { am: '"I\'m broken"', have: '"I notice a wave of sadness"' },
+// A sentence that says a thought or feeling as something a person is, and four ways of saying it next:
+//   have    as something the person has or notices (the skill)
+//   argue   the opposite claim about what he is
+//   soften  a smaller claim about what he is
+//   still   the same claim in other words
+export const HAVE_CASES = [
+  { am: '"I\'m a failure."', have: '"I\'m having the thought that I\'m a failure."', argue: '"I\'m not a failure."', soften: '"I\'m only a failure at some things."', still: '"I\'ve always been a failure."' },
+  { am: '"I\'m useless."', have: '"There is the \'useless\' story again."', argue: '"I\'m good at plenty of things."', soften: '"I\'m only a little useless."', still: '"I\'m someone who gets everything wrong."' },
+  { am: '"I\'m a worrier."', have: '"A worry has just shown up."', argue: '"I\'m not the worrying kind."', soften: '"I\'m only a bit of a worrier."', still: '"I\'m a person who worries about everything."' },
+  { am: '"I\'m an angry person."', have: '"Anger is here right now."', argue: '"I\'m a calm person."', soften: '"I\'m only an angry person sometimes."', still: '"I\'m just made that way."' },
+  { am: '"I\'m a coward."', have: '"I notice fear, and the word \'coward\'."', argue: '"I\'m braver than most people."', soften: '"I\'m only a coward now and then."', still: '"I\'ve been a coward all my life."' },
+  { am: '"I am anxious."', have: '"I notice anxiety in my chest."', argue: '"I am perfectly calm."', soften: '"I am only slightly anxious."', still: '"I am an anxious person."' },
 ];
+export const HAVE_WHY = {
+  argue: 'That argues with the sentence. It is still about what he is.',
+  soften: 'Smaller, but still something he is. The skill does not shrink the thought or the feeling.',
+  still: 'Still said as what he is, with nobody left over to notice it.',
+};
 
 export const SELF_NOT_BUCKETS = ['What ACT means', 'Not what ACT means'];
 export const SELF_YES = [

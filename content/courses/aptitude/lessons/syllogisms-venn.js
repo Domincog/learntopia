@@ -155,9 +155,7 @@ export default {
         | Some A are B. All B are C. | Some A are C. | The member in both A and B must be in C. |
         | Some A are B. No B are C. | Some A are outside C. | The member in both A and B cannot be in C. |
 
-        What if **some runners are singers** and **some singers are dancers**? You know at least one singer exists. Must a runner also dance?
-
-        Try two people. Ali runs and sings. Jo sings and dances. Neither does anything else. Both statements hold, yet nobody runs and dances. The word *some* can point to a different person each time.
+        Two **some** statements cannot link A to C. Ali runs and sings. Jo sings and dances. So some runners sing and some singers dance, yet nobody runs and dances.
       `,
       figure: {
         type: 'euler-circles', static: true,
@@ -171,7 +169,7 @@ export default {
           { kind: 'no', a: 'B', b: 'C', text: 'No B are C' },
         ],
         alt: 'Euler diagram showing blue circle A overlapping teal circle B, while orange circle C sits separate from B.',
-        caption: 'Any member inside the overlap of A and B is locked out of C, forcing "Some A are NOT C".',
+        caption: 'The last row of the table as a picture. Anyone in both A and B is outside C, so some A are not C.',
       },
     },
     {
@@ -281,63 +279,74 @@ export default {
       review: true,
       gen: (rng) => {
         const stripVerdict = (s) => s.replace(/^\*\*[^*]+\*\*\s*/, '');
-        // Mix workplace syllogisms with real-world belief-bias syllogisms!
-        if (rng.bool(0.45)) {
-          const biasItems = [
-            {
-              p1: 'All clouds are made of copper.',
-              p2: 'All rainmakers are clouds.',
-              claim: 'All rainmakers are made of copper.',
-              valid: true,
-              exp: '**Valid.** Ignore real-world belief bias! Even though clouds are not made of copper in real life, if *All rainmakers are clouds* and *All clouds are made of copper*, the circles force *All rainmakers are made of copper*.',
-            },
-            {
-              p1: 'All roses are flowers.',
-              p2: 'Some flowers fade quickly.',
-              claim: 'Some roses fade quickly.',
-              valid: false,
-              exp: '**Does NOT follow.** Even though real roses do fade quickly, those two premises alone allow the "fading flowers" circle to overlap only non-roses (like lilies) while staying completely outside "roses"!',
-            },
-            {
-              p1: 'No fish live in oceans.',
-              p2: 'All salmon are fish.',
-              claim: 'No salmon live in oceans.',
-              valid: true,
-              exp: '**Valid.** Defeat belief bias! Even though the first premise is absurd in real life, assuming BOTH premises are true locks Salmon inside Fish, completely separated from Oceans.',
-            },
-            {
-              p1: 'All squares are polygons.',
-              p2: 'All rectangles are polygons.',
-              claim: 'Some squares are rectangles.',
-              valid: false,
-              exp: '**Does NOT follow.** In real geometry squares *are* rectangles, but from **these two premises alone** (Undistributed Middle!), two circles inside "polygons" are never forced to touch!',
-            },
-          ];
-          const b = rng.pick(biasItems);
-          return {
-            text: `Assume the two statements hold, even if they sound unlikely.\n\n1. **${b.p1}**\n2. **${b.p2}**\n\n**Claim:** *"${b.claim}"*\n\nDoes this claim **logically follow from the premises alone**?`,
-            shuffle: false,
-            options: [
-              { text: 'Yes, it follows', correct: b.valid, why: b.valid ? undefined : stripVerdict(b.exp) },
-              { text: 'No, it may fail', correct: !b.valid, why: !b.valid ? undefined : stripVerdict(b.exp) },
-            ],
-            hints: ['Replace the real-world nouns with A, B, and C so your real-life assumptions cannot fool you!'],
-            explain: b.exp,
-          };
-        }
-        const [A, B, C] = rng.pick(WORK_TRIOS);
-        const sch = rng.pick(SYLLOGISMS);
+        const biasItems = [
+          {
+            p1: 'All clouds are made of copper.',
+            p2: 'All rainmakers are clouds.',
+            claim: 'All rainmakers are made of copper.',
+            valid: true,
+            exp: '**Valid.** Ignore real-world belief bias! Even though clouds are not made of copper in real life, if *All rainmakers are clouds* and *All clouds are made of copper*, the circles force *All rainmakers are made of copper*.',
+          },
+          {
+            p1: 'All roses are flowers.',
+            p2: 'Some flowers fade quickly.',
+            claim: 'Some roses fade quickly.',
+            valid: false,
+            exp: '**Does NOT follow.** Even though real roses do fade quickly, those two premises alone allow the "fading flowers" circle to overlap only non-roses (like lilies) while staying completely outside "roses"!',
+          },
+          {
+            p1: 'No fish live in oceans.',
+            p2: 'All salmon are fish.',
+            claim: 'No salmon live in oceans.',
+            valid: true,
+            exp: '**Valid.** Defeat belief bias! Even though the first premise is absurd in real life, assuming BOTH premises are true locks Salmon inside Fish, completely separated from Oceans.',
+          },
+          {
+            p1: 'All squares are polygons.',
+            p2: 'All rectangles are polygons.',
+            claim: 'Some squares are rectangles.',
+            valid: false,
+            exp: '**Does NOT follow.** In real geometry squares *are* rectangles, but from **these two premises alone** (Undistributed Middle!), two circles inside "polygons" are never forced to touch!',
+          },
+          {
+            p1: 'All birds can fly.',
+            p2: 'All penguins are birds.',
+            claim: 'All penguins can fly.',
+            valid: true,
+            exp: '**Valid.** The first premise is false in real life, but if both were true every penguin would be among the birds, and so among the fliers.',
+          },
+          {
+            p1: 'No trains are planes.',
+            p2: 'No planes run on rails.',
+            claim: 'Some trains run on rails.',
+            valid: false,
+            exp: '**Does NOT follow.** The claim is true in real life, but the premises only say that planes are not trains and do not run on rails. Neither links trains to rails.',
+          },
+          {
+            p1: 'Some mammals are whales.',
+            p2: 'No whales live on land.',
+            claim: 'Some mammals do not live on land.',
+            valid: true,
+            exp: '**Valid.** The mammals that are whales cannot be among the things that live on land.',
+          },
+          {
+            p1: 'Some teachers are parents.',
+            p2: 'Some parents are tired.',
+            claim: 'Some teachers are tired.',
+            valid: false,
+            exp: '**Does NOT follow.** The tired parents could be different people from the parents who teach.',
+          },
+        ];
+        const b = rng.pick(biasItems);
         return {
-          text: `Use these two workplace rules.\n\n1. **${sch.p1(A, B)}**\n2. **${sch.p2(B, C)}**\n\n**Claim:** *"${sch.claim(A, C)}"*\n\nDoes this claim **necessarily follow**?`,
+          text: `Assume the two statements hold, even if they sound unlikely.\n\n1. **${b.p1}**\n2. **${b.p2}**\n\n**Claim:** *"${b.claim}"*\n\nDoes this claim **logically follow from the premises alone**?`,
           shuffle: false,
           options: [
-            { text: 'Yes, it follows', correct: sch.valid, why: sch.valid ? undefined : stripVerdict(sch.explain(A, B, C)) },
-            { text: 'No, it may fail', correct: !sch.valid, why: !sch.valid ? undefined : stripVerdict(sch.explain(A, B, C)) },
+            { text: 'Yes, it follows', correct: b.valid, why: b.valid ? undefined : stripVerdict(b.exp) },
+            { text: 'No, it may fail', correct: !b.valid, why: !b.valid ? undefined : stripVerdict(b.exp) },
           ],
-          hints: [
-            `Ignore everyday impressions of "${A}", "${B}", and "${C}"—draw the circles strictly from the two sentences.`,
-          ],
-          explain: sch.explain(A, B, C),
+          hints: ['Replace the real-world nouns with A, B, and C so your real-life assumptions cannot fool you!'],
+          explain: b.exp,
         };
       },
     },

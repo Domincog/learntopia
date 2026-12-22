@@ -14,8 +14,9 @@ const SAVINGS = { start: 1000, rate: 2, years: 20 };
 // The worked examples of the teaching screens: numbers that the generated questions cannot produce.
 const BASKET_EX = { before: 600, after: 642 };
 const HALF_EX = { rate: 5, years: 14 };
-const REAL_EX = { nominal: 6, inflation: 4, high: 9 };
-const realPct = (n, i) => (Math.round(realReturn(n, i) * 100) / 100).toFixed(2).replace('-', '−');
+const REAL_EX = { rise: 38, inflation: 20, low: 2 };
+const SMALL_EX = { rise: 6, inflation: 4 };
+const factor = (pct) => (1 + pct / 100).toFixed(2);
 
 export default {
   id: 'inflation',
@@ -191,42 +192,48 @@ export default {
       type: 'info',
       title: 'Nominal and real',
       text: r`
-        The number on a statement or a payslip is the **nominal** value. What it can buy is the **real** value. When prices rise faster than the number does, the real value falls while the number goes up.
+        The number on a statement or a payslip is the **nominal** value. What it can buy is the **real** value. (In the last lesson "nominal" meant before compounding. Here it means before counting the rise in prices.)
 
-        :::example Pay rises by ${REAL_EX.nominal}% in a year in which prices rise by ${REAL_EX.inflation}%
-        1. Quick estimate of the real change: ${REAL_EX.nominal} − ${REAL_EX.inflation} = ${REAL_EX.nominal - REAL_EX.inflation}%.
-        2. Exact: $\mathord{${num(1 + REAL_EX.nominal / 100)} \div ${num(1 + REAL_EX.inflation / 100)} \approx ${num(1 + realReturn(REAL_EX.nominal, REAL_EX.inflation) / 100, 4)}}$. That is ${num(realReturn(REAL_EX.nominal, REAL_EX.inflation) / 100, 4)} above 1: a real rise of **${realPct(REAL_EX.nominal, REAL_EX.inflation)}%** (to two decimal places).
-        3. Had prices risen by ${REAL_EX.high}% instead: $\mathord{${num(1 + REAL_EX.nominal / 100)} \div ${num(1 + REAL_EX.high / 100)} \approx ${num(1 + realReturn(REAL_EX.nominal, REAL_EX.high) / 100, 4)}}$. That is ${num(-realReturn(REAL_EX.nominal, REAL_EX.high) / 100, 4)} below 1: a real change of **${realPct(REAL_EX.nominal, REAL_EX.high)}%**, with a minus sign because the pay would buy less.
+        :::example Pay rises by ${REAL_EX.rise}% in a year in which prices rise by ${REAL_EX.inflation}%
+        1. Quick estimate of the real change: ${REAL_EX.rise} − ${REAL_EX.inflation} = ${REAL_EX.rise - REAL_EX.inflation}%.
+        2. Exact: ${factor(REAL_EX.rise)} ÷ ${factor(REAL_EX.inflation)} = ${factor(realReturn(REAL_EX.rise, REAL_EX.inflation))}. That is ${num(realReturn(REAL_EX.rise, REAL_EX.inflation) / 100, 2)} above 1: a real rise of **${Math.round(realReturn(REAL_EX.rise, REAL_EX.inflation))}%**.
+        3. Had pay risen by only ${REAL_EX.low}%: ${factor(REAL_EX.low)} ÷ ${factor(REAL_EX.inflation)} = ${factor(realReturn(REAL_EX.low, REAL_EX.inflation))}. That is ${num(-realReturn(REAL_EX.low, REAL_EX.inflation) / 100, 2)} below 1: a real change of **−${Math.round(-realReturn(REAL_EX.low, REAL_EX.inflation))}%**, with a minus sign because the pay would buy less.
         :::
+
+        With small rates the two almost agree: pay up ${SMALL_EX.rise}% and prices up ${SMALL_EX.inflation}% is ${SMALL_EX.rise - SMALL_EX.inflation}% by the estimate and ${realReturn(SMALL_EX.rise, SMALL_EX.inflation).toFixed(2)}% exactly.
       `,
     },
     {
       id: 'real-return',
       type: 'numeric',
       review: true,
+      keyboard: 'full',
       gen: (rng) => {
         const name = rng.pick(PEOPLE);
-        const [nominal, inflation] = rng.pick([[5, 2], [7, 3], [4, 6], [10, 4], [2, 3], [8, 2], [3, 6], [6, 2], [1, 3]]);
-        const wage = rng.bool();
-        const exact = Math.round(realReturn(nominal, inflation) * 100) / 100;
-        const story = wage
-          ? r`${name}'s pay went up by **${nominal}%** this year. Over the same year, prices rose by **${inflation}%**.`
-          : r`${name}'s savings account paid **${nominal}%** interest this year (an example rate). Over the same year, prices rose by **${inflation}%**.`;
-        const what = wage ? 'what the pay can buy' : 'what the savings can buy';
+        // high rates, chosen so that the exact change is a whole number (and well away from the quick estimate)
+        const [rise, inflation] = rng.pick([[32, 20], [26, 20], [44, 20], [8, 20], [14, 20], [21, 10], [32, 10], [65, 50], [80, 50], [20, 50], [35, 50]]);
+        const exact = Math.round(realReturn(rise, inflation));
+        const minus = (v) => String(v).replace('-', '−');
+        const quick = minus(rise - inflation);
+        const [now, before] = [100 + rise, 100 + inflation];
+        const gap = Math.abs(now - before);
         return {
           text: r`
-            ${story}
+            In a year of high inflation, ${name}'s pay went up by **${rise}%**. Over the same year, prices rose by **${inflation}%**.
 
-            The quick estimate of the **real** change is ${nominal} − ${inflation} = ${nominal - inflation}%. The exact figure is $\dfrac{1 + \text{nominal change}}{1 + \text{inflation}} - 1$.
+            The quick estimate of the **real** change is ${rise} − ${inflation} = ${quick}%. The exact figure is $\dfrac{1 + \text{pay rise}}{1 + \text{inflation}} - 1$.
 
-            **Work out the exact real change in ${what}**, in per cent, to two decimal places. (Type a minus sign if it fell.)
+            **Work out the exact real change in what the pay can buy**, in per cent. (It is a whole number. Type a minus sign if it fell.)
           `,
           answer: exact,
-          tolerance: 0.006,
+          tolerance: 0.05,
           unit: '%',
-          wrong: [[nominal - inflation, r`That is the quick estimate. For the exact figure, divide ${num(1 + nominal / 100)} by ${num(1 + inflation / 100)} and subtract 1.`]],
-          hints: [r`$${num(1 + nominal / 100)} \div ${num(1 + inflation / 100)}$`, 'Subtract 1 and turn the result into a percentage.'],
-          explain: r`$${num(1 + nominal / 100)} \div ${num(1 + inflation / 100)} = ${num(1 + exact / 100, 4)}$, a real change of **${exact.toFixed(2)}%**: ${exact < 0 ? `${what} went **down**, although the number went up` : `${what} went up, but by less than the number suggests`}. The quick estimate, ${nominal - inflation}%, is close enough for most purposes when both rates are small.`,
+          wrong: [[rise - inflation, r`That is the quick estimate. For the exact figure, divide ${factor(rise)} by ${factor(inflation)} and subtract 1.`]],
+          hints: [
+            r`${factor(rise)} ÷ ${factor(inflation)} is the same as ${now} ÷ ${before}.`,
+            r`${now} is ${gap} ${exact < 0 ? 'less' : 'more'} than ${before}. What is ${gap} as a percentage of ${before}?${exact < 0 ? ' The change is a fall, so it needs a minus sign.' : ''}`,
+          ],
+          explain: r`${factor(rise)} ÷ ${factor(inflation)} = ${factor(exact)}, a real change of **${minus(exact)}%**: what the pay can buy went ${exact < 0 ? '**down**, although the number went up' : 'up, but by less than the number suggests'}. The quick estimate is close when both rates are small. When they are large, as here, it misses: it gave ${quick}%.`,
         };
       },
     },
@@ -293,13 +300,13 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'A small positive rate leaves a safety margin against falling prices, which can make people put off spending and make debts heavier', correct: true },
+        { text: 'A small positive rate leaves a safety margin against falling prices', correct: true },
         { text: 'Inflation of 2% makes everyone 2% richer each year', why: 'Rising prices do not create wealth. If wages and prices both rise 2%, people can buy exactly what they could before.' },
         { text: 'Prices cannot be measured, so any number would do', why: 'They are measured, month by month, with the basket. The figure is imperfect but far from arbitrary.' },
         { text: 'Zero inflation would mean that no price ever changed', why: 'Zero inflation means the average does not change: some prices rise while others fall.' },
       ],
       explain: r`
-        A target a little above zero keeps the economy clear of deflation, and it leaves central banks room to cut interest rates in a slump. Economists argue about whether 2% is the right number; almost none argue for high or unpredictable inflation.
+        A target a little above zero keeps the economy clear of deflation, when people put off spending and debts grow heavier, and it leaves central banks room to cut interest rates in a slump. Economists argue about whether 2% is the right number; almost none argue for high or unpredictable inflation.
       `,
     },
     {
@@ -385,7 +392,7 @@ export default {
   recap: [
     '**Inflation** is a general rise in prices, measured by pricing the same basket of goods again and again. It is a fall in the purchasing power of money.',
     r`Money that sits still loses value by compounding: after $n$ years at a rate $i$ it buys $1 \div (1 + i)^n$ of what it did. Rule of 72: it halves in about 72 ÷ the rate years.`,
-    'The **nominal** figure is the number of dollars; the **real** figure is what they buy. Real change ≈ nominal change − inflation.',
+    'The **nominal** figure is the number of dollars; the **real** figure is what they buy. Real change ≈ nominal change − inflation, when both are small.',
     'Surprise inflation helps people who owe fixed sums and hurts people who are owed them or who hold cash. Central banks aim for low, steady inflation of about 2%.',
   ],
   next: 'Next: the same compounding, working against you. How can a $2,000 debt cost $4,000?'.replace(/\$/g, '\\$'),

@@ -110,7 +110,7 @@ export default {
         | Plastic film | some or a lot | some or a lot | passes unless coloured |
         | Paper or card | a lot | a lot | partly blocked |
 
-        That is why so many packs are layered: card for stiffness and print, plastic to seal, and a thin metal coat (a **metallised** layer) against light and oxygen. Any sealed pack keeps microbes and insects out until it is opened.
+        That is why so many packs are layered: card for stiffness and print, plastic to seal, and a thin metal coat (a **metallised** layer) against light and oxygen. A sound seal keeps microbes out until the pack is opened. Insects are harder to stop: some chew through paper, card and thin film.
       `,
     },
     {
@@ -254,7 +254,9 @@ export default {
         | **Goes on** | foods that could become unsafe with no sign: chilled, moist, ready to eat | most other foods: dry, tinned, frozen |
         | **After the date** | not to be eaten, even if it looks and smells fine | still safe if it was stored as the pack says; it may taste or feel less good |
 
-        Both dates assume that the storage instructions were followed, and a quality date also assumes an undamaged pack.
+        Both dates assume an undamaged pack, stored as it says.
+
+        Food that will not be eaten in time can usually be **frozen** up to its "use by" date. Freezing pauses the microbes (lesson 5) and thawing starts them again, so it is thawed in the fridge and eaten soon after.
 
         A pack carries one more code: the **lot** or **batch code**. It is not a date for the eater. It is the maker's name for one production run, and the last lesson of the course shows what it is for.
       `,
@@ -297,7 +299,7 @@ export default {
 
         (Each country's food agency, as read in 2026.) The wording and the guidance to follow are those of the country you are in.
 
-        Confusing the two dates has a cost. The UN Environment Programme estimates that ${WASTE.billionTonnes} billion tonnes of food were wasted in ${WASTE.year}, about ${WASTE.householdShare}% of it in homes. A European Commission study (${WASTE.euStudyYear}) linked up to ${WASTE.euDateShare}% of the food wasted in the EU to date marks.
+        Confusing the two dates has a cost: a European Commission study (${WASTE.euStudyYear}) linked up to ${WASTE.euDateShare}% of the food wasted in the EU to date marks.
       `,
     },
     {

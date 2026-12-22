@@ -489,7 +489,7 @@ export const BIOMES = [
   { id: 'rainforest', brief: 'hot and wet all year', where: 'in tropical rainforest', name: 'tropical rainforest', short: 'Rainforest', sketch: 'hot and wet all year', transect: [22, 0],
     spots: [{ at: [-62, -4], place: 'The Amazon basin' }, { at: [22, 0], place: 'The Congo basin' }, { at: [114, 1], place: 'Borneo' }] },
   { id: 'savanna', brief: 'hot; a wet and a dry season', where: 'in savanna', name: 'savanna', short: 'Savanna', sketch: 'hot all year, with a wet season and a long dry one: grass and scattered trees', transect: [25, 9],
-    spots: [{ at: [35, -5], place: 'The plains of East Africa' }, { at: [-48, -14], place: 'The Cerrado of Brazil' }, { at: [133, -16], place: 'Northern Australia' }] },
+    spots: [{ at: [25, 9], place: 'The grasslands north of the Congo' }, { at: [-48, -14], place: 'The Cerrado of Brazil' }, { at: [133, -16], place: 'Northern Australia' }] },
   { id: 'desert', brief: 'dry all year', where: 'in a desert', name: 'desert', short: 'Desert', sketch: 'dry all year', transect: [25, 24],
     spots: [{ at: [10, 24], place: 'The Sahara' }, { at: [48, 22], place: 'Arabia' }, { at: [128, -25], place: 'Central Australia' }] },
   { id: 'mediterranean', brief: 'dry summers, mild wet winters', where: 'in Mediterranean scrub', name: 'Mediterranean scrub', short: 'Mediterranean', sketch: 'hot dry summers and mild wet winters', transect: [22, 38],
@@ -507,13 +507,13 @@ export const BIOMES = [
 ];
 export const biome = (id) => BIOMES.find((b) => b.id === id);
 
-/** The Indian monsoon year, in order (typical dates; the onset varies by a week or two from year to year). */
+/** The Indian monsoon year, in order. No months here: the order is to be worked out from the cause. */
 export const MONSOON_YEAR = [
-  'April and May: the land bakes; the hottest, driest weeks',
-  'Early June: wet winds from the ocean reach the south-west coast',
-  'July: the rains cover almost all of India',
-  'October: the winds turn and the rains retreat',
-  'December to February: cool, dry winds blow from the land',
+  'The land bakes: the hottest, driest weeks',
+  'Wet winds from the ocean reach the south-west coast',
+  'The rains cover almost all of India',
+  'The winds turn and the rains retreat',
+  'Cool, dry winds blow from the land',
 ];
 
 /* ---------------------------------------------------------------------- people */
@@ -618,9 +618,6 @@ export const BORDER_FEATURES = [
   { id: 'rio-grande', feature: 'Rio Grande', kind: 'river', pair: ['US', 'MX'], fact: 'From El Paso to the Gulf of Mexico, about 2,000 km, the border follows the river that Mexicans call the Río Bravo.' },
   { id: 'andes', feature: 'Andes', kind: 'mountains', pair: ['CL', 'AR'], fact: 'Chile and Argentina share one of the longest borders in the world, more than 5,000 km, most of it along the crest of the Andes.' },
   { id: 'mekong', feature: 'Mekong', kind: 'river', pair: ['LA', 'TH'], fact: 'For much of its length the border between Laos and Thailand is the Mekong, the great river of mainland Southeast Asia.' },
-  { id: 'danube', feature: 'lower Danube', kind: 'river', pair: ['BG', 'RO'], fact: 'For about 470 km the Danube is the border between Bulgaria, on its south bank, and Romania, on its north bank.' },
-  { id: 'oder', feature: 'Oder', kind: 'river', pair: ['DE', 'PL'], fact: 'Since 1945 the border between Germany and Poland has followed the rivers Oder and Neisse.' },
-  { id: 'amur', feature: 'Amur', kind: 'river', pair: ['RU', 'CN'], fact: 'The Amur, which the Chinese call Heilong Jiang, the Black Dragon River, divides the Russian Far East from north-east China.' },
   { id: 'congo', feature: 'Congo', kind: 'river', pair: ['CD', 'CG'], fact: 'Two countries are named after the river between them, and their capitals, Kinshasa and Brazzaville, face each other across it.' },
   { id: 'zambezi', feature: 'Zambezi', kind: 'river', pair: ['ZM', 'ZW'], fact: 'The Zambezi, with the Victoria Falls, is the border between Zambia and Zimbabwe.' },
   { id: 'great-lakes', feature: 'Great Lakes', kind: 'lakes', pair: ['CA', 'US'], fact: 'The border runs through the middle of four of the five Great Lakes. Further west it becomes a ruler-straight line.' },
@@ -657,7 +654,7 @@ export const BORDER_STORIES = [
     wrong: { BW: 'That is Botswana. The finger of land runs along its northern edge, but belongs to its western neighbour.', ZM: 'That is Zambia. The finger points towards it.' },
     explain: 'The Caprivi Strip belongs to Namibia. It is a border drawn in Europe, for European reasons, across the lands of people who were not asked.' },
   { id: 'italy', view: 'southern-europe', answer: 'IT',
-    clue: 'Two of the smallest countries in the world lie entirely inside this one. You have met one of them: Vatican City, in the middle of Rome. Look for the country shaped like a boot.',
+    clue: 'Two of the smallest countries in the world lie entirely inside this one. One of them is Vatican City, in the middle of Rome. Look for the country shaped like a boot.',
     wrong: { FR: 'That is France. Tiny Monaco is on its coast, but not surrounded by it: Monaco has the sea on one side.', ES: 'That is Spain. Andorra is on its border with France, not inside it.' },
     explain: 'San Marino and Vatican City are both enclaves inside Italy. Vatican City, at less than half a square kilometre, is the smallest country in the world.' },
   { id: 'algeria', view: 'africa', answer: 'DZ',
@@ -689,14 +686,8 @@ export const CAPITALS = [
   { country: 'US', capital: 'Washington, D.C.', largest: 'New York', other: 'Los Angeles', why: 'Washington was founded in the 1790s to be the capital and nothing else, on a site between the northern and the southern states.' },
   { country: 'TR', capital: 'Ankara', largest: 'Istanbul', other: 'Izmir', why: 'When the Turkish republic was founded in 1923, its capital was placed at Ankara, in the heart of Anatolia, not in the old imperial city of Istanbul.' },
   { country: 'NG', capital: 'Abuja', largest: 'Lagos', other: 'Kano', why: 'Abuja, in the centre of Nigeria, replaced crowded Lagos as capital in 1991.' },
-  { country: 'NZ', capital: 'Wellington', largest: 'Auckland', why: 'Wellington, at the southern tip of the North Island, became capital in 1865 because it lies in the middle of the country.' },
   { country: 'CN', capital: 'Beijing', largest: 'Shanghai', other: 'Guangzhou', why: 'Beijing has been the capital of China for most of the last seven centuries. Shanghai, the great port at the mouth of the Yangtze, is larger.' },
   { country: 'PK', capital: 'Islamabad', largest: 'Karachi', other: 'Lahore', why: 'Islamabad was built in the 1960s to replace Karachi, the great port, as capital.' },
-  { country: 'VN', capital: 'Hanoi', largest: 'Ho Chi Minh City', other: 'Da Nang', why: 'Hanoi, in the north, is the old capital. Ho Chi Minh City, formerly Saigon, in the south, is larger.' },
-  { country: 'MA', capital: 'Rabat', largest: 'Casablanca', other: 'Marrakesh', why: 'Rabat has been the capital of Morocco since 1912. Casablanca, the main port, is several times larger.' },
-  { country: 'TZ', capital: 'Dodoma', largest: 'Dar es Salaam', why: 'Tanzania named Dodoma, in the centre of the country, as its capital in the 1970s. Dar es Salaam, on the coast, remains by far the largest city.' },
-  { country: 'KZ', capital: 'Astana', largest: 'Almaty', why: 'Kazakhstan moved its capital from Almaty, in the far south-east, to Astana, on the northern steppe, in 1997.' },
-  { country: 'MM', capital: 'Naypyidaw', largest: 'Yangon', other: 'Mandalay', why: 'Myanmar moved its capital from Yangon to the newly built city of Naypyidaw in 2005.' },
 ];
 
 /** The fifteen countries that the Soviet Union became in 1991. */

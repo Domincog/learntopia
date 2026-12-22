@@ -236,9 +236,10 @@ export const MYOPIA_TRIAL = { minutes: 40, years: 3, outdoors: 30, usual: 40 };
 
 // Noise and hearing. US National Institute for Occupational Safety and Health (NIOSH, 1998): 85 dB(A) for
 // 8 hours a day, and half the time for every 3 dB more. WHO and the ITU's safe-listening standard (H.870,
-// 2018) is stricter for leisure listening: 80 dB for 40 hours a week.
-export const NOISE = { refDb: 85, refHours: 8, exchangeDb: 3, whoDb: 80, whoHoursPerWeek: 40 };
-/** Minutes a day at `db` under the 85 dB / 8 hours / 3 dB rule. */
+// 2018) is stricter for leisure listening: 80 dB for 40 hours a week, or 100 dB for about 20 minutes a week
+// (WHO, "Deafness and hearing loss: safe listening").
+export const NOISE = { refDb: 85, refHours: 8, exchangeDb: 3, whoDb: 80, whoHoursPerWeek: 40, whoMinutesPerWeekAt100: 20 };
+/** Minutes a day at `db` under the workplace limit of 85 dB / 8 hours / 3 dB. */
 export const safeMinutes = (db) => (NOISE.refHours * 60) / 2 ** ((db - NOISE.refDb) / NOISE.exchangeDb);
 
 // Seat belts cut the risk of death for people in the front seats by 45 to 50% (WHO, Road traffic injuries fact
@@ -260,6 +261,7 @@ export const HYPERTENSION = { peopleBillions: 1.4, year: 2024 };
 // so no step grades a threshold.
 //   United States: ACC/AHA 2017, kept in the 2025 AHA/ACC guideline.  Europe: ESC 2024.
 //   NICE (UK, NG136), ESH 2023 and WHO 2021 also draw the line for hypertension at 140/90.
+//   Averaged over readings at home, the European line (and NICE's) is 135/85.
 export const BP_GUIDELINES = {
   us: {
     name: 'United States (AHA/ACC, 2025)', highFrom: [130, 80],
@@ -271,7 +273,7 @@ export const BP_GUIDELINES = {
     ],
   },
   europe: {
-    name: 'Europe (ESC, 2024)', highFrom: [140, 90],
+    name: 'Europe (ESC, 2024)', highFrom: [140, 90], homeFrom: [135, 85],
     bands: [
       { name: 'not elevated', from: 90, to: 120, color: 'green' },
       { name: 'elevated', from: 120, to: 140, color: 'yellow' },
@@ -282,6 +284,10 @@ export const BP_GUIDELINES = {
 
 // Lab units. Cholesterol: 1 mmol/L = 38.67 mg/dL (rounded to 39 in the lessons). Glucose: 1 mmol/L = 18.02 mg/dL.
 export const UNITS = { cholesterol: 39, glucose: 18 };
+
+// LDL cholesterol, general guide for adults: below 100 mg/dL optimal, 160 to 189 high, 190 and over very high
+// (MedlinePlus, US National Library of Medicine). People at high risk are given lower targets.
+export const LDL = { bestMgDl: 100, bestMmol: 2.6, highMgDl: 160, highMmol: 4.1 };
 
 // Diabetes is diagnosed at an HbA1c of 6.5% (48 mmol/mol) or more, or a fasting glucose of 7.0 mmol/L
 // (126 mg/dL) or more, normally confirmed by a second test (WHO 2011/2019; American Diabetes Association,
@@ -330,10 +336,11 @@ export const SCREEN_EXAMPLE = { base: 0.008, sens: 0.875, fpr: 0.1 };
 export const MARMOT = { invited: 10000, deathsPrevented: 43, overdiagnosed: 129 };
 
 // Screening tests for practice: [people per 1,000 who have the disease, sensitivity %, specificity %].
-// Every count out of 1,000 is a whole number.
+// Every count out of 1,000 is a whole number, the disease is as uncommon as it is among people without symptoms,
+// and in every case fewer than half of the positive results are right.
 export const SCREEN_RATES = [
-  [10, 90, 90], [10, 80, 90], [20, 90, 95], [20, 95, 90], [40, 75, 95], [40, 90, 90],
-  [50, 80, 90], [50, 90, 98], [50, 90, 80], [100, 80, 90], [100, 90, 95], [200, 90, 95],
+  [10, 90, 90], [10, 80, 90], [10, 90, 80], [20, 90, 95], [20, 95, 90], [20, 80, 95],
+  [20, 80, 90], [20, 90, 90], [20, 95, 95], [40, 75, 95], [40, 90, 90], [40, 95, 95],
 ];
 export function screenCounts([perThousand, sens, spec]) {
   const ill = perThousand;

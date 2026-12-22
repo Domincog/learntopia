@@ -113,7 +113,7 @@ export default {
       type: 'info',
       title: 'Fast answers, slow checks',
       text: `
-        The wheel, the letter K and Linda each caught a mental shortcut, or **heuristic**, at work: anchoring, availability and resemblance. A shortcut gives a fast, effortless answer. A slower, checking kind of thought has to be switched on to test it. The two styles are nicknamed **System 1** (fast) and **System 2** (slow).
+        The wheel, the letter K and Linda each caught a mental shortcut, or **heuristic**, at work: anchoring, availability and resemblance. A shortcut gives a fast, effortless answer. A slower, checking kind of thought has to be switched on to test it. The two styles are nicknamed **System 1** (fast) and **System 2** (slow). They are two ways of working, not two places in the brain.
 
         :::example Checking a quick answer
         A sandwich and a drink cost 70 cents together. The sandwich costs 50 cents more than the drink.
@@ -254,7 +254,7 @@ export default {
 
         With letters and numbers, fewer than about one person in ten finds them. As a café rule, about three in four do. People are not bad at logic in general. We are good at it where we have practice, such as spotting someone who breaks a social rule, and poor with bare symbols.
 
-        Picking the 6, a card that can only agree with the rule, has a name. Looking for evidence that fits, and not for evidence that could refute, is **confirmation bias**.
+        Wason saw the choice of the 6, a card that can only agree with the rule, as **confirmation bias**: looking for evidence that fits, and not for evidence that could refute. Others think people simply pick the cards the rule mentions. The bias is easier to spot elsewhere: someone sure that a colleague is careless notices every slip and none of the good work.
       `,
       figure: {
         type: 'bars', yMax: 100, yStep: 25, unit: '%', yLabel: 'chose the right cards',

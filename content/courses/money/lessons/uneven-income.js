@@ -91,7 +91,7 @@ export default {
         The gap is ${money(RUNWAY_EX.spending)} − ${money(RUNWAY_EX.income)} = ${money(RUNWAY_EX.spending - RUNWAY_EX.income)} a month. ${money(RUNWAY_EX.savings)} ÷ ${money(RUNWAY_EX.spending - RUNWAY_EX.income)} = **${runwayMonths(RUNWAY_EX.savings, RUNWAY_EX.spending, RUNWAY_EX.income)} months**.
         :::
 
-        A runway is arithmetic. It says what happens if nothing changes, and things can be changed.
+        A runway is arithmetic: it says what happens if nothing changes, and things can be changed. Many countries pay **unemployment benefit** to people who lose a job and qualify. It usually has to be claimed, and the first payment can take weeks, so the date of the claim matters. It narrows the gap just as wages do.
       `,
     },
     {
@@ -267,16 +267,16 @@ export default {
       type: 'fill',
       title: 'A little below the average',
       text: r`
-        ${F.name} decides on a wage of ${money(F.lowerWage)}, a little below the average. The buffer again starts with ${money(F.buffer)}. **Complete the last four months.** Each month: what was in the buffer, plus the pay, minus the wage.
+        ${F.name} decides on a wage of ${money(F.lowerWage)}, a little below the average. The buffer again starts with ${money(F.buffer)}. **Complete the last three months.** Each month: what was in the buffer, plus the pay, minus the wage.
       `,
       template: [
         '| After month | Pay in | Wage out | In the buffer |',
         '|:-:|:-:|:-:|:-:|',
-        ...F.pays.map((pay, k) => r`| ${k + 1} | ${money(pay)} | ${money(F.lowerWage)} | ${k < 2 ? money(LOWER[k]) : String.raw`\$[[${LOWER[k]}]]`} |`),
+        ...F.pays.map((pay, k) => r`| ${k + 1} | ${money(pay)} | ${money(F.lowerWage)} | ${k < 3 ? money(LOWER[k]) : String.raw`\$[[${LOWER[k]}]]`} |`),
       ].join('\n'),
-      hints: [r`Month 3: ${money(LOWER[1])} + ${money(F.pays[2])} − ${money(F.lowerWage)}.`],
+      hints: [r`Month 4: ${money(LOWER[2])} + ${money(F.pays[3])} − ${money(F.lowerWage)}.`],
       explain: r`
-        ${[2, 3, 4, 5].map((k) => `${money(LOWER[k - 1])} + ${money(F.pays[k])} − ${money(F.lowerWage)} = ${money(LOWER[k])}`).join('; ')}.
+        ${[3, 4, 5].map((k) => `${money(LOWER[k - 1])} + ${money(F.pays[k])} − ${money(F.lowerWage)} = ${money(LOWER[k])}`).join('; ')}.
 
         The buffer never falls below ${money(Math.min(...LOWER))}, and after six months it holds ${money(LOWER[5])}: twice what it began with. That growing margin is what carries a leaner run than these six months. With no buffer at all, the only plan that holds in every month is the lowest month, ${money(PAY_LOW)}, as in *Where the Money Goes*.
       `,
@@ -444,8 +444,6 @@ export default {
         - Out after ${TERM_EX.late} months: interest earned ${TERM_EX.late} × ${money(TERM_EX.monthly)} = ${money(TERM_EX.late * TERM_EX.monthly)}. Back: ${money(TERM_EX.deposit)} + ${money(TERM_EX.late * TERM_EX.monthly)} − ${money(TERM_EX.monthly * TERM_EX.penaltyMonths)} = **${money(TERM_EX.deposit + (TERM_EX.late - TERM_EX.penaltyMonths) * TERM_EX.monthly)}**.
         - Out after ${TERM_EX.early} months: interest earned ${money(TERM_EX.early * TERM_EX.monthly)}. Back: ${money(TERM_EX.deposit)} + ${money(TERM_EX.early * TERM_EX.monthly)} − ${money(TERM_EX.monthly * TERM_EX.penaltyMonths)} = **${money(TERM_EX.deposit + (TERM_EX.early - TERM_EX.penaltyMonths) * TERM_EX.monthly)}**, less than was put in.
         :::
-
-        A **ladder** spreads money over deposits that end at different times, say after one, two and three years, so that part of it comes free each year. That describes how a ladder works; it is not a recommendation.
       `,
     },
     {
@@ -497,7 +495,7 @@ export default {
     },
   ],
   recap: [
-    '**Runway** = money ÷ what leaves each month. If some income remains, divide by the gap between spending and income. Spending a fifth less makes money last a quarter longer.',
+    '**Runway** = money ÷ what leaves each month. If some income remains (part-time pay, unemployment benefit), divide by the gap between spending and income. Spending a fifth less makes money last a quarter longer.',
     'When money will not cover everything, bills are ordered by what happens if they go unpaid: home, energy, food and getting to work first. Telling lenders early opens options, and free debt advice exists.',
     'Uneven pay is described by its average, never by its best month. With no buffer, only a plan built on a low month holds; a **buffer account** can pay a level wage, a little below the average.',
     'A balance leaves out pending payments, bills about to leave, and tax that is owed later. A **fixed-term deposit** usually pays more for money that stays put, and charges a penalty for leaving early.',

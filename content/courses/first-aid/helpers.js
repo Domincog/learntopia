@@ -334,8 +334,11 @@ export const FAST_PEOPLE = ['Rosa', 'Daniel', 'Li Wei', 'Marta', 'Henrik', 'Amin
 //   Order            UK charities: inject, then call; Australia (ASCIA): lay flat, inject, then call  [K]: so no step grades the order of these three
 //   Asthma           help the person use their own reliever      assist with the person's own prescribed        sit upright, own reliever inhaler (with a
 //                    inhaler, with a spacer if there is one [S]  inhaler  [K]                                   spacer), call if it is not helping
-//   Puffs            UK (Asthma + Lung UK): 1 puff every 30–60 s, up to 10; Australia (National Asthma Council): 4 puffs, 4 breaths each, wait 4 minutes  [K]:
-//                    stated as an example of how plans differ, never graded
+//   Puffs            UK (NHS; Asthma + Lung UK): blue reliever 1 puff every 30–60 s, up to 10; AIR or MART inhaler 1 puff every 1–3 min, up to 6; Australia (National Asthma Council): 4 puffs, 4 breaths each, wait 4 minutes  [K]:
+//                    the British figures are stated as an example of how plans differ, never graded
+//   Asthma or        both conditions, and no telling which: adrenaline first, then the reliever inhaler (healthdirect; ASCIA)
+//   anaphylaxis?
+//   Nasal spray      adrenaline spray into one nostril, an alternative to the auto-injector: EU 2024 (EMA), UK 2025 (MHRA; Anaphylaxis UK)
 //   Drowning         ERC 2025; AHA 2024 update on drowning: rescue breaths matter; do not enter the water untrained (reach or throw)  [K]
 
 /** First aid for an adult or a child over one year who is choking (ERC 2025 First Aid; AHA 2025). */
@@ -492,6 +495,7 @@ export const BURN_CASES = [
 //                    afterwards  [K]                             seizure, one over 5 minutes, repeated          afterwards; call for more than 5 minutes,
 //                                                                seizures, a seizure in water, injury, or no    a repeat, a first seizure, water, injury,
 //                                                                return to normal within 5 to 10 minutes  [S]   pregnancy, or slow recovery
+//                    once the jerking stops, assess the breathing: a cardiac arrest can begin with a short seizure (ERC/RCUK 2025)
 //   Low blood sugar  awake and able to swallow: 15–20 g glucose  awake and able to swallow: oral glucose,       fast sugar (15 to 20 g: stated, not
 //                    by mouth; repeat after 15 minutes if no     20 g or more; glucose tablets preferred  [S]   graded), wait 10 to 15 minutes, repeat,
 //                    better; unresponsive: nothing by mouth,                                                    then a snack; unresponsive: nothing by
@@ -511,9 +515,6 @@ export const BURN_CASES = [
 //                    naloxone can wear off before the opioid does, so an ambulance is still needed (WHO; NHS)  [K]
 //   Crisis lines     988 (United States and Canada), Samaritans 116 123 (United Kingdom and Ireland), Lifeline 13 11 14 (Australia),
 //                    findahelpline.com (as listed in the authors' brief)  [K]: not re-checked by search in this session
-
-/** Core body temperature in °C: the normal band and the two emergency thresholds (textbook definitions). */
-export const CORE_TEMP = { normal: [36.5, 37.5], hypothermiaBelow: 35, heatstrokeFrom: 40 };
 
 /** Fast sugar for low blood sugar, in grams of glucose (ERC/RCUK 2025: 15 to 20; AHA/ARC 2024: 20 or more). Stated, never graded. */
 export const SUGAR_GRAMS = [15, 20];

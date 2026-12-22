@@ -219,8 +219,9 @@ export const AMINO_ACIDS_TOTAL = 20;
 //   1.2-2.0  athletes in heavy training (ACSM, Academy of Nutrition and Dietetics & Dietitians of Canada 2016)
 //   1.2-1.6  the 2025-2030 Dietary Guidelines for Americans (January 2026), a much-debated rise
 export const PROTEIN_REF = { rda: 0.8, who: 0.83, olderLow: 1.0, olderHigh: 1.2, athleteLow: 1.2, athleteHigh: 2.0, dga2026Low: 1.2, dga2026High: 1.6 };
-// Mean intake of US adults: about 99 g a day for men and 67 g for women (NHANES 2007-2010, Pasiakos et al. 2015).
-export const PROTEIN_INTAKE_US = { men: 99, women: 67 };
+// Mean intake of US adults aged 20 and over: 89.3 g a day for men and 65.6 g for women (USDA, What We Eat in America,
+// NHANES August 2021-August 2023, Table 1).
+export const PROTEIN_INTAKE_US = { men: 89, women: 66 };
 
 // Protein in everyday servings (grams, rounded from the composition table above and standard portion sizes).
 export const PROTEIN_SERVINGS = [
@@ -241,7 +242,8 @@ export const PROTEIN_SERVINGS = [
 
 /* ----------------------------------------------------- vitamins & minerals */
 
-// The thirteen vitamins, by what they dissolve in.
+// The thirteen vitamins, by what they dissolve in. Water-soluble does not mean harmless in any dose: vitamin B6 pills
+// taken for months can damage nerves (EFSA 2023: upper level 12 mg a day for adults, set on that effect).
 export const VITAMINS = {
   fat: ['A', 'D', 'E', 'K'],
   water: ['C', 'B1 (thiamin)', 'B2 (riboflavin)', 'B3 (niacin)', 'B5', 'B6', 'B7 (biotin)', 'B9 (folate)', 'B12'],

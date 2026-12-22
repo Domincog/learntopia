@@ -11,7 +11,7 @@ import { WORLD, DEPRESSION, CONDITIONS, HARD_TIMES, WORDS, crisisPointers } from
 const range = (n) => Array.from({ length: n }, (_, i) => i);
 // Fourteen of a hundred people, scattered: about one in seven.
 const ONE_IN_SEVEN = [3, 11, 18, 26, 32, 39, 45, 51, 57, 64, 70, 78, 85, 93];
-// The four kinds of anxiety disorder: the teaching table and the matching question print the same lines.
+// The four kinds of anxiety disorder: the lines of the teaching table. The matching question asks with people.
 const ANXIETY_KINDS = [
   ['Generalised anxiety', 'Worry about many things, on most days, for months'],
   ['Panic disorder', 'Sudden surges of intense fear, again and again'],
@@ -183,8 +183,13 @@ export default {
       id: 'anxiety',
       type: 'match',
       title: 'When the alarm will not stop',
-      text: 'Fear and worry protect us (Lessons 4 and 5). In an **anxiety disorder** the alarm is out of proportion, lasts for months and gets in the way of life. **Match each kind with its description.**',
-      pairs: ANXIETY_KINDS,
+      text: 'In an **anxiety disorder** the alarm is out of proportion, lasts for months and gets in the way of life. These four people have each had their condition named by a doctor. **Match each kind with the person.**',
+      pairs: [
+        ['Generalised anxiety', 'Worried on most days for eight months: money, health, the children, work'],
+        ['Panic disorder', 'Again and again his heart suddenly pounds, and he is sure that he is dying'],
+        ['Social anxiety', 'She turns down every invitation, sure that people will judge her'],
+        ['A phobia', 'He climbs eleven floors every day rather than step into a lift'],
+      ],
       explain: 'Together these are the most common mental health conditions in the world. All of them respond well to treatment, and therapies built on the ideas of the last lesson are among the best tested.',
     },
     {
@@ -253,12 +258,12 @@ export default {
 
         - **talking therapies**, such as CBT, the therapy built on the
           loop of Lesson 5;
-        - **medicines** prescribed by a doctor, such as antidepressants;
+        - **medicines** prescribed by a doctor, such as antidepressants
+          (these are stopped gradually, with the doctor, never suddenly);
         - **regular physical activity**, alongside other help.
 
-        Therapy, medicine, or both together: which suits best depends on
-        the person and the condition, and is worked out with a
-        professional.
+        Therapy, medicine, or both together: which suits best is worked
+        out with a professional.
       `,
     },
     {
@@ -271,15 +276,16 @@ export default {
         { text: 'Medicines prescribed by a doctor, such as antidepressants', correct: true },
         { text: 'Regular physical activity, alongside other help', correct: true },
         { text: 'Being told to pull yourself together', why: 'If willpower could cure these conditions, nobody would have them. Being told so adds shame, and delays real help.' },
-        { text: 'Supplements sold online as cures', why: 'None has evidence close to that of therapy or prescribed medicine, and some interfere with medicines.' },
+        { text: 'Supplements sold online as cures', why: 'Most have little or no good evidence. One herb, St John\'s wort, did well in some trials and not in others. It can weaken other medicines, such as the contraceptive pill, and is dangerous with some antidepressants: a question for a doctor or pharmacist first.' },
       ],
       explain: `
         Therapy, medicine and activity have the evidence. The first thing
         tried does not always fit, and finding the right help can take
         more than one attempt.
 
-        The most important fact: **most people get better**. Recovery is
-        the usual outcome, not the exception.
+        The most important fact: with the right help, **most people get
+        better**. For some it takes a long time, or the trouble comes
+        back, and then it can be treated again.
       `,
     },
     {
@@ -377,15 +383,15 @@ export default {
       title: 'If someone talks about suicide',
       text: `
         In deep distress, some people have thoughts of ending their life,
-        or hurt themselves. This is a sign of great pain. It is **not** a
-        sign that things cannot get better: with support, most people come
+        or hurt themselves. This is a sign of great pain, **not** a sign
+        that things cannot get better: with support, most people come
         through such a time.
 
         If you are worried about someone:
 
         - **Ask directly**: "Are you thinking about suicide?" Asking does not plant the idea. It often brings relief.
         - **Listen, and take it seriously.** You do not have to fix it.
-        - **If there is danger now, stay with them** and call your local emergency number.
+        - **If there is danger now, stay with them** and call your local emergency number. If you safely can, put anything they might use to hurt themselves out of reach.
         - **Help them reach support**: a crisis line, a doctor, someone they trust. Then stay in touch.
 
         :::note Help at any hour
@@ -414,7 +420,7 @@ export default {
   recap: [
     'Mental health conditions are common, about **1 person in 7** worldwide, and usually invisible. They are health conditions, not flaws of character.',
     'What separates a hard time from a possible condition: **how long**, **how strong**, and **how much it gets in the way**. Only a professional can diagnose.',
-    'Causes are a mix of biology, experience and circumstances. Therapy, medicine or both help, it can take more than one try, and **most people get better**.',
+    'Causes are a mix of biology, experience and circumstances. Therapy, medicine or both help, it can take more than one try, and with the right help **most people get better**.',
     `If someone is in crisis: ask directly, listen, stay, and get help: the local emergency number, or a crisis line (988 in the United States and Canada, 116 123 in the United Kingdom and Ireland, 13 11 14 in Australia; findahelpline.com lists others).`,
   ],
   next: 'Next: the last lesson. Why other people are good for your health, how to support a friend, and a toolkit to take away.',

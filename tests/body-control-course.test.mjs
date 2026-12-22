@@ -938,11 +938,17 @@ test('lesson 6: the cycle model and its experiments', () => {
   const sort = raw('life-cycle', 'puberty-changes');
   const bucketOf = (re) => sort.items.find((i) => re.test(i.text)).bucket;
   assert.equal(bucketOf(/Periods/), 0);
-  assert.equal(bucketOf(/Breasts/), 0);
+  assert.equal(bucketOf(/Hips/), 0);
   assert.equal(bucketOf(/Sperm/), 1);
-  assert.equal(bucketOf(/Testicles/), 1);
+  assert.equal(bucketOf(/voice/), 1);
   assert.equal(bucketOf(/growth spurt/), 2);
-  assert.equal(bucketOf(/Hair/), 2);
+  assert.equal(bucketOf(/Skin/), 2);
+  assert.equal(sort.items.length, 6, 'two changes from each group are sorted');
+  // the table before it lists all nine, each in its own row
+  const rows = flat(raw('life-cycle', 'teach-puberty').text);
+  assert.match(rows, /In bodies with ovaries \| breasts develop; periods begin; hips widen \|/);
+  assert.match(rows, /In bodies with testes \| testicles and penis grow; the voice "breaks" and deepens a lot; sperm start to be made \|/);
+  assert.match(rows, /In both \| a growth spurt; hair grows under the arms and around the genitals; skin becomes oilier, and spots are common \|/);
   // later life, and the two predictions
   assert.deepEqual(raw('life-cycle', 'trainable').options.filter((o) => o.correct).map((o) => o.text).sort(), ['Balance', 'Learning new skills', 'Muscle strength']);
   assert.equal(raw('life-cycle', 'life-expectancy').answer, FACTS.lifeNow);

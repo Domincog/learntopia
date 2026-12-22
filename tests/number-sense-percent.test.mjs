@@ -353,6 +353,19 @@ test('percentage-change: the change as a percentage of the old amount', () => {
     const againstNew = (Math.abs(next - old) / next) * 100;
     if (!step.wrong.some(([w]) => Math.abs(w - againstNew) < 0.6)) assert.match(messageFor(step, Number(againstNew.toFixed(1))) || '', /against the new amount/, 'dividing by the new amount gets a message');
     assert.equal(messageFor(step, step.answer + 3.3), null);
+    // the way without a calculator: every sum in it is right, in whole numbers, and it ends on the answer
+    const change = Math.abs(next - old);
+    const byHand = /By hand: (.+)\. The change is divided by the old amount/.exec(step.explain)?.[1];
+    assert.ok(byHand, 'the explanation shows how to do it by hand');
+    if (step.answer === 10 && ![20, 25, 50].includes(old)) assert.equal(byHand, `10% of ${n(old)} is ${n(change)}`);
+    else assert.match(byHand, new RegExp(`(^|\\D)${step.answer}%$`), 'and that way ends on the answer');
+    const tenth = /10% of ([\d,]+) is ([\d,.]*\d)/.exec(byHand);
+    const times = [...byHand.matchAll(/([\d,]+) × (\d+) = (\d+)/g)];
+    assert.ok(tenth || times.length === 2 || /is all of/.test(byHand), 'by tens of per cent, by renaming with 100, or at a glance');
+    if (tenth) assert.deepEqual([value(tenth[1]), value(tenth[2]) * 10], [old, old]);
+    for (const t of times) assert.equal(value(t[1]) * Number(t[2]), Number(t[3]));
+    assert.ok(!/\d\.\d/.test(byHand), 'whole numbers only');
+    assert.ok(step.hints[1].startsWith(`Compare the change, ${n(change)}, with the old amount, ${n(old)}. `));
     assert.ok(next > 0);
     if (/price|cost/.test(step.text)) assert.ok(step.answer <= 40, 'a price does not move by more than 40% in these stories');
   });
@@ -408,12 +421,19 @@ test('percentage-change: undoing a change', () => {
       const [a, b, c] = [value(sum[1]), value(sum[3]), value(sum[4])];
       near(sum[2] === '÷' ? a / b : a * b, c, `"${sum[0]}"`);
     }
+    // the last hint starts on that route: dividing by a small whole number gives a whole number
+    const hint = step.hints[step.hints.length - 1];
+    assert.ok(hint.startsWith(`${n(next)} is ${up ? 100 + p : 100 - p}% of the old price`), hint);
+    const share = /([\d,.]+) ÷ (\d+)\. What/.exec(hint);
+    assert.ok(share || /a half\. What is the whole\?|a quarter\. What are four quarters\?/.test(hint), hint);
+    if (share) assert.ok(value(share[1]) === next && Number(share[2]) <= 12 && Number.isInteger(next / Number(share[2])), hint);
   });
   near(64 / 0.8, 80); near(0.2 * 64, 12.8); near(64 + 12.8, 76.8);
   assert.match(flat(fixed('percentage-change', 'teach-undo').text), /20% of 64 is 12\.80, which gives 76\.80.*64 \\div 0\.8 = 80.*64 \\div 8 = 8/);
   const trap = fixed('percentage-change', 'undo-trap');
   near(Number(correctOption(trap).text) * 1.25, 50, 'the right option, raised by 25%, gives 50');
   near(50 * 0.75, 37.5); near(50 * 1.25, 62.5);
+  near(50 / 5, 40 / 4, 'one of the five quarters in the hint'); assert.match(trap.hints[1], /125% of the old price, which is five quarters of it/);
   for (const o of trap.options) if (!o.correct) assert.ok(o.why && Math.abs(Number(o.text) * 1.25 - 50) > 1, `${o.text} is wrong and says why`);
 });
 
@@ -482,7 +502,7 @@ test('percentage-change: fixed teaching examples', () => {
   near(80 * 0.2, 16); assert.match(text('teach-long-way'), /80 \+ 16 = \*\*96\*\*.*80 − 16 = \*\*64\*\*/);
   assert.deepEqual(fixed('percentage-change', 'teach-long-way').figures[0].pair, [100, 80]);
   near(lineReading([100, 80], 120).top, 96); near(lineReading([100, 80], 80).top, 64);
-  near(850 * 1.04, 884); assert.match(text('teach-multiplier'), /850 \\times 1\.04 = 884/);
+  near(850 * 1.04, 884); assert.match(text('teach-multiplier'), /850 \\times 1\.04 = 884\$\. That is the old 850 and 4% of it, 34, in one go/); near(850 * 0.04, 34);
   for (const [change, have, by] of [['up 20%', 120, 1.2], ['up 7%', 107, 1.07], ['up 100%', 200, 2], ['down 20%', 80, 0.8], ['down 5%', 95, 0.95]]) {
     assert.ok(text('teach-multiplier').includes(`| ${change} | ${have}% | ${by} |`), `the table row for ${change}`);
     const p = Number(change.replace(/\D/g, '')) * (change.startsWith('up') ? 1 : -1);
@@ -626,6 +646,7 @@ test('ratios-rates: the better buy has the lower unit price', () => {
     assert.equal(per100.length, 2);
     near(per100[0][0] / per100[0][1], per100[0][2]); near(per100[0][2], u1 * 100, 'the smaller pack, per 100');
     near(per100[1][0] / per100[1][1], per100[1][2]); near(per100[1][2], u2 * 100, 'the larger pack, per 100');
+    for (const [, by] of per100) assert.ok(by <= 10, 'a division that can be done by hand');
     for (const o of step.options) assert.equal(Boolean(o.why), !o.correct, 'a "why" on each wrong option and none on the right one');
   });
   assert.deepEqual([...outcomes].sort(), [0, 1, 2], 'the smaller pack, the larger pack and "the same" all come up');
@@ -662,10 +683,17 @@ test('ratios-rates: converting units', () => {
       if (Math.abs(misread - step.answer) > 1e-9) assert.match(messageFor(step, misread) || '', /divide by 60/, `${v} minutes written as h.mm gets a message`);
     }
     assert.ok(step.explain.includes(`**${n(step.answer)} ${step.unit}**`));
+    // dividing by a decimal: both numbers times 10 first, and a whole answer
+    const easier = /both numbers by 10 first, .*: ([\d,]+) ÷ (\d+)\.$/.exec(step.hints[2] || '');
+    assert.equal(!!easier, fromUnit === small && per % 1 !== 0, 'the extra hint comes exactly when the divisor is a decimal');
+    if (easier) {
+      near(value(easier[1]), v * 10); near(Number(easier[2]), per * 10);
+      assert.ok(Number.isInteger(step.answer), 'comes out whole');
+    }
   });
   assert.equal(seen.size, 6, 'all six directions come up');
   near(50 * 1.6, 80); near(40 / 1.6, 25); near(1.5 * 60, 90);
-  assert.match(flat(fixed('ratios-rates', 'teach-convert').text), /50 × 1\.6 = \*\*80 km\*\*.*40 ÷ 1\.6 = \*\*25 miles\*\*.*1\.5 hours is one and a half hours, 90 minutes/);
+  assert.match(flat(fixed('ratios-rates', 'teach-convert').text), /50 × 1\.6 = \*\*80 km\*\*.*40 ÷ 1\.6 miles.*400 ÷ 16 = \*\*25 miles\*\*.*1\.5 hours is one and a half hours, 90 minutes/);
 });
 
 test('ratios-rates: the mean is the total shared out equally', () => {

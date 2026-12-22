@@ -319,7 +319,7 @@ export default {
         const color = rng.pick(['blue', 'teal', 'violet']);
         const tile = (i, props) => ({ shape: shapes[i], color, ...props });
         const question = (odd, others, reason, explain) => ({
-          text: 'Ignore the different shapes. Which tile differs from the other three in shading, count or dot position?',
+          text: 'Ignore the different shapes. Compare the shading, the count, and whether a dot sits **in a corner** or **halfway along an edge**. Which tile is the odd one out?',
           options: tileOptions(tile(0, odd), [1, 2, 3].map((i) => [tile(i, others(i)), reason])),
           explain,
         });

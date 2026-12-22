@@ -4,7 +4,7 @@
 // Every person, business and result is invented (see ../helpers-growing.js). The sampling figure is a model:
 // a pot of 1,000 imaginary customers of whom a fixed share would buy.
 import { r } from '../../../kit.js';
-import { money, paras, table, VAN_PLAN, FIRST_TESTS, LADDERS, LADDER_RUNGS, PASS_MARK, SOFIA } from '../helpers-growing.js';
+import { money, paras, table, thousands, VAN_PLAN, FIRST_TESTS, LADDERS, LADDER_RUNGS, PASS_MARK, SOFIA } from '../helpers-growing.js';
 
 const VAN = 6000;
 const PM = PASS_MARK;
@@ -127,7 +127,7 @@ export default {
           columns: 1,
           options: all.map((x) => ({ text: x.a, correct: !!x.correct, why: x.why })),
           hints: ['For each one, ask: has it been tried? And would the plan survive if it were false?'],
-          explain: r`"${c.first.a}" is the one that is both untested and fatal: ${c.first.note.charAt(0).toLowerCase()}${c.first.note.slice(1)} The other three are either checked already or would not sink the plan if they turned out wrong.`,
+          explain: r`"${c.first.a}" is the one that is both untested and fatal: ${c.first.note.charAt(0).toLowerCase()}${c.first.note.slice(1)} ${c.first.stake} The other three are either checked already or would not sink the plan if they turned out wrong.`,
         };
       },
     },
@@ -166,11 +166,9 @@ export default {
       type: 'info',
       title: 'The ladder of evidence',
       text: r`
-        Test results are not equally strong. Lesson 2 showed that what people say and what they do differ, and ranked the signs on a ladder of four rungs. The rule is the same here: the more a response costs the person who gives it, the more it tells you. For the results of a test the ladder has five rungs, from weakest to strongest:
+        Test results are not equally strong. The rule is the one from lesson 2: the more a response costs the person who gives it, the more it tells you. For the results of a test the ladder has five rungs, from weakest to strongest:
 
         ${LADDER_RUNGS.map((rung, i) => `${i + 1}. **${rung.what}.** It costs them ${rung.costs}.`).join('\n        ')}
-
-        Two things change on the way up. The person is less and less obliged to be nice to you, and the response costs them more and more. A second purchase tops the ladder because it comes after they have used the thing.
       `,
     },
     {
@@ -278,7 +276,7 @@ export default {
       type: 'info',
       title: 'Money already spent',
       text: r`
-        Sometimes a test says no after a lot has been spent. Sofia has put ${money(SOFIA.spent)} and ${SOFIA.months} months into converting a trailer for mobile dog grooming. Before finishing it she ran a pilot from a borrowed van: ${SOFIA.leaflets} leaflets, and a written pass mark of ${SOFIA.passMark} bookings. She got ${SOFIA.bookings}. Finishing the trailer would cost another ${money(SOFIA.more)}.
+        Sometimes a test says no after a lot has been spent. Sofia has put ${money(SOFIA.spent)} and ${SOFIA.months} months into converting a trailer for mobile dog grooming. Before finishing it she ran a pilot from a borrowed van: ${thousands(SOFIA.leaflets)} leaflets, and a written pass mark of ${SOFIA.passMark} bookings. She got ${SOFIA.bookings}. Finishing the trailer would cost another ${money(SOFIA.more)}.
 
         The ${money(SOFIA.spent)} and the ${SOFIA.months} months are gone whichever way she decides. Money and time that cannot be got back are called a **sunk cost**, and they are not a reason to continue. The question that helps is about the future: what is the next ${money(SOFIA.more)} likely to bring, compared with what else it could do? (Lesson 5 called that the opportunity cost.)
 
@@ -291,21 +289,21 @@ export default {
       review: true,
       title: 'What counts?',
       text: r`
-        Sofia has spent ${money(SOFIA.spent)} and ${SOFIA.months} months on a trailer for mobile dog grooming. Her pilot brought ${SOFIA.bookings} bookings from ${SOFIA.leaflets} leaflets, against a pass mark of ${SOFIA.passMark}. Finishing the trailer would cost another ${money(SOFIA.more)}.
+        In January, Ravi paid \$900 for a year's pitch at a craft market. The money cannot be refunded. By May he can see that a Saturday there leaves him about \$40 after the cost of his candles. A shop now offers him Saturday work at \$100 a day.
 
-        **Which of these should count in her decision about the ${money(SOFIA.more)}?**
+        **Which of these should count when he decides about the coming Saturdays?**
       `,
       columns: 1,
       options: [
-        { text: r`What the next ${money(SOFIA.more)} is likely to earn, given the result of the pilot`, correct: true },
-        { text: r`She has already spent ${money(SOFIA.spent)} on the trailer`, why: 'That money is spent whether she goes on or stops. The decision cannot change it, so it cannot be a reason for the decision.' },
-        { text: r`${SOFIA.months} months of work would be wasted`, why: 'The months are in the past as well. They did buy something: the knowledge that this offer, here, at this price, found few takers.' },
-        { text: 'She has told everyone that she is starting a business', why: r`That is uncomfortable, and it is also in the past. It does not change what the next ${money(SOFIA.more)} will earn.` },
+        { text: 'What each coming Saturday is likely to bring him, at the market or at the shop', correct: true },
+        { text: r`He has already paid \$900 for the pitch`, why: 'That money is spent whether he turns up or not. The decision cannot change it, so it cannot be a reason for the decision.' },
+        { text: 'Four months of Saturdays at the market would be wasted', why: 'Those months are in the past as well. They did buy something: he now knows what a Saturday there brings.' },
+        { text: 'He has told everyone that he will be at the market all year', why: 'That may be uncomfortable, and it is also in the past. It does not change what the coming Saturdays will bring.' },
       ],
       explain: r`
-        Only the future can still be changed, so only the future belongs in the decision: what the next ${money(SOFIA.more)} and the next months are likely to bring, compared with their other uses. Money and time already spent are a **sunk cost**.
+        Only the future can still be changed: about \$40 a Saturday at the market, or \$100 at the shop. The \$900 is a **sunk cost**: gone either way.
 
-        Sofia might stop. She might also use what the pilot taught her to test something different first: another area, another price. Either way the choice is about the next dollars, not the last ones.
+        Ravi might still choose the market, for the customers he meets there or because he enjoys it. Those are reasons about the coming Saturdays too.
       `,
     },
     {

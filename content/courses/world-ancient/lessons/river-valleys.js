@@ -74,7 +74,7 @@ export default {
         type: 'world-map', view: [24, 8, 124, 46], rivers: RIVERS, regions: [{ ids: ['EG', 'IQ', 'PK', 'CN'], color: 'yellow', tone: 'soft' }], dim: false,
         markers: [
           mark('uruk', { color: 'red', labelPos: 'bottom' }),
-          mark('giza', { color: 'red', labelPos: 'left' }),
+          mark('giza', { color: 'red', labelPos: 'top' }),
           mark('mohenjo-daro', { color: 'red', labelPos: 'bottom' }),
           mark('anyang', { color: 'red', labelPos: 'right' }),
         ],
@@ -156,13 +156,13 @@ export default {
         in stone for all to see.
       `,
       figure: {
-        type: 'world-map', view: [34.2, 29.2, 49.4, 40.2], zoom: false, dots: false, rivers: ['Tigris', 'Euphrates'],
+        type: 'world-map', view: [37, 27.5, 53, 38.5], zoom: false, dots: false, rivers: ['Tigris', 'Euphrates'],
         markers: [
           mark('uruk', { color: 'red', labelPos: 'left' }),
           mark('ur', { color: 'red', labelPos: 'right' }),
           mark('babylon', { color: 'orange', shape: 'square', labelPos: 'left' }),
         ],
-        labels: [{ at: [40.9, 32.8], text: 'Iraq', style: 'area' }],
+        labels: [{ at: [42.2, 35.2], text: 'Iraq', style: 'area' }],
         alt: 'A map of Iraq and its neighbours with the Tigris and the Euphrates drawn in bold, flowing south-east to the Persian Gulf. Uruk and Ur, two cities of Sumer, are marked close together in the far south. Babylon is marked further north-west, on the Euphrates.',
       },
     },

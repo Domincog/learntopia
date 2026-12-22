@@ -35,21 +35,22 @@ export default {
       type: 'info',
       title: 'Finding a letter’s number',
       text: `
-        There are **26 letters** in the English alphabet (**A = 1** to **Z = 26**). Instead of memorising all 26 numbers, learn just **five multiples of 5**—the word **EJOTY**:
+        Number the letters from **A = 1** to **Z = 26**. You only need five by heart. They spell **EJOTY**:
 
         | Letter | **E** | **J** | **O** | **T** | **Y** |
         |:--:|:--:|:--:|:--:|:--:|:--:|
         | Position | **5** | **10** | **15** | **20** | **25** |
 
-        For **A** and **B** use 1 and 2 directly. Every other letter is within two steps of one of those five positions.
-        - Need **M**? It sits 2 before **O(15)** → **M = 13**.
-        - Need **18**? It sits 2 before **T(20)** → **R = 18**.
-        - **Clock wrap-around (both ways):** Going past **Z(26)** wraps forward back to **A(1)**—subtract 26 (e.g. **X(24) + 4 = 28 → 28 − 26 = 2 → B**). Going back past **A(1)** wraps backward to **Z(26)**—add 26 (e.g. **B(2) − 3 = −1 → −1 + 26 = 25 → Y**)!
+        From **C** onwards, every letter is within two steps of one of these.
+        - **M** is 2 before **O** (15), so **M = 13**.
+        - Position **18** is 2 before **T** (20), so it is **R**.
 
-        Tap any letter below to see how close it sits to its nearest EJOTY anchor.
+        The alphabet runs in a circle. After Z comes A, so **X + 4** goes Y, Z, A, **B** (24 + 4 = 28, and 28 − 26 = 2). Before A comes Z, so **B − 3** goes A, Z, **Y**.
+
+        Tap a letter to see its nearest anchor.
       `,
       figure: {
-        type: 'series-diff', mode: 'alpha', anchors: true, letters: ['C', 'F', 'I', 'L', 'O'],
+        type: 'series-diff', mode: 'alpha', anchors: true,
         alt: 'Interactive A to Z alphabet strip with positions 1 to 26 and EJOTY anchors highlighted in teal.',
       },
     },

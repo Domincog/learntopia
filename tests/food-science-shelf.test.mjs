@@ -323,7 +323,7 @@ const FACTS = {
   },
   peanut: { doseMg: 2, reactPer100: 5, kernelMg: [500, 800] },              // FAO/WHO 2022; FARRP
   hidden: { Whey: 'Milk', Casein: 'Milk', Tahini: 'Sesame', Albumen: 'Egg', Semolina: 'Wheat' },
-  waste: { billionTonnes: 1.05, year: 2022, householdShare: 60, shareOfFood: 19, euDateShare: 10, euStudyYear: 2018 },   // UNEP 2024; European Commission 2018
+  waste: { euDateShare: 10, euStudyYear: 2018 },   // European Commission 2018
   referenceEU: { energyKcal: 2000, fat: 70, saturates: 20, carb: 260, sugars: 90, protein: 50, salt: 6 },   // Regulation (EU) No 1169/2011, Annex XIII
   referenceUS: { energyKcal: 2000, fat: 78, saturatedFat: 20, carb: 275, addedSugars: 50, fibre: 28, protein: 50, sodiumMg: 2300 },   // FDA Daily Values, 2016 rule
   fibre: { euSource: 3, euHigh: 6, usGood: 2.8, usHigh: 5.6 },             // Regulation (EC) No 1924/2006; 21 CFR 101.54 with a Daily Value of 28 g
@@ -356,7 +356,13 @@ test('allergen facts: the two legal lists, the reference dose and the hidden sou
   for (const it of sort.items) assert.ok(shown.includes(it.text), 'every item is on the screen');
   // the items sorted as "EU and UK only" are exactly the five that the US list lacks
   const euOnly = sort.items.filter((it) => /14|EU|only/i.test(sort.buckets[it.bucket]) && !/both/i.test(sort.buckets[it.bucket])).map((it) => it.text.toLowerCase());
-  for (const name of euOnly) assert.ok(FACTS.allergens.euExtra.some((x) => name.includes(x.replace(/s$/, ''))), `${name} is not on the US list`);
+  // (squid is a mollusc, and the question says so)
+  const group = (name) => name.replace('squid', 'mollusc');
+  assert.ok(shown.includes('molluscs (such as mussels and squid)') && shown.includes('crustaceans (such as prawns)'), 'the two group names carry an example');
+  assert.deepEqual(euOnly, ['squid rings', 'celery salt']);
+  for (const name of euOnly) assert.ok(FACTS.allergens.euExtra.some((x) => group(name).includes(x.replace(/s$/, ''))), `${name} is not on the US list`);
+  const both = sort.items.filter((it) => /both/i.test(sort.buckets[it.bucket])).map((it) => it.text);
+  assert.deepEqual(both, ['Prawn crackers', 'Almond flour', 'Soy sauce'], 'crustaceans, tree nuts and soya are on both lists');
   const seen = new Set();
   for (let seed = 1; seed <= SEEDS; seed++) {
     const step = fixed('allergens', 'match-hidden', seed);
@@ -382,8 +388,8 @@ test('shelf-life facts: the rule of thumb, the waste figures and the date words'
   assert.ok(/none in federal law/.test(H.DATE_WORDS[3].safety) && /infant formula/.test(H.DATE_WORDS[3].safety));
   assert.ok(/90 days/.test(H.DATE_WORDS[2].quality));
   const text = lessonText('shelf-life');
-  assert.ok(text.includes('1.05 billion tonnes') && text.includes('2022') && text.includes('60%') && text.includes('up to 10%'));
-  assert.ok(text.includes('UN Environment Programme') && text.includes('European Commission study (2018)'), 'the sources are named where the number is the point');
+  assert.ok(text.includes('up to 10%'));
+  assert.ok(text.includes('European Commission study (2018)'), 'the source is named where the number is the point');
   // every row of the country table is on the ungraded screen
   const wording = visible(fixed('shelf-life', 'teach-wording'));
   for (const d of H.DATE_WORDS) assert.ok(wording.includes(d.where) && wording.includes(d.safety) && wording.includes(d.quality));
@@ -475,6 +481,9 @@ test('steps about anaphylaxis, the emergency number, a threat to life or a death
   // the emergency step sends the learner to the emergency number, and nothing teaches injection technique
   const emergency = fixed('allergens', 'emergency');
   assert.ok(/emergency number/.test(emergency.options.find((o) => o.correct).text));
+  // the position: lying down, or sitting up if breathing is hard, and no walking about (NHS)
+  assert.match(emergency.explain, /lies down, or sits up if breathing is hard, and does not walk about/);
+  assert.match(visible(fixed('allergens', 'teach-anaphylaxis')), /lies down\*\*, or sits up if breathing is hard, and does not stand or walk about/);
   assert.ok(!/\b(thigh|needle|hold for|seconds|click)\b/i.test(lessonText('allergens')), 'no injection technique');
 });
 

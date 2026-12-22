@@ -195,7 +195,7 @@ export default {
         type: 'timeline', from: 550, to: 1300, step: 150, mode: 'explore',
         spans: [
           { id: 'umayyad', from: 661, to: 750, label: 'Umayyad caliphs', color: 'gray', note: 'The Umayyad family ruled from **Damascus**. Under them the caliphs\' lands reached Spain and the Indus.' },
-          { id: 'abbasid', from: 750, to: 1258, label: 'Abbasid caliphs', color: 'green', note: 'The Abbasids ruled from **Baghdad**. Their real power shrank after about 900, but the city stayed a capital of learning until the Mongols destroyed it in 1258.' },
+          { id: 'abbasid', from: 750, to: 1258, label: 'Abbasid caliphs', color: 'green', note: 'The Abbasids ruled from **Baghdad**. Their real power shrank after about 900, but the city stayed a capital of learning until the Mongols sacked it in 1258.' },
           { id: 'andalus', from: 756, to: 1031, label: 'Umayyads of Córdoba', color: 'orange', note: 'A surviving Umayyad prince fled to Spain and founded a rival court at **Córdoba**, the capital of al-Andalus.' },
         ],
         events: [
@@ -344,7 +344,7 @@ export default {
 
         The **Hijra** of ${when('hijra')} opens the Islamic calendar. Within a century, in ${when('iberia')}, a Muslim army crosses from North Africa into Spain. The Abbasids found **Baghdad** in ${when('baghdad')}, and ${when('algebra')} al-Khwarizmi writes his algebra there.
 
-        Four centuries later, in ${when('fibonacci')}, Fibonacci's book teaches Italian merchants the new numerals. And in ${when('baghdadfalls')} a Mongol army destroys Baghdad and ends the rule of the Abbasid caliphs there. You will meet the Mongols in lesson 6.
+        Four centuries later, in ${when('fibonacci')}, Fibonacci's book teaches Italian merchants the new numerals. And in ${when('baghdadfalls')} a Mongol army sacks Baghdad (storms and plunders it) and ends the rule of the Abbasid caliphs there. You will meet the Mongols in lesson 6.
       `,
       figure: {
         type: 'timeline', from: 550, to: 1300, step: 150, mode: 'static', showYears: true,

@@ -66,15 +66,19 @@ export default {
       type: 'info',
       title: 'What is a guess worth?',
       text: `
-        Imagine a test with **1 point** for a right answer, a **loss of half a point** for a wrong answer and **0** for leaving it blank. You have time to mark your guesses.
+        A right answer earns **1 point**, a wrong one **loses half a point** and a blank scores **0**. You guess at random among the choices you have left.
 
-        Suppose four choices remain on each question. You pick at random. Over many sets of four questions, you would average one right answer and three wrong ones per set.
+        | Choices left | You would expect | Average total |
+        |---|---|---|
+        | 4 | 1 right, 3 wrong in 4 guesses | 1 − 3 × 0.5 = **−0.5** |
+        | 3 | 1 right, 2 wrong in 3 guesses | 1 − 2 × 0.5 = **0** |
+        | 2 | 1 right, 1 wrong in 2 guesses | 1 − 0.5 = **+0.5** |
 
-        - **Four choices.** Gain 1 and lose 3 × 0.5. That is **−0.5 points per set of four**, or **−0.125 per question**. Blanks score more on average.
-        - **Three choices.** If you rule out one wrong answer each time, a set of three averages **1 − 2 × 0.5 = 0**. Guessing and leaving blank now tie on average.
-        - **Two choices.** Rule out another wrong answer. A pair averages **1 − 0.5 = +0.5**. Guessing scores more on average.
+        With four choices left, a blank does better on average. With three it is a tie. With two, guessing does better.
 
-        That long-run average is the **expected score**. On a particular pair you might get both wrong. If you crossed out the correct answer, the odds change too.
+        For more questions, count the sets. **20 questions** with four choices left make 5 sets, so 5 × −0.5 = **−2.5**.
+
+        This long-run average is the **expected score**. One set of guesses can still go better or worse.
       `,
     },
     {
@@ -254,7 +258,7 @@ export default {
           for (let i = 0; i < 4; i++) { t.push(t[i] + g); g += d2; }
           const ans = t[4] + g;
           return {
-            text: `Which continuation fits either a constant change in the gaps or two alternating sequences with fixed steps?\n\n${seqText([...t, null])}`,
+            text: `What comes next? The rule is one of these two. Either the gaps grow by the same amount each time, or two sequences take turns and each has its own fixed step.\n\n${seqText([...t, null])}`,
             options: [
               { text: String(ans), correct: true },
               { text: String(t[4] + (g - d2)), why: `You repeated the previous gap (+${g - d2}), but the gaps grow by +${d2} each step → next gap is +${g}.` },
@@ -285,7 +289,7 @@ export default {
             if (opts.length === 4) break;
           }
           return {
-            text: `Which continuation fits either a constant change in the gaps or two alternating sequences with fixed steps?\n\n${seqText([...terms, null])}`,
+            text: `What comes next? The rule is one of these two. Either the gaps grow by the same amount each time, or two sequences take turns and each has its own fixed step.\n\n${seqText([...terms, null])}`,
             options: opts,
             explain: `Split into odd/even strands: odd positions step by **+${os}** (**${o0}, ${o0 + os}, ${o0 + 2 * os} → ${ans}**).`,
           };

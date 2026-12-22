@@ -77,8 +77,7 @@ const steps = [
 
 ${FIRST_STEPS.map((item, i) => `      ${i + 1}. ${item}`).join('\n')}
 
-      **Danger, response, call, breathing, then act.** Older leaflets put the call one step
-      later. The point is the same: the call must not wait.
+      **Danger, response, call, breathing, then act.**
 
       Two of the words: the airway is the passage that carries air from the mouth and nose down
       to the lungs, and chest compressions are hard, fast pushes on the centre of the chest,

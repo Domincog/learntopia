@@ -323,8 +323,7 @@ export default {
         - 200 g is 2 hundreds: 3.00 ÷ 2 = **1.50** per 100 g
         - 500 g is 5 hundreds: 7.00 ÷ 5 = **1.40** per 100 g
 
-        Here the bigger pack is the better buy. A calculator is fine for divisions like
-        these: the course is about meaning and method, not speed.
+        Here the bigger pack is the better buy.
         :::
 
         The bigger pack is not always cheaper per 100 g, and a "special offer" is not always
@@ -341,7 +340,7 @@ export default {
         let h1; let h2; let c1; let c2;   // sizes in hundreds, unit prices in hundredths
         do {
           h1 = rng.pick([2, 3, 4, 5]);
-          h2 = rng.pick([5, 6, 8, 10, 15]);
+          h2 = rng.pick([5, 6, 8, 10]);
           c1 = rng.int(8, 40) * 5;
           const gap = rng.pick([5, 10, 15, 20]);
           c2 = which === 'same' ? c1 : which === 'large' ? c1 - gap : c1 + gap;
@@ -373,7 +372,8 @@ export default {
         A road sign says 50 miles. Each mile is about 1.6 km:
         50 × 1.6 = **80 km**.
 
-        Going back, divide. A 40 km trip is 40 ÷ 1.6 = **25 miles**.
+        Going back, divide. A 40 km trip is 40 ÷ 1.6 miles. A division, like a fraction,
+        keeps its value when both numbers are multiplied by 10: 400 ÷ 16 = **25 miles**.
         :::
 
         Multiply or divide? Ask which answer makes sense. A kilometre is shorter than a mile,
@@ -393,11 +393,11 @@ export default {
         const mixed = (v) => Math.floor(v) * 60 + Math.round((v % 1) * 100);          // 1.5 hours misread as 1 h 50 min
         const C = {
           'miles-km': () => { const v = rng.pick([5, 10, 15, 20, 30, 50, 100]); return { fact: '1 mile is about 1.6 km.', ask: `A road sign says **${v} miles**.\n\n**About how many kilometres is that?**`, unit: 'km', ans: v * 1.6, other: v / 1.6, sense: 'A kilometre is shorter than a mile, so there must be more kilometres than miles: multiply.', work: `${v} × 1.6` }; },
-          'km-miles': () => { const v = rng.pick([8, 16, 24, 40, 48, 80, 160]); return { fact: '1 mile is about 1.6 km.', ask: `A cycle route is **${v} km** long.\n\n**About how many miles is that?**`, unit: 'miles', ans: v / 1.6, other: v * 1.6, sense: 'A mile is longer than a kilometre, so there must be fewer miles than kilometres: divide.', work: `${v} ÷ 1.6` }; },
+          'km-miles': () => { const v = rng.pick([8, 16, 32, 80, 160]); return { fact: '1 mile is about 1.6 km.', ask: `A cycle route is **${v} km** long.\n\n**About how many miles is that?**`, unit: 'miles', ans: v / 1.6, other: v * 1.6, sense: 'A mile is longer than a kilometre, so there must be fewer miles than kilometres: divide.', work: `${v} ÷ 1.6 = ${n(v * 10)} ÷ 16`, easier: `${n(v * 10)} ÷ 16` }; },
           'hours-min': () => { const v = rng.pick([1.5, 2.5, 0.25, 0.75, 3.5, 1.25]); return { fact: '1 hour is 60 minutes.', ask: `A timesheet shows a job of **${num(v)} hours**.\n\n**How many minutes is that?**`, unit: 'minutes', ans: v * 60, other: v / 60, slip: [mixed(v), `${num(v)} hours is not ${Math.floor(v) ? `${Math.floor(v)} h ` : ''}${Math.round((v % 1) * 100)} min. The part after the point is a fraction of an hour: ${num(v % 1)} of 60 minutes.`], sense: 'There are 60 minutes in each hour: multiply.', work: `${num(v)} × 60` }; },
           'min-hours': () => { const v = rng.pick([90, 150, 45, 15, 210, 75]); return { fact: '1 hour is 60 minutes.', ask: `A train journey takes **${v} minutes**.\n\n**How many hours is that? Give a decimal.**`, unit: 'hours', ans: v / 60, other: v * 60, slip: [Math.floor(v / 60) + (v % 60) / 100, `${Math.floor(v / 60) ? `${Math.floor(v / 60)} h ` : ''}${v % 60} min is not ${num(Math.floor(v / 60) + (v % 60) / 100)} hours. ${v % 60} minutes is ${v % 60} sixtieths of an hour: divide by 60.`], sense: 'It takes 60 minutes to make one hour: divide.', work: `${v} ÷ 60` }; },
           'kg-lb': () => { const v = rng.pick([5, 10, 20, 50]); return { fact: '1 kg is about 2.2 pounds.', ask: `A suitcase weighs **${v} kg**.\n\n**About how many pounds is that?**`, unit: 'pounds', ans: v * 2.2, other: v / 2.2, sense: 'A pound is lighter than a kilogram, so there must be more pounds than kilograms: multiply.', work: `${v} × 2.2` }; },
-          'lb-kg': () => { const v = rng.pick([11, 22, 44, 110, 220]); return { fact: '1 kg is about 2.2 pounds.', ask: `A parcel weighs **${v} pounds**.\n\n**About how many kilograms is that?**`, unit: 'kg', ans: v / 2.2, other: v * 2.2, sense: 'A kilogram is heavier than a pound, so there must be fewer kilograms than pounds: divide.', work: `${v} ÷ 2.2` }; },
+          'lb-kg': () => { const v = rng.pick([11, 22, 44, 110, 220]); return { fact: '1 kg is about 2.2 pounds.', ask: `A parcel weighs **${v} pounds**.\n\n**About how many kilograms is that?**`, unit: 'kg', ans: v / 2.2, other: v * 2.2, sense: 'A kilogram is heavier than a pound, so there must be fewer kilograms than pounds: divide.', work: `${v} ÷ 2.2 = ${n(v * 10)} ÷ 22`, easier: `${n(v * 10)} ÷ 22` }; },
         }[kind]();
         const ans = exact(C.ans);
         const wrong = C.slip && Math.abs(C.slip[0] - ans) > 1e-9 ? [C.slip] : [];
@@ -407,7 +407,7 @@ export default {
           unit: C.unit,
           wrong,
           feedback: (v) => (Math.abs(v - C.other) < Math.abs(C.other) * 0.02 ? `That goes the wrong way. ${C.sense}` : null),
-          hints: ['Multiply or divide? Decide whether the answer should be a bigger number or a smaller one.', C.sense],
+          hints: ['Multiply or divide? Decide whether the answer should be a bigger number or a smaller one.', C.sense, ...(C.easier ? [`Multiply both numbers by 10 first, which keeps the answer the same: ${C.easier}.`] : [])],
           explain: `${C.sense} ${C.work} = **${n(ans)} ${C.unit}**.`,
         };
       },

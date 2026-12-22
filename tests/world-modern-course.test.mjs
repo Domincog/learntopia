@@ -103,7 +103,7 @@ const WHERE = {
   havana: [-82.4, 23.1, 'CU'], seoul: [127.0, 37.6, 'KR'], hanoi: [105.8, 21.0, 'VN'],
   bandung: [107.6, -6.9, 'ID'], accra: [-0.2, 5.6, 'GH'], beijing: [116.4, 39.9, 'CN'], 
   
-  suezCanal: [32.4, 30.5, 'EG'], panamaCanal: [-79.7, 9.1, 'PA'], malacca: [100.6, 3.2, ''], gibraltar: [-5.6, 36.0, ''], goodHope: [18.5, -34.4, 'ZA'],
+  suezCanal: [32.4, 30.5, 'EG'], panamaCanal: [-79.7, 9.1, 'PA'], malacca: [100.6, 3.2, ''], gibraltar: [-5.6, 36.0, ''], hormuz: [56.4, 26.6, ''],
   shenzhen: [114.1, 22.5, 'CN'], shanghai: [121.5, 31.2, 'CN'], 
 };
 // The name under which the map widget's own city table knows a place (where it has it), as a third opinion.
@@ -132,7 +132,7 @@ const CLUES = {
   'first-world-war/fronts': { 'Western Front': 'ypres', 'shots that began the war': 'sarajevo', 'Russian capital': 'stPetersburg', 'Ottoman troops threw back': 'gallipoli', 'on the Tigris': 'baghdad', 'East African port': 'tanga' },
   'second-world-war/turning-points': { Stalingrad: 'stalingrad', Midway: 'midway', 'El Alamein': 'elAlamein', Normandy: 'normandy', 'Pearl Harbor': 'pearlHarbor' },
   'cold-war-decolonisation/hot-spots': { 'divided by a wall': 'berlin', 'Soviet missiles': 'havana', 'peninsula divided in 1945': 'seoul', 'first France and then the United States': 'hanoi', '29 Asian and African countries': 'bandung', 'capital of Ghana': 'accra', 'capital of India': 'delhi' },
-  'globalisation/chokepoints': { 'Suez Canal': 'suezCanal', 'Panama Canal': 'panamaCanal', 'Strait of Malacca': 'malacca', 'Strait of Gibraltar': 'gibraltar', 'Cape of Good Hope': 'goodHope' },
+  'globalisation/chokepoints': { 'Suez Canal': 'suezCanal', 'Panama Canal': 'panamaCanal', 'Strait of Malacca': 'malacca', 'Strait of Gibraltar': 'gibraltar', 'Strait of Hormuz': 'hormuz' },
 };
 // Country questions: the name in the instruction, and the code it must lead to.
 const COUNTRY_CLUES = {
@@ -1024,10 +1024,17 @@ test('teach before you ask: each new screen comes before the step it serves, and
   for (const [left] of one(L, 'after').pairs) has(L, 'teach-after', [left.split(',')[0].replace('Universal Declaration', 'Universal Declaration of Human Rights')]);
   shows(L, 'teach-after', /meeting-place of states.*crimes against humanity.*destroying a people became a crime in international law.*rights that belong to every person/);
 
+  // the four cards are situations: none repeats the purpose as the screen above words it
+  for (const [, right] of one(L, 'after').pairs) assert.ok(!shownBy(L, 'teach-after').toLowerCase().includes(right.toLowerCase()), right);
+  // Poland was divided between Hitler and Stalin; the League did more than protest over Manchuria and Ethiopia
+  shows(L, 'teach-road', /League condemned it.*limits on trade.*Stalin secretly agreed to divide Poland.*1 September 1939.*17 September/);
+
   L = 'cold-war-decolonisation';
   before(L, 'teach-two-stories', 'un-growth'); has(L, 'teach-two-stories', ['Africa', 'Soviet Union', '1960', '1991']);
   shows(L, 'berlin-wall', /three million people had left East Germany for the West/);
   before(L, 'partition', 'teach-asia'); before(L, 'teach-asia', 'asia'); has(L, 'teach-asia', ['Indonesia', 'Dutch', 'Mao Zedong', 'Korea', 'Vietnam', 'France', 'United States', 'Bandung', '29 Asian and African states']);
+  shows(L, 'teach-asia', /People's Republic of China in 1949.*Vietnam won independence from France in 1954, but was divided.*north then fought the south and its ally, the United States, and won in 1975/);
+  has(L, 'teach-soviet', ['East Germany']);
   before(L, 'teach-places', 'hot-spots'); has(L, 'teach-places', Object.values(CLUES['cold-war-decolonisation/hot-spots']).map((p) => PLACES[p].name));
 
   L = 'globalisation';
@@ -1036,5 +1043,7 @@ test('teach before you ask: each new screen comes before the step it serves, and
   before(L, 'teach-globalisation', 'two-sides'); has(L, 'teach-globalisation', ['globalisation', ...rightOptions(L, 'two-sides').map((t) => t.replace('older industrial', 'the older industrial'))]);
   before(L, 'teach-rules', 'agreements'); for (const [left] of one(L, 'agreements').pairs) has(L, 'teach-rules', [left.split(',')[0]]);
   has(L, 'teach-rules', ['against disease', 'merged their markets', 'ozone layer', 'well below 2 °C']);
+  shows(L, 'teach-rules', /January 2026 the United States left both/);
+  for (const [, right] of one(L, 'agreements').pairs) assert.ok(!shownBy(L, 'teach-rules').toLowerCase().includes(right.toLowerCase()), right);
   before(L, 'teach-timeline', 'order'); before(L, 'teach-timeline', 'which-first');
 });

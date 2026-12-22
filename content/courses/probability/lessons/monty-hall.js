@@ -404,8 +404,8 @@ export default {
           text: `
             In a three-door game, a player picks one door. The host then
             opens one of the other two **at random**. If that shows the prize,
-            the round is void and does not count. In every other round the
-            player switches.
+            the round is void and does not count. In all the other rounds
+            the player switches.
 
             A log shows **${total} rounds**. The first pick was right
             **${right} times**. The host revealed the prize **${voids} times**.

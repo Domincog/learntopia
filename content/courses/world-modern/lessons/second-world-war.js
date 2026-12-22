@@ -101,14 +101,17 @@ export default {
       title: 'The road to war',
       text: `
         The dictators tested the world step by step. The League of Nations, founded in 1919 to
-        settle quarrels between states, protested at each invasion, and stopped none of them.
+        settle quarrels between states, was too weak to stop them.
 
-        - **Asia.** Japan seized Manchuria in 1931, and in 1937 began a full-scale war in China.
-        - **Africa.** Italy invaded Ethiopia in 1935.
+        - **Asia.** Japan seized Manchuria in 1931. The League condemned it, and Japan walked
+          out. In 1937 it began a full-scale war in China.
+        - **Africa.** Italy invaded Ethiopia in 1935. The League answered with limits on
+          trade, too weak to matter.
         - **Europe.** Hitler became chancellor in 1933. At Munich in 1938 Britain and France
           let him take part of Czechoslovakia, hoping he would stop: a policy called
-          **appeasement**. He did not. In August 1939 he made a pact with the Soviet leader
-          Stalin, and on 1 September 1939 he invaded Poland.
+          **appeasement**. He did not. In August 1939 he and the Soviet leader Stalin secretly
+          agreed to divide Poland. Hitler invaded it on 1 September 1939, and Stalin on
+          17 September.
       `,
       figure: {
         type: 'timeline', from: 1928, to: 1940, step: 2, showYears: true, mode: 'static',
@@ -129,7 +132,7 @@ export default {
       type: 'order',
       title: 'Step by step',
       text: `
-        The League of Nations protested at each invasion, and stopped none of them.
+        The League of Nations could not stop the slide into war.
         **Put the steps in order, earliest first.**
       `,
       items: inOrder(ROAD),
@@ -190,8 +193,8 @@ export default {
         1943 the surrounded German army surrendered. It was the turning point of the war in Europe.
 
         The Soviet Union carried the largest share of the fighting and the dying: about
-        **24 to 27 million** of its people were killed, most of them civilians, and roughly four
-        out of five German soldiers who died in the war fell on the Eastern Front.
+        **24 to 27 million** of its people were killed, most of them civilians, and roughly three
+        out of four German soldiers who died in the war fell on the Eastern Front.
       `,
     },
     {
@@ -336,10 +339,8 @@ export default {
         bombers were burning Japan's cities, and Japan's rulers still refused to surrender.
 
         On 6 August 1945 a single **atomic bomb** destroyed Hiroshima. On 9 August a second fell
-        on Nagasaki. By the end of the year about 140,000 people had died in Hiroshima and about
-        70,000 in Nagasaki, most of them civilians (estimates vary, from about 110,000 to 210,000
-        for the two cities together). The Soviet Union attacked
-        Japan in the same week, and on 15 August Japan surrendered. Historians still debate
+        on Nagasaki. By the end of the year about 110,000 to 210,000 people had died in the two
+        cities, most of them civilians (estimates vary widely). The Soviet Union attacked Japan in the same week, and on 15 August Japan surrendered. Historians still debate
         whether the bombs were needed to end the war.
 
         The hall in the photograph stood almost directly beneath the explosion. Hiroshima has
@@ -374,13 +375,13 @@ export default {
       type: 'match',
       title: 'Four answers',
       text: `
-        **Match each with its purpose.**
+        **Match each with the situation it was made for.**
       `,
       pairs: [
-        ['United Nations, 1945', 'A permanent meeting-place of states, to keep the peace'],
-        ['Nuremberg trials, 1945 to 1946', 'Leaders answer in court for crimes against humanity'],
-        ['Genocide Convention, 1948', 'Destroying a people becomes a crime in international law'],
-        ['Universal Declaration, 1948', 'A list of rights that belong to every person'],
+        ['United Nations, 1945', 'Two states close to war need a place to talk'],
+        ['Nuremberg trials, 1945 to 1946', 'A Nazi leader says he was only following orders'],
+        ['Genocide Convention, 1948', 'A government sets out to destroy a whole people'],
+        ['Universal Declaration, 1948', 'Someone is told that rights are not for people like her'],
       ],
       explain: `
         A meeting-place, a court, a law and a list of rights. Raphael Lemkin had begun his

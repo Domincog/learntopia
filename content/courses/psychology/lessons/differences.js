@@ -376,11 +376,11 @@ export default {
       text: `
         Types, traits and IQ you have met. Three more ideas about people are widely sold, and each has been put to the test.
 
-        - **Growth mindset.** Teaching pupils that ability can grow does help, a little. In a study of ${thousands(MINDSET.students)} students in the United States (${MINDSET.year}), a short online course raised the grades of lower-achieving students by about a tenth of a grade point (on the American scale, where the top grade counts 4 points).
+        - **Growth mindset.** Teaching pupils that ability can grow may help a little, or not at all. In a study of ${thousands(MINDSET.students)} students in the United States (${MINDSET.year}), a short online course raised the grades of lower-achieving students by about a tenth of a grade point (on the American scale, where the top grade counts 4 points). A ${MINDSET.reviewYear} review found almost no effect in the best-run studies, though other researchers read the evidence more favourably.
         - **"Grit"**, or sticking at long-term goals, is offered as a newly found key to success. It predicts a little, and overlaps very strongly with conscientiousness, which was already known.
         - **"Multiple intelligences"**: the idea that there are eight or so separate ones. Abilities that are supposed to be separate turn out to be correlated (people strong in one tend to be strong in the others), and no good tests of the separate intelligences exist.
 
-        Small, real effects are normal in psychology.
+        Small effects are normal in psychology, and some vanish on a closer look.
       `,
     },
     {
@@ -388,10 +388,10 @@ export default {
       type: 'bucket',
       title: 'Popular ideas, weighed',
       text: 'You now have the tools to weigh claims about people. **Sort these by how well the evidence supports them.**',
-      buckets: ['Well supported', 'Real, but smaller than claimed', 'Little or no good evidence'],
+      buckets: ['Well supported', 'Small or disputed, and less than claimed', 'Little or no good evidence'],
       items: WEIGHED.map((w) => ({ text: w.text, bucket: w.bucket, why: w.why })),
       explain: `
-        The Big Five and the link between IQ scores and school results have been found again and again. Mindset and "grit" are real and small. Personality types, separate "intelligences" and star signs are popular and poorly supported.
+        The Big Five and the link between IQ scores and school results have been found again and again. The effect of mindset lessons is small at best and still disputed; "grit" predicts a little, and overlaps very strongly with conscientiousness. Personality types, separate "intelligences" and star signs are popular and poorly supported.
 
         Be most careful with ideas that are simple, flattering and sold with confidence.
       `,
@@ -408,7 +408,7 @@ export default {
       `,
       min: 0, max: 100, step: 1, answer: WEIRD.westernPct, tolerance: 6, start: 50, unit: '%',
       explain: `
-        **${WEIRD.westernPct}%**, and ${WEIRD.usPct}% from the United States alone, most of them students. Researchers call such groups of participants **WEIRD**: Western, Educated, Industrialised, Rich and Democratic (${WEIRD.year}). Some findings travel well. Others do not: even the Müller-Lyer illusion from lesson 2 is weaker in some societies. Psychology is now testing its classics in far more places.
+        **${WEIRD.westernPct}%**, and ${WEIRD.usPct}% from the United States alone, most of them students. Researchers call such groups of participants **WEIRD**: Western, Educated, Industrialised, Rich and Democratic (${WEIRD.year}). Some findings travel well. Others may not: the Big Five did not show up clearly among the Tsimane, a farming and foraging people in Bolivia (2013). Psychology is now testing its classics in far more places.
 
         :::tip Optional, this week
         When a quiz, an app or an article offers to tell you what kind of person you are, ask the ruler questions. Would I get the same result next month? What does it predict? And would this description fit almost anyone?

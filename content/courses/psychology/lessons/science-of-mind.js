@@ -194,7 +194,7 @@ export default {
       },
       solution: { runs: { choice: 3, coin: 3 } },
       explain: `
-        When students choose, the app users come out well ahead, although the app does nothing. With the coin, that false gap goes: what is left is usually small and can fall on either side. That is luck. The next screen says why.
+        When students choose, the app users come out well ahead, although the app does nothing. With the coin, that false gap goes: what is left is usually small and can fall on either side. That is luck. The next screen says why the coin works.
       `,
     },
     {

@@ -76,11 +76,11 @@ export default {
         alt: 'Bar chart. Grey bars: a reference protein intake of 60 grams a day for a 75 kilogram man and 48 grams for a 60 kilogram woman. Orange bars, adjustable: your estimate of the average eaten.',
       },
       check: (s) => s.values[1][0] > 60 && s.values[1][1] > 48,
-      solution: { values: [[60, 48], [100, 65]] },
+      solution: { values: [[60, 48], [90, 65]] },
       explain: `
         About **${PROTEIN_INTAKE_US.men} g** a day for men and
-        **${PROTEIN_INTAKE_US.women} g** for women (US national survey).
-        Other rich countries are similar.
+        **${PROTEIN_INTAKE_US.women} g** for women (US national survey, 2021 to
+        2023). Other rich countries are similar.
 
         So most people there already eat well above the reference, without
         trying. To see what the reference means, start with what protein is.
@@ -120,13 +120,13 @@ export default {
         { text: 'Muscle fibres', correct: true },
         { text: 'The enzymes that digest your food', correct: true },
         { text: 'Antibodies that stick to germs', correct: true },
-        { text: 'Haemoglobin, which carries oxygen in red blood cells', correct: true },
+        { text: 'The starch in a potato', why: 'Starch is a carbohydrate: a long chain of glucose units, not of amino acids.' },
         { text: 'The energy store under the skin', why: 'That store is fat, not protein. The body has no dedicated store of spare protein at all.' },
       ],
       explain: `
-        All but the last. Muscle, enzymes, antibodies and haemoglobin are
-        proteins, each a folded chain of **amino acids**. The store under
-        the skin is fat, and the body has no dedicated store of spare
+        Muscle, enzymes and antibodies are proteins, each a folded chain of
+        **amino acids**. Starch is a chain too, but of glucose. The store
+        under the skin is fat, and the body has no dedicated store of spare
         protein at all.
       `,
     },
@@ -341,7 +341,7 @@ export default {
             ${who} weighs ${kg} kg, so the reference intake is
             ${kg} × ${PROTEIN_REF.rda} = **${ref} g** of protein a day.
 
-            Yesterday the protein in ${who}'s meals came mainly from
+            Yesterday the protein in ${who}'s meals came from
             ${items.slice(0, 3).map((it) => `${plain(it.name)} (${it.g} g)`).join(', ')}
             and ${plain(items[3].name)} (${items[3].g} g).
 
@@ -364,11 +364,10 @@ export default {
         fat. There is **no store for spare protein**.
 
         Amino acids the body has no immediate use for go to the liver. It
-        strips off their nitrogen, which leaves as **urea** in the urine
-        (*Keeping the Balance*, in The Body I): the blood carries the urea
-        to the two kidneys, which filter it out, and the bladder stores
-        the urine they make. What remains of the amino acids is used for
-        energy or turned into glucose or fat.
+        strips off their nitrogen, which the kidneys pass out as **urea**
+        in the urine (*Keeping the Balance*, in The Body I). What remains
+        of the amino acids is used for energy or turned into glucose or
+        fat.
 
         So protein eaten beyond need is simply an expensive fuel. Timing
         matters little too: when trials on training are pooled, the total
@@ -405,30 +404,30 @@ export default {
     },
     {
       id: 'nitrogen-route',
-      type: 'multi',
-      title: 'Where the surplus goes',
+      type: 'choice',
+      title: 'Two shakes a day',
       text: `
-        One organ takes the nitrogen off surplus amino acids and makes
-        **urea**. Others filter the urea out of the blood.
+        Tomas is healthy and lifts weights. His ordinary meals already
+        supply all the protein that his training can use. Now he adds two
+        protein shakes a day.
 
-        **Which organs are they? Choose every one that does one of these
-        two jobs.**
+        **What will the shakes mostly give him?**
       `,
       options: [
-        { text: 'The liver', correct: true },
-        { text: 'The two kidneys', correct: true },
-        { text: 'The bladder', why: 'The bladder only stores urine. The urea is already in the urine when it arrives there.' },
-        { text: 'The heart', why: 'The heart pumps the blood that carries the urea, but it neither makes urea nor removes it.' },
-        { text: 'The two lungs', why: 'The lungs remove carbon dioxide from the blood. Urea does not leave in the breath.' },
+        { text: 'Extra fuel, at a high price', correct: true },
+        { text: 'Extra muscle, even if he trains no harder', why: 'Muscle grows in response to training. Protein beyond what the body can use does not add more.' },
+        { text: 'A reserve of protein for days when he eats less', why: 'There is no such store. Surplus amino acids are broken down, mainly in the liver.' },
+        { text: 'More muscle, if he drinks them straight after training', why: 'Pooled trials found that the day\'s total matters, not a narrow window after exercise. His total was already enough.' },
       ],
-      hints: ['The largest organ of the abdomen does the chemistry.', 'The filters are a pair, one on each side of the spine.'],
+      columns: 1,
+      hints: ['What does the body do with something it cannot store?'],
       explain: `
-        The **liver** makes urea; the two **kidneys** filter it into the
-        urine, which the bladder then stores.
+        What the body cannot use as material, it uses as **fuel**, or turns
+        into glucose or fat.
 
-        Healthy kidneys handle the urea from a high-protein diet without
-        trouble. When kidneys are diseased, the load matters, which is why
-        advice on protein changes then.
+        Healthy kidneys handle the extra urea without trouble. When kidneys
+        are diseased, the load matters, which is why advice on protein
+        changes then.
       `,
     },
     {

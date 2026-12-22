@@ -29,7 +29,7 @@ const BALTIC = ['EE', 'LV', 'LT'];
 // For the teaching map: the never-Soviet states that were allies of the Soviet Union, and those that stood apart.
 const APART = ['RS', 'HR', 'FI'];
 // The three Caucasus republics are too small for their names: the names are set beside them.
-const CAUCASUS_LABELS = { GE: [40.2, 43.6], AM: [41.6, 38.6], AZ: [51.6, 40.6] };
+const CAUCASUS_LABELS = { GE: [40.2, 43.6], AM: [41.6, 38.6], AZ: [48, 35.6] };
 const ALLIES = NEVER_SOVIET.map((n) => n.code).filter((c) => !APART.includes(c));
 const andList = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs[0]);
 
@@ -257,7 +257,7 @@ export default {
         named on the map. Three of them, the Baltic states of Estonia, Latvia and Lithuania,
         were annexed in 1940.
 
-        Its **allies** were always separate countries: ${ALLIES.filter((c) => !['CZ', 'SK', 'AL', 'MN'].includes(c)).map((c) => countryName(c)).join(', ')}
+        Its **allies** were always separate countries: East Germany, ${ALLIES.filter((c) => !['CZ', 'SK', 'AL', 'MN'].includes(c)).map((c) => countryName(c)).join(', ')}
         and Czechoslovakia (today's Czechia and Slovakia) in the Warsaw Pact, with Albania for a
         time, and Mongolia in Asia.
 
@@ -306,8 +306,8 @@ export default {
       tone: 'sober',
       title: 'A cold war',
       text: `
-        The Soviet Union tested its own atomic bomb in 1949. Both sides then built thousands,
-        each many times more powerful than the bomb that destroyed Hiroshima.
+        The Soviet Union tested its own atomic bomb in 1949. Both sides then built tens of
+        thousands, many of them far more powerful than the bomb that destroyed Hiroshima.
 
         Yet in 45 years of hostility the two superpowers never fought each other directly.
         **Why not?**
@@ -440,11 +440,12 @@ export default {
 
         - **Indonesia** declared independence in 1945. The Dutch accepted it in 1949, after
           four years of fighting.
-        - **China.** Communists led by Mao Zedong won a long civil war in 1949.
+        - **China.** Communists led by Mao Zedong won a long civil war and proclaimed the
+          People's Republic of China in 1949.
         - **Korea** was divided in 1945 between a Soviet and an American zone. War raged there
           from 1950 to 1953.
-        - **Vietnam** won independence from France in 1954, and then fought a war with the
-          United States that lasted until 1975.
+        - **Vietnam** won independence from France in 1954, but was divided. The communist
+          north then fought the south and its ally, the United States, and won in 1975.
         - At **Bandung**, in Indonesia, 29 Asian and African states met in 1955, without the
           great powers, to set a course of their own.
       `,
@@ -470,7 +471,7 @@ export default {
         ['Indonesia, 1945 to 1949', 'Four years of fighting before the Dutch accept independence'],
         ['China, 1949', 'Communists led by Mao Zedong win a long civil war'],
         ['Bandung, 1955', '29 Asian and African states meet, without the great powers'],
-        ['Vietnam, 1954 to 1975', 'Independence from France, then war with the United States'],
+        ['Vietnam, 1954 to 1975', 'Independence from France, then war between north and south'],
       ],
       explain: `
         The superpowers courted every new state with money and weapons, and backed rival sides
@@ -555,7 +556,7 @@ export default {
       labels: ['Earliest', 'Latest'],
       explain: `
         **1947**, **1949**, **1957**, **1962**, **1989**, **1994**. Empires ended first in Asia, then in
-        Africa. The Cold War outlasted them both, and ended with hardly a shot fired.
+        Africa. The Cold War outlasted most of them, and ended without a war between the superpowers.
       `,
     },
     hasPic('korea-night') ? KOREA_PHOTO() : KOREA_MAP,

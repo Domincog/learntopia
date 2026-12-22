@@ -104,7 +104,7 @@ export default {
       options: [
         { text: 'For people who cook at home and are bored with the same supermarket bottle: a sauce made fresh every week that you can taste here before you buy.', correct: true },
         { text: 'The finest, most authentic artisan chilli sauce, for all food lovers everywhere.', why: 'More adjectives, the same gaps. There is still no particular customer, and "finest" does not say how it differs from what they buy today.' },
-        { text: 'For people who like spicy food: the best sauce at the market.', why: 'It now names a customer. But "the best" is a boast, not a difference, and it does not say what the sauce does for them.' },
+        { text: 'For people who like spicy food and care about what they eat: the best and most authentic sauce at the market, made with real passion in small batches.', why: 'It now names a customer. But "best", "authentic" and "passion" are praise, not a difference, and it does not say what the sauce does for them.' },
         { text: r`Chilli sauce. \$6 a jar.`, why: 'Honest, and a price is useful. But it says nothing about who it is for or why they would choose it.' },
       ],
       explain: r`
@@ -122,7 +122,7 @@ export default {
         - **Through someone else**: a shop that stocks your product, or a marketplace website. Lesson 4: the shop buys at the lower wholesale price, and a marketplace takes a percentage of each sale. In return you reach customers who were already there.
         - **Directly online**: your own web shop or page. Nobody takes a cut of the price, but nobody is there either: each visitor has to be brought by adverts or by your own effort.
 
-        No channel is free. One costs a share of the price, another costs days of your time, a third costs advertising. The useful question is which one reaches the people named in the positioning sentence.
+        The useful question is which channel reaches the people named in the positioning sentence.
       `,
     },
     {

@@ -547,7 +547,7 @@ export default {
             r`You know a matched pair: $a = ${a}$ faces $A = ${A}^\circ$. Write $\dfrac{b}{\sin ${B}^\circ} = \dfrac{${a}}{\sin ${A}^\circ}$.`,
             r`Multiply both sides by $\sin ${B}^\circ$: $\;b \approx \dfrac{${a} \times ${fixed(sB, 2)}}{${fixed(sA, 2)}} = \dfrac{${top}}{${sA}}$. Multiply top and bottom by 10: that is the same as $${tenfold(top, sA)}$.`,
           ],
-          explain: r`$\dfrac{b}{\sin ${B}^\circ} = \dfrac{${a}}{\sin ${A}^\circ}$, so $b = \dfrac{${a} \times \sin ${B}^\circ}{\sin ${A}^\circ} \approx \dfrac{${a} \times ${fixed(sB, 2)}}{${fixed(sA, 2)}} = ${tenfold(top, sA)} = ${b}$. ${B > A ? 'Angle $B$ is the bigger angle, so $b$ is the longer side' : 'Angle $B$ is the smaller angle, so $b$ is the shorter side'}.`,
+          explain: r`$\dfrac{b}{\sin ${B}^\circ} = \dfrac{${a}}{\sin ${A}^\circ}$${'\n\n'}So $b = \dfrac{${a} \times \sin ${B}^\circ}{\sin ${A}^\circ} \approx \dfrac{${a} \times ${fixed(sB, 2)}}{${fixed(sA, 2)}} = ${tenfold(top, sA)} = ${b}$.${'\n\n'}${B > A ? 'Angle $B$ is the bigger angle, so $b$ is the longer side' : 'Angle $B$ is the smaller angle, so $b$ is the shorter side'}.`,
         };
       },
     },
@@ -581,7 +581,7 @@ export default {
           hints: [
             `Find the third angle first, the one at the ${story.thing}: the three angles add up to 180°.`,
             r`The angle at the ${story.thing} is ${far}°, and it faces the ${d} km baseline: a matched pair. The side you want faces the ${atB}° angle.`,
-            r`$\dfrac{?}{\sin ${atB}^\circ} = \dfrac{${d}}{\sin ${far}^\circ}$, so the distance is about $\dfrac{${d} \times ${fixed(sB, 2)}}{${fixed(sF, 2)}} = \dfrac{${top}}{${sF}}$. Multiply top and bottom by 10: that is the same as $${tenfold(top, sF)}$.`,
+            r`$\dfrac{?}{\sin ${atB}^\circ} = \dfrac{${d}}{\sin ${far}^\circ}$${'\n\n'}The distance is about $\dfrac{${d} \times ${fixed(sB, 2)}}{${fixed(sF, 2)}} = \dfrac{${top}}{${sF}}$. Multiply top and bottom by 10: that is the same as $${tenfold(top, sF)}$.`,
           ],
           explain: r`The angle at the ${story.thing} is $180^\circ - ${atA}^\circ - ${atB}^\circ = ${far}^\circ$, and it faces the ${d} km baseline. The side from A faces the ${atB}° angle at B. So the distance is $\dfrac{${d} \times \sin ${atB}^\circ}{\sin ${far}^\circ} \approx \dfrac{${d} \times ${fixed(sB, 2)}}{${fixed(sF, 2)}} = ${tenfold(top, sF)} = ${distance}$ km.`,
         };

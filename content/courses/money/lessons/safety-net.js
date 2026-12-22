@@ -132,7 +132,7 @@ export default {
         { text: 'A collectable watch', bucket: 1, why: 'It has to be sold first, at whatever price a buyer offers that week.' },
       ],
       explain: r`
-        Safe and reachable usually means a plain account that pays little or no interest. That is the price of the job: the cushion is there to be available, not to grow. Growing is a different job, with different tools, and it comes two lessons on, in *Owning a Slice*.
+        Safe and reachable usually means a plain bank account. What such accounts pay differs a lot: with the same protection, one can pay next to nothing and another noticeably more. Even so, the cushion is there to be available, not to grow. Growing is a different job, with different tools, and it comes two lessons on, in *Owning a Slice*.
       `,
     },
     {
@@ -201,7 +201,9 @@ export default {
       gen: (rng) => {
         const oneIn = rng.pick([50, 100, 200, 500, 1000]);
         const loss = rng.pick([20000, 50000, 100000, 200000]);
-        const what = rng.pick(['a flood', 'a fire', 'a burst pipe that ruins a floor', 'a serious car accident', 'a theft']);
+        const what = rng.pick(loss >= 100000
+          ? ['a flood', 'a fire', 'a serious car accident']
+          : ['a flood', 'a fire', 'a burst pipe that ruins a floor', 'a serious car accident', 'a theft']);
         return {
           text: r`
             In a large group of households, about **1 in ${oneIn}** suffers ${what} each year, at a cost of **${money(loss)}**.
@@ -312,7 +314,7 @@ export default {
         const excess = rng.pick([250, 500, 1000]);
         const loss = rng.pick([300, 800, 2400, 5000, 12000]);
         const paid = Math.max(0, loss - excess);
-        const what = rng.pick(['a storm damages the roof', 'a pipe bursts', 'a bicycle is stolen', 'a kitchen fire damages the cupboards']);
+        const what = rng.pick(['a storm damages the roof', 'a pipe bursts', 'thieves break in', 'a kitchen fire damages the cupboards']);
         return {
           text: r`${name}'s home insurance has an **excess of ${money(excess)}**: the first ${money(excess)} of any loss is not covered. Then ${what}, and the loss comes to **${money(loss)}**. **How much does the insurer pay?**`,
           answer: paid,

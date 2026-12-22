@@ -112,8 +112,8 @@ export default {
       title: 'The Atlantic west',
       text: `
         Now the countries, a few at a time. No need to memorise them: find
-        each one once on its map, and practice will bring them back. Each has
-        its **capital**, the seat of its government, in brackets; a
+        each one once on its map, and practice will bring them back. Most
+        have their **capital**, the seat of the government, in brackets; a
         [red star]{.red} shows where the capital stands.
 
         **Iceland** (Reykjavík) lies far out in the north. **Ireland**

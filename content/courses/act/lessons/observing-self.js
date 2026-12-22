@@ -8,7 +8,7 @@
 import {
   cite, FACTS, P, NOOR, YUSUF, DANIELA, LEILANI, PIOTR, SOURCES,
   TRY_OPTIONAL, TRY_MILD, TRY_NOT_THE_PLACE, TRY_UNSETTLING, SKY_FIGURE, mapFigure,
-  SELF_BUCKETS, STORIES, NOTICINGS, STORY_WHY, NOTICING_WHY, HAVE_BUCKETS, HAVE_PAIRS,
+  SELF_BUCKETS, STORIES, NOTICINGS, STORY_WHY, NOTICING_WHY, HAVE_CASES, HAVE_WHY,
   SELF_NOT_BUCKETS, SELF_YES, SELF_NO, DANIELA_AGES,
 } from '../helpers-aware.js';
 
@@ -174,26 +174,28 @@ export default {
     },
     {
       id: 'have-sort',
-      type: 'bucket',
+      type: 'choice',
       review: true,
       title: 'Am, or have?',
       gen: (rng) => {
-        const pairs = rng.shuffle(HAVE_PAIRS);
-        const am = pairs.slice(0, 3).map((p) => p.am);
-        const have = pairs.slice(3, 6).map((p) => p.have);
+        const c = rng.pick(HAVE_CASES);
         return {
           text: `
             In ACT, a thought or feeling can be said as something a person **is**, or as something a person **has or notices**.
 
-            **Sort these six sentences by how they are said.**
+            ${YUSUF} thinks: ${c.am}
+
+            **Which sentence says it as something he has or notices?**
           `,
-          buckets: HAVE_BUCKETS,
-          items: rng.shuffle([
-            ...am.map((text) => ({ text, bucket: 0, why: 'This makes the experience into what the person is. Nobody is left over to notice it.' })),
-            ...have.map((text) => ({ text, bucket: 1, why: 'There is a person here, and something that person has or notices. The two are not the same thing.' })),
+          columns: 1,
+          options: rng.shuffle([
+            { text: c.have, correct: true },
+            { text: c.argue, why: HAVE_WHY.argue },
+            { text: c.soften, why: HAVE_WHY.soften },
+            { text: c.still, why: HAVE_WHY.still },
           ]),
-          hints: ['Look for a sentence that leaves room for someone doing the noticing: "I notice", "I\'m having", "is here", "has shown up".'],
-          explain: `Said as something the person has or notices: ${have.join(', ')}. In each there is someone there besides the thought or the feeling. The other three leave nobody over.`,
+          hints: ['Look for the sentence in which the thought or feeling is something that has turned up. It need not be nicer.'],
+          explain: `${c.have} The thought or feeling is no nicer and no smaller for being said this way. What has changed is that there is now a person who notices it.`,
         };
       },
     },
@@ -270,9 +272,8 @@ export default {
         - A review by ACT researchers of ${F.levin.studies} laboratory studies, which tested the skills one or a few at a time, reported benefits for several of them. This skill was not among those (${cite('levin2012')}).
         - A review of this skill alone found ${F.godbee.studies} studies, most of them questionnaires or single sessions, and only provisional, very limited evidence (${cite('godbee2020')}).
         - A first trial of ACT with and without this part had ${F.stockton.people} people: too few to show a difference (${cite('stockton2021')}).
-        - When ${F.francis.people} adults answered questions about all six skills, their answers fell into ${F.francis.groups} groups, not six (${cite('francis2016')}).
 
-        The idea rests more on ACT's theory of language, called relational frame theory, than on trials. It is still taught because ACT's developers hold that it supports the other skills, and because it was part of the whole therapy that the trials in lesson 9 tested.
+        Why teach it, then? ACT's developers hold that it supports the other skills, and it was part of the whole therapy that the trials in lesson 9 tested.
       `,
     },
     {

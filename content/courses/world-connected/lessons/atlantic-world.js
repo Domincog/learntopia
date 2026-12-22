@@ -396,10 +396,10 @@ export default {
       check: (s) => s.seenCount >= 1 || 'Tap a landmark on the line to read its note.',
       solution: { selected: 'brazilAbolition' },
       explain: `
-        In the Americas it took almost a century: the revolt in Saint-Domingue
-        in 1791, Britain's law against the trade in 1807, and at last Brazil's
-        abolition in **1888**. Freedom came without land or compensation for
-        the freed, and the idea of "race" that slavery had built did not end with it. Those
+        Ending slavery in the Americas took almost a century: the revolt in
+        Saint-Domingue in 1791, Britain's law against the trade in 1807, and at
+        last Brazil's abolition in **1888**. Freedom came without land or
+        compensation for the freed, and the idea of "race" that slavery had built did not end with it. Those
         are threads to follow in *The Modern World*.
       `,
     },

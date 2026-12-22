@@ -180,7 +180,7 @@ export const EVENTS = {
   fibonacci: { year: 1202, text: 'Fibonacci\'s book teaches Italian merchants the Hindu-Arabic numerals', short: 'Fibonacci\'s book' },
   chinggis: { year: 1206, text: 'Temüjin is proclaimed Chinggis (Genghis) Khan', short: 'Chinggis Khan proclaimed' },
   sundiata: { year: 1235, circa: true, text: 'Sundiata founds the empire of Mali', short: 'Mali founded' },
-  baghdadfalls: { year: 1258, text: 'A Mongol army destroys Baghdad', short: 'Mongols destroy Baghdad' },
+  baghdadfalls: { year: 1258, text: 'A Mongol army sacks Baghdad', short: 'Mongols sack Baghdad' },
   songfalls: { year: 1279, text: 'Kublai Khan completes the conquest of Song China', short: 'Kublai conquers the Song' },
   musa: { year: 1324, text: 'Mansa Musa of Mali makes his pilgrimage to Mecca', short: 'Mansa Musa\'s pilgrimage' },
   tenochtitlan: { year: 1325, circa: true, text: 'The Mexica found Tenochtitlan on an island in a lake', short: 'Tenochtitlan founded' },
@@ -420,7 +420,7 @@ export function africaMatch(rng) {
 export const MONGOL_AGE_PEOPLE = [
   { name: 'Chinggis Khan', clue: 'united the peoples of the Mongolian steppe and was proclaimed their ruler in 1206', more: 'Temüjin united the steppe peoples and in 1206 was proclaimed Chinggis (Genghis) Khan.' },
   { name: 'Kublai Khan', clue: 'was the grandson of the empire\'s founder who completed the conquest of China and ruled it from Dadu, today\'s Beijing', more: 'Kublai, a grandson of Chinggis, founded the Yuan dynasty and finished the conquest of Song China in 1279.' },
-  { name: 'Hülegü', clue: 'led the Mongol army that destroyed Baghdad in 1258', more: 'Hülegü, another grandson of Chinggis, destroyed Baghdad in 1258 and founded the Ilkhanate in Persia.' },
+  { name: 'Hülegü', clue: 'led the Mongol army that sacked Baghdad in 1258', more: 'Hülegü, another grandson of Chinggis, sacked Baghdad in 1258 and founded the Ilkhanate in Persia.' },
   { name: 'Marco Polo', clue: 'was a merchant\'s son from Venice who spent about seventeen years in Kublai Khan\'s China', more: 'Marco Polo left Venice in 1271 and came home in 1295. His book made China famous in Europe.' },
   { name: 'Ibn Battuta', clue: 'left Tangier in 1325 and travelled about 117,000 km, from West Africa to China', more: 'Ibn Battuta of Tangier travelled for almost thirty years through nearly the whole Islamic world and beyond.' },
   { name: 'Rabban Sauma', clue: 'was a Christian monk from near Beijing who travelled west and met the kings of France and England in 1287 and 1288', more: 'Rabban Sauma, a monk of the Church of the East born near Beijing, went to Europe as an envoy of the Mongol ruler of Persia.' },

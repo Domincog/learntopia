@@ -211,7 +211,7 @@ export default {
 
         **In the first years, where does most of each payment go?**
       `,
-      figure: { type: 'loan-schedule', ...HOME, static: true, alt: 'A bar chart with 25 bars of equal height, one for each year of a home loan. In the first bars most of the height is hatched (interest); the hatched part shrinks year by year until the last bars are almost all repayment.' },
+      figure: { type: 'loan-schedule', ...HOME, static: true, firstPayment: false, alt: 'A bar chart with 25 bars of equal height, one for each year of a home loan. In the first bars most of the height is hatched (interest); the hatched part shrinks year by year until the last bars are almost all repayment.' },
       columns: 1,
       options: [
         { text: 'On interest: only a small part pays off the debt itself', correct: true },
@@ -245,9 +245,14 @@ export default {
       review: true,
       gen: (rng) => {
         const name = rng.pick(PEOPLE);
-        const amount = rng.pick([3000, 5000, 8000, 10000, 15000]);
-        const months = rng.pick([24, 36, 48, 60]);
-        const payment = Math.round(loanPayment(amount, rng.pick([6, 9, 12]), months));
+        // round payments that match an ordinary yearly rate, between about 4.5% and 13%
+        const [amount, months, payment] = rng.pick([
+          [3000, 36, 90], [3000, 36, 100], [3000, 48, 80], [3000, 60, 60],
+          [5000, 36, 160], [5000, 60, 100], [5000, 60, 110],
+          [8000, 24, 360], [8000, 36, 250], [8000, 48, 200], [8000, 60, 150], [8000, 60, 160],
+          [10000, 24, 450], [10000, 36, 300], [10000, 48, 250], [10000, 60, 200],
+          [15000, 36, 500], [15000, 48, 350], [15000, 48, 400], [15000, 60, 300],
+        ]);
         const total = payment * months;
         const thing = rng.pick(['a used car', 'a new boiler', 'a training course', 'dental work', 'a motorbike']);
         return {
@@ -383,9 +388,9 @@ export default {
       title: 'When debt is too much',
       text: paras(
         r`Sometimes debts grow beyond what a person can repay: after an illness, a lost job, a separation, a rise in rent. It happens to a great many people, and it is not a moral failing.`,
-        r`Free, independent debt advice exists in many countries. An adviser can deal with lenders, and knows the legal ways out that exist where you live. Some examples:`,
+        r`Free, independent debt advice exists in many countries, and an adviser knows the legal ways out where you live. Some examples:`,
         helpTable(HELP.debt),
-        r`Firms that charge a fee to "settle" or "clear" debts are best avoided: consumer bodies warn against them, and the free services do the same work.`,
+        r`Be wary of firms that charge a fee to "settle" or "clear" debts. Consumer bodies warn that late fees can pile up meanwhile and leave people owing more.`,
         r`(Separately, and only if you like, one thing to try this week: find the APR on one statement, loan agreement or advert.)`,
       ),
       cta: 'Finish',

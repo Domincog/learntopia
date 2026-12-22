@@ -73,7 +73,7 @@ export default {
         - **While** people hold a thought off, it comes less often, unless they are mentally busy with something else: then it comes more often.
         - **Afterwards** there was a small rebound. After correcting for the way striking results get published more easily, it could not be told apart from zero.
 
-        And in a 2023 study, ${FACTS.mamat.adults} adults practised for ${FACTS.mamat.days} days pushing away thoughts: about half of them thoughts of events they feared, the others neutral ones. The feared thoughts did not rebound, and people reported less anxiety afterwards. Other teams have yet to repeat it.
+        And in a 2023 study, ${FACTS.mamat.adults} adults practised for ${FACTS.mamat.days} days: about half pushed away thoughts of events they feared, the others neutral thoughts. The feared thoughts did not rebound, and people reported less anxiety afterwards. Other teams have yet to repeat it.
 
         **The fair reading:** "a thought you push away always comes back stronger" is not established. Pushing a thought away is not useless, and it is not a switch either: the bear still turned up, most of all in a busy mind.
       `,

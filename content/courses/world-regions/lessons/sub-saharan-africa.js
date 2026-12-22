@@ -67,7 +67,7 @@ export default {
         apart.
 
         The savannas hold the greatest herds of wild animals left on Earth.
-        More than a million wildebeest cross the Serengeti every year.
+        Hundreds of thousands of wildebeest cross the Serengeti every year.
       `,
       figure: {
         type: 'world-map', view: VIEW.africa, rivers: ['Niger', 'Congo', 'Zambezi', 'Nile'],
@@ -118,7 +118,7 @@ export default {
       type: 'info',
       title: 'West Africa',
       text: `
-        Now the countries. Each has its **capital**, the seat of its
+        Now the countries. Most have their **capital**, the seat of the
         government, in brackets; a [red star]{.red} shows where the capital
         stands.
 
@@ -327,9 +327,10 @@ export default {
         Ivory Coast, and Belgium the Congo; Portugal held Angola and
         Mozambique until 1975.
 
-        At home, people speak Yoruba or Wolof or Kikongo. The European
-        language is the one for parliament, exams and talking to someone
-        from the other end of the country.
+        At home, many people speak another language, such as Yoruba, Wolof
+        or Kikongo, and use the European one for parliament and exams. But
+        it varies: most Angolans now speak Portuguese at home, and in Kenya
+        Swahili is official too.
       `,
     },
     {

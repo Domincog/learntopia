@@ -360,7 +360,7 @@ export const HELP = {
     { country: 'United Kingdom', name: 'StepChange Debt Charity', contact: '0800 138 1111', mark: 'S' },
     { country: 'United Kingdom', name: 'National Debtline', contact: '0808 808 4000', mark: 'S' },
     { country: 'Australia', name: 'National Debt Helpline', contact: '1800 007 007', mark: 'S' },
-    { country: 'United States', name: 'National Foundation for Credit Counseling', contact: 'nfcc.org', mark: 'S' },
+    { country: 'United States', name: 'National Foundation for Credit Counseling', contact: 'nfcc.org', note: 'advice mostly free; a repayment plan may have a fee', mark: 'S' },
   ],
   fraud: [
     { country: 'United States', name: 'Federal Trade Commission', contact: 'ReportFraud.ftc.gov', mark: 'S' },

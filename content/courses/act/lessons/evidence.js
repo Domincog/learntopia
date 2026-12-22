@@ -90,7 +90,7 @@ export default {
 
         **What does that row show?**
       `,
-      figure: forestFigure(),
+      figure: { ...forestFigure(), caption: `A diagram of pooled effect sizes with their ranges (${cite('atjak2015')}).` },
       columns: 1,
       options: [
         { text: 'No difference between ACT and established therapies was shown', correct: true },
@@ -98,7 +98,8 @@ export default {
         { text: 'ACT was shown to be worse than established therapies', why: 'Nearly all of the line lies above zero. Nothing here shows ACT doing worse.' },
         { text: 'ACT was shown not to work', why: 'The other three lines sit wholly above zero: ACT did better than a waiting list, usual care and an attention group.' },
       ],
-      explain: 'When the range includes zero, no difference has been shown. The fair reading is "about as well as", not "better than". Against the three weaker comparisons, the whole range is above zero.',
+      hints: ['The true figure could be anywhere along the line. Is 0, no difference, one of the places it could be?'],
+      explain: 'When the range includes zero, no difference has been shown. That is not proof that the two are equal: a range this wide leaves room for a real difference. So the reviewers wrote that ACT "may be as effective", and nobody can say "better than". Against the three weaker comparisons, the whole range is above zero.',
     },
     {
       id: 'sort-comparisons',
@@ -141,9 +142,10 @@ export default {
         For people living with **long-term pain**.
 
         - England's guideline body, NICE, on chronic primary pain (pain that lasts or keeps returning for more than three months, and that no underlying condition fully accounts for): "Consider acceptance and commitment therapy (ACT) or cognitive behavioural therapy (CBT) for pain for people aged ${F.nice.age} years and over" (${cite('nice2021')}). It found not enough evidence to prefer one to the other.
-        - In the United States, the Society of Clinical Psychology (part of the American Psychological Association) lists ACT for chronic pain with "strong" research support under its ${F.div12.criteria[0]} criteria. Under its ${F.div12.criteria[1]} criteria the entry is still waiting to be re-rated.
+        - In the United States, the Society of Clinical Psychology (part of the American Psychological Association) lists ACT for chronic pain with "strong" research support, by criteria set in ${F.div12.criteria[0]}. A newer rating is pending.
+        - The Cochrane network, known for its strict reviews, was more cautious. It found only five trials of ACT for chronic pain that it could use, with ${F.cochrane.people} people, and called itself "very uncertain" whether ACT helps (${cite('williams2020')}).
 
-        For depression, anxiety, psychosis and other problems there are trials too, with less agreement on how strong they are. Guidelines differ by country, and which therapy suits a person is for them and a professional.
+        For depression, anxiety, psychosis and other problems there are trials too, with less agreement on how strong they are. Which therapy suits a person is for them and a professional.
       `,
     },
     {
@@ -236,8 +238,7 @@ export default {
       title: 'ACT without a therapist',
       text: `
         - **Books and computer programmes** (${F.french.trials} trials; ${cite('french2017')}) and **online courses** (${F.thompson.trials} trials; ${cite('thompson2021')}): small effects on depression and anxiety, larger with guidance. Online, people completed about three quarters of a programme on average.
-        - **Self-Help Plus**, the World Health Organization's group course built on ACT, with ${F.tol.women} South Sudanese refugee women in Uganda: less distress ${F.tol.months} months later, a small difference (${cite('tol2020')}).
-        - **The same course, to prevent mental disorders in refugees.** Western Europe: fewer new disorders just after the course, but no difference at six months (${cite('purgato2021')}). Türkiye: at six months, about ${F.acarturk.with} in 100 with a disorder against ${F.acarturk.without} in 100 (${cite('acarturk2022')}).
+        - **Self-Help Plus**, the World Health Organization's group course built on ACT, with ${F.tol.women} South Sudanese refugee women in Uganda: less distress ${F.tol.months} months later, a small difference (${cite('tol2020')}). Two trials of it for preventing mental disorders had mixed results (${cite('purgato2021')}; ${cite('acarturk2022')}).
 
         The picture book of Self-Help Plus, [${WHO_GUIDE.title}](${WHO_GUIDE.url}), is free from the WHO in many languages. A course like this one can explain the ideas. It has not been tested as a treatment, and it is not one.
       `,

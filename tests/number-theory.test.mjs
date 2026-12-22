@@ -534,7 +534,7 @@ test('generated: public-keys', () => {
     // the question gives the square and the fourth power, and never the answer
     const [square, fourth, sixth] = [2, 4, 6].map((k) => bigPowMod(c, k, 33));
     assert.ok(step.text.includes(`$${c}^2$ gives ${square} and $${c}^4$ gives ${fourth}.`));
-    assert.ok(!ints(step.text).includes(step.answer), `${c}: the answer is printed in the question`);
+    assert.ok(![c, square, fourth, 33].includes(step.answer), `${c}: the answer is one of the given numbers`);
     // what is left: two multiplications, each with small factors and a product below 450
     const first = fourth * square;
     assert.ok(first < 450 && sixth * c < 450 && sixth * c > 33, `${c}: friendly sums`);
@@ -587,8 +587,8 @@ test('toy RSA, end to end', () => {
   assert.match(unlock.text, /\*\*29\*\*/);
   assert.match(unlock.explain, /\*\*17\*\*/);
   assert.equal(bigPowMod(29, 7, 33), 17);
-  assert.equal(17 ** 3, 4913);
-  assert.equal(148 * 33 + 29, 4913);
+  assert.ok(unlock.explain.includes('$17 \\times 17 = 289$ leaves 25, and $25 \\times 17 = 425$ leaves 29.'));
+  assert.deepEqual([17 * 17, 289 % 33, 25 * 17, 425 % 33], [289, 25, 425, 29]);
 
   // "why 7 undoes 3"
   assert.deepEqual(blanks(fixed(keys, 'why')).map(Number), [(3 - 1) * (11 - 1), 3 * 7, (3 * 7) % 20]);

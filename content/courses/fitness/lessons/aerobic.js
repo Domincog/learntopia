@@ -267,15 +267,17 @@ export default {
         ['More capillaries in the muscles', 'A shorter path for oxygen from blood to muscle fibre'],
         ['More mitochondria in the muscles', 'More fuel burned with oxygen each minute'],
       ],
-      explain: 'Supply (heart and blood), delivery (capillaries) and use (mitochondria) all grow together. That is why stamina improves faster than any single measurement would suggest.',
+      explain: 'Supply (heart and blood), delivery (capillaries) and use (mitochondria) all grow together. Between them they raise the amount of oxygen the body can use each minute.',
     },
     {
       id: 'example-max-rate',
       type: 'info',
       title: 'A heart has a top speed',
       text: `
-        The fastest a heart can beat falls with age. A formula fitted to
-        studies of more than 18,000 people estimates it:
+        The fastest a heart can beat falls with age. Many fitness watches
+        and gym machines set their heart-rate zones as a percentage of an
+        estimate of it. This formula, fitted to studies of more than 18,000
+        people, gives one:
 
         $$ 208 - 0.7 \\times \\text{age} $$
 
@@ -430,7 +432,7 @@ export default {
       stretch: true,
       gen: (rng) => {
         const who = rng.pick(NAMES);
-        const [h1, s1, h2, s2] = rng.pick([[72, 70, 60, 84], [80, 63, 70, 72], [84, 60, 72, 70], [70, 72, 63, 80], [72, 70, 63, 80], [80, 63, 60, 84]]);
+        const [h1, s1, h2, s2] = rng.pick([[72, 70, 60, 84], [80, 63, 70, 72], [84, 60, 70, 72], [70, 72, 60, 84], [68, 75, 60, 85], [80, 63, 60, 84]]);
         const out = h1 * s1;
         return {
           text: `

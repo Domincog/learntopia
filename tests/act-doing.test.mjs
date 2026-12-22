@@ -111,13 +111,12 @@ const FACTS = {
   chase: { students: 132 },                                   // Chase et al. 2013, J Contextual Behav Sci 2:79; via Rahal & Gon 2020, table
   cold: { students: 99, values: 34, acceptance: 30, none: 35 },   // Branstetter-Rost et al. 2009, J Pain 10:887
   levin: { studies: 66 },                                     // Levin et al. 2012, Behav Ther 43:741, abstract
-  vlq: { areas: 10 },                                         // Wilson et al. 2010, Psychol Rec 60:249
   cobra: { adults: 440, activation: 221, cbt: 219, months: 12, score: 8.4 },   // Richards et al. 2016, Lancet 388:871, abstract
-  wolitzky: { trials: 33 },   // Wolitzky-Taylor et al. 2008, Clin Psychol Rev 28:1021, abstract
-  ifThen: { studies: 94, people: 8000 },                      // Gollwitzer & Sheeran 2006, as in the Habits course
+  ifThen: { tests: 642 },                                     // Sheeran, Listrom & Gollwitzer 2024, as in the Habits course
   atjak: { trials: 39, patients: 1821 },                      // A-Tjak et al. 2015, Psychother Psychosom 84:30, abstract
   gloster: { metaAnalyses: 20, studies: 133, people: 12477 }, // Gloster et al. 2020, J Contextual Behav Sci 18:181
   nice: { age: 16, year: 2021 },                              // NICE NG193, recommendation 1.2.3 (nice.org.uk, read December 2026)
+  cochrane: { trials: 5, people: 443 },                       // Williams et al. 2020, Cochrane CD007407, abstract
   div12: { criteria: [1998, 2015] },                          // Society of Clinical Psychology, ACT for chronic pain
   ost2008: { trials: 13 },                                    // Öst 2008, Behav Res Ther 46:296, abstract
   ost2014: { trials: 60, people: 4234, effect: 0.42 },        // Öst 2014, Behav Res Ther 61:105, abstract
@@ -127,8 +126,6 @@ const FACTS = {
   french: { trials: 13, people: 2580 },                       // French et al. 2017, J Contextual Behav Sci 6:360, abstract
   thompson: { trials: 25 },                                   // Thompson et al. 2021, Behav Ther 52:492, abstract
   tol: { women: 694, months: 3 },                             // Tol et al. 2020, Lancet Glob Health 8:e254, abstract
-  purgato: { people: 459 },                                   // Purgato et al. 2021, Psychother Psychosom 90:403, abstract
-  acarturk: { people: 642, with: 21.69, without: 40.73 },     // Acarturk et al. 2022, World Psychiatry 21:88, abstract
 };
 // A-Tjak et al. 2015: Hedges' g with its 95% interval, and the trials and people behind each comparison.
 const POOLED = {
@@ -139,11 +136,11 @@ const POOLED = {
 };
 // The year each source appeared, typed here independently of the study table.
 const STUDY_YEARS = {
-  hayes2006: 2006, wilson2010: 2010, chase2013: 2013, branstetter2009: 2009, levin2012: 2012, bailey2014: 2014,
-  richards2016: 2016, gollwitzer2006: 2006, atjak2015: 2015, gloster2020: 2020, nice2021: 2021, div12: 2026,
+  hayes2006: 2006, chase2013: 2013, branstetter2009: 2009, levin2012: 2012, bailey2014: 2014,
+  richards2016: 2016, sheeran2024: 2024, atjak2015: 2015, gloster2020: 2020, nice2021: 2021, div12: 2026,
   acbs2026: 2026, ost2008: 2008, ost2014: 2014, atkins2017: 2017, ost2017: 2017, munder2013: 2013, bond2011: 2011,
   wolgast2014: 2014, tyndall2019: 2019, french2017: 2017, thompson2021: 2021, tol2020: 2020, purgato2021: 2021,
-  acarturk2022: 2022, who2020: 2020, wolitzky2008: 2008,
+  acarturk2022: 2022, who2020: 2020, williams2020: 2020,
 };
 // The fair summary of the trial evidence (rule 8 of the course brief), word for word.
 const FAIR_SUMMARY = 'ACT does better than no treatment, a waiting list or usual care for a range of problems, and about as well as established therapies such as CBT, not better.';
@@ -156,11 +153,10 @@ test('the helper\'s numbers equal this file\'s second table', () => {
   assert.deepEqual([F.cold.groups.values, F.cold.groups.acceptance, F.cold.groups.none], [FACTS.cold.values, FACTS.cold.acceptance, FACTS.cold.none]);
   assert.equal(FACTS.cold.values + FACTS.cold.acceptance + FACTS.cold.none, FACTS.cold.students, 'the three groups add up');
   assert.equal(F.levin.studies, FACTS.levin.studies);
-  assert.equal(F.vlq.areas, FACTS.vlq.areas);
   for (const k of Object.keys(FACTS.cobra)) assert.equal(F.cobra[k], FACTS.cobra[k], `cobra.${k}`);
   assert.equal(FACTS.cobra.activation + FACTS.cobra.cbt, FACTS.cobra.adults, 'the two arms add up');
-  assert.equal(F.wolitzky.trials, FACTS.wolitzky.trials);
-  assert.deepEqual([F.ifThen.studies, F.ifThen.people], [FACTS.ifThen.studies, FACTS.ifThen.people]);
+  assert.equal(F.ifThen.tests, FACTS.ifThen.tests);
+  assert.deepEqual(F.cochrane, FACTS.cochrane);
   assert.deepEqual([F.atjak.trials, F.atjak.patients], [FACTS.atjak.trials, FACTS.atjak.patients]);
   assert.deepEqual([F.gloster.metaAnalyses, F.gloster.studies, F.gloster.people], [FACTS.gloster.metaAnalyses, FACTS.gloster.studies, FACTS.gloster.people]);
   assert.deepEqual([F.nice.age, F.nice.year], [FACTS.nice.age, FACTS.nice.year]);
@@ -173,10 +169,6 @@ test('the helper\'s numbers equal this file\'s second table', () => {
   assert.deepEqual([F.french.trials, F.french.people], [FACTS.french.trials, FACTS.french.people]);
   assert.equal(F.thompson.trials, FACTS.thompson.trials);
   assert.deepEqual([F.tol.women, F.tol.months], [FACTS.tol.women, FACTS.tol.months]);
-  assert.equal(F.purgato.people, FACTS.purgato.people);
-  assert.equal(F.acarturk.people, FACTS.acarturk.people);
-  // The lesson gives the two shares as whole numbers "in 100".
-  assert.deepEqual([F.acarturk.with, F.acarturk.without], [Math.round(FACTS.acarturk.with), Math.round(FACTS.acarturk.without)]);
   assert.ok(F.tyndall.people < 524, 'the lesson says "more than" a round number below the 524 analysed');
   assert.ok(F.acbs.trials < 1633 && F.acbs.trials >= 1600, 'the lesson says "more than" a round number just below the 1,633 listed in November 2026');
   // The pooled effects, row by row.
@@ -189,14 +181,14 @@ test('the helper\'s numbers equal this file\'s second table', () => {
 
 test('the key numbers are in the text the learner reads', () => {
   const need = {
-    values: [`${FACTS.chase.students} psychology students`, `${FACTS.cold.students} students`, `(${FACTS.cold.values})`, `(${FACTS.cold.acceptance})`, `(${FACTS.cold.none})`, `${FACTS.levin.studies} short laboratory studies`, `${FACTS.vlq.areas} such areas`],
-    'committed-action': [`${FACTS.cobra.adults} adults with depression`, `${FACTS.cobra.activation} adults`, `${FACTS.cobra.cbt} had CBT`, `${FACTS.cobra.months} months`, `${FACTS.ifThen.studies} studies`, `more than ${grouped(FACTS.ifThen.people)} people`],
+    values: [`${FACTS.chase.students} psychology students`, `${FACTS.cold.students} students`, `(${FACTS.cold.values})`, `(${FACTS.cold.acceptance})`, `(${FACTS.cold.none})`, `${FACTS.levin.studies} short laboratory studies`],
+    'committed-action': [`${FACTS.cobra.adults} adults with depression`, `${FACTS.cobra.activation} adults`, `${FACTS.cobra.cbt} had CBT`, `${FACTS.cobra.months} months`, `${FACTS.ifThen.tests} tests`],
     evidence: [
       `${FACTS.atjak.trials} trials`, `${grouped(FACTS.atjak.patients)} patients`, `${FACTS.gloster.metaAnalyses} meta-analyses`, `${FACTS.gloster.studies} studies`, `${grouped(FACTS.gloster.people)} participants`,
-      `aged ${FACTS.nice.age} years and over`, `its ${FACTS.div12.criteria[0]} criteria`, `its ${FACTS.div12.criteria[1]} criteria`, `the ${FACTS.ost2008.trials} trials of ACT published by then`, `With ${FACTS.ost2014.trials} trials`, `(${FACTS.ost2014.effect})`,
+      `aged ${FACTS.nice.age} years and over`, `by criteria set in ${FACTS.div12.criteria[0]}`, 'only five trials of ACT for chronic pain', `with ${FACTS.cochrane.people} people`, `the ${FACTS.ost2008.trials} trials of ACT published by then`, `With ${FACTS.ost2014.trials} trials`, `(${FACTS.ost2014.effect})`,
       `${FACTS.atkins.errors} errors`, 'Ten ACT researchers', `${FACTS.munder.metaAnalyses} meta-analyses`, `${FACTS.aaq.items} statements`, `from ${FACTS.aaq.low} ("never true") to ${FACTS.aaq.high} ("always true")`, `"${FACTS.aaq.item}"`,
       `${FACTS.french.trials} trials`, `${FACTS.thompson.trials} trials`, `${FACTS.tol.women} South Sudanese refugee women in Uganda`, `${FACTS.tol.months} months later`,
-      `about ${Math.round(FACTS.acarturk.with)} in 100 with a disorder against ${Math.round(FACTS.acarturk.without)} in 100`, 'By November 2026, the list kept by ACT\'s own professional association held more than 1,600 randomised trials', 'more than 500 adults',
+      'By November 2026, the list kept by ACT\'s own professional association held more than 1,600 randomised trials', 'more than 500 adults',
       ...Object.values(POOLED).map((p) => `**${p.g}**`),
     ],
   };
@@ -341,9 +333,9 @@ test('every source a lesson names has a full row in the study table', () => {
     }
   }
   const expected = {
-    values: ['hayes2006', 'wilson2010', 'bailey2014', 'chase2013', 'branstetter2009', 'levin2012'],
-    'committed-action': ['gollwitzer2006', 'richards2016', 'wolitzky2008'],
-    evidence: ['atjak2015', 'gloster2020', 'nice2021', 'munder2013', 'ost2008', 'ost2014', 'atkins2017', 'ost2017', 'bond2011', 'wolgast2014', 'tyndall2019', 'french2017', 'thompson2021', 'tol2020', 'purgato2021', 'acarturk2022'],
+    values: ['hayes2006', 'bailey2014', 'chase2013', 'branstetter2009', 'levin2012'],
+    'committed-action': ['sheeran2024', 'richards2016'],
+    evidence: ['atjak2015', 'gloster2020', 'nice2021', 'williams2020', 'munder2013', 'ost2008', 'ost2014', 'atkins2017', 'ost2017', 'bond2011', 'wolgast2014', 'tyndall2019', 'french2017', 'thompson2021', 'tol2020', 'purgato2021', 'acarturk2022'],
   };
   for (const lesson of LESSONS) {
     const text = lessonText(lesson);
@@ -359,14 +351,14 @@ test('every source a lesson names has a full row in the study table', () => {
 
 test('studies shared with other courses are told the same way', () => {
   // If-then plans: the account in the Habits course's helper.
-  const habits = HABIT_STUDIES.gollwitzer2006;
-  assert.equal(H.STUDIES.gollwitzer2006.result, habits.finding);
-  assert.equal(H.STUDIES.gollwitzer2006.sample, habits.sample);
-  assert.equal(H.STUDIES.gollwitzer2006.year, habits.year);
+  const habits = HABIT_STUDIES.sheeran2024;
+  assert.equal(H.STUDIES.sheeran2024.result, habits.finding);
+  assert.equal(H.STUDIES.sheeran2024.sample, habits.sample);
+  assert.equal(H.STUDIES.sheeran2024.year, habits.year);
   const text = stepText(fixed('committed-action', 'teach-willingness'));
-  assert.ok(text.includes('those who made an if-then plan reached their goal more often than those who only held the goal: a medium to large difference'));
+  assert.ok(text.includes('such plans helped by a small amount on average, less than earlier studies had suggested'));
   assert.ok(text.includes('If it is Thursday\'s meeting and we reach item two, then I will ask my question.'));
-  assert.ok(/short and used students/.test(text), 'the limit is said');
+  assert.ok(/comes from the researchers who proposed the idea/.test(text), 'the limit is said');
 });
 
 test('each study is told with its people, its comparison and its limits', () => {
@@ -376,15 +368,18 @@ test('each study is told with its people, its comparison and its limits', () => 
   assert.ok(/The values group did not report less pain/.test(v) && /rated the pain lowest/.test(v));
   const c = lessonText('committed-action');
   assert.ok(/junior mental health workers/.test(c) && /psychological therapists/.test(c) && /There was no untreated group/.test(c));
-  assert.ok(/work to do with a trained therapist/.test(c), 'planned exposure is therapist work');
-  assert.ok(c.includes(`a review of ${FACTS.wolitzky.trials} trials found it did better than no treatment, a dummy treatment or other talking therapies (Wolitzky-Taylor and colleagues, 2008)`), 'the claim about exposure names a checked source');
+  assert.ok(/on a questionnaire the patients answered themselves/.test(c), 'self-report is called self-report');
   const e = lessonText('evidence');
   assert.ok(e.includes(FAIR_SUMMARY), 'the fair summary, word for word');
   assert.ok(e.includes('"Consider acceptance and commitment therapy (ACT) or cognitive behavioural therapy (CBT) for pain for people aged 16 years and over"'), 'the guideline\'s own words');
   assert.ok(H.STUDIES.nice2021.result.includes('Consider acceptance and commitment therapy (ACT) or cognitive behavioural therapy (CBT) for pain for people aged 16 years and over with chronic primary pain, delivered by healthcare professionals with appropriate training.'));
   assert.ok(e.includes('"not yet well-established for any disorder"') && e.includes('kept his verdict'));
   assert.ok(/Its authors are ACT researchers/.test(e) && /Many ACT trials were run by ACT researchers/.test(e));
-  assert.ok(/Western Europe: fewer new disorders just after the course, but no difference at six months/.test(e) && /Türkiye: at six months, about 22 in 100/.test(e), 'the prevention trials are given as mixed, each with its timing');
+  assert.ok(/Two trials of it for preventing mental disorders had mixed results/.test(e), 'the prevention trials are given as mixed');
+  assert.ok(/called itself "very uncertain" whether ACT helps/.test(e), 'the cautious review of ACT for pain is told beside the favourable bodies');
+  const forest = fixed('evidence', 'read-forest');
+  assert.ok(/not proof that the two are equal/.test(forest.explain), 'no difference shown is not the same as equal');
+  assert.ok(forest.figures.every((f) => !/no difference/i.test(f.caption)), 'the caption does not give the answer away');
   assert.ok(/It has not been tested as a treatment, and it is not one/.test(e));
 });
 
@@ -456,10 +451,10 @@ test('committed-action/hands-feet: a step can be filmed at a time or place', () 
 
 test('committed-action/match-barriers: each inner barrier meets its skill', () => {
   const kind = {
-    'Stepping back from thoughts': /^The thought /,
+    'Stepping back from thoughts': /^The thought |no point|whole free day/,
     'Making room for feelings': /feeling in his stomach|wave of dread|strong urge/,
     'Coming back to now': /keeps replaying|attention drifts|reliving/,
-    'The part of you that notices': /^The story /,
+    'The part of you that notices': /^The story |someone who fails|People like me/,
   };
   const variants = eachVariant('committed-action', 'match-barriers', (s) => {
     assert.equal(s.pairs.length, 4);
@@ -471,6 +466,8 @@ test('committed-action/match-barriers: each inner barrier meets its skill', () =
     assert.equal(seen.size, 4, 'one barrier for each of the four skills');
   });
   assert.ok(variants > 50, `varied (${variants})`);
+  // No card is labelled with its kind, and none is a row of the teaching table.
+  for (const card of Object.values(H.BARRIER_CARDS).flat()) assert.ok(!/^The (thought|story)/.test(card) && !Object.values(H.BARRIERS).includes(card), card);
   // The four names are the course's shared names, and the teaching table gives the same pairing.
   assert.deepEqual(Object.keys(kind), PROCESSES.slice(0, 4).map((p) => p.name));
   const table = stepText(fixed('committed-action', 'teach-barriers'));
@@ -481,7 +478,7 @@ test('committed-action/match-barriers: each inner barrier meets its skill', () =
 });
 
 test('committed-action/pick-next: after stopping, a smaller step and no self-attack', () => {
-  const people = { Sofia: /Saturday/, Chidi: /study|page/, Arjun: /bedtime/, Marta: /father|him/ };
+  const people = { Sofia: /player/, Chidi: /study|page/, Arjun: /read|page/, Marta: /father|him/ };
   const variants = eachVariant('committed-action', 'pick-next', (s, text) => {
     const who = Object.keys(people).find((n) => text.includes(`${n} `));
     assert.ok(who && CAST.doing.includes(who), 'one of this part\'s people');
@@ -667,7 +664,7 @@ test('the learner is never assessed: no question about their own state, and no s
   const m = stepText(fixed('evidence', 'mechanism'));
   assert.ok(/It is quoted as an example\. This course gives no questionnaire\./.test(m));
   assert.equal((lessonText('evidence').match(/afraid of my feelings/g) || []).length, 1, 'one item, once');
-  assert.ok(/This course gives you no questionnaire/.test(stepText(fixed('values', 'look'))));
+  assert.ok(!/questionnaire|rate /.test(stepText(fixed('values', 'look'))));
 });
 
 test('try-it steps are optional, mild, ungraded and offer another way', () => {

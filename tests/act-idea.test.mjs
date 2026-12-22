@@ -410,7 +410,7 @@ test('lesson 2 states the white bear study and what has happened to it since', (
   assert.match(since, /In 2020 a \*\*meta-analysis\*\* \(a review that pools the results of many studies\) put 31 studies of this kind together/);
   assert.match(since, /\*\*Afterwards\*\* there was a small rebound\. After correcting for the way striking results get published more easily, it could not be told apart from zero/);
   assert.match(since, /unless they are mentally busy with something else: then it comes more often/);
-  assert.match(since, /2023 study, 120 adults practised for 3 days pushing away thoughts: about half of them thoughts of events they feared, the others neutral ones/);
+  assert.match(since, /2023 study, 120 adults practised for 3 days: about half pushed away thoughts of events they feared, the others neutral thoughts/);
   assert.match(since, /"a thought you push away always comes back stronger" is not established/);
   // the two checks: the popular misreadings are on offer and marked wrong
   const rebound = fixed('the-struggle', 'rebound-check');

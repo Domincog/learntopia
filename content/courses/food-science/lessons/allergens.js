@@ -7,7 +7,9 @@
 import { PEANUT, ANAPHYLAXIS_SIGNS, ALLERGENS_BOTH, ALLERGENS_EU_ONLY, ALLERGEN_COUNT, SULPHITE_LIMIT_MG, HIDDEN, BAR_INGREDIENTS_EU, BAR_INGREDIENTS_US, BAR_CONTAINS } from '../helpers-shelf.js';
 
 const hidden = (name) => HIDDEN.find((x) => x.name === name);
-const plain = (list) => list.map((x) => x.replace(/ \(.*\)$/, '')).join(', ');
+// The legal lists in short: only the two group names that few people know keep an example.
+const EXAMPLES = { crustaceans: ' (such as prawns)', molluscs: ' (such as mussels and squid)' };
+const plain = (list) => list.map((x) => x.replace(/ \(.*\)$/, '')).map((x) => x + (EXAMPLES[x] || '')).join(', ');
 
 // The two ways of declaring allergens, on one invented bar.
 const TWO_LABELS = {
@@ -99,11 +101,11 @@ export default {
       buckets: ['Food allergy', 'Food intolerance', 'Coeliac disease'],
       items: [
         { text: 'The immune system treats a food protein as a threat', bucket: 0 },
-        { text: 'A trace can set off a reaction within minutes', bucket: 0, why: 'Speed and tiny amounts are the marks of an allergy. An intolerance usually shows hours later and depends on how much was eaten.' },
+        { text: 'Itching lips and a wheeze, minutes after one bite of a biscuit', bucket: 0, why: 'Speed and tiny amounts are the marks of an allergy. An intolerance usually shows hours later and depends on how much was eaten.' },
         { text: 'The body cannot digest lactose, the sugar in milk', bucket: 1, why: 'Trouble digesting a food, with no immune reaction, is an intolerance. (A milk allergy is a different thing: an immune reaction to milk protein.)' },
-        { text: 'A small amount may cause no trouble; more causes more', bucket: 1, why: 'An intolerance depends on the dose. With an allergy or coeliac disease, small amounts matter.' },
+        { text: 'A splash of milk in tea is fine; a large glass brings bloating hours later', bucket: 1, why: 'An intolerance depends on the dose. With an allergy or coeliac disease, small amounts matter.' },
         { text: 'Gluten sets the immune system against the lining of the gut', bucket: 2, why: 'An immune attack on the body\'s own gut, set off by gluten, is coeliac disease.' },
-        { text: 'The gut is damaged and takes in nutrients less well', bucket: 2 },
+        { text: 'Wheat, barley and rye all have to be avoided for life', bucket: 2, why: 'These three grains contain gluten, which sets off the damage in coeliac disease.' },
       ],
       explain: `
         An **allergy** is an immune reaction to a food protein: fast, possibly severe, and set off by traces. An **intolerance** is a digestion problem: slower, unpleasant, and dependent on the amount. **Coeliac disease** is an immune attack on the gut set off by gluten.
@@ -123,9 +125,9 @@ export default {
 
         ${ANAPHYLAXIS_SIGNS.map((x) => `- ${x}`).join('\n        ')}
 
-        **This is a "call your emergency number now" situation.** People known to be at risk are often prescribed **adrenaline** (also called epinephrine) in an **auto-injector**, a pen-shaped device they carry. It is used straight away, and the emergency number is still called, even if the person then seems better.
+        **This is a "call your emergency number now" situation.** People known to be at risk are often prescribed **adrenaline** (also called epinephrine). Most carry it in an **auto-injector**, a pen-shaped device; some carry a nasal spray. The adrenaline is used straight away, and the emergency number is still called, even if the person then seems better. Meanwhile the person **lies down**, or sits up if breathing is hard, and does not stand or walk about.
 
-        Reading is not practice. This lesson does not teach how to use an auto-injector: the First Aid course and a hands-on class do.
+        This lesson does not teach how to use an auto-injector: the First Aid course and a hands-on class do.
       `,
     },
     {
@@ -146,7 +148,7 @@ export default {
         { text: 'The emergency number is called only if the injector does not seem to work', why: 'The call is made every time. The reaction can return when the adrenaline wears off, so she needs to be seen even if she feels better.' },
       ],
       explain: `
-        Swelling, wheezing and faintness minutes after eating are signs of **anaphylaxis**, the most severe allergic reaction. Adrenaline is used at once, and the emergency number is called in every case, even if she seems to recover. With no injector to hand, the call comes first.
+        Swelling, wheezing and faintness minutes after eating are signs of **anaphylaxis**, the most severe allergic reaction. Adrenaline is used at once, and the emergency number is called in every case, even if she seems to recover. Meanwhile she lies down, or sits up if breathing is hard, and does not walk about. With no injector to hand, the call comes first.
 
         How to use an auto-injector is taught in a first-aid class, hands on.
       `,
@@ -217,17 +219,16 @@ export default {
       `,
       buckets: ['On both lists', 'EU and UK list only', 'On neither list'],
       items: [
-        { text: 'Peanut butter', bucket: 0 },
-        { text: 'Milk powder', bucket: 0 },
-        { text: 'Sesame seeds', bucket: 0 },
-        { text: 'Mustard powder', bucket: 1 },
+        { text: 'Prawn crackers', bucket: 0, why: 'Prawns are crustaceans.' },
+        { text: 'Almond flour', bucket: 0, why: 'Almonds are tree nuts.' },
+        { text: 'Soy sauce', bucket: 0, why: 'It is made from soya, usually with wheat.' },
+        { text: 'Squid rings', bucket: 1, why: 'Squid is a mollusc.' },
         { text: 'Celery salt', bucket: 1 },
-        { text: 'Lupin flour', bucket: 1 },
         { text: 'Rice flour', bucket: 2 },
         { text: 'Sunflower seeds', bucket: 2 },
       ],
       explain: `
-        Peanut, milk and sesame are on both lists. Mustard, celery and lupin are on the EU and UK list and not on the US one. Rice and sunflower seeds are on neither, though a few people are allergic to each.
+        Prawns are crustaceans, almonds are tree nuts, and soy sauce is made from soya, usually with wheat: all on both lists. Squid is a mollusc, and celery salt contains celery: both are on the EU and UK list and not on the US one. Rice and sunflower seeds are on neither, though a few people are allergic to each.
 
         The lists themselves change (sesame joined the US list in ${ALLERGEN_COUNT.usSesameYear}). What lasts is the idea: a label written for one country can leave out what another requires, and "not on the list" does not mean "cannot cause a reaction".
       `,

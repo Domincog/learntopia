@@ -215,7 +215,7 @@ const steps = [
       can cause vomiting. As with any bleeding, letting go to look restarts it.
 
       Get medical help if it will not stop (advice on how long to keep pinching first ranges
-      from 15 to 30 minutes), if it is very heavy, if it followed a blow to the head, or if the
+      from 10 to 30 minutes), if it is very heavy, if it followed a blow to the head, or if the
       person takes blood-thinning medicine.
     `,
   },
@@ -223,7 +223,7 @@ const steps = [
     id: 'bleed-what',
     type: 'choice',
     review: true,
-    title: 'Four kinds of bleeding',
+    title: 'What does this bleeding need?',
     gen: (rng) => {
       const c = rng.pick(BLEED_CASES);
       return {
@@ -240,7 +240,7 @@ const steps = [
           ${c.why}
 
           ${c.action === 'nose'
-    ? 'A nosebleed that will not stop needs medical help: advice on how long to keep pinching first ranges from 15 to 30 minutes.'
+    ? 'A nosebleed that will not stop needs medical help: advice on how long to keep pinching first ranges from 10 to 30 minutes.'
     : 'Wear gloves if there are some, and help the person to lie down: someone who has lost blood may faint.'}
         `,
       };
@@ -269,7 +269,8 @@ const steps = [
     review: true,
     title: 'Cool, then cover',
     text: `
-      Back to Nadia's scald. **Sort what helps a burn from what harms it.**
+      Boiling water has splashed over Nadia's forearm, and the skin is red and very painful.
+      **Sort what helps a burn from what harms it.**
     `,
     buckets: ['Do', 'Do not'],
     items: [
@@ -518,10 +519,11 @@ const steps = [
       Call the emergency number if the person cannot be woken, is getting drowsier, has a
       seizure, or if you are in any doubt; otherwise go straight to an emergency department,
       without letting them drive. Signs can appear late, so someone should **watch the person
-      for 24 to 48 hours**.
+      for 24 to 48 hours**. Anyone who takes blood-thinning medicine should get medical advice
+      after a blow to the head, even with none of these signs.
 
       After any suspected concussion in sport: **off the field, and no return to play that day**.
-      "If in doubt, sit them out." (A concussion is a mild brain injury from a blow or a jolt:
+      (A concussion is a mild brain injury from a blow or a jolt:
       the person may be dazed, confused, forgetful or sick.)
     `,
   },

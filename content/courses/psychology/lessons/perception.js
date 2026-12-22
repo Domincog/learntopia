@@ -117,7 +117,7 @@ export default {
       title: 'Putting a number on it',
       gen: (rng) => {
         const who = rng.pick(PEOPLE);
-        const truth = rng.pick([200, 300, 400]) // whole hundreds: a one-digit division by hand;
+        const truth = rng.pick([200, 300, 400]); // whole hundreds: a one-digit division by hand
         const off = rng.pick([8, 10, 12, 14, 16, 18, 20, 22, 24]);
         const setting = truth - (truth * off) / 100;
         const bySetting = pctOff(truth, setting);

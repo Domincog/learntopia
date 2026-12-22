@@ -1496,8 +1496,8 @@ test('lesson 6: a wavelength on either side of water or glass', () => {
     assert.equal(step.wrong[0][0], Number(length));
     assert.ok(step.explain.includes(`= ${step.answer} nm`));
     // the last hint names the ratio in the direction this ray travels, and its two sums come out whole
-    const [one1, a, one2, b, by, times] = grab(/^Every (\d+) nm of wavelength in (\w+) becomes (\d+) nm in (\w+)\. Divide by (\d+), then multiply by (\d+)\.$/, step.hints.at(-1));
-    assert.deepEqual([a, b, by, times], [from, to, one1, one2]);
+    const [first, a, second, b, by, times] = grab(/^Every (\d+) nm of wavelength in (\w+) becomes (\d+) nm in (\w+)\. Divide by (\d+), then multiply by (\d+)\.$/, step.hints.at(-1));
+    assert.deepEqual([a, b, by, times], [from, to, first, second]);
     assert.ok(Number.isInteger(Number(length) / Number(by)));
     near(Number(length) / Number(by) * Number(times), step.answer);
   });

@@ -67,7 +67,7 @@ export function percentHint(part, whole) {
   const five = p % 10 === 5 ? ` and 5% is half of that, ${n(ten / 2)}` : '';
   if (p > 100) return `By hand: ${n(whole)} is 100%. 10% of it is ${n(ten)}${five}. What percentage is the extra ${n(part - whole)}?`;
   if (p === 5) return `By hand: 10% of ${n(whole)} is ${n(ten)}. What part of that is ${n(part)}?`;
-  return `By hand: 10% of ${n(whole)} is ${n(ten)}${five}. ${five ? `Which of these add up to ${n(part)}?` : `How many of those make ${n(part)}?`}`;
+  return `By hand: 10% of ${n(whole)} is ${n(ten)}${five}. ${five ? `How can you build ${n(part)} from these?` : `How many of those make ${n(part)}?`}`;
 }
 
 /* ------------------------------------------------------------------ figures */

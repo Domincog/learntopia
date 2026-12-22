@@ -6,7 +6,7 @@
 // General education about a therapy: nothing here asks for, scores or interprets anything about the learner.
 import { NOOR, PROCESSES, FLEXIBILITY } from '../helpers.js';
 import {
-  cite, FACTS, grouped, skill, NOT_THE_PLACE, STEP_ITEMS, NOT_STEP_ITEMS, STEP_BUCKETS, BARRIERS,
+  cite, FACTS, skill, NOT_THE_PLACE, STEP_ITEMS, NOT_STEP_ITEMS, STEP_BUCKETS, BARRIERS, BARRIER_CARDS,
   INSIDE_OUTSIDE, INSIDE_OUTSIDE_BUCKETS, AFTER_STOPPING, AFTER_RIGHT, AFTER_WRONG, NOOR_MAP,
 } from '../helpers-doing.js';
 
@@ -109,10 +109,10 @@ export default {
 
         | What shows up | The skill that meets it |
         |---|---|
-        | ${BARRIERS.defusion[0]} | **${skill('defusion')}** (lesson 3) |
-        | ${BARRIERS.acceptance[0]} | **${skill('acceptance')}** (lesson 4) |
-        | ${BARRIERS.present[0]} | **${skill('present')}** (lesson 5) |
-        | ${BARRIERS.self[0]} | **${skill('self')}** (lesson 6) |
+        | ${BARRIERS.defusion} | **${skill('defusion')}** (lesson 3) |
+        | ${BARRIERS.acceptance} | **${skill('acceptance')}** (lesson 4) |
+        | ${BARRIERS.present} | **${skill('present')}** (lesson 5) |
+        | ${BARRIERS.self} | **${skill('self')}** (lesson 6) |
 
         None of the four has to go away before he reads page one.
       `,
@@ -130,9 +130,9 @@ export default {
 
             Chidi sits down to study for an exam he failed last year. **Match what shows up to the skill that meets it.**
           `,
-          pairs: order.map((id) => [rng.pick(BARRIERS[id]), skill(id)]),
+          pairs: order.map((id) => [rng.pick(BARRIER_CARDS[id]), skill(id)]),
           hints: ['First say what kind of thing each one is: a thought, a feeling or urge in the body, attention gone to the past or future, or a story about what kind of person he is.'],
-          explain: 'A thought that says "not yet" is stepped back from. A feeling or an urge is given room. Attention that has gone to the past or the future is brought back. A story about what kind of person he is gets noticed as a story.',
+          explain: 'A thought that argues against starting is stepped back from. A feeling or an urge is given room. Attention that has gone to the past or the future is brought back. A story about what kind of person he is gets noticed as a story.',
         };
       },
     },
@@ -149,7 +149,7 @@ export default {
 
         Then she fixes the moment with an **if-then plan**, which ties a small action to a clear moment in advance: "If it is Thursday's meeting and we reach item two, then I will ask my question."
 
-        A review of **${F.ifThen.studies} studies** with more than ${grouped(F.ifThen.people)} people found that those who made an if-then plan reached their goal more often than those who only held the goal: a medium to large difference (${cite('gollwitzer2006')}). Many of those studies were short and used students, and the reviews come from the researchers who proposed the idea.
+        A review of **${F.ifThen.tests} tests** found that such plans helped by a small amount on average, less than earlier studies had suggested (${cite('sheeran2024')}). It comes from the researchers who proposed the idea. So the plan costs little, and may help a little.
       `,
     },
     {
@@ -227,9 +227,7 @@ export default {
       text: `
         **Behavioural activation** is a therapy for depression built on this lesson's subject: planning activities that matter to the person and doing them step by step, without waiting for the mood to lift first.
 
-        A trial in England put ${F.cobra.adults} adults with depression, by chance, into behavioural activation from junior mental health workers or cognitive behavioural therapy (CBT) from psychological therapists (${cite('richards2016')}). After ${F.cobra.months} months the two groups' average depression scores were the same, as judged by assessors who did not know who had which therapy. There was no untreated group, so the trial shows "as good as CBT", not how much either helped.
-
-        **Exposure**, approaching what is feared in planned steps, is among the best-supported methods for anxiety problems: for a strong fear of one thing, such as heights or spiders, a review of ${F.wolitzky.trials} trials found it did better than no treatment, a dummy treatment or other talking therapies (${cite('wolitzky2008')}). ACT frames it as practising willingness for the sake of a value. Planned exposure for a phobia, obsessive-compulsive disorder or trauma is work to do with a trained therapist.
+        A trial in England put ${F.cobra.adults} adults with depression, by chance, into behavioural activation from junior mental health workers or cognitive behavioural therapy (CBT) from psychological therapists (${cite('richards2016')}). After ${F.cobra.months} months the two groups' average depression scores were the same, on a questionnaire the patients answered themselves. There was no untreated group, so the trial shows "as good as CBT", not how much either helped.
       `,
     },
     {

@@ -101,7 +101,7 @@ export default {
             [powMod(m, D, N), r`That uses the private power 7. Locking uses the public power 3.`],
           ].filter(([v], i, all) => v !== answer && all.findIndex(([u]) => u === v) === i),
           hints: [r`Multiply and reduce, one step at a time: $${m} \times ${m} = ${m * m}$, which ${reduced ? `leaves ${square}` : 'is under 33, so keep it'}. Multiply by ${m} once more, and reduce if you need to.`],
-          explain: r`$${m} \times ${m} = ${m * m}$ ${reduced ? `leaves ${square}` : 'is under 33'}, and $${square} \times ${m} = ${product}$ ${product >= N ? `leaves ${answer}` : 'is under 33 too'}. So the locked message is **${answer}**. Anyone could have done that. Undoing it is another matter.`,
+          explain: r`$${m} \times ${m} = ${m * m}$ ${reduced ? `leaves ${square}` : 'is under 33'}, and $${square} \times ${m} = ${product}$ ${product >= N ? `leaves ${answer}` : `is ${reduced ? '' : 'also '}under 33`}. So the locked message is **${answer}**. Anyone could have done that. Undoing it is another matter.`,
         };
       },
     },
@@ -126,7 +126,7 @@ export default {
         - Since $7 = 4 + 2 + 1$, multiply the results for those powers.
           $25 \times 16 = 400$ leaves 4. Then $4 \times 29 = 116$ leaves 17.
 
-        Check in the other direction. $17^3 = 4913 = 148 \times 33 + 29$.
+        Lock 17 again to check. $17 \times 17 = 289$ leaves 25, and $25 \times 17 = 425$ leaves 29.
         That gives back the number we received.
       `,
     },
@@ -135,7 +135,7 @@ export default {
       type: 'numeric',
       review: true,
       gen: (rng) => {
-        // Two short multiplications each, no fixed points, and no answer that is already printed in the question.
+        // Two short multiplications each, no fixed points, and no answer that equals one of the given remainders.
         const c = rng.pick([2, 6, 8, 14, 18, 24, 26, 30]);
         const square = (c * c) % N;
         const fourth = (square * square) % N;
@@ -191,15 +191,13 @@ export default {
         And 21 leaves remainder [[1]] when divided by 20.
       `,
       explain: r`
-        21 is 20 steps and then 1 more. By Fermat’s little theorem, the powers of $m$
+        21 is 20 steps and then 1 more. By Fermat’s little theorem, the powers of a message $m$
         are back on 1 every 2 steps on the 3-clock and every 10 steps on the 11-clock.
-        Both 2 and 10 fit exactly into 20.
+        Both fit exactly into 20, so step 21 lands on $m$ again.
+        (If $m$ is a multiple of 3 or of 11, that clock shows 0 all along.)
 
-        So after 20 steps both clocks show 1, and step 21 lands on the message again.
-        (If $m$ is a multiple of 3 or of 11, that clock simply shows 0 throughout.)
-
-        Two numbers that match on the 3-clock and on the 11-clock also match on the
-        33-clock, because 3 and 11 are different primes. So 7 undoes 3 for every message.
+        A result that is right on both small clocks is right on the 33-clock too, because
+        3 and 11 are different primes. So 7 undoes 3 for every message.
       `,
     },
     {

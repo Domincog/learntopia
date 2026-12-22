@@ -362,8 +362,10 @@ test('the facts as the screens state them', () => {
   assert.match(t('acid-heat-cold', 'teach-line'), /more acid than pH 4\.6, it cannot grow and cannot make its toxin/);
   assert.match(t('acid-heat-cold', 'teach-heat'), /\*\*63 °C for 30 minutes\*\*, or at \*\*72 °C for 15 seconds\*\*/);
   assert.match(t('acid-heat-cold', 'teach-heat'), /\| United Kingdom \(Food Standards Agency, 2017\) \| Held for \| \|---\|---\| \| 60 °C \| 45 minutes \| \| 70 °C \| 2 minutes \| \| 80 °C \| 6 seconds \|/);
-  assert.match(e('acid-heat-cold', 'heat-trade'), /30 minutes: 120 times as long as the 15 seconds/);
-  assert.equal((30 * 60) / 15, 120);
+  // a temperature between the two equal treatments needs a time between theirs
+  assert.match(t('acid-heat-cold', 'heat-trade'), /\*\*63 °C for 30 minutes\*\*, or \*\*72 °C for 15 seconds\*\*.*holds the milk at \*\*68 °C\*\*/);
+  assert.ok(63 < 68 && 68 < 72);
+  assert.equal(correctText(one('acid-heat-cold', 'heat-trade')), 'Longer than 15 seconds, but less than 30 minutes');
   assert.match(t('acid-heat-cold', 'teach-levels'), /never gets hotter than 100 °C/);
   assert.match(t('acid-heat-cold', 'teach-cold'), /about −18 °C \(18 degrees below the freezing point of water\)/);
   assert.match(t('acid-heat-cold', 'teach-cold'), /1 \+ 2 = \*\*3 hours\*\*/);
@@ -460,6 +462,7 @@ test('acid, heat and cold: generated steps', () => {
     const [a, b] = grab(/^(.+?) is about pH \d\. (.+?) is (?:about )?pH \d\./, text).map((x) => x.toLowerCase());
     const table = { 'lemon juice': 2, vinegar: 3, yoghurt: 4, 'a banana': 5, 'a carrot': 6, 'pure water': 7 };
     assert.equal(table[a], lo); assert.equal(table[b], hi);
+    assert.ok(!(a === 'yoghurt' && b === 'a carrot'), 'the pair of the worked example is not asked again');
     answersSeen.add(times);
   });
   assert.deepEqual([...answersSeen].sort((x, y) => x - y), [10, 100, 1000]);
@@ -474,6 +477,8 @@ test('acid, heat and cold: generated steps', () => {
     assert.equal(s.unit, 'hours');
     assert.ok(!/\b1 hours\b/.test(text + s.explain), 'singular hour');
     assert.ok(s.explain.includes(`${before} + ${after} = **${before + after} hours**`));
+    // more than the 2 hours the World Health Organization advises, in every variant, and the feedback says what follows
+    assert.ok(before + after > 2 && /no more than 2 hours, so this food should be thrown away/.test(s.explain));
   });
   assert.ok(n2 >= 60, `freezer-clock: ${n2} variants`);
 });
@@ -762,7 +767,8 @@ test('care: steps about botulism, deaths and emergencies are sober, and only tho
   assert.deepEqual(sober, ['acid-heat-cold/teach-line', 'acid-heat-cold/teach-botulism', 'acid-heat-cold/bulging', 'kitchen-safety/teach-risk', 'kitchen-safety/red-flags']);
   // botulism: said plainly, with no procedure
   const bot = flat(raw('acid-heat-cold', 'teach-botulism').text);
-  assert.match(bot, /Food agencies publish \*\*tested procedures\*\* for home preserving\. They must be followed exactly\. This course does not teach them\./);
+  assert.match(bot, /For home preserving, follow a food agency's \*\*tested procedure\*\* exactly\. This course does not teach one\./);
+  assert.match(bot, /oil with garlic or herbs in it\*\* carries the same risk\. The US CDC says to keep it in the fridge and throw it away after 4 days\./);
   assert.match(bot, /\*\*bulges or leaks\*\* is thrown away unopened\. Never taste food to check it\./);
   assert.match(bot, /\*\*No honey for babies under 12 months\*\*/);
   assert.match(bot, /trouble swallowing or breathing after eating is an emergency: \*\*call your emergency number\*\*/);
@@ -791,7 +797,7 @@ test('care: one country\'s bodies and thresholds appear only on ungraded teachin
     }
   }
   assert.deepEqual([...new Set(found)], [
-    'acid-heat-cold/teach-heat', 'acid-heat-cold/teach-zone',
+    'acid-heat-cold/teach-heat', 'acid-heat-cold/teach-botulism', 'acid-heat-cold/teach-zone',
     'kitchen-safety/teach-clean', 'kitchen-safety/teach-cook', 'kitchen-safety/teach-chill', 'kitchen-safety/teach-leftovers', 'kitchen-safety/teach-doubt',
   ]);
   // every table row that names a national body names the year too

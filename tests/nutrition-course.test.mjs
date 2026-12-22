@@ -207,7 +207,7 @@ test('the fact tables of the course agree with an independent copy', () => {
   assert.deepEqual(H.ESSENTIAL_AMINO_ACIDS.slice().sort(), ESSENTIAL);
   assert.equal(H.AMINO_ACIDS_TOTAL, 20);
   assert.deepEqual(H.PROTEIN_REF, { rda: 0.8, who: 0.83, olderLow: 1.0, olderHigh: 1.2, athleteLow: 1.2, athleteHigh: 2.0, dga2026Low: 1.2, dga2026High: 1.6 });   // IOM 2005; WHO 2007 / EFSA 2012; PROT-AGE 2013; ACSM 2016; DGA 2025-2030
-  assert.deepEqual(H.PROTEIN_INTAKE_US, { men: 99, women: 67 });                     // NHANES 2007-2010
+  assert.deepEqual(H.PROTEIN_INTAKE_US, { men: 89, women: 66 });                     // USDA, NHANES August 2021-August 2023: 89.3 and 65.6
   // vitamins and minerals
   assert.deepEqual(H.VITAMINS.fat, ['A', 'D', 'E', 'K']);
   assert.equal(H.VITAMINS.fat.length + H.VITAMINS.water.length, 13);
@@ -737,7 +737,7 @@ test('lesson 4: the protein steps accept exactly what they ask for', () => {
   const hook = interact('protein', 'hook');
   assert.deepEqual(hook.widget.series[0].values, [0.8 * 75, 0.8 * 60]);
   assert.ok(passes(hook, { values: hook.solution.values }));
-  assert.ok(Math.abs(hook.solution.values[1][0] - 99) <= 2 && Math.abs(hook.solution.values[1][1] - 67) <= 2);
+  assert.ok(Math.abs(hook.solution.values[1][0] - 89.3) <= 2 && Math.abs(hook.solution.values[1][1] - 65.6) <= 2);
 
   const explore = interact('protein', 'explore');
   const plant = { lentils: true, tofu: true, peanuts: true, almonds: true, wholemeal: true, rice: true, chicken: false, egg: false, cheese: false, milk: false };
@@ -783,22 +783,19 @@ test('lesson 4: the protein steps accept exactly what they ask for', () => {
   assert.equal(sol.reduce((t, it) => t + it.amount, 0), 59);
   assert.ok(flat(day.explain).includes('make 59 g'));
 
-  // where surplus nitrogen goes: the liver makes urea, the two kidneys filter it out (any physiology textbook)
-  // It is asked in words (the organs are not drawn): of five organs, exactly the liver and the kidneys are right.
-  const route = one('protein', 'nitrogen-route');
-  assert.equal(route.type, 'multi');
-  assert.ok(!route.figures || route.figures.length === 0, 'no drawn body');
-  const organ = (o) => flat(o.text).replace(/^The (two )?/, '').toLowerCase();
-  assert.deepEqual(route.options.map(organ).sort(), ['bladder', 'heart', 'kidneys', 'liver', 'lungs']);
-  assert.deepEqual(route.options.filter((o) => o.correct).map(organ).sort(), ['kidneys', 'liver']);
-  assert.match(route.options.find((o) => organ(o) === 'bladder').why, /bladder only stores urine/);
-  for (const o of route.options) if (!o.correct) assert.ok(o.why && !/undefined/.test(o.why), `${organ(o)} says why it is wrong`);
-  assert.match(flat(route.text), /makes\s+\*\*urea\*\*/);
-  assert.ok(!/liver|kidney/i.test(flat(route.text)), 'the question does not name the answer');
-  assert.match(flat(route.explain), /\*\*liver\*\* makes urea; the two \*\*kidneys\*\* filter it into the\s+urine, which the bladder then stores/);
+  // where surplus protein goes: it is broken down, not stored (any physiology textbook); beyond what training can use
+  // it adds no muscle (Morton et al., British Journal of Sports Medicine 2018), whenever it is eaten
+  const shakes = one('protein', 'nitrogen-route');
+  assert.equal(shakes.type, 'choice');
+  assert.match(flat(shakes.text), /healthy and lifts weights.*already supply all the protein that his training can use/);
+  assert.deepEqual(shakes.options.filter((o) => o.correct).map((o) => o.text), ['Extra fuel, at a high price']);
+  const wrongShakes = shakes.options.filter((o) => !o.correct);
+  assert.deepEqual(wrongShakes.map((o) => /muscle.*train|train.*muscle/i.test(o.text) || /reserve/.test(o.text)), [true, true, true]);
+  for (const o of wrongShakes) assert.ok(o.why && o.why.length > 40, `${o.text} says why it is wrong`);
+  assert.match(flat(shakes.explain), /Healthy kidneys handle the extra urea without trouble\. When kidneys are diseased, the load matters/);
   // and it was taught on the screen two steps above
-  assert.match(flat(raw('protein', 'teach-spare').text), /go to the liver.*blood carries the urea\s+to the two kidneys, which filter it out, and the bladder stores/s);
-  assert.ok(lessons.protein.steps.indexOf(raw('protein', 'teach-spare')) < lessons.protein.steps.indexOf(raw('protein', 'nitrogen-route')));
+  assert.match(taught('protein', 'teach-spare'), /go to the liver.*nitrogen, which the kidneys pass out as \*\*urea\*\* in the urine.*used for energy or turned into glucose or fat/s);
+  assert.ok(position('protein', 'teach-spare') < position('protein', 'nitrogen-route'));
 });
 
 /* ---------------------------------------------------------------- lesson 5 */
@@ -831,7 +828,11 @@ test('lesson 5: a tablet as a percentage of the label reference value', () => {
     assert.equal(step.unit, '%');
     assert.ok(step.explain.replace(/,/g, '').includes(`**${step.answer}%**`));
     for (const [slip] of step.wrong) assert.ok(Math.abs(slip - step.answer) > 1e-6);
-    if (dose > Number(refText) * 3) assert.match(step.explain, /many times the reference/);
+    if (key === 'folic') assert.match(step.explain, /Before and early in a pregnancy the advice is 400 µg a day, twice the reference/);
+    else if (dose > Number(refText) * 3) assert.match(step.explain, /many times the reference/);
+    // short division: the dose is a whole number of quarters of the reference
+    near((dose / Number(refText)) * 4, Math.round((dose / Number(refText)) * 4), 1e-9, `${dose} ÷ ${refText} in quarters`);
+    assert.notEqual(step.answer, 120, 'not the answer of the worked line');
     if (dose < Number(refText)) assert.match(step.explain, /expected to come from food/);
   });
   assert.ok(seen.size >= 6 && n >= 18, `${seen.size} nutrients, ${n} questions`);
@@ -889,6 +890,7 @@ test('lesson 6: sodium on a label, converted to salt', () => {
     const text = flat(step.text);
     assert.match(text, /salt = sodium × 2\.5/);
     const mg = number(grab(/\*\*([\d,]+) mg of sodium\*\*/, text)[0]);
+    assert.equal(mg % 200, 0, 'half of the grams is a tidy tenth, so 2.5 times it can be done on paper');
     const salt = (mg / 1000) * ((22.99 + 35.45) / 22.99);            // from the atomic weights of sodium and chlorine
     near(step.answer, salt, 0.03 * salt, 'close to the chemistry');
     near(step.answer, (mg * 2.5) / 1000, 1e-9);
@@ -1274,6 +1276,8 @@ test('static steps that state a fact are keyed as the fact tables say', () => {
   const stored = soluble.items.find((it) => /Stored in the liver/.test(it.text));
   const urine = soluble.items.find((it) => /passed out in the urine/.test(it.text));
   assert.deepEqual([stored.bucket, urine.bucket], [0, 1]);
+  // "Water-soluble" must not read as "harmless": vitamin B6 in excess damages nerves (EFSA 2023, upper level 12 mg a day)
+  assert.match(flat(soluble.explain), /does not make every dose safe: high-dose \*\*vitamin B6\*\* pills, taken for months, can damage nerves/);
 
   const who = one('vitamins-minerals', 'who-needs');
   const pairs = Object.fromEntries(who.pairs);
@@ -1484,7 +1488,7 @@ test('review: recent and consequential statements are worded as verified', () =>
   assert.match(flat(one('fats', 'trans').explain), /by 2025 about 60 countries/);
   // WHO guideline on lower-sodium salt substitutes, January 2025 (conditional recommendation, with the kidney caveat).
   const potassium = flat(one('water-salt', 'potassium').explain);
-  assert.match(potassium, /In 2025 the WHO suggested such substitutes/);
+  assert.match(potassium, /In 2025 the WHO suggested that adults who use table salt switch to such substitutes\. The advice does not cover children or pregnant women/);
   assert.match(potassium, /kidney disease.*should ask a doctor first/);
   // Cells have membranes, not walls.
   assert.ok(!/cell wall\b/.test(flat(one('energy-balance', 'three-jobs').explain)));
@@ -1691,9 +1695,10 @@ test('teach before you ask: each teaching screen holds what the questions after 
 
   // lesson 4
   for (const option of raw('protein', 'builds').options.filter((o) => o.correct)) {
-    const word = /Muscle|enzymes|Antibodies|Haemoglobin/i.exec(option.text)[0].toLowerCase();
+    const word = /Muscle|enzymes|Antibodies/i.exec(option.text)[0].toLowerCase();
     assert.ok(taught('protein', 'teach-builds').includes(`**${word}**`), word);
   }
+  assert.deepEqual(raw('protein', 'builds').options.filter((o) => !o.correct).map((o) => o.text), ['The starch in a potato', 'The energy store under the skin']);
   assert.match(taught('protein', 'teach-builds'), /The energy store under the skin is not protein\. It is fat\./);
   assert.match(taught('protein', 'teach-complement'), /\*\*Grains\*\* are low in lysine; \*\*pulses\*\*.*are low in methionine.*pool of amino acids that lasts through the day/s);
   // Second review: the dashed line of the sketch is named in the key (y under 30), clear of every bar (the tallest
@@ -1714,14 +1719,14 @@ test('teach before you ask: each teaching screen holds what the questions after 
   for (const row of H.DEFICIENCY) assert.ok(taught('vitamins-minerals', 'teach-deficiency').includes(`**${row.nutrient}**: ${row.disease} (${row.sign})`), row.nutrient);
   assert.match(flat(one('vitamins-minerals', 'soluble').text), /absorbs and stores them along with fat.*kidneys filter out most of a surplus/s);
   const excess = taught('vitamins-minerals', 'teach-excess');
-  assert.match(excess, /in smokers and other people at high risk, \*\*beta-carotene\*\* pills \(in one trial with vitamin A\) raised the rate of lung cancer, by 18% and 28%.*\*\*Iron\*\* tablets can poison a small child.*\*\*vitamin A\*\* in pregnancy.*same molecules/s);
+  assert.match(excess, /in smokers and other people at high risk, \*\*beta-carotene\*\* pills \(in one trial with vitamin A\) raised the rate of lung cancer, by 18% and 28%.*\*\*Iron\*\* tablets can poison a small child.*\*\*vitamin A\*\* in pregnancy.*what matters is the dose/s);
   assert.equal(raw('vitamins-minerals', 'teach-excess').figure.fns[0].expr, raw('vitamins-minerals', 'dose').widget.fns[0].expr, 'the same curve as the one explored');
   assert.match(taught('vitamins-minerals', 'teach-tested'), /no clear protection against heart disease or cancer \(US Preventive Services Task Force, 2022\).*29 trials with more than 11,000 people.*just as many colds.*about 8% shorter in adults/s);
   for (let k = 0; k < SEEDS; k++) {
     const text = flat(resolveStep(raw('vitamins-minerals', 'nrv-percent'), makeRng(13 + k * 17), 'nrv-percent').text);
-    assert.ok(text.includes('30 ÷ 20 = 1.5, which is 150%'));
+    assert.ok(text.includes('30 ÷ 25 = 1.2, which is 120%'));
   }
-  assert.ok(!Object.values(H.NRV).some((r) => r.amount === 20), 'no label reference is 20, so the worked line is not a question');
+  assert.ok(!Object.values(H.NRV).some((r) => r.amount === 25), 'no label reference is 25, so the worked line is not a question');
 
   // lesson 6
   const budget = taught('water-salt', 'teach-budget');

@@ -112,9 +112,9 @@ export default {
         - Students who were **not** restricting what they ate had less ice cream after a milkshake. They were fuller.
         - Students who **were** restricting what they ate had **more** ice cream after a milkshake than after none.
 
-        The researchers' reading: the milkshake had broken the rule, so for that day the rule no longer applied. Janet Polivy and Peter Herman later named this the **"what-the-hell" effect**. In plainer words: "what does it matter now?"
+        The researchers' reading: the milkshake had broken the rule, so for that day the rule no longer applied. Janet Polivy and Peter Herman later named this the **"what-the-hell" effect**: "what does it matter now?"
 
-        Later student studies found it again, though not in every group. ${EATING}
+        Later laboratory studies found it again, though not in every group. When people who restrict what they eat kept records in daily life, it did not show up (${cite('tomiyama2009')}). ${EATING}
       `,
     },
     {
@@ -137,11 +137,11 @@ export default {
       tone: 'sober',
       title: 'The same pattern in smoking and drinking',
       text: `
-        A **lapse** is one slip. A **relapse** is a return to the old pattern. Alan Marlatt and Judith Gordon called the step from one to the other the **abstinence violation effect**: a lapse, then guilt and "I have no willpower", then giving up (${cite('marlatt1985')}).
+        A **lapse** is one slip. A **relapse** is a return to the old pattern. Alan Marlatt and Judith Gordon described a common path from one to the other: a lapse, then guilt and "I have no willpower", then giving up (${cite('marlatt1985')}).
 
-        The evidence supports part of this. In one study, people who relapsed had blamed their first slip on something lasting in themselves (${cite('curry1987')}). A later study followed ${F.kirchner.smokers} smokers through ${new Intl.NumberFormat('en').format(F.kirchner.lapses)} lapses as they happened. Reactions to the first lapse did not predict relapse. After it, what predicted a quicker next lapse was **falling confidence** ("I cannot do this"). Guilt on its own did not, and taking the blame for one lapse even went with a slightly slower next one (${cite('kirchner2012')}).
+        The evidence supports part of this. In one study, people who relapsed had blamed their first slip on something lasting in themselves (${cite('curry1987')}). A later study followed ${F.kirchner.smokers} smokers through ${new Intl.NumberFormat('en').format(F.kirchner.lapses)} lapses. Reactions to the first lapse did not predict relapse. After later ones, guilt on its own did not predict a quicker next lapse, but **falling confidence** ("I cannot do this") did (${cite('kirchner2012')}).
 
-        So what an explanation does to confidence seems to matter. There are two kinds.
+        So it seems to matter what an explanation does to confidence. Explanations come in two kinds.
 
         | After a slip | Example |
         |---|---|
@@ -297,7 +297,7 @@ export default {
   ],
   recap: [
     'One missed day costs almost nothing: in the habit study it made no measurable difference. Stopping is what costs.',
-    'An all-or-nothing rule, once broken, stops applying: "what does it matter now?"',
+    'An all-or-nothing rule, once broken, can stop applying: "what does it matter now?"',
     'After a slip, a **global and fixed** explanation ("I am the kind of person who...") names nothing to change and can drain confidence. A **specific and changeable** one names something to plan for.',
     'In small studies, **self-compassion** and **self-forgiveness** went with trying more afterwards, not less.',
     'Give the rule room for a bad day, and give the miss its own next step.',

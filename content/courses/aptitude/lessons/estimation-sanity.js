@@ -139,19 +139,14 @@ export default {
       type: 'info',
       title: 'Overestimate or underestimate? (Multiplication vs Division)',
       text: r`
-        Rounding gets you close, and tracking **which way** you rounded tells you whether the real answer is **higher** or **lower** than your estimate:
+        Which way you rounded tells you which side of the estimate the real answer is on.
 
-        - **Multiplication — both factors rounded UP** → estimate is **too high** (overestimate).
-          - $48 \times 29 \approx 50 \times 30 = 1{,}500$. Since $48 < 50$ and $29 < 30$, the exact answer MUST be **less than 1,500** (it is 1,392).
-        - **Multiplication — both factors rounded DOWN** → estimate is **too low** (underestimate).
-          - $52 \times 31 \approx 50 \times 30 = 1{,}500$. The exact answer MUST be **greater than 1,500** (it is 1,612).
-        - **Division — rounding the divisor FLIPS the direction!** Think of sharing 120 sweets:
-          - Dividing by **more** people makes each share **smaller** ($120 \div 6 = 20$, compared to $120 \div 4 = 30$).
-          - Dividing by **fewer** people makes each share **larger**.
-          - So for **$600 \div 29$**, rounding 29 *up* to 30 gives $600 \div 30 = 20$. Because you divided by a *larger* number, 20 is **too low**—the true answer is **strictly greater than 20**!
+        - **Multiplying, both numbers rounded up:** the estimate is **too high** (an overestimate). $48 \times 29$ is less than $50 \times 30 = 1{,}500$.
+        - **Multiplying, both rounded down:** the estimate is **too low** (an underestimate). $52 \times 31$ is more than $50 \times 30 = 1{,}500$.
+        - **Dividing works the other way round.** Share 120 sweets among 4 people and each gets 30. Among 6, each gets 20. Dividing by more gives less. So if you round $600 \div 29$ to $600 \div 30 = 20$, the estimate is **too low** and the real answer is more than 20.
 
         :::note Symbols < and >
-        **$<$** means *is less than* (the narrow point faces the smaller number: $48 < 50$). **$>$** means *is greater than* ($52 > 50$).
+        **$<$** means *is less than* ($48 < 50$). **$>$** means *is greater than* ($52 > 50$).
         :::
       `,
     },
@@ -162,13 +157,13 @@ export default {
       text: `
         Consider **28 × 39**. Rounding both numbers up gives the estimate **30 × 40 = 1,200** (marked in blue).
 
-        **Slide the orange dot to a realistic position for the exact answer**—remembering whether 28 × 39 must sit *below* or *above* 1,200, and roughly how far below!
+        **Slide the orange dot to about where the exact answer sits.** First decide whether it is *below* or *above* 1,200. To judge how far, work out 28 × 40 and take away one 28.
       `,
       widget: {
         type: 'number-line',
         min: 900, max: 1400, step: 20, tick: 100, major: 100,
         marks: [{ value: 1200, label: 'Estimate 1,200', color: 'blue' }],
-        points: [{ id: 'p', value: 1260, color: 'orange', label: '28 × 39' }],
+        points: [{ id: 'p', value: 1260, color: 'orange', label: 'Your guess' }],
         alt: 'A number line from 900 to 1400 with a fixed blue mark at 1,200 and a draggable orange dot starting at 1,260.',
       },
       check: (s) => {

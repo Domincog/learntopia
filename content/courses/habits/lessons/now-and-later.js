@@ -4,8 +4,8 @@
 // Every study named here has a row in ../helpers-forming.js (STUDIES) with its source and replication status.
 // The two opening choices are polls: nothing is scored, stored or labelled.
 import {
-  cite, who, grouped, FACTS, DEPENDENCE, K, CURVE,
-  REVERSALS, NO_REVERSALS, STRUCTURES, STRUCTURE_BUCKETS, BIASED, UNBIASED, DEVICES, NOT_DEVICES,
+  cite, who, FACTS, DEPENDENCE, K, CURVE,
+  REVERSALS, NO_REVERSALS, STRUCTURES, STRUCTURE_BUCKETS, CHOICE_SETTERS, DEVICES, NOT_DEVICES,
 } from '../helpers-forming.js';
 
 const REVERSAL = 'choosing the larger, later reward while both are far away, and switching to the smaller, sooner one when it comes close';
@@ -196,24 +196,25 @@ export default {
       review: true,
       columns: 1,
       gen: (rng) => {
-        const yes = rng.pick(BIASED);
-        const no = rng.sample(UNBIASED, 3);
+        const setter = rng.pick(CHOICE_SETTERS);
         return {
           text: `
-            **Present bias** is the extra weight people give to right now. It shows when a choice made for *later* is dropped once later has become *now*.
+            **Present bias** is the extra weight people give to right now. In one study, about half of the people choosing a free snack for next week asked for fruit. When the snacks came and they could still change, about 7 in every 10 of those switched to chocolate or a salty snack.
 
-            **Which of these shows present bias?**
+            ${setter} **Going by that study, when should it ask people to choose?**
           `,
           options: [
-            { text: yes, correct: true },
-            ...no.map((n) => ({ text: n.text, why: n.why })),
+            { text: 'A week ahead, and then the choice stands', correct: true },
+            { text: 'A week ahead, and anyone may still change on the day', why: 'That is what the study did, and most of those who had asked for fruit switched.' },
+            { text: 'On the day itself, at the last moment', why: 'By then the choice is about right now, and right now gets extra weight.' },
+            { text: 'It makes no difference: people like what they like', why: 'The same people chose differently for next week and for now. Only the distance had changed.' },
           ],
           explain: `
-            The sign of present bias is the gap between the plan made from a distance and the choice made on the spot. A steady taste, a choice with a good reason, or a plan that is kept shows no such gap.
+            From a week away, the option that is better in the long run looks better. Close up, the easy or tasty one gets extra weight. Asking early helps only if the early choice still holds on the day. It is one study, so this is a good guess and not a rule.
           `,
         };
       },
-      hints: ['Look for a person who chose one thing for later and then did another when the moment came.'],
+      hints: ['When does the easy, pleasant option pull hardest? And what happened in the study when people could still change?'],
     },
     {
       id: 'teach-next-month',
@@ -224,7 +225,7 @@ export default {
 
         In a series of seven experiments, ${who('zauberman2005')} asked people how much spare time and spare money they had today and expected to have in a month. People expected **more spare time in a month than today**. They believed it more strongly about time than about money.
 
-        Next month looks empty because its demands are not yet visible. When it arrives it is as full as this one. So "I will do it when I have more time" rests on a month that never comes. These are people's own ratings, collected by one research group, and they fit a wider finding that plans run late (lesson 8).
+        Next month looks empty because its demands are not yet visible. When it arrives, it is usually about as full as this one. So "I will do it when I have more time" rests on a month that never comes. These are people's own ratings, collected by one research group, and they fit a wider finding that plans run late (lesson 8).
       `,
     },
     {
@@ -233,13 +234,13 @@ export default {
       text: `
         In March, Aroha is asked to give a talk in October. Her calendar for October is empty, so she says yes at once.
 
-        **Going by the research, what is October most likely to be like?**
+        **What is October most likely to be like?**
       `,
       columns: 1,
       options: [
         { text: 'About as full as her March, with the talk as hard to fit in as it would be today', correct: true },
         { text: 'Quiet, as the calendar shows', why: 'The calendar is empty because October\'s demands have not been written into it yet, not because there will be none.' },
-        { text: 'Far busier than any other month', why: 'Nothing suggests that. The finding is that a future month tends to turn out much like the present one, not worse.' },
+        { text: 'Far busier than any other month', why: 'Nothing suggests that. New demands keep arriving at about the usual rate, so the safest guess is a month much like this one.' },
       ],
       hints: ['What did people in the studies expect about their spare time a month ahead, and why does a far-off month look empty?'],
       explain: `
@@ -253,12 +254,12 @@ export default {
       text: `
         From far away you still prefer the later, larger reward, and you can see the reversal coming. So act while you still prefer it. A **commitment device** is ${DEVICE}.
 
-        ${who('ashraf2006')} tested one with ${grouped(FACTS.seedClients)} clients of a rural bank in the Philippines. Chance decided who was offered a new account. Its money was locked until a date or a sum the client had picked. It paid no extra interest.
+        ${who('ashraf2006')} tested one at a rural bank in the Philippines. Chance decided which clients were offered an account that stayed locked until a date or a sum they had picked. It paid no extra interest.
 
-        - **${FACTS.seedOpened} of the ${FACTS.seedOffered}** people offered the account opened one: about 28 in every 100. They chose to tie their own hands.
-        - After a year, bank savings in the group that got the offer had grown much more than in the comparison group: about \\$${FACTS.seedSavings} more for every \\$100 they began with.
+        - About **${FACTS.seedTakeUp} in every 100** of those offered the account opened one. They chose to tie their own hands.
+        - After a year, savings in the group that got the offer had grown much more than in the comparison group.
 
-        It is one experiment with one bank. About half of those who opened an account paid nothing more into it.
+        It is one experiment with one bank, and about half of those who opened an account paid nothing more into it.
       `,
     },
     {
@@ -267,10 +268,10 @@ export default {
       tone: 'sober',
       title: 'A harsher device, and its cost',
       text: `
-        Some commitment devices put money at stake. ${who('gine2010')} offered a contract to some of about ${grouped(FACTS.caresSmokers)} smokers in the Philippines, picked by chance. Signers paid their own money into an account for six months. If a test then showed no nicotine, they got it back. If not, it went to charity.
+        Some commitment devices put money at stake. ${who('gine2010')} offered one to smokers in the Philippines, picked by chance. Those who signed paid their own money into an account for six months. If a test then showed no nicotine, they got it back. If not, it went to charity.
 
-        - About **${FACTS.caresTakeUp} in every 100** of those offered the contract signed.
-        - Among smokers offered it, about **${FACTS.caresPoints} more in every 100** passed the test than in the comparison group, at six months and at a surprise test after twelve.
+        - About **${FACTS.caresTakeUp} in every 100** of those offered it signed.
+        - Among all the smokers offered it, about **${FACTS.caresPoints} more in every 100** passed the test than in the comparison group.
         - About **${FACTS.caresFailedShare}** of those who signed did not pass, and lost their money.
 
         So the device helped a few and cost most of its users. Nothing in this course recommends staking money. ${DEPENDENCE}
@@ -327,14 +328,14 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'It may help, but most people who staked money in the smoking study lost it. A fixed swim with a friend binds him without that risk', correct: true },
+        { text: 'It may help a little, and he could well lose the money', correct: true },
         { text: 'He is right: a large enough penalty makes failure impossible', why: 'In the smoking study about two thirds of the people who staked their own money still did not pass. A penalty raises the cost of failing. It does not remove the pull of the moment.' },
         { text: 'It cannot help: commitment devices do not work', why: 'They did help in each study, modestly: more savings, a few more people passing the test, more gym visits for a while.' },
         { text: 'It will work as long as he truly wants to swim', why: 'Wanting it is where he starts from. The preference reversal is exactly that a person who truly wants the later reward still switches when the moment comes.' },
       ],
       hints: ['What happened to most of the people who signed the contract with their own money?'],
       explain: `
-        A commitment device shifts the odds. It does not make anything certain, and a harsh one falls hardest on the person who does not manage. A device that costs nothing when a day goes wrong, such as a fixed meeting with a friend, keeps the benefit without the damage.
+        Most people who staked money in the smoking study lost it. A commitment device shifts the odds. It does not make anything certain, and a harsh one falls hardest on the person who does not manage. A device that costs nothing when a day goes wrong, such as a fixed meeting with a friend, keeps the benefit without the damage.
       `,
     },
     {

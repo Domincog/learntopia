@@ -143,7 +143,7 @@ export default {
       type: 'info',
       title: 'Chill: the time adds up',
       text: `
-        Cooked food left to stand cools slowly through the warm band where bacteria multiply fastest, and a deep pot stays warm in the middle for hours. So leftovers go into **shallow containers**, which cool quickly, and then into the fridge. How soon depends on whom you ask:
+        Cooked food left to stand cools slowly through the warm band where bacteria multiply fastest, and a deep pot stays warm in the middle for hours. So leftovers go into **shallow containers**, which cool quickly, and then into a fridge at 5 °C or colder (4 °C in US advice). How soon depends on whom you ask:
 
         | Body | Cooked food left out |
         |---|---|
@@ -233,7 +233,7 @@ export default {
       tone: 'sober',
       title: 'When more care is needed',
       text: `
-        Lesson 3 named four groups for whom food poisoning can be serious: babies and young children, older people, people who are pregnant, and people whose immune system is weakened. For them, agencies publish extra advice about foods that carry more risk when raw or lightly cooked, such as raw or undercooked meat, poultry, fish and eggs, unpasteurised milk, and cheese made from it. The lists differ between countries.
+        Lesson 3 named four groups for whom food poisoning can be serious: babies and young children, older people, people who are pregnant, and people whose immune system is weakened. For them, agencies publish extra advice. It covers raw or undercooked meat, poultry, fish and eggs, and unpasteurised milk and cheese made from it. It also covers some chilled foods that are eaten as they are, such as pâté, cold-smoked fish and sliced cold meats, because *Listeria* can grow in a fridge. The lists differ between countries, so the one to follow is your own country's.
 
         Most food poisoning passes in a few days with rest and plenty to drink. **Get medical help** if there is:
 

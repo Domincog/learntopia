@@ -30,17 +30,6 @@ export const STUDIES = {
     since: 'The six-process model it sets out is the one the trials of the whole package tested. The lesson attributes only the core phrase, "chosen qualities of action", to this paper; the plain gloss (how you want to behave, what you want to stand for) is the course\'s own wording.',
     checked: '[R] the sentence as quoted, with its page (p. 9), in later papers that cite it; the paper\'s details from the journal. Re-checked December 2026 (second author).',
   },
-  wilson2010: {
-    kind: 'questionnaire',
-    authors: 'Kelly Wilson, Emily Sandoz, Jennifer Kitchens and Miguel Roberts', cite: 'Wilson and colleagues, 2010', year: 2010,
-    journal: 'The Valued Living Questionnaire: defining and measuring valued action within a behavioral framework. The Psychological Record 60, 249–272.',
-    sample: 'Development of a questionnaire with university students.',
-    comparison: 'Not a trial: no comparison group.',
-    result: 'The questionnaire names 10 areas of life. A person rates from 1 to 10 how important each is to them, and from 1 to 10 how consistently they acted in line with it in the past week.',
-    since: 'Widely used in ACT research as a measure of valued living. It is described in lesson 7 as how researchers ask. It is never given to the learner.',
-    checked: '[P] the authors\' manuscript on the Association for Contextual Behavioral Science\'s site: importance of 10 domains rated 1 to 10, consistency "during the past week" rated 1 to 10, samples of undergraduates',
-    leftOut: 'The names of the ten areas (the lesson gives the usual headings in its own words instead).',
-  },
   chase2013: {
     kind: 'trial',
     authors: 'Jared Chase, Ramona Houmanfar, Steven Hayes, Todd Ward, Jennifer Plumb Vilardaga and Victoria Follette', cite: 'Chase and colleagues, 2013', year: 2013,
@@ -90,29 +79,19 @@ export const STUDIES = {
     journal: 'Cost and Outcome of Behavioural Activation versus Cognitive Behavioural Therapy for Depression (COBRA): a randomised, controlled, non-inferiority trial. The Lancet 388(10047), 871–880.',
     sample: '440 adults with depression, recruited from family doctors and therapy services in Devon, Durham and Leeds in England: 221 put by chance into behavioural activation, 219 into CBT.',
     comparison: 'Behavioural activation from junior mental health workers against cognitive behavioural therapy from psychological therapists. No untreated group.',
-    result: 'At 12 months the average depression score (PHQ-9) was 8.4 points in both groups (adjusted difference 0.1, 95% range -1.3 to 1.5; the margin set in advance was 1.9): behavioural activation was no worse than CBT. The people who rated the outcomes did not know the groups.',
+    result: 'At 12 months the average depression score (PHQ-9) was 8.4 points in both groups (adjusted difference 0.1, 95% range -1.3 to 1.5; the margin set in advance was 1.9): behavioural activation was no worse than CBT. The PHQ-9 is a questionnaire that patients answer themselves. Patients knew which therapy they had; the assessors who collected the results did not.',
     since: 'Data at 12 months came from 175 of 221 (79%) in the behavioural activation group and 189 of 219 (86%) in the CBT group. Behavioural activation was also cheaper to deliver. Later trials were not checked for this course.',
-    checked: '[P] published abstract (PubMed 27461440; open access)',
+    checked: '[P] published abstract (PubMed 27461440); the open full text (PubMed Central PMC5007415) for "self-reported depression severity (PHQ-9 score)" and treatment given open label',
   },
-  wolitzky2008: {
+  sheeran2024: {
     kind: 'meta-analysis',
-    authors: 'Kate Wolitzky-Taylor, Jonathan Horowitz, Mark Powers and Michael Telch', cite: 'Wolitzky-Taylor and colleagues, 2008', year: 2008,
-    journal: 'Psychological approaches in the treatment of specific phobias: a meta-analysis. Clinical Psychology Review 28(6), 1021–1037.',
-    sample: '33 randomised trials of psychological treatments for a specific phobia (a strong fear of one thing or situation).',
-    comparison: 'Exposure-based treatment against no treatment, placebo conditions and other active psychological treatments.',
-    result: 'Exposure-based treatment had large effects against no treatment, and also did better than placebo conditions and other psychological approaches. Exposure in person to the feared thing did better at the end of treatment than other forms (imagined, virtual reality), though not at follow-up.',
-    since: 'For anxiety problems more widely, a review of 41 placebo-controlled trials of CBT found moderate effects, with treatments built mainly on exposure doing at least as well as the rest (Carpenter and colleagues, 2018, Depression and Anxiety 35(6), 502–514). Specific phobias are one kind of anxiety problem; the lesson names them as the example.',
-    checked: '[P] published abstracts (PubMed 18410984 and 29451967), read December 2026 by the course reviewer, to give a checked source for the sentence on exposure (the finishers\' open point)',
-  },
-  gollwitzer2006: {
-    kind: 'meta-analysis',
-    authors: 'Peter Gollwitzer and Paschal Sheeran', cite: 'Gollwitzer and Sheeran, 2006', year: 2006,
-    journal: 'Implementation intentions and goal achievement: a meta-analysis of effects and processes. Advances in Experimental Social Psychology 38, 69–119.',
-    sample: '94 studies with more than 8,000 participants.',
-    comparison: 'People who made an if-then plan against people who only held the goal.',
-    result: 'People who made an if-then plan reached their goal more often than people who only held the goal: a medium to large average effect.',
-    since: 'Many of the studies were short and used students. A later review by the same group (Sheeran, Listrom and Gollwitzer, 2024: 642 tests) reports effects from small to medium-to-large. Publication bias has not been ruled out. The same account as content/courses/habits/helpers-forming.js.',
-    checked: '[R] the row for this study in the Habits course\'s helper, which was checked against the published abstract',
+    authors: 'Paschal Sheeran, Olivia Listrom and Peter Gollwitzer', cite: 'Sheeran, Listrom and Gollwitzer, 2024', year: 2024,
+    journal: 'The when and how of planning: meta-analysis of the scope and components of implementation intentions in 642 tests. European Review of Social Psychology.',
+    sample: '642 tests of if-then plans.',
+    comparison: 'People who made an if-then plan against people who did not.',
+    result: 'An average effect of d = 0.36, smaller than the 0.65 of the 2006 review, with substantial publication bias. One correction (trim and fill) left 0.35, a stricter one (robust Bayesian) left 0.15, which the authors call robust but small. Effects differed widely between outcomes.',
+    since: 'A review by the originators\' group, who themselves advise caution because of the publication bias. It follows their review of 94 studies (Gollwitzer and Sheeran, 2006), which had found a medium to large effect. The same account as content/courses/habits/helpers-forming.js.',
+    checked: '[R] the row for this study in the Habits course\'s helper, which was checked against the full text',
   },
   /* ---- lesson 9: the evidence ---- */
   atjak2015: {
@@ -144,6 +123,16 @@ export const STUDIES = {
     result: 'Recommendation 1.2.3: "Consider acceptance and commitment therapy (ACT) or cognitive behavioural therapy (CBT) for pain for people aged 16 years and over with chronic primary pain, delivered by healthcare professionals with appropriate training." Rationale: "There was not enough evidence to support a preference for ACT over cognitive behavioural therapy (CBT) or CBT over ACT."',
     since: 'NICE says "consider" (a weaker recommendation than "offer"): the ACT evidence came from a fairly small number of studies, and the CBT evidence was not of high quality. Chronic primary pain, in the guideline\'s words, is pain that persists or recurs for more than 3 months and that no underlying condition adequately accounts for (the pain or its impact). Guidelines in other countries differ.',
     checked: '[R] NICE\'s own pages for NG193, read in full December 2026: "Recommendations" (1.1 and 1.2.3) and "Rationale and impact" (recommendations 1.2.3 and 1.2.4)',
+  },
+  williams2020: {
+    kind: 'meta-analysis',
+    authors: 'Amanda Williams, Emma Fisher, Leslie Hearn and Christopher Eccleston', cite: 'Williams and colleagues, 2020', year: 2020,
+    journal: 'Psychological therapies for the management of chronic pain (excluding headache) in adults. Cochrane Database of Systematic Reviews 2020(8), CD007407.',
+    sample: '75 randomised trials with about 9,400 adults at the end of treatment: 59 trials of CBT, 8 of behavioural therapy and 5 of ACT (443 people), among others.',
+    comparison: 'Psychological therapies against treatment as usual or an active comparison.',
+    result: 'CBT had small or very small benefits for pain, disability and distress. For ACT and behavioural therapy the evidence was of moderate to very low quality: the authors are "very uncertain about benefits or lack of benefits of these treatments".',
+    since: 'NICE (2021) looked at the evidence for chronic primary pain and recommended considering either ACT or CBT. Later Cochrane updates were not found or checked for this course.',
+    checked: '[P] abstract in the open full text (PubMed Central PMC7437545), December 2026',
   },
   div12: {
     kind: 'list of treatments',
@@ -323,14 +312,13 @@ export const FACTS = {
   chase: { students: 132 },
   cold: { students: 99, groups: { values: 34, acceptance: 30, none: 35 } },
   levin: { studies: 66 },
-  vlq: { areas: 10 },
   cobra: { adults: 440, activation: 221, cbt: 219, months: 12, score: 8.4 },
-  wolitzky: { trials: 33 },
-  ifThen: { studies: 94, people: 8000 },
+  ifThen: { tests: 642 },
   atjak: { trials: 39, patients: 1821 },
   gloster: { metaAnalyses: 20, studies: 133, people: 12477 },
   acbs: { trials: 1600, year: 2026, month: 'November' },
   nice: { age: 16, year: 2021, id: 'NG193' },
+  cochrane: { trials: 5, people: 443 },
   div12: { criteria: [1998, 2015] },
   ost2008: { trials: 13 },
   ost2014: { trials: 60, people: 4234, effect: 0.42 },
@@ -341,8 +329,6 @@ export const FACTS = {
   french: { trials: 13, people: 2580 },
   thompson: { trials: 25 },
   tol: { women: 694, months: 3, sessions: 5 },
-  purgato: { people: 459, countries: 5, months: 6 },
-  acarturk: { people: 642, with: 22, without: 41, months: 6 },
 };
 
 // A-Tjak and colleagues (2015): the pooled effect size (Hedges' g) of ACT against each kind of comparison
@@ -526,10 +512,17 @@ export const STEP_BUCKETS = ['A step that can be taken', 'Not a step'];
 // What shows up for Chidi when he sits down to study, by the skill that meets it. The four skills are those of
 // lessons 3 to 6, under the names every lesson uses.
 export const BARRIERS = {
-  defusion: ['The thought "Not tonight. Start when you feel sharper"', 'The thought "There is no point. You failed once already"', 'The thought "Wait until you have a whole free day"'],
-  acceptance: ['A sinking feeling in his stomach as he opens the book', 'A wave of dread as he sits down at the desk', 'A strong urge to get up and check his phone'],
-  present: ['His mind keeps replaying the day he got the result', 'His attention drifts to picturing the exam hall next spring', 'Ten minutes in, he is reliving last year\'s mistakes'],
-  self: ['The story "I\'m just not the studying kind"', 'The story "I\'m someone who fails exams"', 'The story "People like me don\'t pass things like this"'],
+  defusion: 'The thought "Not tonight. Start when you feel sharper"',
+  acceptance: 'A sinking feeling in his stomach as he opens the book',
+  present: 'His mind keeps replaying the day he got the result',
+  self: 'The story "I\'m just not the studying kind"',
+};
+// The cards of the matching question: none is in the table above, and none is labelled a thought or a story.
+export const BARRIER_CARDS = {
+  defusion: ['"There is no point. You failed once already"', '"Wait until you have a whole free day"'],
+  acceptance: ['A wave of dread as he sits down at the desk', 'A strong urge to get up and check his phone'],
+  present: ['His attention drifts to picturing the exam hall next spring', 'Ten minutes in, he is reliving last year\'s mistakes'],
+  self: ['"I\'m someone who fails exams"', '"People like me don\'t pass things like this"'],
 };
 
 // Sorting barriers inside the skin (met with a skill) from barriers outside it (solved, or the plan changed).
@@ -545,9 +538,9 @@ export const INSIDE_OUTSIDE_BUCKETS = ['Inside: meet it with a skill', 'Outside:
 
 // After stopping: the four people of this part of the course, each with the step they missed and a smaller one.
 export const AFTER_STOPPING = [
-  { name: 'Sofia', story: 'Sofia offered to help at Saturday training, and then missed two Saturdays.', thought: 'I\'ve let them down. I\'ve blown it.', small: 'a message to the coach about this Saturday' },
+  { name: 'Sofia', story: 'Sofia meant to ring one of the younger players after Sunday\'s match, and let the week go by.', thought: 'Some team-mate I am.', small: 'a two-line message to the player tonight' },
   { name: 'Chidi', story: 'Chidi planned half an hour of study on three evenings, and did none of them.', thought: 'Typical. I never stick at anything.', small: 'one page tonight, with the book already open on the desk' },
-  { name: 'Arjun', story: 'Arjun meant to be home for three bedtimes this week, and missed all three.', thought: 'Some father I am.', small: 'being home for one bedtime, on Thursday' },
+  { name: 'Arjun', story: 'Arjun planned to read with his daughter every evening this week, and did it once.', thought: 'I can\'t even manage that.', small: 'one page together this evening' },
   { name: 'Marta', story: 'Marta planned to visit her father on Sunday, and did not go.', thought: 'I\'m a terrible daughter.', small: 'a ten-minute phone call to him this evening' },
 ];
 export const AFTER_RIGHT = 'Notice the miss, drop the insult, and choose a smaller step for this week';

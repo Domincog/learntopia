@@ -760,7 +760,7 @@ export const DATES = {
   // East Asia
   qin: [-221, 'The First Emperor unites China'],
   kyoto: [794, 'Kyoto becomes the capital of Japan'],
-  hangul: [1443, 'King Sejong\'s scholars create the Korean alphabet'],
+  hangul: [1443, 'King Sejong and his scholars create the Korean alphabet'],
   meiji: [1868, 'Japan begins its rapid modernisation under the Meiji emperor'],
   'korea-divided': [1945, 'Korea is divided'],
   shinkansen: [1964, 'The first high-speed "bullet train" runs in Japan'],

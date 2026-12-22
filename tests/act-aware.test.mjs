@@ -239,8 +239,6 @@ const KEY = {
   levitt: { people: 60, tapeMinutes: 10, co2Minutes: 15 },
   // Eifert and Heffner (2003), J Behav Ther Exp Psychiatry 34:293-312, full text
   eifert: { people: 60, perGroup: 20, droppedBreathing: 4, droppedNothing: 5, droppedAcceptance: 0 },
-  // Campbell-Sills, Barlow, Brown and Hofmann (2006), Behav Res Ther 44(9):1251-1263, abstract
-  campbellSills: { people: 60 },
   // Kohl, Rief and Glombiewski (2012), J Behav Ther Exp Psychiatry 43(4):988-1001, abstract
   kohl: { studies: 30 },
   // Killingsworth and Gilbert (2010), Science 330(6006):932, full text: 2250 adults, 46.9% of samples, 73.9% US, mean age 34, b = -8.79
@@ -261,9 +259,7 @@ const KEY = {
   godbee: { studies: 20, papers: 14, lab: 7, trials: 2, questionnaire: 11 },
   // Stockton and colleagues (2021), Int J Cogn Ther 14:704-723
   stockton: { people: 16, sessions: 8 },
-  // Francis, Dawson and Golijani-Moghaddam (2016), J Contextual Behav Sci 5:134-145
-  francis: { people: 377, groups: 3 },
-  years: { levitt2004: 2004, eifert2003: 2003, campbellSills2006: 2006, kohl2012: 2012, killingsworth2010: 2010, poerio2013: 2013, gross2025: 2025, goyal2014: 2014, farias2020: 2020, britton2021: 2021, levin2012: 2012, godbee2020: 2020, stockton2021: 2021, zettle2025: 2025, francis2016: 2016 },
+  years: { levitt2004: 2004, eifert2003: 2003, kohl2012: 2012, killingsworth2010: 2010, poerio2013: 2013, gross2025: 2025, goyal2014: 2014, farias2020: 2020, britton2021: 2021, levin2012: 2012, godbee2020: 2020, stockton2021: 2021, zettle2025: 2025 },
 };
 
 test('the helper\'s facts agree with this file\'s second table, rounded as the lessons state them', () => {
@@ -271,7 +267,6 @@ test('the helper\'s facts agree with this file\'s second table, rounded as the l
   assert.deepEqual(F.levitt, KEY.levitt);
   assert.deepEqual(F.eifert, KEY.eifert);
   assert.equal(F.eifert.perGroup * 3, F.eifert.people);
-  assert.deepEqual(F.campbellSills, KEY.campbellSills);
   assert.deepEqual(F.kohl, KEY.kohl);
   assert.equal(F.killingsworth.people, KEY.killingsworth.people);
   assert.equal(F.killingsworth.exactPercent, KEY.killingsworth.exact);
@@ -296,7 +291,6 @@ test('the helper\'s facts agree with this file\'s second table, rounded as the l
   assert.deepEqual(F.godbee, KEY.godbee);
   assert.equal(F.godbee.lab + F.godbee.trials + F.godbee.questionnaire, F.godbee.studies);
   assert.deepEqual(F.stockton, KEY.stockton);
-  assert.deepEqual(F.francis, KEY.francis);
   for (const [key, year] of Object.entries(KEY.years)) {
     assert.ok(H.STUDIES[key], `study row ${key}`);
     assert.equal(H.STUDIES[key].year, year, `${key}: year`);
@@ -358,7 +352,6 @@ test('the lessons state the studies as they were, with who took part, what was c
   const lab = stepText('acceptance', 'lab');
   assert.match(lab, /Eifert and Heffner, 2003 \| 60 women students with a strong fear of bodily sensations\. None was a patient/);
   assert.match(lab, /\*\*none\*\* of 20 trained in acceptance, 4 of 20 trained to control their breathing, 5 of 20 with no training/);
-  assert.match(lab, /Campbell-Sills and colleagues, 2006 \| 60 people with anxiety or mood disorders/);
   assert.match(lab, /Kohl, Rief and Glombiewski, 2012 \| A review of 30 experiments/);
   assert.match(lab, /They test an instruction, not a therapy/);
   assert.doesNotMatch(allText('acceptance'), /healthy volunteers/, 'not confirmed, so not stated');
@@ -387,8 +380,8 @@ test('the lessons state the studies as they were, with who took part, what was c
   assert.match(side, /One study, from one research group/);
   assert.equal(oneCorrect(fixed('present-moment', 'side'), 'side').text, `About ${KEY.britton.unpleasant}`);
   const unp = stepText('present-moment', 'unpleasant');
-  assert.match(unp, /A review of 83 studies of meditation, with 6,703 people, counted whatever each study had recorded as an unwanted effect \(Farias and colleagues, 2020\)\. About \*\*8 in every 100\*\* people had one, most often anxiety or depression\. Some had no earlier mental health problem/);
-  assert.match(unp, /8 in 100 in that review.*58 in 100 when each effect was asked about one by one/);
+  assert.match(unp, /A review of 83 studies of meditation counted whatever each study had recorded as an unwanted effect \(Farias and colleagues, 2020\)\. About \*\*8 in every 100\*\* people had one, most often anxiety or depression\. Some had no earlier mental health problem/);
+  assert.match(unp, /Why so far below 58\? The more carefully a study asks, the more it finds/);
   assert.match(unp, /Healthdirect Australia.*advises anyone who has experienced psychosis to talk to a doctor or mental health professional before practising mindfulness/);
   assert.match(unp, /Veterans Affairs advises people with schizophrenia or post-traumatic stress disorder to talk with their health care team before meditating/);
   assert.match(unp, /stopping is a sensible response, not a failure/);
@@ -399,9 +392,8 @@ test('the lessons state the studies as they were, with who took part, what was c
   assert.match(ev, /66 laboratory studies.*This skill was not among those \(Levin and colleagues, 2012\)/);
   assert.match(ev, /found 20 studies, most of them questionnaires or single sessions, and only provisional, very limited evidence \(Godbee and Kangas, 2020\)/);
   assert.match(ev, /had 16 people: too few to show a difference \(Stockton and colleagues, 2021\)/);
-  assert.match(ev, /377 adults.*3 groups, not six \(Francis, Dawson and Golijani-Moghaddam, 2016\)/);
-  assert.match(ev, /relational frame theory/);
-  assert.equal((allText('observing-self').match(/relational frame theory/g) || []).length, 1, 'named once, not explained');
+  assert.match(ev, /ACT's developers hold that it supports the other skills, and it was part of the whole therapy that the trials in lesson 9 tested/);
+  assert.doesNotMatch(allText('observing-self'), /relational frame theory/, 'a term the lesson does not explain stays out');
   assert.match(oneCorrect(fixed('observing-self', 'evidence-check'), 'evidence-check').text, /least tested of the six/);
 });
 
@@ -529,16 +521,36 @@ test('observing-self/sort-three: a story about yourself against a report of this
   });
 });
 
-const HAVE_RE = /notice|having the thought|is here|story again|shown up/;
-test('observing-self/have-sort: "I am it" against "I have it" or "I notice it"', () => {
+const HAVE_RE = /I notice |having the thought|is here|story again|shown up/;
+// This file's own key to the three wrong kinds: the opposite claim, a smaller claim, the same claim again.
+const HAVE_WRONG = {
+  argue: /I'm not |good at plenty|calm|braver/,
+  soften: /\bonly\b/,
+  still: /always been|gets everything wrong|worries about everything|made that way|all my life|an anxious person/,
+};
+const HAVE_NOTE = { argue: /argues with the sentence/, soften: /Smaller, but still something he is/, still: /nobody left over to notice/ };
+test('observing-self/have-sort: the one sentence that says it as something he has or notices', () => {
+  const seen = new Set();
   eachVariant('observing-self', 'have-sort', (s, seed) => {
-    checkSort(s, (t) => (HAVE_RE.test(t) ? 1 : 0), `have-sort seed ${seed}`);
-    assert.equal(s.items.filter((i) => i.bucket === 1).length, 3);
-    for (const item of s.items.filter((i) => i.bucket === 0)) assert.match(item.text, /^"I am |^"I'm /);
-    // no experience appears in both forms in one question (the two halves come from different pairs)
-    const pairOf = (t) => H.HAVE_PAIRS.findIndex((p) => p.am === t || p.have === t);
-    assert.equal(new Set(s.items.map((i) => pairOf(i.text))).size, 6, `seed ${seed}: six different experiences`);
+    const what = `have-sort seed ${seed}`;
+    const thought = flat(s.text).match(/Yusuf thinks: ("I(?:'m| am) [^"]+")/);
+    assert.ok(thought, `${what}: a thought that says what he is`);
+    seen.add(thought[1]);
+    assert.doesNotMatch(thought[1], HAVE_RE);
+    const right = oneCorrect(s, what);
+    assert.equal(s.options.length, 4);
+    for (const o of s.options) assert.equal(HAVE_RE.test(o.text), Boolean(o.correct), `${what}: "${o.text}"`);
+    // the wrong sentences are one of each kind, and each note fits its kind
+    const kinds = s.options.filter((o) => !o.correct).map((o) => {
+      const kind = classify(HAVE_WRONG, o.text, what);
+      assert.match(o.why, HAVE_NOTE[kind], `${what}: "${o.text}"`);
+      return kind;
+    });
+    assert.deepEqual(kinds.sort(), ['argue', 'soften', 'still'], what);
+    assert.ok(s.options.every((o) => o.text !== thought[1]), `${what}: no option repeats the thought`);
+    assert.ok(s.explain.includes(right.text), `${what}: the explanation names the answer`);
   });
+  assert.equal(seen.size, 6, 'six different thoughts');
 });
 
 const SELF_YES_RE = /getting on with the day|not the whole of you|summary of the past|are not the worry/;
@@ -735,6 +747,7 @@ test('lesson 4 states the edges of acceptance: inside the skin only, never mistr
   const edges = stepText('acceptance', 'edges');
   assert.match(edges, /about what happens \*\*inside the skin\*\*: thoughts, feelings, sensations, urges, memories/);
   assert.match(edges, /It is \*\*never\*\* about putting up with mistreatment, abuse, discrimination, danger, or a situation that can and should be changed\. Those call for action/);
+  assert.match(edges, /a partner or relative is controlling or frightening you, the first action is support: a domestic abuse service can help you plan safely/);
   assert.match(edges, /Nothing in ACT says to accept that/);
   assert.ok(edges.includes(H.STRUCTURAL), 'the structural line (rule 12)');
   assert.match(H.STRUCTURAL, /Poverty, unsafe housing, discrimination and illness are real causes of distress\. A skill for handling feelings is no answer to them/);
@@ -808,9 +821,9 @@ test('every study a lesson names is in the study table, and every year in a less
   }
   // each lesson's named studies, by the words the learner sees
   const NAMED = {
-    acceptance: ['levitt2004', 'eifert2003', 'campbellSills2006', 'kohl2012'],
+    acceptance: ['levitt2004', 'eifert2003', 'kohl2012'],
     'present-moment': ['killingsworth2010', 'poerio2013', 'gross2025', 'goyal2014', 'britton2021', 'farias2020'],
-    'observing-self': ['zettle2025', 'levin2012', 'godbee2020', 'stockton2021', 'francis2016'],
+    'observing-self': ['zettle2025', 'levin2012', 'godbee2020', 'stockton2021'],
   };
   for (const id of LESSONS) for (const key of NAMED[id]) assert.ok(allText(id).includes(H.STUDIES[key].cite), `${id} names ${key}`);
   assert.deepEqual(Object.values(NAMED).flat().sort(), Object.keys(H.STUDIES).sort(), 'every row is named by some lesson');

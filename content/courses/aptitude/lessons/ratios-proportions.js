@@ -66,14 +66,13 @@ export default {
         alt: 'Interactive ratio bar for oats and raisins totalling 500 grams with sliders for each group.',
       },
       check: (s) => {
-        if (s.parts[0] === 3 && s.parts[1] === 2) return true;
+        if (Array.isArray(s.simplest) && s.simplest[0] === 3 && s.simplest[1] === 2) return true;
         if (s.parts[0] === 2 && s.parts[1] === 3) return 'That is 2 : 3 (more raisins than oats). Put 3 parts for oats and 2 for raisins.';
-        if (Array.isArray(s.simplest) && s.simplest[0] === 3 && s.simplest[1] === 2) return 'Equivalent ratio (simplifies to 3 : 2)! Set the sliders directly to 3 and 2 so 1 part is 100 g.';
         return `Right now the ratio is ${s.parts[0]} : ${s.parts[1]}. Aim for 3 parts oats and 2 parts raisins.`;
       },
       solution: { parts: [3, 2] },
       hints: ['Set oats to 3 and raisins to 2.', 'With 3 + 2 = 5 parts making 500 g, each part is 100 g.'],
-      explain: `At **3 : 2**, there are **5 parts** making 500 g, so **1 part = 100 g**. That gives **300 g** of oats and **200 g** of raisins.`,
+      explain: `At **3 : 2**, there are **5 parts** making 500 g, so **1 part = 100 g**. That gives **300 g** of oats and **200 g** of raisins. Setting 6 and 4 makes the same mix from 10 parts of 50 g.`,
     },
     {
       id: 'rev-share-ratio',
@@ -287,13 +286,13 @@ export default {
       gen: (rng) => {
         const st = rng.pick(INVERSE_STORIES);
         const triples = [
-          [6, 8, 4, 12],
+          [6, 12, 8, 9],
           [4, 9, 6, 6],
-          [5, 12, 6, 10],
+          [4, 14, 8, 7],
           [8, 6, 12, 4],
           [3, 16, 4, 12],
           [9, 4, 6, 6],
-          [6, 10, 5, 12],
+          [5, 14, 7, 10],
           [4, 15, 10, 6],
           [8, 9, 6, 12],
           [10, 6, 15, 4],

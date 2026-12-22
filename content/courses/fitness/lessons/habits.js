@@ -89,7 +89,8 @@ export default {
       explain: `
         **${HABIT.medianDays} days** for the typical person, and anywhere from ${HABIT.range[0]} to
         ${HABIT.range[1]} (Lally and colleagues, ${HABIT.year}). Habits form in weeks to months,
-        not days, and exercise habits are among the slower ones.
+        not days. (The study ran for ${HABIT.weeks} weeks, so its longest times are
+        projections.)
 
         The famous "${HABIT.mythDays} days" comes from a ${HABIT.mythYear} self-help book by a plastic
         surgeon, who wrote that patients took *at least* about ${HABIT.mythDays} days to
@@ -186,7 +187,7 @@ export default {
         fns: [{ expr: '100*(1 - exp(-3*x/d))', color: 'blue' }],
         hlines: [{ y: 95, dashed: true, color: 'gray' }],
         vlines: [{ x: 'd', dashed: true, color: 'orange' }],
-        labels: [{ x: 172, y: 84, text: 'as automatic as it gets', color: 'gray' }],
+        labels: [{ x: 256, y: 103, text: 'as automatic as it gets', color: 'gray', anchor: 'end' }],
         alt: 'A curve of how automatic a behaviour feels against the number of days it has been repeated. It rises steeply at first and then flattens towards a ceiling. A slider makes the rise faster or slower: the ceiling is nearly reached after anything from 18 to about 250 days.',
       },
       options: [
@@ -211,15 +212,16 @@ export default {
       type: 'info',
       title: 'What the habit study found',
       text: `
-        The curve comes from one study: ${HABIT_STUDY_N} volunteers, each repeating one
-        small daily behaviour and rating every day how automatic it felt
-        (Lally and colleagues, ${HABIT.year}).
+        The curve comes from one study: ${HABIT_STUDY_N} volunteers repeated one small
+        daily behaviour for ${HABIT.weeks} weeks and rated every day how automatic it
+        felt (Lally and colleagues, ${HABIT.year}). The days below are for the ${HABIT.fitted}
+        people whose ratings followed the curve closely.
 
         | Days until it was nearly automatic | |
         |---|--:|
         | The typical volunteer | ${HABIT.medianDays} |
         | The quickest | ${HABIT.range[0]} |
-        | The slowest | ${HABIT.range[1]} |
+        | The slowest (projected beyond the ${HABIT.weeks} weeks) | ${HABIT.range[1]} |
         | The popular claim (not from this study) | ${HABIT.mythDays} |
 
         The study also recorded slips. **A single missed day made no
@@ -293,7 +295,7 @@ export default {
           options: rng.shuffle([
             { text: item.plan, correct: true },
             { text: item.wish, why: 'This is an outcome to hope for. It does not say what to do, or when.' },
-            { text: item.vague, why: 'A good intention, but "more" and "when I can" leave the deciding for later, which is where intentions get lost.' },
+            { text: item.vague, why: 'A good intention, but it does not say exactly what to do and exactly when. The deciding is left for later, which is where intentions get lost.' },
             { text: item.slogan, why: 'A slogan, not a plan: no cue and no action.' },
           ]),
           shuffle: false,
@@ -435,8 +437,9 @@ export default {
       `,
       model: `
         Something small, tied to a cue that already exists: for example,
-        "When I get off the bus, I will walk the last stop", or "After
-        lunch I will walk for ten minutes". The first minutes of activity
+        "When the bus reaches the stop before mine, I will get off and walk
+        the rest", or "After lunch I will walk for ten minutes". The first
+        minutes of activity
         bring the biggest health gain, a small action survives busy days,
         and a fixed cue means she does not have to find time or decide
         each day. It also helps to choose something she enjoys, and not to

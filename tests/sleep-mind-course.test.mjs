@@ -1155,7 +1155,9 @@ test('lesson 5: the chain, the emotions and the thinking traps', () => {
   assert.match(flat(loop.explain), /Aaron Beck in the 1960s/);
   assert.match(correctText(one('emotions-mind', 'hook')), /tells herself the message means/);
   const emotions = Object.fromEntries(one('emotions-mind', 'emotions').pairs);
-  assert.match(emotions.Fear, /^Danger/); assert.match(emotions.Anger, /^A wrong or an obstacle/); assert.match(emotions.Sadness, /^A loss/); assert.match(emotions.Disgust, /^Something harmful/);
+  // own reading: a danger, a wrong, a loss, something harmful, each as an event
+  assert.match(emotions.Fear, /ground starts to shake/); assert.match(emotions.Anger, /pushes in front of you/); assert.match(emotions.Sadness, /friend moves abroad/); assert.match(emotions.Disgust, /milk.*gone sour/);
+  assert.match(flat(one('emotions-mind', 'emotions').explain), /shaking ground is a danger, the queue-jumper a wrong, the friend's move a loss, the sour milk something harmful/);
   const traps = Object.fromEntries(one('emotions-mind', 'traps').pairs);
   assert.match(traps.Catastrophising, /I will fail, and my whole year is wasted/);
   assert.match(traps['Mind-reading'], /He thinks I am an idiot/);
@@ -1235,7 +1237,12 @@ test('lesson 5: rumination or problem-solving', () => {
 });
 
 test('lesson 5: naming a feeling and the evidence on mindfulness', () => {
-  assert.match(correctText(one('emotions-mind', 'naming')), /became smaller/);
+  const naming = one('emotions-mind', 'naming');
+  assert.match(flat(naming.text), /chose a word for the emotion they saw .*the amygdala, the brain's alarm centre, responded less than when they only looked/);
+  // own reading: "I am" and a word for an emotion; the others deny it, guess at other minds, or circle
+  for (const o of naming.options) assert.equal(!!o.correct, /I am (nervous|afraid|anxious|sad|angry)\b/.test(o.text), o.text);
+  assert.equal(naming.options.length, 4);
+  assert.ok(naming.options.every((o) => o.correct || o.why));
   // Goyal et al., JAMA Internal Medicine 2014: 47 trials. MYRIAD (Kuyken et al.) 2022: 85 schools.
   assert.deepEqual(H.MINDFULNESS, { goyalTrials: 47, myriadSchools: 85, myriadYear: 2022 });
   const mind = one('emotions-mind', 'mindfulness');
@@ -1355,10 +1362,12 @@ test('lesson 6: a hard time or something more; depression, anxiety and other con
   assert.ok(!/above all/.test(flat(one('mental-health', 'anxiety').explain)), 'therapy is not ranked above medicine');
 
   const anx = Object.fromEntries(one('mental-health', 'anxiety').pairs);
-  assert.match(anx['Generalised anxiety'], /many things.*for months/);
-  assert.match(anx['Panic disorder'], /Sudden surges of intense fear/);
-  assert.match(anx['Social anxiety'], /being judged/);
-  assert.match(anx['A phobia'], /one thing/);
+  assert.match(anx['Generalised anxiety'], /on most days for eight months: money, health, the children, work/);
+  assert.match(anx['Panic disorder'], /Again and again his heart suddenly pounds/);
+  assert.match(anx['Social anxiety'], /sure that people will judge her/);
+  assert.match(anx['A phobia'], /eleven floors.*rather than step into a lift/);
+  for (const [kind, person] of Object.entries(anx)) assert.ok(person.length <= 75, `${kind}: fits on a phone`);
+  assert.match(flat(one('mental-health', 'anxiety').text), /each had their condition named by a doctor/, 'the learner is not asked to diagnose');
 
   const mine = {
     'Bipolar disorder': /depression, and episodes of unusually high mood/,
@@ -1387,7 +1396,9 @@ test('lesson 6: causes, treatments, the treatment gap and words', () => {
   const works = one('mental-health', 'what-works');
   assert.deepEqual(works.options.map((o) => !!o.correct), [true, true, true, false, false]);
   assert.match(flat(works.explain), /can take more than one attempt/);
-  assert.match(flat(works.explain), /\*\*most people get better\*\*/);
+  assert.match(flat(works.explain), /with the right help, \*\*most people get better\*\*\. For some it takes a long time, or the trouble comes back, and then it can be treated again/);
+  // St John's wort: mixed trials, and interactions that matter (Cochrane 2008; NCCIH)
+  assert.match(works.options[4].why, /in some trials and not in others.*contraceptive pill.*dangerous with some antidepressants.*doctor or pharmacist/);
   const gap = one('mental-health', 'treatment-gap');
   for (let v = 0; v <= 100; v += 5) assert.equal(gap.check({ values: [[v]] }), v >= 70, `${v}%`);
   assert.ok(flat(gap.explain).includes(`**More than ${MY_WORLD.untreated}%**`) && flat(gap.explain).includes(`about ${MY_WORLD.workers} mental health workers for every 100,000 people`));
@@ -1411,8 +1422,8 @@ test('lesson 6 is sober throughout, and its step on suicide follows safe-messagi
   const crisis = one('mental-health', 'crisis');
   const text = flat(crisis.text);
   // what to do, in the order of the guidance (NIMH "5 action steps"; NHS; Samaritans): ask, listen, keep safe, connect
-  const order = ['Ask directly', 'Listen, and take it seriously', 'stay with them', 'call your local emergency number', 'Help them reach support'].map((p) => text.indexOf(p));
-  assert.ok(order.every((at) => at >= 0), 'all four actions are there');
+  const order = ['Ask directly', 'Listen, and take it seriously', 'stay with them', 'call your local emergency number', 'out of reach', 'Help them reach support'].map((p) => text.indexOf(p));
+  assert.ok(order.every((at) => at >= 0), 'all the actions are there');
   assert.deepEqual(order.slice().sort((a, b) => a - b), order, 'in order');
   assert.match(text, /Asking does not plant the idea/);
   // the fifth of NIMH's steps: follow up
@@ -1422,7 +1433,7 @@ test('lesson 6 is sober throughout, and its step on suicide follows safe-messagi
   // exactly three numbers are printed, each next to its country: nothing that could be dialled in the wrong place
   assert.deepEqual((text.match(/\*\*[\d ]+\*\*/g) || []).map((m) => m.replace(/\*/g, '')), MY_LINES);
   // hope and recovery
-  assert.match(text, /It is \*\*not\*\* a sign that things cannot get better: with support, most people come through/);
+  assert.match(text, /\*\*not\*\* a sign that things cannot get better: with support, most people come through/);
   // the pointers, with the numbers typed in above
   for (const re of POINTERS) assert.match(text, re);
   for (const number of MY_LINES) assert.ok(text.includes(`**${number}**`), number);
@@ -1459,7 +1470,12 @@ test('lesson 7: loneliness, social ties and the long studies', () => {
   assert.equal(survival.answer, 50);
   assert.match(flat(survival.text), /pooled 148 studies that had followed about 309,000 people for 7\.5 years/);
   assert.match(flat(survival.explain), /they do not run experiments/);
+  // the pooled figure is an odds ratio, and is worded as one: 27.5 and 22.5 of 50 alive differ by five people
+  assert.match(flat(survival.text), /raise the \*\*odds\*\* of being still alive/);
+  assert.match(flat(survival.explain), /50 with strong ties and 50 with weak ones.*Among the 50 still alive, there would be about five more/);
+  near((27.5 / 22.5) / (22.5 / 27.5), 1 + survival.answer / 100, 0.02);
   assert.match(correctText(one('connection', 'harvard')), /satisfied they were with their relationships/);
+  assert.match(flat(one('connection', 'harvard').explain), /Of these four, their \*\*relationships\*\*.*not smoking and not drinking heavily also predicted/);
   assert.match(flat(one('connection', 'harvard').text), /Since 1938, researchers in Boston have followed 724 men/);
 
   const sort = one('connection', 'lonely-or-alone');
@@ -1530,7 +1546,8 @@ test('lesson 7: the two conversations, the replies that open or shut the door, a
 
 test('lesson 7: what else helps, the toolkit and the hand-over to the next course', () => {
   const fill = one('connection', 'what-else');
-  assert.deepEqual([...fill.template.matchAll(/\[\[[^\]]*\*([^|\]]+)/g)].map((m) => m[1]), ['120', 'shows a link, not proof of cause', 'small']);
+  assert.deepEqual([...fill.template.matchAll(/\[\[[^\]]*\*([^|\]]+)/g)].map((m) => m[1]), ['shows a link, not proof of cause', 'people in good health get out more', 'small']);
+  assert.match(fill.template, /at least 120 minutes a week/);
   assert.equal(H.NATURE.minutes, 120);        // White et al., Scientific Reports 2019
   // own table: which lesson's tool answers which situation
   const mine = [
@@ -1701,7 +1718,7 @@ const TEACHING = {
     ['teach-apnoea', ['red-flags', 'cpap'], [/loud snoring with pauses in breathing/, /\*\*sleep apnoea\*\*/, /airway keeps closing during sleep/, /by keeping the airway open/, /nodding off at the wheel/]],
   ],
   stress: [
-    ['teach-adrenals', ['adrenal-pick', 'timeline', 'chain'], [/\*\*adrenaline\*\* and \*\*cortisol\*\*/, /\*\*adrenal glands\*\*/, /caps on top of the kidneys/]],
+    ['teach-adrenals', ['adrenal-pick', 'timeline', 'chain'], [/Nerves give the first jolt/, /\*\*adrenaline\*\* and \*\*cortisol\*\*/, /\*\*adrenal glands\*\*/, /caps on top of the kidneys/]],
     ['teach-two-routes', ['chain'], [/\*\*amygdala\*\*.*flags a threat/s, /\*\*hypothalamus\*\* switches on the alarm/s, /nerve route.*Within seconds/s, /hormone route.*\*\*pituitary gland\*\*/s]],
     ['teach-long-haul', ['sprint-or-marathon', 'chronic'], [/\*\*short-term \(acute\) stress\*\*/, /\*\*long-term \(chronic\) stress\*\*/, /disturbs sleep/, /keeps blood pressure up/, /more likely to develop a cold/, /wears on mood/, /raised risks, not certainties/, /in the graph, a simple model,/]],
   ],
@@ -1716,7 +1733,7 @@ const TEACHING = {
     ['teach-depression', ['depression'], [/loss of interest or pleasure in things once enjoyed/, /at least \*\*two weeks\*\*/, /sleep, appetite, energy, concentration/, /worthless, or guilty without cause/, /not a flaw/, /cheerful front/, /responds to treatment/]],
     ['teach-anxiety', ['anxiety'], [/\*\*anxiety disorder\*\*/, /panic attack.*it passes/s, /respond well to treatment/]],
     ['teach-conditions', ['conditions'], [/One line cannot hold a condition, and no two people with the same diagnosis are alike/, /all can be treated or managed/]],
-    ['teach-what-works', ['what-works', 'help-talk'], [/\*\*talking therapies\*\*, such as CBT/, /\*\*medicines\*\* prescribed by a doctor/, /\*\*regular physical activity\*\*, alongside other help/, /worked out with a professional/]],
+    ['teach-what-works', ['what-works', 'help-talk'], [/\*\*talking therapies\*\*, such as CBT/, /\*\*medicines\*\* prescribed by a doctor/, /stopped gradually, with the doctor, never suddenly/, /\*\*regular physical activity\*\*, alongside other help/, /worked out with a professional/]],
   ],
   connection: [
     ['teach-lonely', ['lonely-or-alone', 'risk'], [/\*\*Loneliness\*\* is a feeling: the gap between the contact a person has and the contact they want/, /\*\*Social isolation\*\* is a fact/, /not the head count/]],
@@ -1771,7 +1788,12 @@ test('teach before you ask: every table a question is drawn from is shown on a t
   for (const m of text('emotions-mind', 'teach-traps').matchAll(/\*"([^"]+)"/g)) assert.ok(!asked.some((a) => a.includes(m[1]) || m[1].includes(a)), `the example "${m[1]}" is not itself a question`);
   assert.equal([...text('emotions-mind', 'teach-traps').matchAll(/\*"([^"]+)"/g)].length, 3);
   // lesson 6: the kinds of anxiety disorder and all six other conditions (the generated match shows four of them)
-  for (const [kind, description] of raw('mental-health', 'anxiety').pairs) assert.ok(text('mental-health', 'teach-anxiety').includes(`| **${kind}** | ${description} |`), `${kind} row`);
+  const taughtKinds = { 'Generalised anxiety': 'Worry about many things, on most days, for months', 'Panic disorder': 'Sudden surges of intense fear, again and again', 'Social anxiety': 'Intense fear of being judged by other people', 'A phobia': 'Fear of one thing, far beyond the danger it poses' };
+  assert.deepEqual(raw('mental-health', 'anxiety').pairs.map((p) => p[0]), Object.keys(taughtKinds));
+  for (const [kind, description] of Object.entries(taughtKinds)) {
+    assert.ok(text('mental-health', 'teach-anxiety').includes(`| **${kind}** | ${description} |`), `${kind} row`);
+    assert.ok(!raw('mental-health', 'anxiety').pairs.some((p) => p[1] === description), `${kind}: the question does not repeat the table`);
+  }
   assert.equal(H.CONDITIONS.length, 6);
   for (const c of H.CONDITIONS) assert.ok(text('mental-health', 'teach-conditions').includes(`| **${c.name}** | ${c.gist} |`), `${c.name} row`);
   // lesson 7: every tool of the toolkit was taught in the lesson it names
@@ -1806,9 +1828,15 @@ test('teach before you ask: each worked example uses numbers that its generated 
   assert.equal(60 / (7 + 8), 4);
   // count: 35 people; the generator's groups are 70 and more
   eachSeed('mental-health', 'count', (s) => assert.ok(!/\*\*35\*\*/.test(s.text)));
-  // risk: 20% more than 50; the generator uses 26, 29 or 32% of 200 to 500
-  eachSeed('connection', 'risk', (s) => assert.match(flat(s.text), /\(For example, 20% more than 50 would be 50 \+ 10 = 60\.\)/));
-  assert.equal(50 * 1.2, 60);
+  // risk: 20% more than 600; the generator uses 26, 29 or 32% of 200 to 500, and its 1% is a whole number too
+  eachSeed('connection', 'risk', (s) => {
+    const text = flat(s.text);
+    assert.match(text, /"20% more than 600": 1% of 600 is 600 ÷ 100 = 6, so 20% is 20 × 6 = 120, and 600 \+ 120 = 720\./);
+    assert.match(text, /how many deaths would this predict\?\*\*$/, 'the question comes last');
+    const base = Number(grab(/of whom \*\*(\d+)\*\* die/, text)[0]);
+    assert.ok(base !== 600 && base % 100 === 0 && s.answer !== 720);
+  });
+  assert.equal(6 * 20, 120); assert.equal(600 + 120, 720);
   assert.ok(H.TIE_RISKS.every((r) => r.pct !== 20));
   // the order of discovery, rule and check where a simulator comes first
   order('why-sleep', 'read-night', 'teach-stages', 'name-stages');
@@ -1851,10 +1879,12 @@ test('the crisis steps, the help pointers and the telephone numbers are word for
   // Fingerprints taken from the reviewed course before the teach-first revision. A change to any character of these
   // texts (a number, the name of a service, a country, the order of the advice) fails here: such a change needs the
   // numbers verified again on the services' own pages (docs/HEALTH.md), and then a new fingerprint.
+  // Changed since: mental-health/crisis (putting means of harm out of reach) and that lesson's recap ("with the right
+  // help"). The numbers, unchanged, were read again on the services' own pages in December 2026.
   const source = (lesson, id) => sources[lesson].steps.find((s) => s.id === id);
-  assert.equal(fingerprint(wordsOf(source('mental-health', 'crisis'))), '16eef796fbcd50e2', 'mental-health/crisis');
+  assert.equal(fingerprint(wordsOf(source('mental-health', 'crisis'))), '5ad28ed7df97724f', 'mental-health/crisis');
   assert.equal(fingerprint(wordsOf(source('connection', 'crisis'))), 'c20c2b3f94243ccd', 'connection/crisis');
-  assert.equal(fingerprint(sources['mental-health'].recap), '142f34159255e351', 'the recap of mental-health');
+  assert.equal(fingerprint(sources['mental-health'].recap), '0c5216a7d2c0ce7a', 'the recap of mental-health');
   assert.equal(fingerprint(sources.connection.recap), '45dbf7b932f1fd2d', 'the recap of connection');
   assert.equal(fingerprint([H.crisisPointers(), H.CRISIS_LINES, H.HELPLINE_DIRECTORY]), 'af697ff8b9951da4', 'the crisis lines and the sentence that names them');
   assert.equal(fingerprint(H.WORDS), '0bdfb794cd40b28c', 'the table of respectful and avoidable phrases');

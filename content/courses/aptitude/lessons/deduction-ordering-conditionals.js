@@ -34,24 +34,18 @@ export default {
       type: 'info',
       title: 'If P, then Q: the two valid moves and two classic traps',
       text: `
-        Write any conditional rule as a one-way arrow: **P → Q** (*"If P is true, then Q MUST be true."*).
+        Write a rule as a one-way arrow: **P → Q**. If P is true, Q must be true.
 
-        Given **If P, then Q**, check all four possible observations:
+        Take **"If it rains (P), the ground gets wet (Q)."**
 
-        | What you observe | Valid conclusion? | Name |
+        | What you see | What must follow | Name |
         |---|---|---|
-        | **P is true** | **Q MUST be true** ✓ | Forward move |
-        | **Q is FALSE** | **P MUST be FALSE** ✓ | **Contrapositive** (*flip and negate—turn each into its "not" opposite!*) |
-        | **Q is true** | *Nothing forced!* ✗ | Converse trap |
-        | **P is FALSE** | *Nothing forced!* ✗ | Inverse trap |
+        | It rained (P) | The ground is wet (Q) ✓ | Forward move |
+        | The ground is dry (not Q) | It did not rain (not P) ✓ | **Contrapositive** |
+        | The ground is wet (Q) | Nothing. A sprinkler may have run. | Converse trap |
+        | It did not rain (not P) | Nothing. The sprinkler again. | Inverse trap |
 
-        :::example
-        Rule: **"If it rains (P), the ground gets wet (Q)."**
-        - It rained → ground is wet ✓ (**Forward**).
-        - Ground is **dry** (not Q) → it **did NOT rain** (not P) ✓ (**Contrapositive** — if it had rained, the ground could not be dry!).
-        - Ground is wet (Q) → did it rain? *Maybe—or a sprinkler ran!* ✗ (**Converse trap**).
-        - It did not rain (not P) → is the ground dry? *Maybe—or a sprinkler ran!* ✗ (**Inverse trap**).
-        :::
+        The contrapositive turns the arrow round and puts "not" on both sides: **not Q → not P**.
       `,
     },
     {
@@ -151,19 +145,11 @@ export default {
       type: 'info',
       title: 'Chaining rules and translating "Only if" / "Unless"',
       text: `
-        Aptitude tests often chain two rules together—or disguise **If P, then Q** using slightly different wording:
+        Tests often link two rules, or hide **P → Q** behind other words.
 
-        - **Chaining:** If **A → B** and **B → C**, then **A → C** (and backwards by contrapositive: **not C → not B → not A**!).
-        - **"P ONLY IF Q"** translates straight into **P → Q** (*NOT* Q → P!).
-          - *"You enter the vault **only if** you hold a key"* = **Enter → Key** (so **No Key → Cannot Enter**!).
-        - **"P UNLESS Q"** translates straight into **If NOT Q, then P** (**not Q → P**)!
-          - *"The match is cancelled **unless** the rain stops"* = **Rain does NOT stop → Match is cancelled**!
-
-        :::example
-        - **Chaining:** *Audit passes (A) → Bonus triggers (B) → Budget rises (C).* If *Budget did NOT rise*, walk backwards: **not C → not B → not A** (*Audit did NOT pass*).
-        - **Only if:** *You pass ONLY IF you score 70+.* You scored 60 (not 70+) → contrapositive forces **you did NOT pass**.
-        - **Unless:** *The alarm rings UNLESS you enter the code.* You did NOT enter the code → **the alarm rings**.
-        :::
+        - **Chaining.** A → B and B → C together give **A → C**. *If the audit passes, a bonus is paid. If a bonus is paid, the budget rises.* The budget did not rise? Walk back: no bonus, so the audit did not pass (**not C → not B → not A**).
+        - **"P only if Q"** means **P → Q**, not Q → P. *You enter the vault only if you hold a key.* No key, no entry. Holding a key does not prove you went in.
+        - **"P unless Q"** means **not Q → P**. *The alarm rings unless you enter the code.* No code, so the alarm rings.
       `,
     },
     {
@@ -331,7 +317,7 @@ export default {
         rows: ['Amara', 'Ben', 'Chloe', 'Devon'],
         cols: ['1st', '2nd', '3rd', '4th'],
         clues: [
-          '**Devon** did not finish 1st or 2nd, and was not 4th.',
+          '**Devon** did not finish 1st or 2nd.',
           '**Amara** finished directly ahead of **Chloe**.',
           '**Ben** finished last (4th).',
         ],
@@ -346,7 +332,7 @@ export default {
       },
       solution: { marks: { '0,0': 'yes', '1,3': 'yes', '2,1': 'yes', '3,2': 'yes' } },
       hints: [
-        'Clue 3 locks Ben into 4th. Clue 1 rules out 1st, 2nd and 4th for Devon → Devon must be 3rd!',
+        'Clue 3 puts Ben 4th. Clue 1 rules out 1st and 2nd for Devon. Only 3rd is left.',
         'Only 1st and 2nd are left, and Amara is ahead of Chloe → Amara 1st, Chloe 2nd.',
       ],
       explain: 'Anchoring fixed clues first solves it cleanly: **Ben = 4th**, **Devon = 3rd**, leaving **Amara = 1st** and **Chloe = 2nd**.',

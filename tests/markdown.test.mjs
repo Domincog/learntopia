@@ -21,6 +21,18 @@ test('inline and display math render with KaTeX', () => {
   assert.ok(!html.includes('$'));
 });
 
+test('a bracket or full stop that touches a formula stays on its line', () => {
+  assert.match(md('Then ($x$) is right.'), /<p>Then <span class="math-word">\(<span class="katex">.*<\/span>\)<\/span> is right\.<\/p>/);
+  assert.match(md('So $x$.'), /<span class="math-word"><span class="katex">.*<\/span>\.<\/span><\/p>/);
+  // a long formula in such a box may still wrap, but only between its parts
+  const long = md('So $a + b = c$, then.');
+  assert.equal(long.split('<wbr>').length - 1, long.split('class="katex-base"').length - 2);
+  assert.ok(long.includes('<wbr>'));
+  // nothing touches these: they are left as KaTeX made them
+  for (const text of ['Solve $a + b = c$ now', '**$x$** and $y$', '$$a + b = c.$$']) assert.ok(!/math-word|<wbr>/.test(md(text)), text);
+  assert.equal(md('The $n$-th and `$y$.`').match(/math-word/g).length, 1);
+});
+
 test('currency is not mistaken for math', () => {
   const html = md('It costs $5 and then $10 more.');
   assert.ok(!html.includes('katex'));

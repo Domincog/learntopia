@@ -81,7 +81,7 @@ export default {
 
         Not everything in the photograph is that old. In **1453** the Ottoman Turks took Constantinople and turned the church into a mosque. A mosque has **minarets**: tall, slender towers from which the call to prayer is given.
 
-        **Tap something that was added after 1453.**
+        **Tap the ring that marks something added after 1453.**
       `,
       widget: pic('hagia-sophia', {
         alt: 'A huge building of pink and orange-red masonry under a wide, shallow grey dome, with smaller domes and heavy buttresses clustered around it. Four tall, slender towers with pointed tops stand around it, one of red brick and three of pale stone.',
@@ -326,7 +326,7 @@ export default {
         - **The Latin west** followed the **pope in Rome** and held its services in Latin. Charlemagne's capital at Aachen, the university city of Paris and the Gothic cathedrals belong to it.
         - **The Greek east** followed the **patriarch of Constantinople** and held its services in Greek. Its missionaries **Cyril and Methodius** brought writing to the Slavs, the peoples of eastern Europe, and Kyiv took its Christianity from Constantinople in 988.
 
-        In **1054** the two churches broke with each other: **Catholic** west, **Orthodox** east. (Córdoba, in the far south-west, was under Muslim rule: lesson 2.)
+        The two drifted apart over centuries. The usual date for the split is **1054**, when the pope's envoys and the patriarch cut each other off: **Catholic** west, **Orthodox** east. (Córdoba, in the far south-west, was under Muslim rule: lesson 2.)
       `,
       figure: {
         type: 'world-map', dots: false, view: EUROPE_VIEW, dim: false,
@@ -345,18 +345,16 @@ export default {
       review: true,
       title: 'Two Christian worlds',
       text: `
-        In **1054** the church of Rome and the church of Constantinople broke with each other. The split into **Catholic** west and **Orthodox** east has never been healed.
+        The churches of Rome and Constantinople drifted apart over centuries. The usual date for the split into **Catholic** west and **Orthodox** east is **1054**, and it has never been healed.
 
         **Sort each item to its side.**
       `,
       buckets: ['Latin west', 'Greek east'],
       items: [
         { text: 'The pope in Rome', bucket: 0 },
-        { text: 'Church services in Latin', bucket: 0 },
         { text: 'Gothic cathedrals such as Chartres', bucket: 0 },
         { text: 'Charlemagne', bucket: 0 },
         { text: 'The patriarch of Constantinople', bucket: 1 },
-        { text: 'Church services in Greek', bucket: 1 },
         { text: 'Hagia Sophia', bucket: 1 },
         { text: 'The missionaries Cyril and Methodius, who brought writing to the Slavs', bucket: 1, why: 'The brothers came from the Byzantine city of Thessaloniki. The Cyrillic alphabet, created by their followers, is named after Cyril.' },
       ],
@@ -419,7 +417,7 @@ export default {
     'The eastern Roman (Byzantine) Empire lasted from Constantinople until 1453; Hagia Sophia (537) is its monument.',
     'In the west, kingdoms replaced the empire. Most people were peasants on manors; monks kept books alive; Charlemagne was crowned emperor in 800.',
     'After 1000 Europe revived: towns, universities and Gothic cathedrals. Vikings reached North America; crusaders marched east.',
-    '"Flat Earth" and "Dark Ages" are later myths. In 1054 Christianity split into Catholic west and Orthodox east.',
+    '"Flat Earth" and "Dark Ages" are later myths. Christianity split into Catholic west and Orthodox east; the usual date is 1054.',
   ],
-  next: 'Next: riders from the grasslands of Mongolia join China to Persia in one empire. Along its roads travel merchants, envoys and the deadliest disease in history.',
+  next: 'Next: riders from the grasslands of Mongolia join China to Persia in one empire. Along its roads travel merchants, envoys and one of the deadliest epidemics in history.',
 };

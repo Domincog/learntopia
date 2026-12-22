@@ -921,7 +921,7 @@ test('sorting and matching steps agree with this file\'s notes', () => {
   for (const w of ['llama', 'puma', 'condor']) assert.match(words[w], /^Quechua/);
   for (const w of ['hurricane', 'canoe', 'hammock']) assert.match(words[w], /^Taíno/);
   assert.deepEqual(bucketed('north-america', 'empires'), { 'Los Angeles': 'Spanish', 'San Francisco': 'Spanish', 'Santa Fe': 'Spanish', 'Montréal': 'French', Detroit: 'French', 'New Orleans': 'French', 'New York': 'English', Boston: 'English', Vancouver: 'English' });
-  assert.deepEqual(bucketed('east-asia', 'sort'), { 'The teachings of Confucius': 'China', 'Paper and printing': 'China', 'Tea drinking': 'China', 'Kana syllable signs': 'Japan', 'Manga and anime': 'Japan', 'Shinto shrines': 'Japan', 'The hangul alphabet': 'Korea', Kimchi: 'Korea', 'K-pop': 'Korea' });
+  assert.deepEqual(bucketed('east-asia', 'sort'), { 'The teachings of Confucius': 'China', 'Paper and printing': 'China', 'Tea drinking': 'China', 'Manga (comics) and anime (animated films)': 'Japan', 'Shinto shrines': 'Japan', 'The hangul alphabet': 'Korea', 'Kimchi (spicy fermented cabbage)': 'Korea', 'K-pop': 'Korea' });
   const pairs = (lesson, id) => Object.fromEntries(resolveStep(raw(lesson, id), makeRng(1), id).pairs);
   assert.deepEqual(pairs('europe', 'faiths'), { 'Orthodox Christianity': 'Greece', 'Catholic Christianity': 'Poland', 'Protestant (Lutheran) Christianity': 'Sweden', Islam: 'Albania' });
   // each custom carries the clue that settles its place
@@ -929,6 +929,16 @@ test('sorting and matching steps agree with this file\'s notes', () => {
   for (const [clue, where] of [[/^Ramadan.*Muslims/, 'Across the whole region'], [/^Nowruz.*Persian/, 'Iran'], [/^Couscous.*Amazigh/, 'Morocco, Algeria and Tunisia'], [/^Çay/, 'Turkey']]) assert.deepEqual(customs.filter(([left]) => clue.test(left)).map(([, right]) => right), [where]);
   assert.equal(customs.length, 4);
   assert.deepEqual(pairs('east-asia', 'whose-script'), { '你好': 'Chinese', 'こんにちは': 'Japanese', '안녕하세요': 'Korean', 'Сайн байна уу': 'Mongolian' });
+  // each scene carries the clue that settles its tradition, and does not repeat the teaching screen
+  const scenes = Object.entries(pairs('east-asia', 'beliefs'));
+  for (const [tradition, clue] of [['Confucianism', /honours its elders.*study/], ['Daoism', /naturally as flowing water/], ['Buddhism', /teacher who lived in India/], ['Shinto', /gate.*spirit/]]) assert.deepEqual(scenes.filter(([, scene]) => clue.test(scene)).map(([left]) => left), [tradition]);
+  assert.equal(scenes.length, 4);
+  const beliefs = flat(raw('east-asia', 'teach-beliefs').text);
+  for (const [, scene] of scenes) assert.ok(!beliefs.includes(scene), `"${scene}" is not copied from the screen before`);
+  // Tokyo's name: the options are bare meanings, so that the reasoning is left to the learner
+  const tokyo = raw('east-asia', 'read-characters').options;
+  assert.deepEqual(tokyo.filter((o) => o.correct).map((o) => o.text), ['"East capital"']);
+  assert.ok(tokyo.length >= 4 && tokyo.every((o) => !/[京東]/.test(o.text)));
   // the scripts really are what the step says: Han characters, kana, hangul, Cyrillic
   const scripts = Object.keys(pairs('east-asia', 'whose-script'));
   assert.match(scripts[0], /^\p{Script=Han}+$/u);
@@ -943,9 +953,17 @@ test('sorting and matching steps agree with this file\'s notes', () => {
   assert.match(states.template, /\[\[10\]\] provinces/);
   assert.match(states.template, /\*Ottawa/);
   const faiths = resolveStep(raw('south-asia', 'faiths'), makeRng(1), 'faiths').template;
-  assert.match(faiths, /India and Nepal, most people are \[\[\*Hindu/);
-  assert.match(faiths, /Pakistan and Bangladesh, most people are \[\[Hindu\|\*Muslim/);
-  assert.match(faiths, /Sri Lanka and Bhutan, most people are \[\[Hindu\|Muslim\|\*Buddhist/);
+  // asked through the capitals; the screens above give each capital's country and that country's faith
+  const above = screensAbove('south-asia', 'faiths').map((s) => flat(s.text)).join(' ');
+  for (const [city, country, blank, taught] of [
+    ['Kathmandu', 'Nepal', '[[*Hindu|Muslim|Buddhist]]', /India and Nepal\]\{\.orange\} are \*\*Hindu/],
+    ['Dhaka', 'Bangladesh', '[[Hindu|*Muslim|Buddhist]]', /Pakistan and Bangladesh\]\{\.green\} are \*\*Muslim/],
+    ['Thimphu', 'Bhutan', '[[Hindu|Muslim|*Buddhist]]', /Sri Lanka and Bhutan\]\{\.violet\} are \*\*Buddhist/],
+  ]) {
+    assert.ok(faiths.includes(`**${city}**: most people in this country are ${blank}.`), `${city}: the right faith is keyed`);
+    assert.ok(above.includes(`**${country}** (${city})`), `${city} is taught as the capital of ${country}`);
+    assert.match(above, taught);
+  }
   // place names from Indigenous languages
   const names = resolveStep(raw('north-america', 'first-peoples'), makeRng(1), 'first-peoples');
   assert.deepEqual(names.options.filter((o) => o.correct).map((o) => o.text).sort(), ['Chicago', 'Dakota', 'Mississippi', 'Ottawa']);
@@ -1063,7 +1081,7 @@ const TEACH = {
   'middle-east-north-africa': ['teach-gates', 'teach-maghreb', 'teach-arabia', 'teach-heart', 'teach-holy-cities', 'teach-landmarks'],
   'sub-saharan-africa': ['teach-anchors', 'teach-west', 'teach-middle', 'teach-south', 'teach-history', 'teach-landmarks'],
   'south-asia': ['teach-anchors', 'teach-countries', 'teach-faiths', 'teach-landmarks', 'teach-cities'],
-  'east-asia': ['teach-china', 'teach-beliefs', 'teach-landmarks', 'teach-history', 'teach-cities', 'teach-culture'],
+  'east-asia': ['teach-china', 'teach-beliefs', 'teach-landmarks', 'teach-history', 'teach-cities'],
   'southeast-asia-oceania': ['teach-anchors', 'teach-countries', 'teach-oceania', 'teach-faiths', 'teach-landmarks'],
   'latin-america': ['teach-anchors', 'teach-middle', 'teach-atlantic', 'teach-andean', 'teach-heritage', 'teach-landmarks'],
   'north-america': ['teach-anchors', 'teach-federations', 'teach-first-peoples', 'teach-landmarks', 'teach-cities'],
@@ -1242,7 +1260,9 @@ test('teach before you ask: each added teaching screen comes before the step it 
     ['east-asia', 'teach-beliefs', 'beliefs', ['Confucianism', 'Daoism', 'Buddhism', 'Shinto']],
     ['east-asia', 'teach-landmarks', 'which-landmark', ['Mount Fuji', 'Gyeongbokgung']],
     ['east-asia', 'teach-history', 'when', ['221 BCE', '794', '1443', '1868', '1964']],
-    ['east-asia', 'teach-culture', 'sort', ['Confucius', 'paper and printing', 'tea', 'kana', 'Shinto', 'manga', 'anime', 'hangul', 'kimchi', 'K-pop']],
+    // the last sort gathers up what the lesson taught; its own hint and the glosses on the cards settle the rest
+    ['east-asia', 'scripts', 'sort', ['Korea** invented an alphabet, *hangul*']],
+    ['east-asia', 'teach-beliefs', 'sort', ['Confucianism**, from China', 'Shinto**, Japan']],
     ['southeast-asia-oceania', 'teach-countries', 'malacca', ['Malay Peninsula']],
     ['southeast-asia-oceania', 'teach-faiths', 'faith-sort', ['Myanmar', 'Thailand', 'Cambodia', 'Indonesia', 'Malaysia', 'Brunei', 'Philippines', 'Timor-Leste', 'Buddhist', 'Muslim', 'Christian']],
     ['southeast-asia-oceania', 'teach-landmarks', 'which-landmark', ['Angkor Wat', 'Sydney Opera House']],

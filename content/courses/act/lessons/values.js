@@ -190,8 +190,6 @@ export default {
       tone: 'sober',
       title: 'Try it: a look at a list (optional)',
       text: `
-        Researchers ask about values by areas of life: family and friends, work and learning, health, community, leisure. One research questionnaire names ${F.vlq.areas} such areas (${cite('wilson2010')}). This course gives you no questionnaire.
-
         **Optional, and only in your head.** Pick one area of your life, a **mild and everyday** one, such as a hobby or how you are with neighbours. Does any quality below stand out as one you would choose there?
 
         | | | |
@@ -274,7 +272,7 @@ export default {
       type: 'info',
       title: 'A hand in cold water',
       text: `
-        A laboratory study (${cite('branstetter2009')}): ${F.cold.students} students held a hand in very cold water for as long as they could. It hurts, and it is harmless.
+        A laboratory study (${cite('branstetter2009')}): ${F.cold.students} students held a hand in very cold water for as long as they could. It hurts, and it is done under supervision: not one to try at home.
 
         | Group | Beforehand | Hand kept in |
         |---|---|---|

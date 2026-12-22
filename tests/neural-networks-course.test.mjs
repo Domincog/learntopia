@@ -459,7 +459,10 @@ test('scores-to-probabilities: softmax from a table of powers of e', () => {
     assert.ok(step.hints[1].includes(`One tenth of that is ${round(total / 10, 2)}.`) && step.explain.includes(`about ${Math.round(count)} of those fit into ${E[scores[which]]}`));
     const raw = scores[which] / (scores[0] + scores[1] + scores[2]);
     assert.ok(Math.abs(raw - step.answer) > step.tolerance + 0.01 && round(raw, 1) !== step.answer, 'dividing the raw scores is never accepted');
-    for (const [wrong, why] of step.wrong) if (/raw scores/.test(why)) near(wrong, raw, 0.0051);
+    for (const [wrong, why] of step.wrong) if (/raw scores/.test(why)) near(wrong, raw);
+    // the first note within the tolerance is the one shown: a third is not taken for the raw share
+    const third = step.wrong.find(([v]) => Math.abs(0.33 - v) <= step.tolerance + 1e-12);
+    if (third) assert.match(third[1], /not equally likely/);
     cases.add(`${scores[which]};${scores.filter((v, i) => i !== which).sort()}`);
   });
   assert.equal(cases.size, 12, 'twelve different sums');
@@ -564,8 +567,12 @@ test('scores-to-probabilities: each halving of the probability adds about 0.7 to
     assert.ok(step.hints[2].includes(`2^{${k}}`) && step.explain.includes(`halved ${k} times`));
     for (const [wrong, why] of step.wrong) {
       if (/wrong answers together/.test(why)) near(wrong, 1 - p, 0.0051);
-      if (/Count the halvings/.test(why)) near(wrong, (k - 1) * 0.7);
+      if (/Count the halvings/.test(why)) near(wrong, (k - 1) * Math.LN2, 0.0051);
     }
+    // each slip gets its own note, also for 0.7 against 0.75
+    const note = (typed) => step.wrong.find(([v]) => Math.abs(typed - v) <= step.tolerance + 1e-12)?.[1];
+    for (const each of [0.7, 0.69, 0.693]) assert.match(note((k - 1) * each), /Count the halvings/);
+    assert.match(note(1 - p), /wrong answers together/);
   });
 });
 

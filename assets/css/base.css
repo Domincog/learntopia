@@ -170,6 +170,10 @@ span[class^='tc-'] { font-weight: 700; }
 
 .math-display { overflow-x: auto; overflow-y: hidden; padding: 0.3em 0; text-align: center; }
 .katex { font-size: 1.12em; }
+/* a formula with the bracket or full stop that touches it (see src/core/markdown.js) */
+.math-word { white-space: nowrap; }
+/* a little air above and below: two lines of fractions would otherwise touch. Ordinary lines have room for it already */
+.md .katex-html > .katex-base { margin-block: 0.08em; }
 .math-display .katex { font-size: 1.25em; }
 .math-error { color: var(--red-text); }
 

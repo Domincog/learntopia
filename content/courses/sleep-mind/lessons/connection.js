@@ -83,14 +83,16 @@ export default {
         Researchers pooled ${TIES.studies} studies that had followed about
         ${TIES.people.toLocaleString('en-US')} people for ${TIES.years} years on average.
 
-        Compared with people whose social ties were weak, those with
-        **strong ties** were how much more likely to be still alive at the
+        Compared with people whose social ties were weak, by how much did
+        **strong ties** raise the **odds** of being still alive at the
         end?
       `,
       min: 0, max: 100, step: 5, answer: TIES.survivalPct, tolerance: 10, unit: '%', start: 0,
       explain: `
-        About **${TIES.survivalPct}%** more likely: a difference of the same order as
-        well-known risks such as smoking.
+        By about **${TIES.survivalPct}%**. Odds sound bigger than chances, so picture 100
+        people, 50 with strong ties and 50 with weak ones, followed until
+        half of the 100 have died. Among the 50 still alive, there would
+        be about five more with strong ties than with weak ones.
 
         A caution: these studies watch people, they do not run experiments.
         Illness can itself cut a person off, and although the researchers
@@ -118,11 +120,12 @@ export default {
             who ${r.what} were about **${r.pct}% more likely** to die during the
             years of the study than otherwise similar people.
 
+            To work out "20% more than 600": 1% of 600 is 600 ÷ 100 = 6, so
+            20% is 20 × 6 = 120, and 600 + 120 = 720.
+
             Picture ${many} older adults ${r.other}, of whom **${base}** die
             during a study. **Among ${many} similar adults ${r.group}, about
-            how many deaths would this predict?** (For example, 20% more
-            than 50 would be 50 + 10 = 60.) The 10 is 20% of 50: 1% of 50
-            is 50 ÷ 100 = 0.5, and 20 × 0.5 = 10.
+            how many deaths would this predict?**
           `,
           answer: base + extra,
           unit: 'deaths',
@@ -192,12 +195,14 @@ export default {
         { text: 'How successful they had become in their careers', why: 'Fame and success at 50 did not predict health at 80. Close relationships did.' },
       ],
       explain: `
-        Their **relationships**. It was not the number of friends that
-        counted, nor being married, but having people one could rely on.
+        Of these four, their **relationships**. What counted was having
+        people one could rely on, not the number of friends. Habits
+        mattered too: not smoking and not drinking heavily also predicted
+        a healthy old age.
 
-        The usual cautions apply. The first volunteers were all men from
-        one American city, and a study that watches cannot prove what
-        causes what. But many other studies point the same way.
+        The usual cautions apply. These were all men from one American
+        city, and a study that watches cannot prove what causes what. But
+        many other studies point the same way.
       `,
     },
     {
@@ -408,8 +413,11 @@ export default {
       type: 'fill',
       title: 'What else helps, modestly',
       text: 'Many things are sold as the secret of wellbeing. **Complete the summary of what the evidence supports.**',
-      template: `People who spend at least [[20|*${NATURE.minutes}|600]] minutes a week in nature more often report good health: a finding that [[proves nature is the cause|*shows a link, not proof of cause]]. Trials of gratitude exercises, and of doing kind things for others, find a [[huge|*small]] lift in wellbeing for the person who does them.`,
+      template: `People who spend at least ${NATURE.minutes} minutes a week in nature more often report good health. That [[proves nature is the cause|*shows a link, not proof of cause]]: it may be that [[too few people were asked|*people in good health get out more|people in poor health get out more]]. Trials of gratitude exercises, and of doing kind things for others, find a [[huge|*small]] lift in wellbeing for the person who does them.`,
       explain: `
+        A survey cannot tell which came first, the hours outdoors or the
+        good health.
+
         Two hours a week outdoors, a sense of purpose, helping others,
         noticing what went well: each has some support, and none is a
         miracle. They share something with everything else in this

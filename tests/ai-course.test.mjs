@@ -1162,6 +1162,13 @@ test('teach before you ask, lesson 4: why one border fails, a worked count, laye
 
   teaches(L, 'teach-deeper-layers', 'edges-to-objects', [/Each layer works with what the layer before it produced/, /borders into regions/, /terms still cancel/, /shape it learns/]);
   assert.ok(at(L, 'watch-it-learn') < at(L, 'teach-deeper-layers'));
+  const plants = [...raw(L, 'teach-deeper-layers').text.matchAll(/A (struggling|thriving) plant, sunlight (\d+) and water (\d+): A gives (.+?) = (−?\d+) and B gives (.+?) = (−?\d+)\. The sum is \*\*4\*\*/g)];
+  assert.deepEqual(plants.map((p) => p[1]), ['struggling', 'thriving']);
+  for (const [, kind, sun, water, sumA, a, sumB, b] of plants) {
+    assert.deepEqual([sumA, sumB], [`${water} − ${sun} + 2`, `${sun} − ${water} + 2`]);
+    assert.deepEqual([num(a), num(b)], [water - sun + 2, sun - water + 2]);
+    assert.equal(num(a) > 0 && num(b) > 0, kind === 'thriving');
+  }
   assert.match(raw(L, 'one-or-many').text, /below 4 needs one horizontal border.*below 2 or above 8 needs two/);
   for (const item of raw(L, 'one-or-many').items) assert.ok(!/below (2|4)|above 8/.test(item.text), 'the worked line in the prompt is not one of the items');
 });

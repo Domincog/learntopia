@@ -114,7 +114,7 @@ export default {
       type: 'info',
       title: 'The Maghreb',
       text: `
-        Now the countries. Each has its **capital**, the seat of its
+        Now the countries. Most have their **capital**, the seat of the
         government, in brackets; a [red star]{.red} shows where the capital
         stands.
 

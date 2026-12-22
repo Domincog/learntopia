@@ -6,7 +6,7 @@
 // Country figures appear only in the ungraded opening guess and in a chart that names the countries and the year.
 import {
   cite, who, grouped, FACTS, donorChart,
-  ROOM_BUCKETS, ROOM_ITEMS, PLAN_FAULTS, PLANS, STEP_SIZES,
+  ROOM_BUCKETS, ROOM_ITEMS, PLAN_FAULTS, PLANS, EVENING_PLANS,
 } from '../helpers-forming.js';
 
 const GERMANY = FACTS.donorOptIn.find(([name]) => name === 'Germany')[1];
@@ -34,11 +34,11 @@ export default {
 
         Next door, in Austria, the rule was the other way round: a person was a donor unless they signed out.
 
-        **Out of every 100 people in Austria, how many do you think were on record as willing donors?** This is a guess.
+        **Out of every 100 people in Austria, how many do you think were counted as donors?** This is a guess.
       `,
       min: 0, max: 100, step: 5, start: 50, answer: 100, tolerance: 5,
       explain: `
-        Nearly all of them: **${AUSTRIA} in every 100** (${cite('johnson2003')}). The two countries are alike in many ways. The difference lay in what happened to a person who did nothing.
+        Nearly all of them were counted as donors: **${AUSTRIA} in every 100** (${cite('johnson2003')}). The two countries are alike in many ways. The difference lay in what happened to a person who did nothing.
       `,
     },
     {
@@ -48,7 +48,7 @@ export default {
       text: `
         The outcome a person gets by doing nothing is called the **default**. The chart shows the two kinds of rule in eleven European countries, with figures from around 2000 (the sign % reads "in every 100").
 
-        One caution comes from the researchers themselves. Being on a register is not the same as donating. They estimated that actual donations were about **${FACTS.donationGain}% higher** in the countries of the second group: a real difference, and far smaller than the gap between the bars.
+        Being counted as a donor is not the same as donating. The researchers themselves estimated that actual donations were only about **${FACTS.donationGain}% higher** in the second group. A later study of five countries that switched to the second kind of rule found no rise (${cite('dallacker2024')}). Some countries in the chart have since changed their rule.
       `,
       figure: donorChart(),
     },
@@ -80,11 +80,13 @@ export default {
       type: 'info',
       title: 'Why a default sticks',
       text: `
-        Researchers give three reasons why people stay with a default. It looks like the **recommended** choice. Changing it means **giving something up**. And staying takes **no effort**, while changing takes some.
+        Why do people stay with a default? Partly because it looks like the **recommended** choice, and partly because staying takes **no effort**.
 
-        The third reason has its own name. **Friction** is the effort that the first step of an action takes at the moment it has to be done: a form to find, a password to remember, a case to open. A default is the extreme case, where the first step is no step at all.
+        **Friction** is the effort that the first step of an action takes: a form to find, a password to remember, a case to open. With a default, the first step is no step at all.
 
-        ${who('madrian2001')} studied one large company in the United States that changed its pension plan. Before, new staff had to sign up to save. Afterwards they were enrolled unless they said no. The share of new staff who were saving rose by about **${FACTS.pensionRisePoints} in every 100**, to more than 8 in 10. But most stayed at the low saving rate the company had picked for them. The finding was repeated at other companies.
+        ${who('madrian2001')} studied one large company in the United States that began to enrol new staff in its pension plan unless they said no. The share who were saving rose by about **${FACTS.pensionRisePoints} in every 100**, to more than 8 in 10. But most stayed at the low saving rate the company had picked for them.
+
+        Other companies saw the same jump in joining, but the lasting gain in savings was small, partly because people changed jobs and took the money out (${cite('choi2024')}).
       `,
     },
     {
@@ -150,13 +152,13 @@ export default {
       type: 'info',
       title: 'How big are these effects, honestly?',
       text: `
-        Small changes to how a choice is set up, with every option left open, are called **nudges**. A review of more than ${FACTS.nudgeStudies} studies found a small to medium effect on average. Changing the set-up, defaults above all, did more than giving information or reminders (${cite('mertens2022')}).
+        Small changes to how a choice is set up, with every option left open, are called **nudges**. A review of more than ${FACTS.nudgeStudies} studies found a small to medium effect on average (${cite('mertens2022')}).
 
         Then came a correction. **Publication bias** means that a study which finds an effect is more likely to be published than one which finds nothing. So the published studies, taken together, overstate the truth.
 
-        A second team re-analysed the same studies with a correction for this (${cite('maier2022')}). Little evidence of any *average* effect was left. For information and reminders, the corrected data pointed to no average effect. For defaults, it left the question open. Results varied so much that some nudges may work well and others not at all.
+        A second team re-analysed the same studies with a correction for this (${cite('maier2022')}). Little evidence of any *average* effect was left, though some nudges may work well and others not at all.
 
-        So: defaults are the sturdiest, reminders and information the weakest, and the average nudge is smaller than its fame.
+        So: defaults, which change the set-up itself, hold up best, reminders and information worst, and the average nudge is smaller than its fame.
       `,
     },
     {
@@ -165,13 +167,13 @@ export default {
       text: `
         Thirty teams each test the same poster: "Take the stairs". In 27 tests, nothing changes, and those reports stay in a drawer. In 3 tests, more people take the stairs, perhaps by luck, and those 3 are published.
 
-        **What will a reader of the published studies conclude?**
+        **What will a reader of the published studies conclude, and will that be right?**
       `,
       columns: 1,
       options: [
-        { text: 'That the poster works, although the full set of 30 tests says it mostly does not', correct: true },
-        { text: 'That the poster works, and fairly so, since three studies agree', why: 'The three agree only because the 27 that disagree were never seen. Agreement among published studies is not the whole count.' },
-        { text: 'That the poster fails', why: 'The reader sees only the three successes. The failures are in the drawer.' },
+        { text: 'That the poster works, and wrongly: most of the tests found nothing', correct: true },
+        { text: 'That the poster works, and rightly: three studies agree', why: 'The three agree only because the 27 that disagree were never seen. Agreement among published studies is not the whole count.' },
+        { text: 'That the poster fails, and rightly: most of the tests found nothing', why: 'The reader sees only the three successes. The failures are in the drawer.' },
         { text: 'That nothing can be learned from studies at all', why: 'That goes too far. The cure is to count the unpublished results as well, which is what a correction for publication bias tries to do.' },
       ],
       hints: ['Which of the thirty results can the reader see?'],
@@ -188,7 +190,7 @@ export default {
 
         > **If** (or when) *this cue happens*, **then I will** *do this action*.
 
-        Compare "I want to drink more water" with "**When** I sit down to breakfast, **I will** drink the glass of water by my plate." The first is a wish. The second ties the action to a cue (lesson 3) in advance, so that nothing needs deciding when the moment comes.
+        Compare "I want to learn more Spanish" with "**When** I sit down on the bus, **I will** turn over three word cards." The first is a wish. The second ties the action to a cue (lesson 3) in advance, so that nothing needs deciding when the moment comes.
 
         A plan like this needs two things.
 
@@ -218,12 +220,13 @@ export default {
       type: 'info',
       title: 'What the evidence says',
       text: `
-        If-then plans have been tested many times.
+        If-then plans have been tested many times. A review of **${FACTS.ifThenStudies} studies** with more than ${grouped(FACTS.ifThenPeople)} people found that those who made an if-then plan reached their goal more often than those who only held the goal: a medium to large difference (${cite('gollwitzer2006')}).
 
-        - A review of **${FACTS.ifThenStudies} studies** with more than ${grouped(FACTS.ifThenPeople)} people found that those who made an if-then plan reached their goal more often than those who only held the goal: a medium to large difference (${cite('gollwitzer2006')}).
-        - One example: ${FACTS.milnePeople} students were put by chance into three groups. Reading about the benefits of exercise raised their *intention* to exercise, but not how much they said they did over the next two weeks. Adding a written plan of when and where raised that a great deal (${cite('milne2002')}).
+        But many of the studies were short and used students. A newer review of ${FACTS.ifThenLaterTests} tests, by the researchers who proposed the idea, found a smaller average effect and clear signs of publication bias. After a strict correction, a small effect was left (${cite('sheeran2024')}).
 
-        The limits: many of the studies were short and used students, exercise was often the person's own report, and the reviews come from the researchers who proposed the idea. Their latest, of ${FACTS.ifThenLaterTests} tests, found effects from small to fairly large, depending on what was measured (${cite('sheeran2024')}). Publication bias has not been ruled out.
+        And among ${FACTS.gymPlanners} gym members, those who planned the days and times of their visits went no more often than the rest (${cite('carrera2018')}).
+
+        So a plan like this costs little and may help a little.
       `,
     },
     {
@@ -266,12 +269,12 @@ export default {
       id: 'order-sizes',
       type: 'order',
       text: `
-        Here are four versions of the same intention. **Put them in order, from the easiest to start on to the hardest.**
+        Here are four ways Pavel could plan to draw this evening. Count what each one asks before he is drawing, and how much it asks after that. **Put them in order, from the easiest to start on to the hardest.**
       `,
-      items: STEP_SIZES,
+      items: EVENING_PLANS,
       labels: ['Easiest to start', 'Hardest to start'],
       explain: `
-        Each version asks for more before anything has happened. On a tired evening the first is still possible, and the last is the one that gets put off: an effort now for a benefit later (lesson 2).
+        The first three plans ask for the same small drawing. What grows is the friction in front of it. The last adds a big action to the most friction, and that is the plan that gets put off on a tired evening: an effort now for a benefit later (lesson 2).
       `,
     },
     {
@@ -311,10 +314,10 @@ export default {
   ],
   recap: [
     '**Friction** is the effort of an action\'s first step. A **default**, what happens if you do nothing, is the extreme case, and it sticks in whichever direction it points.',
-    'Registers of organ donors and pension enrolment show very large default effects. The effect on actual donations was real and much smaller.',
+    'Registers of organ donors and pension enrolment show very large default effects. Whether donor rules raise actual donations is much less certain.',
     'Take steps away from what you want more of, and add steps to what you want less of. Posters and promises change neither.',
     '**Publication bias** makes published results look stronger than the truth. After correcting for it, defaults hold up best, and reminders and information worst.',
-    'An **if-then plan** ties a small action to a cue you cannot miss, so that nothing has to be decided in the moment. The evidence is good but mostly short-term.',
+    'An **if-then plan** ties a small action to a cue you cannot miss, so that nothing has to be decided in the moment. On average it helps a little, less than the early studies suggested.',
   ],
   next: 'Next: the same tools in other hands. How apps and feeds are built so that carrying on takes no effort and stopping does.',
 };

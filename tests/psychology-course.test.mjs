@@ -544,8 +544,10 @@ test('development: generated steps', () => {
     const [child, alone] = grab(/(\w+) can (.*?) without help\./, text);
     const [helped] = grab(new RegExp(`without help\\. ${child} can (.*?)\\. ${child} cannot yet`), text);
     const [beyond] = grab(new RegExp(`${child} cannot yet (.*?), even with help`), text);
-    assert.equal(correctText(s), `To ${helped}`);
-    assert.deepEqual(s.options.map((o) => o.text).sort(), [`To ${alone}`, `To ${helped}`, `To ${beyond}`].sort());
+    // the right option names the helped task without the help, so it cannot be spotted by its wording
+    const task = helped.split(/ (?:with|while|when) /)[0];
+    assert.equal(correctText(s), `To ${task}`);
+    assert.deepEqual(s.options.map((o) => o.text).sort(), [`To ${alone}`, `To ${task}`, `To ${beyond}`].sort());
     assert.match(helped, /with|while|when/, 'the middle task is the one done with support');
   });
 
@@ -987,11 +989,16 @@ test('care: the standard note, no labelling of the learner, tone, replication st
   const text = (lesson, id) => { const s = fixed(lesson, id); return flat(`${s.text} ${s.explain} ${(s.options || []).map((o) => `${o.text} ${o.why || ''}`).join(' ')}`); };
   assert.match(text('conditioning', 'albert'), /\*\*1 participant\*\*, no control child/);
   assert.match(text('conditioning', 'albert'), /would not be allowed today/);
-  assert.match(text('social', 'stanford'), /coached/);
+  assert.match(correctText(fixed('social', 'stanford')), /no comparison group.*coached/);
+  assert.match(text('social', 'stanford'), /similar study in 2001 without coaching, the guards were reluctant/);
+  assert.match(text('social', 'dissonance'), /39 laboratories.*made no difference/);
+  assert.match(text('differences', 'teach-weigh'), /may help a little, or not at all.*almost no effect in the best-run studies/);
   assert.match(text('social', 'genovese'), /newspaper account was wrong/);
   assert.match(text('social', 'milgram-read'), /blindly obey any order.*worked worst/);
   assert.match(text('development', 'marshmallow'), /half as strong/);
-  assert.match(text('development', 'harlow'), /would not be approved today/);
+  assert.match(correctText(fixed('development', 'marshmallow')), /^Most of the link comes from other things/);   // background explained the link, not the waiting
+  assert.ok(!/waited mostly reflected/.test(text('development', 'marshmallow')));
+  assert.match(text('development', 'harlow'), /many scientists now consider such experiments unacceptable/);
   assert.match(text('development', 'attachment'), /not built to grade parents/);
   assert.match(text('development', 'attachment'), /health professional/);
   assert.match(flat(fixed('development', 'teach-stages').text), /typical ones\. Healthy children vary a great deal/);   // moved with the stages to the teaching screen that first gives ages
@@ -1168,7 +1175,7 @@ const SERVES = [
   ['thinking', 'teach-confirmation', 'bias-name', [/confirmation bias/, /fewer than about one person in ten/, /about three in four/]],
   ['thinking', 'teach-biases', 'bias-name', [/sunk-cost trap\*\* is new/]],
   ['thinking', 'teach-careful', 'careful', [/usually right/, /does not switch it off/, /Dunning-Kruger/, /no special blindness needed/]],
-  ['development', 'teach-stages', 'hook', [/object permanence/, /From about eight or nine months, babies search for it/]],
+  ['development', 'teach-stages', 'hook', [/object permanence/, /has to develop, and that takes most of a baby's first year/]],
   ['development', 'teach-stages', 'stages', [/four stages/]],
   ['development', 'teach-theory-of-mind', 'sally', [/false-belief task/, /Under about four, most children answer with what they themselves know to be true/, /theory of mind/]],
   ['development', 'teach-attachment', 'attachment', [/secure\*\* pattern/, /32 samples from 8 countries/, /more variation inside countries than between them/, /can change as circumstances change/, /links with adult life are modest/]],
@@ -1266,9 +1273,30 @@ test('teach before you ask: every item a generated or table-driven question can 
   t = shown('development', 'teach-stages', 'stage-pick');
   H.STAGES.forEach((st, i) => assert.ok(t.includes(`${i + 1}. **${st.name}** (${st.ages}): ${st.mark}.`), st.name));
   assert.ok(at('development', 'teach-stages') < at('development', 'stages'));
-  // lesson 7: all eight claims of the sorting question
-  t = shown('social', 'teach-solid', 'how-solid');
-  for (const x of H.SOCIAL_SOLID) assert.ok(x.short && t.includes(x.short), x.text);
+  // the baby and the cloth are met in the question, not on the screen before it
+  assert.ok(!/cloth/.test(t));
+  // lesson 7: all eight claims of the sorting question can be judged from an earlier step, and the screen just before
+  // it does not list them ready sorted
+  const GROUNDS = [
+    [/\(Asch\)/, 'teach-solid', /Asch's result has been repeated in more than a hundred studies/],
+    [/laboratory bystander effect/, 'genovese', /The laboratory effect is real/],
+    [/Contact between groups/, 'groups', /\*\*contact\*\* finding is the best supported/],
+    [/\(Tajfel\)/, 'teach-solid', /favouring of one's own group \(Tajfel\) also turns up time after time/],
+    [/Stanford prison/, 'stanford', /does not show that roles turn people into brutes unprompted/],
+    [/Thirty-eight witnesses/, 'genovese', /no group of 38 silent watchers/],
+    [/"implicit bias"/, 'teach-solid', /predict an individual's behaviour only weakly/],
+    [/"stereotype threat"/, 'teach-solid', /large pre-registered repeats have often found little or nothing/],
+  ];
+  assert.equal(H.SOCIAL_SOLID.length, GROUNDS.length);
+  for (const x of H.SOCIAL_SOLID) {
+    const found = GROUNDS.filter(([claim]) => claim.test(x.text));
+    assert.equal(found.length, 1, x.text);
+    const [, id, re] = found[0];
+    assert.ok(at('social', id) < at('social', 'how-solid'), `${id} comes before how-solid`);
+    const r = fixed('social', id);
+    assert.match(flat(`${r.text} ${r.explain || ''}`), re, x.text);
+  }
+  assert.ok(!/\| Well supported/.test(flat(fixed('social', 'teach-solid').text)));
   // lesson 8: the Big Five, and the people in the matching question are high on the trait named
   t = shown('differences', 'teach-big-five', 'big-five');
   for (const [name, what] of H.BIG_FIVE) assert.ok(t.includes(`| **${name}** | ${what} |`), name);

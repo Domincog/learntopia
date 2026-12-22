@@ -122,7 +122,7 @@ export default {
       type: 'info',
       title: 'Seven countries',
       text: `
-        Each country has its **capital**, the seat of its government, in
+        Most have their **capital**, the seat of the government, in
         brackets; a [red star]{.red} shows where the capital stands.
 
         **India** (New Delhi) is the great triangle that points into the
@@ -260,17 +260,23 @@ export default {
       type: 'fill',
       title: 'Who follows what?',
       text: `
-        Complete the summary of which faith most people follow in each
-        country.
+        You land in three capital cities of South Asia. Work out which
+        country each one is in, then choose the faith most people there
+        follow.
       `,
       template: `
-        In India and Nepal, most people are [[*Hindu|Muslim|Buddhist]].
+        **Dhaka**: most people in this country are [[Hindu|*Muslim|Buddhist]].
 
-        In Pakistan and Bangladesh, most people are [[Hindu|*Muslim|Buddhist]].
+        **Kathmandu**: most people in this country are [[*Hindu|Muslim|Buddhist]].
 
-        In Sri Lanka and Bhutan, most people are [[Hindu|Muslim|*Buddhist]].
+        **Thimphu**: most people in this country are [[Hindu|Muslim|*Buddhist]].
       `,
+      hints: ['Kathmandu is in the long country along the Himalaya, Thimphu in the small kingdom to the east of it, and Dhaka on the great delta.'],
       explain: `
+        **Kathmandu** is the capital of Nepal (mostly Hindu, like India),
+        **Dhaka** of Bangladesh (mostly Muslim, like Pakistan) and
+        **Thimphu** of Bhutan (mostly Buddhist, like Sri Lanka).
+
         India is about four-fifths Hindu, but it is so large that its Muslim
         minority, about 200 million people, is one of the three largest
         Muslim populations in the world.
@@ -315,7 +321,8 @@ export default {
         way, Muslims the other, and several hundred thousand, perhaps more
         than a million, were killed. Its marks are still on the map:
         **Kashmir**, in the far north, is claimed by both India and
-        Pakistan, and each controls a part of it (the dashed lines).
+        Pakistan. Each controls a part of it (the dashed lines), and China
+        holds another part.
       `,
     },
     {

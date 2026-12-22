@@ -39,7 +39,7 @@ const ASIAN_MEGACITIES = MEGACITIES.filter((c) => c.at[0] > 60);
 const OTHER_MEGACITIES = MEGACITIES.filter((c) => c.at[0] <= 60);
 const CITY_LABEL_POS = {
   Tokyo: 'right', Delhi: 'top', Shanghai: 'right', Jakarta: 'bottom', Dhaka: 'bottom', Karachi: 'left', Manila: 'right',
-  Cairo: 'bottom', Lagos: 'left', Kinshasa: 'right', Istanbul: 'left', Moscow: 'right', 'São Paulo': 'right', 'Buenos Aires': 'left', 'Mexico City': 'bottom', 'New York': 'right', 'Los Angeles': 'left',
+  Cairo: 'bottom', Lagos: 'left', Kinshasa: 'right', Istanbul: 'right', Moscow: 'right', 'São Paulo': 'right', 'Buenos Aires': 'left', 'Mexico City': 'bottom', 'New York': 'top', 'Los Angeles': 'left',
 };
 
 export default {
@@ -139,7 +139,7 @@ export default {
       explain: `
         Night lights show people **and** wealth. North Korea is dark because very little electric light is used there; the single bright point is the capital, Pyongyang.
 
-        For the same reason the picture of the whole Earth understates Africa and India, where many people still live with little electric light, and overstates rich countries. Evidence always needs a second look.
+        For the same reason the picture of the whole Earth understates Africa, where hundreds of millions of people still have no electricity, and overstates rich countries. Evidence always needs a second look.
       `,
     },
     {

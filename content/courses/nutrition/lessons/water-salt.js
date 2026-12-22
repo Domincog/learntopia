@@ -23,7 +23,7 @@ const LUIS_DAY = ['bread', 'ham', 'cheese', 'soup', 'pizza', 'crisps'];
 const saltItem = (id) => SALT_FOODS.find((f) => f.id === id);
 const LUIS_TOTAL = Math.round(LUIS_DAY.reduce((t, id) => t + saltItem(id).g, 0) * 10) / 10;
 
-const SODIUM_LABELS = [200, 400, 480, 600, 800, 920, 1200, 1600];
+const SODIUM_LABELS = [200, 400, 600, 800, 1000, 1200, 1400, 1600];
 const SODIUM_FOODS = ['a tin of soup', 'a burger', 'a ready meal', 'a packet of noodles', 'a deli sandwich', 'a slice of pizza', 'a pot of instant ramen'];
 
 export default {
@@ -47,10 +47,10 @@ export default {
       ],
       columns: 1,
       explain: `
-        Most likely the first. In 1945 a US nutrition board suggested about
-        2.5 litres of water a day for adults, and went on: *"Most of this
-        quantity is contained in prepared foods."* The second sentence was
-        forgotten.
+        Most likely the 1945 recommendation. A US nutrition board suggested
+        about 2.5 litres of water a day for adults, and went on: *"Most of
+        this quantity is contained in prepared foods."* The second sentence
+        was forgotten.
 
         A physiologist who went looking for the evidence behind "8 × 8" in
         2002 found none. The body's real water budget looks different.
@@ -105,8 +105,9 @@ export default {
       hints: ['Drinks supply the most, and the cells the least.'],
       explain: `
         Roughly **${litres(IN[0].mL)} L from drinks, ${litres(IN[1].mL)} L from
-        food and ${litres(IN[2].mL)} L made in the cells**. So about
-        two fifths of the day's water does not come out of a glass at all.
+        food and ${litres(IN[2].mL)} L made in the cells**. So food brings
+        roughly a quarter of the day's water, and about two fifths does not
+        come out of a glass at all.
       `,
     },
     {
@@ -156,7 +157,7 @@ export default {
       text: '**Which of these statements about water are true?**',
       options: [
         { text: 'Tea and coffee count towards fluid intake', correct: true },
-        { text: 'Food supplies about a fifth to a third of the water people take in', correct: true },
+        { text: 'Roughly a quarter of the water people take in comes inside their food', correct: true },
         { text: 'For most healthy adults, drinking when thirsty is enough', correct: true },
         { text: 'Only plain water hydrates', why: 'Milk, tea, coffee, soup and the water inside food all count. The kidneys do not check where water came from.' },
         { text: 'It is impossible to drink too much water', why: 'Drinking far more than the kidneys can pass out dilutes the blood. That is rare, but dangerous.' },
@@ -275,7 +276,7 @@ export default {
             [(mg * 2.5), 'That is the salt in milligrams. There are 1,000 mg in a gram.'],
             [mg / 2500, 'That divides by 2.5. The salt weighs more than its sodium: multiply.'],
           ],
-          hints: [`First turn milligrams into grams: ${mg} mg = ${mg / 1000} g of sodium.`, 'Then multiply by 2.5.'],
+          hints: [`First turn milligrams into grams: ${mg} mg = ${mg / 1000} g of sodium.`, 'Then multiply by 2.5: double it, and add half of it.'],
           explain: `${mg} mg = ${mg / 1000} g of sodium, and ${mg / 1000} × 2.5 = **${answer} g of salt**. The WHO's limit of ${SALT.whoMaxG} g of salt a day is the same as ${SALT.sodiumMaxG} g (2,000 mg) of sodium.`,
         };
       },
@@ -341,9 +342,10 @@ export default {
       solution: { picked: LUIS_DAY },
       explain: `
         **${LUIS_TOTAL} g** of salt, well past the ${SALT.whoMaxG} g line,
-        without a salt shaker in sight. None of these foods tastes
-        especially salty, which is the point: salt in bread, cheese and
-        sauces goes unnoticed.
+        without a salt shaker in sight. Taste is a poor guide: the crisps
+        taste salty and hold the least, ${saltItem('crisps').g} g, half as much as the two
+        slices of bread. Salt in bread, soup, cheese and sauces goes
+        unnoticed.
 
         This is why countries that have lowered salt intake did it mainly
         by getting manufacturers to put less in.
@@ -373,28 +375,28 @@ export default {
       type: 'choice',
       title: 'The counterweight',
       text: `
-        In 600 villages in China, 21,000 older people at high risk were
-        followed for five years. Half the villages were given a salt
-        substitute in which a quarter of the sodium chloride was replaced by
-        potassium chloride.
+        A shop sells a salt substitute in which a quarter of the sodium
+        chloride has been replaced by potassium chloride.
 
-        **What happened in the villages that used the substitute?**
+        **Why would using it in place of ordinary salt tend to lower blood
+        pressure?**
       `,
       options: [
-        { text: 'Fewer strokes and fewer deaths', correct: true },
-        { text: 'No difference at all', why: 'There was a clear difference: strokes fell by about 14% and deaths by about 12%.' },
-        { text: 'Blood pressure fell, but strokes did not', why: 'Both fell. Strokes were about 14% less common in the villages using the substitute.' },
-        { text: 'More heart problems from the potassium', why: 'No increase in harm from high potassium was seen in this trial, although people with kidney disease had been excluded.' },
+        { text: 'Less sodium comes in, and more of it is passed out', correct: true },
+        { text: 'It has no sodium, so no extra water is held in the blood', why: 'Three quarters of it is still sodium chloride. Even that smaller change made a difference in the trial.' },
+        { text: 'Potassium thins the blood, so it flows more easily', why: 'Potassium does not thin the blood. It helps the kidneys pass sodium out, and it relaxes vessel walls.' },
+        { text: 'Potassium holds water in the blood, just as sodium does', why: 'Holding more water in the blood would raise the pressure. Potassium works against sodium.' },
       ],
       columns: 1,
       explain: `
-        **About 14% fewer strokes and 12% fewer deaths** (the SSaSS trial,
-        2021). Less sodium and more potassium, with nothing else changed.
+        It works on both sides at once: **less sodium**, and more potassium,
+        which helps the kidneys pass sodium out. In the trial villages
+        strokes fell by about 14% and deaths by about 12%.
 
-        In 2025 the WHO suggested such substitutes for general household
-        use. One caution: people with kidney disease, or on certain
-        blood-pressure medicines, can be harmed by extra potassium and
-        should ask a doctor first.
+        In 2025 the WHO suggested that adults who use table salt switch to
+        such substitutes. The advice does not cover children or pregnant
+        women. Extra potassium can harm people with kidney disease, or on
+        certain blood-pressure medicines, so they should ask a doctor first.
       `,
     },
     {

@@ -188,7 +188,7 @@ export default {
         { text: 'No: the longer the text, the fewer keys there are to try', why: 'The number of keys does not depend on the length. It is 25 for one word and 25 for a whole page.' },
       ],
       explain: `
-        Shifts 1 to 25 are the only ones that change the text, however long it is.
+        Only 25 different shifts change the text, however long it is.
 
         A longer message even helps the attacker. With more letters to count,
         the letter standing in for E is easier to spot.

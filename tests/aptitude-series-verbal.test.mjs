@@ -298,22 +298,49 @@ test('verbal-tfc, analogies, syllogisms and deduction: structural & logical inva
   }
 });
 
+// Each of the eight regions of a three-circle diagram is occupied or empty.
+const worlds = Array.from({ length: 256 }, (_, bits) =>
+  Array.from({ length: 8 }, (_, i) => i).filter((i) => bits & (1 << i)));
+const holds = (world, statement) => {
+  const [, kind, first, neg, last] = /^(Some|All|No) ([ABC]) are (NOT )?([ABC])\.$/.exec(statement);
+  const has = (person, group) => !!(person & (1 << 'ABC'.indexOf(group)));
+  const members = world.filter((x) => has(x, first));
+  const match = (x) => has(x, last) !== Boolean(neg);
+  return kind === 'All' ? members.every(match) : kind === 'No' ? !members.some(match) : members.some(match);
+};
+
 test('test every syllogism against all possible memberships, including empty groups', () => {
-  // Each of the eight regions of a three-circle diagram is occupied or empty.
-  const worlds = Array.from({ length: 256 }, (_, bits) =>
-    Array.from({ length: 8 }, (_, i) => i).filter((i) => bits & (1 << i)));
-  const holds = (world, statement) => {
-    const [, kind, first, neg, last] = /^(Some|All|No) ([ABC]) are (NOT )?([ABC])\.$/.exec(statement);
-    const has = (person, group) => !!(person & (1 << 'ABC'.indexOf(group)));
-    const members = world.filter((x) => has(x, first));
-    const match = (x) => has(x, last) !== Boolean(neg);
-    return kind === 'All' ? members.every(match) : kind === 'No' ? !members.some(match) : members.some(match);
-  };
   for (const form of SYLLOGISMS) {
     const fits = worlds.filter((w) => holds(w, form.p1('A', 'B')) && holds(w, form.p2('B', 'C')));
     assert.ok(fits.length);
     assert.equal(fits.every((w) => holds(w, form.claim('A', 'C'))), form.valid, form.id);
   }
+});
+
+test('real-word syllogisms: every verdict checked against all possible memberships', () => {
+  const groups = [
+    'rainmakers|clouds|made of copper', 'roses|flowers|fade quickly', 'salmon|fish|live in oceans',
+    'squares|polygons|rectangles', 'penguins|birds|can fly', 'trains|planes|run on rails',
+    'mammals|whales|live on land', 'teachers|parents|tired',
+  ].map((g) => g.split('|'));
+  const verdicts = new Map();
+  eachVariant('syllogisms-venn', 'rev-work-syllogism', (s) => {
+    const [p1, p2, claim] = [...s.text.matchAll(/(?:\d\. \*\*|\*")([^*"]+)(?:\*\*|"\*)/g)].map((m) => m[1]);
+    const names = groups.find((g) => claim.includes(g[0]) && claim.includes(g[2]));
+    assert.ok(names, claim);
+    const symbolic = (sentence) => {
+      const [, kind, rest] = /^(All|Some|No) (.+)\.$/.exec(sentence);
+      const [first, last] = names.map((n, i) => [rest.indexOf(n), 'ABC'[i]]).filter(([at]) => at >= 0).sort((a, b) => a[0] - b[0]);
+      return `${kind} ${first[1]} are ${/\bnot\b/.test(rest) ? 'NOT ' : ''}${last[1]}.`;
+    };
+    const fits = worlds.filter((w) => holds(w, symbolic(p1)) && holds(w, symbolic(p2)));
+    assert.ok(fits.length);
+    const valid = fits.every((w) => holds(w, symbolic(claim)));
+    assert.equal(rightOpt(s).text.startsWith('Yes'), valid, claim);
+    verdicts.set(claim, valid);
+  }, 8);
+  assert.equal(verdicts.size, 8);
+  assert.equal([...verdicts.values()].filter(Boolean).length, 4);
 });
 
 test('a counterexample satisfies both premises and contradicts the claim', () => {

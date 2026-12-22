@@ -232,7 +232,7 @@ export default {
         const answer = roundTo(softmax(scores)[which], 1);
         const sumScores = scores[0] + scores[1] + scores[2];
         const slips = [
-          [roundTo(scores[which] / sumScores, 2), 'That divides the raw scores. Raise $e$ to each score first (the table does it for you), then take the share of the total.'],
+          [scores[which] / sumScores, 'That divides the raw scores. Raise $e$ to each score first (the table does it for you), then take the share of the total.'],
           [0.33, 'The three classes are not equally likely: their scores differ.'],
         ].filter(([v]) => Math.abs(v - answer) > 0.081);
         return {
@@ -462,8 +462,8 @@ export default {
           answer,
           tolerance: 0.05,
           wrong: [
+            [roundTo((k - 1) * Math.LN2, 2), `Count the halvings from 1, not from 0.5: 1 → 0.5 is the first of ${k}.`],
             [roundTo(1 - p, 2), 'That is the probability it gave to all the wrong answers together. The loss is minus the natural logarithm of the probability of the right one.'],
-            [roundTo((k - 1) * PER_HALVING, 1), `Count the halvings from 1, not from 0.5: 1 → 0.5 is the first of ${k}.`],
           ],
           hints: [
             'The loss is minus the natural logarithm of the probability assigned to the correct answer. A probability of 1 costs 0, and each halving adds the same amount.',

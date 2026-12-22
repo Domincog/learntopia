@@ -34,7 +34,8 @@ export const PEANUT = { doseMg: 2, reactPer100: 5, kernelMg: [500, 800], protein
 // Anaphylaxis (NHS, "Anaphylaxis"): symptoms "happen very quickly": swelling of the throat and tongue,
 // difficulty breathing, difficulty swallowing or a tight throat, wheezing, feeling faint or dizzy, fainting,
 // often a raised itchy rash. Use an adrenaline auto-injector if there is one and call the emergency number,
-// even if the person seems better. FDA: symptoms start "within minutes to a few hours".
+// even if the person seems better; the person lies down, or sits up if breathing is hard, and does not stand or
+// walk. FDA: symptoms start "within minutes to a few hours".
 export const ANAPHYLAXIS_SIGNS = [
   'swelling of the throat or tongue',
   'difficulty breathing, wheezing or noisy breathing',
@@ -91,14 +92,15 @@ export const DATE_WORDS = [
   { where: 'UK and EU', safety: '"use by"', quality: '"best before"', source: 'UK Food Standards Agency; Regulation (EU) No 1169/2011' },
   { where: 'Australia and New Zealand', safety: '"use by"', quality: '"best before"; bread may show "baked on"', source: 'Food Standards Australia New Zealand' },
   { where: 'Canada', safety: '"expiration date", on a few foods such as infant formula', quality: '"best before", required when the food keeps 90 days or less', source: 'Canadian Food Inspection Agency; Health Canada' },
-  { where: 'United States', safety: 'none in federal law, except "use by" on infant formula', quality: '"best if used by" is recommended; "sell by" is for the shop', source: 'USDA Food Safety and Inspection Service; FDA' },
+  { where: 'United States', safety: 'none in federal law, except "use by" on infant formula', quality: '"best if used by" is recommended; "sell by" is for the shop (California has banned it on food made since July 2026)', source: 'USDA Food Safety and Inspection Service; FDA; California AB 660 (2024), in force 1 July 2026' },
 ];
 
-// Food waste. UN Environment Programme, Food Waste Index Report 2024: 1.05 billion tonnes of food wasted in
-// 2022 in homes, food service and shops, 19% of the food available to consumers; households 631 million
-// tonnes, 60% of it. European Commission, "Market study on date marking and other information provided on food
+// Freezing up to the date: UK Food Standards Agency, "How to chill, freeze and defrost food safely": food can be
+// frozen up to its "use by" date, and is best defrosted in the fridge and eaten within 24 hours.
+
+// Food waste. European Commission, "Market study on date marking and other information provided on food
 // labels and food waste prevention", 2018: up to 10% of the food wasted each year in the EU is linked to date marking.
-export const WASTE = { billionTonnes: 1.05, year: 2022, householdShare: 60, shareOfFood: 19, euDateShare: 10, euStudyYear: 2018 };
+export const WASTE = { euDateShare: 10, euStudyYear: 2018 };
 
 /* --------------------------------------------------------------- the label */
 

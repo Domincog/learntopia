@@ -379,8 +379,8 @@ export default {
 
         Suppose A and B passed on their raw scores instead. A scores water − sunlight + 2. B scores sunlight − water + 2.
 
-        - Sunlight 3, water 6: A gives 6 − 3 + 2 = 5 and B gives 3 − 6 + 2 = −1. The sum is **4**.
-        - Sunlight 8, water 1: A gives 1 − 8 + 2 = −5 and B gives 8 − 1 + 2 = 9. The sum is **4**.
+        - A struggling plant, sunlight 3 and water 6: A gives 6 − 3 + 2 = 5 and B gives 3 − 6 + 2 = −1. The sum is **4**.
+        - A thriving plant, sunlight 6 and water 5: A gives 5 − 6 + 2 = 1 and B gives 6 − 5 + 2 = 3. The sum is **4**.
 
         For every plant the sunlight and water terms still cancel, leaving 4. The output can’t tell plants apart.
 

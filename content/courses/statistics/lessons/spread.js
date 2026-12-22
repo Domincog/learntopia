@@ -269,9 +269,9 @@ export default {
         Squaring makes the first parcel, five days from the mean, count most.
         The square root turns squared days back into days.
 
-        We divide by the number of values because we have them all. Estimating
-        the spread of a larger group from a sample takes a slightly different
-        divisor, which Statistical Inference covers.
+        We divide by 4 because these four parcels are the whole set. A sample
+        from a larger group takes a slightly different divisor, which
+        Statistical Inference covers.
       `,
       figure: {
         type: 'dot-plot', min: 0, max: 10, values: [1, 7, 7, 9], drag: false, layout: 'rows', show: ['mean', 'deviations', 'sd'],

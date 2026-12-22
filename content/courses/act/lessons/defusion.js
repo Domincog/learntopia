@@ -217,7 +217,7 @@ export default {
       text: `
         Stepping back is **not**:
 
-        - **arguing with the thought.** Checking a thought against the evidence is a legitimate method, and the heart of classic CBT. It is a different one.
+        - **arguing with the thought.** Checking a thought against the evidence is a legitimate method, and the heart of classic CBT. It is a different method.
         - **mocking yourself.** A silly voice is aimed at the words, never at the person having them.
         - **pretending the thought is false.** It may be true. Stepping back does not rule on that.
         - **a way to get rid of thoughts.** Used to make a thought go away, it has become avoidance again.

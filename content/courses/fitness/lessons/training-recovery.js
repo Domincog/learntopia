@@ -4,7 +4,9 @@
 // Sources: physiology textbooks for the stress–recovery–adaptation model and delayed-onset muscle soreness;
 // Cochrane 2011 (stretching and soreness); Dubois and Esculier, Br J Sports Med 2020 and current NHS advice
 // for sprains (they differ, and the lesson says so); IOC consensus statement 2023 on relative energy
-// deficiency in sport; NHS, American Heart Association and Red Cross for the warning signs.
+// deficiency in sport; Schoenfeld et al., J Sports Sci 2019 (weekly training frequency); Frandsen et al.,
+// Br J Sports Med 2025 (weekly jumps, single long runs and running injuries); NHS, American Heart
+// Association and Red Cross for the warning signs.
 import { PEOPLE, PAINS, PAIN_ANSWERS, RAMPS, DOMS } from '../helpers.js';
 import { recover } from '../../../../src/widgets/training-sim.js';
 
@@ -119,9 +121,9 @@ export default {
         third day ends at about ${w(SPACED.end)}. Each session lands while the body is
         still above its old level, so the gains stack up.
 
-        Once a week is too rare in this model: capacity ends at about
-        ${w(WEEKLY.end)}, because most of each gain has faded by the time the next
-        session comes.
+        Once a week ends lower in this model, at about ${w(WEEKLY.end)}. Real bodies are
+        more forgiving: in trials, the same amount of strength work built
+        about as much muscle in one weekly session as in several.
       `,
     },
     {
@@ -164,12 +166,12 @@ export default {
         **hard sessions need room.**
 
         - Too close together, and each session starts in the dip left by the last. Fatigue piles up.
-        - Too far apart, and each gain has faded before the next session comes.
+        - Too far apart, and part of each gain has faded before the next session comes.
 
-        That is why plans alternate hard days with easy ones, and why a
-        programme without rest days is a slower programme. A cool-down
-        after exercise is a pleasant way to wind down; studies do not show
-        that it prevents soreness or injury.
+        That is why plans alternate hard days with easy ones, and why
+        programmes include rest days. A cool-down after exercise is a
+        pleasant way to wind down; studies do not show that it prevents
+        soreness or injury.
       `,
       figure: { ...SIM, days: [1, 4, 7, 10, 13, 16, 19], static: true, alt: `A chart of physical capacity over three weeks with a hard session every third day. Each session lands near the top of the rebound from the one before, and capacity climbs in steps to about ${w(SPACED.end)}.` },
     },
@@ -207,12 +209,11 @@ export default {
         squats. The next morning your legs are stiff. The morning after
         that, stairs are a challenge.
 
-        This is **delayed-onset muscle soreness**. Its cause is microscopic
-        damage: tiny tears and disruption inside muscle fibres, followed
-        by inflammation (the swelling and tenderness of tissue that is
-        being repaired) and repair. It follows unfamiliar work, especially
-        when muscles lengthen under load: walking downhill, lowering a
-        weight.
+        This is **delayed-onset muscle soreness**. The usual explanation is microscopic damage inside muscle fibres, followed
+        by inflammation (swelling and tenderness) and repair. Chemicals
+        that make the muscle's nerves more sensitive seem to play a part
+        too. It follows unfamiliar work, especially when muscles lengthen
+        under load: walking downhill, lowering a weight.
 
         Lactic acid is the famous suspect, and it has an alibi. Read it
         off the next chart.
@@ -313,7 +314,7 @@ export default {
       type: 'info',
       title: 'Too much, too soon',
       text: `
-        Most training injuries are not accidents. They come from doing
+        Many training injuries are not accidents. They come from doing
         **too much, too soon**: the load rises faster than the body adapts.
         Tendons and bones adapt over months, not weeks.
 
@@ -351,7 +352,7 @@ export default {
         const pct = ((to - from) / from) * 100;
         return {
           text: `
-            Most training injuries are not accidents. They come from doing
+            Many training injuries are not accidents. They come from doing
             **too much, too soon**: the load rises faster than the body
             adapts.
 
@@ -366,7 +367,7 @@ export default {
           ].filter((x) => Math.abs(x[0] - pct) > 1.01),
           tolerance: 0.5,
           hints: [`The increase is $${b} - ${a} = ${b - a}$ ${unit}.`, `Divide by the old load: $${b - a} \\div ${a}$.`],
-          explain: `The increase is ${b} − ${a} = ${b - a} ${unit}. As a share of the old load: ${b - a} ÷ ${a} = ${(b - a) / a}, which is **${Math.round(pct)}%**. ${pct >= 50 ? 'A jump of this size is the classic route to an overuse injury.' : pct <= 10 ? 'A small step like this is how loads are usually built up.' : 'That is a sizeable step for one week.'} A popular rule says "never more than 10% a week"; a trial that tested it found no fewer injuries, so the number is not magic. What studies do agree on is that sudden large jumps go with more injuries, because tendons and bones adapt over months, not weeks.`,
+          explain: `The increase is ${b} − ${a} = ${b - a} ${unit}. As a share of the old load: ${b - a} ÷ ${a} = ${(b - a) / a}, which is **${Math.round(pct)}%**. ${pct >= 50 ? 'That is a big jump for one week.' : pct <= 10 ? 'A small step like this is how loads are usually built up.' : 'That is a sizeable step for one week.'} A popular rule says "never more than 10% a week"; a trial that tested it found no fewer injuries. In a 2025 study of 5,205 runners, the jump in the weekly total did not predict injuries either. What did was **a single run more than 10% longer than the longest of the past month**. That speaks for spreading extra distance over several outings.`,
         };
       },
     },
@@ -379,12 +380,11 @@ export default {
         it takes weight and looks the right shape. For decades the advice
         was "RICE": rest, ice, compression, elevation.
 
-        Sports-medicine advice has since moved. It is now to **protect**
-        the joint for the first few days and then to **load it gently**
-        and progressively, guided by pain. Ice may ease pain but has not
-        been shown to speed healing.
+        Two findings have since changed sports-medicine advice. Keeping a
+        joint still for long weakens the healing tissue. And ice may ease
+        pain, but it has not been shown to speed healing.
 
-        **Which part of RICE has changed most?**
+        **How has the advice changed?**
       `,
       options: [
         { text: 'Rest: protect it for the first days, then start gentle movement as pain allows', correct: true },
@@ -393,9 +393,10 @@ export default {
         { text: 'Nothing has changed', why: 'Sports-medicine advice has moved towards protection followed by early movement, though not every health service words it the same way.' },
       ],
       explain: `
-        Long immobility weakens the tissue, and early gentle loading helps
-        it heal. Even the doctor who coined RICE withdrew his support
-        for long rest and routine icing. Many health services still teach
+        The advice is now to **protect** the joint for the first few days
+        and then to **load it gently** and progressively, guided by pain.
+        Even the doctor who coined RICE withdrew his support for long rest
+        and routine icing. Many health services still teach
         RICE or a version of it, so advice differs, and the evidence on
         ice is thin either way.
 
@@ -456,9 +457,9 @@ export default {
   ],
   recap: [
     'Training is **stress → recovery → adaptation**. The session is the signal; the fitness is built afterwards, with sleep, food and time.',
-    'Hard sessions need room: too close together and each starts in the dip of the last, too far apart and the gain fades. Easy movement can be daily.',
-    `Next-day soreness comes from microscopic damage and repair, peaking after ${DOMS.peakHours[0]} to ${DOMS.peakHours[1]} hours. It is not caused by lactic acid, which is gone within the hour.`,
-    'Most injuries come from too much, too soon. Sharp, sudden, one-sided or joint pain means stop. Chest pain, collapse, confusion or sudden weakness means call the emergency number.',
+    'Hard sessions need room: too close together and each starts in the dip of the last, too far apart and part of the gain fades. Easy movement can be daily.',
+    `Next-day soreness follows unfamiliar work and peaks after ${DOMS.peakHours[0]} to ${DOMS.peakHours[1]} hours. It is not caused by lactic acid, which is gone within the hour.`,
+    'Many injuries come from too much, too soon, such as one outing far longer than usual. Sharp, sudden, one-sided or joint pain means stop. Chest pain, collapse, confusion or sudden weakness means call the emergency number.',
   ],
   next: 'Next: you now know what to do. Why is that the easy part, and what makes a routine survive a busy week?',
 };

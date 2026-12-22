@@ -178,7 +178,9 @@ export default {
 
         $45 \bmod 7 =$ [[3]]
 
-        Now add your two remainders. They make [[8]], and that number mod 7 is [[1]].
+        Now add your two remainders. They make [[8]].
+
+        That number mod 7 is [[1]].
       `,
       hints: [r`$8 \times 7 = 56$ and $6 \times 7 = 42$.`],
       explain: r`
