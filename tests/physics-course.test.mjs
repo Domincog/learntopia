@@ -291,6 +291,7 @@ test('lesson 1: a reversal separates average speed from signed average velocity'
     const avg = (end - x0) / time;
     assert.deepEqual(step.blanks.map((b) => b.numbers[0]), [dist / time, avg]);
     assert.ok(dist / time > Math.abs(avg));
+    assert.ok(Number.isInteger(dist / time) && Number.isInteger(avg), 'both averages come out whole');
     signs.add(Math.sign(avg));
   }
   assert.deepEqual(signs, new Set([-1, 0, 1]));
@@ -620,6 +621,8 @@ test('lesson 3: heavy and light fall with the same acceleration', () => {
     assert.ok(step.template.indexOf(nameH) < step.template.indexOf(nameL));
     const ratio = Number(grab(/pulled (\d+) times harder, but it is also (\d+) times harder/, step.explain)[0]);
     near(ratio, mH / mL, 1e-9);
+    const [w, m, w10, m10] = grab(/: ([\d.]+) ÷ ([\d.]+) is the same as (\d+) ÷ (\d+)\.$/, step.hints[2]).map(Number);
+    assert.deepEqual([w, m, w / m], [weights[1], Number(mL), w10 / m10], 'the last hint clears the decimal');
     near(Number(grab(/also (\d+) times harder/, step.explain)[0]), mH / mL, 1e-9);
   }
 });
@@ -1080,6 +1083,9 @@ test('lesson 6: force × time = change in momentum', () => {
     near(hard, (m * v) / 0.01);
     near(times, hard / F);
     assert.ok(step.explain.includes(`\\frac{${m * v}}{${t}} = ${step.answer}$ N`));
+    const [top, bottom, top10, bottom10] = grab(/: (.+?) ÷ ([\d.]+) is the same as (.+?) ÷ (\d+)\.$/, step.hints[2]).map((n) => Number(n.replace(/[^\d.]/g, '')));
+    assert.deepEqual([top, bottom], [m * v, t], 'the last hint starts from the division the learner has to do');
+    near(top10 / bottom10, F);
   }
 });
 
@@ -1173,8 +1179,8 @@ test('lesson 6: what is true of every collision, sticky or bouncy', () => {
 
 /** The teaching screens added when the course was revised to teach before it asks. */
 const TEACHING = {
-  'position-and-velocity': ['teach-position', 'example-negative', 'teach-speed', 'example-distance'],
-  acceleration: ['teach-faster', 'teach-vt-graph', 'example-v-at', 'example-fall-distance'],
+  'position-and-velocity': ['teach-position', 'example-negative', 'teach-speed', 'example-distance', 'teach-round-trip'],
+  acceleration: ['teach-faster', 'teach-vt-graph', 'teach-reversing', 'example-v-at', 'example-fall-distance'],
   'forces-newton': ['teach-net-force', 'example-friction', 'teach-weight'],
   projectiles: ['example-tower', 'teach-angles', 'example-up-and-over'],
   energy: ['teach-same-height', 'teach-kinetic', 'teach-total', 'teach-heat', 'teach-speed'],
@@ -1188,12 +1194,13 @@ const SERVES = [
   ['position-and-velocity', 'example-negative', 'match-target', ['**negative**', ':::example']],
   ['position-and-velocity', 'example-negative', 'moving-back', ['*end − start*', '$3 - 11 = -8$ m', '\\frac{-8}{4} = -2']],
   ['position-and-velocity', 'teach-speed', 'fastest-stage', ['**Speed**', '**steepness**', 'whichever way it', ':::example']],
-  ['position-and-velocity', 'example-distance', 'round-trip', ['displacement', 'Average speed', 'Average velocity', '40 m']],
+  ['position-and-velocity', 'teach-round-trip', 'round-trip', ['**Displacement**', '*end − start*', '**average speed**', '**average velocity**', '= 40$ m']],
   ['position-and-velocity', 'example-distance', 'speed-time-distance', ['Distance = speed × time', 'Time = distance ÷ speed', 'Speed = distance ÷ time', ':::example']],
   ['acceleration', 'teach-faster', 'gain', ['keeps getting faster', '**speed**']],
   ['acceleration', 'name-it', 'speed-up', ['**Acceleration**', '\\frac{\\text{change in velocity}}{\\text{time taken}}', '\\text{ m/s}^2', ':::example']],
   ['acceleration', 'teach-vt-graph', 'read-vt', ['**velocity**', '**acceleration**', '**climbing**', '**falling**', 'negative acceleration', ':::example']],
-  ['acceleration', 'teach-vt-graph', 'flat-line', ['**flat**', 'steady speed', 'at rest only if the line sits at 0', 'farther from zero', 'moving backwards']],
+  ['acceleration', 'teach-vt-graph', 'flat-line', ['**flat**', 'steady speed', 'at rest only if the line sits at 0', 'closer to zero', '**slows down**']],
+  ['acceleration', 'teach-reversing', 'flat-line', ['**below** zero', '$-9 - (-3) = -6$', '**farther from zero**', '**speeds up**', 'moving backwards', 'distance from the zero line']],
   ['acceleration', 'example-v-at', 'v-equals-at', ['v = a \\times t', '**Speed reached:**', '**Time needed:**', '**Acceleration:**', ':::example']],
   ['acceleration', 'free-fall', 'fall-speed', ['10 m/s every second', 'v = g \\times t']],
   ['acceleration', 'example-fall-distance', 'how-far', ['**average**', 'half the final', 'average speed × time', ':::example']],
@@ -1221,7 +1228,7 @@ const SERVES = [
   ['momentum', 'teach-conserved', 'sticky-speed', ['combined mass', '$6 + 4 = 10$ kg', '\\frac{30}{10} = 3', ':::example']],
   ['momentum', 'teach-conserved', 'two-moving', ['counting left as negative', '30 - 20 = 10', 'combined mass']],
   ['momentum', 'teach-sticky-bouncy', 'always-true', ['**Sticky:**', '**Perfectly bouncy:**', 'deforming and warming the carts', 'the total momentum does not change', 'the other gains']],
-  ['momentum', 'spread-the-stop', 'stop-force', ['Average net force × time = change in momentum', ':::example', '\\frac{12}{0.1} = 120']],
+  ['momentum', 'spread-the-stop', 'stop-force', ['Average net force × time = change in momentum', ':::example', '\\frac{12}{0.1} = 120', '$12 ÷ 0.5$ is the same as $120 ÷ 5 = 24$']],
 ];
 
 test('teach before you ask: shape of every lesson', () => {
@@ -1352,6 +1359,8 @@ test('teach before you ask: worked examples use numbers their practice step cann
   never('position-and-velocity', 'moving-back', (s, text) => /\*\*3 m\*\* mark/.test(text) || s.answer === -2 && /\*\*11 m\*\*/.test(text));
   never('position-and-velocity', 'fastest-stage', (s) => s.figures[0].velocities.length === 2);
   never('position-and-velocity', 'speed-time-distance', (s, text) => /\*\*7 m\/s\*\*/.test(text) || s.answer === 7);
+  never('position-and-velocity', 'round-trip', (s, text) => /starts at the \*\*0 m\*\*/.test(text));
+  never('acceleration', 'flat-line', (s) => s.figures[0].points.some((p) => [3, 9].includes(Math.abs(p.v))));
   never('acceleration', 'read-vt', (s) => s.figures[0].duration === 6 || !Number.isInteger(s.answer));
   never('acceleration', 'v-equals-at', (s, text) => /\$6 \\text\{ m\/s\}\^2\$/.test(text) || (s.unit === 'm/s²' && (s.answer === 6 || s.answer === 2.5)));
   never('acceleration', 'how-far', (s, text) => /\*\*[25] s\*\*/.test(text));

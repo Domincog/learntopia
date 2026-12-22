@@ -113,8 +113,6 @@ export default {
 
         And $\frac{3}{4} - \frac{1}{6} = \frac{9}{12} - \frac{2}{12} = \frac{7}{12}$.
         :::
-
-        A calculator is fine for the multiplying. Choosing what to multiply is the skill.
       `,
       figure: {
         type: 'fraction-bar',

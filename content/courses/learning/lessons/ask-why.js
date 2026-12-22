@@ -1,5 +1,4 @@
 // How to Learn Anything · Lesson 5 · Ask Why
-import { r } from '../../../kit.js';
 
 // One line, so it can be dropped into the indented step texts below.
 const PASSAGE = '> First the container is filled, though not to the top. Then comes a wait, which ends with a click or a whistle. What was dry goes in next, usually wrapped in something that holds it together. Now timing matters: too short and the result is weak, too long and it turns bitter. Some people add a splash of white at the end. Others think that ruins it.';
@@ -180,8 +179,8 @@ export default {
             move: 'Ask where the carbon in a growing tree comes from',
           },
           {
-            fact: r`the rule $2^2 \times 2^3 = 2^5$: when you multiply powers of the same base, the exponents add`,
-            move: r`Write both powers as groups of twos and count them`,
+            fact: 'that yeast makes bread dough rise by giving off gas',
+            move: 'Ask what made the small holes in a slice of bread',
           },
         ]);
         return {
@@ -194,7 +193,7 @@ export default {
           ],
         };
       },
-      explain: 'A useful link gives you another route back to the fact. Ask whether you have seen an example, know a related word or can show why the rule works.',
+      explain: 'A useful link gives you another route back to the fact. Ask whether you have seen an example, know a related word or can say why it happens.',
     },
     {
       id: 'teach-expect',
@@ -216,14 +215,14 @@ export default {
     {
       id: 'teach',
       type: 'choice',
-      text: 'In the passage experiment, which difference between the groups did the researchers deliberately create?',
+      text: 'Priya has 20 minutes to study a chapter and nobody to teach. **Which start copies what helped readers in the experiment?**',
       options: [
-        { text: 'What students expected to do afterwards', correct: true },
-        { text: 'The time they could spend reading the passage', why: 'Both groups had the same study time.' },
-        { text: 'Which questions were on the final test', why: 'Both groups took the same test.' },
-        { text: 'The chance to explain to another student', why: 'Neither group actually taught a lesson.' },
+        { text: 'Read it as if she must explain it to a friend tomorrow', correct: true },
+        { text: 'Read it as if she will be tested on it tomorrow', why: 'That is what the other group expected. They remembered less of the passage.' },
+        { text: 'Ask a friend to explain the chapter to her first', why: 'Nobody explained anything in the experiment. What differed was what the readers expected to do.' },
+        { text: 'Give herself twice as long to read it', why: 'Both groups had the same study time.' },
       ],
-      explain: 'One group expected to teach. They later recalled more of the passage. Preparing to teach may change how a reader organises the ideas, but the result alone cannot tell us what every reader did.',
+      explain: 'The group that expected to teach remembered more, even though nobody taught in the end. While she reads, Priya can ask what she would say first and what her friend might ask. The experiment does not show exactly why expecting to teach helped.',
     },
     {
       id: 'truths',

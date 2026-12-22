@@ -239,6 +239,8 @@ test('lesson 4: distance under straight-line speed graphs', () => {
     const area = fig.fns.reduce((total, piece) => total + integral(fn(piece.expr), piece.from, piece.to), 0);
     near(step.answer, area, 1e-6);
     assert.ok(Number.isInteger(step.answer));
+    const slips = step.wrong.map(([value]) => value);
+    assert.equal(new Set([...slips, step.answer]).size, slips.length + 1, 'every slip has its own value and note');
     const end = Math.max(...fig.fns.map((piece) => piece.to));
     assert.ok(fig.x[1] > end && fig.fns.every((piece) => fn(piece.expr)(piece.from) <= fig.y[1]), 'graph fits the window');
   }
@@ -479,16 +481,17 @@ test('lesson 6: the generated "best value" really is the maximiser of the stated
 });
 
 test('lesson 6: the pen, by sliding and by calculation', () => {
-  // the hook: both pens use up the fence, and the square holds more
+  // the hook: both pens use up the fence, and the wider one holds more
   const hook = fixed('optimization', 'hook');
   const fenceLength = Number(/\*\*(\d+) metres\*\* of fence/.exec(hook.text)[1]);
   const pens = hook.options.map((o) => /(\d+) m by (\d+) m/.exec(o.text)).filter(Boolean).map((m) => [Number(m[1]), Number(m[2])]);
   assert.equal(pens.length, 2);
   for (const [a, b] of pens) assert.equal(2 * (a + b), fenceLength);
-  const [thin, square] = pens.map(([a, b]) => a * b);
-  assert.ok(square > thin);
-  assert.match(correctTexts(hook)[0], /square pen/);
-  assert.match(hook.explain, new RegExp(`= ${square}\\$ square metres`));
+  const [thin, wider] = pens.map(([a, b]) => a * b);
+  assert.ok(wider > thin);
+  assert.ok(wider < 25, 'the best pen is left to find');
+  assert.match(correctTexts(hook)[0], /wider pen/);
+  assert.match(hook.explain, new RegExp(`= ${wider}\\$ square metres`));
   assert.match(hook.explain, new RegExp(`only ${thin} square metres`));
 
   // the slider: width + length is half the fence, and one width is best
@@ -729,13 +732,13 @@ test('lesson 7: the generated slope of e^x equals the height that is quoted', ()
 test('lesson 7: compound interest closes in on e, and e^(kx) has slope k times its height', () => {
   const interest = fixed('own-slope', 'interest');
   assert.equal(compound(0.5, 2), 2.25);
-  assert.match(interest.text, /1\.5 \\times 1\.5 = £2\.25/);
-  const quarters = compound(0.25, 4);
-  assert.ok(Math.abs(quarters - interest.answer) <= interest.tolerance);
-  assert.equal(quarters.toFixed(2), String(interest.answer));
-  assert.deepEqual(interest.wrong.map(([value]) => value), [compound(1, 1), compound(0.5, 2), 1.25 * 4]);
-  for (const [value] of interest.wrong) assert.ok(Math.abs(value - quarters) > 10 * interest.tolerance);
-  near(1.5625 ** 2, quarters, 1e-12);                              // the hint's shortcut
+  assert.equal(interest.answer, compound(0.5, 2));                 // exact: nothing to round
+  assert.match(interest.text, /two halves/);
+  assert.deepEqual(interest.wrong.map(([value]) => value), [compound(1, 1), compound(0.5, 1), 1.5 * 2]);
+  for (const [value] of interest.wrong) assert.notEqual(value, interest.answer);
+  assert.ok(interest.explain.includes('1.5 \\times 1.5 = 2.25'));
+  assert.ok(interest.explain.includes('1.25^4 \\approx 2.44'));
+  assert.equal(compound(0.25, 4).toFixed(2), '2.44');
 
   // the table of (1 + 1/n)^n, recomputed one payment at a time
   const limit = fixed('own-slope', 'limit');

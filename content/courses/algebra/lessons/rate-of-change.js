@@ -234,9 +234,13 @@ export default {
         alt: 'A number line from -12 to 6, with every whole number marked.',
       },
       template: r`
-        $3 - 7 =$ [[-4]] $\qquad -5 + 2 =$ [[-3]]
+        $\mathord{3 - 7} =$ [[-4]]
 
-        $4 \times (-3) =$ [[-12]] $\qquad -10 \div 5 =$ [[-2]]
+        $\mathord{-5 + 2} =$ [[-3]]
+
+        $\mathord{4 \times (-3)} =$ [[-12]]
+
+        $\mathord{-10 \div 5} =$ [[-2]]
       `,
       hints: [
         r`$3 - 7{:}$ start at 3 and go 7 steps to the left. Three of them reach 0. Where do the other four end?`,

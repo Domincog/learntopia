@@ -282,7 +282,8 @@ export default {
             It is then flipped ${more} more times and, just as you would
             expect, half of those are heads: ${more / 2}.
 
-            **What share of all ${commas(total)} flips are heads?** Give a percentage.
+            **What share of all ${commas(total)} flips are heads?** Give the exact
+            percentage, without rounding.
           `,
           answer,
           unit: '%',

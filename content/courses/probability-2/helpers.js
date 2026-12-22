@@ -104,5 +104,5 @@ export const probFeedback = (answer) => (v) => {
 };
 
 /** The standard wording for how to type a probability. Steps that use it set `tolerance: PROB_TOL`. */
-export const PROB_HOW = 'Give a fraction, or a decimal rounded to 3 decimal places.';
+export const PROB_HOW = 'Give a fraction (no need to simplify it), or a decimal rounded to 3 decimal places.';
 export const PROB_TOL = 0.0006;

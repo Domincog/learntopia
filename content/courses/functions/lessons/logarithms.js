@@ -135,9 +135,9 @@ export default {
       type: 'fill',
       title: 'Each undoes the other',
       text: r`
-        Start with any real number $x$. Raising 2 to that power and then taking
-        $\log_2$ gives back $x$. Try this in both orders, using a positive input
-        whenever you start with the logarithm.
+        Raise 2 to a power, then take $\log_2$ of the result, and you are back at the number you started with. The other order works too: take the logarithm of a positive number, then raise the base to that power.
+
+        **What comes out of each line?**
       `,
       figure: UNDO,
       template: r`
@@ -410,19 +410,19 @@ export default {
 
             take $\log_{10}$ of both sides. The power rule brings $x$ down: $\;x \cdot \log_{10} 2 = \log_{10} ${texCommas(target)}$.
 
-            Use $\log_{10} 2 \approx 0.301$. **What is $x$, to one decimal place?**
+            Use $\log_{10} 2 \approx 0.301$. Rounding it to 0.3 is good enough here. **What is $x$, to the nearest whole number?**
           `,
           answer: x,
-          tolerance: 0.05,
-          display: num(x, 1),
+          tolerance: 0.5,
+          display: num(x, 0),
           prefix: '$x \\approx$',
           wrong: [[k * 0.301, r`You multiplied by 0.301. The equation says $x \times 0.301 = ${k}$, so **divide**: $x = ${k} \div 0.301$.`]],
           hints: [
             r`$\log_{10} ${texCommas(target)} = ${k}$, because $10^{${k}} = ${texCommas(target)}$.`,
-            r`So $x \times 0.301 = ${k}$. Divide ${k} by 0.301.`,
+            r`So $x \times 0.301 = ${k}$. Divide ${k} by 0.3: that is the same as $${10 * k} \div 3$.`,
           ],
           explain: r`
-            $x = ${k} \div 0.301 \approx ${num(k / 0.301, 1)}$.
+            $x = ${k} \div 0.301 \approx ${num(k / 0.301, 1)}$, so **${num(x, 0)}** to the nearest whole number. With 0.3 the sum is $${10 * k} \div 3 ${k % 3 === 0 ? '=' : '\\approx'} ${num(10 * k / 3, 1)}$, which leads to the same whole number.
 
             It fits: $2^{${lo}} = ${texCommas(2 ** lo)}$ is below ${commas(target)} and $2^{${lo + 1}} = ${texCommas(2 ** (lo + 1))}$ is above it. Any equation with the unknown in the exponent can be solved this way.
           `,

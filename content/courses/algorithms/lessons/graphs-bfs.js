@@ -309,8 +309,6 @@ export default {
       ],
       explain: `
         Take from the front and add to the back. Marking nodes as soon as they join prevents duplicates. Each reachable node enters the queue once. An island with no connection to the start will never enter it.
-
-        With a list of neighbours for each node, we look at each reachable edge from both ends. Count the reachable nodes plus their edges to estimate the work.
       `,
     },
     {
@@ -319,20 +317,21 @@ export default {
       review: true,
       title: 'What BFS does not know',
       text: `
-        Two ways to drive from town A to town B. BFS counts **edges**, so it picks the single long road.
+        Two ways to drive from town A to town B.
 
-        **Which way is actually shorter in kilometres?**
+        **Which way does breadth-first search (BFS) pick, and which way is shorter in kilometres?**
       `,
       figure: roadsFigure(),
       options: [
-        { text: 'The single road: 1 edge, 12 km', why: 'It has the fewest edges. But 12 km is more than 3 + 4 = 7 km.' },
-        { text: 'Through C: 2 edges, 7 km', correct: true },
-        { text: 'Both are the same length', why: 'Add up the distances: 12 km one way, 3 + 4 = 7 km the other.' },
+        { text: 'BFS picks the single road, but the way through C is shorter', correct: true },
+        { text: 'BFS picks the single road, and it is also the shorter way', why: 'BFS does pick it: one edge against two. But 12 km is more than 3 + 4 = 7 km.' },
+        { text: 'BFS picks the way through C, and it is also the shorter way', why: 'It is shorter: 3 + 4 = 7 km against 12 km. But it has two edges, and BFS picks the route with the fewest edges.' },
+        { text: 'BFS picks the way through C, but the single road is shorter', why: 'Count the edges, then add the kilometres. The single road has 1 edge and 12 km. The way through C has 2 edges and 7 km.' },
       ],
       explain: `
         12 km against 3 + 4 = 7 km: the way through C is shorter, although it has more edges.
 
-        BFS would still pick the single road, because it counts one edge against two and knows nothing about kilometres.
+        BFS picks the single road, because it counts one edge against two and knows nothing about kilometres.
       `,
     },
     {

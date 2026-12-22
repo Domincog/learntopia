@@ -273,6 +273,8 @@ export default {
       text: `
         Two dice again. **Tap every outcome in which at least one die shows a
         5 or a 6**: the blue one, the orange one, or both.
+
+        You can also drag across cells to mark several at once.
       `,
       widget: { type: 'dice-grid', show: 'pair', counter: 'Selected' },
       check: (s) => {
@@ -490,10 +492,14 @@ export default {
       type: 'fill',
       stretch: true,
       title: "De Méré's other bet",
-      text: `
+      text: r`
         De Méré had a second bet: roll **two dice 24 times**, and win if a
-        **double six** turns up at least once. By the gamblers' rule of thumb
-        of his day it should have been just as good as the first bet. Check it.
+        **double six** turns up at least once.
+
+        The shortcut of adding up the chances makes the two bets look equally
+        good: $24 \times \frac{1}{36} = \frac{2}{3}$, just like
+        $4 \times \frac{1}{6} = \frac{2}{3}$ for the first bet. Are they?
+        Work it out properly.
       `,
       template: r`
         On one roll of two dice, $P(\text{double six}) = \frac{1}{36}$, so $P(\text{no double six}) =$ [[35/36;0.972;0.9722;0.97]].

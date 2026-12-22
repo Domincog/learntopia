@@ -202,11 +202,14 @@ export default {
       text: `
         Nadia is three times as old as Ben. In 6 years she will be twice as old as him. How old is Ben today?
 
-        Use Ben’s age **today** as one part. Nadia’s age is three parts. The gap is two parts and stays that size because both people gain six years.
+        Call Ben’s age today **one part**. Both people gain six years, so **the gap never changes**.
 
-        In six years Nadia will be twice Ben’s age. That means she will be older than Ben by exactly his age at that time. The gap is still two parts, so **Ben will be two parts old**.
+        | | Ben | Nadia | Gap |
+        |---|---|---|---|
+        | Today | 1 part | 3 parts | 2 parts |
+        | In 6 years | 2 parts | 4 parts | 2 parts |
 
-        He grew from one part to two in six years. One part is **6 years**. Check both statements. Today they are 6 and 18. In six years they will be 12 and 24.
+        Two and four is the only pair where Nadia is twice Ben’s age and the gap is still two parts. Ben went from one part to two in 6 years, so **one part is 6 years**. Today they are 6 and 18. In six years they will be 12 and 24.
 
         What if the question gives the **sum** of their ages in six years? Both gain 6, so take 12 off the future sum to get today’s total.
       `,
@@ -299,7 +302,9 @@ export default {
         - With **200 USD** you can buy 200 lots of 0.80 EUR. Multiply to get **160 EUR**. For a mental shortcut, 0.80 is four fifths. One fifth of 200 is 40 and four fifths is 160.
         - To buy **160 EUR**, count how many lots of 0.80 you need. Divide **160 ÷ 0.80**. If 160 is four fifths, one fifth is 40 and the whole is **200 USD**.
 
-        Check the units. A dollar buys less than one euro here, so you should see a smaller number in euros. At **1 EUR = 1.25 USD**, moving from euros to dollars still gives a larger number, this time by multiplying.
+        Check the units. A dollar buys less than one euro here, so expect fewer euros.
+
+        Other rates turn into fractions too. **1.20 is six fifths, 1.25 is five quarters and 1.50 is three halves.** At **1 EUR = 1.25 USD**, 50 USD is five quarters. One quarter is 10, so the whole, four quarters, is **40 EUR**.
       `,
     },
     {
@@ -307,11 +312,11 @@ export default {
       type: 'choice',
       gen: (rng) => {
         const cases = [
-          { base: 'USD', quote: 'EUR', rate: '0.80', from: 'EUR', to: 'USD', amt: 160, op: 'Divide by 0.80 (you should get MORE than 160 USD)', wrongOp: 'Multiply by 0.80 (you would get FEWER than 160 USD)', more: true },
-          { base: 'USD', quote: 'EUR', rate: '0.80', from: 'USD', to: 'EUR', amt: 200, op: 'Multiply by 0.80 (you should get FEWER than 200 EUR)', wrongOp: 'Divide by 0.80 (you would get MORE than 200 EUR)', more: false },
-          { base: 'GBP', quote: 'USD', rate: '1.25', from: 'USD', to: 'GBP', amt: 250, op: 'Divide by 1.25 (you should get FEWER than 250 GBP)', wrongOp: 'Multiply by 1.25 (you would get MORE than 250 GBP)', more: false },
-          { base: 'GBP', quote: 'USD', rate: '1.25', from: 'GBP', to: 'USD', amt: 120, op: 'Multiply by 1.25 (you should get MORE than 120 USD)', wrongOp: 'Divide by 1.25 (you would get FEWER than 120 USD)', more: true },
-          { base: 'EUR', quote: 'CAD', rate: '1.50', from: 'CAD', to: 'EUR', amt: 300, op: 'Divide by 1.50 (you should get FEWER than 300 EUR)', wrongOp: 'Multiply by 1.50 (you would get MORE than 300 EUR)', more: false },
+          { base: 'USD', quote: 'EUR', rate: '0.80', from: 'EUR', to: 'USD', amt: 160, op: 'Divide by 0.80, giving more than 160 USD', wrongOp: 'Multiply by 0.80, giving fewer than 160 USD', more: true },
+          { base: 'USD', quote: 'EUR', rate: '0.80', from: 'USD', to: 'EUR', amt: 200, op: 'Multiply by 0.80, giving fewer than 200 EUR', wrongOp: 'Divide by 0.80, giving more than 200 EUR', more: false },
+          { base: 'GBP', quote: 'USD', rate: '1.25', from: 'USD', to: 'GBP', amt: 250, op: 'Divide by 1.25, giving fewer than 250 GBP', wrongOp: 'Multiply by 1.25, giving more than 250 GBP', more: false },
+          { base: 'GBP', quote: 'USD', rate: '1.25', from: 'GBP', to: 'USD', amt: 120, op: 'Multiply by 1.25, giving more than 120 USD', wrongOp: 'Divide by 1.25, giving fewer than 120 USD', more: true },
+          { base: 'EUR', quote: 'CAD', rate: '1.50', from: 'CAD', to: 'EUR', amt: 300, op: 'Divide by 1.50, giving fewer than 300 EUR', wrongOp: 'Multiply by 1.50, giving more than 300 EUR', more: false },
         ];
         const c = rng.pick(cases);
         return {
@@ -411,10 +416,11 @@ export default {
           text: `A venue sells **${n} tickets** in total: Standard tickets at **\\$${pStd}** and Priority tickets at **\\$${pVip}**. Total ticket sales are **\\$${fmt(rev)}**. How many **Priority** tickets were sold?`,
           options: opts,
           hints: [
+            `Try one of the middle choices. Work out the total sales and see whether they are too high or too low. Each extra Priority ticket adds \\$${extra}.`,
             `Shortcut: if ALL ${n} tickets were Standard (\\$${pStd}), total sales would be \\$${n * pStd}.`,
             `Actual sales are \\$${rev - n * pStd} higher, and each Priority ticket adds \\$${extra} more than a Standard ticket. Divide ${rev - n * pStd} by ${extra}!`,
           ],
-          explain: `If all ${n} tickets were Standard, sales would be **\\$${n * pStd}**. The actual total is **\\$${rev - n * pStd}** higher, and each Priority ticket adds **\\$${extra}**. So there are **${rev - n * pStd} ÷ ${extra} = ${vip} Priority tickets** (and ${std} Standard).`,
+          explain: `If all ${n} tickets were Standard, sales would be **\\$${n * pStd}**. The actual total is **\\$${rev - n * pStd}** higher, and each Priority ticket adds **\\$${extra}**. So there are **${rev - n * pStd} ÷ ${extra} = ${vip} Priority tickets** (and ${std} Standard). Check: ${vip} × \\$${pVip} + ${std} × \\$${pStd} = \\$${fmt(rev)}.`,
         };
       },
     },
@@ -429,7 +435,7 @@ export default {
     '**Sum-and-Difference:** remove the extra gap from the total, halve what remains for the smaller item, then add the gap back.',
     '**Working backwards:** undo operations in **reverse order** (undo the last change first!).',
     '**Age puzzles:** both people age together, so the **difference** between their ages never changes, while their **sum** grows by 2 years every calendar year.',
-    '**Currency rates:** check the result using the price of one unit. The rates 0.80, 1.25 and 1.50 are 4/5, 5/4 and 3/2.',
+    '**Currency rates:** check the result using the price of one unit. The rates 0.80, 1.20, 1.25 and 1.50 are 4/5, 6/5, 5/4 and 3/2.',
   ],
   next: 'Next: reading real numerical-reasoning tables and charts without falling for unit traps, percentage-point traps, or misleading axes.',
 };

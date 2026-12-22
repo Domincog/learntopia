@@ -167,8 +167,7 @@ export default {
       type: 'numeric',
       review: true,
       gen: (rng) => {
-        const n = rng.int(5, 8);
-        const k = rng.pick([2, 3]);
+        const [n, k] = rng.pick([[5, 2], [5, 3], [6, 2], [6, 3], [7, 3]]);
         const rest = n - k;
         const answer = n ** rest;
         const placed = k === 2 ? 'The queens in rows 1 and 2 are down, and they attack each other.' : 'The queens in rows 1, 2 and 3 are down, and two of them attack each other.';

@@ -105,7 +105,9 @@ export default {
       explain: r`
         $4 \times 3 \times 2 \times 1 = 24$ orders, and $24 \div 2 = 12$ round trips.
 
-        For at least three towns, with roads of equal length in either direction, start with one less than the number of towns, multiply all the way down to 1, then halve. For 6 towns that is $5 \times 4 \times 3 \times 2 \times 1 = 120$ orders, so 60 round trips.
+        For at least three towns, with roads of equal length in either direction, start with one less than the number of towns, multiply all the way down to 1, then halve.
+
+        A shortcut for four towns or more: the × 2 and the halving cancel out, so you can stop after × 3. Here that is $4 \times 3 = 12$.
       `,
     },
     {
@@ -153,7 +155,7 @@ export default {
         | 15 | ${group(tourCount(15))} |
         | 20 | ${group(tourCount(20))} |
 
-        A computer checks **a billion round trips every second**. For 15 towns it needs ${group(tourCount(15))} ÷ 1,000,000,000 seconds: about ${Math.round(secondsFor(15))} seconds. A year has about ${Math.round(SECONDS_PER_YEAR / 1e6)} million seconds.
+        A computer checks **a billion round trips every second**. For 15 towns it needs ${group(tourCount(15))} ÷ 1,000,000,000 seconds: about ${Math.round(secondsFor(15))} seconds. A year has about ${Math.round(SECONDS_PER_YEAR / 1e6)} million seconds. Dividing by a billion takes off the last three groups of digits.
 
         About how long does the computer need to try them all for **20 towns**?
       `,
@@ -163,6 +165,7 @@ export default {
         { text: 'About 2 years', correct: true },
         { text: 'About 2,000 years', why: 'Not quite that bad yet. But 25 towns would take millions of years.' },
       ],
+      hints: [`${group(tourCount(20))} without its last three groups is ${group(Math.floor(secondsFor(20)))}: about ${Math.round(secondsFor(20) / 1e6)} million seconds. How many years of ${Math.round(SECONDS_PER_YEAR / 1e6)} million seconds is that?`],
       explain: `
         ${group(tourCount(20))} trips at a billion a second take about ${group(Math.round(secondsFor(20) / 1e6))} million seconds: nearly **two years**. For 25 towns it would be about ${Math.round(secondsFor(25) / SECONDS_PER_YEAR / 1e6)} million years.
 
@@ -219,12 +222,14 @@ export default {
       type: 'info',
       title: 'What counts as a quick check?',
       text: `
-        Use **yes-or-no questions**. Can a van make the round within a given limit? The input includes the road costs, the towns and the limit.
+        Stay with **yes-or-no questions**: can a van make the round within a given limit?
 
-        - **P** means we can decide the answer in **polynomial time**. For an input of length n, a fixed power of n, times a constant, bounds the work. Even n³ can be slow.
-        - **NP** means every yes has evidence of at most polynomial length that we can check in polynomial time. No false yes can pass. A list of stops is evidence for a short enough round.
+        A method runs in **polynomial time** if its number of steps never exceeds a fixed power of the input length n, such as n² or n³, times a constant. Trying every round trip is not like that: the count outgrows every fixed power.
 
-        NP stands for “nondeterministic polynomial time”. Everything in P is also in NP. A checker could solve the question itself. **P versus NP** asks whether every problem in NP is in P. The question is open.
+        - **P**: questions that some method can always **decide** in polynomial time. To decide is to answer yes or no correctly, whatever the input.
+        - **NP**: questions where every yes has short evidence that can be checked in polynomial time. For the van, the evidence is a list of stops. A false yes never passes the check.
+
+        NP stands for “nondeterministic polynomial time”. Everything in P is also in NP: the checker can simply work out the answer itself. **P versus NP** asks whether everything in NP is also in P. Nobody knows.
       `,
     },
     {
@@ -234,9 +239,11 @@ export default {
       text: `
         Two vans can each carry 9 kg. Three parcels weigh 6 kg each. The total is 18 kg, exactly the combined capacity. Yet **no packing fits**. Each van can take only one parcel.
 
-        If someone gives us a packing, we can check each parcel and each load. For graph colouring, we can check the supplied colours at the ends of every edge.
+        **Graph colouring** is another puzzle of this kind: give every node of a graph one of three colours so that linked nodes always differ.
 
-        The general questions are different. Does *any* packing fit? Can *any* assignment of three colours keep linked nodes different? Like the round trip with a limit, both are in NP. No polynomial-time decision method is known for these general problems.
+        If someone hands us a packing or a colouring, checking it is quick. Add up each load, or compare the colours at the two ends of every edge.
+
+        Deciding whether *any* packing or *any* colouring exists is a different question. Like the round trip with a limit, both are in NP. No polynomial-time decision method is known for these general problems.
       `,
     },
     {

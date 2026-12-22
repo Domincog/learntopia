@@ -162,11 +162,6 @@ export default {
         $6 - 18 = -12$ m/s. Divide by 6 s to get $a = -2 \text{ m/s}^2$.
         The line gets closer to zero, so the object **slows down**.
         :::
-
-        Now imagine a cart reversing. Its velocity goes from −2 to −6 m/s
-        in 2 s. The change is $-6 - (-2) = -4$ m/s. The acceleration is
-        again −2 m/s². This time the line gets **farther from zero**.
-        The cart speeds up from 2 to 6 m/s while moving backwards.
       `,
       figure: {
         type: 'ramp-roll', scene: 'none', static: true, a: -2, v0: 18, duration: 6, length: 80, vMax: 20,
@@ -208,6 +203,31 @@ export default {
           ],
           explain: r`The velocity changes by $${v1} - ${v0} = ${v1 - v0}$ m/s in ${T} s, so $a = \frac{${v1 - v0}}{${T}} = ${a} \text{ m/s}^2$.${slowing ? ' The velocity falls towards zero, so the vehicle slows down.' : ''}`,
         };
+      },
+    },
+    {
+      id: 'teach-reversing',
+      type: 'info',
+      title: 'Speeding up backwards',
+      text: r`
+        This cart is reversing. Its velocity is negative, so its line lies
+        **below** zero.
+
+        :::example
+        The velocity goes from −3 m/s to −9 m/s in 3 s.
+
+        - Change in velocity: $-9 - (-3) = -6$ m/s. The line goes *down* by 6.
+        - Acceleration: $\frac{-6}{3} = -2 \text{ m/s}^2$.
+        :::
+
+        The line gets **farther from zero**, so the cart **speeds up**, from
+        3 to 9 m/s, while moving backwards. For speed, look only at the
+        distance from the zero line.
+      `,
+      figure: {
+        type: 'ramp-roll', scene: 'none', static: true, a: -2, v0: -3, duration: 3, vMin: -12, vMax: 0, vStep: 3,
+        points: [{ t: 0, v: -3 }, { t: 3, v: -9 }],
+        alt: 'A velocity–time graph below zero: a straight line from −3 metres per second at 0 seconds down to −9 metres per second at 3 seconds.',
       },
     },
     {

@@ -428,7 +428,7 @@ export default {
 
             $$ y = \frac{${top}}{x + ${a}} $$
 
-            at the point where $x = ${p}$.
+            at the point where $x = ${p}$. A fraction or a decimal is fine.
           `,
           answer: slope,
           wrong: [

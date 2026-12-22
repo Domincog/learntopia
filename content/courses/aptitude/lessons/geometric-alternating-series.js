@@ -114,7 +114,7 @@ export default {
           const terms = Array.from({ length: 5 }, (_, i) => start * rMult ** i);
           const ans = start * rMult ** 5;
           return {
-            text: `Continue with a fixed ratio or a fixed adjustment after doubling.\n\n${seqText([...terms, null])}`,
+            text: `What comes next? Either each term is multiplied or divided by the same number, or each term is doubled and then the same small number is added or subtracted.\n\n${seqText([...terms, null])}`,
             answer: ans,
             wrong: cleanWrong(ans, [
               [terms[4] + (terms[4] - terms[3]), `The gaps are multiplying, not staying constant! Each term is **× ${rMult}** the term before it.`],
@@ -130,7 +130,7 @@ export default {
           const end = rng.pick([5, 6, 7, 8, 9, 10, 12, 15]);
           const terms = [end * 16, end * 8, end * 4, end * 2];
           return {
-            text: `Continue with a fixed ratio or a fixed adjustment after doubling.\n\n${seqText([...terms, null])}`,
+            text: `What comes next? Either each term is multiplied or divided by the same number, or each term is doubled and then the same small number is added or subtracted.\n\n${seqText([...terms, null])}`,
             answer: end,
             wrong: cleanWrong(end, [
               [terms[3] - (terms[2] - terms[3]), 'Each step cuts the number in *half* (÷ 2), rather than subtracting a fixed amount.'],
@@ -153,7 +153,7 @@ export default {
         const ans = isPlus ? terms[4] * 2 + k : terms[4] * 2 - k;
         const ruleTxt = isPlus ? `× 2, then + ${k}` : `× 2, then − ${k}`;
         return {
-          text: `Continue with a fixed ratio or a fixed adjustment after doubling.\n\n${seqText([...terms, null])}`,
+          text: `What comes next? Either each term is multiplied or divided by the same number, or each term is doubled and then the same small number is added or subtracted.\n\n${seqText([...terms, null])}`,
           answer: ans,
           wrong: cleanWrong(ans, [
             [terms[4] * 2, `That just doubles ${terms[4]}. Remember the constant adjustment (${isPlus ? `+ ${k}` : `− ${k}`})!`],
@@ -172,9 +172,9 @@ export default {
       type: 'info',
       title: 'Squares and cubes to recognise on sight',
       text: r`
-        A raised little 2 (**squared**) means a counting number $n$ ($1, 2, 3\dots$) multiplied by itself ($4^2 = 4 \times 4 = 16$). A raised little 3 (**cubed**) means multiplied by itself three times ($3^3 = 3 \times 3 \times 3 = 27$).
+        A raised little 2 (**squared**) means two copies of the number multiplied together: $4^2 = 4 \times 4 = 16$. A raised little 3 (**cubed**) means three copies: $3^3 = 3 \times 3 \times 3 = 27$.
 
-        Cognitive tests constantly hide **squares** and **cubes**—often shifted by **+1** or **−1**! Keep these two short lists in mind:
+        Cognitive tests constantly hide **squares** and **cubes**—often shifted by **+1** or **−1**! Keep these two short lists in mind. Here $n$ stands for any counting number.
 
         - **Squares ($n^2$):** **1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144**
         - **Cubes ($n^3$):** **1, 8, 27, 64, 125, 216**

@@ -4,13 +4,13 @@ import { rightTriangleFigure } from '../helpers.js';
 
 const TRIPLES = [
   [3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17],
-  [12, 16, 20], [7, 24, 25], [10, 24, 26], [20, 21, 29], [15, 20, 25],
+  [12, 16, 20], [15, 20, 25],
 ];
 // [foot, reach, ladder] in metres: Pythagorean triples scaled down
-const LADDERS = [[0.7, 2.4, 2.5], [2.5, 6, 6.5], [1.5, 3.6, 3.9], [1, 2.4, 2.6], [0.9, 4, 4.1], [2, 4.8, 5.2], [1.4, 4.8, 5]];
-// [name, width, height] in cm
-const SCREENS = [['phone', 7, 15], ['tablet', 24, 16], ['laptop', 31, 19], ['monitor', 53, 30], ['television', 110, 62]];
-const RIGHT_SETS = [[3, 4, 5], [5, 12, 13], [6, 8, 10], [8, 15, 17], [7, 24, 25], [9, 12, 15], [20, 21, 29]];
+const LADDERS = [[1.5, 2, 2.5], [2.5, 6, 6.5], [0.9, 4, 4.1], [1.1, 6, 6.1], [1.6, 3, 3.4]];
+// [name, width, height] in cm: every diagonal is a whole number
+const SCREENS = [['A phone screen', 8, 15], ['An e-reader screen', 9, 12], ['A tablet screen', 20, 15], ['An old television screen', 80, 60], ['A projector screen', 160, 120]];
+const RIGHT_SETS = [[3, 4, 5], [5, 12, 13], [6, 8, 10], [8, 15, 17], [9, 12, 15]];
 const NOT_RIGHT_SETS = [[4, 5, 6], [5, 6, 8], [2, 3, 4], [6, 7, 9], [8, 9, 12], [5, 10, 12], [7, 10, 12], [4, 6, 7]];
 
 const WALK = {
@@ -59,7 +59,7 @@ function screenFigure(name, w, h) {
   const y0 = 96 - ph / 2;
   return {
     type: 'svg', viewBox: '0 0 360 212', maxWidth: 380,
-    alt: `A ${name} screen ${w} cm wide and ${h} cm tall, with a dashed diagonal marked with a question mark.`,
+    alt: `${name} ${w} cm wide and ${h} cm tall, with a dashed diagonal marked with a question mark.`,
     content:
       `<rect class="fill-blue-soft stroke-ink" stroke-width="3" x="${x0}" y="${y0}" width="${pw}" height="${ph}" rx="8"/>` +
       `<path class="stroke-ink fill-none" stroke-width="2.5" stroke-dasharray="7 6" stroke-linecap="round" d="M${x0 + 4} ${y0 + ph - 4} L${x0 + pw - 4} ${y0 + 4}"/>` +
@@ -185,13 +185,8 @@ export default {
       type: 'interact',
       title: 'Two ways to fill one square',
       text: r`
-        Four copies of a right-angled triangle sit in a square frame.
-        Each edge of the tilted gap is a hypotenuse of length $c$.
-
-        Why is that gap a square? Where two triangles touch, their sharp
-        angles add to $90^\circ$. The rest of the straight angle is another
-        $90^\circ$, the corner of the gap. So all four corners are right
-        angles and the gap has area $c^2$.
+        Four copies of a right-angled triangle sit in a square frame. The tilted gap in the middle is a square too.
+        Each of its sides is a hypotenuse of length $c$, so its area is $c^2$.
 
         **Drag the slider** to slide three of the triangles, and watch the uncovered part.
       `,
@@ -207,6 +202,9 @@ export default {
         Before, it was one square: $c^2$. Afterwards, it is two squares: $a^2$ and $b^2$.
 
         $$a^2 + b^2 = c^2$$
+
+        How do we know the tilted gap was a true square? Its four sides are all $c$. Where two triangles touch,
+        their two sharp angles add up to $90^\circ$, which leaves $90^\circ$ of the straight line for the corner of the gap.
       `,
     },
     {
@@ -216,7 +214,7 @@ export default {
       text: 'Four identical right triangles sit inside a square frame without overlapping. You rearrange them inside the frame. Which change would **alter the total area left uncovered**?',
       options: [
         { text: 'Two triangles now overlap along a strip.', correct: true },
-        { text: 'The two new squares differ in size.', why: 'The calculation compares their combined area. One gap may be much larger than the other.' },
+        { text: 'The gap splits into two gaps of different sizes.', why: 'What counts is their combined area. One gap may be much larger than the other.' },
         { text: 'A triangle turns to face the other way.', why: 'Turning a piece leaves its area unchanged.' },
         { text: 'The total perimeter of the gaps changes.', why: 'The perimeter counts edges. The area counts the surface left uncovered. Cutting a square in half can change the total perimeter without changing the area.' },
       ],
@@ -353,8 +351,7 @@ export default {
             text: `
               Screen sizes are measured along the **diagonal**.
 
-              A ${name} screen is ${w} cm wide and ${h} cm tall. How long is its diagonal?
-              Give your answer to 1 decimal place. (This square root is not a whole number: use a calculator.)
+              ${name} is ${w} cm wide and ${h} cm tall. How long is its diagonal?
             `,
             figure: screenFigure(name, w, h),
             answer,
@@ -364,9 +361,9 @@ export default {
               : Math.abs(v - (w * w + h * h)) < 0.5 ? 'That is the diagonal squared. Take the square root.' : null),
             hints: [
               'The width, the height and the diagonal make a right-angled triangle. Which one is the hypotenuse?',
-              `$${w}^2 + ${h}^2 = ${w * w + h * h}$. Use a calculator for the square root.`,
+              `$${w}^2 + ${h}^2 = ${w * w + h * h}$. Which number, squared, makes ${w * w + h * h}?`,
             ],
-            explain: `The diagonal is the hypotenuse: $\\sqrt{${w}^2 + ${h}^2} = \\sqrt{${w * w + h * h}} \\approx ${num(answer)}$ cm. (The sign $\\approx$ means "is about".)`,
+            explain: `The diagonal is the hypotenuse: $\\sqrt{${w}^2 + ${h}^2} = \\sqrt{${w * w + h * h}} = ${num(answer)}$ cm.`,
           };
         }
         const [foot, reach, ladder] = rng.pick(LADDERS);
@@ -375,7 +372,7 @@ export default {
           text: `
             A ladder ${ladder} m long leans against a wall. Its foot is ${foot} m from the wall.
 
-            **How high up the wall does it reach?** (A calculator helps with the squares.)
+            **How high up the wall does it reach?** (To save you the multiplying: ${ladder}² = ${num(ladder * ladder)} and ${foot}² = ${num(foot * foot)}.)
           `,
           figure: ladderFigure(foot, reach, ladder),
           answer: reach,
@@ -423,9 +420,9 @@ export default {
             : `Check it: ${a}² + ${b}² = ${a * a + b * b}, but ${c}² = ${c * c}. Not equal, so no right angle.`,
         });
         const story = rng.pick([
-          'A carpenter measures the three sides of six triangular frames.',
-          'Six triangles are described only by the lengths of their sides.',
-          'A surveyor writes down the side lengths of six triangular plots.',
+          'A carpenter measures the three sides of four triangular frames.',
+          'Four triangles are described only by the lengths of their sides.',
+          'A surveyor writes down the side lengths of four triangular plots.',
         ]);
         return {
           text: `${story} **Which have a right angle?**`,
@@ -433,7 +430,7 @@ export default {
             'In a right triangle, which side faces the right angle?',
             'Square the two shorter lengths and add. Compare that sum with the square of the longest length.',
           ],
-          items: [...rng.sample(RIGHT_SETS, 3).map((set) => item(set, 0)), ...rng.sample(NOT_RIGHT_SETS, 3).map((set) => item(set, 1))],
+          items: [...rng.sample(RIGHT_SETS, 2).map((set) => item(set, 0)), ...rng.sample(NOT_RIGHT_SETS, 2).map((set) => item(set, 1))],
         };
       },
       buckets: ['Has a right angle', 'No right angle'],

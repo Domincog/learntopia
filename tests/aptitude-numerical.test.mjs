@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { normalizeLesson, resolveStep } from '../src/player/normalize.js';
 import { makeRng } from '../src/core/rng.js';
 import { bridgePlan, rectPlan, percentPlan } from '../src/widgets/mental-split.js';
+import { simplestRatio } from '../src/widgets/ratio-tape.js';
 
 const SEEDS = 200;
 const LESSONS = [
@@ -138,13 +139,17 @@ test('mental-multiply-divide: products, divisions and divisibility re-derived', 
     assert.equal(s.answer, m[2] === '×' ? a * b : a / b);
     wrongAreWrong(s);
   });
+  const shortcuts = new Set();
   eachVariant('mental-multiply-divide', 'rev-halve-double', (s) => {
-    const m = /\*\*(\d+) ([×÷]) (\d+)\*\*/.exec(s.text);
+    const m = /\*\*(\d+) × (\d+)\*\*/.exec(s.text);
     assert.ok(m);
-    const a = Number(m[1]); const b = Number(m[3]);
-    assert.equal(s.answer, m[2] === '×' ? a * b : a / b);
+    const a = Number(m[1]); const b = Number(m[2]);
+    assert.equal(s.answer, a * b);
+    assert.ok(b === 4 || b === 25 || (b % 10 === 5 && b > 5 && a % 2 === 0), 'one of the three shortcuts just taught');
+    shortcuts.add(b === 4 || b === 25 ? b : 'pair');
     wrongAreWrong(s);
   });
+  assert.equal(shortcuts.size, 3, '×4, ×25 and halve-and-double all appear');
   eachVariant('mental-multiply-divide', 'rev-split-mult', (s) => {
     const m = /\*\*(\d+) × (\d+)\*\*/.exec(s.text);
     assert.ok(m);
@@ -262,8 +267,8 @@ test('fast-fractions-percents: benchmarks, building blocks, swap, change and und
     wrongAreWrong(s);
   });
   eachVariant('fast-fractions-percents', 'stretch-successive', (s) => {
-    const m = /(rises|falls) by \*\*(\d+)%\*\* in Year 1, and (?:rises|falls) again by \*\*(\d+)%\*\*/.exec(s.text);
-    const sign = m[1] === 'rises' ? 1 : -1;
+    const m = /sales (rise|fall) by \*\*(\d+)%\*\* in Year 1, and \1 again by \*\*(\d+)%\*\*/.exec(s.text);
+    const sign = m[1] === 'rise' ? 1 : -1;
     const end = 100 * (1 + sign * Number(m[2]) / 100) * (1 + sign * Number(m[3]) / 100);
     near(s.answer, Math.abs(end - 100));
     wrongAreWrong(s);
@@ -303,6 +308,7 @@ test('ratios-proportions: sharing, one-side, unitary and inverse re-derived', ()
   eachVariant('ratios-proportions', 'rev-inverse-calc', (s) => {
     const [w1, t1, w2] = bolds(s.text).map((x) => nums(x)[0]);
     near(s.answer, (w1 * t1) / w2);
+    assert.ok(!['6 8 4', '5 12 6', '6 10 5'].includes([w1, t1, w2].join(' ')), 'not a job already worked through in the lesson');
     wrongAreWrong(s);
   });
   eachVariant('ratios-proportions', 'stretch-three-part-ratio', (s) => {
@@ -313,6 +319,11 @@ test('ratios-proportions: sharing, one-side, unitary and inverse re-derived', ()
     near(s.answer, (Math.max(...arr) - Math.min(...arr)) * one);
     wrongAreWrong(s);
   });
+  // every setting of the bar that is really 3 : 2 counts, and nothing else does
+  const bar = lessons['ratios-proportions'].steps.find((s) => s.id === 'interact-ratio-bar');
+  for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) {
+    assert.equal(bar.check({ parts: [a, b], simplest: simplestRatio([a, b]) }) === true, a * 2 === b * 3, `${a} : ${b}`);
+  }
 });
 
 /* ---- Lesson 6: rates-averages-mixtures ---- */
@@ -354,6 +365,11 @@ test('rates-averages-mixtures: speed, relative speed, averages and work rates re
     const [a, b] = bolds(s.text).flatMap(nums);
     assert.notEqual(a, b, 'distinct work times');
     near(s.answer, (a * b) / (a + b));
+    assert.ok(!(a === 3 && b === 6), 'not the example already worked through in the lesson');
+    // the suggested number of parts is the smallest that works, so every division is small
+    const parts = Number(/\*\*(\d+) equal parts\*\*/.exec(s.explain)[1]);
+    assert.ok(parts % a === 0 && parts % b === 0 && parts <= 30, `job of ${parts} parts`);
+    near(s.answer, parts / (parts / a + parts / b));
     wrongAreWrong(s);
   });
   eachVariant('rates-averages-mixtures', 'stretch-weighted-avg', (s) => {

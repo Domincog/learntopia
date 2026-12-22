@@ -1,6 +1,6 @@
 // Number Sense · Lesson 8 · Up and Down by Per Cent
 import { r, num } from '../../../kit.js';
-import { n, nt, exact, hundredSquare, percentLine, multiplier } from '../helpers-percent.js';
+import { n, nt, exact, percentByHand, percentHint, hundredSquare, percentLine, multiplier } from '../helpers-percent.js';
 
 /** "10% of the old price is 72 ÷ 9 = 8, so 100% is 80": finding the old amount by hand from what is left. */
 function backByHand(old, percent) {
@@ -8,8 +8,21 @@ function backByHand(old, percent) {
   const next = exact(old * (now / 100));
   if (now === 50) return `${n(next)} is 50% of the old price, a half, so the old price is 2 × ${n(next)} = ${n(old)}`;
   if (now === 25) return `${n(next)} is 25% of the old price, a quarter, so the old price is 4 × ${n(next)} = ${n(old)}`;
+  if (now === 150) return `${n(next)} is 150% of the old price, three halves, so one half is ${n(next)} ÷ 3 = ${n(old / 2)}, and the old price is 2 × ${n(old / 2)} = ${n(old)}`;
   if (now % 10 === 0) return `${n(next)} is ${now}% of the old price, so 10% of the old price is ${n(next)} ÷ ${now / 10} = ${n(old / 10)}, and 100% is ${n(old)}`;
   return `${n(next)} is ${now}% of the old price, so 25% of the old price is ${n(next)} ÷ ${now / 25} = ${n(old / 4)}, and 100% is ${n(old)}`;
+}
+
+/** The first move of the same method, as a hint. */
+function backHint(next, percent) {
+  const now = 100 + percent;
+  const is = `${n(next)} is ${now}% of the old price`;
+  if (now === 50) return `${is}, a half. What is the whole?`;
+  if (now === 25) return `${is}, a quarter. What are four quarters?`;
+  if (now === 75) return `${is}, three quarters. One quarter is ${n(next)} ÷ 3. What are four?`;
+  if (now === 125) return `${is}, five quarters. One quarter is ${n(next)} ÷ 5. What are four?`;
+  if (now === 150) return `${is}, three halves. One half is ${n(next)} ÷ 3. What are two?`;
+  return `${is}, so 10% of the old price is ${n(next)} ÷ ${now / 10}. What is 100%?`;
 }
 
 export default {
@@ -130,8 +143,8 @@ export default {
         This number is called the **multiplier**. Watch "up 7%": it is 1.07, not 1.7,
         which would be up 70%.
 
-        A rent of 850 goes up 4%: $850 \times 1.04 = 884$. A calculator is fine for calculations
-        like this one: the course is about meaning and method, not speed.
+        A rent of 850 goes up 4%: $850 \times 1.04 = 884$. That is the old 850 and 4% of
+        it, 34, in one go.
       `,
     },
     {
@@ -227,8 +240,8 @@ export default {
           feedback: (v) => (Math.abs(Math.abs(v) - againstNew) < 0.6
             ? `That measures the change against the new amount, ${n(next)}. A percentage change is measured against the old amount, ${n(old)}.`
             : Math.abs(Math.abs(v) - p / 100) < 0.005 ? 'That is the decimal. The box already shows the % sign: multiply by 100.' : null),
-          hints: [`How big is the change? ${n(Math.max(old, next))} − ${n(Math.min(old, next))}.`, `Divide the change, ${n(change)}, by the old amount, ${n(old)}. Then multiply by 100.`],
-          explain: r`The change is ${n(change)}. $${change} \div ${old} = ${num(p / 100)}$, which is **${p}%**. The change is divided by the old amount, ${n(old)}, not by the new one.`,
+          hints: [`How big is the change? ${n(Math.max(old, next))} − ${n(Math.min(old, next))}.`, `Compare the change, ${n(change)}, with the old amount, ${n(old)}. ${percentHint(change, old)}`],
+          explain: r`The change is ${n(change)}. $${change} \div ${old} = ${num(p / 100)}$, which is **${p}%**. By hand: ${percentByHand(change, old)}. The change is divided by the old amount, ${n(old)}, not by the new one.`,
         };
       },
     },
@@ -323,7 +336,7 @@ export default {
         { text: '62.50', why: 'That adds another 25%. The pass already costs 50 after the rise; before it, the price was lower.' },
         { text: '25', why: 'From 25 to 50 would be a doubling: a rise of 100%, not 25%.' },
       ],
-      hints: ['The rise multiplied the old price by 1.25.', 'Old price × 1.25 = 50. Undo the multiplication.'],
+      hints: ['The rise multiplied the old price by 1.25.', '50 is 125% of the old price, which is five quarters of it. How much is one quarter?'],
       explain: r`
         The rise multiplied the old price by 1.25, so the old price is $50 \div 1.25 = 40$.
         By hand: 50 is 125% of the old price, so 25% of it is $50 \div 5 = 10$, and 100% is 40.
@@ -348,7 +361,7 @@ export default {
             [exact(next * multiplier(up ? -p : p)), `That ${up ? 'takes' : 'puts'} ${p}% of the *new* price ${up ? 'off' : 'back on'}. The ${up ? 'rise' : 'cut'} was ${p}% of the old price, a ${up ? 'smaller' : 'bigger'} number. Divide by the multiplier instead.`],
             [exact(next * m), `That applies the ${up ? 'rise' : 'cut'} a second time. To go back, divide by the multiplier.`],
           ],
-          hints: [`The ${up ? 'rise' : 'cut'} multiplied the old price by ${num(m)}.`, `Old price × ${num(m)} = ${n(next)}, so the old price is ${n(next)} ÷ ${num(m)}.`],
+          hints: [`The ${up ? 'rise' : 'cut'} multiplied the old price by ${num(m)}.`, backHint(next, up ? p : -p)],
           explain: r`The multiplier is ${num(m)}, so the old price is $${next} \div ${num(m)} = ${old}$. By hand: ${backByHand(old, up ? p : -p)}. Check: $${old} \times ${num(m)} = ${next}$ ✓`,
         };
       },

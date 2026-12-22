@@ -236,7 +236,7 @@ const PRINTS = [
   ['functions', 'be-computer', '8', (s) => /hands (\d+) back/.exec(s.explain)[1]],
   ['functions', 'return-vs-print', '5\nNone', (s) => bare(correctTexts(s)[0]).replace(', then ', '\n')],
   ['functions', 'locals', '10', (s) => bare(correctTexts(s)[0])],
-  ['functions', 'watch-locals', '10', null],
+  ['functions', 'watch-locals', '11', (s) => /last line prints `(\d+)`/.exec(s.explain)[1]],
   ['lists', 'hook', 'banana', (s) => bare(correctTexts(s)[0])],
   ['lists', 'explore', 'banana', null],
   ['lists', 'append-len', '3 rest', (s) => bare(correctTexts(s)[0])],
@@ -458,8 +458,10 @@ test('tracers: what the lessons say you will see', () => {
   t = trace('functions', 'watch-locals');
   const inside = t.filter((e) => e.func === 'birthday');
   assert.deepEqual(valuesOf(inside, 'age'), ['10', '11']);
-  assert.ok(inside.every((e) => e.globals.age === '10'));          // the other age never changes
-  assert.equal(t.find((e) => e.event === 'return').value, '11');   // "The function did return 11"
+  assert.ok(inside.every((e) => e.globals.age === '10'));          // "The outer age stays 10 until the call is over."
+  assert.equal(t.find((e) => e.event === 'return').value, '11');   // "the 11 that came back"
+  assert.deepEqual(t.find((e) => e.event === 'return').callers, [6]);   // "Then line 6 ties it to the 11"
+  assert.equal(t[t.length - 1].vars.age, '11');                    // the outer age, once line 6 has stored the result
 
   t = trace('lists', 'watch-best');
   assert.deepEqual(valuesOf(t, 'best'), ['12', '30']);             // "Only once: from 12 to 30."
@@ -848,7 +850,7 @@ test('debugging: the crashes the lesson shows are the ones Python reports', () =
     range: raw('debugging', 'code-range').starter,
     indent: raw('debugging', 'code-indent').starter,
     costStarter: raw('functions', 'code-return').starter,
-    // the usual causes listed in match-errors
+    // the usual causes listed in teach-error-kinds
     nameTypo: 'total = 1\nprint(totl)',
     nameEarly: 'print(total)\ntotal = 1',
     typeMix: 'print("text" + 5)',
@@ -857,6 +859,11 @@ test('debugging: the crashes the lesson shows are the ones Python reports', () =
     noBracket: 'print((1 + 2)\nprint(3)',
     noQuote: 'print("hello)',
     assignAsQuestion: 'x = 5\nif x = 5:\n    print("yes")',
+    // the pieces of code shown in match-errors
+    matchName: 'count = 1\nprint(coutn)',
+    matchType: 'print("Total: " + 5)',
+    matchIndex: 'names = ["Ana", "Bo"]\nprint(names[5])',
+    matchSyntax: 'age = 20\nif age > 17\n    print("yes")',
   };
   const keys = Object.keys(starters);
   const r = Object.fromEntries(both(keys.map((k) => starters[k])).map((res, i) => [keys[i], res]));
@@ -876,6 +883,12 @@ test('debugging: the crashes the lesson shows are the ones Python reports', () =
 
   const pairs = Object.fromEntries(one('debugging', 'match-errors').pairs.map(([kind, cause]) => [bare(kind), cause]));
   assert.deepEqual(Object.keys(pairs), ['NameError', 'TypeError', 'IndexError', 'SyntaxError']);
+  for (const [kind, k, piece] of [
+    ['NameError', 'matchName', 'coutn'], ['TypeError', 'matchType', '"Total: " + 5'], ['IndexError', 'matchIndex', 'names[5]'], ['SyntaxError', 'matchSyntax', 'if age > 17'],
+  ]) {
+    assert.ok(pairs[kind].startsWith(`\`${piece}\``) && starters[k].includes(piece), `match-errors shows ${piece} for ${kind}`);
+    assert.equal(r[k].error[0], kind, k);
+  }
   assert.equal(r.nameTypo.error[0], 'NameError');
   assert.equal(r.nameEarly.error[0], 'NameError');
   assert.equal(r.typeMix.error[0], 'TypeError');
@@ -1649,10 +1662,10 @@ test('teach before you ask: the worked examples are never the question that foll
 });
 
 test('teach before you ask: tables that questions are drawn from are taught in full', () => {
-  // debugging: the kinds of error. The matching question and the teaching table come from one list in the lesson.
+  // debugging: the kinds of error. The matching question asks only about kinds that the teaching table lists.
   const kindsScreen = one('debugging', 'teach-error-kinds').text;
-  for (const [kind, cause] of one('debugging', 'match-errors').pairs) {
-    assert.ok(kindsScreen.includes(`| ${kind} | ${cause} |`), `the table teaches ${kind}: ${cause}`);
+  for (const [kind] of one('debugging', 'match-errors').pairs) {
+    assert.ok(kindsScreen.includes(`| ${kind} |`), `the table teaches ${kind}`);
   }
   // every broken program of debugging/read-fix stops with a kind of error that the table lists
   const order = lessons.debugging.steps.map((s) => s.id);

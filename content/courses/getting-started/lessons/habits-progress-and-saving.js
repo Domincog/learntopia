@@ -151,17 +151,15 @@ export default {
     },
     {
       id: 'order-dropbox',
-      type: 'order',
-      title: 'Walk through Dropbox sync',
-      text: 'Put the Dropbox setup steps in order.',
-      labels: ['First', 'Last'],
-      items: [
-        'Open Settings and tap Sync',
-        'Tap Connect Dropbox and approve access',
-        'Copy the code Dropbox shows and paste it into Learntopia',
-        'Tap Finish connecting',
+      type: 'choice',
+      title: 'Add a second device',
+      text: 'Your phone already syncs with Dropbox. You want your computer to stay up to date automatically too. What should you do on the computer?',
+      options: [
+        { text: 'Open Sync and connect the same Dropbox account', correct: true },
+        { text: 'Open Sync and connect a new Dropbox account', why: 'Each account has its own folder. Both devices need to use the same one.' },
+        { text: 'Nothing, because the phone will find the computer', why: 'Each device has to be connected once before it can sync.' },
       ],
-      explain: 'You can turn off automatic sync or disconnect without losing progress on this device.',
+      explain: 'Both devices then read and update the same Dropbox folder. You can turn off automatic sync or disconnect without losing progress on this device.',
     },
     {
       id: 'teach-manual',
@@ -231,7 +229,7 @@ export default {
       options: [
         { text: 'Dropbox access is limited to Apps/learntopia', correct: true },
         { text: 'Sync combines progress from two devices', correct: true },
-        { text: 'Export works offline', correct: true },
+        { text: 'Export saves a copy you can keep offline', correct: true },
         { text: 'Import merges a backup with current progress', why: 'Import replaces everything in this browser with the file. Use Sync devices (Dropbox or a Sync link) when you want to combine two devices.' },
       ],
       explain: 'If both devices have new work, use Sync. Import would overwrite one copy.',

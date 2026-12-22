@@ -110,7 +110,7 @@ export function fractionGrid(size = 5) {
     content += `<text class="fig-label-sm${repeat ? ' text-muted' : ''}" x="${x}" y="${y + 4}" text-anchor="middle"${repeat ? ' text-decoration="line-through"' : ''}>${top}/${bottom}</text>`;
   }
   content += `<text class="fig-label-sm text-muted" x="${pad + (size * cell) / 2}" y="16" text-anchor="middle">top number →</text>`;
-  content += `<text class="fig-label-sm text-muted" x="14" y="${pad + (size * cell) / 2}" text-anchor="middle" transform="rotate(-90 14 ${pad + (size * cell) / 2})">bottom number →</text>`;
+  content += `<text class="fig-label-sm text-muted" x="14" y="${pad + (size * cell) / 2}" text-anchor="middle" transform="rotate(-90 14 ${pad + (size * cell) / 2})">← bottom number</text>`;
   return {
     type: 'svg', viewBox: `0 0 ${pad + size * cell + 6} ${pad + size * cell + 6}`, maxWidth: 300, content,
     alt: 'A triangle of fractions. Fractions with the same top-plus-bottom sum lie on one diagonal line. Repeats such as 2/2, 2/4 and 4/2 are crossed out.',

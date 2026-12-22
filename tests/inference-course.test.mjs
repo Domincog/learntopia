@@ -248,7 +248,7 @@ test('sampling-distributions/se-calc: SD divided by the square root of n', () =>
     assert.ok(spread.endsWith(step.unit), 'the unit of the answer is the unit of the SD');
     near(step.answer, sd / Math.sqrt(n), 'standard error');
     assert.ok(Number.isInteger(Math.sqrt(n)), 'n is a perfect square');
-    near(step.answer * 100, Math.round(step.answer * 100), 'the answer has at most two decimals', 1e-9);
+    near(step.answer * 10, Math.round(step.answer * 10), 'the answer has at most one decimal', 1e-9);
     slipsAreWrong(step);
     const slips = step.wrong.map(([v]) => v);
     for (const v of [sd / n, sd, sd * Math.sqrt(n)]) assert.ok(slips.some((w) => Math.abs(w - v) < 1e-4), `the slip ${v} is anticipated`);
@@ -544,7 +544,7 @@ test('confidence-intervals/ci-calc: estimate ± 2 standard errors', () => {
   });
 });
 
-test('confidence-intervals/poll-margin: one over the square root of n, in points', () => {
+test('confidence-intervals/poll-margin: 100 over the square root of n, in points', () => {
   eachVariant('confidence-intervals', 'poll-margin', (step) => {
     const n = Number(plain(grab(step.text, /A poll asks \*\*([\d,]+)\*\* people/, 'the size of the poll')[1]));
     near(step.answer, 100 / Math.sqrt(n), 'margin in points');
@@ -554,7 +554,8 @@ test('confidence-intervals/poll-margin: one over the square root of n, in points
     assert.equal(step.unit, 'points');
     assert.match(step.text, /near 50%/);
     assert.doesNotMatch(step.text, /\\sqrt|\\div/);
-    assert.match(step.hints[0], /1 \\div \\sqrt\{n\}/);
+    assert.match(step.hints[0], /\$100 \\div \\sqrt\{n\}\$/);
+    assert.ok(step.hints[1].includes(`$100 \\div ${Math.sqrt(n)}$`));
     assert.ok(step.explain.includes(`**${step.answer} percentage ${step.answer === 1 ? 'point' : 'points'}**`));
   });
   near(1 / Math.sqrt(1000), 0.03, 'the familiar ± 3 points', 0.002);
@@ -720,6 +721,10 @@ test('hypothesis-tests/read-p: seeded independent runs, include ties, distinguis
     assert.ok(typed(hits / sims), 'the exact share is accepted');
     assert.ok(typed(Number((hits / sims).toFixed(3))), `${(hits / sims).toFixed(3)} is accepted for ${hits / sims}`);
     slipsAreWrong(step);
+    // the shortcut for the division: factor × count ÷ power of ten
+    const [factor, tens, shortcut] = { 2000: [0.5, 1000, /halve the count and divide by 1,000/], 5000: [2, 10000, /double the count and divide by 10,000/], 10000: [1, 10000, /four places to the left/] }[sims];
+    near(factor * hits / tens, step.answer, 'the shortcut in the hint');
+    assert.match(step.hints[1], shortcut);
     assert.ok(step.explain.includes(`= ${step.answer}$`));
     near(firstNum(step.explain.split('model gives about ')[1]), exact, 'calculated probability', 0.000051);
   });
@@ -926,7 +931,7 @@ test('errors-and-power: sorting, the trade-off and the button colours', () => {
   const sort = fixed('errors-and-power', 'classify');
   // [is something really going on?, did the test say so?]
   const stories = [
-    [/fire alarm/, false, true], [/drug that really works/, true, false], [/lucky charm/, false, true], [/really is biased/, true, false],
+    [/fire alarm/, false, true], [/drug that really works/, true, false], [/lucky charm/, false, true], [/coin is biased towards heads, but .* finds nothing/, true, false],
     [/useless supplement/, false, false], [/vaccine prevents illness, and it does/, true, true], [/scam email/, true, false],
   ];
   assert.equal(sort.items.length, stories.length);
@@ -972,6 +977,12 @@ test('errors-and-power: sorting, the trade-off and the button colours', () => {
     assert.equal(step.blanks[2].answer, relation);
     answers.add(relation);
     assert.ok(step.explain.includes(relation));
+    // both texts convert points to sales per 10,000 visitors, and count the lots correctly
+    near(0.04 * 10000 / 100, 4); near(0.16 * 10000 / 100, 16);
+    assert.match(step.hints[0], /0\.04 points is 4 extra sales per 10,000 visitors/);
+    assert.match(step.explain, /0\.04 points is 4 extra sales per 10,000 visitors, and 0\.16 points is 16/);
+    const [, lots] = grab(step.explain, /there (?:is|are) (\d+) lots? of 10,000/, 'the number of lots');
+    assert.equal(Number(lots) * 10000, size);
   });
   assert.equal(answers.size, 3, 'a small p-value can accompany each decision');
   near(0.001 * 1000, 1, 'a tenth of a point is one sale per 1,000 visitors');
@@ -1036,8 +1047,9 @@ test('experiments: the school, taken apart and simulated', () => {
   assert.deepEqual([users, others], [69, 60]);
   assert.match(apart.explain, /80% keen\. The other group is 20% keen/);
   assert.equal(16 / 20, 0.8);
-  assert.match(apart.text, /\| \*\*Keen students\*\* \| 16 students, average 72 \| 4 students, average 72 \|/);
-  assert.match(apart.text, /\| \*\*Other students\*\* \| 4 students, average 57 \| 16 students, average 57 \|/);
+  assert.match(apart.text, /\| \*\*Keen students\*\* \| 16 students, average 72 \(1,152 points in all\) \| 4 students, average 72 \(288 points in all\) \|/);
+  assert.match(apart.text, /\| \*\*Other students\*\* \| 4 students, average 57 \(228 points in all\) \| 16 students, average 57 \(912 points in all\) \|/);
+  assert.deepEqual([16 * 72, 4 * 72, 4 * 57, 16 * 57], [1152, 288, 228, 912]);
 
   // what the two ways of forming groups do, simulated here (keen students pick the app 8 times in 10)
   const rng = makeRng(20240);
@@ -1182,8 +1194,12 @@ test('experiments: the history and the safeguards', () => {
   const reported = fixed('experiments', 'case-rate');
   assert.match(reported.text, /82 reports.*162/);
   assert.match(reported.text, /ruled out 25 and 20/);
+  assert.match(reported.text, /use \*\*200,000\*\* for both/);
+  assert.match(reported.text, /30 cases among 200,000 children is 15 per 100,000/);
   for (const [i, [key, n]] of [['vaccine', 200745], ['placebo', 201229]].entries()) {
-    assert.equal(blank(reported, i), Math.round((sum(francis[key]) - francis[key][2]) * 100000 / n));
+    const confirmed = sum(francis[key]) - francis[key][2];
+    assert.equal(blank(reported, i), confirmed * 100000 / 200000);
+    assert.ok(reported.explain.replace(/^[^]*exact group sizes/, '').includes((confirmed * 100000 / n).toFixed(1)), 'the exact rate is given too');
   }
   // the rates usually quoted from the same table: 28 and 71 per 100,000
   assert.equal(Math.round((57 / 200745) * 1e5), 28); assert.equal(Math.round((142 / 201229) * 1e5), 71);
@@ -1274,13 +1290,16 @@ test('forking-paths: twenty tests of nothing', () => {
     }
   }
   assert.equal(firstNum(peek.text), 100000);
-  assert.equal(firstNum(peek.text.split('end, gave ')[1]), finalOnly);
-  const rows = [...peek.text.matchAll(/\| (\d+) \| ([\d,]+) \|/g)];
+  const share = (count) => (100 * count / 100000).toFixed(1);
+  assert.ok(peek.text.includes(`gave a false alarm in **${share(finalOnly)}%** of them`));
+  const rows = [...peek.text.matchAll(/\| (\d+) \| ([\d.]+) \|/g)];
   assert.deepEqual(rows.map((m) => firstNum(m[1])), [20, 40, 60, 80, 100]);
-  assert.deepEqual(rows.map((m) => firstNum(m[2])), first);
+  assert.deepEqual(rows.map((m) => m[2]), first.map(share));
+  assert.equal(sum(rows.map((m) => Number(m[2]))).toFixed(1), share(sum(first)), 'the rounded rows add to the rounded total');
   near(peek.answer, 100 * sum(first) / 100000);
   near(peek.answer / 100, five.either, 'separate simulation of false alarms', 0.005);
-  assert.match(peek.explain, /13,966.*14%/);
+  assert.match(peek.explain, /add to 14\.0, so about \*\*14%\*\* .*13,966 of the 100,000/);
+  assert.equal(sum(first), 13966);
   assert.match(peek.explain, /sequential test/);
   assert.ok(numbersMatch(14, peek.answer, peek.tolerance));
   slipsAreWrong(peek);
@@ -1357,7 +1376,15 @@ test('forking-paths/at-least-one: one minus the chance that every test stays qui
     assert.ok(Math.abs(Math.round(step.answer) - step.answer) <= step.tolerance, 'the nearest whole number is accepted');
     slipsAreWrong(step);
     assert.equal(step.wrong.some(([v]) => v === 5 * k), k >= 4, 'adding 5% per test is flagged only where it is clearly off');
-    assert.ok(step.explain.includes(`\\approx ${Math.round(step.answer)}\\%`));
+    // the powers in the text are right to two decimals, and the one needed leads by hand to an accepted answer
+    const powers = new Map([...step.text.matchAll(/0\.95\^\{?(\d+)\}? \\approx (0\.\d\d)/g)].map((m) => [Number(m[1]), m[2]]));
+    assert.equal(powers.size, 5);
+    for (const [power, value] of powers) near(Number(value), 0.95 ** power, `0.95 to the power ${power}`, 0.005);
+    const byHand = 100 - Math.round(100 * Number(powers.get(k)));
+    assert.equal(byHand, Math.round(step.answer));
+    assert.ok(numbersMatch(byHand, step.answer, step.tolerance), 'the sum by hand is accepted');
+    assert.match(step.wrong.find(([v]) => numbersMatch(100 - byHand, v, step.tolerance))[1], /\*none\*/);
+    assert.ok(step.explain.includes(`1 - ${powers.get(k)} = ${byHand}\\%`));
     assert.ok(step.hints[0].includes('(#/learn/probability/and-or)'));
     assert.doesNotMatch(step.text, /1 minus|chance of none/i);
   });
@@ -1516,8 +1543,8 @@ test('teach before you ask, lesson 2: the interval, its width and the poll are s
   near(12 / Math.sqrt(64), 1.5, 'the standard error the table uses is the researcher\'s');
 
   // the poll: the shortcut worked once, and the reading against 50%
-  const polls = teaches(L, 'teach-polls', ['poll-margin', 'poll-read'], [/:::example/, /1 \\div \\sqrt\{n\}/, /1 \\div 30 \\approx 0\.033/, /56 - 3\.3 = 52\.7/, /56 \+ 3\.3 = 59\.3/, /whole interval lies above 50%/, /both sides of 50%/, /wholly below 50%/, /compatible with the data under the sampling assumptions/]);
-  near(1 / Math.sqrt(900), 0.033, 'the worked margin', 0.0005);
+  const polls = teaches(L, 'teach-polls', ['poll-margin', 'poll-read'], [/:::example/, /\$100 \\div \\sqrt\{n\}\$ percentage points/, /100 \\div 30 \\approx 3\.3\$/, /56 - 3\.3 = 52\.7/, /56 \+ 3\.3 = 59\.3/, /whole interval lies above 50%/, /both sides of 50%/, /wholly below 50%/, /leaves out bias from missing groups/]);
+  near(100 / Math.sqrt(900), 3.3, 'the worked margin', 0.05);
   assert.ok(polls.text.includes('**900**'));
   for (const step of [...variants(L, 'poll-margin'), ...variants(L, 'poll-read')]) assert.equal(/\b900\b/.test(step.text), false, 'no generated poll asks 900 people');
 });
@@ -1616,7 +1643,7 @@ test('teach before you ask, lesson 6: two worked sums for many tests, and select
   assert.equal(peek.graded, true);
   assert.ok(at(L, 'name-it') < at(L, 'peeking') && at(L, 'peeking') < at(L, 'shared-data'));
   assert.match(rawStep(L, 'name-it').text, /\*\*When to stop\?\*\*/);
-  assert.match(many.text, /needs independence/);
+  assert.match(many.text, /only works when the tests are independent/);
   assert.ok(at(L, 'bonferroni') < at(L, 'family-cutoff'));
   for (const id of ['wall', 'p-hack', 'bonferroni']) assert.equal(rawStep(L, id).graded, false, 'tapping through demonstrations is ungraded');
 

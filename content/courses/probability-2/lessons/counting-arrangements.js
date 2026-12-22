@@ -260,7 +260,7 @@ export default {
       type: 'numeric',
       review: true,
       gen: (rng) => {
-        const n = rng.int(5, 10);
+        const n = rng.pick([5, 6, 7, 9, 10]);
         const k = rng.pick([2, 3]);
         const roles = k === 2 ? 'a president and a secretary' : 'a president, a secretary and a treasurer';
         const medals = k === 2 ? 'a gold and a silver medal' : 'gold, silver and bronze medals';
@@ -345,7 +345,7 @@ export default {
       review: true,
       gen: (rng) => {
         const n = rng.int(5, 9);
-        const k = rng.pick([2, 3, 4].filter((v) => v <= n - 2));
+        const k = rng.pick([2, 3]);
         const story = rng.pick([
           { text: `A team of **${k}** is to be picked from **${n} volunteers**. Everyone on the team has the same job.\n\n**How many different teams are possible?**`, group: 'team' },
           { text: `A pizzeria offers **${n} toppings**. You choose **${k} different ones** for your pizza.\n\n**How many different pizzas are possible?**`, group: 'pizza' },
@@ -416,8 +416,12 @@ export default {
         { text: 'Six numbers ticked on a lottery ticket', bucket: 1, why: 'Only which numbers are ticked matters, not the order of ticking.' },
       ],
       explain: r`
-        If order matters, multiply the shrinking choices: $n \times (n-1) \times \cdots$ with $k$ factors.
-        If it does not, divide that by $k!$ to get $\binom{n}{k}$.
+        If order matters and nothing can be used twice, as with the medals and the songs, multiply the
+        shrinking choices: $n \times (n-1) \times \cdots$ with $k$ factors. A PIN may repeat a digit, so its
+        choices do not shrink: $10 \times 10 \times 10 \times 10 = 10,000$.
+
+        If order does not matter, as with the friends, the cards and the lottery numbers, divide the
+        shrinking product by $k!$ to get $\binom{n}{k}$.
       `,
     },
     {

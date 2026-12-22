@@ -368,7 +368,7 @@ export default {
       id: 'both-halves',
       type: 'choice',
       review: true,
-      text: 'A search checks the middle of a sorted list and misses. A sort splits a pile into two. **Which parts still need work?**',
+      text: 'Binary search checks the middle item of a sorted list, and it is not the target. Merge sort splits an unsorted pile into two halves. **Which parts still need work?**',
       options: [
         { text: 'Search one side, sort both halves', correct: true },
         { text: 'Search both sides, sort one half', why: 'The failed comparison rules out one side. The unsorted halves could both have cards out of place.' },

@@ -73,8 +73,7 @@ export default {
         :::
 
         The clock does not need 12 places. One with 7 places counts $0, 1, 2, \dots$ up to 6, then starts again at 0.
-        The count starts at 0, so the last place is always one less than the number of places.
-        Arithmetic done this way is called **modular arithmetic**. You already use it for hours, weekdays and months.
+        Arithmetic done this way is called **modular arithmetic**.
 
         :::note
         On a real clock face the place at the top is labelled 12, but it does the job of 0: twelve hours on, you are back at the start.
@@ -179,9 +178,9 @@ export default {
 
         $45 \bmod 7 =$ [[3]]
 
-        Now add the two remainders and reduce once more:
+        Now add your two remainders. They make [[8]].
 
-        $(5 + 3) \bmod 7 =$ [[1]]
+        That number mod 7 is [[1]].
       `,
       hints: [r`$8 \times 7 = 56$ and $6 \times 7 = 42$.`],
       explain: r`

@@ -212,7 +212,7 @@ export default {
         const place = miss ? chain.length : chain.indexOf(word) + 1;
         const checked = chain.slice(0, place);
         return {
-          text: `Search for **${word}**. The slot is the sum of letter positions (A = 1, B = 2, …), remainder on division by 7. Each chain is read from left to right.\n\n**How many words do you compare** before finding ${word} or deciding it is missing? Count any match.`,
+          text: `Search for **${word}**. The slot is the sum of letter positions (A = 1, B = 2, …), remainder on division by 7. Each chain is read from left to right.\n\n**How many words do you compare with ${word}** until you find it, or know that it is missing? If you find it, count that comparison too.`,
           figure: {
             type: 'hash-table', mode: 'view', slots: M, keys: words,
             alt: `A hash table with 7 slots. ${table.map((c, i) => `Slot ${i}: ${c.length ? c.join(', ') : 'empty'}`).join('. ')}.`,
@@ -233,7 +233,7 @@ export default {
             `Add ${sumLine(word)}. What is the remainder when you divide by 7?`,
             `Look in slot ${slot}. Stop at the first match or at the end of the chain.`,
           ],
-          explain: `${sumLine(word)} = ${letterSum(word)}, giving slot ${slot}. ${checked.length ? `Compare ${listAnd(checked)}.` : 'That slot is empty.'} ${miss ? `${word} is missing.` : `The last comparison finds ${word}.`} That takes **${plural(place, 'comparison')}**.`,
+          explain: `${sumLine(word)}. Divided by 7, that leaves ${slot}, so look in slot ${slot}. ${checked.length ? `Compare ${listAnd(checked)}.` : 'That slot is empty.'} ${miss ? `${word} is missing.` : `The last comparison finds ${word}.`} That takes **${plural(place, 'comparison')}**.`,
         };
       },
     },
@@ -332,7 +332,7 @@ export default {
       type: 'info',
       title: 'Looking up Python keys',
       text: `
-        Python’s **dictionaries** and **sets** use hash tables. CPython handles a collision by probing other slots. It uses the key itself to check for a match.
+        Python’s **dictionaries** and **sets** use hash tables. The standard version of Python does not use chains. If another key is already in the slot, it tries other slots by a fixed rule. It compares the keys themselves to check for a match.
 
         A dictionary remembers **insertion order**. Enter \`"Zoe"\` before \`"Ana"\` and their names come back in that order when you list the keys. That does not put them in alphabetical order.
 

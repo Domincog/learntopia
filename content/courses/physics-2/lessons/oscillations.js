@@ -168,15 +168,15 @@ export default {
         ]);
         const answer = round2(T * c.mult);
         const wrong = [[round2(T * c.slip), c.why]];
-        if (c.kind === 'length') wrong.push([T, 'The length is the one thing that does change the period.']);
+        if (c.kind === 'length') wrong.push([T, 'That is the old period. The length has changed, and the length does change the period.']);
         return {
           text: `A pendulum takes **${T} s** for each full swing. ${c.say} It still swings through a small angle.\n\n**What is its period now?**`,
           answer,
           unit: 's',
           wrong,
           hints: c.kind === 'length'
-            ? [r`In $T = 2\pi\sqrt{\frac{L}{g}}$ the length sits under a square root.`, `The square root of ${c.slip === 0.25 ? 'a quarter is a half' : `${c.slip} is ${c.mult}`}.`]
-            : ['Look at the formula for the period of a pendulum. Which quantities are in it?'],
+            ? ['The period goes with the square root of the length.', `The square root of ${c.slip === 0.25 ? 'a quarter is a half' : `${c.slip} is ${c.mult}`}.`]
+            : ['For a small swing, which of these sets the period: the mass of the bob or the length of the string?'],
           explain: c.kind === 'length'
             ? r`The period goes with the square root of the length, and $\sqrt{${c.slip === 0.25 ? r`\tfrac{1}{4}` : c.slip}} = ${c.slip === 0.25 ? r`\tfrac{1}{2}` : c.mult}$. So the new period is $${T} \times ${c.mult} = ${num(answer)}$ s.`
             : `The period of a pendulum does not depend on the mass of its bob at all, so it is still ${T} s.`,
@@ -206,9 +206,6 @@ export default {
         2. Its square root: 0.7, because $0.7 \times 0.7 = 0.49$.
         3. $T = 2 \times 3.14 \times 0.7 \approx 4.40$ s.
         :::
-
-        For a wide swing this estimate comes out low. The real trip takes
-        a little longer.
       `,
     },
     {
@@ -299,15 +296,13 @@ export default {
         $$ T = 2\pi\sqrt{\frac{m}{k}} $$
 
         Each solution just found has $m/k = 0.01$, so $T \approx 0.63$ s.
-        For comparison, 0.4 kg on 10 N/m gives $2\pi\sqrt{0.04} = 2\pi \times 0.2 \approx 1.26$ s.
 
         - More mass is harder to accelerate: a **longer** period.
         - A stiffer spring pulls back harder: a **shorter** period.
         - The **amplitude** is the furthest the mass moves from its rest position.
-          Release it from twice as far down. The spring pulls it back
-          twice as hard. The mass covers twice the distance at twice the
-          speed at corresponding points, so the period stays the same.
-          For a pendulum this works well only for small swings.
+          It makes **no difference**: from twice as far down the spring pulls
+          twice as hard, so the mass covers twice the distance at twice the
+          speed.
 
         :::example
         A mass bobs with a period of 0.9 s. On a spring **nine** times as
@@ -450,7 +445,7 @@ export default {
       gen: (rng) => {
         const T = rng.pick([1.2, 2, 2.4, 3]);
         const w = rng.pick([
-          { place: 'the Moon, where $g$ is $1.6 \\text{ m/s}^2$', gNew: 1.6, mult: 2.5, weaker: true },
+          { place: 'the Moon, where $g$ is $1.6 \\text{ m/s}^2$', gNew: 1.6, mult: 2.5, weaker: true, help: ' For the sum: $10 \\div 1.6 = 6.25$, and $2.5 \\times 2.5 = 6.25$.' },
           { place: 'a small imaginary planet where $g$ is $2.5 \\text{ m/s}^2$', gNew: 2.5, mult: 2, weaker: true },
           { place: 'a huge imaginary planet where $g$ is $40 \\text{ m/s}^2$', gNew: 40, mult: 0.5, weaker: false },
         ]);
@@ -460,7 +455,7 @@ export default {
         return {
           text: `
             On Earth, a pendulum takes **${T} s** for each small swing. It is
-            taken to ${w.place}. (On Earth, take $g = 10 \\text{ m/s}^2$.)
+            taken to ${w.place}. (On Earth, take $g = 10 \\text{ m/s}^2$.)${w.help ?? ''}
 
             **What is its period there?** The string and bob stay the same.
           `,

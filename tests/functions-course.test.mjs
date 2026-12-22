@@ -897,6 +897,14 @@ test('exponential-growth: counting folds', () => {
     near(quoted, 2 ** (folds - 1) / 10, 'the thickness one fold earlier');
     assert.ok(quoted < target);
     assert.ok(step.explain.includes(`**${folds} folds**`));
+    // the shortcut: ten folds are a factor of 1,024, and the last hint counts in tens from there
+    assert.ok(step.text.includes('every ten folds multiply the thickness by 1,024, a little more than **1,000**') && 2 ** 10 === 1024);
+    const [, jump, factor] = /^(\d+) folds multiply the thickness by a little more than ([\d,]+)\./.exec(step.hints[1]);
+    assert.ok(Number(jump) % 10 === 0 && Number(jump) <= folds && folds - Number(jump) < 10, 'at most nine folds are left to count');
+    assert.ok(2 ** Number(jump) > num(factor) && 2 ** Number(jump) < 1.05 * num(factor), `2^${jump} is a little more than ${factor}`);
+    assert.equal(/Is that enough already\?$/.test(step.hints[1]), Number(jump) === folds);
+    // counting on from the round factor leads to the same number of folds
+    assert.equal(Number(jump) + range(0, 9).find((more) => 1.001 * num(factor) * 2 ** more > target * 10), folds);
   });
 });
 
@@ -1051,11 +1059,17 @@ test('logarithms: solving 2^x = a power of ten', () => {
     near(2 ** step.answer, target, '2 to the answer gives the target', 1e-9);
     const k = Math.round(Math.log10(target));
     assert.equal(10 ** k, target);
-    // the learner works with 0.301 and rounds to one decimal place: that has to be accepted
-    const typed = Math.round((k / 0.301) * 10) / 10;
+    // the learner works with 0.301 and rounds to the nearest whole number: that has to be accepted
+    const typed = Math.round(k / 0.301);
     assert.ok(Math.abs(typed - step.answer) <= step.tolerance, `${typed} is accepted for ${step.answer}`);
     assert.equal(Number(step.display), typed, 'the answer shown is the one the learner is asked for');
-    assert.ok(step.explain.includes(`\\approx ${step.display}$`));
+    assert.ok(step.explain.includes(`**${step.display}** to the nearest whole number`));
+    // the easier sum in the hint and the explanation: k ÷ 0.3 = 10k ÷ 3
+    assert.ok(step.hints[1].includes(`Divide ${k} by 0.3: that is the same as $${10 * k} \\div 3$`));
+    const [, sum, sign, quotient] = /With 0\.3 the sum is \$(\d+) \\div 3 (=|\\approx) ([\d.]+)\$/.exec(step.explain);
+    assert.equal(Number(sum), 10 * k);
+    assert.equal(Number(quotient), Math.round((10 * k / 3) * 10) / 10);
+    assert.equal(sign, Number.isInteger(10 * k / 3) ? '=' : '\\approx');
     for (const [wrong] of step.wrong) assert.ok(Math.abs(wrong - step.answer) > 1);
     const [lo, below, hi, above] = ints(/It fits: (.+?) is above it/.exec(step.explain)[1].replace(/\$2\^\{(\d+)\} = /g, '$1 ').replace(/[{}]/g, '')).filter((v, i) => i !== 2);
     assert.ok(2 ** lo === below && below < target && hi === lo + 1 && 2 ** hi === above && above > target, 'the two neighbouring powers');
@@ -1174,6 +1188,7 @@ test('quadratic-formula: the formula finds both solutions', () => {
     near(p(hi), 0, 'the larger solution', 1e-9);
     const root = Math.sqrt(b * b - 4 * a * c);
     assert.ok(Number.isInteger(root) && root > 0, 'a perfect square under the root');
+    assert.ok(root <= 15 && Math.abs(b) <= 15, 'squares that can be worked out on paper');
     near(lo, Math.min((-b - root) / (2 * a), (-b + root) / (2 * a)));
     near(hi, Math.max((-b - root) / (2 * a), (-b + root) / (2 * a)));
     assert.ok(!Number.isInteger(lo) || !Number.isInteger(hi), 'one solution is a fraction, so factoring by sight is hard');
@@ -1223,6 +1238,7 @@ test('quadratic-formula: the discriminant counts the solutions', () => {
     const vertex = p(-b / (2 * a));
     const crossings = Math.abs(vertex) < 1e-9 ? 'One' : (vertex < 0) === (a > 0) ? 'Two' : 'None';
     assert.equal(crossings, D > 0 ? 'Two' : D === 0 ? 'One' : 'None', 'vertex and discriminant agree');
+    assert.ok(Math.abs(b) <= 12, 'b squared is at most 144');
     assert.equal(correctOption(step).text, crossings);
     count[crossings]++;
     for (const o of step.options) if (!o.correct) assert.ok(o.why.includes(`it is $${D}$`), o.why);
@@ -1247,8 +1263,13 @@ test('quadratic-formula: the ball lands at the positive root', () => {
     near(h(back[0]), h(0), 'back at the height of the balcony');
     assert.ok(back[1].includes(`${h(0)} m to fall`));
     for (const [wrong] of step.wrong) assert.ok(Math.abs(wrong - step.answer) > step.tolerance + 0.02, 'a slip is never accepted as right');
-    // the calculation offered in the last hint is read as the answer
-    near(parseNumber(/answer: (.+)$/.exec(step.hints[2])[1]), step.answer, 'the typed calculation', 1e-9);
+    // the root comes out whole, and the last hint gives it
+    const { a, b, c } = coefficients(displayMath(step.text).replace(/^h = /, ''), 't');
+    const root = Math.sqrt(b * b - 4 * a * c);
+    assert.ok(Number.isInteger(root), 'a perfect square under the root');
+    assert.ok(step.hints[2].includes(`\\sqrt{${root * root}} = ${root}$`) && step.hints[2].includes(`{${-b} \\pm ${root}}{${2 * a}}`), step.hints[2]);
+    near(step.answer * 10, Math.round(step.answer * 10), 'the time is exact to one decimal place');
+    near(Number(/solutions are \$t = (-[\d.]+)\$/.exec(step.explain)[1]), early[0], 'the rejected solution in the explanation');
   });
 });
 
@@ -1443,22 +1464,24 @@ test('rounded answers: the correctly rounded value is accepted and its neighbour
   });
   assert.ok(rounded > 80);
   eachVariant('logarithms', 'direct', (step) => {
-    assert.match(step.text, /to one decimal place\?\*\*/);
+    assert.match(step.text, /to the nearest whole number\?\*\*/);
     const target = num(/^2\^\{\\,x\} = ([\d{},]+)$/.exec(displayMath(step.text))[1]);
     const exact = Math.log2(target);
-    const key = Math.round(exact * 10) / 10;
-    const withHint = Math.round(Math.log10(target)) / 0.301;            // the route the text gives, with log 2 ≈ 0.301
-    assert.equal(Math.round(withHint * 10) / 10, key, 'the rounded logarithm leads to the same first decimal');
-    assert.ok(accepts(step, key) && accepts(step, withHint) && accepts(step, exact) && !accepts(step, key + 0.1) && !accepts(step, key - 0.1), `${key} only, for ${exact}`);
+    const key = Math.round(exact);
+    for (const log2 of [0.301, 0.3]) {                                  // the two routes the text gives
+      const quotient = Math.round(Math.log10(target)) / log2;
+      assert.equal(Math.round(quotient), key, `${log2} leads to the same whole number`);
+      assert.ok(accepts(step, quotient) && accepts(step, Math.round(quotient * 10) / 10), `${quotient} is accepted for ${exact}`);
+    }
+    assert.ok(accepts(step, key) && accepts(step, exact) && !accepts(step, key + 1) && !accepts(step, key - 1), `${key} only, for ${exact}`);
   });
   eachVariant('quadratic-formula', 'balcony', (step) => {
-    assert.match(step.text, /to one decimal place\./);
     const { a, b, c } = coefficients(displayMath(step.text).replace(/^h = /, ''), 't');
     const exact = (-b - Math.sqrt(b * b - 4 * a * c)) / (2 * a);         // a is negative: this is the later root
     assert.ok(exact > 0 && Math.abs(exact - step.answer) < 1e-9);
     const key = Math.round(exact * 10) / 10;
     assert.ok(accepts(step, key) && !accepts(step, Math.round((key + 0.1) * 10) / 10) && !accepts(step, Math.round((key - 0.1) * 10) / 10), `${key} only, for ${exact}`);
-    assert.ok(step.explain.includes(`about **${key} seconds**`) && step.hints[1].includes(`= ${b * b} + ${-4 * a * c} = ${b * b - 4 * a * c}$`));
+    assert.ok(step.explain.includes(`after **${key} seconds**`) && step.hints[1].includes(`= ${b * b} + ${-4 * a * c} = ${b * b - 4 * a * c}$`));
   });
 });
 

@@ -18,7 +18,7 @@ const SQUARE = {
 };
 
 /** Right-angled triangles with whole sides whose ratios are tidy decimals: [x, the number under the root with x², the root]. */
-const TRIPLES = [[3, 16, 5], [4, 9, 5], [6, 64, 10], [8, 36, 10], [7, 576, 25], [24, 49, 25], [15, 400, 25], [20, 225, 25]];
+const TRIPLES = [[3, 16, 5], [4, 9, 5], [6, 64, 10], [8, 36, 10], [9, 144, 15], [12, 81, 15], [12, 256, 20]];
 
 export default {
   id: 'chain-rule',

@@ -9,6 +9,9 @@ const KINDS = ['an animal', 'a person', 'a food'];
 /** Vectors of length 5 with whole-number entries: every cosine between two of them is a round number. */
 const LENGTH_FIVE = [[3, 4], [4, 3], [5, 0], [0, 5], [-3, 4], [-4, 3], [3, -4], [4, -3], [-5, 0], [0, -5], [-3, -4], [-4, -3]];
 
+/** The two arrows worked out on the teaching screen, in either order. */
+const isWorkedPair = (a, b) => [String(a), String(b)].sort().join(' ') === '3,4 8,6';
+
 const CAT = vecOf('cat');
 const DOG = vecOf('dog');
 const BREAD = vecOf('bread');
@@ -148,11 +151,11 @@ export default {
       keyboard: 'full',
       review: true,
       gen: (rng) => {
-        const [m, n] = rng.pick([[1, 1], [1, 3], [3, 1], [2, 3], [3, 2]]);
+        const [m, n] = rng.pick([[1, 1], [1, 2], [2, 1], [2, 2]]);
         const scaled = (scale) => rng.pick(LENGTH_FIVE).map((entry) => scale * entry);
         const a = scaled(m);
         let b;
-        do { b = scaled(n); } while (b[0] === a[0] && b[1] === a[1]);
+        do { b = scaled(n); } while ((b[0] === a[0] && b[1] === a[1]) || isWorkedPair(a, b));
         const d = dot(a, b);
         const den = 25 * m * n;
         const answer = d / den;
@@ -173,7 +176,7 @@ export default {
           ],
           hints: [
             'Divide the dot product by both lengths. For each length, square the coordinates, add them and take the square root.',
-            r`The dot product is $${num(d)}$. Divide it by $${5 * m} \times ${5 * n} = ${den}$.`,
+            r`The dot product is $${num(d)}$. Divide it by $${5 * m} \times ${5 * n} = ${den}$.${d !== 0 && den < 100 ? ` To divide by ${den}, multiply both numbers by ${100 / den}: that gives hundredths.` : ''}`,
           ],
           explain: r`The dot product is $${num(a[0] * b[0])} + ${a[1] * b[1] < 0 ? `(${num(a[1] * b[1])})` : num(a[1] * b[1])} = ${num(d)}$. The lengths are ${5 * m} and ${5 * n}. So $${num(d)} \div (${5 * m} \times ${5 * n}) = ${num(answer)}$.${answer === 0 ? ' The two arrows are at right angles.' : answer === -1 ? ' The two arrows point in exactly opposite directions.' : answer === 1 ? ' The arrows have the same direction despite their different lengths.' : ''}`,
         };
@@ -242,12 +245,11 @@ export default {
         |---|:-:|:-:|
         | cat | ${num(CAT[0])} | ${num(CAT[1])} |
         | dog | ${num(DOG[0])} | ${num(DOG[1])} |
-        | kitten | ${num(KITTEN[0])} | ${num(KITTEN[1])} |
         | … | … | … |
 
         For this lesson's map the table has 12 rows and 2 columns: $12 \times 2 = 24$ weights.
 
-        Our model starts with random numbers. It looks up a row each time a token appears. Training changes the entries to reduce prediction error. We don't assign meanings to individual columns. Another model might start from an already trained table.
+        Our model starts with random numbers and looks up a row each time a token appears. Training changes the entries to reduce prediction error. We don't assign meanings to individual columns.
 
         :::example The same token appears twice
         One entry in the row starts at 3. The two uses contribute gradients of 5 and −1 to the same loss. As in backpropagation, **add the contributions**. The gradient is 4. With a learning rate of 0.5, gradient descent gives $3 - 0.5 \times 4 = 1$.

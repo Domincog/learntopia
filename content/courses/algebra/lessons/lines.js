@@ -430,6 +430,8 @@ export default {
 
         Equation: $\;y = 5x - 3.$ Check with the other point: $\;\mathord{5 \times 4 - 3 = 17}$ ✓
         :::
+
+        On a **falling** line it is the other way round: each step to the left **raises** $y.$
       `,
     },
     {

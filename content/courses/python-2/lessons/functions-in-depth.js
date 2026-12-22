@@ -168,11 +168,9 @@ export default {
       type: 'info',
       title: 'What can a caller count on?',
       text: `
-        **One job.** Work out the area in one function and calculate the bill in another. The price comes in as a parameter and the cost goes out through \`return\`. Printing the receipt can wait.
+        **One job.** In the program you just stepped through, \`area\` works out the area and \`paint_cost\` works out the bill. What a function needs comes in as a parameter, and its result goes out through \`return\`.
 
-        A **pure** function gives the same result for the same input values. It has no **side effects**. It can use temporary variables, but changing a list that the caller can see, or even printing a receipt, is a side effect.
-
-        Test several inputs. A cost function that always returns 24 would pass our first example.
+        A **pure** function gives the same result for the same input values, and it has no **side effects**. \`cost(3)\` at the start of this lesson was not pure: it gave 6, then 15. Temporary variables inside a function are fine. Changing a list that the caller can see, or even printing a receipt, is a side effect.
       `,
     },
     {
@@ -257,7 +255,7 @@ export default {
       type: 'info',
       title: 'Why is Bo the second guest?',
       text: [
-        'Python creates that empty list **once**, when it runs the `def` line. Ana and Bo both go on the **same list** because neither call supplies one. The second call finds Ana still there.',
+        'Here `register` adds a name to a guest list and returns how many names are on it. If a call brings no list, the default is used: an empty list, `guests=[]`. Python creates that list **once**, when it runs the `def` line. Ana and Bo both go on the **same list** because neither call supplies one. The second call finds Ana still there.',
         'Cy gets a separate list because the call passes `[]`. If every sign-up needs its own list, make `guests` a required parameter and pass a fresh list each time.',
       ].join('\n\n'),
       figure: example(guests, 'A sign-up function appends a name and returns the list length. Ana and Bo use the default list, Cy gets a fresh one. It prints 1, 2 and 1.'),
@@ -343,7 +341,7 @@ export default {
       type: 'info',
       title: 'Which score does reset change?',
       text: `
-        A function can **read** an outside name. Assigning to that name with \`=\` normally makes the name **local** in the whole function. The outside name is then out of reach under that spelling. A function can still **change** a list it receives by calling \`append\`.
+        A function can **read** an outside name. Assigning to that name with \`=\` normally makes the name **local** in the whole function. The outside name is then out of reach inside that function. A line that reads the name before the function has given it a value stops with an error. A function can still **change** a list it receives by calling \`append\`.
 
         \`reset\` creates its own score, so line 10 still prints 10. In \`add_bonus\` the score goes **in** as a parameter, and the new score comes **out** through \`return\`. Line 11 keeps it.
       `,

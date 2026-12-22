@@ -29,7 +29,7 @@ export default {
       text: r`
         A network misreads a handwritten 7. Which weights should change? Testing a million weights one at a time would take a million runs. **Backpropagation** finds all the slopes in two passes through the network.
 
-        Start with one link. If its weight goes up a little, how fast does its output change? That number is a **rate**.
+        Start with one link: how fast does its output change when its weight goes up a little? That number is a **rate**.
 
         :::example A link that works out y = 5 × w
         1. At $w = 2$ the result is $y = 10$.
@@ -37,10 +37,7 @@ export default {
         3. Rate: $\;0.5 \div 0.1 = 5$. "$y$ moves 5 times as fast as $w$."
         :::
 
-        A rate is **the change in the result, divided by the small nudge that caused it**. For a straight line, the change is exactly nudge × rate. On a curve we use that rule to estimate a small change from the slope at the starting point.
-
-        Here a nudge of 0.02 moves $y$ by
-        $0.02 \times 5 = 0.1$.
+        A rate is **the change in the result, divided by the small nudge that caused it**. So the change is nudge × rate. On a curve this is a close estimate for a small nudge.
 
         A negative rate means "moves the other way": if $y = -5 \times w$, raising $w$ lowers $y$.
       `,
@@ -540,7 +537,7 @@ export default {
       text: 'For a single loss and an ordinary gradient descent update, which statements hold?',
       options: [
         { text: 'Backpropagation computes slopes before the weights are updated.', correct: true },
-        { text: 'A weight can have zero gradient even if changing it affects two outputs.', correct: true },
+        { text: 'A weight can have a zero gradient even if it affects the loss along two paths.', correct: true },
         { text: 'At a negative score the ReLU sends a negative gradient back.', why: 'Every nearby score still gives an output of zero. The slope on that side is zero.' },
         { text: 'Backpropagation needs a new forward pass for each weight.', why: 'A single backward pass reuses the values from the forward pass.' },
         { text: 'A positive gradient tells gradient descent to increase that weight.', why: 'A positive slope means a small increase would raise the loss. Gradient descent subtracts the gradient times a positive step size.' },

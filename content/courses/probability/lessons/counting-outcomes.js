@@ -156,8 +156,9 @@ export default {
       id: 'one-and-two',
       type: 'choice',
       text: `
-        Roll a blue die and an orange die, both fair and independent.
-        Compare getting a 1 and a 2 in either order with getting two 1s.
+        You roll a blue die and an orange die.
+
+        **Which is more likely: a 1 and a 2 (in either order), or two 1s?**
       `,
       figure: {
         type: 'dice-grid', show: 'pair', counter: false, cell: 44,
@@ -220,7 +221,8 @@ export default {
         New event: **at least one of the two dice shows a 6**. That means
         the blue die shows 6, or the orange die shows 6, or both do.
 
-        Tap every outcome that fits.
+        Tap every outcome that fits. You can also drag across cells to mark
+        several at once.
       `,
       widget: { type: 'dice-grid', show: 'pair', counter: 'Selected' },
       check: (s) => {

@@ -86,7 +86,7 @@ export default {
       type: 'info',
       title: 'Two shortcuts: bridge to 10, or round and adjust',
       text: `
-        Numbers ending in **7, 8, or 9** are one, two, or three steps away from a **friendly ten** (like 30, 40, or 100). Here are two ways to use that ten.
+        Numbers ending in **7, 8, or 9** are three, two, or one step below a **friendly ten** (like 30, 40, or 100). Here are two ways to use that ten.
 
         - **Bridge to a friendly ten:** split the second number to land squarely on a ten first.
         - **Round and adjust (compensation):** add the nearby round ten, then subtract the extra bit you borrowed.

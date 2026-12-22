@@ -136,10 +136,6 @@ export default {
 
         For example, you put an event in the wrong century. Check its date, connect it to another event you know and put both on a timeline tomorrow with your notes closed.
 
-        :::note Trying a problem before instruction
-        A different approach asks people to explore a problem, then teaches them how to solve it. A review found benefits for understanding and transfer, with little or no benefit for procedures or for younger pupils in the studies examined (Sinha & Kapur, 2021).
-        :::
-
         Most lessons here open with **one** guess. This is ungraded. Look for a short "Learn" screen before you are asked to apply a new idea.
       `,
     },

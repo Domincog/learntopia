@@ -48,6 +48,7 @@ export default {
       id: 'prac-x5-div5',
       type: 'numeric',
       plain: true,
+      review: true,
       gen: (rng) => {
         if (rng.bool(0.5)) {
           const a = rng.int(14, 48) * 2;
@@ -99,21 +100,7 @@ export default {
       plain: true,
       review: true,
       gen: (rng) => {
-        const kind = rng.pick(['x5', 'x25', 'div5', 'x4', 'pair']);
-        if (kind === 'x5') {
-          const a = rng.int(14, 49) * 2;
-          const ans = a * 5;
-          return {
-            text: `Work out **${a} × 5** in your head.`,
-            answer: ans,
-            wrong: cleanWrong(ans, [
-              [a / 2, 'You halved the number—now multiply by 10.'],
-              [a * 10, 'That is × 10. Now halve it to get × 5.'],
-            ]),
-            hints: [`Half of ${a} is ${a / 2}.`, `Multiply ${a / 2} by 10.`],
-            explain: `Halve ${a} to get **${a / 2}**, then multiply by 10: **${a} × 5 = ${ans}**.`,
-          };
-        }
+        const kind = rng.pick(['x25', 'x4', 'pair']);
         if (kind === 'x25') {
           const q = rng.int(4, 19);
           const a = q * 4;
@@ -127,20 +114,6 @@ export default {
             ]),
             hints: [`Divide ${a} by 4 (halve twice): ${a} → ${a / 2} → ${q}.`, `Now multiply ${q} by 100.`],
             explain: `**${a} ÷ 4 = ${q}**, and **${q} × 100 = ${fmt(ans)}**.`,
-          };
-        }
-        if (kind === 'div5') {
-          const ans = rng.int(14, 68);
-          const a = ans * 5;
-          return {
-            text: `Work out **${a} ÷ 5** in your head.`,
-            answer: ans,
-            wrong: cleanWrong(ans, [
-              [a * 2, 'You doubled it—now divide by 10 (drop the trailing zero).'],
-              [ans * 2, 'You doubled the final answer—double once, then divide by 10.'],
-            ]),
-            hints: [`Double ${a}: what is ${a} × 2?`, `${a} × 2 = ${a * 2}. Now divide by 10.`],
-            explain: `Double ${a} to get **${a * 2}**, then divide by 10: **${a} ÷ 5 = ${ans}**.`,
           };
         }
         if (kind === 'x4') {

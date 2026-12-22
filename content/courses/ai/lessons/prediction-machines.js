@@ -21,7 +21,7 @@ const SCENES = [
   {
     intro: 'A kiosk predicts how many ice-cream cones it will sell from the temperature',
     output: 'cones', input: 'degrees', unit: 'cones',
-    w: [6, 12], b: [10, 30], x: [15, 30],
+    w: [6, 10], b: [10, 30], x: [15, 30],
     ask: (x) => `for a day of ${x} °C`,
     perUnit: 'Each extra degree adds', zero: 'At 0 °C it would sell', every: 'Every day it sells',
   },

@@ -27,6 +27,8 @@ function trace(net, faces, index) {
   return `Trace the ${kind} **${labels.join('–')}**. Its ends, **${labels[0]}** and **${labels.at(-1)}**, fold onto opposite sides.`;
 }
 
+const layoutFig = (coords, alt) => ({ type: 'cube-net', mode: 'net', coords, static: true, alt, speakAlt: true });
+
 export default {
   id: 'cube-nets-3d',
   steps: [
@@ -83,14 +85,14 @@ export default {
       type: 'info',
       title: 'Opposite faces on a staircase',
       text: `
-        Follow **A, B, C, D** on the staircase. Move one square right, one down and one right. Start with B as the front face. A folds to the left. C becomes the bottom. D folds up on the right, opposite A.
+        Follow **A, B, C, D** on the staircase: one square right, one down, one right. Now move the slider. B stays in front, A folds to the left, C becomes the bottom and D folds up on the right, **opposite A**.
 
-        The same path works when the middle stretch takes **two steps** down. The strip bends under B and around the back. A still folds to the left and the last face still folds to the right.
+        The same path works when the middle stretch takes **two steps** down. A still folds to the left and the last face still folds to the right.
 
         Look for that Z shape in any orientation. The first and last steps have to point the **same way**. In the staircase below, B to E runs down, right, down. The opposite pairs are **A and D**, **B and E**, **C and F**.
       `,
       figure: {
-        type: 'cube-net', mode: 'net', net: 'stair', faces: CUBE_FACE_SETS[0], highlight: 0, static: true,
+        type: 'cube-net', mode: 'net', net: 'stair', faces: CUBE_FACE_SETS[0], highlight: 0, fold: 0,
         alt: netAlt('stair', CUBE_FACE_SETS[0], 0),
         caption: 'The middle Z runs down, right and down again.',
       },
@@ -369,17 +371,17 @@ export default {
       stretch: true,
       title: 'Six squares and too many corners',
       text: 'Which layout cannot fold into a closed cube?',
-      columns: 1,
+      columns: 2,
       options: [
-        { text: 'Two rows of three squares forming a solid rectangle', correct: true },
-        { text: 'A row of three squares with one above and two below the centre', why: 'The row becomes the front and sides. The other three squares close the top, bottom and back.' },
-        { text: 'Three rows of two squares, each row shifted one place to the right', why: 'The staircase folds around the cube. Each Z puts two faces opposite each other.' },
-        { text: 'A row of three squares with three more in a line below the centre', why: 'The middle column wraps around four faces. The other squares close the sides.' },
+        { text: '', figure: layoutFig([[0, 0], [0, 1], [1, 0], [1, 1], [1, 2], [1, 3]], 'A row of four squares with two more on top of its first two.'), correct: true },
+        { text: '', figure: layoutFig([[0, 1], [1, 0], [1, 1], [1, 2], [2, 1], [3, 1]], 'A row of three squares with one above and two below the centre.'), why: 'The row becomes the front and sides. The other three squares close the top, bottom and back.' },
+        { text: '', figure: layoutFig([[0, 0], [0, 1], [1, 1], [1, 2], [2, 2], [2, 3]], 'Three rows of two squares, each row shifted one place to the right.'), why: 'The staircase folds around the cube. Each Z puts two faces opposite each other.' },
+        { text: '', figure: layoutFig([[0, 0], [0, 1], [0, 2], [1, 1], [2, 1], [3, 1]], 'A row of three squares with three more in a line below the centre.'), why: 'The middle column wraps around four faces. The other squares close the sides.' },
       ],
       hints: [
         'Count how many squares meet at one point inside a block of four. How many faces meet at a cube corner?',
       ],
-      explain: 'At an inner corner of the **rectangle**, four squares meet. Folding keeps that point on all four squares. Only **three** faces can meet at a cube corner, so the rectangle cannot close without cutting or overlapping.',
+      explain: 'Four of the squares form a **two-by-two block**, so four squares meet at one point. Folding keeps that point on all four. Only **three** faces can meet at a cube corner, so this layout cannot close without cutting or overlapping.',
     },
     {
       id: 'reflect-cube-net',

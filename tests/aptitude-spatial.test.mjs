@@ -260,17 +260,24 @@ test('rotations-reflections: chiral signatures, visual flips and paper-folding l
     }
   }, 12);
   const seen = new Set();
+  // The unfolded sheet on the teaching screen: every quarter mirrors its neighbours.
+  const sheet = lessons['rotations-reflections'].steps.find((st) => st.id === 'teach-paper-fold').figure.grid.map((row) => row.map((c) => c.dot));
+  const taught = sheet[1][1];
+  const across = { 0: 2, 2: 0, 4: 6, 6: 4 };
+  const down = { 0: 6, 6: 0, 2: 4, 4: 2 };
+  assert.deepEqual(sheet, [[across[down[taught]], down[taught]], [across[taught], taught]]);
   eachVariant('rotations-reflections', 'locate-hole', (s) => {
     const corners = [[0, 0], [0, 1], [1, 1], [1, 0]];
     const [, quarter] = /just the \*\*(.*?)\*\* quarter/.exec(s.text);
     const start = s.figures[0].cell.dot;
+    assert.notEqual(start, taught, 'the punch worked through on the teaching screen is not asked again');
     seen.add([quarter, start].join(','));
     const [row, col] = corners[start / 2];
     const target = [quarter.startsWith('top') ? 1 - row : row, quarter.endsWith('left') ? 1 - col : col];
     assert.deepEqual(corners[rightOpt(s).figure.cell.dot / 2], target);
     assert.deepEqual(s.options.map((o) => o.figure.cell.dot).sort(), [0, 2, 4, 6]);
   });
-  assert.equal(seen.size, 12);
+  assert.equal(seen.size, 9);
   eachVariant('rotations-reflections', 'rev-paper-fold', (s) => {
     const [, folds, holes] = /\*\*(\d+) times?\*\*.*?\*\*(\d+) small (?:separate )?holes?/.exec(s.text);
     assert.equal(s.answer, (2 ** Number(folds)) * Number(holes));
@@ -319,6 +326,9 @@ test('cube-nets-3d: opposite faces, impossible cubes, flat-corner 3D views and Z
       if (!o.correct) assert.equal(isValidCubeView(net, idxOf(o.figure.top), idxOf(o.figure.left), idxOf(o.figure.right)), false, 'distractor cube is genuinely impossible');
     }
   });
+  const layouts = lessons['cube-nets-3d'].steps.find((st) => st.id === 'stretch-not-a-net');
+  assert.equal(rightOpt(layouts).figure.type, 'cube-net');
+  for (const o of layouts.options) assert.equal(foldNet(o.figure.coords).valid, !o.correct, o.figure.alt);
   eachVariant('cube-nets-3d', 'rev-z-rule-pair', (s) => {
     const { net, faces } = s.figures[0];
     const f = foldNet(net);

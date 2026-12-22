@@ -475,13 +475,14 @@ test('prune-size (generated): the keyed number is how many boards really contain
     for (let code = 0; code < total; code++) count++;
     assert.equal(count, n ** (n - fixedRows));
     assert.equal(step.answer, count, text);
+    assert.ok(rest <= 4 && count <= 2401, 'at most three short multiplications on paper');
     soundWrongs(step, 'prune-size');
     assert.ok(step.explain.includes(`**${commas(count)}** boards`));
     assert.ok(flat(step.explain).startsWith(`${new Array(rest).fill(n).join(' × ')} = `));
     assert.match(step.hints[1], new RegExp(`${rest} rows with ${n} choices each`));
     seen.add(`${n}/${fixedRows}`);
   }
-  assert.equal(seen.size, 8, 'all eight combinations of board size and fixed rows turn up');
+  assert.equal(seen.size, 5, 'all five combinations of board size and fixed rows turn up');
 });
 
 test('next-row (generated): counting the unattacked squares of the outlined row on the pictured board gives the keyed number', () => {
@@ -1553,7 +1554,7 @@ test('lookup-cost: scan exactly one chain on hits, misses and empty slots', () =
     }
     assert.ok(step.hints[1].includes(`Look in slot ${slot}.`));
     const explain = flat(step.explain);
-    assert.ok(explain.includes(`= ${wordSum(word)}, giving slot ${slot}.`), explain);
+    assert.ok(explain.includes(`= ${wordSum(word)}. Divided by 7, that leaves ${slot}, so look in slot ${slot}.`), explain);
     assert.equal(explain.includes(`${word} is missing.`), !position);
     assert.ok(explain.includes(`**${comparisons} comparison${comparisons === 1 ? '' : 's'}**`));
     if (!comparisons) assert.match(explain, /empty/);
@@ -1619,7 +1620,7 @@ test('regrow and the rest of the hashing lesson: BED moves from hook 4 to hook 1
   const wild = raw('hashing', 'in-the-wild').text;
   assert.match(wild, /\*\*dictionaries\*\* and \*\*sets\*\* use hash tables/);
   assert.match(wild, /insertion order/);
-  assert.match(wild, /probing other slots/);
+  assert.match(wild, /tries other slots by a fixed rule/);
   const worst = fixed('hashing', 'worst-case');
   assert.equal(correctOf(worst)[0].text, '100 comparisons');
   const pile = Array.from({ length: 100 }, (_, k) => 'A'.repeat(100 * (k + 1)));
@@ -1733,6 +1734,7 @@ test('counting round trips: (n − 1)!/2 agrees with listing them, and the table
   const seconds20 = Number(rows[3][1] / perSecond);
   const year = 365.25 * 86400;
   assert.equal(correctOf(boom)[0].text, 'About 2 years');
+  assert.match(boom.hints[0], /^60,822,550,204,416,000 without its last three groups is 60,822,550: about 61 million seconds\. How many years of 32 million seconds/);
   assert.ok(Math.abs(seconds20 / year - 2) < 0.1, `${seconds20 / year} years`);
   assert.ok(Math.abs(seconds20 / 1e6 - 61) < 0.5);
   assert.match(flat(boom.explain), /about 61 million seconds: nearly \*\*two years\*\*\. For 25 towns it would be about 10 million years/);
@@ -1828,9 +1830,9 @@ test('P and NP: the wording stays within what is known', () => {
     const f = resolveStep(s, makeRng(3), s.id);
     return [f.title, f.text, f.explain, f.model, ...(f.hints || []), ...(f.options || []).filter((o) => o.correct || f.type !== 'multi').map((o) => (o.correct ? o.text : '')), ...(f.options || []).map((o) => o.why || '')].join(' ');
   }).join(' ') + lesson.recap.join(' ') + lesson.next);
-  assert.match(everything, /P versus NP.*question is open/);
+  assert.match(everything, /\*\*P versus NP\*\* asks whether everything in NP is also in P\. Nobody knows\./);
   assert.match(everything, /Everything in P is also in NP/);
-  assert.match(everything, /every yes has evidence of at most polynomial length.*No false yes can pass/);
+  assert.match(everything, /every yes has short evidence that can be checked in polynomial time.*A false yes never passes the check/);
   assert.match(everything, /Every question in NP can be translated.*in polynomial time, preserving/);
   assert.match(everything, /NP stands for “nondeterministic polynomial time”/);
   assert.doesNotMatch(everything, /usually within a few per cent|no known method avoids/i);
@@ -2719,7 +2721,7 @@ test('teach before you ask, hard problems: a worked count, a worked check, the o
   for (const leg of legs) assert.ok(check.figure.alt.includes(String(leg)));
 
   // the two other hard problems are presented before the sorting step asks about them
-  teaches(L, 'p-np', 'sort-p-np', [/\*\*yes-or-no questions\*\*/, /polynomial time/, /every yes has evidence/]);
+  teaches(L, 'p-np', 'sort-p-np', [/\*\*yes-or-no questions\*\*/, /polynomial time/, /every yes has short evidence/]);
   const pack = teaches(L, 'teach-existence', 'sort-p-np', [/9 kg/, /6 kg each/, /No polynomial-time decision method is known/]);
   assert.match(pack.text, /no packing fits/);
   for (const van of subsetsOf([6, 6, 6])) assert.ok(sum(van) > 9 || 18 - sum(van) > 9);

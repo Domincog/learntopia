@@ -132,7 +132,7 @@ export function genSimplify(rng) {
   const P = p * k;
   const Q = q * k;
   return {
-    text: r`Write $${tf(P, Q)}$ in **simplest form**: the top number in the first box, the bottom number in the second. A calculator is fine for the dividing.`,
+    text: r`Write $${tf(P, Q)}$ in **simplest form**: the top number in the first box, the bottom number in the second.`,
     template: r`$${tf(P, Q)} =$ [[${p}]] / [[${q}]]`,
     hints: [
       `Look for a number that divides both ${P} and ${Q}. Small ones first: 2, 3, 5.`,
@@ -208,7 +208,7 @@ export function genAddSame(rng) {
   const op = plus ? '+' : '-';
   const over = n > d ? r` That is more than one whole: $${tf(n, d)} = ${Math.floor(n / d)}${tf(n % d, d)}$.` : '';
   return {
-    text: r`Work out $$${tf(a, d)} ${op} ${tf(c, d)}$$ Type the answer as a fraction, for example 5/8.`,
+    text: r`Work out $$${tf(a, d)} ${op} ${tf(c, d)}$$ Type the answer as a fraction, for example 5/13.`,
     answer: `${n}/${d}`,
     display: `${n}/${d}`,
     tolerance: 0.0005,
@@ -252,7 +252,7 @@ export function genAddDifferent(rng) {
   }
   const rename = (n, m, M) => (m === L ? r`$${tf(n, m)}$ stays as it is` : r`$${tf(n, m)} = ${tf(M, L)}$`);
   return {
-    text: r`Work out $$${tf(a, b)} ${op} ${tf(c, d)}$$ Type the answer as a fraction, for example 5/6. A mixed number such as 1 1/6 is fine too.`,
+    text: r`Work out $$${tf(a, b)} ${op} ${tf(c, d)}$$ Type the answer as a fraction, for example 5/13. A mixed number such as 1 5/13 is fine too.`,
     answer: fracText(N, L),
     display: fracText(N, L),
     tolerance: 0.0005,
@@ -309,7 +309,7 @@ export function genMultiply(rng) {
   const wrong = [[a * c, r`That multiplies the tops only: $${a} \times ${c}$. The bottoms multiply as well, because the two cuts make $${b} \times ${d}$ small pieces.`]];
   if (b !== d) wrong.push([(a * d + c * b) / bottom, `That is the two fractions added. "Of" means multiply: tops times tops, bottoms times bottoms.`]);
   return {
-    text: r`The picture shows $${tf(a, b)}$ of $${tf(c, d)}$: the outlined block. Work out $$${tf(a, b)} \times ${tf(c, d)}$$ Type the answer as a fraction, for example 3/8.`,
+    text: r`The picture shows $${tf(a, b)}$ of $${tf(c, d)}$: the outlined block. Work out $$${tf(a, b)} \times ${tf(c, d)}$$ Type the answer as a fraction, for example 5/13.`,
     figure: {
       type: 'fraction-area', across: [c, d], down: [a, b], adjust: false, line: false,
       alt: `A rectangle cut into ${d} columns and ${b} rows. ${c} of the ${d} columns are shaded, and ${a} of the ${b} rows are kept. The block where they overlap is outlined.`,
@@ -370,7 +370,7 @@ export function genDivide(rng) {
     if (sn > sd) after += r` As a mixed number: $${mixedTex(top, bottom)}$.`;
   }
   return {
-    text: r`Work out $$${first} \div ${tf(c, d)}$$ Type the answer as a fraction, for example 8/3. A whole number or a mixed number such as 2 2/3 is fine when it fits.`,
+    text: r`Work out $$${first} \div ${tf(c, d)}$$ Type the answer as a fraction, for example 15/13. A whole number or a mixed number such as 1 2/13 is fine when it fits.`,
     answer: fracText(top, bottom),
     display: fracText(top, bottom),
     tolerance: 0.0005,

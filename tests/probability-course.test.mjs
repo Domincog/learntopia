@@ -172,6 +172,11 @@ test('what-are-the-chances: a share as a percentage', () => {
     assert.equal(s.unit, '%');
     assert.ok(Math.abs(s.answer - (100 * k) / n) < 1e-9, t);
     assert.ok(typable(s.answer), `${s.answer}% can be typed exactly`);
+    assert.ok(Number.isInteger(s.answer) && Number.isInteger(100 / n), `${k} out of ${n} is a whole percentage, by way of a whole share`);
+    if (k > 1) {
+      const way = must(/one out of (\d+) is \$(\d+)\\%\$, so (\d+) out of (\d+) is \$(\d+) \\times (\d+)\\% = (\d+)\\%/, s.explain).slice(1).map(Number);
+      assert.deepEqual(way, [n, 100 / n, k, n, k, 100 / n, s.answer], 'the mental route');
+    }
     assert.ok(/Give your answer as a percentage/.test(t));
     const e = must(/\\frac\{(\d+)\}\{(\d+)\} = ([\d.]+) = ([\d.]+)\\%/, s.explain).map(Number);
     assert.deepEqual(e.slice(1), [k, n, k / n, (100 * k) / n], 'the worked answer');
@@ -512,6 +517,8 @@ test('and-or: fixed numbers', () => {
 
   // de Méré's second bet
   const mere = fixed('and-or', 'de-mere');
+  assert.ok(mere.text.includes('24 \\times \\frac{1}{36} = \\frac{2}{3}') && mere.text.includes('4 \\times \\frac{1}{6} = \\frac{2}{3}'), 'the shortcut that makes the bets look equal');
+  assert.equal(24 * 6, 4 * 36);
   const none = (35 / 36) ** 24;
   assert.ok(Math.abs(mere.blanks[0].numbers[0] - diceCount((a, b) => !(a === 6 && b === 6)) / 36) < 1e-12);
   assert.equal(mere.blanks[1].numbers[0], 24);
@@ -1101,7 +1108,7 @@ const SERVES = [
   ['what-are-the-chances', 'idea', 'count-it', ['probability', 'equally likely', '\\frac{\\text{outcomes you want}}{\\text{all outcomes}}', 'P(\\text{red})']],
   ['what-are-the-chances', 'teach-scale', 'scale', ['certain', 'impossible', 'between 0 and 1', 'six equally likely faces', ':::example']],
   ['what-are-the-chances', 'teach-three-ways', 'three-ways', ['fraction', 'decimal', 'percentage', 'multiply by 100', ':::example']],
-  ['what-are-the-chances', 'teach-three-ways', 'percent', ['\\frac{6}{40}', '15\\%']],
+  ['what-are-the-chances', 'teach-three-ways', 'percent', ['\\frac{6}{40}', '15\\%', 'goes into 100', '3 \\times 25\\% = 75\\%']],
   ['what-are-the-chances', 'example-backwards', 'missing', ['share', 'equal parts', ':::example']],
   ['counting-outcomes', 'teach-board', 'grid-seven', ['outcome', '(2, 5)', '(5, 2)', 'different outcome', '36']],
   ['counting-outcomes', 'sample-space', 'count-sum', ['sample space', 'event', '\\frac{6}{36}', ':::example']],
@@ -1129,7 +1136,7 @@ const SERVES = [
   ['bayes', 'teach-names', 'terms', ['Base rate', 'Sensitivity', 'False-positive rate', 'P(\\text{positive} \\mid \\text{ill})', 'given']],
   ['expected-value', 'idea', 'table-ev', ['expected prize', 'expected value', 'multiply each possible result by its probability']],
   ['expected-value', 'teach-fair', 'net-ev', ['fair game', 'negative', 'raffle', 'bet', '(-3)', ':::example']],
-  ['expected-value', 'teach-fair', 'lottery', ['pays back half']],
+  ['expected-value', 'teach-fair', 'lottery', ['Minus the price', '2 - 4 = -2']],
   ['expected-value', 'teach-risk', 'insurance', ['average', 'risk', 'repeat a bet many times']],
   ['expected-value', 'teach-risk', 'order-ev', ['0.2 \\times 200 = 40', 'for certain']],
   ['monty-hall', 'teach-host', 'why-stay', ['knows where the car is', 'goat', 'offers you the switch']],

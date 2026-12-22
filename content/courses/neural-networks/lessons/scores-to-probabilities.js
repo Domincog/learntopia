@@ -2,13 +2,13 @@
 import { r, num } from '../../../kit.js';
 import { show, roundTo, softmax, crossEntropy, AFTER_THE, AFTER_THE_SCORES } from '../helpers.js';
 
-/** Powers of e as the lesson quotes them (2 decimals). */
-const E_TABLE = [1, 2.72, 7.39, 20.09];
+/** Powers of e as the two softmax questions quote them (1 decimal). */
+const E_TABLE = [1, 2.7, 7.4, 20.1];
 /** The table of powers, indented to match the text it is placed in. */
 const table = (pad) => [
   '| Score | 0 | 1 | 2 | 3 |',
   '|---|:-:|:-:|:-:|:-:|',
-  '| $e^{\\text{score}}$ | 1 | 2.72 | 7.39 | 20.09 |',
+  '| $e^{\\text{score}}$ | 1 | 2.7 | 7.4 | 20.1 |',
 ].join(`\n${' '.repeat(pad)}`);
 
 const CLASS_SETS = [
@@ -18,7 +18,17 @@ const CLASS_SETS = [
   { what: 'A fruit sorter', names: ['ripe', 'unripe', 'rotten'] },
 ];
 
-const LN2 = 0.69315;
+/**
+ * The score asked about, then the two other scores. The table and e itself give the same tenth for each,
+ * and the share of the raw scores is never close enough to be accepted.
+ */
+const SCORE_CASES = [
+  [0, 0, 1], [1, 0, 0], [1, 0, 1], [2, 0, 0], [2, 1, 1], [2, 2, 3],
+  [3, 0, 0], [3, 0, 2], [3, 1, 1], [3, 1, 2], [3, 1, 3], [3, 2, 2],
+];
+
+/** What each halving of the probability adds to the loss, to 1 decimal: ln(2) is about 0.693. */
+const PER_HALVING = 0.7;
 
 export default {
   id: 'scores-to-probabilities',
@@ -182,22 +192,25 @@ export default {
       type: 'fill',
       title: 'The same with e',
       text: r`
-        Use **cat 2, dog 1, fox 0** and the table of powers of $e$ rounded to two decimal places.
+        Use **cat 2, dog 1, fox 0** and the table of powers of $e$ rounded to one decimal place.
 
         ${table(8)}
 
-        **Fill in the total and the three probabilities, to 2 decimal places.**
+        **Fill in the total and the three probabilities, to 1 decimal place.**
       `,
       template: r`
-        Total: $7.39 + 2.72 + 1 =$ [[11.11]]
+        Total: $7.4 + 2.7 + 1 =$ [[11.1]]
 
-        cat: [[0.67]] $\quad$ dog: [[0.24]] $\quad$ fox: [[0.09]]
+        cat: [[0.7]] $\quad$ dog: [[0.2]] $\quad$ fox: [[0.1]]
       `,
-      tolerance: 0.006,
-      hints: ['Each probability is that class’s power of e divided by the total: for cat, 7.39 ÷ 11.11.'],
+      tolerance: 0.05,
+      hints: [
+        'Each probability is that class’s power of e divided by the total: for cat, 7.4 ÷ 11.1.',
+        'One tenth of the total is 1.11. About how many of those fit into 7.4? Into 2.7?',
+      ],
       explain: r`
-        The total is $11.11$. Then $7.39 \div 11.11 \approx 0.67$, $\;2.72 \div 11.11 \approx 0.24$ and
-        $1 \div 11.11 \approx 0.09$.
+        The total is $11.1$, and one tenth of it is $1.11$. About 7 of those fit into 7.4, about 2 into
+        2.7 and about 1 into 1: **0.7, 0.2 and 0.1**. To two decimals they are 0.67, 0.24 and 0.09.
 
         With base 2 these scores would have given 0.57, 0.29 and 0.14. The larger base spreads the
         same scores further apart.
@@ -209,17 +222,19 @@ export default {
       review: true,
       gen: (rng) => {
         const set = rng.pick(CLASS_SETS);
-        let scores;
-        do { scores = [rng.int(0, 3), rng.int(0, 3), rng.int(0, 3)]; } while (new Set(scores).size === 1);
-        const which = rng.int(0, 2);
+        const cards = rng.pick(SCORE_CASES);
+        const order = rng.shuffle([0, 1, 2]);
+        const scores = order.map((i) => cards[i]);
+        const which = order.indexOf(0);
         const powers = scores.map((v) => E_TABLE[v]);
-        const total = roundTo(powers.reduce((t, v) => t + v, 0), 2);
-        const answer = roundTo(softmax(scores)[which], 2);
+        const total = roundTo(powers.reduce((t, v) => t + v, 0), 1);
+        const tenth = roundTo(total / 10, 2);
+        const answer = roundTo(softmax(scores)[which], 1);
         const sumScores = scores[0] + scores[1] + scores[2];
         const slips = [
-          [roundTo(scores[which] / sumScores, 2), 'That divides the raw scores. Raise $e$ to each score first (the table does it for you), then take the share of the total.'],
+          [scores[which] / sumScores, 'That divides the raw scores. Raise $e$ to each score first (the table does it for you), then take the share of the total.'],
           [0.33, 'The three classes are not equally likely: their scores differ.'],
-        ].filter(([v]) => Math.abs(v - answer) > 0.025);
+        ].filter(([v]) => Math.abs(v - answer) > 0.081);
         return {
           text: r`
             ${set.what} gives these scores:
@@ -228,20 +243,20 @@ export default {
             |:-:|:-:|:-:|
             | ${scores.join(' | ')} |
 
-            Softmax turns them into probabilities. Powers of $e$, to 2 decimal places:
+            Softmax turns them into probabilities. Powers of $e$, to 1 decimal place:
 
             ${table(12)}
 
-            **What is the probability of “${set.names[which]}”?** Round to 2 decimal places.
+            **What is the probability of “${set.names[which]}”?** Round to 1 decimal place.
           `,
           answer,
-          tolerance: 0.005,
+          tolerance: 0.04,
           wrong: slips,
           hints: [
             `Look up $e^{\\text{score}}$ for all three scores and add them: that is the total.`,
-            r`The total is $${powers.map((v) => num(v)).join(' + ')} = ${num(total)}$. Now divide the number for “${set.names[which]}” by it.`,
+            r`The total is $${powers.map((v) => num(v)).join(' + ')} = ${num(total)}$. One tenth of that is ${num(tenth)}. About how many of those fit into ${num(powers[which])}, the number for “${set.names[which]}”?`,
           ],
-          explain: r`The powers are $${powers.map((v) => num(v)).join(',\ ')}$, with a total of $${num(total)}$. So the probability of “${set.names[which]}” is $${num(powers[which])} \div ${num(total)} \approx ${num(answer)}$.`,
+          explain: r`The powers are $${powers.map((v) => num(v)).join(',\ ')}$, with a total of $${num(total)}$. One tenth of the total is ${num(tenth)}, and about ${Math.round(answer * 10)} of those fit into ${num(powers[which])}. So the probability of “${set.names[which]}” is $${num(powers[which])} \div ${num(total)} \approx ${num(answer)}$.`,
         };
       },
     },
@@ -430,7 +445,7 @@ export default {
       gen: (rng) => {
         const k = rng.int(2, 5);
         const p = 1 / 2 ** k;
-        const answer = roundTo(crossEntropy(p), 2);
+        const answer = roundTo(crossEntropy(p), 1);
         const scene = rng.pick([
           'A network that reads handwritten digits is shown a 7.',
           'A language model predicts a hidden final token.',
@@ -440,22 +455,22 @@ export default {
           text: r`
             ${scene} It gives the right answer a probability of **${num(p, 5)}**.
 
-            Use $\ln(2) \approx ${LN2}$ if you work by halving.
+            Each halving of the probability adds about ${PER_HALVING} to the loss.
 
-            **What is the cross-entropy loss for this prediction?** Round to 2 decimal places.
+            **What is the cross-entropy loss for this prediction?** Round to 1 decimal place.
           `,
           answer,
-          tolerance: 0.005,
+          tolerance: 0.05,
           wrong: [
+            [roundTo((k - 1) * Math.LN2, 2), `Count the halvings from 1, not from 0.5: 1 → 0.5 is the first of ${k}.`],
             [roundTo(1 - p, 2), 'That is the probability it gave to all the wrong answers together. The loss is minus the natural logarithm of the probability of the right one.'],
-            [roundTo((k - 1) * LN2, 2), `Count the halvings from 1, not from 0.5: 1 → 0.5 is the first of ${k}.`],
           ],
           hints: [
-            'The loss is minus the natural logarithm of the probability assigned to the correct answer. Each halving adds ln(2).',
+            'The loss is minus the natural logarithm of the probability assigned to the correct answer. A probability of 1 costs 0, and each halving adds the same amount.',
             `How many times must 1 be halved to reach ${num(p, 5)}?`,
-            r`$${num(p, 5)} = 1 \div 2^{${k}}$: that is ${k} halvings, so the loss is $${k} \times ${LN2}$.`,
+            r`$${num(p, 5)} = 1 \div 2^{${k}}$: that is ${k} halvings, so the loss is about $${k} \times ${PER_HALVING}$.`,
           ],
-          explain: r`$${num(p, 5)}$ is 1 halved ${k} times. Each halving adds about ${LN2}, so the loss is about $${k} \times ${LN2} \approx ${num(answer)}$. (Using logs gives $-\ln(${num(p, 5)}) \approx ${num(crossEntropy(p), 3)}$.)`,
+          explain: r`$${num(p, 5)}$ is 1 halved ${k} times. Each halving adds about ${PER_HALVING}, so the loss is about $${k} \times ${PER_HALVING} = ${num(answer)}$. (More exactly, each halving adds $\ln(2) \approx 0.693$, which gives $${num(crossEntropy(p), 2)}$.)`,
         };
       },
     },
@@ -497,9 +512,9 @@ export default {
         { text: 'A negative score gives a negative probability.', why: 'Raising e to a negative power gives a positive number less than 1.' },
         { text: 'Shifting all scores equally preserves the loss.', correct: true },
         { text: 'Halving the correct probability doubles the loss.', why: 'The loss increases by about 0.693. The increase is additive.' },
-        { text: 'With all three scores equal, the loss exceeds 1.', correct: true },
+        { text: 'With all three scores equal, the loss is larger than it would be at a correct probability of 0.5.', correct: true },
       ],
-      explain: 'With equal scores the correct label gets one third. The loss is ln(3), about 1.10. Shifting all the scores keeps each probability, hence the loss, unchanged.',
+      explain: 'With equal scores the correct label gets one third. That is less than a half, so the loss is larger: about 1.10 against 0.69. Shifting all the scores keeps each probability, hence the loss, unchanged.',
     },
   ],
   recap: [

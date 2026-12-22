@@ -353,13 +353,6 @@ export default {
         - **Time = distance ÷ speed.** To cover 35 m it needs $\frac{35}{7} = 5$ s.
         - **Speed = distance ÷ time.** 84 m in 12 s is $\frac{84}{12} = 7$ m/s.
         :::
-
-        What if you turn round? On the cyclist’s 8 s trip she rode 20 m
-        each way. **Distance** adds both legs, 40 m. The change in
-        position, called **displacement**, is 0 m because she came back.
-
-        - Average speed uses the whole distance, $40 ÷ 8 = 5$ m/s.
-        - Average velocity uses the displacement, $0 ÷ 8 = 0$ m/s.
       `,
     },
     {
@@ -475,15 +468,37 @@ export default {
       `,
     },
     {
+      id: 'teach-round-trip',
+      type: 'info',
+      title: 'There and back',
+      text: r`
+        The cyclist from the first screen rode 20 m out and 20 m back in 8 s.
+
+        - **Distance** adds both legs: $20 + 20 = 40$ m. Her **average
+          speed** is $40 ÷ 8 = 5$ m/s.
+        - **Displacement** is the change in position, *end − start*:
+          $0 - 0 = 0$ m. Her **average velocity** is $0 ÷ 8 = 0$ m/s.
+
+        Had she stopped at the 8 m mark on the way back, her displacement
+        would be 8 m, although she had ridden much farther than that.
+      `,
+      figure: {
+        type: 'motion-graph', static: true, duration: 8, stage: 4, track: 24, xStep: 4, velocities: [5, -5],
+        points: [{ t: 4, x: 20, label: '(4 s, 20 m)' }, { t: 8, x: 0, label: '(8 s, 0 m)' }],
+        alt: 'The cyclist\'s position–time graph: the line climbs from 0 to 20 metres in 4 seconds, then falls back to 0 metres at 8 seconds.',
+      },
+    },
+    {
       id: 'round-trip',
       keyboard: 'full',
       type: 'fill',
       review: true,
       gen: (rng) => {
         const t = rng.pick([4, 6, 8]);
-        const out = rng.int(2, 5);
-        const back = rng.pick([out - 1, out, out + 1]);
-        const start = t * rng.int(1, 3);
+        // speeds that differ by 0 or 2 keep both averages whole
+        const out = rng.int(3, 5);
+        const back = rng.pick([out - 2, out, out + 2]);
+        const start = t * rng.int(2, 3);
         const turn = start + out * t;
         const end = turn - back * t;
         const distance = turn - start + (turn - end);

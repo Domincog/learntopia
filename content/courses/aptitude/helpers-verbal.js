@@ -183,7 +183,7 @@ export const TFC_ITEMS = [
   {
     id: 'ferry-outside-1',
     trap: 'outside',
-    passage: 'Harbour Ferry runs every 20 minutes between Pier A and North Island from 06:00 to 22:00. All ferries carry bicycles at no extra charge.',
+    passage: 'Harbour Ferry runs between Pier A and North Island every 20 minutes, from 06:00 to 22:00 only. All ferries carry bicycles at no extra charge.',
     statement: 'North Island is a popular weekend cycling destination.',
     answer: 'Cannot Say',
     whyTrue: 'Watch out for outside assumptions! Carrying bicycles for free does not tell us whether North Island is a popular weekend cycling spot.',
@@ -193,7 +193,7 @@ export const TFC_ITEMS = [
   {
     id: 'ferry-outside-2',
     trap: 'outside',
-    passage: 'Harbour Ferry runs every 20 minutes between Pier A and North Island from 06:00 to 22:00. All ferries carry bicycles at no extra charge.',
+    passage: 'Harbour Ferry runs between Pier A and North Island every 20 minutes, from 06:00 to 22:00 only. All ferries carry bicycles at no extra charge.',
     statement: 'A passenger boarding the 09:00 Harbour Ferry with a bicycle pays no extra fee for the bicycle.',
     answer: 'True',
     whyFalse: 'The passage explicitly states that *all ferries carry bicycles at no extra charge*.',
@@ -203,12 +203,12 @@ export const TFC_ITEMS = [
   {
     id: 'ferry-outside-3',
     trap: 'outside',
-    passage: 'Harbour Ferry runs every 20 minutes between Pier A and North Island from 06:00 to 22:00. All ferries carry bicycles at no extra charge.',
+    passage: 'Harbour Ferry runs between Pier A and North Island every 20 minutes, from 06:00 to 22:00 only. All ferries carry bicycles at no extra charge.',
     statement: 'Harbour Ferry operates a midnight crossing from Pier A to North Island.',
     answer: 'False',
-    whyTrue: 'Check the stated operating window: **06:00 to 22:00**—midnight (00:00) is outside those hours.',
-    whyCS: 'The passage explicitly bounds service to 06:00–22:00, which directly contradicts a midnight crossing.',
-    explain: '**False.** Service runs strictly from **06:00 to 22:00**, ruling out a midnight crossing.',
+    whyTrue: 'Check the hours. Ferries run from 06:00 to 22:00 **only**, and midnight is outside them.',
+    whyCS: 'The word **only** rules out every crossing outside 06:00 to 22:00, so the passage does settle this.',
+    explain: '**False.** Ferries run from 06:00 to 22:00 **only**, which rules out a midnight crossing.',
   },
   {
     id: 'botanical-outside-1',
@@ -429,10 +429,13 @@ export const ODD_ONE_OUT = [
   { compare: 'Compare the classes of material.', hint: 'Separate metals from other materials.', items: ['Copper', 'Iron', 'Aluminium', 'Glass'], odd: 'Glass', rule: 'The other three are metals; glass is not a metal.' },
   { compare: 'Compare the quantities the units measure.', hint: 'Which can you use for a duration?', items: ['Second', 'Minute', 'Hour', 'Metre'], odd: 'Metre', rule: 'The other three are units of time; a metre is a unit of length.' },
   { items: ['Sparrow', 'Eagle', 'Penguin', 'Bat'], odd: 'Bat', example: true, rule: 'The other three are birds; a bat is a mammal.' },
-  { compare: 'Compare the usual role of each object in a room.', hint: 'Separate furniture from hand tools.', items: ['Table', 'Chair', 'Desk', 'Hammer'], odd: 'Hammer', rule: 'The other three are pieces of furniture; a hammer is a hand tool.' },
-  { compare: 'Compare the terms used to describe a sample of water.', hint: 'Which describe states of matter?', items: ['Solid', 'Liquid', 'Gas', 'Temperature'], odd: 'Temperature', rule: 'The other three are states of matter; temperature is a measurement of how hot or cold something is.' },
+  { compare: 'Compare where each one usually travels.', hint: 'Which use roads?', items: ['Bicycle', 'Car', 'Bus', 'Ferry'], odd: 'Ferry', rule: 'The other three travel on roads; a ferry travels on water.' },
+  { compare: 'Compare what usually makes each one move.', hint: 'Which have an engine or motor?', items: ['Bicycle', 'Car', 'Bus', 'Ferry'], odd: 'Bicycle', rule: 'The other three are driven by an engine or motor; an ordinary bicycle is pedalled.' },
+  { compare: 'Compare their usual colours.', hint: 'Picture each one. Which share a colour?', items: ['Lemon', 'Banana', 'Canary', 'Strawberry'], odd: 'Strawberry', rule: 'The other three are usually yellow; a ripe strawberry is red.' },
+  { compare: 'Compare what kind of thing each one is.', hint: 'Which could go in a fruit bowl?', items: ['Lemon', 'Banana', 'Canary', 'Strawberry'], odd: 'Canary', rule: 'The other three are fruits; a canary is a bird.' },
   { compare: 'Compare the usual growth forms of the plants.', hint: 'Consider the difference between a shrub and a tree.', items: ['Oak', 'Maple', 'Pine', 'Rose'], odd: 'Rose', rule: 'The other three are trees; a rose is a flowering shrub.' },
-  { compare: 'Compare what these healthcare words name.', hint: 'Which describe people doing a job?', items: ['Doctor', 'Nurse', 'Surgeon', 'Pharmacy'], odd: 'Pharmacy', rule: 'The other three are healthcare workers; a pharmacy is a place.' },
+  { compare: 'Compare what vibrates to make the sound.', hint: 'Which have strings?', items: ['Violin', 'Guitar', 'Piano', 'Flute'], odd: 'Flute', rule: 'The other three have strings, including the piano inside its case; in a flute the air vibrates.' },
+  { compare: 'Compare how easily one person can carry each instrument.', hint: 'Which would you take on a bus?', items: ['Violin', 'Guitar', 'Piano', 'Flute'], odd: 'Piano', rule: 'One person can carry the other three; a piano is far too heavy.' },
 ];
 
 export function analogyStep(item) {

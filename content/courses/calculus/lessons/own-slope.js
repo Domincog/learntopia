@@ -196,23 +196,27 @@ export default {
         The number $e$ was first pinned down in a question about money.
 
         A very generous bank pays **100% interest a year**. Leave £1 for a year and you have £2.
-        But suppose the interest is paid in two halves: 50% after six months, and another 50%
-        on *whatever you then have*. Adding 50% multiplies your money by 1.5, so that gives
-        $1.5 \times 1.5 = £2.25$.
+        Now suppose the interest is paid in two halves: 50% after six months, and another 50%
+        at the end of the year, on *whatever you then have*.
 
-        **What do you have after a year if it is paid in four quarters of 25%?**
-        Round to two decimal places.
+        **What do you have at the end of the year?**
       `,
-      answer: 2.44,
-      tolerance: 0.01,
+      answer: 2.25,
       prefix: '£',
       wrong: [
-        [2, 'That is the total when the interest is paid once. Paid in parts, each payment earns interest on the ones before.'],
-        [2.25, 'That is for two payments of 50%. With four payments of 25% you multiply by 1.25 four times.'],
-        [5, r`That multiplies 1.25 by 4. Each quarter *multiplies* your money by 1.25: $1.25^4$.`],
+        [2, 'That is the total when the interest is paid once. Here the second payment is also earned on the first one.'],
+        [1.5, 'That is what you have after six months. The second 50% is still to come.'],
+        [3, 'That is 1.5 × 2. The second payment is half of what you have by then: half of £1.50.'],
       ],
-      hints: [r`Each quarter multiplies your money by 1.25. So work out $1.25^4$, or $1.5625^2$.`],
-      explain: r`$1.25^4 = 1.5625^2 \approx £2.44$ (the sign $\approx$ means "is about"). Splitting the same interest into more payments gives more, because every payment earns interest on the earlier ones.`,
+      hints: ['After six months you have £1.50.', 'Now add half of £1.50.'],
+      explain: r`
+        After six months you have £1.50. Half of that is 75p, so you end with £2.25. Adding 50%
+        is the same as multiplying by 1.5, and you do it twice: $1.5 \times 1.5 = 2.25$.
+
+        Pay it in four quarters of 25% and you multiply by 1.25 four times:
+        $1.25^4 \approx 2.44$, so about £2.44 (the sign $\approx$ means "is about"). More
+        payments give more, because every payment earns interest on the earlier ones.
+      `,
     },
     {
       id: 'limit',
@@ -264,6 +268,10 @@ export default {
 
         In general, the slope of $e^{kx}$ is [[*k|x|e]] times its height.
       `,
+      hints: [
+        r`For $y = e^{0.5x}$, slide $k$ to 0.5 and read slope ÷ height.`,
+        r`$-x$ means $-1 \times x$. So for $y = e^{-x}$, slide $k$ to $-1$ and read slope ÷ height again.`,
+      ],
       explain: r`
         Whatever $k$ you set, the third readout shows $k$ itself: the slope of $e^{kx}$ is
         $k$ times its height. With $k = -1$ that slope is negative, so the curve falls.

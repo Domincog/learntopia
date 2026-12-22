@@ -401,7 +401,7 @@ export default {
       text: 'One last sort. Each of the false ones is a slip that is easy to make.',
       buckets: ['True', 'Not true'],
       items: [
-        { text: r`$3^2 = 9$`, bucket: 0 },
+        { text: r`$72{,}000 = 7.2 \times 10^4$`, bucket: 0, why: 'Put the point after the 7. It would have to move back 4 places, so the power is 4.' },
         { text: r`$2^5 = 10$`, bucket: 1, why: r`$2^5$ is five 2s multiplied together: 32. Ten is $2 \times 5.$` },
         { text: r`$10^0 = 0$`, bucket: 1, why: r`Stepping down from $10^1 = 10$ divides by 10, which gives 1.` },
         { text: r`$10^{-2}$ is a negative number`, bucket: 1, why: 'It is 0.01: small, but above zero.' },
@@ -410,7 +410,7 @@ export default {
         { text: r`$\sqrt{50}$ is between 7 and 8`, bucket: 0 },
         { text: r`$5 \times 10^3 = 5{,}000$`, bucket: 0 },
       ],
-      explain: r`A power counts copies multiplied together, so $2^5 = 32.$ Stepping the power of ten down gives $10^0 = 1$ and $10^{-2} = 0.01.$ A square root undoes a square: $\sqrt{16} = 4$ and $\sqrt{36} = 6,$ and since $7^2 = 49$ and $8^2 = 64,$ $\sqrt{50}$ lies between 7 and 8.`,
+      explain: r`A power counts copies multiplied together, so $2^5 = 32.$ Stepping the power of ten down gives $10^0 = 1$ and $10^{-2} = 0.01.$ A square root undoes a square: $\sqrt{16} = 4$ and $\sqrt{36} = 6,$ and since $7^2 = 49$ and $8^2 = 64,$ $\sqrt{50}$ lies between 7 and 8. And 72,000 is 7.2 with the point moved back four places: $7.2 \times 10^4.$`,
     },
   ],
   recap: [

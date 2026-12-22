@@ -334,7 +334,7 @@ export default {
       type: 'info',
       title: 'When the total reverses the pattern',
       text: `
-        In this invented table, Hospital B has the higher overall recovery rate. 80% of its patients recovered, against 59% at Hospital A. Compare patients **within each row**.
+        In this invented table, Hospital B has the higher overall recovery rate: 80% against 59% at Hospital A. Compare patients **within each row**.
 
         | Recovered | Hospital A | Hospital B |
         |---|:---:|:---:|
@@ -342,7 +342,8 @@ export default {
         | Severe cases | 40 of 80 | 8 of 20 |
         | **All patients** | **59 of 100** | **80 of 100** |
 
-        For mild cases, divide 19 by 20 and 72 by 80. A recorded 95% and B recorded 90%. For severe cases, 40 out of 80 gives A 50%, against 40% for B.
+        - **Mild:** out of 20 patients, each one is worth 5%, so 19 of 20 is **95%**. Out of 80, every 8 are worth 10%, so 72 of 80 is **90%**.
+        - **Severe:** A’s 40 of 80 is **50%** and B’s 8 of 20 is **40%**.
 
         A had a higher rate in **both** groups, yet treated many more severe cases. The different mix reverses the comparison in the total. This is **Simpson’s paradox**.
 
@@ -382,7 +383,7 @@ export default {
             | All | ${a[4]} of 100 | ${b[4]} of 100 |
           `,
           template: `Long routes: A [[${pct(a, 2)}]]%, B [[${pct(b, 2)}]]%.\n\nHigher rate on short routes: [[${pick(higher)}]].\n\nHigher rate overall: [[${pick(overall)}]].`,
-          hints: ['Divide the on-time count by the number of deliveries in that cell, then multiply by 100.', 'The last row combines every delivery. The two couriers may have different proportions of short routes.'],
+          hints: ['Out of 20, each delivery is worth 5%. Out of 80, every 8 deliveries are worth 10%, so every 4 are worth 5%.', 'The last row combines every delivery. The two couriers may have different proportions of short routes.'],
           explain: `
             On long routes the rates are ${pct(a, 2)}% for A and ${pct(b, 2)}% for B. On short routes they are ${pct(a, 0)}% for A and ${pct(b, 0)}% for B. ${higher} leads on both.
 

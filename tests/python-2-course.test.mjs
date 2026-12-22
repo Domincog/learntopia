@@ -2178,13 +2178,13 @@ const TEACHING = {
     ['idea', 'sort-pure', ['**One job.**', 'comes in as a parameter', 'goes out through `return`', '**pure**']],
     ['teach-defaults', 'defaults', ['**default value**', 'leave that argument out', 'beats the default', '**by name**', '**keyword argument**', 'repeats a string'], true],
     ['teach-shared-default', 'shared-default', ['**once**', '**same list**', 'passes `[]`'], true],
-    ['teach-local', 'local-trap', ['**read**', '**change**', '**local** in the whole function', 'out of reach', 'goes **in** as a parameter', 'comes **out** through `return`'], true],
+    ['teach-local', 'local-trap', ['**read**', '**change**', '**local** in the whole function', 'out of reach', 'before the function has given it a value stops with an error', 'goes **in** as a parameter', 'comes **out** through `return`'], true],
     ['example-refactor', 'code-refactor', ['**refactor**', 'without changing what it prints', 'a function with one job'], true],
   ],
   recursion: [
     ['idea', 'no-base', ['**base case**', '**recursive case**', '**smaller** input']],
     ['example-trace', 'rec-practice', ['right inside the `return` line', '`text[1:]` is the text without its first character', '**down** to the base case', 'from the bottom **up**'], true],
-    ['teach-nested-lists', 'nested', ['`isinstance(item, list)` asks: is this item itself a list?', '**depth** still matters', 'hands it to **itself**'], true],
+    ['teach-nested-lists', 'nested', ['`isinstance(item, list)` asks: is this item itself a list?', '**smaller problem of the same kind**', 'hands it to **itself**'], true],
   ],
   'build-a-program': [
     ['teach-assert', 'code-biggest', ['`assert`', '*this must be true here*', 'nothing happens', '**AssertionError**', 'names the line'], true],
@@ -2318,7 +2318,7 @@ test('teach before you ask: facts the teaching screens and the changed prompts s
     listSlice: 'nums = [4, 5, 6]\nprint(nums[1:], nums)',
     isList: 'print(isinstance([2, 3], list), isinstance(7, list))',
     // build a program
-    wrapRound: 'letters = "abcdefghijklmnopqrstuvwxyz"\nprint(letters.find("a"), letters.find("z"), letters.find("q"), 28 % 26, 19 % 26, letters[2])',
+    wrapRound: 'letters = "abcdefghijklmnopqrstuvwxyz"\nprint(letters.find("a"), letters.find("z"), letters.find("q"), 28 % 26, 19 % 26, letters[2], -1 % 26)',
   };
   const keys = Object.keys(programs);
   const r = Object.fromEntries(both(keys.map((k) => programs[k])).map((res, i) => [keys[i], res]));
@@ -2354,9 +2354,9 @@ test('teach before you ask: facts the teaching screens and the changed prompts s
   assert.match(one('recursion', 'parsons').text, /`nums\[1:\]` is the list without its first item/);
   assert.equal(r.isList.out, 'True False');
 
-  assert.equal(r.wrapRound.out, '0 25 16 2 19 c');                  // "a is at 0 and z at 25 … 28 % 26 … 2, the position of c … 19 % 26 is 19"
+  assert.equal(r.wrapRound.out, '0 25 16 2 19 c 25');                // "a is at 0 and z at 25 … 28 % 26 … 2, the position of c … 19 % 26 is 19"
   const wrapText = one('build-a-program', 'teach-wrap').text;
-  assert.ok(wrapText.includes('`a` is at 0 and `z` at 25') && wrapText.includes('`19 % 26` is 19'));
+  assert.ok(wrapText.includes('`a` is at 0 and `z` at 25') && wrapText.includes('`19 % 26` is 19') && wrapText.includes('`-1 % 26` is 25, the position of `z`'));
   assert.match(one('nested-data', 'code-neighbours').text, /rows run from 0 to `len\(grid\) - 1`, columns from 0 to `len\(grid\[0\]\) - 1`/);
 });
 

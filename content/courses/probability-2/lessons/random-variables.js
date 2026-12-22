@@ -194,9 +194,9 @@ export default {
           const m = rng.int(1, 3);
           rows = [[a, 4, 5], [a + 5 * m, 1, 5]];
         } else if (kind === 'tenth') {
-          const a = rng.pick([0, 1, 2]);
-          const m = rng.int(1, 2);
-          rows = [[a, 9, 10], [a + 10 * m, 1, 10]];
+          // No 2 here: it would make the expected value and the standard deviation both 3.
+          const a = rng.pick([0, 1, 3, 4, 5]);
+          rows = [[a, 9, 10], [a + 10, 1, 10]];
         } else {
           const m = rng.int(1, 2);
           const c = 4 * m + rng.int(0, 3);

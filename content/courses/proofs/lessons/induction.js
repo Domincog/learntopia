@@ -219,7 +219,7 @@ export default {
       type: 'numeric',
       review: true,
       gen: (rng) => {
-        const n = rng.int(12, 60);
+        const n = rng.pick([12, 13, 14, 15, 20, 21, 25, 30, 40, 50]);
         const last = 2 * n - 1;
         return {
           text: r`
@@ -236,7 +236,7 @@ export default {
             [(last * (last + 1)) / 2, `That is the sum of *all* the whole numbers from 1 to ${last}. Only the odd ones are wanted.`],
           ],
           hints: [
-            r`Odd number number $k$ is $2k - 1$: the 1st is 1, the 2nd is 3, the 3rd is 5. Which $k$ gives ${last}?`,
+            r`The odd number in place $k$ is $2k - 1$: the 1st is 1, the 2nd is 3, the 3rd is 5. Which $k$ gives ${last}?`,
             r`$${last} = 2 \times ${n} - 1$, so there are ${n} terms.`,
           ],
           explain: r`${last} is the ${ordinal(n)} odd number, because $2 \times ${n} - 1 = ${last}$. So the sum is $${n}^2 = ${n * n}$.`,
@@ -385,7 +385,8 @@ export default {
         $n + 1$ share a colour.
 
         Each domino is the claim for one $n$. An induction step has to work for **every** $n$,
-        so test this one with small groups. **Break the one link the argument fails to make, then push.**
+        so test this one with small groups. **Tap between two dominoes
+        to break the one link the argument fails to make, then push.**
       `,
       widget: { type: 'domino-chain', count: 7, alt: 'Seven dominoes in a row, numbered 1 to 7. Each stands for the claim about a group of that many horses.' },
       check: (s) => {

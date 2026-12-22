@@ -32,21 +32,21 @@ export default {
       type: 'info',
       title: 'First scan: read the edges BEFORE the numbers',
       text: `
-        When a data table appears on an aptitude test, resist diving straight into arithmetic. Scan three things around the edges first:
+        Before any sum, scan three things around the edges of a table:
 
         1. **Title, Units & Footnotes** — are values in *singles*, **thousands (000s)**, **millions**, or **percentages of total**?
         2. **Time period** — per **month**, per **quarter** (**Q1, Q2…** = 3-month periods), or per **year**?
-        3. **Row vs Column Totals** — which total are you dividing by (one region, one quarter, or the whole company)? Remember from Lesson 4: **part ÷ total × 100%** turns any share into a percentage.
+        3. **Row or column total** — which total are you dividing by: one region, one quarter or the whole company? As before, **part ÷ total × 100%** gives the share.
 
         :::example
-        **Regional Sales (\\$ thousands)***
+        **Regional Sales (\\$ thousands)**
 
         | Region | Q1 | Q2 |
         |---|---:|---:|
         | North | 120 | 150 |
         | South | 80 | 100 |
 
-        *\\*All figures in thousands of dollars; Q1 = Jan–Mar, Q2 = Apr–Jun.*
+        *Footnote: all figures in thousands of dollars. Q1 = Jan–Mar, Q2 = Apr–Jun.*
 
         North's Q1 sales are **\\$120,000** (NOT \\$120!), and North's Q1 share of total Q1 sales is **120 ÷ (120 + 80) = 120 ÷ 200 = 60%**.
         :::
@@ -170,13 +170,13 @@ export default {
 
         | Plant | Staff | Units produced (000s) |
         |---|---:|---:|
-        | Alpha | 40 | 240 |
-        | Beta | 50 | 250 |
+        | Alpha | 30 | 270 |
+        | Beta | 60 | 480 |
 
-        - Read the header: **240** means **240,000 units**.
-        - Divide by 40 staff: **240,000 ÷ 40 = 6,000 units per staff member**.
+        - Read the header: **270** means **270,000 units**.
+        - Divide by 30 staff: **270,000 ÷ 30 = 9,000 units per staff member**.
 
-        **2. Applying a Year 2 percentage change:** If Model X sold **120 units** in Year 1 and had a **−10%** change in Year 2, find 10% of 120 (= 12) and subtract: **120 − 12 = 108 units**.
+        **2. Applying a Year 2 percentage change:** If Model X sold **140 units** in Year 1 and had a **−10%** change in Year 2, find 10% of 140 (= 14) and subtract: **140 − 14 = 126 units**.
         :::
       `,
     },

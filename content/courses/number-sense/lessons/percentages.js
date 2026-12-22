@@ -1,6 +1,6 @@
 // Number Sense · Lesson 7 · Per Cent
 import { r, num } from '../../../kit.js';
-import { n, nt, pc, exact, hundredSquare, BY_HEART, SHARE_WORDS } from '../helpers-percent.js';
+import { n, nt, pc, exact, percentByHand, percentHint, hundredSquare, BY_HEART, SHARE_WORDS } from '../helpers-percent.js';
 
 const fracTex = ([a, b]) => `$\\frac{${a}}{${b}}$`;
 
@@ -181,12 +181,15 @@ export default {
       type: 'info',
       title: 'Fractions as percentages',
       text: r`
-        To turn a fraction into a percentage, make it a decimal first: divide the top number
-        by the bottom number, as in the lesson on decimals. Then multiply by 100.
+        To turn a fraction into a percentage, rename it with 100 at the bottom, as in the
+        lesson on decimals. The top number is then the percentage.
 
         :::example
-        $\frac{3}{8} = 3 \div 8 = 0.375 = 37.5\%$. A calculator is fine for the division.
+        $\frac{11}{20} = \frac{55}{100} = 55\%$, because $20 \times 5 = 100$ and $11 \times 5 = 55$.
         :::
+
+        If the bottom number does not go into 100, divide the top by the bottom and multiply
+        by 100: $\frac{3}{8} = 3 \div 8 = 0.375 = 37.5\%$.
 
         A handful turn up so often that they are worth knowing by heart:
 
@@ -404,7 +407,8 @@ export default {
             [exact(N / p), `That divides ${n(N)} by ${p}. A percentage of an amount is a multiplication: ${num(d)} × ${n(N)}.`],
           ],
           hints: [
-            `Build it: 10% of ${n(N)} is ${n(N / 10)} and 1% is ${n(N / 100)}.`,
+            p % 10 === 5 ? `Build it: 10% of ${n(N)} is ${n(N / 10)} and 5% is half of that, ${n(N / 20)}.`
+              : `Build it: 10% of ${n(N)} is ${n(N / 10)} and 1% is ${n(N / 100)}.`,
             `Or multiply by the decimal: ${p}% is ${num(d)}.`,
           ],
           explain: r`$${num(d)} \times ${nt(N)} = ${nt(ans)}$. Built up instead: ${builtUp(p, N)} = **${n(ans)}**.`,
@@ -434,18 +438,20 @@ export default {
       type: 'info',
       title: 'What percentage is it?',
       text: r`
-        Sometimes you know both amounts and want the percentage. 30 of the 120 seats in a
-        cinema are taken. **Divide the part by the whole**, then turn the decimal into a
-        percentage:
+        30 of the 120 seats in a cinema are taken. What percentage is that? **Divide the part
+        by the whole**, then turn the decimal into a percentage:
 
         $$30 \div 120 = 0.25 = 25\%$$
 
-        The whole is the amount named after "of" or "out of". You divide *by* it.
+        The whole is the amount named after "of" or "out of".
 
-        **Over 100%.** A part of something is never more than 100% of it. But when you
-        compare two separate amounts, the first can be the bigger one. A club had 120 members
-        last year and has 150 now. 150 ÷ 120 = 1.25, so this year's membership is **125%** of
-        last year's: all of it and a quarter more. 200% of an amount is twice the amount.
+        **By hand, count in lots of 10%.** 10% of 120 is 12, so 20% is 24. The other 6 is half
+        of 12: 5%. Together that is 25%.
+
+        **Over 100%.** A part is never more than 100% of its whole. But when you compare two
+        separate amounts, the first can be the bigger one. A club had 120 members last year
+        and has 150 now. The old 120 is 100% and the extra 30 is 25%, so this year's
+        membership is **125%** of last year's. 200% of an amount is twice the amount.
       `,
       figure: hundredSquare(125, {
         squares: 2, static: true, show: ['decimal', 'percent'],
@@ -480,8 +486,8 @@ export default {
             wrong: [[p - 100, `That is how much *more* than before. The question asks for the whole of the new number as a percentage of the old one: it is more than the old number, so it is over 100%.`]],
             feedback: (v) => (close(v, inverse) ? `That divides ${n(whole)} by ${n(part)}. The amount after "of" is the one you divide by: ${n(part)} ÷ ${n(whole)}.`
               : Math.abs(v - p / 100) < 0.005 ? 'That is the decimal. The box already shows the % sign: multiply by 100.' : null),
-            hints: ['Which amount comes after "of"? Divide by that one.', `${n(part)} ÷ ${n(whole)}, then multiply by 100.`],
-            explain: r`$${nt(part)} \div ${nt(whole)} = ${num(p / 100)}$, which is **${p}%**. It is over 100% because ${n(part)} is more than ${n(whole)}.`,
+            hints: ['Which amount comes after "of"? Divide by that one.', percentHint(part, whole)],
+            explain: r`$${nt(part)} \div ${nt(whole)} = ${num(p / 100)}$, which is **${p}%**. It is over 100% because ${n(part)} is more than ${n(whole)}. By hand: ${percentByHand(part, whole)}.`,
           };
         }
         const story = rng.pick([
@@ -494,8 +500,8 @@ export default {
           answer: p,
           feedback: (v) => (close(v, inverse) ? `That divides the whole by the part. The whole, ${n(whole)}, is the one you divide by: ${n(part)} ÷ ${n(whole)}.`
             : Math.abs(v - p / 100) < 0.005 ? 'That is the decimal. The box already shows the % sign: multiply by 100.' : null),
-          hints: ['Divide the part by the whole.', `${n(part)} ÷ ${n(whole)}, then multiply by 100.`],
-          explain: r`$${part} \div ${whole} = ${num(p / 100)}$, which is **${p}%**.`,
+          hints: ['Divide the part by the whole.', percentHint(part, whole)],
+          explain: r`$${part} \div ${whole} = ${num(p / 100)}$, which is **${p}%**. By hand: ${percentByHand(part, whole)}.`,
         };
       },
     },
@@ -523,7 +529,7 @@ export default {
   ],
   recap: [
     r`Per cent means *out of every hundred*: 37% = $\frac{37}{100}$ = 0.37.`,
-    'Decimal to percentage: multiply by 100. Percentage to decimal: divide by 100. For a fraction, divide the top by the bottom first.',
+    'Decimal to percentage: multiply by 100. Percentage to decimal: divide by 100. For a fraction, rename it with 100 at the bottom, or divide the top by the bottom first.',
     r`Worth knowing by heart: $\frac{1}{2}$ = 50%, $\frac{1}{4}$ = 25%, $\frac{3}{4}$ = 75%, $\frac{1}{5}$ = 20%, $\frac{1}{10}$ = 10%. "1 in 20" is $\frac{1}{20}$ = 5%.`,
     'A percentage of an amount: build it from 10% and 1%, or multiply by the decimal (35% of 80 is 0.35 × 80).',
     'What percentage is one amount of another? Divide by the amount after "of", then multiply by 100. The answer can be over 100%.',

@@ -430,6 +430,7 @@ export default {
           hints: [
             `Weight = mass × ${G} N for every kilogram.`,
             r`Then $a = \frac{F_{\text{net}}}{m}$, with the weight as the net force.`,
+            `For the ${light.name}, multiply both numbers by 10 to lose the decimal: ${light.m * G} ÷ ${light.m} is the same as ${light.m * G * 10} ÷ ${light.m * 10}.`,
           ],
           explain: r`$\frac{${heavy.m * G}}{${heavy.m}} = ${G}$ and $\frac{${light.m * G}}{${light.m}} = ${G}$. The ${heavy.name} is pulled ${ratio} times harder, but it is also ${ratio} times harder to accelerate. The two effects cancel exactly, so both objects have the same acceleration in free fall.`,
         };

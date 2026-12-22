@@ -31,11 +31,14 @@ const ARCS = [
   },
 ];
 
-/** Things whose angle is given in degrees, so that it has to be converted first. */
+/**
+ * Things whose angle is given in degrees, so that it has to be converted first. Each case is [radius, degrees],
+ * chosen so that the arc is a whole number times π.
+ */
 const SLICES = [
-  { radii: [12, 15, 18, 20], degrees: [30, 45, 60, 90], unit: 'cm', places: 1, text: (rad, d) => `A slice of pizza is cut from a pizza of radius **${rad} cm**. The angle at its tip is **${d}°**.`, ask: 'How long is the curved crust?' },
-  { radii: [200, 300, 400, 500], degrees: [30, 45, 60], unit: 'm', places: 0, text: (rad, d) => `A railway line curves along an arc of a circle of radius **${rad} m**, and turns the train through **${d}°**.`, ask: 'How long is the curved stretch of track?' },
-  { radii: [20, 25, 30, 40], degrees: [30, 45, 60, 120], unit: 'm', places: 1, text: (rad, d) => `A big wheel at a fair has radius **${rad} m**. It turns through **${d}°**.`, ask: 'How far does a seat on its rim travel?' },
+  { cases: [[12, 30], [12, 45], [12, 60], [12, 90], [18, 30], [18, 60], [18, 90], [20, 45], [20, 90]], unit: 'cm', places: 1, text: (rad, d) => `A slice of pizza is cut from a pizza of radius **${rad} cm**. The angle at its tip is **${d}°**.`, ask: 'How long is the curved crust?' },
+  { cases: [[300, 30], [200, 45], [300, 60], [400, 45], [600, 30], [600, 60]], unit: 'm', places: 0, text: (rad, d) => `A railway line curves along an arc of a circle of radius **${rad} m**, and turns the train through **${d}°**.`, ask: 'How long is the curved stretch of track?' },
+  { cases: [[30, 30], [20, 45], [30, 60], [40, 45], [30, 120], [24, 30], [24, 60]], unit: 'm', places: 1, text: (rad, d) => `A big wheel at a fair has radius **${rad} m**. It turns through **${d}°**.`, ask: 'How far does a seat on its rim travel?' },
 ];
 
 export default {
@@ -264,7 +267,7 @@ export default {
         :::example
         With a $\pi$ in the angle, that simply swaps the $\pi$ for 180°: $\;\dfrac{4\pi}{5} = \dfrac{4 \times 180^\circ}{5} = 144^\circ$
 
-        Without one, use $\pi \approx 3.1416$: $\;4 \text{ radians} = 4 \times \dfrac{180^\circ}{\pi} \approx 229.2^\circ$
+        Without one, use the size of one radian, $\dfrac{180^\circ}{\pi} \approx 57.3^\circ$: $\;4 \text{ radians} \approx 4 \times 57.3^\circ = 229.2^\circ$
         :::
 
         From here on, an angle written **without** a degree sign is in radians. Calculators have a
@@ -288,17 +291,17 @@ export default {
             explain: r`$\pi$ radians is 180°, so $${piTex(n, d)} = \dfrac{${n === 1 ? '' : `${n} \\times `}180^\circ}{${d}} = ${deg}^\circ$.`,
           };
         }
-        const rad = rng.pick([0.5, 1, 1.5, 2, 2.5, 3]);
+        const rad = rng.pick([0.5, 1.5, 2, 2.5, 3]);
         const exact = (rad * 180) / Math.PI;
         const answer = Math.round(exact);
         return {
-          text: `Convert **${rad} ${rad === 1 ? 'radian' : 'radians'}** to degrees. Round to the nearest degree. (π ≈ 3.1416)`,
+          text: `Convert **${rad} radians** to degrees. Round to the nearest degree. (One radian is about 57.3°.)`,
           answer,
           tolerance: 0.5,
           unit: '°',
-          feedback: (v) => (v < 10 ? 'One radian alone is about 57°. To go from radians to degrees, multiply by 180 ÷ π.' : null),
-          hints: [r`Multiply by $\dfrac{180}{\pi}$.`],
-          explain: r`$${rad} \times \dfrac{180^\circ}{\pi} \approx ${num(exact, 2)}^\circ$, which is ${answer}° to the nearest degree. A quick check: one radian is about 57°.`,
+          feedback: (v) => (v < 10 ? 'That is too small: one radian alone is about 57°. Multiply the number of radians by 57.3.' : null),
+          hints: ['How many lots of 57.3° is that?'],
+          explain: r`One radian is about 57.3°. $${rad} \times 57.3^\circ = ${num(rad * 57.3, 2)}^\circ$, which is ${answer}° to the nearest degree.`,
         };
       },
     },
@@ -363,9 +366,10 @@ export default {
       review: true,
       gen: (rng) => {
         const story = rng.pick(SLICES);
-        const rad = rng.pick(story.radii);
-        const deg = rng.pick(story.degrees);
+        const [rad, deg] = rng.pick(story.cases);
         const g = gcd(deg, 180);
+        const theta = piTex(deg / g, 180 / g);
+        const arc = piTex((rad * deg) / 180);
         const exact = (rad * deg * Math.PI) / 180;
         // other honest routes: π taken as 3.14 or 3.142, the angle rounded to 3 decimals before multiplying,
         // or the right fraction of a circumference that was rounded to 1 decimal
@@ -374,7 +378,7 @@ export default {
           (roundTo(2 * Math.PI * rad, 1) * deg) / 360,
         ], story.places);
         return {
-          text: `${story.text(rad, deg)}\n\n**${story.ask}** ${story.places ? 'Round to 1 decimal place.' : 'Round to the nearest metre.'}`,
+          text: `${story.text(rad, deg)}\n\n**${story.ask}** ${story.places ? 'Round to 1 decimal place.' : 'Round to the nearest metre.'} (π ≈ 3.14)`,
           ...key,
           unit: story.unit,
           wrong: [
@@ -382,9 +386,9 @@ export default {
           ],
           hints: [
             r`$s = r\theta$ needs the angle in radians. Convert ${deg}° first.`,
-            r`$${deg}^\circ = ${piTex(deg, 180)} \approx ${num((deg * Math.PI) / 180, 3)}$ radians.`,
+            r`$${deg}^\circ = ${piTex(deg, 180)} \approx ${num((deg * Math.PI) / 180, 3)}$ radians. Cancel before you multiply: $${rad} \times ${theta} = ${arc}$.`,
           ],
-          explain: r`First convert: $${deg}^\circ = ${piTex(deg, 180)}$ radians. Then $s = r\theta = ${rad} \times ${piTex(deg / g, 180 / g)} \approx ${key.display}$ ${story.unit}.`,
+          explain: r`First convert: $${deg}^\circ = ${piTex(deg, 180)}$ radians. Then $s = r\theta = ${rad} \times ${theta} = ${arc} \approx ${key.display}$ ${story.unit}.`,
         };
       },
     },

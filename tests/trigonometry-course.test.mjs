@@ -87,8 +87,8 @@ const numbersIn = (text) => (text.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
 const blank = (step, i) => step.blanks[i].numbers[0];
 const correctOption = (step) => { const right = step.options.filter((o) => o.correct); assert.equal(right.length, 1, 'exactly one correct option'); return right[0]; };
 
-/** The little tables of trig values printed in a question: { fns: ['sin', …], rows: { 35: { sin: '0.574', … } } } */
-function tableIn(text) {
+/** The little tables of trig values printed in a question: { fns: ['sin', …], rows: { 35: { sin: '0.574', … } } }. Every value has `places` decimals. */
+function tableIn(text, places = 3) {
   const lines = text.split('\n').map((l) => l.trim()).filter((l) => l.startsWith('|'));
   assert.ok(lines.length >= 3, 'the text contains a table');
   const cells = (line) => line.split('|').slice(1, -1).map((c) => c.trim());
@@ -101,14 +101,44 @@ function tableIn(text) {
     assert.ok(m, `table row "${line}" starts with an angle`);
     rows[Number(m[1])] = Object.fromEntries(head.slice(1).map((fn, i) => [fn, c[i + 1]]));
   }
-  // every entry is the true value, correctly rounded to 3 decimals
+  // every entry is the true value, correctly rounded
   for (const [angle, row] of Object.entries(rows)) {
     for (const [fn, cell] of Object.entries(row)) {
-      assert.match(cell, /^-?\d+\.\d{3}$/, `table value ${cell} has 3 decimals`);
-      near(Number(cell), TRIG[fn](Number(angle)), 0.0005 + 1e-9, `${fn} ${angle}° in the table`);
+      assert.match(cell, new RegExp(`^-?\\d+\\.\\d{${places}}$`), `table value ${cell} has ${places} decimals`);
+      near(Number(cell), TRIG[fn](Number(angle)), 0.5 / 10 ** places + 1e-9, `${fn} ${angle}° in the table`);
     }
   }
   return { fns: head.slice(1), rows };
+}
+
+/**
+ * The key of a question whose sums come out whole: a whole number shown without decimals, a value from a calculator
+ * within 0.13 of it, and a tolerance that accepts that value but nothing half a unit away.
+ */
+function wholeKey(step, exact, viaTable) {
+  assert.ok(Number.isInteger(step.answer) && step.answer > 0, `the key ${step.answer} is a whole number`);
+  assert.equal(step.display, String(step.answer));
+  near(viaTable, step.answer, 1e-9, 'with the values printed in the question the answer is exactly the key');
+  near(exact, step.answer, 0.13, 'the triangle as drawn agrees with the key');
+  assert.ok(step.tolerance <= 0.2, `the tolerance ${step.tolerance} stays small`);
+  for (const v of [exact, round(exact, 1), round(exact, 2), round(exact, 0)]) assert.ok(accepts(step, v), `${v} is accepted (key ${step.answer} ± ${step.tolerance})`);
+}
+/**
+ * The feedback of such a question: each expected slip [value, wording] is recognised to 1 decimal, and rounded to a
+ * whole number as well unless two slips round to the same one. Nothing else is listed.
+ */
+function wholeSlipNotes(step, expected) {
+  const notes = expected.map(([v, says], i) => {
+    const [w, why] = step.wrong[i];
+    near(w, round(v, 1), 1e-9); assert.match(why, says);
+    return [v, why];
+  });
+  const extra = [];
+  for (const [v, why] of notes) {
+    assert.ok(!accepts(step, round(v, 1)) && !accepts(step, round(v, 0)), `${v} is rejected, rounded or not (key ${step.answer} ± ${step.tolerance})`);
+    if (round(v, 1) !== round(v, 0) && notes.filter(([w]) => round(w, 0) === round(v, 0)).length === 1) extra.push([round(v, 0), why]);
+  }
+  assert.deepEqual(step.wrong.slice(expected.length), extra);
 }
 
 /**
@@ -318,7 +348,6 @@ const STORIES = [
   { when: /instrument on the ground \*\*.*from a tower[\s\S]*How tall is the tower/, known: 'adj', want: 'opp' },
   { when: /tree casts a shadow[\s\S]*How tall is the tree/, known: 'adj', want: 'opp' },
   { when: /wire runs from the top of a mast[\s\S]*How long is the wire/, known: 'opp', want: 'hyp' },
-  { when: /ladder has to reach a window ledge[\s\S]*How long must the ladder be/, known: 'opp', want: 'hyp' },
   { when: /top of a lighthouse[\s\S]*How far is the boat from the foot of the lighthouse/, known: 'opp', want: 'adj' },
   { when: /foot of a ladder is \*\*.*from a wall[\s\S]*How long is the ladder/, known: 'adj', want: 'hyp' },
 ];
@@ -327,6 +356,7 @@ const WORDS = { sine: 'sin', cosine: 'cos', tangent: 'tan' };
 
 for (const stepId of ['find-side', 'find-hyp']) {
   test(`sides: ${stepId} is answered by the triangle that is drawn`, () => {
+    const divide = stepId === 'find-hyp';       // dividing: a table to 2 decimals and an answer in whole metres
     const kinds = new Set();
     eachVariant(L2, stepId, (step) => {
       const matching = STORIES.filter((s) => s.when.test(step.text));
@@ -337,7 +367,7 @@ for (const stepId of ['find-side', 'find-hyp']) {
       const size = firstNumber(sizeText);
       const angle = Number(/^(\d+)°$/.exec(angleText)[1]);
       assert.match(sizeText, /^[\d.]+ m$/);
-      const table = tableIn(step.text);
+      const table = tableIn(step.text, divide ? 2 : 3);
       assert.deepEqual(Object.keys(table.rows), [String(angle)], 'one row, for the angle in the question');
       assert.deepEqual(table.fns, ['sin', 'cos', 'tan'], 'all three ratios are offered, so the learner has to choose');
       // the picture: same angle, same known side, question mark on the wanted side
@@ -347,15 +377,20 @@ for (const stepId of ['find-side', 'find-hyp']) {
       const exact = rightTriangle(fig)[want];
       // the same answer the long way round, from the ratio and the operation that the roles call for
       const [fn, op] = RATIO[`${known}>${want}`];
-      assert.equal(op, stepId === 'find-side' ? '*' : '/');
+      assert.equal(op, divide ? '/' : '*');
       near(exact, op === '*' ? size * TRIG[fn](angle) : size / TRIG[fn](angle), 1e-9, 'triangle and ratio agree');
       const tableValue = Number(table.rows[angle][fn]);
       const viaTable = op === '*' ? size * tableValue : size / tableValue;
-      assert.equal(step.answer, round(exact, 1), 'the key is the calculator value to 1 decimal');
-      assert.equal(step.display, round(exact, 1).toFixed(1));
-      for (const v of [exact, round(exact, 1), round(exact, 2), viaTable, round(viaTable, 1), round(viaTable, 2)]) assert.ok(accepts(step, v), `${v} is accepted`);
-      assert.ok(step.tolerance <= 0.12, `the tolerance ${step.tolerance} stays small`);
-      // a calculator value copied down to 4 decimals is as good as the table's 3
+      if (divide) {
+        wholeKey(step, exact, viaTable);
+        near(tableValue * 10, Math.round(tableValue * 10), 1e-9, 'the divisor is a whole number of tenths');
+      } else {
+        assert.equal(step.answer, round(exact, 1), 'the key is the calculator value to 1 decimal');
+        assert.equal(step.display, round(exact, 1).toFixed(1));
+        for (const v of [exact, round(exact, 1), round(exact, 2), viaTable, round(viaTable, 1), round(viaTable, 2)]) assert.ok(accepts(step, v), `${v} is accepted`);
+        assert.ok(step.tolerance <= 0.12, `the tolerance ${step.tolerance} stays small`);
+      }
+      // a calculator value copied down to 4 decimals is as good as the table's 2 or 3
       const fourFigure = Number(TRIG[fn](angle).toFixed(4));
       const viaFour = op === '*' ? size * fourFigure : size / fourFigure;
       for (const v of [viaFour, round(viaFour, 1)]) assert.ok(accepts(step, v), `${v} (from ${fn} = ${fourFigure}) is accepted (key ${step.answer} ± ${step.tolerance})`);
@@ -366,31 +401,39 @@ for (const stepId of ['find-side', 'find-hyp']) {
       // every slip (another ratio, or the other operation) is rejected, rounded or not
       const slips = [];
       for (const f of ['sin', 'cos', 'tan']) for (const o of ['*', '/']) if (f !== fn || o !== op) slips.push([f, o, o === '*' ? size * TRIG[f](angle) : size / TRIG[f](angle)]);
-      for (const [f, o, v] of slips) for (const typed of [v, round(v, 1)]) assert.ok(!accepts(step, typed), `${size} ${o} ${f} ${angle}° = ${typed} must not be accepted (answer ${step.answer})`);
+      for (const [f, o, v] of slips) for (const typed of [v, round(v, 1), ...(divide ? [round(v, 0)] : [])]) assert.ok(!accepts(step, typed), `${size} ${o} ${f} ${angle}° = ${typed} must not be accepted (answer ${step.answer})`);
       // the feedback for each listed slip describes what was really done
-      assert.equal(step.wrong.length, 3);
-      for (const [v, why] of step.wrong) {
+      // what a slip gives: with the printed values where those are used, otherwise with a calculator's
+      const valueOf = (f) => (divide ? Number(table.rows[angle][f]) : TRIG[f](angle));
+      if (divide) wholeSlipNotes(step, [[size * valueOf(fn), /^That multiplies/], ...['sin', 'cos', 'tan'].filter((f) => f !== fn).map((f) => [size / valueOf(f), /^That uses the/])]);
+      else assert.equal(step.wrong.length, 3);
+      for (const [v, why] of step.wrong.slice(0, 3)) {
         const otherOp = /^That (multiplies|divides) ([\d.]+) by ([\d.]+)\./.exec(why);
         const otherFn = /^That uses the (sine|cosine|tangent), which is (opposite|adjacent) ÷ (hypotenuse|adjacent)\./.exec(why);
         assert.ok(otherOp || otherFn, `"${why}" is one of the two kinds of feedback`);
         if (otherOp) {
           assert.equal(otherOp[1], op === '*' ? 'divides' : 'multiplies');
           assert.equal(Number(otherOp[2]), size); assert.equal(otherOp[3], table.rows[angle][fn]);
-          near(v, round(op === '*' ? size / TRIG[fn](angle) : size * TRIG[fn](angle), 1), 1e-9);
+          near(v, round(op === '*' ? size / valueOf(fn) : size * valueOf(fn), 1), 1e-9);
         } else {
           const f = WORDS[otherFn[1]];
           assert.notEqual(f, fn);
           assert.equal(`${otherFn[2]} ÷ ${otherFn[3]}`, { sin: 'opposite ÷ hypotenuse', cos: 'adjacent ÷ hypotenuse', tan: 'opposite ÷ adjacent' }[f]);
-          near(v, round(op === '*' ? size * TRIG[f](angle) : size / TRIG[f](angle), 1), 1e-9);
+          near(v, round(op === '*' ? size * valueOf(f) : size / valueOf(f), 1), 1e-9);
           const names = { opp: 'opposite side', adj: 'adjacent side', hyp: 'hypotenuse' };
           assert.ok(why.includes(`You know the ${names[known]} and want the ${names[want]}`), why);
         }
       }
       assert.ok(step.hints[1].includes(`\\${fn} ${angle}^\\circ \\approx ${table.rows[angle][fn]}`), 'the hint quotes the right table value');
       assert.ok(step.hints[1].includes(op === '*' ? `\\dfrac{?}{${size}}` : `\\dfrac{${size}}{?}`), 'the hint puts the unknown in the right place');
-      assert.ok(step.explain.includes(`\\approx ${step.display}$ m`), 'the explanation ends at the key');
+      assert.ok(step.explain.endsWith(`${divide ? '=' : '\\approx'} ${step.display}$ m.`), 'the explanation ends at the key');
       assert.ok(step.explain.includes(op === '*' ? `${size} \\times ${table.rows[angle][fn]}` : `\\dfrac{${size}}{${table.rows[angle][fn]}}`));
-      assert.match(step.text, /Round to 1 decimal place\./);
+      // dividing by hand: top and bottom times 10
+      if (divide) for (const said of [step.hints[1], step.explain]) {
+        const [top, bottom] = /is the same as \$(\d+) \\div (\d+)/.exec(said).slice(1).map(Number);
+        assert.deepEqual([top, bottom], [round(size * 10, 6), round(tableValue * 10, 6)]); assert.equal(top / bottom, step.answer);
+      }
+      assert.match(step.text, divide ? /Round to the nearest metre\.$/ : /Round to 1 decimal place\.$/);
     });
     assert.ok(kinds.size >= 3, `several kinds of triangle turn up (${[...kinds]})`);
   });
@@ -688,7 +731,10 @@ test('circle: fixed facts', () => {
   const axis = fixed(L3, 'axis');
   assert.deepEqual(axis.blanks.map((b) => b.numbers[0]), [sind(90), cosd(90), cosd(180), sind(270)].map((v) => Math.round(v)));
   const sq = fixed(L3, 'half-square');
-  assert.equal(blank(sq, 0), 1 ** 2 + 1 ** 2); near(blank(sq, 1), sind(45), sq.tolerance); near(1 / 1.414, blank(sq, 1), sq.tolerance); near(Math.SQRT2 / 2, 1 / Math.SQRT2, 1e-12);
+  assert.equal(blank(sq, 0), 1 ** 2 + 1 ** 2); near(Math.SQRT2 / 2, 1 / Math.SQRT2, 1e-12);
+  assert.equal(sq.blanks[1].answer, '1 ÷ 1.414'); assert.equal(round(Math.SQRT2, 3), 1.414);
+  assert.equal(round(1 / 1.414, 3), 0.707); assert.equal(round(sind(45), 3), 0.707);
+  assert.match(sq.template, /which is 0\.707 to 3 decimals/);
   const tri = fixed(L3, 'half-triangle');
   assert.equal(blank(tri, 0), 2 ** 2 - 1 ** 2); near(blank(tri, 1), sind(30), 1e-12); near(blank(tri, 2), sind(60), tri.tolerance); near(1.732 / 2, blank(tri, 2), tri.tolerance);
   [0, 30, 45, 60, 90].forEach((deg, n) => near(sind(deg), Math.sqrt(n) / 2, 1e-12, `sin ${deg}° = √${n}/2`));
@@ -775,17 +821,18 @@ test('radians: radians to degrees', () => {
       return;
     }
     kinds |= 2;
-    const m = /^Convert \*\*([\d.]+) (radians?)\*\* to degrees\. Round to the nearest degree\./.exec(step.text);
+    const m = /^Convert \*\*([\d.]+) (radians)\*\* to degrees\. Round to the nearest degree\. \(One radian is about 57\.3°\.\)$/.exec(step.text);
     assert.ok(m, 'the question is recognised');
     const rad = Number(m[1]);
-    assert.equal(m[2], rad === 1 ? 'radian' : 'radians');
+    assert.notEqual(rad, 1, 'the question does not ask for the number it prints');
     const exact = (rad / (2 * Math.PI)) * 360;
     assert.equal(step.answer, Math.round(exact));
-    for (const v of [exact, round(exact, 1), (rad * 180) / 3.1416, (rad * 180) / 3.14, Math.round((rad * 180) / 3.14)]) assert.ok(accepts(step, v), `${v} is accepted`);
+    assert.equal(Math.round(rad * 57.3), step.answer, 'the multiplication the question suggests rounds to the key');
+    for (const v of [exact, round(exact, 1), rad * 57.3, (rad * 180) / 3.1416, (rad * 180) / 3.14, Math.round((rad * 180) / 3.14)]) assert.ok(accepts(step, v), `${v} is accepted`);
     assert.ok(!accepts(step, rad * D2R) && !accepts(step, exact + 1.2));
     assert.equal(typeof step.feedback(rad * D2R), 'string'); assert.equal(step.feedback(exact + 3), null);
     near(180 / Math.PI, 57.3, 0.05, 'one radian is about 57°');
-    assert.ok(step.explain.includes(`${round(exact, 2)}^\\circ`));
+    assert.ok(step.explain.includes(`$${rad} \\times 57.3^\\circ = ${round(rad * 57.3, 2)}^\\circ$, which is ${step.answer}°`), step.explain);
   });
   assert.equal(kinds, 3, 'both kinds of question turn up');
 });
@@ -820,7 +867,12 @@ test('radians: arc length when the angle is given in degrees', () => {
     const deg = Number(/^(\d+)°$/.exec(second)[1]);
     const places = /Round to 1 decimal place\./.test(step.text) ? 1 : 0;
     if (!places) assert.match(step.text, /Round to the nearest metre\./);
+    assert.match(step.text, /\(π ≈ 3\.14\)$/);
     const exact = (deg / 360) * 2 * Math.PI * r;
+    // the angle cancels: a whole number of π is left, and π as 3.14 rounds to the key
+    const lots = (r * deg) / 180;
+    assert.ok(Number.isInteger(lots), `${r} × ${deg} ÷ 180 is a whole number`);
+    assert.equal(round(lots * 3.14, places), step.answer, 'π as 3.14 gives the key');
     assert.equal(step.answer, round(exact, places));
     assert.equal(step.display, round(exact, places).toFixed(places));
     const with314 = (deg / 360) * 2 * 3.14 * r;
@@ -837,7 +889,9 @@ test('radians: arc length when the angle is given in degrees', () => {
     assert.equal(step.wrong[0][0], r * deg);
     const hint = /\$(\d+)\^\\circ = (.+) \\approx ([\d.]+)\$ radians/.exec(step.hints[1]);
     assert.equal(Number(hint[1]), deg); near(piMultiple(hint[2]) * Math.PI, deg * D2R, 1e-12); near(Number(hint[3]), deg * D2R, 0.0005);
-    assert.ok(step.explain.includes(`\\approx ${step.display}$ ${step.unit}`));
+    const cancelled = /\$(\d+) \\times (.+) = (\d*)\\pi\$\.$/.exec(step.hints[1]);
+    assert.equal(Number(cancelled[1]), r); near(piMultiple(cancelled[2]) * 180, deg, 1e-9); assert.equal(Number(cancelled[3] || 1), lots);
+    assert.ok(step.explain.endsWith(`= ${r} \\times ${cancelled[2]} = ${cancelled[3]}\\pi \\approx ${step.display}$ ${step.unit}.`), step.explain);
   });
 });
 
@@ -966,20 +1020,17 @@ test('waves: the formula chosen for a graph is the curve that is drawn', () => {
   });
 });
 
-test('waves: the period of a musical note', () => {
+test('waves: the period of a tone', () => {
   eachVariant(L5, 'sound', (step) => {
     const hz = Number(/\*\*(\d+) Hz\*\*/.exec(step.text)[1]);
     const ms = 1000 / hz;
-    assert.ok(accepts(step, ms) && accepts(step, round(ms, 2)) && accepts(step, round(ms, 3)), `${ms} ms is accepted`);
-    assert.ok(!accepts(step, round(ms, 1)) || round(ms, 1) === round(ms, 2), 'one decimal is not enough');
+    // the standard tones used for hearing tests, all with a short exact period
+    assert.ok([250, 500, 1000, 2000, 3000, 4000, 6000, 8000].includes(hz), `${hz} Hz is a standard audiometric frequency`);
+    assert.equal(step.answer, ms); assert.equal(round(ms, 2), ms, 'the period needs no rounding'); assert.ok(accepts(step, ms));
+    assert.doesNotMatch(step.text, /[Rr]ound/);
     assert.ok(!accepts(step, hz / 1000) && !accepts(step, ms / 1000));
-    // the As around the tuning note: each octave doubles the frequency
-    if (/for tuning instruments, has/.test(step.text)) assert.equal(hz, 440);
-    assert.ok(/for tuning instruments, has|octaves? (below|above) the standard tuning note/.test(step.text), 'the note is named');
-    if (/one octave below/.test(step.text)) assert.equal(hz * 2, 440);
-    if (/two octaves below/.test(step.text)) assert.equal(hz * 4, 440);
-    if (/one octave above/.test(step.text)) assert.equal(hz, 440 * 2);
-    assert.ok(step.explain.includes(`\\approx ${round(ms, 2)}$ ms`));
+    assert.equal(step.wrong.length, 1); near(step.wrong[0][0], hz / 1000, 1e-12);
+    assert.ok(step.explain.includes(`\\dfrac{1000}{${hz}}$ ms $= ${ms}$ ms`), step.explain);
   }, 4);
 });
 
@@ -1170,11 +1221,13 @@ const labelOn = (fig, i, j) => { const sh = fig.shapes.find((s) => s.kind === 's
 test('triangles: the third side by the law of cosines is the third side of the drawn triangle', () => {
   let obtuse = 0;
   eachVariant(L6, 'cos-side', (step) => {
-    const m = /\$a = (\d+)\$ and \$b = (\d+)\$, and the angle between them is \$C = (\d+)\^\\circ\$\. You may use \$\\cos (\d+)\^\\circ \\approx (-?[\d.]+)\$/.exec(step.text);
+    const m = /\$a = (\d+)\$ and \$b = (\d+)\$, and the angle between them is \$C = (\d+)\^\\circ\$\. You may use \$\\cos (\d+)\^\\circ (=|\\approx) (-?[\d.]+)\$\. \*\*Find the third side \$c\$\.\*\* Round to the nearest whole number\.$/.exec(step.text);
     assert.ok(m, 'the question is recognised');
     const [a, b, C] = [Number(m[1]), Number(m[2]), Number(m[3])];
     assert.equal(Number(m[4]), C);
-    assert.match(m[5], /^-?\d\.\d{3}$/); near(Number(m[5]), cosd(C), 0.0005 + 1e-9, 'the cosine quoted in the text');
+    const cosC = Number(m[6]);
+    assert.match(m[6], /^-?\d\.\d$/); near(cosC, cosd(C), 0.05, 'the cosine quoted in the text');
+    assert.equal(m[5] === '=', Math.abs(cosC - cosd(C)) < 1e-12, '"=" is used exactly when the cosine is exact');
     if (C > 90) obtuse++;
     // measure the picture
     const fig = step.figures[0];
@@ -1182,13 +1235,13 @@ test('triangles: the third side by the law of cosines is the third side of the d
     near(hypot(pc, pb), a, 1e-9, 'side a as drawn'); near(hypot(pc, pa), b, 1e-9, 'side b as drawn'); near(angleAt(pa, pc, pb), C, 1e-9, 'angle C as drawn');
     const c = hypot(pa, pb);
     assert.deepEqual([labelOn(fig, 'B', 'C'), labelOn(fig, 'C', 'A'), labelOn(fig, 'A', 'B')], [String(a), String(b), '?']);
-    assert.equal(step.answer, round(c, 1), 'the key is the third side of that triangle');
-    assert.equal(step.display, round(c, 1).toFixed(1));
-    const squareByTable = a * a + b * b - 2 * a * b * Number(m[5]);
-    for (const v of [c, round(c, 2), Math.sqrt(squareByTable), round(Math.sqrt(squareByTable), 1), Math.sqrt(round(squareByTable, 1))]) assert.ok(accepts(step, v), `${v} is accepted (key ${step.answer} ± ${step.tolerance})`);
-    assert.ok(step.tolerance <= 0.12);
-    // c² rounded to 1 decimal before the square root, from the calculator's cosine or the table's
-    for (const v of [Math.sqrt(round(c * c, 1)), Math.sqrt(round(squareByTable, 1))]) for (const typed of [v, round(v, 1)]) assert.ok(accepts(step, typed), `${typed} is accepted (key ${step.answer} ± ${step.tolerance})`);
+    const squareByTable = round(a * a + b * b - 2 * a * b * cosC, 6);
+    assert.equal(squareByTable, step.answer ** 2, 'c² is a perfect square, so the root can be found by hand');
+    wholeKey(step, c, Math.sqrt(squareByTable));
+    near(c, step.answer, 0.1, 'the key is the third side of the drawn triangle');
+    assert.equal(step.tolerance, 0.15);
+    // c² rounded before the square root, from the calculator's cosine
+    for (const v of [Math.sqrt(round(c * c, 1)), Math.sqrt(round(c * c, 0))]) for (const typed of [v, round(v, 1)]) assert.ok(accepts(step, typed), `${typed} is accepted (key ${step.answer} ± ${step.tolerance})`);
     const pythagoras = Math.hypot(a, b);
     const wrongSign = Math.sqrt(a * a + b * b + 2 * a * b * cosd(C));
     for (const v of [pythagoras, round(pythagoras, 1), wrongSign, round(wrongSign, 1), c * c, a + b, Math.abs(a - b)]) assert.ok(!accepts(step, v), `${v} is rejected`);
@@ -1198,13 +1251,17 @@ test('triangles: the third side by the law of cosines is the third side of the d
     for (const v of slips) assert.ok(!accepts(step, v) && !accepts(step, round(v, 1)), `${v} is rejected`);
     assert.ok(c > Math.abs(a - b) && c < a + b, 'a real triangle');
     assert.equal(c < pythagoras, C < 90, 'shorter than Pythagoras exactly when the angle is acute');
-    const [[w1, why1], [w2, why2], [w3, why3]] = step.wrong;
-    near(w1, round(pythagoras, 1), 1e-9); assert.match(why1, /Pythagoras/);
-    near(w2, round(wrongSign, 1), 1e-9); assert.match(why2, C < 90 ? /must be \*\*shorter\*\* than Pythagoras gives/ : /is negative[\s\S]*must be longer than Pythagoras gives/);
-    near(w3, round(c * c, 1), 1e-9); assert.match(why3, /square root/);
-    const sq = /= ([\d.]+)\$, so \$c \\approx ([\d.]+)\$/.exec(step.explain);
-    near(Number(sq[1]), squareByTable, 0.0006, 'c² in the explanation'); assert.equal(sq[2], step.display);
-    assert.equal(round(Math.sqrt(Number(sq[1])), 1), step.answer, `the explanation's own arithmetic: √${sq[1]} = ${Math.sqrt(Number(sq[1]))} rounds to the key`);
+    wholeSlipNotes(step, [
+      [pythagoras, /which is Pythagoras/],
+      [Math.sqrt(a * a + b * b + 2 * a * b * cosC), C < 90 ? /must be \*\*shorter\*\* than Pythagoras gives/ : /is negative[\s\S]*must be longer than Pythagoras gives/],
+      [squareByTable, /square root/],
+    ]);
+    // the arithmetic written out in the hint and in the explanation
+    for (const said of [step.hints[1], step.explain]) {
+      const [, sum, sign, part, square] = /(\d+) ([+-]) ([\d.]+) = (\d+)\$/.exec(said);
+      assert.equal(Number(sum), a * a + b * b); near((sign === '-' ? 1 : -1) * Number(part), 2 * a * b * cosC, 1e-9); assert.equal(Number(square), squareByTable);
+    }
+    assert.equal(/= \d+\$, so \$c (?:=|\\approx) (\d+)\$/.exec(step.explain)[1], step.display);
     assert.ok(step.explain.includes(C < 90 ? 'shorter than Pythagoras would give' : 'longer than Pythagoras would give'));
     near(Number(/\\approx ([\d.]+)\$\)\.$/.exec(step.explain)[1]), pythagoras, 0.05 + 1e-9);
   });
@@ -1250,20 +1307,21 @@ test('triangles: a side by the law of sines is that side of the drawn triangle',
     const pa = meet(pb, B, pc, 180 - (180 - A - B));
     near(angleAt(pb, pa, pc), A, 1e-9, 'the angle at A comes out right');
     const b = hypot(pa, pc);
-    assert.equal(step.answer, round(b, 1)); assert.equal(step.display, round(b, 1).toFixed(1));
     // and the picture shows the same triangle
     const fig = cornersByName(step.figures[0]);
     near(hypot(fig.B, fig.C), a, 1e-9); near(angleAt(fig.B, fig.A, fig.C), A, 1e-9); near(angleAt(fig.A, fig.B, fig.C), B, 1e-9); near(hypot(fig.C, fig.A), b, 1e-9);
     assert.equal(labelOn(step.figures[0], 'B', 'C'), `a = ${a}`); assert.equal(labelOn(step.figures[0], 'C', 'A'), 'b = ?');
-    const table = tableIn(step.text);
+    const table = tableIn(step.text, 2);
     assert.deepEqual(table.fns, ['sin']); assert.deepEqual(Object.keys(table.rows).map(Number).sort((p, q) => p - q), [A, B].sort((p, q) => p - q));
     const sA = Number(table.rows[A].sin);
     const sB = Number(table.rows[B].sin);
-    for (const v of [b, round(b, 2), (a * sB) / sA, round((a * sB) / sA, 1), round(a / sA, 2) * sB, round(a / sA, 1) * sB, round(a * sB, 1) / sA]) assert.ok(accepts(step, v), `${v} is accepted (key ${step.answer} ± ${step.tolerance})`);
-    // the product or the ratio of the two sines written down to 3 significant figures on the way
-    for (const v of [round(a * sB, 2) / sA, a * round(sB / sA, 3), round(a / sA, 3) * sB]) for (const typed of [v, round(v, 1)]) assert.ok(accepts(step, typed), `${typed} is accepted (key ${step.answer} ± ${step.tolerance})`);
-    assert.equal(round((a * sB) / sA, 1), step.answer, `the explanation's own arithmetic, ${a} × ${sB} ÷ ${sA} = ${(a * sB) / sA}, rounds to the key`);
-    assert.ok(step.tolerance <= 0.15);
+    assert.match(step.text, /\*\*Find \$b\$, the side facing angle \$B\$\.\*\* Round to the nearest whole number\.$/);
+    wholeKey(step, b, (a * sB) / sA);
+    near(b, step.answer, 0.1, 'the key is that side of the drawn triangle');
+    assert.equal(step.tolerance, 0.15);
+    for (const s of [sA, sB]) near(s * 10, Math.round(s * 10), 1e-9, 'both sines are whole tenths');
+    // the quotient or the ratio of the two sines written down to 2 or 3 decimals on the way
+    for (const v of [round(a / sA, 2) * sB, a * round(sB / sA, 3), round(a / sA, 3) * sB]) for (const typed of [v, round(v, 1)]) assert.ok(accepts(step, typed), `${typed} is accepted (key ${step.answer} ± ${step.tolerance})`);
     const swapped = (a * sind(A)) / sind(B);
     for (const v of [swapped, round(swapped, 1), a, a * sind(B), a / sind(A)]) assert.ok(!accepts(step, v), `${v} is rejected`);
     // the same short cuts on a calculator instead of the table
@@ -1276,10 +1334,12 @@ test('triangles: a side by the law of sines is that side of the drawn triangle',
     for (const v of slips) assert.ok(!accepts(step, v) && !accepts(step, round(v, 1)), `${v} is rejected (key ${step.answer} ± ${step.tolerance})`);
     // no doubt about which triangle is meant: two angles and a side fix it (no "two triangles" case)
     assert.ok(180 - A - B >= 30, 'the third angle is not a sliver');
-    near(step.wrong[0][0], round(swapped, 1), 1e-9);
+    wholeSlipNotes(step, [[(a * sA) / sB, /pairs each side with the wrong angle/]]);
     assert.equal(b > a, B > A, 'the bigger angle faces the longer side');
     assert.ok(step.explain.includes(B > A ? 'the bigger angle, so $b$ is the longer side' : 'the smaller angle, so $b$ is the shorter side'));
-    assert.ok(step.explain.includes(`\\approx ${step.display}$`) && step.explain.includes(`\\dfrac{${a} \\times ${table.rows[B].sin}}{${table.rows[A].sin}}`));
+    const byHand = `${round(a * sB * 10, 6)} \\div ${round(sA * 10, 6)}`;
+    assert.ok(step.hints[1].includes(`\\dfrac{${a} \\times ${table.rows[B].sin}}{${table.rows[A].sin}}`) && step.hints[1].endsWith(`the same as $${byHand}$.`), step.hints[1]);
+    assert.ok(step.explain.includes(`\\dfrac{${a} \\times ${table.rows[B].sin}}{${table.rows[A].sin}} = ${byHand} = ${step.display}$`), step.explain);
   });
 });
 
@@ -1295,35 +1355,40 @@ test('triangles: a distance by triangulation is where the two lines of sight cro
     assert.ok(S.y > 0, 'the lines of sight cross on the far side of the baseline');
     const fromA = hypot(A, S);
     const fromB = hypot(B, S);
-    assert.equal(step.answer, round(fromA, 1)); assert.equal(step.display, round(fromA, 1).toFixed(1));
     const far = 180 - atA - atB;
     near(angleAt(A, S, B), far, 1e-9, 'the angle at the far corner');
-    const table = tableIn(step.text);
+    const table = tableIn(step.text, 2);
     assert.deepEqual(Object.keys(table.rows).map(Number), [atA, atB, far].sort((p, q) => p - q), 'the table has the three angles, in order');
     const sB = Number(table.rows[atB].sin);
     const sF = Number(table.rows[far].sin);
-    for (const v of [fromA, round(fromA, 2), (d * sB) / sF, round((d * sB) / sF, 1), round(d / sF, 2) * sB, round(d / sF, 1) * sB, round(d * sB, 1) / sF]) assert.ok(accepts(step, v), `${v} is accepted (key ${step.answer} ± ${step.tolerance})`);
-    assert.ok(step.tolerance <= 0.15);
-    // the product or the ratio of the two sines written down to 3 significant figures on the way, and the short cuts on a calculator
-    for (const v of [round(d * sB, 2) / sF, d * round(sB / sF, 3), round(d / sF, 3) * sB, round(d / sind(far), 1) * sind(atB), round(d * sind(atB), 1) / sind(far)]) for (const typed of [v, round(v, 1)]) assert.ok(accepts(step, typed), `${typed} is accepted (key ${step.answer} ± ${step.tolerance})`);
-    assert.equal(round((d * sB) / sF, 1), step.answer, `the explanation's own arithmetic, ${d} × ${sB} ÷ ${sF} = ${(d * sB) / sF}, rounds to the key`);
+    assert.match(step.text, /Round to the nearest whole kilometre\.$/);
+    wholeKey(step, fromA, (d * sB) / sF);
+    assert.equal(step.tolerance, 0.15);
+    for (const s of [sB, sF]) near(s * 10, Math.round(s * 10), 1e-9, 'both sines in the sum are whole tenths');
+    // the quotient or the ratio of the two sines written down to 2 or 3 decimals on the way, and the short cuts on a calculator
+    for (const v of [round(d / sF, 2) * sB, d * round(sB / sF, 3), round(d / sF, 3) * sB, round(d / sind(far), 1) * sind(atB), round(d * sind(atB), 1) / sind(far)]) for (const typed of [v, round(v, 1)]) assert.ok(accepts(step, typed), `${typed} is accepted (key ${step.answer} ± ${step.tolerance})`);
     const wrongPair = (d * sind(atB)) / sind(atA);
     for (const v of [fromB, round(fromB, 1), wrongPair, round(wrongPair, 1), d]) assert.ok(!accepts(step, v), `${v} is rejected`);
     // half of the calculation (treating the triangle as right-angled), the sines multiplied, the pair turned round,
-    // the angles without their sines, the height of the triangle, radian mode: none passes, rounded or not
-    const slips = [d * sind(atB), d / sind(far), d * sind(atB) * sind(far), (d * sind(atA)) / sind(atB), (d * sind(far)) / sind(atB), (d * atB) / far, S.y, Math.abs((d * Math.sin(atB)) / Math.sin(far))];
+    // the angles without their sines, radian mode: none passes, rounded or not
+    const slips = [d * sind(atB), d / sind(far), d * sind(atB) * sind(far), (d * sind(atA)) / sind(atB), (d * sind(far)) / sind(atB), (d * atB) / far, Math.abs((d * Math.sin(atB)) / Math.sin(far))];
     for (const v of slips) assert.ok(!accepts(step, v) && !accepts(step, round(v, 1)), `${v} is rejected (key ${step.answer} ± ${step.tolerance})`);
     assert.ok(Math.abs(far - 90) >= 10, `the far angle (${far}°) is not close to a right angle, where the right-triangle short cut would nearly work`);
-    const [[w1, why1], [w2, why2]] = step.wrong;
-    near(w1, round(fromB, 1), 1e-9); assert.match(why1, /That is the distance from B/); assert.ok(why1.includes(`sin ${atB}°`));
-    near(w2, round(wrongPair, 1), 1e-9); assert.ok(why2.includes(`${d} km baseline faces the angle at the`));
+    const sA = Number(table.rows[atA].sin);
+    wholeSlipNotes(step, [
+      [(d * sA) / sF, new RegExp(`That is the distance from B\\.[\\s\\S]*sin ${atB}°`)],
+      [(d * sB) / sA, new RegExp(`${d} km baseline faces the angle at the`)],
+    ]);
     // the picture: baseline along the bottom, the far corner where the lines cross
     const fig = cornersByName(step.figures[0]);
     const thing = Object.keys(fig).find((k) => k !== 'A' && k !== 'B');
     assert.ok(step.text.includes(thing), `the far corner is named after the ${thing}`);
     near(hypot(fig.A, fig.B), d, 1e-9); near(angleAt(fig.B, fig.A, fig[thing]), atA, 1e-9); near(angleAt(fig.A, fig.B, fig[thing]), atB, 1e-9); near(hypot(fig.A, fig[thing]), fromA, 1e-9);
     assert.ok(step.hints[1].includes(`is ${far}°`) && step.hints[1].includes(`faces the ${atB}° angle`));
-    assert.ok(step.explain.includes(`180^\\circ - ${atA}^\\circ - ${atB}^\\circ = ${far}^\\circ`) && step.explain.includes(`\\approx ${step.display}$ km`));
+    assert.ok(step.explain.includes(`180^\\circ - ${atA}^\\circ - ${atB}^\\circ = ${far}^\\circ`));
+    const byHand = `${round(d * sB * 10, 6)} \\div ${round(sF * 10, 6)}`;
+    assert.ok(step.hints[2].endsWith(`the same as $${byHand}$.`), step.hints[2]);
+    assert.ok(step.explain.endsWith(`\\dfrac{${d} \\times ${table.rows[atB].sin}}{${table.rows[far].sin}} = ${byHand} = ${step.display}$ km.`), step.explain);
   });
 });
 
@@ -1579,7 +1644,7 @@ const SERVES = {
     ['name', 'full-turn', ['one radian', '\\frac{\\text{arc length}}{\\text{radius}}'], 'wrap'],
     ['full-turn-rule', 'turns', [EXAMPLE, '2\\pi$ radius-lengths', 'A full turn, 360°, is $2\\pi$ radians'], 'full-turn'],
     ['convert', 'deg-to-rad', [EXAMPLE, '180^\\circ = \\pi \\text{ radians}', 'multiply by $\\frac{\\pi}{180}$']],
-    ['convert-back', 'rad-to-deg', [EXAMPLE, 'multiply by $\\frac{180}{\\pi}$', '3.1416']],
+    ['convert-back', 'rad-to-deg', [EXAMPLE, 'multiply by $\\frac{180}{\\pi}$', '57.3']],
     ['convert-back', 'order', ['180°']],
     ['arc-rule', 'arc-length', [EXAMPLE, 's = r\\theta']],
     ['arc-rule', 'arc-degrees', ['**in radians**', 'converted first']],
@@ -1746,7 +1811,7 @@ test('teaching screens: the worked examples are right, and are never the questio
   near((3 / 4) * 2 * Math.PI, (3 * Math.PI) / 2, 1e-12); near(round((3 * Math.PI) / 2, 2), 4.71);
   assert.ok(fixed(L4, 'convert').text.includes('\\frac{80}{180}') && fixed(L4, 'convert').text.includes('\\frac{4\\pi}{9}')); assert.equal(gcd(80, 180), 20);
   never(L4, 'deg-to-rad', (s) => /\*\*80°\*\*/.test(s.text), '80°');
-  assert.ok(fixed(L4, 'convert-back').text.includes('\\dfrac{4 \\times 180^\\circ}{5} = 144^\\circ') && fixed(L4, 'convert-back').text.includes('\\approx 229.2^\\circ'));
+  assert.ok(fixed(L4, 'convert-back').text.includes('\\dfrac{4 \\times 180^\\circ}{5} = 144^\\circ') && fixed(L4, 'convert-back').text.includes('4 \\times 57.3^\\circ = 229.2^\\circ')); near(4 * 57.3, 229.2, 1e-9);
   never(L4, 'rad-to-deg', (s) => s.answer === 144 || s.answer === 229, '4π/5 or 4 radians');
   const arc = fixed(L4, 'arc-rule');
   assert.deepEqual([arc.figures[0].r, arc.figures[0].arc], [3, 2]); assert.ok(arc.text.includes('s = 3 \\times 2 = 6$ m'));

@@ -392,10 +392,14 @@ export default {
       review: true,
       stretch: true,
       gen: (rng) => {
-        const m = unitMatrix(rng);
+        // a small target keeps the products of the last step easy to do on paper
+        let m, sol, t;
+        do {
+          m = unitMatrix(rng);
+          sol = { x: rng.nonzero(-3, 4), y: rng.nonzero(-3, 4) };
+          t = apply(m, sol);
+        } while (Math.abs(t.x) > 10 || Math.abs(t.y) > 10);
         const [[a, b], [c, d]] = m;
-        const sol = { x: rng.nonzero(-3, 4), y: rng.nonzero(-3, 4) };
-        const t = apply(m, sol);
         const inv = inverse(m);
         return {
           title: 'Solving by undoing',
@@ -495,8 +499,6 @@ export default {
       text: 'Work out each determinant, then **sort the matrices**.',
       buckets: ['Has an inverse', 'Has no inverse'],
       items: [
-        { text: `$${mat([[2, 0], [0, 3]])}$`, bucket: 0, why: r`The determinant is $2 \times 3 - 0 \times 0 = 6$, which is not zero.` },
-        { text: `$${mat([[1, 1], [1, 1]])}$`, bucket: 1, why: r`The determinant is $1 \times 1 - 1 \times 1 = 0$. Both columns are the same arrow.` },
         { text: `$${mat([[0, -1], [1, 0]])}$`, bucket: 0, why: r`The determinant is $0 \times 0 - (-1) \times 1 = 1$. A quarter turn is undone by a quarter turn the other way.` },
         { text: `$${mat([[2, 4], [1, 2]])}$`, bucket: 1, why: r`The determinant is $2 \times 2 - 4 \times 1 = 0$. The second column is twice the first.` },
         { text: `$${mat([[1, 2], [3, 4]])}$`, bucket: 0, why: r`The determinant is $1 \times 4 - 2 \times 3 = -2$. Negative is fine: it only has to be different from zero.` },

@@ -276,7 +276,7 @@ export default {
       review: true,
       gen: (rng) => {
         const x = rng.pick([1, 0.5, -1, 2]);
-        const n = rng.pick([2, 3, 4]);
+        const n = rng.pick(x === 0.5 ? [2, 3] : [2, 3, 4]);
         const answer = expTaylor(n, x);
         const exact = Math.exp(x);
         const noFactorials = Array.from({ length: n + 1 }, (_, k) => x ** k).reduce((a, b) => a + b, 0);
@@ -287,10 +287,10 @@ export default {
 
             $$ ${expPolyTex(n)} $$
 
-            **Use it to estimate $${target}$.** Round to 3 decimal places.
+            **Use it to estimate $${target}$.** If it does not come out exactly, round to 3 decimal places.
           `,
           answer: Math.round(answer * 1000) / 1000,
-          tolerance: 0.0006,
+          tolerance: 0.0012,
           wrong: [
             [noFactorials, r`That adds the plain powers of $x$. Each power must be divided by its factorial: $x^2$ by 2, $x^3$ by 6, and so on.`],
             // only when the true value is clearly different from what the polynomial gives
@@ -301,7 +301,7 @@ export default {
             `The terms are ${Array.from({ length: n + 1 }, (_, k) => num(x ** k / factorial(k), 4)).join(', ')}. Add them up.`,
           ],
           explain: r`
-            With $x = ${num(x)}$ the terms are $${Array.from({ length: n + 1 }, (_, k) => num(x ** k / factorial(k), 4)).map((t, i) => (i && t.startsWith('-') ? `(${t})` : t)).join(' + ')} \approx ${num(answer, 3)}$.
+            With $x = ${num(x)}$ the terms are $${Array.from({ length: n + 1 }, (_, k) => num(x ** k / factorial(k), 4)).map((t, i) => (i && t.startsWith('-') ? `(${t})` : t)).join(' + ')} ${n === 2 ? '=' : '\\approx'} ${num(answer, 3)}$.
 
             The true value is $${target} \approx ${num(exact, 4)}$, so the estimate is off by about ${num(Math.abs(exact - answer), 4)}.
           `,
@@ -372,16 +372,17 @@ export default {
       type: 'numeric',
       review: true,
       gen: (rng) => {
-        const x = rng.pick([0.1, 0.2, 0.3, 0.4, 0.5, 0.6]);
+        const x = rng.pick([0.3, 0.6, 0.9, 1.2]);
         const cube = Math.round(x ** 3 * 1e6) / 1e6;
         const answer = x - cube / 6;
         const exact = Math.sin(x);
-        // the error is tiny for the smallest angle: six decimals would print it as 0
-        const error = Math.abs(exact - answer) < 5e-7 ? Math.abs(exact - answer).toFixed(8) : num(Math.abs(exact - answer), 6);
+        const error = num(Math.abs(exact - answer), 6);
         return {
           text: r`
             Use the degree-three Taylor polynomial for sine around zero
-            to estimate $\sin ${x}$ (in radians). Round to 4 decimal places.
+            to estimate $\sin ${x}$ (in radians). You will need $${x}^3 = ${num(cube, 6)}$.
+
+            The answer comes out exactly, with at most four decimals.
           `,
           answer: Math.round(answer * 1e4) / 1e4,
           tolerance: 0.00004,
@@ -392,12 +393,12 @@ export default {
           ],
           hints: [
             r`$\sin x \approx x - \dfrac{x^3}{6}$ (with $x$ in radians). Here $${x}^3 = ${num(cube, 6)}$.`,
-            r`$\dfrac{${num(cube, 6)}}{6} \approx ${num(cube / 6, 6)}$. Subtract that from ${x}.`,
+            r`$\dfrac{${num(cube, 6)}}{6} = ${num(cube / 6, 6)}$. Subtract that from ${x}.`,
           ],
           explain: r`
-            $${x} - \dfrac{${num(cube, 6)}}{6} \approx ${num(answer, 6)}$, which rounds to ${num(Math.round(answer * 1e4) / 1e4, 4)}.
+            $${x} - \dfrac{${num(cube, 6)}}{6} = ${num(answer, 4)}$.
 
-            A calculator gives $\sin ${x} \approx ${num(exact, 6)}$. Two terms, and the error is only about ${error}.
+            A calculator gives $\sin ${x} \approx ${num(exact, 6)}$. Two terms, and the error is about ${error}.
           `,
         };
       },

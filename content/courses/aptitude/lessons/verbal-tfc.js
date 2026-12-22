@@ -175,34 +175,29 @@ export default {
       type: 'interact',
       title: 'Match each trap to its example',
       text: `
-        Three statements commit three different verbal reasoning traps (each one once):
-        - **S1:** *"Most buses arrived on time, so every bus arrived on time."*
-        - **S2:** *"Green tea contains caffeine."* (on a passage that never mentions caffeine)
-        - **S3:** *"Sales rose after the new advert aired, so the advert caused the rise."*
-
-        Use the grid below to match **S1, S2, and S3** to the trap each one commits. Tap cells to mark ✗ (ruled out) and ✓ (match).
+        Each statement below falls into a different trap. Match them in the grid.
       `,
       widget: {
         type: 'logic-grid',
         rows: ['S1', 'S2', 'S3'],
-        cols: ['Causal leap', 'Quantifier jump', 'Outside knowledge'],
+        cols: ['Causal leap', 'From most to all', 'Outside knowledge'],
         clues: [
-          'S1 upgrades a soft word ("most") into a strict word ("every").',
-          'S2 brings in a real-world fact missing from the passage.',
-          'S3 treats one event happening after another as proof of cause.',
+          'S1: “Most buses arrived on time, so every bus arrived on time.”',
+          'S2: “Green tea contains caffeine.” (The passage never mentions caffeine.)',
+          'S3: “Sales rose after the new advert aired, so the advert caused the rise.”',
         ],
         solution: [1, 2, 0],
         autoCross: true,
-        alt: 'A 3 by 3 logic grid matching statements S1, S2 and S3 to Causal leap, Quantifier jump and Outside knowledge.',
+        alt: 'A 3 by 3 logic grid matching statements S1, S2 and S3 to Causal leap, From most to all and Outside knowledge.',
       },
       check: (s) => {
         if (s.solved) return true;
         if (!s.complete) return 'Place one tick (✓) in every row of the grid.';
-        return 'Check which statement upgrades "most" → "every" (Quantifier jump) and which turns "after" → "caused" (Causal leap).';
+        return 'Check which statement upgrades "most" → "every" (From most to all) and which turns "after" → "caused" (Causal leap).';
       },
       solution: { marks: { '0,1': 'yes', '1,2': 'yes', '2,0': 'yes' } },
-      hints: ['S1 upgrades "most" into "every" → Quantifier jump.', 'S2 imports an unstated real-world fact → Outside knowledge.'],
-      explain: '**S1** is a **Quantifier jump**, **S2** is **Outside knowledge**, and **S3** is a **Causal leap**. Spotting these three traps turns tricky verbal passages into mechanical checks.',
+      hints: ['S1 upgrades "most" into "every" → From most to all.', 'S2 imports an unstated real-world fact → Outside knowledge.'],
+      explain: '**S1** goes **from most to all**, **S2** uses **outside knowledge**, and **S3** makes a **causal leap**. Spotting these three traps turns tricky verbal passages into mechanical checks.',
     },
     {
       id: 'rev-causal-tfc',

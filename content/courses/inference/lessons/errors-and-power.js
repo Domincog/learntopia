@@ -83,7 +83,7 @@ export default {
         { text: 'A fire alarm sounds while someone makes toast. There is no fire', bucket: 0, why: 'There is no fire, and the alarm says there is: a false alarm.' },
         { text: 'A trial of a drug that really works reports "no significant benefit"', bucket: 1, why: 'The effect is real and the test did not pick it up: a miss.' },
         { text: 'A study finds a gain from a lucky charm (p = 0.04). The charm does nothing', bucket: 0, why: 'Nothing is going on, yet the result came out significant: a false alarm.' },
-        { text: 'A coin that really is biased towards heads passes a test for extra heads', bucket: 1, why: 'There was something to find, and the test did not find it: a miss.' },
+        { text: 'A coin is biased towards heads, but a test for extra heads finds nothing unusual', bucket: 1, why: 'There was something to find, and the test did not find it: a miss.' },
         { text: 'A useless supplement is tested and the result is "not significant"', bucket: 2, why: 'Nothing is going on, and the test does not claim otherwise.' },
         { text: 'A large trial finds that a vaccine prevents illness, and it does', bucket: 2, why: 'A real effect, correctly detected.' },
         { text: 'A spam filter lets a scam email through as ordinary mail', bucket: 1, why: 'The default is "ordinary email". This one was not, and the filter failed to flag it: a miss.' },
@@ -342,9 +342,9 @@ export default {
 
             This range falls [[${conclusions.map((c, i) => (i === result ? '*' : '') + c).join('|')}]] the break-even point.
           `,
-          hints: ['One percentage point means one extra sale per 100 visitors. Convert both endpoints to shares before multiplying.'],
+          hints: ['One percentage point is 1 extra sale per 100 visitors, or 100 per 10,000. So 0.04 points is 4 extra sales per 10,000 visitors. How many lots of 10,000 are there?'],
           explain: `
-            Multiply the visitor count by 0.0004 and 0.0016. The interval runs from ${4 * scale} to ${16 * scale} extra sales. The shop needs ${required}, so this range lies ${conclusions[result]} that target.
+            A gain of 0.04 points is 4 extra sales per 10,000 visitors, and 0.16 points is 16. Here there ${scale === 1 ? 'is 1 lot' : `are ${scale} lots`} of 10,000. The interval runs from ${4 * scale} to ${16 * scale} extra sales. The shop needs ${required}, so this range lies ${conclusions[result]} that target.
 
             A small p-value helps answer whether sales rose. Whether the gain pays for the change depends on the cost.
           `,

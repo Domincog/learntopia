@@ -377,7 +377,12 @@ export default {
       text: `
         Each layer works with what the layer before it produced. In the plant network, the output neuron combines two straight borders into regions because the hidden neurons convert their scores to 0 or 1.
 
-        Try skipping that conversion. Take the two tests with opposite weights and a bias of 2 each. For sunlight 3 and water 6 the two scores are 6 − 3 + 2 = 5 and 3 − 6 + 2 = −1. Adding them gives 4. Try any other pair. The sunlight and water terms still cancel, leaving 4. The output can’t tell plants apart.
+        Suppose A and B passed on their raw scores instead. A scores water − sunlight + 2. B scores sunlight − water + 2.
+
+        - A struggling plant, sunlight 3 and water 6: A gives 6 − 3 + 2 = 5 and B gives 3 − 6 + 2 = −1. The sum is **4**.
+        - A thriving plant, sunlight 6 and water 5: A gives 5 − 6 + 2 = 1 and B gives 6 − 5 + 2 = 3. The sum is **4**.
+
+        For every plant the sunlight and water terms still cancel, leaving 4. The output can’t tell plants apart.
 
         A larger network can combine many such tests. The shape it learns depends on the data, the design and the training.
       `,

@@ -43,20 +43,20 @@ export default {
         A farmer has **20 metres** of fence and wants a rectangular pen for her sheep.
         She can make it long and thin or short and wide: the fence is used up either way.
 
-        **Which pen gives the sheep the most room?**
+        **Which of these pens gives the sheep the most room?**
       `,
       shuffle: false,
       options: [
         { text: 'A long, thin pen: 9 m by 1 m' },
-        { text: 'A square pen: 5 m by 5 m', correct: true },
+        { text: 'A wider pen: 7 m by 3 m', correct: true },
         { text: 'It makes no difference: 20 m of fence always encloses the same area' },
       ],
       explain: r`
-        The square: $5 \times 5 = 25$ square metres. The 9-by-1 pen has exactly the same fence
-        around it and only 9 square metres inside.
+        The 7-by-3 pen: $7 \times 3 = 21$ square metres. The 9-by-1 pen has exactly the same
+        fence around it and only 9 square metres inside.
 
-        Same fence, very different areas. This lesson is about finding the best choice without
-        having to try them all.
+        Same fence, very different areas. But is 7 by 3 the best she can do? This lesson is
+        about finding the best choice without having to try them all.
       `,
     },
     {
@@ -112,7 +112,8 @@ export default {
       solution: { w: 5 },
       hints: ['Watch the green "area" number while you slide. Where does it stop going up?'],
       explain: r`
-        At $w = 5$ the area is $25$, and a step in either direction makes it smaller.
+        At $w = 5$ the area is $25$, and a step in either direction makes it smaller: the best
+        pen is a square.
 
         Notice *how* it changed on the way. Far from the best width, each step made a big
         difference. Close to it, the area hardly moved at all. That is the clue.

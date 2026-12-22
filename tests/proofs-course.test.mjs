@@ -223,6 +223,7 @@ test('evidence: the formula that is built to fail at n = p', () => {
     while (!((smallest * smallest) % p === 0 && smallest % p === 0 && p % p === 0)) smallest++;
     assert.equal(step.answer, smallest, 'the smallest n for which all three terms are multiples of p');
     assert.equal(f(p), p * p);
+    for (const text of [step.text, ...step.wrong.map(([, message]) => message), ...step.hints, step.explain]) assert.equal((text.match(/\$/g) || []).length % 2, 0, `every dollar sign has a partner in "${text.trim().slice(0, 60)}"`);
     for (let n = 1; n < p; n++) assert.ok(isPrime(f(n)), `n = ${n} gives a prime, as the explanation says`);
     for (const [value, message] of step.wrong) {
       assert.notEqual(value, step.answer);
@@ -466,6 +467,7 @@ test('induction: adding up odd numbers with the formula', () => {
     let terms = 0;
     for (let v = 1; v <= last; v += 2) { sum += v; terms++; }
     assert.equal(step.answer, sum);
+    assert.ok(terms > 5 && (terms % 10 === 0 || terms <= 15 || terms === 21 || terms === 25), `${terms} is easy to square on paper`);
     for (const [value, message] of step.wrong) {
       assert.notEqual(value, sum);
       if (/squares the last/.test(message)) assert.equal(value, last * last);
@@ -1459,7 +1461,7 @@ const SERVES = [
   ['induction', 'name-induction', ['step-algebra', 'sum-order', 'which-part', 'horses'], ['**Base case.**', '**Induction step.**', 'stands for any whole number']],
   ['induction', 'example-induction', ['step-algebra', 'sum-order', 'use-formula', 'next-term', 'which-part'], ['**Base case.**', '**Induction step.**', '$2n + 1$', '$(n + 1)^2$', 'together prove']],
   ['induction', 'teach-tromino-proof', ['which-part'], ['**Base case.**', '**Induction step.**', '$2^n \\times 2^n$', 'twice the side', 'Golomb', '1954']],
-  ['pigeonhole', 'name-it', ['socks', 'hairs', 'pick-holes'], ['**pigeonhole principle**', '**at least two**', 'are the pigeons', 'are the holes', 'Dirichlet']],
+  ['pigeonhole', 'name-it', ['socks', 'hairs', 'pick-holes'], ['**pigeonhole principle**', '**at least two**', 'are the pigeons', 'are the holes']],
   ['pigeonhole', 'teach-remainders', ['difference', 'pick-holes'], ['same remainder', 'differ by a multiple of', '$n + 1$ whole numbers']],
   ['pigeonhole', 'teach-crowded', ['three-alike', 'guaranteed'], ['$(k - 1) \\times n$', '**at least $k$**', 'unluckiest', 'at most 8 things']],
   ['invariants', 'name-it', ['fix-it', 'sort-proofs', 'choose-tool'], ['**invariant**', '**impossible**', 'Checking **every** arrangement']],
@@ -1523,7 +1525,7 @@ test('teach before you ask: each teaching screen comes before the steps it serve
   assert.match(flat(fixed('evidence-is-not-proof', 'why-forty').text), /\$7 \\times 5 \+ 5 = 8 \\times 5\$/);
   assert.equal(7 * 5 + 5, 8 * 5);
   assert.match(flat(fixed('induction', 'horses').text), /has to work for \*\*every\*\* \$n\$/);
-  assert.match(flat(fixed('infinity', 'sizes').text), /a collection that contains one that cannot be listed cannot be listed either/);
+  assert.match(flat(fixed('infinity', 'sizes').text), /if one part of a collection cannot be listed, the whole collection cannot be listed either/);
   assert.match(flat(fixed('infinity', 'pairing').text), /Pair each counting number \$n\$ with the even number \$2n\$/);
 });
 

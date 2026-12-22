@@ -236,7 +236,7 @@ export default {
           template: `Model ${aWins ? '[[*A|B]]' : '[[A|*B]]'}
 
             Test error [[${percent}]]%`,
-          hints: ['Select the smaller entry in the validation column. The test cases were kept out of that choice.', 'Divide test mistakes by test cases and convert to a percentage.'],
+          hints: ['Select the smaller entry in the validation column. The test cases were kept out of that choice.', `A percentage is a count out of 100. ${total === 100 ? 'Here there are exactly 100 test cases.' : total === 200 ? `Halve both the ${misses} and the 200.` : `Multiply both the ${misses} and the ${total} by ${100 / total}.`}`],
           explain: `Model ${aWins ? 'A' : 'B'} won on validation (${low}% versus ${high}%). The test result is ${misses} ÷ ${total} × 100 = ${percent}%. A new sample could give a different result.`,
         };
       },
@@ -366,9 +366,8 @@ export default {
         { text: 'Quote that result as an independent test of the edited prompt.', why: 'Those answers influenced the edits. They helped select the prompt.' },
         { text: 'Test the final prompt on other questions from the same syllabus.', correct: true },
         { text: 'Infer that the edits changed the model’s trained weights.', why: 'The school changed the text it supplied. The weights can stay fixed.' },
-        { text: 'Check a sample of the chatbot’s citations against original sources.', correct: true },
       ],
-      explain: 'The 80 questions helped staff choose a prompt, much like the validation plants helped choose a curve. Use new questions for an independent test and check answers against records outside the chatbot.',
+      explain: 'The 80 questions helped staff choose a prompt, much like the validation plants helped choose a curve. Use new questions for an independent test.',
     },
     {
       id: 'reflect',

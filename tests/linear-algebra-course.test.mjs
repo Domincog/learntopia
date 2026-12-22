@@ -573,7 +573,10 @@ test('matrices-transform: fixed facts', () => {
   const slide = fixed('matrices-transform', 'no-slide');
   assert.match(correctOption(slide).text, /Slide/);
   for (const o of slide.options) for (const m of matricesIn(o.why || '')) assert.deepEqual(act(m, { x: 0, y: 0 }), { x: 0, y: 0 });
-  assert.equal(determinant(matricesIn(slide.options.find((o) => /Squash/.test(o.text)).why)[0]), 0);
+  // the shear offered there leans to the right: the origin's level stays, higher points move further
+  const [lean] = matricesIn(slide.options.find((o) => /^Lean/.test(o.text)).why);
+  assert.deepEqual(act(lean, { x: 1, y: 0 }), { x: 1, y: 0 });
+  assert.deepEqual([1, 2, 3].map((y) => act(lean, { x: 0, y })), [1, 2, 3].map((y) => ({ x: y, y })));
 });
 
 test('matrices-transform: the interactive checks accept exactly the right states', () => {
@@ -846,6 +849,8 @@ test('determinants-inverses: a system solved by its inverse', () => {
     assert.deepEqual(inv, inv2);
     assert.ok(sameMat(product(inv, A), I2), 'the inverse quoted in the explanation is right');
     assert.deepEqual(vectorsIn(step.explain), [{ x: rows[0].rhs, y: rows[1].rhs }, { x, y }]);
+    // sums for paper: every product in A⁻¹t stays small
+    for (const line of inv) assert.ok(Math.abs(line[0] * rows[0].rhs) <= 32 && Math.abs(line[1] * rows[1].rhs) <= 32, 'no large product');
   });
 });
 
@@ -893,6 +898,7 @@ test('determinants-inverses: fixed facts', () => {
   for (const v of [{ x: 4, y: 0 }, { x: 2, y: 1 }]) assert.deepEqual(act(P, v), { x: 4, y: 8 });
   assert.match(par.explain, /4, 8/);
   // the sorting step
+  assert.deepEqual([0, 1].map((k) => fixed('determinants-inverses', 'sort').items.filter((it) => it.bucket === k).length), [2, 2]);
   for (const item of fixed('determinants-inverses', 'sort').items) {
     const [m] = matricesIn(item.text);
     const D = determinant(m);

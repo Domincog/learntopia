@@ -170,8 +170,12 @@ export default {
             unit: 'm',
             wrong: [
               [v * T, `That is the distance at ${v} m/s the whole time. But ${it} only reaches that speed at the very end.`],
-              [((v - u) * T) / 2, 'That is only the triangle on top. Add the rectangle underneath it.'],
-              [u * T, `That is only the rectangle at the bottom (${u} m/s the whole time). Add the triangle on top.`],
+              ...(v === 3 * u
+                ? [[u * T, `That is only one of the two pieces. Here the rectangle and the triangle are ${u * T} m each: add them.`]]
+                : [
+                  [((v - u) * T) / 2, 'That is only the triangle on top. Add the rectangle underneath it.'],
+                  [u * T, `That is only the rectangle at the bottom (${u} m/s the whole time). Add the triangle on top.`],
+                ]),
             ],
             hints: [
               'Distance is the area under the graph. Split the shaded shape into a rectangle and a triangle.',

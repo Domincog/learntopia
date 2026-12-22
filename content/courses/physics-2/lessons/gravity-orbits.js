@@ -163,7 +163,7 @@ export default {
       review: true,
       gen: (rng) => {
         // worlds made of rock like the Earth's: gravity at the surface goes with the radius
-        const [rad, g, v] = rng.pick([[1600, 2.5, 2000], [2400, 3.75, 3000], [3200, 5, 4000], [4000, 6.25, 5000], [4800, 7.5, 6000], [5600, 8.75, 7000]]);
+        const [rad, g, v] = rng.pick([[1600, 2.5, 2000], [3200, 5, 4000], [4000, 6.25, 5000], [4800, 7.5, 6000]]);
         const kind = rng.pick(rad <= 1600 ? ['moon', 'dwarf planet'] : ['moon', 'rocky planet']);
         const craft = rng.pick(['a satellite', 'a space probe', 'a small spacecraft']);
         return {
@@ -334,9 +334,9 @@ export default {
         const free = rng.bool();
         const motion = free
           ? 'The cabin and box are coasting together in orbit. Nothing straps the box down.'
-          : 'Engines hold the cabin still above the planet. The box rests on the scale.';
+          : 'Engines hold the cabin still above the planet.';
         return {
-          text: `On a planet’s surface, gravity pulls a box down with **${surface} N**. Now it is in a cabin **${radii} planet radii from the centre**, just touching a scale on the floor. ${motion} The floor is on the side nearest the planet.`,
+          text: `On a planet’s surface, gravity pulls a box down with **${surface} N**. Now the box is in a cabin **${radii} planet radii from the centre**, touching a scale on the floor. The floor faces the planet. ${motion}`,
           template: `Gravity pulls the box with [[${pull}]] N. The scale reads [[${free ? 0 : pull}]] N.`,
           hints: ['How does gravity change with the distance from the centre?', 'Does the scale have to support the box against gravity, or can they fall together?'],
           explain: `At ${radii} radii the pull is ${surface} ÷ ${radii ** 2} = ${pull} N. ${free ? 'The box and scale fall together. Nothing presses them together, so the reading is zero.' : `To keep the box still, the scale must push up with ${pull} N. That is its reading.`}`,

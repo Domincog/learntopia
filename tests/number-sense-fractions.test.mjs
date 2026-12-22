@@ -371,6 +371,16 @@ test('fraction-arithmetic/divide: multiply by the reciprocal', () => {
   assert.ok(whole > 60 && fraction > 60, 'whole numbers and fractions are both divided');
 });
 
+test('fraction-arithmetic: the example of how to type a fraction is never the answer', () => {
+  for (const id of ['add-same', 'add-different', 'multiply', 'divide']) {
+    eachVariant('fraction-arithmetic', id, (step) => {
+      const examples = [/for example (\d+\/\d+)/, /mixed number such as (\d+ \d+\/\d+)/].map((re) => re.exec(step.text)).filter(Boolean).map((m) => m[1]);
+      assert.ok(examples.length >= 1, `${id}: shows how to type a fraction`);
+      for (const text of examples) assert.ok(!accepts(step, text), `${id}: the example ${text} would be marked right`);
+    });
+  }
+});
+
 test('fraction-arithmetic/cancel-practice: both diagonals cancel, and only the simplest form passes', () => {
   eachVariant('fraction-arithmetic', 'cancel-practice', (step) => {
     const [[a, b], [c, d]] = fracs(step.template);
@@ -602,7 +612,7 @@ test('decimals: the fixed questions are keyed correctly', () => {
   const hook = stepOf('decimals', 'hook');
   assert.equal(hook.options.find((o) => o.correct).text, 'The 0.5 kg parcel');
   const final = stepOf('decimals', 'final');
-  const truth = { '0.5 = 0.50': true, '0.45 > 0.5': false, '0.2 \\times 0.3 = 0.06': true, '2.5 + 0.75 = 1.00': false, '3.47 \\times 100 = 347': true, '\\frac{1}{4} = 0.4': false };
+  const truth = { '0.7 = 0.70': true, '0.35 > 0.4': false, '0.4 \\times 0.2 = 0.08': true, '0.5 + 0.25 = 0.30': false, '5.06 \\times 100 = 506': true, '\\frac{1}{5} = 0.5': false };
   assert.equal(final.options.length, 6);
   for (const o of final.options) {
     const key = o.text.replace(/^\$|\$$/g, '');
@@ -610,7 +620,7 @@ test('decimals: the fixed questions are keyed correctly', () => {
     assert.equal(!!o.correct, truth[key], `"${key}" is keyed ${truth[key]}`);
     if (!o.correct) assert.ok(o.why && o.why.length > 20, 'a slip says what went wrong');
   }
-  assert.ok(Math.abs(0.2 * 0.3 - 0.06) < 1e-12 && 2.5 + 0.75 === 3.25 && Math.abs(3.47 * 100 - 347) < 1e-9);
+  assert.ok(Math.abs(0.4 * 0.2 - 0.08) < 1e-12 && Math.abs(0.5 + 0.25 - 0.75) < 1e-12 && Math.abs(5.06 * 100 - 506) < 1e-9);
 });
 
 /* ------------------------------------------------------ interactive steps */

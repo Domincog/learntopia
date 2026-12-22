@@ -373,6 +373,7 @@ test('lesson 1: F = m·v²/r', () => {
     near(step.answer, m * (2 * Math.PI / T) ** 2 * radius, 1e-9);
     assert.equal(step.unit, 'N');
     assert.ok(Number.isInteger(step.answer));
+    assert.ok(Number.isInteger((v * v) / radius), 'the acceleration comes out whole');
     near(step.wrong[2][0], (v * v) / radius, 1e-9, 'the third slip is the bare acceleration');
     assert.ok(step.hints[1].includes(`\\frac{${v}^2}{${radius}} = ${(v * v) / radius} \\text{ m/s}^2`));
     assert.ok(step.explain.includes(`\\frac{${m} \\times ${v}^2}{${radius}} = ${m} \\times ${(v * v) / radius} = ${step.answer}$ N`));
@@ -913,8 +914,10 @@ test('lesson 3: the spring experiment, the spring rule and its ratio questions',
   near(bouncePeriod(m0 / 2, 2 * k0), target, 1e-6);
 
   const rule = one('oscillations', 'spring-rule').text;
-  assert.match(rule, /0\.4 kg on 10 N\/m gives \$2\\pi\\sqrt\{0\.04\} = 2\\pi \\times 0\.2 \\approx 1\.26\$ s/);
-  near(0.4 / 10, 0.04); near(Math.sqrt(0.04), 0.2); near(formulaSpring(0.4, 10), 1.26, 3e-3);
+  assert.match(rule, /Each solution just found has \$m\/k = 0\.01\$, so \$T \\approx 0\.63\$ s/);
+  for (const [m, k] of [...winners].map((w) => w.match(/[\d.]+/g).map(Number))) { near(m / k, 0.01); near(formulaSpring(m, k), 0.63, 3e-3); }
+  near(formulaSpring(0.4, 10), 1.26, 3e-3);
+  assert.match(flat(rule), /\*\*amplitude\*\* is the furthest the mass moves.*\*\*no difference\*\*/);
 
   const kinds = new Set();
   eachVariant('oscillations', 'spring-ratio', (step) => {
@@ -980,7 +983,10 @@ test('lesson 3: a pendulum on another world, energy, and what changes the period
     const T = Number(grab(/takes \*\*([\d.]+) s\*\* for each small swing/, text)[0]);
     const gNew = Number(grab(/where \$g\$ is \$([\d.]+) \\text\{ m\/s\}\^2\$/, text)[0]);
     assert.match(text, /On Earth, take \$g = 10 \\text\{ m\/s\}\^2\$/);
-    if (/the Moon/.test(text)) assert.equal(gNew, 1.6); else assert.match(text, /imaginary planet/);
+    // the root of 6.25 is not one to find without a calculator, so the Moon question gives it
+    const given = /For the sum: \$10 \\div 1\.6 = 6\.25\$, and \$2\.5 \\times 2\.5 = 6\.25\$\./;
+    if (/the Moon/.test(text)) { assert.equal(gNew, 1.6); assert.match(text, given); near(g / gNew, 6.25); near(2.5 * 2.5, 6.25); }
+    else { assert.match(text, /imaginary planet/); assert.ok(!given.test(text)); near(Math.max(g / gNew, gNew / g), 4); }
     places.add(gNew);
     const L = g * (T / (2 * Math.PI)) ** 2;
     near(step.answer, T * (swingPeriod(L, 2, gNew) / swingPeriod(L, 2, g)), 1e-5);
@@ -1403,8 +1409,8 @@ test('lesson 6: the speeds the questions quote are the ones the light widget use
   near(299792 / 1.5, LIGHT_SPEED.glass, 2e-3);
   near(299792 / 2.417, LIGHT_SPEED.diamond, 2e-3);
   near(299792, LIGHT, 1e-3);
-  assert.match(flat(one('light', 'colour').text), /about \*\*300,000 km\/s\*\* \(more exactly 299,792 km\/s\)/);
-  assert.match(flat(one('light', 'colour').text), /behaves like a stream of particles/);
+  assert.match(flat(one('light', 'colour').text), /same speed, about \*\*300,000 km\/s\*\*\./);
+  assert.match(flat(one('light', 'match').explain), /behaves like a stream of particles in some experiments/);
   assert.match(flat(one('light', 'why-bend').text), /about 225,000 km\/s instead of 300,000 km\/s/);
   assert.equal(one('light', 'why-bend').figures[0].medium, 'water');
 });
@@ -1489,8 +1495,14 @@ test('lesson 6: a wavelength on either side of water or glass', () => {
     assert.equal(step.unit, 'nm');
     assert.equal(step.wrong[0][0], Number(length));
     assert.ok(step.explain.includes(`= ${step.answer} nm`));
+    // the last hint names the ratio in the direction this ray travels, and its two sums come out whole
+    const [first, a, second, b, by, times] = grab(/^Every (\d+) nm of wavelength in (\w+) becomes (\d+) nm in (\w+)\. Divide by (\d+), then multiply by (\d+)\.$/, step.hints.at(-1));
+    assert.deepEqual([a, b, by, times], [from, to, first, second]);
+    assert.ok(Number.isInteger(Number(length) / Number(by)));
+    near(Number(length) / Number(by) * Number(times), step.answer);
   });
   assert.equal(cases.size, 4);
+  assert.match(flat(one('light', 'colour').text), /wavelength then changes in step with the speed.*two thirds of the speed, that distance is two thirds as long/);
 });
 
 test('lesson 6: which way a ray bends', () => {
@@ -1685,9 +1697,9 @@ test('every listed slip is the mistake its message describes', () => {
   });
   variants('oscillations', 'pendulum-ratio', (s, text, slip) => {
     const T = Number(grab(/takes \*\*([\d.]+) s\*\*/, text)[0]);
-    if (/four times as long/.test(text)) { is(slip(/four times the length only doubles/), 4 * T, 'in step with the length'); is(slip(/one thing that does change/), T, 'unchanged'); }
-    else if (/nine times as long/.test(text)) { is(slip(/nine times the length triples/), 9 * T, 'in step with the length'); is(slip(/one thing that does change/), T, 'unchanged'); }
-    else if (/a quarter\*\* of its length/.test(text)) { is(slip(/a quarter of the length halves/), T / 4, 'in step with the length'); is(slip(/one thing that does change/), T, 'unchanged'); }
+    if (/four times as long/.test(text)) { is(slip(/four times the length only doubles/), 4 * T, 'in step with the length'); is(slip(/That is the old period/), T, 'unchanged'); }
+    else if (/nine times as long/.test(text)) { is(slip(/nine times the length triples/), 9 * T, 'in step with the length'); is(slip(/That is the old period/), T, 'unchanged'); }
+    else if (/a quarter\*\* of its length/.test(text)) { is(slip(/a quarter of the length halves/), T / 4, 'in step with the length'); is(slip(/That is the old period/), T, 'unchanged'); }
     else if (/three times as heavy/.test(text)) is(slip(/mass of the bob makes no difference/), 3 * T, 'in step with the mass');
     else is(slip(/mass of the bob makes no difference/), T / 2, 'in step with the mass');
   });

@@ -128,7 +128,7 @@ export default {
             [(a + b) * n, r`Multiply first, then add: work out $${a} \times ${n},$ and only then add the ${b}.`],
             [a + n + b, r`$${a}n$ means $${a} \times n,$ not $${a} + n.$`],
             [Number(`${a}${n}`) + b, r`$${a}n$ means ${a} *times* $n.$ Here that is $${a} \times ${n} = ${a * n},$ not the digits ${a} and ${n} written side by side.`],
-            [a * n, `That is the growing part. Do not forget the ${b} that are always there.`],
+            [a * n, `That is the growing part. Now add the ${b} that every step has.`],
           ],
           hints: [r`Put ${n} in place of $n{:}$ $\;${a} \times ${n} + ${b}.$`],
           explain: r`Replace $n$ with ${n}: $\;${a} \times ${n} + ${b} = ${a * n} + ${b} = ${a * n + b}.$`,

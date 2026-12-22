@@ -277,8 +277,8 @@ export default {
 
         A “yes” can mean either case, so this question tells you nothing.
         A useful question gets the **same answer from both kinds** when the chest
-        is full and the other answer when it is empty. Asking “Are you a knight?”
-        fails the second test. Both say yes however much is in the chest.
+        is full, and the **other** answer from both when it is empty.
+        “Are you a knight?” is no use: both kinds say yes, whatever is in the chest.
       `,
     },
     {
@@ -304,7 +304,7 @@ export default {
       ],
       hints: [
         'A plain question fails because you do not know whether to believe the answer. Could you make a liar lie *twice*?',
-        'Do not ask about the road. Ask about the answer she would give.',
+        'Suppose the left road **does** lead to the village. Take each question in turn: what would a knight reply, and what would a liar reply? For only one question do both reply “yes”.',
       ],
       explain: `
         A knight gives a true report of her true answer. A liar lies about the lie she would have told,

@@ -603,6 +603,8 @@ test('review: the sentence nobody can say, and the fork questions, by listing ev
     const no = new Set();
     for (const k of [true, false]) for (const left of [true, false]) (questions[o.text](k, left) ? yes : no).add(left);
     assert.equal(yes.size === 1 && no.size === 1, !!o.correct, o.text);
+    // the hint: if the left road is the one, both kinds say "yes" to the right question only
+    assert.equal([true, false].every((k) => questions[o.text](k, true)), !!o.correct, o.text);
   }
   const cases = new Set();
   for (const lie of variants('truth-tellers-liars', 'double-lie')) {

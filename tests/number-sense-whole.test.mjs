@@ -521,7 +521,7 @@ test('powers-roots: the fixed answers', () => {
     assert.ok(Math.abs(valueOf(/\$(.+)\$/.exec(left)[1]) - Number(right)) < 1e-12, `${left} = ${right}`);
   }
   const truth = {
-    '$3^2 = 9$': 3 ** 2 === 9, '$\\sqrt{36} = 6$': Math.sqrt(36) === 6, '$\\sqrt{16} = 8$': Math.sqrt(16) === 8, '$2^5 = 10$': 2 ** 5 === 10,
+    '$72{,}000 = 7.2 \\times 10^4$': Math.abs(7.2 * 10 ** 4 - 72000) < 1e-6, '$\\sqrt{36} = 6$': Math.sqrt(36) === 6, '$\\sqrt{16} = 8$': Math.sqrt(16) === 8, '$2^5 = 10$': 2 ** 5 === 10,
     '$10^0 = 0$': 10 ** 0 === 0, '$5 \\times 10^3 = 5{,}000$': 5 * 10 ** 3 === 5000,
     '$\\sqrt{50}$ is between 7 and 8': Math.sqrt(50) > 7 && Math.sqrt(50) < 8, '$10^{-2}$ is a negative number': 10 ** -2 < 0,
   };

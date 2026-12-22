@@ -274,8 +274,8 @@ export default {
         **no solution**. A true one means **every value works**.
         :::
 
-        If a nonzero multiple of $x$ remains, there is **exactly one solution**.
-        That solution can be zero. Here we take away $2x$ from each side.
+        If some $x$ is left over, there is **exactly one solution**.
+        It can even be zero. Here, subtract $2x$ from both sides:
 
         $$ 6x = 2x \;\longrightarrow\; 4x = 0 \;\longrightarrow\; x = 0 $$
       `,

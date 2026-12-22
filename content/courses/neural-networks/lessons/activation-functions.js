@@ -141,7 +141,7 @@ export default {
 
         With several inputs a matrix does the linear part and the biases add the shift. Substituting one rule into the next still gives a matrix and a shift. The whole stack collapses into a single affine layer.
 
-        An **activation function** changes what a neuron passes on. A nonlinear one lets the graph bend. A sharp threshold works for decisions, but the slope is zero on both sides. There is no slope at the jump itself. That leaves little help for gradient descent.
+        An **activation function** changes what a neuron passes on. A nonlinear one lets the graph bend. A sharp threshold is nonlinear too, but its graph is flat on both sides of the jump. Gradient descent follows slopes, and flat ground gives it no direction.
       `,
     },
     {

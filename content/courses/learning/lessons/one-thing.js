@@ -169,12 +169,12 @@ export default {
       type: 'numeric',
       review: true,
       gen: (rng) => {
-        const each = rng.pick([1, 2]);
-        const times = rng.pick([6, 8, 10, 12, 15]);
+        const each = rng.pick([2, 3]);
+        const times = rng.pick([6, 8, 9, 12]);
         const answer = each * times;
         return {
           text: `
-            Suppose every glance at your phone costs you **${each} minute${each === 1 ? '' : 's'}**
+            Suppose every glance at your phone costs you **${each} minutes**
             to find your place in a calculation again.
 
             During one hour of study you glance at it **${times} times**.
@@ -184,9 +184,9 @@ export default {
           unit: 'minutes',
           wrong: [
             [60 - answer, 'That is the time left over. The question asks for the time lost.'],
-            [times, each === 1 ? null : `That counts the glances. Each one costs ${each} minutes.`],
-          ].filter((w) => w[1]),
-          hints: [`${times} glances, ${each} minute${each === 1 ? '' : 's'} each.`],
+            [times, `That counts the glances. Each one costs ${each} minutes.`],
+          ],
+          hints: [`${times} glances, ${each} minutes each.`],
           explain: `${times} × ${each} = **${answer} minutes**, out of sixty. That is the cost of getting back to work alone. Time spent on the phone would be extra.`,
         };
       },

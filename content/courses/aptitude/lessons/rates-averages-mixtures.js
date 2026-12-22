@@ -29,7 +29,7 @@ export default {
       text: `
         A van going **60 kilometres per hour** covers 60 km in an hour. The shorthand is **60 km/h**. At that speed, how far does it go in 1 hour 45 minutes?
 
-        Use hours because the speed is given per hour. A speed in metres per minute would need minutes instead.
+        Use hours because the speed is given per hour.
 
         | Minutes | Part of an hour |
         |---|---|
@@ -40,10 +40,7 @@ export default {
 
         **Distance = speed × time.** In the first hour the van covers 60 km. In the last 45 minutes it covers three quarters of 60, another 45 km. Together that is **105 km**.
 
-        You can work out either of the other quantities too.
-
-        - **Time = distance ÷ speed.** At 90 km/h, 30 km takes 30 ÷ 90 of an hour. A third of 60 minutes is **20 minutes**.
-        - **Average speed = distance ÷ time.** A trip of 150 km in 3 hours averages **50 km/h**.
+        You can work out the time too. **Time = distance ÷ speed.** At 90 km/h, 30 km takes 30 ÷ 90 of an hour. A third of 60 minutes is **20 minutes**.
       `,
     },
     {
@@ -122,7 +119,7 @@ export default {
       text: `
         Aptitude tests love two trains or cyclists moving at the same time. Combine their speeds into **one relative speed**:
 
-        - **Moving TOWARD each other** (or apart from one point): **ADD** their speeds—every hour the gap shrinks by *both* distances together!
+        - **Moving TOWARD each other:** **ADD** their speeds—every hour the gap shrinks by *both* distances together!
         - **Moving in the SAME direction** (one chasing the other): **SUBTRACT** their speeds—every hour the faster one gains only the *difference* in speed!
 
         :::example
@@ -338,7 +335,6 @@ export default {
       gen: (rng) => {
         // Distinct pairs (a < b) where (a * b) / (a + b) is a clean integer
         const pairs = [
-          [3, 6, 2],
           [4, 12, 3],
           [6, 12, 4],
           [5, 20, 4],
@@ -347,15 +343,18 @@ export default {
           [8, 24, 6],
           [12, 24, 8],
           [15, 30, 10],
+          [9, 18, 6],
         ];
         const [a, b, ans] = rng.pick(pairs);
-        const jobSize = a * b;
-        const rateA = b;
-        const rateB = a;
+        // The smallest number of parts that both times divide into
+        let jobSize = b;
+        while (jobSize % a) jobSize += b;
+        const rateA = jobSize / a;
+        const rateB = jobSize / b;
         const kind = rng.pick([
-          { noun: 'Pipe A', noun2: 'Pipe B', verb: 'fills a cistern', together: 'fill it together', unitName: 'litres' },
-          { noun: 'Printer A', noun2: 'Printer B', verb: 'prints a catalogue', together: 'print it together', unitName: 'pages' },
-          { noun: 'Machine A', noun2: 'Machine B', verb: 'packs a batch', together: 'pack it together', unitName: 'units' },
+          { noun: 'Pipe A', noun2: 'Pipe B', verb: 'fills a cistern', together: 'fill it together' },
+          { noun: 'Printer A', noun2: 'Printer B', verb: 'prints a catalogue', together: 'print it together' },
+          { noun: 'Machine A', noun2: 'Machine B', verb: 'packs a batch', together: 'pack it together' },
         ]);
         return {
           text: `${kind.noun} alone ${kind.verb} in **${a} hours**. ${kind.noun2} alone ${kind.verb} in **${b} hours**. Both keep their usual pace and share one job. How many **hours** do they need to ${kind.together}?`,
@@ -366,10 +365,10 @@ export default {
             [(a + b) / 2, `Averaging ${a} and ${b} gives ${(a + b) / 2} hours. Even ${kind.noun} alone takes only ${a} hours.`],
           ]),
           hints: [
-            `Pick a convenient job size of ${jobSize} ${kind.unitName}: ${kind.noun} does ${rateA}/h and ${kind.noun2} does ${rateB}/h.`,
-            `Together they do ${rateA} + ${rateB} = ${rateA + rateB} ${kind.unitName}/h. Divide ${jobSize} by ${rateA + rateB}.`,
+            `Split the job into a number of parts that both ${a} and ${b} divide into, such as ${jobSize}. ${kind.noun} does ${jobSize} ÷ ${a} = ${rateA} per hour and ${kind.noun2} does ${jobSize} ÷ ${b} = ${rateB} per hour.`,
+            `Together they do ${rateA} + ${rateB} = ${rateA + rateB} parts per hour. Divide ${jobSize} by ${rateA + rateB}.`,
           ],
-          explain: `Imagine the job is **${jobSize} ${kind.unitName}**. ${kind.noun} does **${rateA}/h** and ${kind.noun2} does **${rateB}/h**, so together they do **${rateA + rateB}/h**. Time = **${jobSize} ÷ ${rateA + rateB} = ${ans} hours**.`,
+          explain: `Split the job into **${jobSize} equal parts**. ${kind.noun} does **${rateA} per hour** and ${kind.noun2} does **${rateB} per hour**, so together they do **${rateA + rateB} per hour**. Time = **${jobSize} ÷ ${rateA + rateB} = ${ans} hours**.`,
         };
       },
     },

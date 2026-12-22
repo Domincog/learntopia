@@ -112,8 +112,8 @@ export default {
 
         | | Used the app | Did not |
         |---|---|---|
-        | **Keen students** | 16 students, average 72 | 4 students, average 72 |
-        | **Other students** | 4 students, average 57 | 16 students, average 57 |
+        | **Keen students** | 16 students, average 72 (1,152 points in all) | 4 students, average 72 (288 points in all) |
+        | **Other students** | 4 students, average 57 (228 points in all) | 16 students, average 57 (912 points in all) |
       `,
       template: `
         Average score of all 20 app users [[69]]
@@ -124,9 +124,9 @@ export default {
 
         Difference within either row, users minus non-users [[0]] points
       `,
-      hints: ['Multiply each group’s average by its size, add those totals and divide by the number of people in the column.', 'For the last line, stay inside one row of the table and compare its two averages.'],
+      hints: ['Add the two totals in a column, then divide by the 20 people in it.', 'For the last line, stay inside one row of the table and compare its two averages.'],
       explain: `
-        For the users, the 16 keen students contribute 16 × 72 = 1,152 points and the other 4 contribute 4 × 57 = 228. Divide 1,380 by 20 to get 69. For non-users, (4 × 72 + 16 × 57) ÷ 20 = 60.
+        For the users, the 16 keen students contribute 16 × 72 = 1,152 points and the other 4 contribute 4 × 57 = 228. Divide 1,380 by 20 to get 69. For non-users, (288 + 912) ÷ 20 = 60.
 
         The app group is 80% keen. The other group is 20% keen. This mix accounts for the whole nine-point gap here. In each row the two averages agree.
       `,
@@ -285,18 +285,16 @@ export default {
       text: `
         The trial recorded 82 reports in the vaccine group and 162 in the placebo group. Doctors ruled out 25 and 20 respectively. Use **confirmed cases** and compare rates on the same scale.
 
-        For example, 30 cases among 150,000 children is 30 ÷ 150,000 × 100,000 = 20 per 100,000. Round both rates to whole numbers.
+        Each group had close to 200,000 children, so use **200,000** for both. For example, 30 cases among 200,000 children is 15 per 100,000.
       `,
       template: `
-        Vaccine, 200,745 children. [[28]] cases per 100,000.
+        Vaccine group: [[28.5]] confirmed cases per 100,000.
 
-        Placebo, 201,229 children. [[71]] cases per 100,000.
+        Placebo group: [[71]] confirmed cases per 100,000.
       `,
-      hints: ['Subtract the reports ruled out in each group before you divide by the group size.'],
+      hints: ['Subtract the reports ruled out in each group.', 'Then halve, because 200,000 is two lots of 100,000.'],
       explain: `
-        For the vaccine, 82 − 25 = 57 confirmed cases. The rate is 57 ÷ 200,745 × 100,000 ≈ 28.
-
-        For the placebo, 162 − 20 = 142. The rate is 142 ÷ 201,229 × 100,000 ≈ 71.
+        For the vaccine, 82 − 25 = 57 confirmed cases, and 57 ÷ 2 = 28.5. For the placebo, 162 − 20 = 142, and 142 ÷ 2 = 71. With the exact group sizes the rates are 28.4 and 70.6.
 
         The observed rate was lower in the vaccine group. Counting every initial report would inflate both rates.
       `,

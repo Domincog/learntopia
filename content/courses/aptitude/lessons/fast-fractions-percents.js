@@ -36,7 +36,7 @@ export default {
       text: r`
         A **fraction** like $\frac{1}{4}$ splits a whole into equal parts: the bottom number (the **denominator**) says how many equal parts make the whole, and the top number says how many parts you take. **Per cent (%)** literally means *out of every 100*, so $25\%$ is $\frac{25}{100} = \frac{1}{4}$, or **0.25** as a decimal.
 
-        Aptitude tests reuse the same handful of **benchmark fractions** over and over. Knowing them by heart turns percentage problems into single divisions:
+        Learn these **benchmark fractions** by heart and many percentage questions become one division:
 
         | Percentage | Fraction | Decimal | Fast mental move |
         |:--:|:--:|:--:|---|
@@ -46,8 +46,6 @@ export default {
         | **20%** | $\frac{1}{5}$ | 0.2 | Divide by 5 (or double 10%) |
         | **10%** | $\frac{1}{10}$ | 0.1 | Divide by 10 |
         | **12.5%** | $\frac{1}{8}$ | 0.125 | Divide by 8 (halve three times!) |
-        | **5%** | $\frac{1}{20}$ | 0.05 | Half of 10% |
-        | **1%** | $\frac{1}{100}$ | 0.01 | Divide by 100 |
 
         Multiples of 20% follow straight from $\frac{1}{5}$: **40% = $\frac{2}{5}$**, **60% = $\frac{3}{5}$**, and **80% = $\frac{4}{5}$**.
       `,
@@ -263,7 +261,7 @@ export default {
 
         To **apply** a percentage, work in the other direction. A 15% increase on 80 adds 10% (8) and 5% (4), giving **92**. A 25% decrease on 120 takes away a quarter (30), leaving **90**.
 
-        You can also use one multiplier. After a 20% increase you have **120%** of the start, or 1.2 times as much. After a 20% decrease you keep **80%**, or 0.8 times as much.
+        After a 20% cut you still have **80%** of the start. After a 20% rise you have **120%** of it.
       `,
     },
     {
@@ -406,7 +404,7 @@ export default {
         const step2Change = exact((mid * c.p2) / 100);
         const end = exact(mid * c.m2);
         const naiveSum = c.p1 + c.p2;
-        const verb = c.d1 === 'up' ? 'rises' : 'falls';
+        const verb = c.d1 === 'up' ? 'rise' : 'fall';
         const sign = c.d1 === 'up' ? '+' : '−';
         return {
           text: `A store's sales ${verb} by **${c.p1}%** in Year 1, and ${verb} again by **${c.p2}%** in Year 2. What is the **overall percentage ${c.dirWord}** across the two years?`,
