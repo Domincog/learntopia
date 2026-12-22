@@ -390,7 +390,7 @@ export default {
   ],
   recap: [
     'Use **A = 1**, **B = 2** and **EJOTY = 5, 10, 15, 20, 25** to find nearby positions.',
-    'The alphabet wraps around like a clock in both directions: past **Z (26)** subtract 26; back past **A (1)** add 26.',
+    'The alphabet runs in a circle: after **Z** comes **A**, and before **A** comes **Z**. When a position goes past 26, subtract 26.',
     'For **letter–number hybrids**, always solve the letter track and number track separately.',
     'For **word codes**, line up plain and coded letters vertically (and watch encode vs decode!); for **symbol equations**, solve the single-symbol line first.',
   ],

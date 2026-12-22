@@ -291,7 +291,7 @@ export default {
       text: r`
         In January, Ravi paid \$900 for a year's pitch at a craft market. The money cannot be refunded. By May he can see that a Saturday there leaves him about \$40 after the cost of his candles. A shop now offers him Saturday work at \$100 a day.
 
-        **Which of these should count when he decides about the coming Saturdays?**
+        **Which of these should count when he decides where to work on Saturdays from now on?**
       `,
       columns: 1,
       options: [

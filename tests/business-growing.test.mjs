@@ -787,7 +787,7 @@ test('care: every real-world figure in a lesson is in the helper\'s fact tables,
   // records/mixed: the years for keeping records, with the source named beside them
   const mixed = flat(raw('records', 'mixed').explain);
   for (const rk of H.RECORD_KEEPING) assert.ok(mixed.includes(rk.source) && mixed.includes(String(rk.asOf)), rk.country);
-  assert.ok(mixed.includes(`In the United Kingdom it is at least ${FACTS.recordYears['United Kingdom']} years after the tax return is due for a self-employed person, and at least ${FACTS.companyRecordYears} for a company`));
+  assert.ok(mixed.includes(`In the United Kingdom it is at least ${FACTS.recordYears['United Kingdom']} years after the tax return is due for a self-employed person. A company's records, and records of the tax on sales, are kept for at least ${FACTS.companyRecordYears} years.`));
   assert.ok(mixed.includes(`In Australia it is ${FACTS.recordYears.Australia} years (`));
   // records/teach-sales-tax: names only, no figure about a real country; the sums are Verdia's
   const st = textOfStep('records', 'teach-sales-tax');

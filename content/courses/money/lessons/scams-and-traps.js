@@ -4,7 +4,7 @@
 // Fraud figures, the Ponzi and Madoff cases, the trading study, the lottery payout and every help or
 // reporting service named here are real and were checked in November 2026 (sources in ../helpers.js).
 // The scheme in the simulator and the scam scenarios are invented.
-import { r, num } from '../../../kit.js';
+import { r } from '../../../kit.js';
 import { photo } from '../../../media.js';
 import { MEDIA } from '../../../media/money/index.js';
 import { FRAUD, PONZI, MADOFF, BARBER_ODEAN as BO, LOTTERY, HELP, UK_159, SCAM_TYPES, SCAM_CASES, MIND_TRAPS, helpTable, money, paras, thousands } from '../helpers.js';

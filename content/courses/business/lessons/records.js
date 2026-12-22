@@ -109,7 +109,7 @@ export default {
       explain: r`
         A mixed account answers one question, "did all my money together go up?", and nothing about the business. To find the business's profit Tomás would have to go through every line and decide which life it belongs to.
 
-        A separate account does that sorting as the money moves, and it makes the proof simple. Tax authorities expect records to be kept for years. In the ${RECORD_KEEPING[0].country} it is at least ${RECORD_KEEPING[0].years} years after the tax return is due for a self-employed person, and at least ${RECORD_KEEPING[0].companyYears} for a company or for records of the tax on sales. In ${RECORD_KEEPING[1].country} it is ${RECORD_KEEPING[1].years} years (${RECORD_KEEPING[0].source} and ${RECORD_KEEPING[1].source}, ${RECORD_KEEPING[0].asOf}).
+        A separate account does that sorting as the money moves, and it makes the proof simple. Tax authorities expect records to be kept for years. In the ${RECORD_KEEPING[0].country} it is at least ${RECORD_KEEPING[0].years} years after the tax return is due for a self-employed person. A company's records, and records of the tax on sales, are kept for at least ${RECORD_KEEPING[0].companyYears} years. In ${RECORD_KEEPING[1].country} it is ${RECORD_KEEPING[1].years} years (${RECORD_KEEPING[0].source} and ${RECORD_KEEPING[1].source}, ${RECORD_KEEPING[0].asOf}).
       `,
     },
     {
@@ -301,9 +301,9 @@ export default {
         3. On Saturday they sell ${COFFEE.cups} coffees and collect ${COFFEE.cups} × ${money(COFFEE.price + COFFEE_TAX, 2)} = ${money(TAKINGS)}. Of that, ${COFFEE.cups} × ${money(COFFEE_TAX, 2)} = **${money(COFFEE.cups * COFFEE_TAX)}** is the government's, and ${COFFEE.cups} × ${money(COFFEE.price, 2)} = **${money(COFFEE.cups * COFFEE.price)}** is revenue.
         :::
 
-        So ${money(COFFEE.cups * COFFEE_TAX)} of that Saturday's ${money(TAKINGS)} was never theirs, and it is easy to spend by mistake.
+        That ${money(COFFEE.cups * COFFEE_TAX)} was never theirs, and it is easy to spend by mistake.
 
-        With VAT and GST, the price a shopper sees often includes the tax already, and a registered business can usually take off the tax it paid on its own purchases before it passes on the rest.
+        With VAT and GST, the price a shopper sees often includes the tax already, and a registered business can usually take off the tax it paid on its own purchases.
       `,
     },
     {

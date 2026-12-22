@@ -182,7 +182,7 @@ export default {
         - **Goosebumps**: a tiny muscle pulls each hair upright. In furry animals that traps
           a warm layer of air. In humans it is a leftover with little effect.
 
-        It also makes you want to do something about it, such as moving somewhere else or
+        The hypothalamus also makes you want to act, for example by moving somewhere else or
         changing your clothes.
       `,
       figure: photo(MEDIA['skin-layers'], {
@@ -463,8 +463,8 @@ export default {
       ],
       explain: `
         In **dialysis** the blood flows along a thin membrane with a cleaning fluid on its
-        other side. Wastes cross by diffusion, and gentle pressure draws off spare water. It does only
-        part of what kidneys do. A transplanted kidney does far more, but the person needs
+        other side. Wastes cross by diffusion, and gentle pressure draws off spare water. The treatment
+        does only part of what kidneys do. A transplanted kidney does far more, but the person needs
         medicines every day so that the body does not reject it.
 
         A healthy person can give away one kidney and live well, because two kidneys have

@@ -143,13 +143,13 @@ const CAFFEINE_MG = { filter: 90, espresso: 80, energy: 80, tea: 50, cola: 40 };
 const band = (key, g) => (g <= BANDS[key][0] ? 'low' : g > BANDS[key][1] ? 'high' : 'medium');
 // "How Much Is Enough?" (added December 2026). Typed here from the author's search notes, not copied from the helper.
 // Vitamin C for adult men, mg a day: US Institute of Medicine 2000 (EAR 75, RDA 90, UL 2,000; spread taken as 10% of
-// the average, allowance two standard deviations above it); EFSA 2013 (PRI 110).
-const VITAMIN_C_MEN = { average: 75, recommended: 90, upper: 2000, efsaRecommended: 110 };
-// Recommended intake and upper level for adult men, US and Canada (IOM 2000, 2001); EFSA's selenium upper level (2023).
-const UPPER = { 'Vitamin C': [90, 2000, 'mg'], 'Vitamin A': [900, 3000, 'µg'], Selenium: [55, 400, 'µg'] };
+// the average, allowance two standard deviations above it); EFSA 2013 (PRI 110); UK COMA 1991 (RNI 40).
+const VITAMIN_C_MEN = { average: 75, recommended: 90, upper: 2000, efsaRecommended: 110, ukRecommended: 40 };
+// Recommended intake and upper level for adult men, US and Canada (IOM 2000, 2001).
+const UPPER = { 'Vitamin C': [90, 2000, 'mg'], 'Vitamin A': [900, 3000, 'µg'] };
 // Names of the two reference numbers: IOM Dietary Reference Intakes (from 1997); Scientific Committee for Food, 1993
 // (AR and PRI, kept by EFSA in 2010); UK COMA (1991).
-const NAMES = { 'United States and Canada': ['EAR', 'RDA', 1997], 'European Union': ['AR', 'PRI', 1993], 'United Kingdom': ['EAR', 'RNI', 1991] };
+const NAMES = { 'United States and Canada': ['EAR', 'RDA'], 'European Union': ['AR', 'PRI'], 'United Kingdom': ['EAR', 'RNI'] };
 // Share of a normal spread below z, by adding up thin slices of the bell curve (not the helper's formula).
 const normalBelow = (z) => { let a = 0; const h = 0.0005; for (let t = -8; t < z; t += h) a += Math.exp(-((t + h / 2) ** 2) / 2) * h; return a / Math.sqrt(2 * Math.PI); };
 
@@ -219,22 +219,20 @@ test('the fact tables of the course agree with an independent copy', () => {
   assert.equal(H.VITAMIN_A.upperUg, 3000);                                           // IOM 2001; EFSA
   assert.deepEqual(H.VITAMIN_C_COLDS, { trials: 29, people: 11306, shorterAdultsPct: 8, shorterChildrenPct: 14 });   // Cochrane 2013
   // how much is enough
-  assert.deepEqual([H.VITAMIN_C_NEED.average, H.VITAMIN_C_NEED.recommended, H.VITAMIN_C_NEED.upper, H.VITAMIN_C_NEED.efsaRecommended], [VITAMIN_C_MEN.average, VITAMIN_C_MEN.recommended, VITAMIN_C_MEN.upper, VITAMIN_C_MEN.efsaRecommended]);
+  assert.deepEqual([H.VITAMIN_C_NEED.average, H.VITAMIN_C_NEED.recommended, H.VITAMIN_C_NEED.upper, H.VITAMIN_C_NEED.efsaRecommended, H.VITAMIN_C_NEED.ukRecommended], [VITAMIN_C_MEN.average, VITAMIN_C_MEN.recommended, VITAMIN_C_MEN.upper, VITAMIN_C_MEN.efsaRecommended, VITAMIN_C_MEN.ukRecommended]);
   near(H.VITAMIN_C_NEED.sd, 0.1 * VITAMIN_C_MEN.average, 1e-9, 'a spread of 10% of the average (IOM 2000)');
   near(VITAMIN_C_MEN.average + 2 * H.VITAMIN_C_NEED.sd, VITAMIN_C_MEN.recommended, 1e-9, 'the allowance is two standard deviations above the average');
   assert.deepEqual(H.COVERAGE, { low: 97, high: 98 });                               // IOM: 97 to 98%; COMA 1991: 97.5%
   assert.equal(H.INTAKE_NAMES.length, 3);
   for (const row of H.INTAKE_NAMES) {
-    const [half, nearlyAll, since] = NAMES[row.where];
-    assert.ok(row.half.endsWith(`(${half})`) && row.nearlyAll.endsWith(`(${nearlyAll})`) && row.since === since, row.where);
+    const [half, nearlyAll] = NAMES[row.where];
+    assert.ok(row.half.endsWith(`(${half})`) && row.nearlyAll.endsWith(`(${nearlyAll})`), row.where);
   }
-  assert.equal(H.UPPER_LEVELS.length, 3);
+  assert.deepEqual(H.UPPER_LEVELS.map((r) => r.name), Object.keys(UPPER));
   for (const row of H.UPPER_LEVELS) assert.deepEqual([row.recommended, row.upper, row.unit], UPPER[row.name], row.name);
-  assert.deepEqual(H.SELENIUM_UPPER_EFSA, { ug: 255, year: 2023 });                  // EFSA Journal 2023;21(1):7704
   assert.deepEqual(H.SELENIUM_OUTBREAK, { year: 2008, cases: 201, states: 10, timesLabel: 200, published: 2010 });   // MacFarquhar et al., Arch Intern Med 2010
   assert.deepEqual(H.LABEL_IRON, { euMg: 14, usMg: 18 });                            // EU 1169/2011 Annex XIII; FDA final rule, May 2016
   assert.equal(H.LABEL_IRON.euMg, NRV.iron[0]);
-  assert.deepEqual(H.IRON_ABSORBED, { mixed: [14, 18], vegetarian: [5, 12] });       // NIH Office of Dietary Supplements, iron fact sheet
   assert.deepEqual(H.CALCIUM_ABSORBED.map((r) => [r.food, r.per100]), [['Spinach', 5], ['Milk', 30], ['Kale', 41]]);   // Heaney et al. 1988 (5.1, 27.6); Heaney & Weaver 1990 (40.9, 32.1)
   assert.ok(Math.abs(30 - (27.6 + 32.1) / 2) < 1 && Math.round(5.1) === 5 && Math.round(40.9) === 41);
   assert.deepEqual(H.FORTIFICATION.map((r) => [r.nutrient, r.where, r.year]), [['Iodine', 'Switzerland', 1922], ['Folic acid', 'United States and Canada', 1998], ['Folic acid', 'United Kingdom', 2026], ['Vitamin D', 'Finland', 2003]]);
@@ -1011,6 +1009,7 @@ test('how much: portions of a labelled food as a percentage of the reference val
     const one = (amount / Number(refText)) * 100;
     near(one, Math.round(one), 1e-9, 'one portion is a whole percentage');
     near(step.answer, k * one, 1e-9);
+    if (key === 'iron') assert.ok([10, 50].includes(Math.round(one)), 'against 14 mg, only a tenth or a half can be seen without dividing');
     assert.equal(step.unit, '%');
     assert.match(text, /an invented product/);
     assert.ok(text.includes('4.5 ÷ 18 = 0.25, which is 25%, and two servings are 50%') && Number(refText) !== 18, 'a worked line that no question repeats');
@@ -1177,6 +1176,14 @@ test('lesson 7: two per-serving labels compared gram for gram', () => {
     assert.ok(wrong.why.includes(`${shown[1 - more].serving} g against ${shown[more].serving} g`));
     assert.ok(step.explain.includes(`**${shown[more].name}**`));
     for (const s of shown) assert.ok(step.explain.includes(`${s.name}: ${H.dp1(s.perPack)} g in a ${s.serving} g serving`));
+    // the rough rule of the second hint settles every pair: also when the smaller figure is the one to round up
+    const ROUGH = { 25: [/times 4/, 4], 30: [/a bit more than times 3/, 3], 40: [/times 2\.5/, 2.5], 45: [/a bit more than double/, 2], 125: [/a bit less than the figure/, 1], 200: [/halve the figure/, 0.5] };
+    const rough = shown.map((s) => {
+      const line = step.hints[1].split(`${s.name}, ${s.serving} g: `)[1].split('. ')[0];
+      assert.match(line, ROUGH[s.serving][0]);
+      return s.perPack * ROUGH[s.serving][1];
+    });
+    assert.ok(rough[more] > rough[1 - more] * ([30, 45].includes(shown[1 - more].serving) ? 1.25 : 1), `${shown.map((s) => s.name)}: the rough figures ${rough}`);
   });
   assert.ok(pairs.size >= 8 && n >= 8, `${pairs.size} different pairs`);
 });
@@ -1314,10 +1321,18 @@ test('static steps that state a fact are keyed as the fact tables say', () => {
   assert.ok(!/are mostly saturated/.test(sortFats.explain), 'lard (39%) and beef fat are solid without being mostly saturated');
 
   const patterns = one('eating-well', 'patterns');
+  // each food stands for one group of the teaching screen; none of them is printed there (cola is named elsewhere)
+  const GROUP = {
+    Chickpeas: 'beans, lentils and other pulses', 'Porridge oats': 'whole grains', 'Carrots and peas': 'vegetables', Walnuts: 'nuts and seeds',
+    Bacon: 'processed meat', Cola: 'sugary drinks', 'White bread rolls': 'refined grains', 'Instant noodles': 'foods high in salt',
+  };
+  assert.deepEqual(patterns.items.map((it) => it.text), Object.keys(GROUP));
   for (const it of patterns.items) {
-    const plenty = /Vegetables|Beans|Whole grains|Nuts/.test(it.text);
-    assert.equal(it.bucket, plenty ? 0 : 1, it.text);
+    assert.ok([H.PATTERN_PLENTY, H.PATTERN_LITTLE][it.bucket].includes(GROUP[it.text]), it.text);
   }
+  assert.match(patterns.items[7].why, /about 4 g of salt, most of the 5 g a day/);
+  // Japanese food is salty (the set-meal step says so), so it is not among the patterns said to have little salt
+  for (const text of [flat(patterns.text), taught('eating-well', 'teach-patterns')]) assert.ok(/healthy Nordic/.test(text) && !/Japan/.test(text));
   // how much is enough: the statements are keyed as the model and the sources say
   const group = one('how-much', 'group');
   assert.match(correctText(group), /^Probably enough/);
@@ -1747,12 +1762,12 @@ test('teach before you ask: each teaching screen holds what the questions after 
   assert.match(taught('how-much', 'teach-spread'), /\*\*requirement\*\*: the smallest daily amount that keeps that person healthy.*a diagram, not data/s);
   assert.equal(raw('how-much', 'teach-spread').figure.fns[0].expr, raw('how-much', 'half').widget.fns[0].expr, 'the sketch is the curve that is explored next');
   const names = taught('how-much', 'teach-names');
-  for (const [where, [half, nearlyAll, since]] of Object.entries(NAMES)) assert.ok(new RegExp(`\\| ${where} \\(since ${since}\\) \\| [A-Za-z ]+ \\(${half}\\) \\| [A-Za-z ]+ \\(${nearlyAll}\\) \\|`).test(names), where);
+  for (const [where, [half, nearlyAll]] of Object.entries(NAMES)) assert.ok(new RegExp(`\\| ${where} \\| [A-Za-z ]+ \\(${half}\\) \\| [A-Za-z ]+ \\(${nearlyAll}\\) \\|`).test(names), where);
   assert.match(names, /\*\*average requirement\*\* and the \*\*recommended intake\*\*/);
-  assert.match(names, /United States and Canada \(2000\) recommends 90 mg a day, and the European one \(2013\) recommends 110 mg/);
-  // lesson 5 said that about 10 mg a day prevents scurvy; this screen says why the average requirement is far more
+  assert.match(names, /For vitamin C for men, the United Kingdom recommends 40 mg a day \(1991\), the United States and Canada 90 mg \(2000\) and the European Union 110 mg \(2013\)/);
+  // lesson 5 said that about 10 mg a day prevents scurvy; this screen says why the recommended intakes are far more
   assert.match(taught('vitamins-minerals', 'name-it'), /About 10 \*\*milligrams\*\* \(mg, thousandths of a gram\) of vitamin C a day is enough to prevent scurvy/);
-  assert.match(names, /first decides what "enough" means\. For vitamin C, both of these aim well above the 10 mg or so a day that prevents scurvy/);
+  assert.match(names, /first decides what "enough" means\. .*All are well above the 10 mg or so that prevents scurvy/);
   assert.ok(!/Every country/.test(names));
   // lesson 5 said that water-soluble vitamins are mostly not stored: the reserve of vitamin C is small, and still lasts weeks
   assert.match(taught('how-much', 'teach-days'), /Even vitamin C, of which little is stored, lasts for weeks; the liver's store of vitamin A lasts for months, and its store of vitamin B12 for years/);
@@ -1765,16 +1780,17 @@ test('teach before you ask: each teaching screen holds what the questions after 
   const upperScreen = taught('how-much', 'teach-upper');
   for (const [name, [rec, up, unit]] of Object.entries(UPPER)) assert.ok(upperScreen.includes(`| ${name} | ${H.grouped(rec)} ${unit} | ${H.grouped(up)} ${unit} |`), name);
   assert.match(upperScreen, /\*\*upper level\*\*: the highest daily intake, usually counting food and supplements together, judged unlikely to harm almost anyone\. It is a ceiling, not an amount to aim for/);
-  assert.match(upperScreen, /Europe's upper level for selenium is 255 µg \(2023\)/);
-  assert.match(upperScreen, /In 2008 in the United States.*about 200 times the selenium on its label: 201 people fell ill/s);
+  // NIH: Brazil nuts can take a person over the upper level of selenium
+  assert.match(upperScreen, /\(liver, rich in vitamin A, and Brazil nuts, rich in selenium, are the best-known exceptions\)/);
+  assert.match(upperScreen, /In 2008 a US liquid supplement.*about 200 times the selenium on its label: 201 people fell ill/s);
   assert.match(upperScreen, /µg: micrograms, millionths of a gram/);
   // it is the dose that reaches an upper level, not supplements as such; the case told is a factory error
-  assert.match(upperScreen, /is the best-known exception\)\. High-dose supplements can\. In 2008 in the United States, a liquid supplement was made by mistake/);
+  assert.match(upperScreen, /are the best-known exceptions\)\. High-dose supplements can\. In 2008 a US liquid supplement was made by mistake/);
   assert.ok(lessons['how-much'].recap.some((line) => /Ordinary food rarely reaches it; high-dose supplements can/.test(line)));
   assert.ok(!/supplements are dangerous|avoid supplements|safe for you|fine for you/i.test(lessons['how-much'].steps.map((st) => `${st.text || ''} ${st.explain || ''}`).join(' ')));
   const absorbedScreen = taught('how-much', 'teach-absorbed');
   assert.match(absorbedScreen, /about 30 mg of every 100 mg of calcium in milk, about 41 mg from kale, and about 5 mg from spinach/);
-  assert.match(absorbedScreen, /\*\*haem iron\*\*.*\*\*non-haem iron\*\* of plants.*about 14 to 18 mg of every 100 mg is absorbed; from a vegetarian diet, about 5 to 12 mg/s);
+  assert.match(absorbedScreen, /\*\*haem iron\*\*.*\*\*non-haem iron\*\* of plants \(US National Institutes of Health\)/s);
   assert.match(absorbedScreen, /300 mg is 3 hundreds, so 3 × 20 = \*\*60 mg\*\*/);
   // meat and fish hold both kinds of iron (NIH), so haem iron is not "the iron in meat and fish"
   assert.match(absorbedScreen, /Meat and fish contain \*\*haem iron\*\*, which is absorbed more readily/);
@@ -1798,15 +1814,25 @@ test('teach before you ask: each teaching screen holds what the questions after 
   const per100 = raw('eating-well', 'teach-per-100');
   assert.ok(!Object.values(H.LABELS).some((p) => p.name === per100.figure.product.name), 'the worked example uses a product that no generated question shows');
   assert.equal(perServing(per100.figure.product.sugars, per100.figure.product.serving), 12);
-  assert.match(flat(per100.text), /12 ÷ 40 × 100 = \*\*30 g\*\*.*9 ÷ 25 × 100 = \*\*36 g\*\*.*less sugar in a serving, but more gram for gram/s);
-  near((12 / 40) * 100, 30); near((9 / 25) * 100, 36);
+  assert.match(flat(per100.text), /Two and a half servings make 100 g: 2\.5 × 12 = \*\*30 g\*\*.*Four servings make 100 g: 4 × 9 = \*\*36 g\*\*.*less sugar in a serving, but more gram for gram/s);
+  near(2.5 * 40, 100); near(2.5 * 12, 30); near(4 * 25, 100); near(4 * 9, 36);
   const risk = raw('eating-well', 'teach-risk');
   assert.match(flat(risk.text), /invented numbers.*15 ÷ 10 = 1\.5, a rise of 50%.*15 − 10 = 5 extra cases in every 100 people/s);
   assert.deepEqual([risk.figure.type, risk.figure.n, risk.figure.base, risk.figure.rr], ['risk-array', 100, 10, 1.5]);
-  for (const sign of raw('eating-well', 'red-flags').options) {
-    const key = /fast, dramatic results|bans whole groups of foods for everyone|testimonials and before-and-after stories|sell the supplements or products it requires|findings are uncertain and may change|national food guides already advise/.exec(sign.text);
-    assert.ok(key && taught('eating-well', 'teach-fads').includes(key[0]), sign.text);
-  }
+  // each line of the sorting step is an example of one sentence of the teaching screen, and never repeats it
+  const SIGNS = [
+    [/ten years younger in ten days/, 'fast, dramatic results', true], [/Nobody should ever eat grains or dairy/, 'bans whole groups of foods for everyone', true],
+    [/changed the lives of Dana, Marc and Li/, 'testimonials and before-and-after stories', true], [/only works with our own shake powder/, 'sell the supplements or products it requires', true],
+    [/promising, but longer trials are needed/, 'findings are uncertain and may change', false], [/Plenty of vegetables, pulses and whole grains/, 'national food guides already advise', false],
+  ];
+  const signs = raw('eating-well', 'red-flags').options;
+  assert.equal(signs.length, SIGNS.length);
+  signs.forEach((o, i) => {
+    const [line, sentence, warning] = SIGNS[i];
+    assert.match(o.text, line);
+    assert.equal(!!o.correct, warning, o.text);
+    assert.ok(taught('eating-well', 'teach-fads').includes(sentence) && !o.text.includes(sentence), sentence);
+  });
 });
 
 /* ------------------------------------------------------------------- guard */

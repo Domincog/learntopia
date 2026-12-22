@@ -945,7 +945,10 @@ test('sorting and matching steps agree with this file\'s notes', () => {
   assert.match(scripts[1], /^\p{Script=Hiragana}+$/u);
   assert.match(scripts[2], /^\p{Script=Hangul}+$/u);
   assert.match(scripts[3], /^[\p{Script=Cyrillic} ]+$/u);
-  assert.deepEqual(pairs('latin-america', 'blend'), { Samba: 'Brazil', Tango: 'Argentina and Uruguay', Reggae: 'Jamaica', Mariachi: 'Mexico', 'Son and rumba, the roots of salsa': 'Cuba' });
+  // each music carries the clue that settles its home
+  const musics = Object.entries(pairs('latin-america', 'blend'));
+  for (const [clue, where] of [[/^Samba.*Rio de Janeiro/, 'Brazil'], [/^Tango.*Buenos Aires and Montevideo/, 'Argentina and Uruguay'], [/^Reggae.*English/, 'Jamaica'], [/^Mariachi/, 'Mexico'], [/^Son and rumba.*Havana/, 'Cuba']]) assert.deepEqual(musics.filter(([left]) => clue.test(left)).map(([, right]) => right), [where]);
+  assert.equal(musics.length, 5);
   // fill-in blanks
   const states = resolveStep(raw('north-america', 'states'), makeRng(1), 'states');
   assert.match(states.template, /\[\[50\]\] states/);
@@ -967,6 +970,11 @@ test('sorting and matching steps agree with this file\'s notes', () => {
   // place names from Indigenous languages
   const names = resolveStep(raw('north-america', 'first-peoples'), makeRng(1), 'first-peoples');
   assert.deepEqual(names.options.filter((o) => o.correct).map((o) => o.text).sort(), ['Chicago', 'Dakota', 'Mississippi', 'Ottawa']);
+  // two of the four are not on the teaching screen, so the hint says how many are European, and the notes which
+  const taughtNames = flat(raw('north-america', 'teach-first-peoples').text);
+  assert.ok(!/Ottawa|Dakota/.test(taughtNames));
+  assert.match(names.hints.join(' '), /Two of the six .*Spanish.*French/);
+  assert.deepEqual(names.options.filter((o) => !o.correct).map((o) => /Spanish|French/.exec(o.why)[0]), ['Spanish', 'French']);
 });
 
 test('estimates: predictions are never graded on a fragile figure, and their stated answers match the text', () => {
@@ -1083,7 +1091,7 @@ const TEACH = {
   'south-asia': ['teach-anchors', 'teach-countries', 'teach-faiths', 'teach-landmarks', 'teach-cities'],
   'east-asia': ['teach-china', 'teach-beliefs', 'teach-landmarks', 'teach-history', 'teach-cities'],
   'southeast-asia-oceania': ['teach-anchors', 'teach-countries', 'teach-oceania', 'teach-faiths', 'teach-landmarks'],
-  'latin-america': ['teach-anchors', 'teach-middle', 'teach-atlantic', 'teach-andean', 'teach-heritage', 'teach-landmarks'],
+  'latin-america': ['teach-anchors', 'teach-middle', 'teach-atlantic', 'teach-andean', 'teach-landmarks'],
   'north-america': ['teach-anchors', 'teach-federations', 'teach-first-peoples', 'teach-landmarks', 'teach-cities'],
 };
 const FIND_KEY = { europe: 'europe', 'middle-east-north-africa': 'mena', 'sub-saharan-africa': 'africa', 'south-asia': 'southAsia', 'east-asia': 'eastAsia', 'southeast-asia-oceania': 'seaOceania', 'latin-america': 'latinAmerica', 'north-america': 'northAmerica' };
@@ -1267,10 +1275,12 @@ test('teach before you ask: each added teaching screen comes before the step it 
     ['southeast-asia-oceania', 'teach-faiths', 'faith-sort', ['Myanmar', 'Thailand', 'Cambodia', 'Indonesia', 'Malaysia', 'Brunei', 'Philippines', 'Timor-Leste', 'Buddhist', 'Muslim', 'Christian']],
     ['southeast-asia-oceania', 'teach-landmarks', 'which-landmark', ['Angkor Wat', 'Sydney Opera House']],
     ['latin-america', 'teach-atlantic', 'paraguay', ['Uruguay', 'Paraguay', 'landlocked']],
-    ['latin-america', 'teach-heritage', 'blend', ['Samba', 'Tango', 'Reggae', 'Mariachi', 'rumba', 'Brazil', 'Argentina and Uruguay', 'Jamaica', 'Cuba', 'Mexico']],
+    // the match of music is reasoned from the capitals and the languages; the cards carry the clues
+    ['latin-america', 'teach-middle', 'blend', ['**Mexico**', '**Cuba** (Havana)']],
+    ['latin-america', 'teach-atlantic', 'blend', ['**Brazil**', '**Argentina** (Buenos Aires)', '**Uruguay** (Montevideo)']],
     ['latin-america', 'teach-landmarks', 'which-landmark', ['Chichén Itzá', 'Christ the Redeemer']],
     ['north-america', 'teach-federations', 'states', ['50 states', '10 provinces', 'Washington, D.C.', 'Ottawa', '1776', '1867', '1999']],
-    ['north-america', 'teach-first-peoples', 'first-peoples', ['Mississippi', 'Chicago', 'Ottawa', 'Dakota', 'Cahokia', '1100']],
+    ['north-america', 'teach-first-peoples', 'first-peoples', ['Mississippi', 'Chicago', 'Canada', 'Cahokia', '1100']],
     ['north-america', 'teach-landmarks', 'which-landmark', ['Grand Canyon', 'CN Tower']],
   ];
   for (const [lesson, teach, serves, words] of SERVES) {

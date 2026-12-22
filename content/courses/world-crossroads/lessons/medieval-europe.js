@@ -345,7 +345,7 @@ export default {
       review: true,
       title: 'Two Christian worlds',
       text: `
-        The churches of Rome and Constantinople drifted apart over centuries. The usual date for the split into **Catholic** west and **Orthodox** east is **1054**, and it has never been healed.
+        The churches of Rome and Constantinople drifted apart over centuries. The usual date for the split into **Catholic** west and **Orthodox** east is **1054**. The split has never been healed.
 
         **Sort each item to its side.**
       `,

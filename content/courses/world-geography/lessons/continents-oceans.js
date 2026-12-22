@@ -161,10 +161,11 @@ export default {
         alt: 'A globe turned so that the Pacific Ocean fills almost the whole visible side. Only the edges of Asia, Australia and the Americas show around the rim.',
       },
       template: `
-        About [[33;32;34;31;35]]% of Earth.
+        About [[33]]% of Earth.
 
         That is [[*more|less]] than all the land combined.
       `,
+      tolerance: 2,
       hints: ['46% is a little less than half. What is half of the 71 ocean tiles?', 'Half of 71 is about 35. Go a little lower, then compare your number with the 29 tiles of land.'],
       explain: `
         Out of 100 equal tiles, 71 are ocean. Half of them would be 35.5, and the Pacific takes a little less: 0.46 × 71 = 32.66. That rounds to **33% of Earth**, more than the 29% covered by land. Using 46% for the whole planet would count some land as ocean.

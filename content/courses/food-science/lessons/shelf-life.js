@@ -258,7 +258,7 @@ export default {
 
         Food that will not be eaten in time can usually be **frozen** up to its "use by" date. Freezing pauses the microbes (lesson 5) and thawing starts them again, so it is thawed in the fridge and eaten soon after.
 
-        A pack carries one more code: the **lot** or **batch code**. It is not a date for the eater. It is the maker's name for one production run, and the last lesson of the course shows what it is for.
+        A pack also carries a **lot** or **batch code**. It is not a date: it is the maker's name for one production run (more in the last lesson).
       `,
     },
     {

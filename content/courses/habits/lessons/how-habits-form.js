@@ -236,9 +236,9 @@ export default {
       tone: 'sober',
       title: 'Why habits are hard to drop',
       text: `
-        Helpful and unhelpful habits form in the same way, and both are hard to drop for the same reason: **the cue still fires**. Deciding to stop changes the intention, and the habit no longer runs on intention.
+        Helpful or not, habits are hard to drop for one reason: **the cue still fires**. Deciding to stop changes the intention, and the habit no longer runs on intention.
 
-        ${who('wood2005')} asked ${FACTS.transferStudents} students about exercising, reading the newspaper and watching television, a month before and a month after they moved to a new university. Where the setting of a habit stayed the same, the habit survived. Where it changed, the habit broke, and what the students did followed what they now intended. It is one study, with the students' own reports.
+        ${who('wood2005')} asked ${FACTS.transferStudents} students about exercising, reading the newspaper and watching television, a month before and a month after they moved to a new university. Where the setting stayed the same, the habit survived. Where it changed, the habit broke, and the students did what they now intended. It is one study, with the students' own reports.
 
         So two approaches go with the grain: **remove or change the cue**, or **put a new action on the same cue**. Watching for the cue and telling yourself "don't" can work too (${cite('quinn2010')}), but it has to be done again every time.
 

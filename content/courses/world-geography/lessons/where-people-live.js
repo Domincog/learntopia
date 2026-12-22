@@ -29,11 +29,6 @@ const NIGHT_SPOTS = [
   nightSpot('china', [116, 33], 13, 'Eastern China', 'a dense patch of lights in eastern Asia'),
 ];
 const the = (code) => (['NL', 'PH', 'GB', 'US'].includes(code) ? 'the ' : '');
-// Where each country's name goes on the small map of "dense-sparse", so that neighbours do not sit on each other.
-const COUNTRY_LABEL_POS = {
-  NL: 'top', GB: 'left', DE: 'right', NO: 'left', FI: 'right', IS: 'left', IN: 'bottom', PK: 'left', BD: 'right', KR: 'top', JP: 'right', PH: 'right', VN: 'bottom',
-  MN: 'top', KZ: 'left', RU: 'top', NA: 'left', BW: 'right', DZ: 'left', LY: 'right', NG: 'bottom', SA: 'right', BO: 'left', BR: 'right', AR: 'right', CA: 'top', AU: 'bottom',
-};
 // Megacities by map: seven in South and East Asia, ten elsewhere.
 const ASIAN_MEGACITIES = MEGACITIES.filter((c) => c.at[0] > 60);
 const OTHER_MEGACITIES = MEGACITIES.filter((c) => c.at[0] <= 60);
@@ -284,9 +279,10 @@ export default {
           text: `The map shows four countries. Think of the crowded and the empty regions you have met. Which of these countries is the **${wantCrowded ? 'most densely populated' : 'most thinly populated'}**: the one with the ${wantCrowded ? 'most' : 'fewest'} people for each square kilometre of land?`,
           // The map supplies where the four countries are; the step asks the learner to reason from what makes a region crowded or empty.
           figure: {
-            type: 'world-map', zoom: false, legend: false,
+            type: 'world-map', legend: false,
             regions: [{ ids: [right, ...wrong], color: 'red' }],
-            markers: [right, ...wrong].sort().map((code) => ({ at: countryInfo(code).center, label: countryName(code), color: 'red', size: 's', labelPos: COUNTRY_LABEL_POS[code] })),
+            // No labelPos: the map finds each name a free side, so that no two names sit on each other.
+            markers: [right, ...wrong].sort().map((code) => ({ at: countryInfo(code).center, label: countryName(code), color: 'red', size: 's' })),
             alt: `A world map with four countries marked and named: ${listText([right, ...wrong].map(countryName).sort())}.`,
           },
           options: [

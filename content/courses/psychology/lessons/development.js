@@ -392,12 +392,12 @@ export default {
       mode: 'predict',
       title: 'And at the other end of life?',
       text: `
-        Development does not stop at twenty. Take a typical 25-year-old's scores as 100. **Drag the bars to show where you think a typical healthy 70-year-old stands** on speed of thinking (reacting, comparing things quickly) and on vocabulary.
+        Development does not stop at twenty. Take a typical 25-year-old's scores as 100. **Drag the bars to show where you think a typical healthy 70-year-old stands** on speed tests (reacting, comparing things quickly) and on vocabulary.
       `,
       widget: {
         type: 'bars', adjust: true, step: 5, yMax: 140, yStep: 20, yLabel: '25-year-old = 100',
-        data: [{ label: 'Speed of thinking', value: 100, color: 'blue' }, { label: 'Vocabulary', value: 100, color: 'green' }],
-        alt: 'Two adjustable bars for a typical 70-year-old compared with a 25-year-old at 100: speed of thinking, and vocabulary.',
+        data: [{ label: 'Speed tests', value: 100, color: 'blue' }, { label: 'Vocabulary', value: 100, color: 'green' }],
+        alt: 'Two adjustable bars for a typical 70-year-old compared with a 25-year-old at 100: speed tests, and vocabulary.',
       },
       check: (s) => s.values[0][0] < 100 && s.values[0][1] >= 100,
       solution: { values: [[75, 110]] },
@@ -412,7 +412,7 @@ export default {
   ],
   recap: [
     'Children think differently from adults, not just less: a four-year-old really believes the taller glass holds more.',
-    'Piaget\'s order of stages has held up; but he underrated babies, and change is more gradual than his steps suggest.',
+    'Piaget\'s order of stages has held up, but he underrated babies, and change is more gradual than his steps suggest.',
     'At about four, children grasp that other people can hold false beliefs (theory of mind).',
     'Heritability describes differences in a population, never the make-up of one person, and says nothing about what can change.',
   ],

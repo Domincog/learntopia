@@ -76,10 +76,10 @@ export default {
         **Mekong**, whose valleys and deltas grow much of the region's rice.
 
         The [island]{.orange} half lies on the **Ring of Fire** that you met
-        in *The World at a Glance*: Indonesia has more active volcanoes than
-        any other country. Volcanic ash makes rich soil, which is why Java,
-        one of the most volcanic islands of all, is also one of the most
-        crowded places on Earth.
+        in *The World at a Glance*: since 1950, more volcanoes have erupted
+        in Indonesia than in any other country. Volcanic ash makes rich
+        soil, which is why Java, one of the most volcanic islands of all, is
+        also one of the most crowded places on Earth.
       `,
       figure: {
         type: 'world-map', view: VIEW.southeastAsia, rivers: ['Mekong'],
@@ -120,8 +120,8 @@ export default {
       type: 'info',
       title: 'Eight countries of Southeast Asia',
       text: `
-        [Red stars]{.red} are capitals; [blue dots]{.blue} are great cities
-        that are not.
+        [Red stars]{.red} mark capitals; [blue dots]{.blue} mark a country's
+        largest city.
 
         On the mainland, **Myanmar** is the westernmost country; its largest
         city is Yangon. **Thailand** (capital Bangkok) is in the middle,
@@ -132,13 +132,14 @@ export default {
 
         **Malaysia** is in two parts: the end of the Malay Peninsula, with
         the city-state of Singapore at its tip, and the north of Borneo.
-        **Indonesia** is the arc of islands along the equator; its largest
-        city, Jakarta, is on Java. The **Philippines** (Manila) lie to the
-        north-east.
+        **Indonesia** is the arc of islands along the equator. Jakarta, on
+        Java, is its largest city and still its capital, while a new one,
+        Nusantara, is being built on Borneo. The **Philippines** (Manila)
+        lie to the north-east.
       `,
       figure: countriesMap(ASIA.ids, {
         view: 'southeastAsia', capitals: ASIA.capitals, cities: ASIA.cities,
-        pos: { Yangon: 'bottom', 'Ho Chi Minh City': 'right', Jakarta: 'bottom' },
+        pos: { Yangon: 'bottom', 'Ho Chi Minh City': 'right', Jakarta: 'bottom', Hanoi: 'right', Singapore: 'right' },
         at: { TH: [101.6, 16.4], VN: [110.5, 15.5], KH: [104.8, 12.9], MY: [113.5, 4.6], PH: [126.8, 12], MM: [95.5, 21.8], LA: [102.6, 20.3] },
       }),
     },
@@ -327,7 +328,7 @@ export default {
       title: 'The island continent',
       text: `
         **Australia** is almost as large as the United States without
-        Alaska, but has only about 27 million people, and more than four in
+        Alaska, but has only about 28 million people, and more than four in
         five of them live within 50 km of the sea. The dry interior is
         nearly empty.
 
@@ -446,7 +447,7 @@ export default {
       text: 'You have met all five of these in this lesson. Think back to the First Nations of Australia, the Polynesian voyagers and the Strait of Malacca. **Put these in order, earliest first.**',
       items: inOrder(['first-australians', 'borobudur', 'aotearoa', 'singapore-founded', 'sydney-opera-house']),
       labels: ['Earliest', 'Latest'],
-      hints: ['Australia was one of the first places modern humans reached outside Africa and Asia; New Zealand was one of the very last.'],
+      hints: ['Australia was one of the first places modern humans reached outside Africa and Asia; New Zealand was one of the very last.', 'Borobudur was already about 500 years old when the Polynesians reached New Zealand. The British came to Singapore in the age of sailing ships, long before the Opera House opened.'],
       explain: `
         Australia (more than 50,000 years ago), Borobudur (about 800 CE),
         Aotearoa New Zealand (about 1300), Singapore (1819), the Sydney

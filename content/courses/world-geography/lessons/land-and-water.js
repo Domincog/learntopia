@@ -12,7 +12,7 @@ const LETTERS = 'ABCDEFG';
 const SCHOOL_RANGES = ['himalaya', 'andes', 'rockies', 'alps', 'atlas'].map(range);
 const RANGE_LABEL_POS = { himalaya: 'bottom', andes: 'right', rockies: 'right', alps: 'top', atlas: 'left', urals: 'right', dividing: 'left' };
 // Beside the shaded patches, not on them: on a phone a name would hide a small desert.
-const DESERT_LABEL_AT = { sahara: [8, 23], arabian: [66, 13], gobi: [104, 54], kalahari: [2, -24], atacama: [-92, -24], australian: [134, -40] };
+const DESERT_LABEL_AT = { sahara: [8, 23], arabian: [66, 13], gobi: [104, 54], kalahari: [-8, -24], atacama: [-101, -24], australian: [134, -40] };
 const WATER_LABEL_POS = { mediterranean: 'bottom', 'black-sea': 'top', 'red-sea': 'left', caspian: 'right', 'arabian-sea': 'bottom', bengal: 'top', 'south-china': 'bottom', caribbean: 'bottom', 'gulf-mexico': 'bottom', 'great-lakes': 'right', hudson: 'top', baikal: 'top', victoria: 'bottom' };
 /** Labelled markers for some of the seas (dots) and lakes (diamonds). */
 const waterMarkers = (ids) => ids.map(water).map((w) => ({ at: w.at, label: w.name.replace(/^(Mediterranean|Caribbean) Sea$/, '$1'), shape: w.kind === 'lake' ? 'diamond' : 'dot', color: w.kind === 'lake' ? 'teal' : 'blue', size: 's', labelPos: WATER_LABEL_POS[w.id] }));

@@ -122,8 +122,8 @@ export default {
       type: 'info',
       title: 'Seven countries',
       text: `
-        Most have their **capital**, the seat of the government, in
-        brackets; a [red star]{.red} shows where the capital stands.
+        Most countries have their **capital**, the seat of the government,
+        in brackets; a [red star]{.red} shows where the capital stands.
 
         **India** (New Delhi) is the great triangle that points into the
         Indian Ocean. **Pakistan** (Islamabad) lies north-west of it, along

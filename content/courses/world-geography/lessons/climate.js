@@ -469,7 +469,7 @@ export default {
       explain: `
         Rainforest where the air rises, desert where it sinks, treeless tundra where the Sun stands low. Latitude draws the belts; height, the sea, currents and winds bend them.
 
-        The belts are not fixed. The world is about 1.5°C warmer than in the late 1800s, mainly because of gases from burning coal, oil and gas, and the belts have begun to shift towards the poles. *The Modern World* takes up that story.
+        The belts are not fixed. The world is about 1.4°C warmer than in the late 1800s, mainly because of gases from burning coal, oil and gas, and the belts have begun to shift towards the poles. *The Modern World* takes up that story.
       `,
     },
   ],

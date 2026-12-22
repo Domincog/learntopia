@@ -108,7 +108,7 @@ export const EXPENSE_BUCKETS = ['Cost of what was sold', 'Other running costs', 
 export const EXPENSES_TO_SORT = [
   ['Coffee beans and milk', 0],
   ['Paper cups and lids', 0],
-  ['The pitch fee at the station', 1],
+  ['The monthly pitch fee', 1],
   ['Insurance for the cart', 1],
   ['Rent for the card reader', 1],
   ['A birthday present for their son', 2],

@@ -172,7 +172,7 @@ export default {
       type: 'info',
       title: 'One script, then four',
       text: `
-        **Chinese characters** stand for words, not sounds (see
+        Each **Chinese character** stands for a word, or part of one (see
         *First Worlds*). For centuries educated Koreans, Japanese and
         Vietnamese learned to read and write **Classical Chinese**, much as
         educated Europeans learned Latin. So people who could not understand

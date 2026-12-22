@@ -268,7 +268,7 @@ export default {
       type: 'match',
       text: '**Match each famous claim with what larger or later studies found.**',
       pairs: CLAIM_PAIRS,
-      hints: ['Two of these were tested in studies with thousands of people. One was a re-examination of published studies. One came from the beeper study.'],
+      hints: ['Two of these were tested again with hundreds or thousands of people. One was a re-examination of published studies. One came from the beeper study.'],
       explain: 'Each claim is the popular version of a real study. The marshmallow link shrank and was mostly background and early ability. The draining store came out close to zero. The sugar claim lacked evidence. And people with good self-control turned out to resist less, not more.',
     },
     {

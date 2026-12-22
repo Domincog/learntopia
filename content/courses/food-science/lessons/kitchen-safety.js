@@ -233,7 +233,7 @@ export default {
       tone: 'sober',
       title: 'When more care is needed',
       text: `
-        Lesson 3 named four groups for whom food poisoning can be serious: babies and young children, older people, people who are pregnant, and people whose immune system is weakened. For them, agencies publish extra advice. It covers raw or undercooked meat, poultry, fish and eggs, and unpasteurised milk and cheese made from it. It also covers some chilled foods that are eaten as they are, such as pâté, cold-smoked fish and sliced cold meats, because *Listeria* can grow in a fridge. The lists differ between countries, so the one to follow is your own country's.
+        Food poisoning can be serious for four groups (lesson 3): babies and young children, older people, people who are pregnant, and people whose immune system is weakened. Agencies publish extra advice for them. It covers raw or undercooked meat, poultry, fish and eggs, unpasteurised milk and cheese made from it, and some chilled foods eaten as they are (pâté, cold-smoked fish, sliced cold meats), because *Listeria* can grow in a fridge. Lists differ, so follow your own country's.
 
         Most food poisoning passes in a few days with rest and plenty to drink. **Get medical help** if there is:
 

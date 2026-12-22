@@ -94,7 +94,7 @@ export default {
       type: 'info',
       title: 'Five narrow gates',
       text: [
-        'Here three continents meet, and the seas between them squeeze through five narrow passages. When Suez closes, ships between Asia and Europe have to go all the way round Africa. When Hormuz closes, the Persian Gulf has no other way out by sea. From west to east:',
+        'Here three continents meet, and the seas between them squeeze through five narrow passages. When Suez closes, ships between Asia and Europe have to go all the way round Africa. When Hormuz closes, the Persian Gulf has no other way out by sea. The five, from west to east:',
         '',
         ...featureLines(FEATURES.mena, GATES),
       ].join('\n'),

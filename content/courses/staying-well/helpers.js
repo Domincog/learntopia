@@ -399,10 +399,10 @@ export const ALCOHOL_CANCERS = ['mouth', 'throat', 'voice box', 'food pipe (oeso
 // Low-risk drinking guidance differs by country, and none of it calls any amount risk-free.
 //   UK Chief Medical Officers (2016): no more than 14 units a week, spread over three or more days.
 //   Australia, NHMRC (2020): no more than 10 standard drinks a week and 4 on any one day.
-//   Canada, CCSA (2023): 2 standard drinks or fewer a week is low risk.
+//   Canada, CCSA (2023): 2 standard drinks or fewer a week is low risk. Health Canada's own page still gives the 2011 limits: 10 a week for women, 15 for men.
 //   United States, Dietary Guidelines 2025-2030 (January 2026): "consume less alcohol for better overall health", with no number (the earlier limits of 1 or 2 drinks a day were dropped).
 //   WHO (2023): no level of alcohol consumption is safe for health.
-export const ALCOHOL_GUIDANCE = { ukUnitsPerWeek: 14, australiaPerWeek: 10, australiaPerDay: 4, canadaPerWeek: 2 };
+export const ALCOHOL_GUIDANCE = { ukUnitsPerWeek: 14, australiaPerWeek: 10, australiaPerDay: 4, canadaPerWeek: 2, canadaMinistry: { women: 10, men: 15 } };
 
 /* ---------------------------------------------------------- health claims */
 

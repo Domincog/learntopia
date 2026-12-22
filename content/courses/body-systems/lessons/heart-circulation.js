@@ -98,7 +98,8 @@ export default {
         A simple diagram of the heart, as if you were **facing the person**: their right side
         is on your left. Each side has an upper chamber, the **atrium**, that receives blood,
         and a lower one, the **ventricle**, that pumps it out. A **valve** guards the way into
-        each ventricle and another the way out. The numbers are pressures, in **mmHg**.
+        each ventricle and another the way out. The numbers are pressures, in **mmHg**,
+        the unit that blood pressure is measured in.
 
         **Press "Next moment" under the picture until you have seen the whole beat.** When
         does each pair of valves open and close?

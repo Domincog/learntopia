@@ -58,7 +58,7 @@ export default {
       title: 'Three jobs',
       text: `
         > **A note before we start.** This course is general education about health. It cannot take account of your own circumstances, so it is not a substitute for advice from a health professional who knows you.
-        >
+
         > This lesson has some calorie sums and a little about body weight. If numbers like these are hard for you, or you have had an eating disorder, it is fine to skip it. A doctor can help, and the last lesson lists helplines.
 
         Food does three jobs for a body, and water carries them all.

@@ -128,7 +128,7 @@ export default {
       columns: 1,
       options: MYTHS.map((m) => ({ text: m.claim, correct: m.verdict, why: m.verdict ? undefined : m.why })),
       explain: `
-        Only the last one. Brain scans and the brain's huge energy bill rule out the 10% story; matching lessons to "learning styles" brings little or nothing; the "Mozart effect" was a small, brief result in 36 students that later studies mostly failed to find; and no brain is "left" or "right".
+        Only one of the five: testing yourself does beat re-reading. Brain scans and the brain's huge energy bill rule out the 10% story; matching lessons to "learning styles" brings little or nothing; the "Mozart effect" was a small, brief result in 36 students that later studies mostly failed to find; and no brain is "left" or "right".
 
         Each of these was believable, widely repeated and wrong. Finding that out took experiments.
       `,

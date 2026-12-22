@@ -101,7 +101,7 @@ export default {
 
         :::example A batch of granola
         50 kg of mix goes into the oven and 43 kg of granola comes out.
-        43 ÷ 50 = 0.86, and 0.86 is 86 hundredths: a yield of **86%**.
+        43 kg out of 50 kg is the same share as 86 kg out of 100 kg: a yield of **86%**. (As a sum: 43 ÷ 50 = 0.86.)
         The loss is 100% − 86% = **14%**, which here is 7 kg.
         :::
 
@@ -157,7 +157,7 @@ export default {
       text: `
         Now the jar has two controls: the **size of the nuts** and a **light coat of oil**.
 
-        **Change the mix so that it stays mixed, then test it with at least 30 shakes.** After 30 shakes the first and last handfuls should still look alike.
+        **Change the mix so that it stays mixed, then test it with at least 30 shakes.** After 30 shakes the nuts should still be spread from top to bottom, and the line under the jar should say "Still well mixed."
       `,
       widget: { ...JAR, controls: ['ratio', 'sticky'] },
       // Judged by the settings, never by how one run of the shaken jar happened to fall: the jar is random, and

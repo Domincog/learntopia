@@ -38,7 +38,7 @@ const STATES = [
   { place: 'pataliputra', own: 'the heart of the Maurya and Gupta empires', ask: '**Pataliputra**, capital of the Maurya and Gupta empires', hint: 'it stood on the River Ganges.', about: 'Pataliputra is today\'s Patna, on the Ganges in **India**.' },
   { place: 'meroe', own: 'the land of ancient Kush', ask: '**Meroë**, the capital of Kush, with its fields of small, steep pyramids', hint: 'Kush lay on the Nile, upstream from Egypt.', about: 'Meroë stood beside the Nile in what is now **Sudan**, which has more pyramids than Egypt.' },
   { place: 'aksum', own: 'where the city of Aksum stands', ask: 'the city of **Aksum**, with its tall stone pillars', hint: 'it lies in the highlands at the southern end of the Red Sea.', about: 'the city of Aksum is in northern **Ethiopia**; its kingdom also took in what is now Eritrea.' },
-  { place: 'ctesiphon', own: 'where the Parthian kings had their capital', ask: '**Ctesiphon**, the Parthian capital on the River Tigris', hint: 'look between the Tigris and the Euphrates.', about: 'Ctesiphon stood on the Tigris, near modern Baghdad in **Iraq**.' },
+  { place: 'ctesiphon', own: 'where the Parthian kings had their capital', ask: '**Ctesiphon**, the Parthian capital on the River Tigris', hint: 'follow the Tigris down towards the Persian Gulf.', about: 'Ctesiphon stood on the Tigris, near modern Baghdad in **Iraq**.' },
 ];
 
 export default {
@@ -431,8 +431,8 @@ export default {
       gen: (rng) => countryQuiz(rng, STATES, {
         view: [-12, 2, 125, 55],
         pickable: ['IT', 'CN', 'IN', 'SD', 'ET', 'IQ', 'EG', 'IR', 'TR', 'SA', 'PK', 'KZ', 'LY', 'DZ', 'FR', 'ES', 'MN', 'AF', 'GR'],
-        alt: 'A map of Europe, northern Africa and Asia without country names. Four rivers are drawn and named: the Nile, the Tigris, the Euphrates and the Ganges.',
-        extra: { rivers: ['Nile', 'Tigris', 'Euphrates', 'Ganges'] },
+        alt: 'A map of Europe, northern Africa and Asia without country names. Three rivers are drawn and named: the Nile, the Tigris and the Ganges.',
+        extra: { rivers: ['Nile', 'Tigris', 'Ganges'] },
       }),
     },
     {

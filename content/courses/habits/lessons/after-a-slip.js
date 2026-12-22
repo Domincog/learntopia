@@ -31,7 +31,7 @@ export default {
         { text: 'Eleven days was too short to count for anything', why: 'Eleven days of practice is real practice. The lesson looks at how habits build.' },
         { text: 'He never really wanted to play', why: 'He played eleven evenings running. Wanting was not the gap.' },
       ],
-      explain: 'The studies in this lesson point at the second answer. One missed day costs very little. The explanation a person gives for it can cost everything that was still to come.',
+      explain: 'The studies in this lesson point at what he told himself. One missed day costs very little. The explanation a person gives for it can cost everything that was still to come.',
     },
     {
       id: 'loop',
@@ -105,14 +105,14 @@ export default {
       tone: 'sober',
       title: 'The milkshake experiment',
       text: `
-        The classic experiment on this is about eating. It is told here as a study of how rules break. It is not advice about food.
+        The classic experiment on how rules break is about eating. It is not advice about food.
 
         Female students each drank no milkshake, one milkshake or two. Then each did an ice-cream "taste test" and could eat as much as she liked (${cite('herman1975')}).
 
         - Students who were **not** restricting what they ate had less ice cream after a milkshake. They were fuller.
         - Students who **were** restricting what they ate had **more** ice cream after a milkshake than after none.
 
-        The researchers' reading: the milkshake had broken the rule, so for that day the rule no longer applied. Janet Polivy and Peter Herman later named this the **"what-the-hell" effect**: "what does it matter now?"
+        The researchers' reading: once the milkshake had broken the rule, it no longer applied that day. They later named this the **"what-the-hell" effect**: "what does it matter now?"
 
         Later laboratory studies found it again, though not in every group. When people who restrict what they eat kept records in daily life, it did not show up (${cite('tomiyama2009')}). ${EATING}
       `,
@@ -141,9 +141,9 @@ export default {
 
         The evidence supports part of this. In one study, people who relapsed had blamed their first slip on something lasting in themselves (${cite('curry1987')}). A later study followed ${F.kirchner.smokers} smokers through ${new Intl.NumberFormat('en').format(F.kirchner.lapses)} lapses. Reactions to the first lapse did not predict relapse. What predicted a quicker next lapse was not guilt but **falling confidence**, "I cannot do this" (${cite('kirchner2012')}).
 
-        So what matters seems to be what an explanation does to confidence. There are two kinds of explanation.
+        So what matters seems to be what an explanation does to confidence.
 
-        | After a slip | Example |
+        | Explanation of a slip | Example |
         |---|---|
         | **Global and fixed**: the whole person, for good | "I am the kind of person who gives up" |
         | **Specific and changeable**: one cause, this time | "I had no plan for a late shift" |

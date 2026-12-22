@@ -287,11 +287,11 @@ export default {
       type: 'info',
       title: 'What the figures do and do not say',
       text: r`
-        Starting a business is common. Keeping one going is hard. Before reading that as a verdict, three things are worth knowing.
+        Starting a business is common. Keeping one going is hard. Three things to know before reading that as a verdict:
 
         - **Closing is not always failing.** Owners retire, sell up, take a job or move on. In one study in the ${CLOSURE.country}, ${CLOSURE.share} of the owners of closed businesses said the business was a success when it closed (Headd, ${CLOSURE.year}).
-        - **A good product is not enough.** A business can close although people liked what it sold: because each sale left too little, because the money ran out before customers paid, or because too few people ever heard of it.
-        - **The figures are a record, not a forecast.** They follow workplaces with staff (in the ${SURVIVAL.us.country}) or businesses registered for sales or payroll taxes (in the ${SURVIVAL.uk.country}), so many one-person businesses are left out. And they cannot say what will happen to any one business.
+        - **A good product is not enough.** A business can close although people liked what it sold: each sale left too little, the money ran out before customers paid, or too few people ever heard of it.
+        - **The figures are a record, not a forecast.** They follow workplaces with staff (in the ${SURVIVAL.us.country}) or businesses registered for sales or payroll taxes (in the ${SURVIVAL.uk.country}), so many one-person businesses are left out. They cannot say what will happen to any one business.
       `,
     },
     {

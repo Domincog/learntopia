@@ -119,7 +119,7 @@ export default {
       type: 'info',
       title: 'A share: a good year and a bad year',
       text: r`
-        An investor who buys **equity** becomes a part-owner. Nothing is repaid. From then on a part of each year's profit is theirs, a part of the price if the business is ever sold, and some say in how it is run. The share lasts for as long as the business does, unless it is bought back.
+        An investor who buys **equity** becomes a part-owner. Nothing is repaid. From then on they get a part of each year's profit, a part of the price if the business is ever sold, and some say in how it is run. The share lasts for as long as the business does, unless it is bought back.
 
         :::example What each offer costs Amara in one year
         The loan costs its interest: **${money(GOOD.loan)}**, whatever the profit. The customer's quarter is ${A.sharePct}% of the profit.
@@ -315,7 +315,7 @@ export default {
       type: 'info',
       title: 'Where the rules live',
       text: r`
-        This course has taught the ideas that are the same everywhere. Four kinds of rule are different in every country, and often in every town and trade:
+        This course has taught ideas that are the same everywhere. Four kinds of rule differ by country, and often by town and trade:
 
         - **Registration:** whether and where a business must be registered, and from what size.
         - **Licences and permits:** for food, alcohol, childcare, transport, street trading and many other trades.
@@ -324,7 +324,7 @@ export default {
 
         **Who can say which rules apply?** The national tax authority, for tax and often for registration. The local authority (the town or city council), for pitches, premises and many licences. A small-business advice service, which in many countries is free and run or funded by the government. And an accountant or a lawyer, for a particular case.
 
-        Finding these out before the first sale is part of the cost of starting. It is also, like a test in lesson 9, far cheaper than finding out afterwards.
+        Finding these out before the first sale is far cheaper than finding out afterwards.
       `,
     },
     {

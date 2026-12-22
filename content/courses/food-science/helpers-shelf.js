@@ -92,7 +92,7 @@ export const DATE_WORDS = [
   { where: 'UK and EU', safety: '"use by"', quality: '"best before"', source: 'UK Food Standards Agency; Regulation (EU) No 1169/2011' },
   { where: 'Australia and New Zealand', safety: '"use by"', quality: '"best before"; bread may show "baked on"', source: 'Food Standards Australia New Zealand' },
   { where: 'Canada', safety: '"expiration date", on a few foods such as infant formula', quality: '"best before", required when the food keeps 90 days or less', source: 'Canadian Food Inspection Agency; Health Canada' },
-  { where: 'United States', safety: 'none in federal law, except "use by" on infant formula', quality: '"best if used by" is recommended; "sell by" is for the shop (California has banned it on food made since July 2026)', source: 'USDA Food Safety and Inspection Service; FDA; California AB 660 (2024), in force 1 July 2026' },
+  { where: 'United States', safety: 'none in federal law, except "use by" on infant formula', quality: '"best if used by" is recommended; "sell by" is for the shop (California has banned it on most food made since July 2026)', source: 'USDA Food Safety and Inspection Service; FDA; California AB 660 (2024), in force 1 July 2026' },
 ];
 
 // Freezing up to the date: UK Food Standards Agency, "How to chill, freeze and defrost food safely": food can be
@@ -124,10 +124,10 @@ export const CLUSTERS_KCAL = 9 * CLUSTERS.fat + 4 * CLUSTERS.carb + 4 * CLUSTERS
 // Additives and their codes (Regulation (EC) No 1333/2008, Annex II; UK Food Standards Agency, "Approved
 // additives and E numbers"). The same numbers without the E are the Codex International Numbering System (INS).
 export const ADDITIVES = [
-  { kind: 'Preservative', does: 'slows the growth of microbes', example: 'sulphur dioxide (E220)', lesson: 'the hurdles of lesson 5' },
-  { kind: 'Antioxidant', does: 'slows fat going rancid', example: 'vitamin C (E300), tocopherols (E306)', lesson: 'fat and oxygen, lesson 2' },
-  { kind: 'Emulsifier', does: 'keeps oil and water mixed', example: 'lecithins (E322)', lesson: 'egg yolk in mayonnaise, lesson 1' },
-  { kind: 'Thickener', does: 'makes a liquid thicker, or sets it', example: 'pectin (E440), xanthan gum (E415)', lesson: 'starch in a sauce, lesson 1' },
+  { kind: 'Preservative', does: 'slows the growth of microbes', example: 'sulphur dioxide (E220)' },
+  { kind: 'Antioxidant', does: 'slows fat going rancid', example: 'vitamin C (E300), tocopherols (E306)' },
+  { kind: 'Emulsifier', does: 'keeps oil and water mixed', example: 'lecithins (E322)' },
+  { kind: 'Thickener', does: 'makes a liquid thicker, or sets it', example: 'pectin (E440), xanthan gum (E415)' },
 ];
 
 // Reference amounts for "a share of a reference adult's day".
@@ -151,6 +151,9 @@ export const usFibreGrams = (percent) => Math.round(FIBRE_CLAIM.us.dailyValue * 
 // Front-of-pack schemes, all voluntary: the UK's colour-coded "traffic lights" (Department of Health guidance,
 // 2013); Nutri-Score (France, adopted 2017, since taken up by several other European countries); the Health
 // Star Rating (Australia and New Zealand, 2014).
+// Required by law elsewhere, on foods high in sugars, salt or saturated fat: Chile's warning labels (law in force
+// since 2016: Harvard T.H. Chan School of Public Health, The Nutrition Source, food label guide) and Canada's
+// front-of-package nutrition symbol (required since 1 January 2026: Health Canada, "Front-of-package nutrition symbol").
 export const FRONT_OF_PACK = [
   { name: 'Traffic lights', where: 'United Kingdom', since: 2013, shows: 'a colour each for fat, saturates, sugars and salt' },
   { name: 'Nutri-Score', where: 'France, then others in Europe', since: 2017, shows: 'one letter from A to E for the whole food' },
@@ -230,7 +233,7 @@ export function perPackQuestion(rng) {
   const answer = Math.round(x * servings * 10) / 10;
   const food = rng.pick(PACK_FOODS);
   return {
-    text: `The nutrition panel on **${food}** gives the amounts **per serving**, and says that one serving is **${serving} g**. One serving holds **${g1(x)} g** of ${n.name}.\n\nThe pack holds **${pack} g**.\n\n**How many grams of ${n.name} are in the whole pack?** (A calculator is fine.)`,
+    text: `The nutrition panel on **${food}** gives the amounts **per serving**, and says that one serving is **${serving} g**. One serving holds **${g1(x)} g** of ${n.name}.\n\nThe pack holds **${pack} g**.\n\n**How many grams of ${n.name} are in the whole pack?**`,
     answer,
     unit: 'g',
     tolerance: 0.05,
@@ -245,18 +248,18 @@ export function per100Question(rng) {
   const n = rng.pick(NUTRIENTS.slice(0, 4));
   const serving = rng.pick([20, 25, 40, 50]);
   const factor = 100 / serving;                                  // 5, 4, 2.5 or 2
-  const step = serving === 40 ? 0.4 : n.step;                    // keeps the answer to one decimal place
+  const step = serving === 40 ? 2 : n.step;                      // two and a half servings: an even number is easy to halve
   const x = stepValue(rng, n.lo, n.hi, step);
   const answer = Math.round(x * factor * 10) / 10;
   const food = rng.pick(PACK_FOODS);
   const inverted = Math.round((x * serving) / 100 * 100) / 100;
   return {
-    text: `The label on **${food}** gives its figures only **per serving** of **${serving} g**: one serving holds **${g1(x)} g** of ${n.name}.\n\nTo compare it with another food you want the figure **per 100 g**.\n\n**How many grams of ${n.name} are there in 100 g?** (A calculator is fine.)`,
+    text: `The label on **${food}** gives its figures only **per serving** of **${serving} g**: one serving holds **${g1(x)} g** of ${n.name}.\n\nTo compare it with another food you want the figure **per 100 g**.\n\n**How many grams of ${n.name} are there in 100 g?**`,
     answer,
     unit: 'g per 100 g',
     tolerance: 0.05,
     wrong: slips([[x, `That is the amount in ${serving} g. 100 g is more than one serving.`], [inverted, `100 g is bigger than a ${serving} g serving, so the answer must be bigger than ${g1(x)} g. Multiply by the number of servings in 100 g.`]], answer, 0.11),
-    hints: [`How many servings of ${serving} g make 100 g? Work out 100 ÷ ${serving}.`, `100 g is ${num(factor)} servings. Multiply ${g1(x)} g by ${num(factor)}.`],
+    hints: [`How many servings of ${serving} g make 100 g? Work out 100 ÷ ${serving}.`, serving === 40 ? `100 g is two servings and a half. Take ${g1(x)} g twice, then add half of ${g1(x)} g.` : `100 g is ${num(factor)} servings. Multiply ${g1(x)} g by ${num(factor)}.`],
     explain: `100 g is 100 ÷ ${serving} = ${num(factor)} servings. So 100 g holds ${g1(x)} × ${num(factor)} = **${g1(answer)} g** of ${n.name}.\n\nPer 100 g is the fair way to compare two foods, because makers choose different serving sizes.`,
   };
 }
@@ -274,17 +277,28 @@ export const EXAMPLE_REFERENCE = [
 /** Lesson 9: one serving as a percentage of a (made-up) reference amount. */
 export function percentRefQuestion(rng) {
   const ref = rng.pick(EXAMPLE_REFERENCE);
-  const even = ref.grams === 25;
-  const percent = even ? 2 * rng.int(4, 12) : rng.pick([5, 8, 10, 12, 15, 20, 25]);
-  const x = Math.round((ref.grams * percent) / 100 * 10) / 10;
+  // Shares that come out as whole grams and can be found in steps: lots of 5%, or 25 g four times to make 100 g.
+  const quarter = ref.grams === 25;
+  const percent = rng.pick(quarter ? [8, 12, 16, 20, 24] : [5, 15, 20, 25]);
+  const x = Math.round((ref.grams * percent) / 100);
+  const ten = ref.grams / 10;
+  const five = ref.grams / 20;
+  const lots = percent / 5;
+  const asOneSum = `(As one sum: ${x} ÷ ${ref.grams} = ${num(percent / 100, 2)}.)`;
+  const hints = quarter ? ['25 goes into 100 four times.', `So ${x} g out of 25 g is the same share as four times ${x} g out of 100 g.`]
+    : lots === 1 ? [`10% of ${ref.grams} g is ${ten} g.`, `One serving holds ${x} g, which is half of ${ten} g.`]
+      : [`10% of ${ref.grams} g is ${ten} g, so 5% is half of that: ${five} g.`, `How many lots of ${five} g make ${x} g? Each lot is 5%.`];
+  const working = quarter ? `${x} g out of 25 g is the same share as ${x} × 4 = ${percent} g out of 100 g: **${percent}%**. ${asOneSum}`
+    : lots === 1 ? `10% of ${ref.grams} g is ${ten} g, and half of that is ${five} g, so ${x} g is **5%**. ${asOneSum}`
+      : `5% of ${ref.grams} g is ${five} g, and ${x} g is ${lots} lots of that: ${lots} × 5 = **${percent}%**. ${asOneSum}`;
   const food = rng.pick(['a ready meal', 'a snack bar', 'a pot of dessert', 'a bowl of breakfast cereal', 'a filled wrap']);
   return {
-    text: `In a made-up country, labels use a reference amount of **${ref.grams} g** of ${ref.name} for an adult's day.\n\nThe label of **${food}** shows **${g1(x)} g** of ${ref.name} in one serving.\n\n**What percentage of the reference amount is one serving?** (A calculator is fine.)`,
+    text: `In a made-up country, labels use a reference amount of **${ref.grams} g** of ${ref.name} for an adult's day.\n\nThe label of **${food}** shows **${g1(x)} g** of ${ref.name} in one serving.\n\n**What percentage of the reference amount is one serving?**`,
     answer: percent,
     unit: '%',
     wrong: slips([[x, `That is the grams in a serving. Divide it by the reference amount, ${ref.grams} g, to get the share.`], [Math.round((ref.grams / x) * 100) / 100, 'That is the reference divided by the serving. Divide the other way round: the serving by the reference.']], percent, 0.01),
-    hints: [`Divide the amount in a serving by the reference amount: ${g1(x)} ÷ ${ref.grams}.`, 'Then read the decimal as hundredths: 0.15 is 15%.'],
-    explain: `${g1(x)} ÷ ${ref.grams} = ${num(percent / 100, 3)}, which is **${percent}%**. One serving supplies ${percent}% of the reference amount, and the reference is for an average adult, not for any one person.`,
+    hints,
+    explain: `${working}\n\nOne serving supplies ${percent}% of the reference amount, and the reference is for an average adult, not for any one person.`,
   };
 }
 
@@ -317,14 +331,14 @@ export const RECIPES = [
 /** Lesson 10: scaling a recipe that is written as percentages of the batch. */
 export function scaleQuestion(rng) {
   const recipe = rng.pick(RECIPES);
-  const batch = rng.pick([20, 50, 80, 200]);
+  const batch = rng.pick([20, 50, 200, 400]);                      // 1% is 0.2, 0.5, 2 or 4 kg
   const [ingredient, percent] = rng.pick(recipe.parts);
   const one = batch / 100;
   const answer = Math.round(percent * one * 10) / 10;
   const table = recipe.parts.map(([name, p]) => `| ${name} | ${p}% |`).join('\n');
   const lower = ingredient.toLowerCase();
   return {
-    text: `A maker writes the ${recipe.name} recipe as percentages of the whole batch, by weight:\n\n| Ingredient | Share of the batch |\n|---|--:|\n${table}\n\nToday's batch is **${batch} kg**. **How many kilograms of ${lower} go in?** (A calculator is fine.)`,
+    text: `A maker writes the ${recipe.name} recipe as percentages of the whole batch, by weight:\n\n| Ingredient | Share of the batch |\n|---|--:|\n${table}\n\nToday's batch is **${batch} kg**. **How many kilograms of ${lower} go in?**`,
     answer,
     unit: 'kg',
     tolerance: 0.001,
@@ -346,14 +360,16 @@ const YIELD_CASES = [
 export function yieldQuestion(rng) {
   const c = rng.pick(YIELD_CASES);
   const percent = rng.pick(c.yields);
-  const batch = rng.pick(percent % 10 === 0 ? [20, 40, 50, 80, 200] : [20, 40, 80, 200]);   // keeps the weight that comes out a whole number
+  const batch = rng.pick(percent % 10 === 0 ? [20, 50, 200] : [20, 200]);   // a short step from 100 kg, and a whole number of kilograms out
   const out = (batch * percent) / 100;
+  const to100 = batch === 200 ? `200 kg is twice 100 kg, so halve ${out}.`
+    : batch === 50 ? `50 goes into 100 twice, so take ${out} twice.` : `20 goes into 100 five times, so take ${out} five times.`;
   return {
-    text: `**${batch} kg** of ${c.what}. **${out} kg** of ${c.out} comes out.\n\n**What is the yield, as a percentage of what went in?** (A calculator is fine.)`,
+    text: `**${batch} kg** of ${c.what}. **${out} kg** of ${c.out} comes out.\n\n**What is the yield, as a percentage of what went in?**`,
     answer: percent,
     unit: '%',
     wrong: slips([[100 - percent, 'That is the share that was lost. The yield is the share that came out.'], [batch - out, 'That is the number of kilograms lost. The yield is what came out divided by what went in.']], percent),
-    hints: [`Divide what came out by what went in: ${out} ÷ ${batch}.`, 'Read the decimal as hundredths: 0.86 is 86%.'],
-    explain: `${out} ÷ ${batch} = ${num(percent / 100, 2)}, which is a yield of **${percent}%**. The other ${100 - percent}% is the loss: ${c.lost.charAt(0).toLowerCase() + c.lost.slice(1)}. A maker who knows the yield knows how much to put in to fill an order.`,
+    hints: ['How much would come out of 100 kg? That number is the percentage.', to100],
+    explain: `${out} kg out of ${batch} kg is the same share as ${percent} kg out of 100 kg: a yield of **${percent}%**. (As a sum: ${out} ÷ ${batch} = ${num(percent / 100, 2)}.) The other ${100 - percent}% is the loss: ${c.lost.charAt(0).toLowerCase() + c.lost.slice(1)}. A maker who knows the yield knows how much to put in to fill an order.`,
   };
 }

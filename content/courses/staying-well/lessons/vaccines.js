@@ -121,7 +121,7 @@ export default {
       id: 'types',
       type: 'match',
       title: 'Four real vaccines',
-      text: 'Here is how four real vaccines are made. **Match each kind of vaccine with its example.**',
+      text: 'Here are four real vaccines. **Match each kind of vaccine with its example.**',
       pairs: [
         [VACCINE_TYPES[0].kind, 'Measles: the virus was grown in the laboratory until it was too feeble to make healthy people ill'],
         [VACCINE_TYPES[1].kind, 'Injected polio: whole viruses are treated with a chemical, so that they cannot multiply'],

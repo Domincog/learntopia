@@ -29,7 +29,7 @@ export default {
         { text: 'Dana does not really want the job', why: 'She may want it very much. People put off things they care about, as you will see.' },
       ],
       explain: `
-        Researchers who study putting things off find that the third explanation fits best. Dana worked hard all afternoon, so "lazy" is a poor fit. She knew the deadline, so planning was not the gap. What the cleaning did was take an uncomfortable feeling away, for now.
+        The feeling fits best, and research on putting things off supports that. Dana worked hard all afternoon, so "lazy" is a poor fit. She knew the deadline, so planning was not the gap. What the cleaning did was take an uncomfortable feeling away, for now.
 
         This lesson shows the evidence for that, and what follows from it.
       `,

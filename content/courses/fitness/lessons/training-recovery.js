@@ -209,9 +209,10 @@ export default {
         squats. The next morning your legs are stiff. The morning after
         that, stairs are a challenge.
 
-        This is **delayed-onset muscle soreness**. The usual explanation is microscopic damage inside muscle fibres, followed
-        by inflammation (swelling and tenderness) and repair. Chemicals
-        that make the muscle's nerves more sensitive seem to play a part
+        This is **delayed-onset muscle soreness**. The usual explanation
+        is microscopic damage inside muscle fibres, followed by
+        inflammation (swelling and tenderness) and repair. Chemicals that
+        make the muscle's nerves more sensitive seem to play a part
         too. It follows unfamiliar work, especially when muscles lengthen
         under load: walking downhill, lowering a weight.
 

@@ -1239,8 +1239,8 @@ test('everyday-emergencies: helper facts and fixed steps agree with this file', 
   assert.match(correctOption(hook).text, /Cushion his head/);
   assert.match(flat(hook.explain), /Nobody can swallow their tongue/);
   // ERC/RCUK 2025: a cardiac arrest can begin with a short seizure, so the breathing is checked before the recovery position
-  assert.match(flat(hook.explain), /When the jerking stops, check his breathing: if it is normal, turn him onto his side in the recovery position; if not, start CPR/);
-  assert.match(flat(lessons['everyday-emergencies'].recap[0]), /check the breathing: recovery position if it is normal, CPR if not/);
+  assert.match(flat(hook.explain), /When the jerking stops, check his breathing: if it is normal, turn him onto his side in the recovery position; if not, call and start CPR/);
+  assert.match(flat(lessons['everyday-emergencies'].recap[0]), /check the breathing: recovery position if it is normal; if not, call and start CPR/);
   const faint = one('everyday-emergencies', 'faint');
   assert.deepEqual(faint.blanks.map((b) => b.answer), ['back', 'legs', 'a minute or two']);
   for (const [id, harm] of [['cold', /hot bath|Rub|spirits/], ['poison', /vomit|milk or salt water|Wait to see/]]) {

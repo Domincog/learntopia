@@ -237,7 +237,7 @@ export default {
         '',
         ...SUPPLY.map((id) => systemLine(systemById(id))),
         '',
-        'The picture is **facing you**, so the person\'s right side is on your left. It is see-through: the kidneys, for example, lie at the back, behind the other organs. The liver and the large intestine belong to the digestive system too.',
+        'The picture is **facing you**, so the person\'s right side is on your left. It is see-through, so the kidneys show as well, although they lie at the back, behind the other organs. The liver and the large intestine belong to the digestive system too.',
       ].join('\n'),
       figure: photo(MEDIA['internal-organs'], {
         alt: PLATE_ALT,

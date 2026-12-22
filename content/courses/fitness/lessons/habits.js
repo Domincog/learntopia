@@ -439,8 +439,7 @@ export default {
         Something small, tied to a cue that already exists: for example,
         "When the bus reaches the stop before mine, I will get off and walk
         the rest", or "After lunch I will walk for ten minutes". The first
-        minutes of activity
-        bring the biggest health gain, a small action survives busy days,
+        minutes of activity bring the biggest health gain, a small action survives busy days,
         and a fixed cue means she does not have to find time or decide
         each day. It also helps to choose something she enjoys, and not to
         count a missed day as a failure.

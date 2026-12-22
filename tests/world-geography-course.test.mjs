@@ -151,7 +151,7 @@ const FACTS = {
   // Example places and their biome.
   biomes: {
     'The Amazon basin': 'rainforest', 'The Congo basin': 'rainforest', Borneo: 'rainforest',
-    'The plains of East Africa': 'savanna', 'The Cerrado of Brazil': 'savanna', 'Northern Australia': 'savanna',
+    'The grasslands north of the Congo': 'savanna', 'The Cerrado of Brazil': 'savanna', 'Northern Australia': 'savanna',
     'The Sahara': 'desert', Arabia: 'desert', 'Central Australia': 'desert',
     'Southern Italy': 'mediterranean', California: 'mediterranean', 'The Cape of South Africa': 'mediterranean', 'Central Chile': 'mediterranean',
     Germany: 'temperate forest', 'The eastern United States': 'temperate forest', 'Eastern China': 'temperate forest',
@@ -185,8 +185,8 @@ const FACTS = {
   ],
   islands: ['JP', 'ID', 'PH', 'MG', 'LK', 'NZ', 'IS', 'CU', 'GB', 'IE'],
   borders: {
-    Pyrenees: ['FR', 'ES'], 'Rio Grande': ['US', 'MX'], Andes: ['CL', 'AR'], Mekong: ['LA', 'TH'], 'lower Danube': ['BG', 'RO'], Oder: ['DE', 'PL'],
-    Amur: ['RU', 'CN'], Congo: ['CD', 'CG'], Zambezi: ['ZM', 'ZW'], 'Great Lakes': ['CA', 'US'],
+    Pyrenees: ['FR', 'ES'], 'Rio Grande': ['US', 'MX'], Andes: ['CL', 'AR'], Mekong: ['LA', 'TH'],
+    Congo: ['CD', 'CG'], Zambezi: ['ZM', 'ZW'], 'Great Lakes': ['CA', 'US'],
   },
   stories: [
     [/enclave/, 'LS'], [/newest member of the United Nations/, 'SS'], [/ribbon/, 'CL'], [/17,000 islands/, 'ID'], [/only two neighbours/, 'MN'], [/finger of land/, 'NA'],
@@ -196,9 +196,7 @@ const FACTS = {
   capitals: {
     Australia: ['Canberra', 'Sydney', [149.1, -35.3]], Brazil: ['Brasília', 'São Paulo', [-47.9, -15.8]], Canada: ['Ottawa', 'Toronto', [-75.7, 45.4]],
     'United States': ['Washington', 'New York', [-77, 38.9]], Turkey: ['Ankara', 'Istanbul', [32.9, 39.9]], Nigeria: ['Abuja', 'Lagos', [7.5, 9.1]],
-    'New Zealand': ['Wellington', 'Auckland', [174.8, -41.3]], China: ['Beijing', 'Shanghai', [116.4, 39.9]], Pakistan: ['Islamabad', 'Karachi', [73.1, 33.7]],
-    Vietnam: ['Hanoi', 'Ho Chi Minh City', [105.8, 21]], Morocco: ['Rabat', 'Casablanca', [-6.8, 34]], Tanzania: ['Dodoma', 'Dar es Salaam', [35.7, -6.2]],
-    Kazakhstan: ['Astana', 'Almaty', [71.4, 51.2]], Myanmar: ['Naypyidaw', 'Yangon', [96.1, 19.8]],
+    China: ['Beijing', 'Shanghai', [116.4, 39.9]], Pakistan: ['Islamabad', 'Karachi', [73.1, 33.7]],
   },
   ussr: ['RU', 'UA', 'BY', 'MD', 'EE', 'LV', 'LT', 'GE', 'AM', 'AZ', 'KZ', 'UZ', 'TM', 'KG', 'TJ'],
 };
@@ -553,8 +551,8 @@ test('helpers agree with the test\'s own facts: climate and biomes', () => {
   assert.equal(H.BIOMES.flatMap((b) => b.spots).length, Object.keys(FACTS.biomes).length);
   // latitude belts: where each example lies
   const absLat = (id) => H.biome(id).spots.map((sp) => Math.abs(sp.at[1]));
-  assert.ok(absLat('rainforest').every((v) => v <= 8));
-  assert.ok(absLat('savanna').every((v) => v > 3 && v < 20));
+  assert.ok(absLat('rainforest').every((v) => v <= 4));
+  assert.ok(absLat('savanna').every((v) => v >= 9 && v < 20), 'savanna markers stand clearly further from the Equator than rainforest ones');
   assert.ok(absLat('desert').every((v) => v >= 18 && v <= 30));
   assert.ok(absLat('mediterranean').every((v) => v >= 30 && v <= 42));
   assert.ok(absLat('taiga').every((v) => v >= 52 && v <= 66));
@@ -726,9 +724,10 @@ test('lesson 1: fixed steps', () => {
   assert.ok(pacific.review);
   const share = Math.round(71 * 0.46);
   assert.equal(pacific.blanks[0].numbers[0], share, 'the answer shown is the rounded one');
-  assert.deepEqual([...pacific.blanks[0].numbers].sort((a, b) => a - b), [-2, -1, 0, 1, 2].map((d) => share + d));
+  assert.equal(pacific.blanks[0].numbers.length, 1);
+  assert.equal(pacific.tolerance, 2, 'an unrounded 32.66 counts as well as a whole number');
   assert.match(pacific.text, /within 2 is close enough/);
-  assert.ok(pacific.blanks[0].numbers.every((n) => n > 29 && n < 71 / 2), 'every accepted estimate is more than the land and less than half the ocean');
+  assert.ok(share - pacific.tolerance > 29 && share + pacific.tolerance < 71 / 2, 'every accepted estimate is more than the land and less than half the ocean');
   assert.equal(pacific.blanks[1].answer, 71 * 0.46 > 29 ? 'more' : 'less');
   assert.doesNotMatch(pacific.text, /33%|32\.66/);
   assert.ok(flat(pacific.explain).includes('169 million') && flat(pacific.explain).includes('149 million') && flat(pacific.explain).includes('1520'));
@@ -1325,10 +1324,10 @@ test('lesson 5: fixed steps', () => {
   assert.deepEqual(cur.widget.answer.slice().sort(), ['atacama', 'namib']);
   // the monsoon year and the walk to the Arctic
   const monsoon = one('climate', 'monsoon');
-  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  const first = (label) => MONTHS.map((mth, i) => [label.indexOf(mth), i]).filter(([at]) => at >= 0).sort((p, q) => p[0] - q[0])[0][1];      // the month named first
-  const months = monsoon.items.map(first);
-  assert.deepEqual(months, [3, 5, 6, 9, 11], 'April, June, July, October, December');
+  [/land bakes/, /reach the south-west coast/, /cover almost all of India/, /rains retreat/, /blow from the land/].forEach((re, i) => assert.match(monsoon.items[i], re));
+  assert.equal(monsoon.items.length, 5);
+  for (const text of [...monsoon.items, monsoon.text]) assert.ok(!/January|February|March|April|\bMay\b|June|July|August|September|October|November|December/.test(text), `the order follows from the cause, not from month names: ${text}`);
+  assert.match(flat(monsoon.explain), /April and May bake.*start of June.*In October the winds turn.*from December to February/);
   const walk = one('climate', 'transect');
   assert.deepEqual(walk.items.map((t) => t.split(':')[0]), FACTS.biomeOrder);
   assert.match(correctOf(one('climate', 'rain-shadow')).text, /south/);
@@ -1516,7 +1515,7 @@ test('lesson 7: which two countries does it divide', () => {
     assert.equal(new Set(step.options.map((o) => pairOf(o.text))).size, 4);
     assert.match(right.text, /^[A-Z]/);
   }
-  assert.equal(seen.size, 10);
+  assert.equal(seen.size, 7);
 });
 
 test('lesson 7: border stories', () => {
@@ -1569,7 +1568,7 @@ test('lesson 7: capital or largest city', () => {
     for (let i = 0; i < markers.length; i++) for (let j = i + 1; j < markers.length; j++) assert.ok(distanceKm(markers[i].at, markers[j].at) / 111.2 >= span * 0.09, `${markers[i].label} and ${markers[j].label} can be told apart`);
     assert.deepEqual(step.widget.regions[0].ids, [codeByName(country)]);
   }
-  assert.equal(seen.size, 14);
+  assert.equal(seen.size, 8);
 });
 
 test('lesson 7: fixed steps', () => {
@@ -1577,14 +1576,15 @@ test('lesson 7: fixed steps', () => {
   assert.ok(Math.abs(hook.answer - 193) <= 2 && hook.explain.includes('193'));
   const state = one('countries-borders', 'what-is-a-state');
   assert.deepEqual(state.options.filter((o) => o.correct).map((o) => o.text), ['A permanent population', 'A defined territory', 'A government', 'The ability to deal with other states']);
-  const sizes = one('countries-borders', 'sizes');
-  assert.deepEqual(sizes.items, ['Russia', 'Canada', 'China', 'Brazil', 'Australia', 'India']);
-  const areas = sizes.items.map((nm) => FACTS.areas[nm]);
-  for (let i = 1; i < areas.length; i++) assert.ok(areas[i - 1] > areas[i] * 1.03, `${sizes.items[i - 1]} is larger than ${sizes.items[i]}`);
-  assert.ok(Math.abs(FACTS.areas.Russia / 149 - 1 / 9) < 0.01, 'Russia has about a ninth of the land');
   assert.match(correctOf(one('countries-borders', 'ruler')).text, /line of latitude/);
   assert.equal(one('countries-borders', 'ruler').figures[0].parallels[0].lat, 49);
-  assert.match(correctOf(one('countries-borders', 'africa')).text, /European governments/);
+  // the pair with the ruled border; the other two pairs are divided by a river of the test's own table
+  const africa = one('countries-borders', 'africa');
+  const pairs = africa.options.map((o) => ({ correct: !!o.correct, pair: o.text.split(' and ').map((n) => codeByName(n)).sort() }));
+  assert.deepEqual(pairs.filter((p) => p.correct).map((p) => p.pair), [['BW', 'NA']]);
+  const rivers = [FACTS.borders.Congo, FACTS.borders.Zambezi].map((p) => p.slice().sort().join());
+  assert.deepEqual(pairs.filter((p) => !p.correct).map((p) => p.pair.join()).sort(), rivers.sort());
+  assert.deepEqual(africa.figures[0].labels.slice().sort(), pairs.flatMap((p) => p.pair).sort(), 'all six countries are named on the map');
   assert.match(correctOf(one('countries-borders', 'baarle')).text, /cross it freely/);
   assert.match(correctOf(one('countries-borders', 'berlin')).text, /Anyone from Africa/);
   assert.match(one('countries-borders', 'berlin').text, /1884 to 1885/);
@@ -1863,7 +1863,6 @@ test('teach before you ask, lesson 7: coasts, borders, capitals and the changing
     sameSet(fig.labels, step.items.map((it) => codeByName(it.text)), 'the eight countries are named on the map');
     sameSet(fig.regions[0].ids, fig.labels);
   }
-  for (const id of ['RU', 'CA', 'CN', 'BR', 'AU', 'IN']) says(L, 'sizes', `| ${countryName(id)} | ${FACTS.areas[countryName(id)].toFixed(1)} |`);
   const ruler = one(L, 'ruler');
   assert.ok(ruler.graded && ruler.mode !== 'predict', 'the 49th parallel is read off the map, not guessed');
   for (const o of ruler.options.filter((x) => !x.correct)) assert.ok(o.why.length > 20);
@@ -1871,14 +1870,15 @@ test('teach before you ask, lesson 7: coasts, borders, capitals and the changing
   before(L, 'teach-borders', 'natural-borders');
   says(L, 'teach-borders', /\*\*geometry\*\*/, /\*\*nature\*\*/);
   for (const [feature, pair] of Object.entries(FACTS.borders)) {
-    const row = grab(new RegExp(`\\*\\*${feature.replace(/^l/, 'L')}\\*\\* \\((?:river|mountains|lakes)\\): (.+?)(?= \\*\\*|$)`), textOf(L, 'teach-borders'), feature)[0];
+    const row = grab(new RegExp(`\\*\\*${feature}\\*\\* \\((?:river|mountains|lakes)\\): (.+?)(?= \\*\\*|$)`), textOf(L, 'teach-borders'), feature)[0];
     sameSet(row.split(' and ').map((n) => codeByName(n)), pair, `${feature} divides ${pair}`);
   }
   const borders = one(L, 'teach-borders').figures[0];
   for (const name of borders.rivers) assert.ok(RIVER_DATA.rivers.some((r) => r[0] === name), `the map can draw the ${name}`);
-  assert.equal(borders.rivers.length + borders.lines.length + 1, Object.keys(FACTS.borders).length, 'seven rivers, two mountain borders and the Great Lakes');
+  assert.equal(borders.rivers.length + borders.lines.length + 1, Object.keys(FACTS.borders).length, 'four rivers, two mountain borders and the Great Lakes');
   before(L, 'berlin', 'teach-scramble');
   before(L, 'teach-scramble', 'africa');
+  before(L, 'teach-borders', 'africa');
   says(L, 'teach-scramble', 'Scramble for Africa', '1880s', '1914', 'Ethiopia and Liberia', /lines of latitude and longitude/);
   sameSet(one(L, 'teach-scramble').figures[0].regions[0].ids, ['ET', 'LR']);
   before(L, 'baarle', 'border-stories');
@@ -1900,9 +1900,10 @@ test('teach before you ask, lesson 7: coasts, borders, capitals and the changing
   for (const m of caps.markers) assert.ok(Object.values(FACTS.capitals).some(([name, , where]) => name === m.label && distanceKm(m.at, where) < 60), `${m.label} is where its star stands`);
   before(L, 'teach-changes', 'ussr', 'changes');
   for (const [year, re] of FACTS.mapChanges) says(L, 'teach-changes', new RegExp(`\\*\\*${year}\\*\\*: [^*]*${re.source}`));
-  const fifteen = one(L, 'teach-changes').figures[0];
-  sameSet(fifteen.regions[0].ids, FACTS.ussr);
-  sameSet(fifteen.labels, FACTS.ussr);
+  const [fifteen, closer] = one(L, 'teach-changes').figures;
+  for (const f of [fifteen, closer]) sameSet(f.regions[0].ids, FACTS.ussr);
+  assert.deepEqual([...fifteen.labels, ...closer.labels, ...closer.markers.map((m) => codeByName(m.label))].sort(), [...FACTS.ussr].sort(), 'each of the fifteen is named on exactly one of the two maps');
+  for (const m of closer.markers) assert.equal(countryAt(m.at, 'high', 0), codeByName(m.label), `the dot of ${m.label} stands in it`);
   assert.deepEqual(fifteen.view, one(L, 'ussr').widget.view, 'the same map, first with names and then without');
 });
 

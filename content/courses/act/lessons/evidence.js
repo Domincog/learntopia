@@ -141,11 +141,11 @@ export default {
       text: `
         For people living with **long-term pain**.
 
-        - England's guideline body, NICE, on chronic primary pain (pain that lasts or keeps returning for more than three months, and that no underlying condition fully accounts for): "Consider acceptance and commitment therapy (ACT) or cognitive behavioural therapy (CBT) for pain for people aged ${F.nice.age} years and over" (${cite('nice2021')}). It found not enough evidence to prefer one to the other.
-        - In the United States, the Society of Clinical Psychology (part of the American Psychological Association) lists ACT for chronic pain with "strong" research support, by criteria set in ${F.div12.criteria[0]}. A newer rating is pending.
+        - England's guideline body, NICE, on pain of more than three months that no other condition fully explains: "Consider acceptance and commitment therapy (ACT) or cognitive behavioural therapy (CBT) for pain for people aged ${F.nice.age} years and over" (${cite('nice2021')}). It found not enough evidence to prefer one to the other.
+        - In the United States, the Society of Clinical Psychology lists ACT for chronic pain with "strong" research support, by criteria set in ${F.div12.criteria[0]}. A newer rating is pending.
         - The Cochrane network, known for its strict reviews, was more cautious. It found only five trials of ACT for chronic pain that it could use, with ${F.cochrane.people} people, and called itself "very uncertain" whether ACT helps (${cite('williams2020')}).
 
-        For depression, anxiety, psychosis and other problems there are trials too, with less agreement on how strong they are. Which therapy suits a person is for them and a professional.
+        For depression, anxiety, psychosis and other problems there are trials too, with less agreement on how strong they are.
       `,
     },
     {

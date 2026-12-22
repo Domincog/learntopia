@@ -4,7 +4,7 @@
 // and why do they keep changing?
 import { photo } from '../../../media.js';
 import { MEDIA } from '../../../media/world-geography/index.js';
-import { place, distanceKm } from '../../../../src/widgets/world-map.js';
+import { place, distanceKm, countryInfo } from '../../../../src/widgets/world-map.js';
 import {
   UN_MEMBERS, LANDLOCKED, LANDLOCKED_ASIA, ISLAND_COUNTRIES, COASTAL_COUNTRIES, BORDER_FEATURES, BORDER_STORIES,
   CAPITALS, USSR, MAP_CHANGES, range, countryName, listText, theName, theCountry, capital,
@@ -28,6 +28,11 @@ const PYRENEES = [[-1.7, 43.3], [0.7, 42.7], [3.1, 42.4]];
 const CAPITAL_LABEL_POS = {
   AU: 'left', BR: 'right', CA: 'top', US: 'bottom', TR: 'top', NG: 'bottom', CN: 'right', PK: 'left',
 };
+
+// Most of the fifteen countries of 1991 stand too close together to be named on the wide map: a closer map names them.
+const USSR_WIDE = ['RU', 'KZ'];
+// Three are still too close to a neighbour there: these have a dot, with the name beside it.
+const USSR_DOTS = { AM: 'left', AZ: 'bottom', TJ: 'bottom' };
 
 export default {
   id: 'countries-borders',
@@ -257,13 +262,13 @@ export default {
       type: 'choice',
       title: 'Who held the ruler?',
       text: `
-        Now look at Africa today. By one often-quoted estimate, nearly half the length of its borders is made of straight lines, a far larger share than in Europe or Asia.
+        By one often-quoted estimate, nearly half the length of Africa's borders is made of straight lines, a far larger share than in Europe or Asia.
 
-        Look at the three pairs of neighbours named on the map. **Which border was drawn with a ruler?**
+        The map shows the southern half of the continent today. Look at the three pairs of neighbours named on it. **Which border was drawn with a ruler?**
       `,
       figure: {
-        type: 'world-map', view: 'africa', labels: ['NA', 'BW', 'CD', 'CG', 'ZM', 'ZW'],
-        alt: 'A map of Africa showing the borders between its 54 countries. Six countries are named: Namibia and Botswana, whose border runs in long straight lines; DR Congo and Congo, whose border bends all the way; and Zambia and Zimbabwe, whose border wanders.',
+        type: 'world-map', view: [6, -36, 44, 7], labels: ['NA', 'BW', 'CD', 'CG', 'ZM', 'ZW'],
+        alt: 'A map of the southern half of Africa showing today\'s borders. Six countries are named: Namibia and Botswana, whose border runs in long straight lines; DR Congo and Congo, whose border bends all the way; and Zambia and Zimbabwe, whose border wanders.',
       },
       options: [
         { text: 'Namibia and Botswana', correct: true },
@@ -389,12 +394,22 @@ export default {
 
         The [fifteen countries]{.red} the Soviet Union became are coloured on the map, the largest of them Russia. **Tap them** to see their names. Crimea is drawn with Russia, which took it from Ukraine in 2014; the UN General Assembly still counts it as part of Ukraine.
       `,
-      figure: {
-        type: 'world-map', view: [19, 34, 130, 74], legend: false,
-        regions: [{ ids: USSR, color: 'red', label: 'The fifteen countries that made up the Soviet Union until 1991' }],
-        labels: USSR,
-        alt: `A map of eastern Europe and northern Asia, from the Baltic Sea to the Pacific. The fifteen countries that made up the Soviet Union are highlighted: ${listText(USSR.map(countryName))}.`,
-      },
+      figure: [
+        {
+          type: 'world-map', view: [19, 34, 130, 74], legend: false,
+          regions: [{ ids: USSR, color: 'red', label: 'The fifteen countries that made up the Soviet Union until 1991' }],
+          labels: USSR_WIDE,
+          alt: `A map of eastern Europe and northern Asia, from the Baltic Sea to the Pacific. The fifteen countries that made up the Soviet Union are highlighted: ${listText(USSR.map(countryName))}.`,
+        },
+        {
+          type: 'world-map', view: [19, 34, 81, 61], legend: false, zoom: false, dots: false,
+          regions: [{ ids: USSR, color: 'red', label: 'The fifteen countries that made up the Soviet Union until 1991' }],
+          labels: USSR.filter((id) => !USSR_WIDE.includes(id) && !USSR_DOTS[id]),
+          markers: Object.entries(USSR_DOTS).map(([id, labelPos]) => ({ at: countryInfo(id).center, label: countryName(id), color: 'red', size: 's', labelPos })),
+          caption: 'The thirteen smaller ones, closer up',
+          alt: `A closer map of the western and southern edges, with thirteen of the fifteen named: ${listText(USSR.filter((id) => !USSR_WIDE.includes(id)).map(countryName))}.`,
+        },
+      ],
     },
     {
       id: 'ussr',

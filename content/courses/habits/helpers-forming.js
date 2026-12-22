@@ -207,7 +207,7 @@ export const STUDIES = {
     checked: '[P] full text (an author\'s page)',
   },
   dallacker2024: {
-    authors: 'Mattea Dallacker, Ludwig Appelius, Andreas Brandmaier, Ana Morais and Ralph Hertwig', cite: 'Dallacker and colleagues, 2024', year: 2024,
+    authors: 'Mattea Dallacker, Lisann Appelius, Andreas Brandmaier, Ana Morais and Ralph Hertwig', cite: 'Dallacker and colleagues, 2024', year: 2024,
     source: 'Opt-out defaults do not increase organ donation rates. Public Health 236, 436–440.',
     sample: 'Yearly rates of donation after death in five countries that changed from opt-in to opt-out: Argentina, Chile, Sweden, Uruguay and Wales.',
     finding: 'The change of rule was not followed by a rise in donation rates in any of the five.',

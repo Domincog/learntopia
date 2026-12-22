@@ -252,9 +252,9 @@ export default {
       text: `
         Both puzzles have one logic: a rule "if this, then that" can only be broken by *this* together with *not that*. So the cards to turn are the ones that could hide that pair.
 
-        With letters and numbers, fewer than about one person in ten finds them. As a café rule, about three in four do. People are not bad at logic in general. We are good at it where we have practice, such as spotting someone who breaks a social rule, and poor with bare symbols.
+        With letters and numbers, fewer than about one person in ten finds them. As a café rule, about three in four do. We are good at logic where we have practice, such as spotting someone who breaks a social rule, and poor at it with bare symbols.
 
-        Wason saw the choice of the 6, a card that can only agree with the rule, as **confirmation bias**: looking for evidence that fits, and not for evidence that could refute. Others think people simply pick the cards the rule mentions. The bias is easier to spot elsewhere: someone sure that a colleague is careless notices every slip and none of the good work.
+        Picking the 6, a card that can only agree with the rule, looked to Wason like **confirmation bias**: seeking evidence that fits, and not evidence that could refute. (Others think people simply pick the cards the rule mentions.) Daily life shows it better: someone sure that a colleague is careless notices every slip and none of the good work.
       `,
       figure: {
         type: 'bars', yMax: 100, yStep: 25, unit: '%', yLabel: 'chose the right cards',

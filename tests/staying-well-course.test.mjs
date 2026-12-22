@@ -544,7 +544,8 @@ test('health claims: generated steps', () => {
     assert.equal(s.unit, `${more ? 'more' : 'fewer'} in ${grouped(n)}`);
     assert.ok(new RegExp(`How many ${more ? 'more' : 'fewer'} people in every ${grouped(n)}`).test(text));
     assert.ok(flat(s.explain).includes(`from ${base} to ${more ? base + change : base - change} in every ${grouped(n)}`));
-    assert.ok(/invented for practice/.test(text));
+    assert.ok(/\(it and its numbers are invented for practice\)/.test(text));
+    assert.ok(!/migraine|rare/.test(text), 'no invented rate for a condition whose real rate is far from it');
   });
 
   eachVariant('health-claims', 'nnt', (s, text) => {
@@ -919,7 +920,10 @@ test('experiments by tapping buttons: confounding and chance', () => {
   assert.equal(conf.widget.effect, 0, 'the supplement does nothing in the model');
   const chance = fixed('health-claims', 'chance');
   for (const b of [0, 1, 20, 21, 40]) assert.equal(accepts(chance, { batches: b }), b >= 21);
-  near(1 - 0.95 ** 20, 0.64, 0.01, '"about two rounds in three"');
+  near(1 - 0.95 ** 20, 0.64, 0.01, '"about two batches in three"');
+  assert.ok(/About two batches in three/.test(flat(chance.explain)));
+  assert.ok(/called \*\*p\*\*.*0\.27 means 27 times in 100.*below 0\.05 is called \*\*significant\*\*/.test(flat(chance.text)), 'the numbers on the tiles are explained');
+  assert.ok(/purple squares are health-minded/.test(flat(conf.text)));
 });
 
 /* ---------------------------------------------------------- 4. the rest */
@@ -1156,6 +1160,8 @@ test('review: more facts, and the safety wording a learner might act on', () => 
   assert.ok(/\*\*106\*\* women have a positive test\. \*\*7\*\* of them have cancer, and \*\*99\*\* do not/.test(flat(fixed('screening', 'count-it').explain)));
   // the quoted US wording (Dietary Guidelines for Americans 2025-2030, January 2026)
   assert.ok(fixed('substances', 'guidance').text.includes('"consume less alcohol for better overall health"'));
+  // Canada: the expert body's figure (CCSA 2023) is not shown as the ministry's (Health Canada: 10 and 15 a week)
+  assert.ok(/2 standard drinks a week or fewer, says a national expert body \(2023\); the health ministry still lists 10 for women and 15 for men/.test(flat(fixed('substances', 'guidance').text)));
 
   // medicines: the overdose warning, the lower limit for some people, and no advice to change a course alone
   for (let seed = 1; seed <= 40; seed++) {
@@ -1194,6 +1200,8 @@ test('review: more facts, and the safety wording a learner might act on', () => 
   // substances: nothing that makes drink-driving a sum, help for someone in danger, vapes not for non-smokers
   assert.ok(/cannot tell anyone when they are safe to drive/.test(flat(fixed('substances', 'clearing').explain)));
   assert.ok(/Stay with them, and if they are breathing, lay them on their side/.test(flat(fixed('substances', 'help').text)));
+  // stopping suddenly after heavy daily use is dangerous: NHS, NICE CG100 (alcohol); FDA boxed warning, 2020 (benzodiazepines)
+  assert.ok(/drinks heavily every day, or takes sedatives every day, should get medical help \*before\* stopping\. Stopping suddenly can cause seizures and can be fatal/.test(flat(fixed('substances', 'help').text)));
   assert.ok(/not for children, or for people who do not smoke/.test(flat(fixed('substances', 'vaping').explain)));
   assert.ok(/During pregnancy no amount is known to be safe/.test(flat(fixed('substances', 'alcohol-long').explain)));
   // germs: the sentence on masks claims no more than the evidence
@@ -1351,7 +1359,7 @@ test('teach before you ask', () => {
   assert.ok(/health agencies weigh that differently/.test(flat(fixed('substances', 'vaping').explain)));
   assert.ok(/vitamin D/.test(flat(fixed('everyday-care', 'sun-facts').explain)), 'the sun is not only a hazard');
   assert.ok(/teaching model with rounded numbers/.test(said('know-your-numbers', 'teach-risk')));
-  assert.ok(/That is information, not a commandment/.test(said('substances', 'guidance')));
+  assert.ok(/Many adults still decide that a drink is worth a small risk\. That choice is theirs/.test(said('substances', 'guidance')));
   const order = lessons.substances.steps.map((s) => s.id);
   assert.ok(order.indexOf('teach-alcohol-long') < order.indexOf('guidance'), 'the guidance table still follows the long-term risks');
   // the screening lesson stays sober throughout, new screens included; elsewhere only the screens about serious illness are

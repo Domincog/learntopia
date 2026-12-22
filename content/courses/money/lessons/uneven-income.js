@@ -176,7 +176,7 @@ export default {
       text: r`
         In a month when the money will not cover every bill, the bills are not equal. Debt-advice services sort them with one question: **what happens if this is not paid?**
 
-        - **First: the home, energy and water, food, and getting to work.** These are the essentials. Missing them can cost someone the roof over their head, the heating, or the job itself.
+        - **First: the home, energy and water, food, and getting to work.** Missing these can cost someone the roof over their head, the heating, or the job itself.
         - **Also first: debts with serious legal consequences**, such as unpaid tax or a court fine. Which debts these are differs by country.
         - **After those: other debts**, such as credit cards and personal loans. Missing them brings fees and a mark on the **credit record**, the file that lenders read before they lend. That matters, but nobody loses their heating over a credit card.
         - **Last: spending that can wait**, such as subscriptions. It can be paused or cancelled.

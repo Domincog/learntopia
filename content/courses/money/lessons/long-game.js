@@ -201,8 +201,8 @@ export default {
       `,
       columns: 1,
       options: [
-        { text: 'The biggest rises tend to come close to the biggest falls, so someone who is out of the market after a fall is likely to miss the recovery', correct: true },
-        { text: 'Selling shares is not allowed while prices are falling', why: 'It is allowed, and many people do it. The question is what it costs them.' },
+        { text: 'Jae is likely to be out of the market on some of the best days', correct: true },
+        { text: 'Waiting for calm means that Jae will buy back too early', why: 'The other way round, if anything: by the time things feel calm, much of the rebound has often happened.' },
         { text: 'Prices always fall further after a sharp fall', why: 'Sometimes they do and sometimes they bounce back at once. Nobody can tell which in advance: that is the problem.' },
       ],
       explain: r`

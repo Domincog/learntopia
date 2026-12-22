@@ -297,7 +297,7 @@ export default {
         American farmers bred their own crops from wild plants. In 1491 nobody in Europe, Africa or Asia had ever tasted them.
 
         - **First farmed in the Americas:** maize (corn), potatoes (from the Andes), tomatoes, chilli peppers, and cacao, the bean of chocolate.
-        - **First farmed in Africa, Europe or Asia:** wheat, rice and coffee (from Ethiopia and Yemen).
+        - **First farmed in Africa, Europe or Asia:** wheat, rice, and coffee, which comes from Ethiopia and Yemen.
 
         The words came with the plants: *tomato*, *chocolate*, *avocado* and *chilli* are from **Nahuatl**, the language of the Mexica, which more than a million people still speak.
       `,

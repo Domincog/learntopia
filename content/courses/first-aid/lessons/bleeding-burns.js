@@ -523,8 +523,8 @@ const steps = [
       after a blow to the head, even with none of these signs.
 
       After any suspected concussion in sport: **off the field, and no return to play that day**.
-      (A concussion is a mild brain injury from a blow or a jolt:
-      the person may be dazed, confused, forgetful or sick.)
+      (A concussion is a mild brain injury from a blow or a jolt: the person may be dazed,
+      confused, forgetful or sick.)
     `,
   },
   {

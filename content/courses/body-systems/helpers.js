@@ -19,8 +19,9 @@ export const aAn = (n) => (/^(8|11\b|18\b)/.test(String(n)) ? 'an' : 'a');
 /* ------------------------------------------------------- lesson 1: cells */
 
 // Sender, Fuchs & Milo, PLOS Biology 2016: about 30 trillion human cells and about 38 trillion bacteria in a
-// 70 kg "reference man", about 21 trillion human cells in a "reference woman". Bianconi et al. 2013: 37 trillion. Hatton et al., PNAS 2023: about 36 trillion
-// (70 kg man), 28 trillion (60 kg woman), 17 trillion (10-year-old child). `man` and `woman`: lowest and highest, rounded.
+// 70 kg "reference man", about 21 trillion human cells in a "reference woman". Bianconi et al. 2013: 37 trillion.
+// Hatton et al., PNAS 2023: about 36 trillion (70 kg man), 28 trillion (60 kg woman), 17 trillion (10-year-old
+// child). `man` and `woman`: lowest and highest, rounded.
 export const CELL_COUNT = { man: [30, 37], woman: [20, 30], bacteria: 38, unit: 'trillion' };
 
 // Typical sizes in micrometres (µm; 1000 µm = 1 mm). Textbook values, rounded; real cells vary.

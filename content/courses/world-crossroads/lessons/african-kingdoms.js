@@ -274,7 +274,7 @@ export default {
       text: `
         The highlands of **Ethiopia** have been Christian since the 300s, when the kings of Aksum adopted the faith (you met Aksum in *First Worlds*).
 
-        At a place now called **Lalibela**, after the king said to have ordered them about 1200, stand eleven churches (some may be older). This is one, the church of St George. The photographer is standing on the ground: the grass at the top of the picture is at the same level. And look at the walls: there is not a block or a joint in them.
+        At **Lalibela** stand eleven churches. The place is named after the king who is said to have ordered them about 1200, though some may be older. This one is the church of St George. The photographer is standing on the ground: the grass at the top of the picture is at the same level. And look at the walls: there is not a block or a joint in them.
 
         **How was it made?**
       `,

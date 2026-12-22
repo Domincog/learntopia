@@ -44,8 +44,8 @@ const steps = [
       **Protect, do not interfere.** Nobody can swallow their tongue, and things pushed into the
       mouth break teeth and block the airway. Holding a person down can injure them. Cushion
       the head, clear a space and note the time. When the jerking stops, check his breathing: if
-      it is normal, turn him onto his side in the recovery position; if not, start CPR, because a
-      cardiac arrest can begin with a short spell of jerking.
+      it is normal, turn him onto his side in the recovery position; if not, call and start CPR, because
+      a cardiac arrest can begin with a short spell of jerking.
 
       This last lesson is about emergencies with no injury to see. It asks: **what helps, and
       which well-meant actions do harm?**
@@ -500,7 +500,7 @@ export default {
   id: 'everyday-emergencies',
   steps: sober(steps),
   recap: [
-    '**Seizure:** protect the head, time it, nothing in the mouth. Then check the breathing: recovery position if it is normal, CPR if not. **Faint:** flat on the back, legs raised.',
+    '**Seizure:** protect the head, time it, nothing in the mouth. Then check the breathing: recovery position if it is normal; if not, call and start CPR. **Faint:** flat on the back, legs raised.',
     '**Low blood sugar:** fast sugar if they are awake and can swallow; nothing by mouth if they are not.',
     '**Heatstroke** (hot and confused) and **hypothermia** (cold, clumsy, muddled) are emergencies: call, then cool fast, or warm gradually.',
     'Reading is not the same as practising. **A hands-on first-aid class is where this knowledge becomes a skill.**',
