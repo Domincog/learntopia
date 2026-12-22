@@ -87,7 +87,7 @@ export default {
         Europe movable type swept all before it. **Why the difference?**
       `,
       options: [
-        { text: 'An alphabet needs far fewer different signs', correct: true },
+        { text: 'An alphabet needs far fewer signs than Chinese writing', correct: true },
         { text: 'Only Europe had paper and ink to print with', why: 'Paper was invented in China and reached Europe through the Islamic world, centuries after East Asia had it.' },
         { text: 'Asian rulers banned the use of metal type', why: 'Korean kings paid for metal type, and block printing flourished in China, Korea and Japan.' },
         { text: 'Europeans had more to read', why: 'China had by far the larger book trade at the time.' },

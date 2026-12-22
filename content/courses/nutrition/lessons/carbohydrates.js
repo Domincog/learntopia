@@ -204,8 +204,8 @@ export default {
       explain: `
         The curve depends on **how fast** (the GI) and on **how much**
         carbohydrate is eaten. A slice of watermelon is mostly water. It
-        holds only ${GI.watermelon.carbs} g of carbohydrate, where the bowl of rice holds ${GI.rice.carbs} g,
-        so its curve barely lifts.
+        holds only ${GI.watermelon.carbs} g of carbohydrate, so its curve barely lifts. The
+        bowl of rice holds ${GI.rice.carbs} g.
 
         This is the main reason a GI table on its own can mislead.
       `,

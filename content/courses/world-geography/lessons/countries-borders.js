@@ -295,7 +295,7 @@ export default {
         caption: 'The border between the Netherlands and Belgium, Baarle',
       }),
       options: [
-        { text: 'People may cross it freely', correct: true },
+        { text: 'People can cross it freely', correct: true },
         { text: 'It follows a natural feature', why: 'It follows old property lines, straight through buildings. Nothing in nature marks it.' },
         { text: 'It is closely guarded', why: 'Café tables stand right beside it. Nobody checks anything here.' },
         { text: 'It was drawn along a line of latitude', why: 'It zigzags from plot to plot. The pieces of Belgium here are the leftovers of medieval land deals.' },

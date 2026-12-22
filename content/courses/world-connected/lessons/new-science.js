@@ -460,7 +460,7 @@ export default {
         creditLabel: 'Painting',
       }),
       options: [
-        { text: 'Women seem less rational only because they are not taught', correct: true },
+        { text: 'Women seem less rational only because they are denied education', correct: true },
         { text: 'Women are wiser than men by nature and should govern', why: 'She argued for equality, not for reversing the ranking.' },
         { text: 'Reason is overrated; feeling matters more', why: 'She made her case in the name of reason.' },
         { text: 'Women should have their own separate laws', why: 'She wanted the same rights and the same schooling for both.' },

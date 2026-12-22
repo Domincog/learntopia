@@ -602,7 +602,7 @@ test('lesson 2: the glucose-curve steps accept exactly what they ask for', () =>
   const rice = fig.foods.find((f) => f.id === 'rice');
   assert.ok(melon.gi > rice.gi && peakRise(melon.gi, melon.carbs) < peakRise(rice.gi, rice.carbs) / 3);
   assert.equal(correctText(servings), 'A slice holds much less carbohydrate');
-  assert.ok(melon.carbs * 3 < rice.carbs && flat(servings.explain).includes(`only ${melon.carbs} g of carbohydrate, where the bowl of rice holds ${rice.carbs} g`));
+  assert.ok(melon.carbs * 3 < rice.carbs && flat(servings.explain).includes(`only ${melon.carbs} g of carbohydrate, so its curve barely lifts. The bowl of rice holds ${rice.carbs} g`));
   assert.ok(50 / 0.075 > 500, '50 g of carbohydrate is more than half a kilogram of watermelon');
 });
 

@@ -138,11 +138,12 @@ export default {
       explain: `
         Structured warm-ups that combine running, strength, balance and
         landing practice have cut injuries by about a third in trials with
-        footballers. A warm-up raises muscle temperature, speeds up nerve
-        signals and rehearses the movements to come.
+        footballers. They start with easy running and build up towards match
+        pace. That raises muscle temperature, speeds up nerve signals and
+        rehearses the movements to come.
 
-        The ingredients that did the work in the hook are all in there:
-        strength and balance, practised often.
+        The ingredients that did the work in the trials at the start of this
+        lesson are all in there: strength and balance, practised often.
       `,
     },
     {

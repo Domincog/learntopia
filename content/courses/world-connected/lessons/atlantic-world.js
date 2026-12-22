@@ -264,7 +264,7 @@ export default {
         creditLabel: 'Print',
       }),
       options: [
-        { text: 'Its figures were real and could not be called invented', correct: true },
+        { text: 'Its numbers and measurements were real, not invented', correct: true },
         { text: 'It was drawn by the most famous artist of the day', why: 'It was drawn by campaigners few people had heard of. Its force came from its plainness.' },
         { text: 'It showed the worst voyage ever recorded', why: 'The opposite: it showed what was legal and normal. That was the point.' },
         { text: 'It was kept secret, which made people curious', why: 'It was printed by the thousand and hung in homes, taverns and meeting rooms.' },

@@ -117,7 +117,7 @@ export default {
         **So what happened to the Maya?**
       `,
       options: [
-        { text: 'They left those cities, but the people lived on', correct: true },
+        { text: 'They left the southern cities, but did not die out', correct: true },
         { text: 'They vanished, and nobody knows where they went', why: 'A popular mystery, but nobody vanished. People moved away from failing cities, many of them north into Yucatán.' },
         { text: 'They were conquered by the Aztecs', why: 'The Aztec empire rose five centuries later, far to the west.' },
         { text: 'They were wiped out by a single earthquake', why: 'The cities emptied one by one over more than a century, not in a day.' },

@@ -163,7 +163,7 @@ export default {
       text: `
         This is the opening of the **Diamond Sutra**, a Buddhist text printed in **868**: the oldest dated printed book in the world. It was found in a sealed cave at **Dunhuang**, the oasis of lesson 1.
 
-        Each sheet, picture and text together, was carved in mirror image on one wooden block. About **1040** a craftsman named **Bi Sheng** invented separate clay characters that could be set, printed and reused. Yet most Chinese printers stayed with whole blocks. (Recall from *First Worlds*: a Chinese character stands for a whole word.) **Why?**
+        Each sheet, picture and text together, was carved in mirror image on one wooden block. About **1040** a craftsman named **Bi Sheng** invented separate clay characters that could be set, printed and reused. Yet most Chinese printers stayed with whole blocks. (Recall from *First Worlds*: a Chinese character stands for a word or part of a word.) **Why?**
       `,
       figure: pic('diamond-sutra', {
         alt: 'A printed sheet in black ink on greyish paper. Most of it is a finely detailed line drawing of the Buddha seated behind a small table, surrounded by monks and attendants, with two lions at his feet and an old man kneeling before him. At the left edge, columns of Chinese characters begin.',

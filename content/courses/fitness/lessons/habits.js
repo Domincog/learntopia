@@ -131,7 +131,7 @@ export default {
         **What explains the gap best?**
       `,
       options: [
-        { text: 'Deciding afresh each day loses to tiredness and weather', correct: true },
+        { text: 'A fresh decision every day loses to tiredness and weather', correct: true },
         { text: 'People who do not exercise are lazy', why: 'Blame explains nothing. The same person keeps some routines effortlessly and not others, and time, money, safety, health and caring for others shape what is possible.' },
         { text: 'They have not been given enough information about it', why: 'These are people who already know, and already intend to. More facts do not close the gap.' },
         { text: 'Exercise only suits a sporty minority', why: 'Almost everyone can find some form of movement that suits their body. The gap is about how routines form, not about who people are.' },
@@ -263,8 +263,8 @@ export default {
       title: 'When X happens, I will do Y',
       text: `
         One of the best-tested tools for closing the gap between meaning
-        to and doing is the **if-then plan**. It names a **cue** that will
-        certainly happen, and **one specific action** to follow it.
+        to and doing is the **if-then plan**. It names a **cue** you
+        cannot miss, and **one specific action** to follow it.
 
         - **An if-then plan**: "When I close my laptop at five, I will walk round the block."
         - **A wish**: "I want more energy." It names no action and no time.
@@ -287,8 +287,8 @@ export default {
         return {
           text: `
             One of the best-tested tools for closing the gap between meaning
-            to and doing is the **if-then plan**: it names a cue that will
-            certainly happen, and one specific action to follow it.
+            to and doing is the **if-then plan**: it names a cue you
+            cannot miss, and one specific action to follow it.
 
             **Which of these is an if-then plan?**
           `,

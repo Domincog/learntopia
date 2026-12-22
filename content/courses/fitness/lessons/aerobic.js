@@ -348,8 +348,9 @@ export default {
       ],
       explain: `
         Maximum heart rate is mostly set by age and by the individual. The
-        formulas are averages with a spread of about ${maxHeartRate.spread} beats a minute to
-        either side, so "percent of maximum" targets are rough guides.
+        formulas are averages. A healthy person's true maximum is commonly
+        ${maxHeartRate.spread} beats a minute or more to either side, so a gap of 15 is
+        ordinary and "percent of maximum" targets are rough guides.
         Agencies do not even agree on the bands: for moderate effort one
         gives ${HR_ZONES.cdc.moderate[0]} to ${HR_ZONES.cdc.moderate[1]}% of maximum, another
         ${HR_ZONES.aha.moderate[0]} to ${HR_ZONES.aha.moderate[1]}%. Some medicines, such as beta blockers,

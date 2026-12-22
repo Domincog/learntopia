@@ -210,7 +210,7 @@ export default {
         **Which later evidence answers that objection best?**
       `,
       options: [
-        { text: 'Trials in which volunteers take up activity and are measured', correct: true },
+        { text: 'Trials that make volunteers more active and track their health', correct: true },
         { text: 'The same comparison of drivers and conductors in another city', why: 'The same objection would apply there: those men chose their jobs too.' },
         { text: 'The size of the difference: half is too much to be chance', why: 'A large difference can still come from who took which job. Its size does not show what caused it.' },
         { text: 'Asking the conductors whether they felt fit', why: 'How people feel does not show what the stairs did to their hearts.' },
@@ -494,7 +494,7 @@ export default {
         steps a day** went with a ${STEPS.lowerRiskPercent}% lower risk of early
         death. Beyond that the curve flattens.
 
-        **Which statement fits both facts?**
+        **Which statement fits what the review found?**
       `,
       options: [
         { text: `Most of the gain is there by about ${grouped(STEPS.benefit)} steps`, correct: true },

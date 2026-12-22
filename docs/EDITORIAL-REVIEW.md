@@ -138,7 +138,7 @@ For each accepted edit, record the location, the cost, the supporting context, w
 
 The baseline was [1.19.1](https://github.com/Domincog/learntopia/tree/v1.19.1), with 45 courses, 327 lessons and 5,454 steps. I asked three things of every screen. Could someone new to the subject follow it? Could they do the sum with a pencil and no calculator? Would answering teach them something?
 
-The readers were AI agents. One took each course as a newcomer would, answered each question before opening its key, and wrote down the step, what it cost the learner and a repair. A second reader checked the facts in 19 courses on health, money, business, the mind and the world against current sources. Another then compared every changed line with the original. They reported 938 findings. Nearly all led to a change, often smaller than the one proposed, and nine were dropped on a second look. In all, 281 lessons changed.
+The readers were AI agents. One took each course as a newcomer would, answered each question before opening its key, and wrote down the step, what it cost the learner and a repair. A second reader checked the facts in 19 courses on health, money, business, the mind and the world against current sources. Another then compared every changed line with the original. They reported 938 findings. Nearly all led to a change, often smaller than the one proposed, and nine were dropped on a second look. In all, 285 lessons changed.
 
 ### What got in the way
 
@@ -163,7 +163,7 @@ The readers were AI agents. One took each course as a newcomer would, answered e
 
 - Nobody has watched a learner use these versions. Whether they are easier to follow or better remembered is unverified.
 - The crisis screen in *Sleep, Stress and Mental Health* gained a sentence about putting anything dangerous out of reach. The telephone numbers were read again on each service’s own page. The specialist review of the earlier wording did not cover the new sentence.
-- Length still helps a guess a little. `node tools/course-audit.mjs --cues` listed 178 questions whose right option stood out by its length, and now lists ten. Always picking the longest option would score 40%, down from 50%. A blind guess scores 28%.
+- Length still helps a guess a little. `node tools/course-audit.mjs --cues` listed 178 questions whose right option stood out by its length, and now lists eleven. Always picking the longest option would score 40%, down from 50%. A blind guess scores 28%.
 - Some facts will date: the European Commission’s fine in *Built to Keep You Scrolling*, which is due to be appealed, the 2026 disruption in the Strait of Hormuz, the United States’ exits from the World Health Organization and the Paris Agreement, and Canada’s two sets of drinking limits.
 
 ### Changes by course
@@ -186,7 +186,7 @@ The step count includes the two that were added. The last column names the main 
 | The Secret Life of Numbers | 4 of 7 | 13 | RSA by multiplying and reducing; the size of prime hunts told as time |
 | Linear Algebra: Vectors & Matrices | 3 of 6 | 5 | Smaller products; what the matrices are used for |
 | Logic & Deduction | 2 of 6 | 3 | Both conditions of the truth-teller puzzle spelled out |
-| Proofs: How to Be Certain | 4 of 6 | 8 | Triangular numbers with easy square roots; clearer directions |
+| Proofs: How to Be Certain | 5 of 6 | 9 | Triangular numbers with easy square roots; clearer directions |
 | Aptitude & Cognitive Tests | 18 of 20 | 38 | Shorter shortcut screens; drawn cube nets; one table for if-then rules |
 | Thinking in Code | 3 of 7 | 4 | Real code in the error question; how to get Python outside the site |
 | Algorithms | 5 of 6 | 6 | Plainer Big O; route questions ask about steps and distance together |
@@ -199,24 +199,24 @@ The step count includes the two that were added. The last column names the main 
 | How AI Learns | 6 of 6 | 14 | Whole or one-decimal sums; how chatbots are trained further |
 | Inside Neural Networks | 6 of 6 | 12 | One-decimal sums; feedback that names the actual slip |
 | The World at a Glance | 7 of 7 | 36 | River, desert and border maps that a phone can show |
-| First Worlds: To 500 CE | 7 of 7 | 34 | Debated claims named as debated; rivers named beside their courses |
-| Crossroads: 500 to 1500 | 7 of 7 | 37 | The trade in enslaved people told on the Silk Roads; scenes in place of recall |
-| One World: 1450 to 1800 | 6 of 6 | 14 | Abolition dates, disease origins and banknotes corrected |
-| The Modern World: 1750 to Today | 7 of 7 | 34 | One-sided claims corrected; events of 2026 dated |
-| Around the World: Places and Cultures | 8 of 8 | 51 | Countries left out before now placed; faiths and music worked out from clues |
-| The Body I: Fuel, Air and Blood | 7 of 7 | 38 | Blood and kidney sums by counting; thirst and transplants corrected |
-| The Body II: Control, Defence and Movement | 7 of 7 | 28 | Danger signs for stroke, sight and low glucose; contraception figures |
-| Food and Nutrition | 8 of 8 | 44 | Fibre and trial evidence corrected; labels compared by a rough count |
-| Food Science: Why Food Keeps, Spoils and Changes | 9 of 10 | 42 | Label sums in steps of 5%; garlic oil, *Listeria* and anaphylaxis advice |
-| Movement and Fitness | 5 of 6 | 22 | Whole heart-rate sums; more back-pain danger signs |
-| Sleep, Stress and Mental Health | 7 of 7 | 25 | The lie-in puzzle corrected; stopping medicines safely; crisis advice |
-| Staying Well: Prevention and Everyday Medicine | 8 of 8 | 45 | BMI and risk sums by hand; withdrawal, vaccine and screening facts |
-| First Aid: When Minutes Matter | 6 of 6 | 30 | Check breathing after a seizure; markers that no longer show the answer |
-| Psychology: How Minds Work | 8 of 8 | 39 | Weaker claims where studies failed to repeat; new cases to judge |
-| Habits and Motivation: The Science of Follow-Through | 8 of 8 | 46 | If-then plans, defaults and willpower toned down to the evidence |
-| Acceptance and Commitment Therapy: Skills for a Flexible Mind | 9 of 9 | 34 | Shorter exercises; the cautious review of the evidence told beside the others |
-| Money: Financial Literacy for Real Life | 10 of 10 | 41 | Loan, rate and pay-rise sums on paper; debt and scam advice |
-| Starting a Small Business: Customers, Costs and Cash | 9 of 10 | 42 | Lighter screens; tax on sales and record keeping corrected |
+| First Worlds: To 500 CE | 7 of 7 | 39 | Debated claims named as debated; rivers named beside their courses |
+| Crossroads: 500 to 1500 | 7 of 7 | 45 | The trade in enslaved people told on the Silk Roads; scenes in place of recall |
+| One World: 1450 to 1800 | 6 of 6 | 22 | Abolition dates, disease origins and banknotes corrected |
+| The Modern World: 1750 to Today | 7 of 7 | 38 | One-sided claims corrected; events of 2026 dated |
+| Around the World: Places and Cultures | 8 of 8 | 54 | Countries left out before now placed; faiths and music worked out from clues |
+| The Body I: Fuel, Air and Blood | 7 of 7 | 43 | Blood and kidney sums by counting; thirst and transplants corrected |
+| The Body II: Control, Defence and Movement | 7 of 7 | 30 | Danger signs for stroke, sight and low glucose; contraception figures |
+| Food and Nutrition | 8 of 8 | 49 | Fibre and trial evidence corrected; labels compared by a rough count |
+| Food Science: Why Food Keeps, Spoils and Changes | 10 of 10 | 58 | Label sums in steps of 5%; garlic oil, *Listeria* and anaphylaxis advice |
+| Movement and Fitness | 6 of 6 | 31 | Whole heart-rate sums; more back-pain danger signs |
+| Sleep, Stress and Mental Health | 7 of 7 | 26 | The lie-in puzzle corrected; stopping medicines safely; crisis advice |
+| Staying Well: Prevention and Everyday Medicine | 8 of 8 | 52 | BMI and risk sums by hand; withdrawal, vaccine and screening facts |
+| First Aid: When Minutes Matter | 6 of 6 | 34 | Check breathing after a seizure; markers that no longer show the answer |
+| Psychology: How Minds Work | 8 of 8 | 46 | Weaker claims where studies failed to repeat; new cases to judge |
+| Habits and Motivation: The Science of Follow-Through | 8 of 8 | 55 | If-then plans, defaults and willpower toned down to the evidence |
+| Acceptance and Commitment Therapy: Skills for a Flexible Mind | 9 of 9 | 44 | Shorter exercises; the cautious review of the evidence told beside the others |
+| Money: Financial Literacy for Real Life | 10 of 10 | 47 | Loan, rate and pay-rise sums on paper; debt and scam advice |
+| Starting a Small Business: Customers, Costs and Cash | 10 of 10 | 46 | Lighter screens; tax on sales and record keeping corrected |
 
 ## Website review for 1.14.2
 

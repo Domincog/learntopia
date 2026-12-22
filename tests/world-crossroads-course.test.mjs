@@ -1149,7 +1149,7 @@ test('teach before you ask: each new screen comes before the step it serves, and
   before('song-china', 'rice-canal', 'canal');
   before('song-china', 'teach-inventions', 'first-use'); has('song-china', 'teach-inventions', one('song-china', 'first-use').pairs.map((p) => p[0]));
   shows('song-china', 'teach-inventions', /wrapping and padding.*Buddhist prayers.*medicine for long life.*fortune-telling/);
-  shows('song-china', 'printing', /character stands for a whole word/);
+  shows('song-china', 'printing', /character stands for a word or part of a word/);
   before('song-china', 'teach-exams', 'exams'); shows('song-china', 'teach-exams', /numbered.*farmer's son.*Women could not.*few hundred/);
   before('song-china', 'teach-neighbours', 'find-city'); before('song-china', 'teach-neighbours', 'neighbours'); before('song-china', 'teach-neighbours', 'when');
   shows('song-china', 'teach-neighbours', /Goryeo.*Kaesong.*celadon.*Hangul.*1443.*Kyoto.*Kana.*Genji.*1010.*Murasaki Shikibu.*938.*Thang Long/);

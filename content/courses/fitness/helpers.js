@@ -227,9 +227,9 @@ export const HABIT = { medianDays: 66, range: [18, 254], weeks: 12, fitted: 39, 
 export const IF_THEN = [
   { plan: 'When I get home on Tuesdays, I will change my shoes and walk for 20 minutes.', wish: 'I want to be fitter by the summer, so that the stairs feel easy.', vague: 'I will try to walk more often, starting some time this week.', slogan: 'No excuses: just do it.' },
   { plan: 'After I put the kettle on in the morning, I will do ten squats while it boils.', wish: 'I would love to have stronger legs by the time we go hiking.', vague: 'I will do some exercises at home whenever I have a free moment.', slogan: 'Strong body, strong mind.' },
-  { plan: 'When my lunch break starts, I will walk once around the park before I eat.', wish: 'I hope to lose my afternoon slump and feel more awake at work.', vague: 'I will get out more at lunchtime when the weather is good.', slogan: 'A body in motion stays in motion.' },
-  { plan: 'If it is raining at 7 on Saturday, I will do the exercise video instead of my run.', wish: 'I wish the weather would not stop me from running at weekends.', vague: 'I will not let a bit of rain put me off my running any more.', slogan: 'There is no bad weather.' },
-  { plan: 'When the bus reaches the stop before mine, I will get off and walk the rest.', wish: 'I want to reach 7,000 steps a day on most days of the week.', vague: 'I will build more walking into my day wherever it fits in.', slogan: 'Every step counts.' },
+  { plan: 'When my lunch break starts, I will walk once around the park before I eat.', wish: 'I hope to lose my afternoon slump and feel more awake at work.', vague: 'I will try to get out more at lunchtime and enjoy the fresh air.', slogan: 'A body in motion stays in motion.' },
+  { plan: 'If it is raining at 7 on Saturday, I will do the exercise video instead of my run.', wish: 'I wish the weather would stop getting in the way of my exercise.', vague: 'I will not let a bit of rain put me off my running any more.', slogan: 'There is no bad weather.' },
+  { plan: 'When the bus reaches the stop before mine, I will get off and walk the rest.', wish: 'I want to reach 7,000 steps a day, so that I feel healthier.', vague: 'I will build more walking into my day wherever it fits in.', slogan: 'Every step counts.' },
   { plan: 'After I brush my teeth at night, I will stand on each leg for thirty seconds.', wish: 'I would like better balance, so that I do not fall when I am old.', vague: 'I will practise my balance regularly, as often as I can.', slogan: 'Use it or lose it.' },
 ];
 

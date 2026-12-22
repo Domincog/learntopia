@@ -232,7 +232,7 @@ export default {
         { text: 'A charm to keep away evil spirits', why: 'It calls on heaven, but its message is an order to human officials.' },
       ],
       explain: `
-        A **passport**: stations had to give whoever carried it horses, food and safe passage. The writing says, in Mongolian, that by the power of heaven this is the khan's order, and that whoever does not respect it will be punished.
+        A **passport**: stations had to give horses, food and safe passage to whoever carried it. The writing says, in Mongolian, that by the power of heaven this is the khan's order, and that whoever does not respect it will be punished.
 
         Envoys, officials and favoured merchants carried such tablets. Marco Polo's family was given one for the journey home.
       `,

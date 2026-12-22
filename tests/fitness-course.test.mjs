@@ -316,7 +316,7 @@ test('lesson 1: the hook, the curve and the published steps down', () => {
   // the three study results are now given in the prompts (they were guesses before), and the questions ask what follows from them
   const buses = one('why-move', 'buses');
   assert.match(flat(buses.text), /conductors had roughly \*\*half\*\* the rate of fatal heart attacks \(Morris, 1953\)/);
-  assert.match(correctOption(buses).text, /^Trials in which volunteers take up activity and are measured$/);
+  assert.match(correctOption(buses).text, /^Trials that make volunteers more active and track their health$/);
   const sitting = one('why-move', 'sitting');
   assert.match(flat(sitting.text), /\*\*most active quarter\*\*, with 60 to 75 minutes of moderate activity a day, long sitting hours made almost no difference/);
   assert.match(flat(sitting.text), /\*\*least active\*\* people, those who sat more than eight hours a day were more likely to die/);
@@ -1173,7 +1173,7 @@ test('lesson 6: habits, if-then plans and building up', () => {
   const hook = one('habits', 'hook');
   assert.equal(hook.answer, FACTS.habit.median);
   assert.ok(flat(hook.explain).includes('**66 days**') && flat(hook.explain).includes('from 18 to 254') && flat(hook.explain).includes('"21 days" comes from a 1960'));
-  assert.match(correctOption(one('habits', 'gap')).text, /Deciding afresh each day/);
+  assert.match(correctOption(one('habits', 'gap')).text, /^A fresh decision every day loses to tiredness and weather$/);
   const loop = one('habits', 'loop');
   assert.deepEqual(loop.pairs.map((p) => p[0]), ['Cue', 'Routine', 'Reward', 'Repetition']);
   assert.match(loop.pairs[0][1], /kettle is switched on/); assert.match(loop.pairs[1][1], /Ten squats/); assert.match(loop.pairs[2][1], /sip of tea/);
@@ -1317,7 +1317,7 @@ test('reviewer: published figures typed again from the sources, and the honesty 
 
   // heart-rate formulas: rough, and medicines change heart rate
   const spread = flat(one('aerobic', 'spread').explain);
-  assert.match(spread, /spread of about 10 beats a minute/);
+  assert.match(spread, /true maximum is commonly 10 beats a minute or more to either side, so a gap of 15 is ordinary/);
   assert.match(spread, /beta blockers,\s+slow the heart, and then heart-rate targets do not apply/);
   eachVariant('aerobic', 'max-rate', (step) => assert.match(step.explain, /Both are averages/));
   eachVariant('aerobic', 'pulse', (step) => { assert.match(flat(step.text), /Nothing you\s+count is asked for or stored/); assert.match(flat(step.text), /inside of\s+your wrist/); assert.doesNotMatch(flat(step.text), /neck/); });
@@ -1420,7 +1420,7 @@ const TEACHING = {
     ['teach-habit', 'gap', [/needs a fresh decision every\s+day meets tiredness, weather and a full diary/]],
     ['teach-habit', 'loop', [/\*\*cue\*\*/, /\*\*routine\*\*/, /\*\*reward\*\*/, /Repeat it in the same setting/]],
     ['teach-habit-study', 'missed', [/A single missed day made no\s+measurable difference/, /Repeated misses,\s+of course, slow things down/]],
-    ['teach-if-then', 'if-then', [/\*\*if-then plan\*\*/, /\*\*cue\*\* that will\s+certainly happen, and \*\*one specific action\*\*/, /\*\*A wish\*\*/, /\*\*A vague resolve\*\*/, /\*\*A slogan\*\*/]],
+    ['teach-if-then', 'if-then', [/\*\*if-then plan\*\*/, /\*\*cue\*\* you\s+cannot miss, and \*\*one specific action\*\*/, /\*\*A wish\*\*/, /\*\*A vague resolve\*\*/, /\*\*A slogan\*\*/]],
     ['teach-easy', 'easy', [/\*\*Easy\*\*: close, cheap, prepared/, /\*\*Pleasant\*\*/, /\*\*Small\*\*: small enough to survive a bad day/, /\*\*Specific\*\*: a cue and an action/, /Motivation comes and goes/]],
   ],
 };

@@ -375,7 +375,7 @@ export default {
 
         This is called a **cliff**: a benefit, a tax credit or an allowance that stops dead at a threshold. Real systems have some. More often the withdrawal is gradual, which takes a large bite out of each extra dollar but still leaves a little of it. The United Kingdom has both at one line (${UK_TAPER.year}). Above £${thousands(UK_TAPER.from)} the tax-free allowance is taken away step by step, so the next £${thousands(UK_TAPER.to - UK_TAPER.from)} is in effect taxed at about ${UK_TAPER.effectivePct}% (more in Scotland). But help with childcare costs for working parents stops dead there.
 
-        So the careful answer to the hook is: tax bands alone never make a rise cost you money; a benefit that stops at a threshold sometimes can.
+        So the careful answer to the question at the start of this lesson is: tax bands alone never make a rise cost you money; a benefit that stops at a threshold sometimes can.
       `,
     },
     {
