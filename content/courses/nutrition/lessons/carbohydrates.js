@@ -315,7 +315,7 @@ export default {
         **Why was it worth checking the trials too?**
       `,
       options: [
-        { text: 'People who eat fibre may live differently in other ways', correct: true },
+        { text: 'People who choose more fibre may differ in other ways', correct: true },
         { text: 'Trials follow people for more years', why: 'Usually the opposite: the observational studies ran for many years, most trials for much less.' },
         { text: 'Observational studies are too small to count', why: 'They are often the larger ones. Their weakness is that people choose their own diets.' },
         { text: 'Only a trial can measure the fibre in food', why: 'The fibre in a food can be worked out in both. What differs is who decides what people eat.' },

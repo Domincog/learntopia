@@ -344,7 +344,7 @@ export default {
         **What was their objection?**
       `,
       options: [
-        { text: 'The Earth is far bigger than he claims', correct: true },
+        { text: 'The Earth is bigger than he thinks: Asia is much too far away', correct: true },
         { text: 'The Earth is flat, and he would sail off the edge', why: 'A famous myth. Educated Europeans had known for some 1,800 years that the Earth is a sphere (Eratosthenes even measured it, as you saw in *First Worlds*). The story of flat-Earth scholars was made popular in the 1800s.' },
         { text: 'No ship could survive weeks out of sight of land', why: 'Portuguese crews had been doing exactly that for decades on the *volta do mar*.' },
         { text: 'Nobody in Europe wanted Asian goods', why: 'They wanted them badly: that was the whole point of da Gama\'s voyage too.' },

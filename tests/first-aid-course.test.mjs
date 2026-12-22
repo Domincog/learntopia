@@ -457,7 +457,7 @@ test('cpr/rate-check: the pace worked out from the count and the seconds decides
 });
 
 const WORRY_KEYS = [
-  [/rib/, /Keep going/],
+  [/rib/, /^Start CPR anyway: ribs heal, but a stopped heart kills in minutes/],
   [/gasp/, /not normal breathing/],
   [/never been trained/, /call-taker will talk you through/],
   [/defibrillator shocks/, /only if a shock is needed/],

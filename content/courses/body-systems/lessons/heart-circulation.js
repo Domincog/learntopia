@@ -95,8 +95,8 @@ export default {
       graded: false,
       title: 'One heartbeat, in slow motion',
       text: `
-        A simple diagram of the heart, as if you were **facing the person**: their right side
-        is on your left. Each side has an upper chamber, the **atrium**, that receives blood,
+        This is a simple diagram of the heart, drawn as if you were **facing the person**:
+        their right side is on your left. Each side has an upper chamber, the **atrium**, that receives blood,
         and a lower one, the **ventricle**, that pumps it out. A **valve** guards the way into
         each ventricle and another the way out. The numbers are pressures, in **mmHg**,
         the unit that blood pressure is measured in.

@@ -428,7 +428,7 @@ export default {
         Tobacco smoke stops the cilia beating and in time destroys them. **What follows?**
       `,
       options: [
-        { text: 'Mucus and germs stay in: more coughing and more infections', correct: true },
+        { text: 'Mucus and germs stay in the lungs: more coughing, more infections', correct: true },
         { text: 'The airways stay cleaner, because smoke kills the germs', why: 'Smoke does not disinfect the lungs. It disables the cleaning system that removes germs.' },
         { text: 'Nothing: the air sacs clean themselves', why: 'The air sacs depend on the airways above them being swept clear.' },
       ],

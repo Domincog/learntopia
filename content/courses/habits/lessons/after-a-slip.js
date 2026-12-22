@@ -112,7 +112,7 @@ export default {
         - Students who were **not** restricting what they ate had less ice cream after a milkshake. They were fuller.
         - Students who **were** restricting what they ate had **more** ice cream after a milkshake than after none.
 
-        The researchers' reading: once the milkshake had broken the rule, it no longer applied that day. They later named this the **"what-the-hell" effect**: "what does it matter now?"
+        The researchers' reading: once the milkshake had broken the rule, the rule no longer applied that day. Peter Herman and Janet Polivy later named this the **"what-the-hell" effect**: "what does it matter now?"
 
         Later laboratory studies found it again, though not in every group. When people who restrict what they eat kept records in daily life, it did not show up (${cite('tomiyama2009')}). ${EATING}
       `,

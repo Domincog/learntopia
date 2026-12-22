@@ -1267,7 +1267,7 @@ test('lesson 7: the interactive steps accept exactly what they ask for', () => {
   const headline = one('eating-well', 'headline');
   const [lo, hi] = [Number(grab(/about (\d+) in 1,000 people who eat the least/, flat(headline.text))[0]), Number(grab(/about (\d+) in 1,000 of those who eat the most/, flat(headline.text))[0])];
   assert.equal(hi - lo, 10);
-  assert.match(correctText(headline), /1 extra case in every 100 people/);
+  assert.match(correctText(headline), /^"About 1 extra case in 100 people over a lifetime"$/);
   assert.ok(Math.abs(hi / lo - 1.18) < 0.01, 'and that is the 18% relative rise');
   assert.match(flat(headline.explain), /66 − 56 = 10 extra cases in 1,000/);
 });
@@ -1649,7 +1649,7 @@ test('teach before you ask: each teaching screen holds what the questions after 
   // the strength of the evidence belongs to the question after it: what observing cannot settle, and what the trials add
   const evidence = one('carbohydrates', 'fibre-evidence');
   assert.match(flat(evidence.text), /185 long-term studies.*\*\*observational\*\*: they recorded what people chose to eat.*58 \*\*trials\*\*, in which people were assigned/);
-  assert.match(correctText(evidence), /may live differently in other ways/);
+  assert.match(correctText(evidence), /^People who choose more fibre may differ in other ways$/);
   assert.match(flat(evidence.explain), /trials pointed the same way.*certainty as moderate.*25 to 29 g a day/);
   for (const bar of raw('carbohydrates', 'teach-fibre').figure.data) assert.ok(H.FIBRE_FOODS.some((f) => f.g === bar.value), `fibre chart: ${bar.label}`);
   const free = taught('carbohydrates', 'teach-free-sugars');

@@ -303,7 +303,7 @@ export default {
 
         That ${money(COFFEE.cups * COFFEE_TAX)} was never theirs, and it is easy to spend by mistake.
 
-        With VAT and GST, the price a shopper sees often includes the tax already, and a registered business can usually take off the tax it paid on its own purchases.
+        With VAT and GST, the price a shopper sees often includes the tax already, and a registered business can usually take the tax it paid on its own purchases off the tax it passes on.
       `,
     },
     {

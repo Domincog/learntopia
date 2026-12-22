@@ -213,7 +213,7 @@ export const ARREST_OR_ATTACK = [
  */
 export const WORRIES = [
   { id: 'rib', worry: 'I might break one of his ribs.',
-    right: 'Keep going: ribs heal, but a stopped heart kills within minutes.',
+    right: 'Start CPR anyway: ribs heal, but a stopped heart kills in minutes.',
     wrong: [
       ['Then press only lightly: a centimetre or two is safer.', 'Shallow pushes do not move enough blood. The guideline depth for an adult is 5 to 6 cm.'],
       ['If you feel a crack, stop and wait for the ambulance.', 'Stopping takes away the only blood flow the brain has. A cracked rib is the smaller harm by far.'],

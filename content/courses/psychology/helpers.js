@@ -597,7 +597,7 @@ export const WEIGHED = [
   { bucket: 0, text: 'Personality can be described by five broad traits, each on a continuous scale', why: 'The Big Five turn up in many languages and predict real outcomes modestly.' },
   { bucket: 0, text: 'IQ scores predict school results moderately well', why: 'One of the most repeated findings in psychology. "Moderately" matters: plenty else counts too.' },
   { bucket: 1, text: 'Teaching a "growth mindset" raises school grades', why: 'One large study found a gain of about a tenth of a grade point for lower-achieving students. A 2023 review found almost none in the best-run studies.' },
-  { bucket: 1, text: '"Grit" (sticking at long-term goals) predicts success', why: 'It predicts a little, and overlaps very strongly with conscientiousness, which was already known.' },
+  { bucket: 1, text: '"Grit" (sticking at long-term goals) predicts success', why: 'It predicts a little, and overlaps very strongly with conscientiousness, a trait that was already known.' },
   { bucket: 2, text: 'There are eight or so separate "intelligences"', why: 'Abilities that are supposed to be separate turn out to be correlated, and no good tests of the separate intelligences exist.' },
   { bucket: 2, text: 'People fall into 16 personality types', why: 'Scores pile up in the middle of each scale, not in two clumps, and many people get a different type on retaking the test.' },
   { bucket: 2, text: 'Star signs describe personality', why: 'In a controlled test astrologers matched charts to people no better than chance.' },

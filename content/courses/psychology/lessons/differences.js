@@ -377,7 +377,7 @@ export default {
         Three more ideas about people are widely sold, and each has been put to the test.
 
         - **Growth mindset.** Teaching pupils that ability can grow may help a little, or not at all. In a study of ${thousands(MINDSET.students)} American students (${MINDSET.year}), a short online course raised the grades of lower-achieving students by about a tenth of a grade point, on a scale where the top grade counts 4. A ${MINDSET.reviewYear} review found almost no effect in the best-run studies. Other researchers read the evidence more favourably.
-        - **"Grit"**, or sticking at long-term goals, predicts success a little, and overlaps very strongly with conscientiousness, which was already known.
+        - **"Grit"**, or sticking at long-term goals, predicts success a little, and overlaps very strongly with conscientiousness, a trait that was already known.
         - **"Multiple intelligences"**, eight or so of them, are supposed to be separate. But people strong in one tend to be strong in the others, and no good tests of the separate intelligences exist.
 
         Small effects are normal in psychology, and some vanish on a closer look.

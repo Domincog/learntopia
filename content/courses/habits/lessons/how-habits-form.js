@@ -240,7 +240,7 @@ export default {
 
         ${who('wood2005')} asked ${FACTS.transferStudents} students about exercising, reading the newspaper and watching television, a month before and a month after they moved to a new university. Where the setting stayed the same, the habit survived. Where it changed, the habit broke, and the students did what they now intended. It is one study, with the students' own reports.
 
-        So two approaches go with the grain: **remove or change the cue**, or **put a new action on the same cue**. Watching for the cue and telling yourself "don't" can work too (${cite('quinn2010')}), but it has to be done again every time.
+        So two approaches go with the grain: **remove or change the cue**, or **put a new action on the same cue**. Watching for slips and telling yourself "don't" can work too (${cite('quinn2010')}), but it has to be done again every time.
 
         ${DEPENDENCE}
       `,

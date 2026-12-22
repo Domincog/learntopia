@@ -341,7 +341,7 @@ export default {
       }),
       columns: 1,
       options: [
-        { text: 'After a disturbed night, it is less active by day', correct: true },
+        { text: 'After a disturbed night, it is less active the next day', correct: true },
         { text: 'At night it pulses more slowly than by day', why: 'That is the first sign: it goes quiet at a regular time. Catching up shows only after its rest has been disturbed.' },
         { text: 'At night it takes longer to react to a disturbance', why: 'That is the second sign: slower reactions while quiet. Catching up shows only afterwards, when it makes up for lost rest.' },
       ],

@@ -237,7 +237,7 @@ export default {
       options: [
         { text: 'Bacteria have not multiplied in it, but some may still be alive', correct: true },
         { text: 'It is free of living bacteria: nothing survives six months without water', why: 'Many bacteria survive dryness for months or even years. They cannot grow, but they are not dead.' },
-        { text: 'Bacteria have been multiplying slowly in it all along', why: 'Not at this water activity: it is far below the lowest rung for any bacterium. They wait, they do not multiply.' },
+        { text: 'Bacteria have been multiplying slowly in it all along', why: 'Not at this water activity: it is far below the lowest level at which any bacterium can grow. They wait, they do not multiply.' },
         { text: 'Drying kills bacteria in the same way that cooking does', why: 'Heat destroys bacteria. Dryness only stops them growing, and most of them last through it.' },
       ],
       explain: 'Low water activity stops growth and does not kill. Flour is a raw food, and bacteria that came in from the field can survive in it for months. Baking or cooking is what makes it safe, which is why food agencies advise against eating raw dough and batter.',

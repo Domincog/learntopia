@@ -220,7 +220,7 @@ export default {
         **Why is the soft cheese the clearer case?**
       `,
       options: [
-        { text: 'In soft, moist food, mould spreads further than the eye can see', correct: true },
+        { text: 'In soft, moist food, mould threads and toxins spread deeper than the eye can see', correct: true },
         { text: 'Mould on hard cheese is always the harmless kind used to make blue cheese', why: 'A mould that arrives by accident is not the one a cheese maker adds on purpose, on hard cheese or soft.' },
         { text: 'Hard cheese is too dry for any mould to grow on it', why: 'The spot of mould on the block shows that it can grow there. It grows into hard, dry food more slowly.' },
         { text: 'Scraping the spot off soft cheese would spoil its taste', why: 'The reason is safety, not taste: what can be seen is only the surface of the mould.' },
@@ -233,7 +233,7 @@ export default {
       tone: 'sober',
       title: 'When more care is needed',
       text: `
-        Food poisoning can be serious for four groups (lesson 3): babies and young children, older people, people who are pregnant, and people whose immune system is weakened. Agencies publish extra advice for them. It covers raw or undercooked meat, poultry, fish and eggs, unpasteurised milk and cheese made from it, and some chilled foods eaten as they are (pâté, cold-smoked fish, sliced cold meats), because *Listeria* can grow in a fridge. Lists differ, so follow your own country's.
+        Food poisoning can be serious for four groups (lesson 3): babies and young children, older people, people who are pregnant, and people whose immune system is weakened. Agencies publish extra advice for them about foods that carry more risk: raw or undercooked meat, poultry, fish and eggs, unpasteurised milk and cheese made from it, and, because *Listeria* can grow in a fridge, some chilled foods eaten as they are (pâté, cold-smoked fish, sliced cold meats). Lists differ, so follow your own country's.
 
         Most food poisoning passes in a few days with rest and plenty to drink. **Get medical help** if there is:
 

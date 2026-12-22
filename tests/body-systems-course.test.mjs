@@ -359,7 +359,7 @@ test('every choice has exactly one correct option, no duplicates, and says why e
   assert.match(right('breathing', 'drive'), /Carbon dioxide building up/);
   assert.match(right('breathing', 'blackout'), /delays the urge to breathe/);
   assert.match(flat(raw('breathing', 'blackout').explain), /adds almost no oxygen, but it washes out carbon dioxide, the signal that says "breathe"/);
-  assert.match(right('breathing', 'airways-care'), /more coughing and more infections/);
+  assert.match(right('breathing', 'airways-care'), /^Mucus and germs stay in the lungs: more coughing, more infections$/);
   assert.equal(right('digestion', 'hook'), 'Slightly sweet');
   assert.match(right('digestion', 'swallow'), /flap folds over the top of the windpipe/);
   assert.match(right('digestion', 'intolerance'), /large intestine, where bacteria ferment it/);
