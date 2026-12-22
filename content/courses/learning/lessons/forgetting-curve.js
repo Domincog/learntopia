@@ -196,8 +196,8 @@ export default {
         if (s.ok && s.reviews.length <= 3) return true;
         if (s.reviews.length < 3) return `You have ${plural(3 - s.reviews.length, 'review')} left to place.`;
         if (s.reviews[0] > 3) return 'The first review comes too late: recall has already fallen under 70% before it.';
-        if (s.reviews[2] - s.reviews[1] <= s.reviews[1] - s.reviews[0]) return 'Check the long stretch after your last review. Try moving it later while keeping the curve above the line.';
-        return 'Close. Somewhere the curve still dips under the line — stretch or shrink a gap.';
+        if (s.final < 0.7) return 'The curve drops under the line after your last review. Try moving that review later.';
+        return 'Close. The curve dips under the line between two of your reviews. Find that dip and move the review just after it to an earlier day.';
       },
       solution: { reviews: [3, 10, 28] },
       hints: [
@@ -240,8 +240,8 @@ export default {
           answer,
           unit: 'days',
           wrong: [
-            [start * 2 * n, 'That adds the same amount each time. Doubling *multiplies*: each review doubles the previous length.'],
             [start * Math.pow(2, n - 1), `That is ${n - 1} doublings. Count again: one doubling per review.`],
+            [start * 2 * n, 'That adds the same amount each time. Doubling *multiplies*: each review doubles the previous length.'],
             [start + n, 'Doubling is much faster than adding one day per review.'],
           ],
           hints: [`After 1 review: ${start * 2}. After 2: ${start * 4}. Keep doubling.`],

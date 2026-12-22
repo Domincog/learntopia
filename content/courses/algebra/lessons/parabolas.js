@@ -422,13 +422,13 @@ export default {
       review: true,
       stretch: true,
       gen: (rng) => {
-        const T = rng.pick([2, 3, 4]);
+        const T = rng.pick([2, 6, 8, 10]);
         const mid = T / 2;
         const top = 5 * mid * (T - mid);
         return {
           title: 'Halfway there',
           text: r`
-            A ball is kicked from the ground. After $t$ seconds its height in metres is
+            A ball is launched straight up from the ground. After $t$ seconds its height in metres is
 
             $$ h = 5t\,(${T} - t) $$
 

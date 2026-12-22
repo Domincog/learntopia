@@ -105,7 +105,7 @@ for (const fam of [
     const answer = (hi ** (n + 1) - lo ** (n + 1)) / (n + 1);
     const oldLimits = (b ** (n + 1) - a ** (n + 1)) / (n + 1);
     const topOnly = hi ** (n + 1) / (n + 1);
-    const tidy = Number.isInteger(answer * 4) && answer <= 700;
+    const tidy = Number.isInteger(answer * 4) && answer <= 100;
     if (tidy && new Set([answer, oldLimits, topOnly].map((v) => v.toFixed(6))).size === 3) {
       DEFINITE.push({ gTex: fam.gTex(c), dTex: fam.dTex, n, a, b, lo, hi, answer, oldLimits, topOnly });
     }
@@ -335,13 +335,13 @@ export default {
         are told one value of $F$, as in *Calculus in Pictures*, it fixes the constant.
 
         :::example
-        Find the antiderivative $F$ of $f(x) = \mathord{6x\,(x^2 + 5)^2}$ that has $\mathord{F(0) = 125}$.
+        Find the antiderivative $F$ of $f(x) = \mathord{6x\,(x^2 + 5)^2}$ that has $\mathord{F(0) = 130}$.
 
         1. Name the inside: $u = x^2 + 5$, so $\mathord{du = 2x\,dx}$.
         2. Rewrite: $6x\,dx = \mathord{3 \times 2x\,dx} = 3\,du$, so the integral is $\displaystyle\int 3u^2\,du$.
         3. Integrate in $u$: $u^3 + C$.
         4. Put the inside back: $F(x) = \mathord{(x^2 + 5)^3 + C}$.
-        5. Use the condition: $F(0) = \mathord{125 + C}$ must be 125, so $\mathord{C = 0}$.
+        5. Use the condition: $F(0) = \mathord{125 + C}$ must be 130, so $\mathord{C = 5}$ and $F(x) = \mathord{(x^2 + 5)^3 + 5}$.
         :::
 
         The inside can be a sine as well. In $6\sin^5 x\,\cos x$, where $\sin^5 x$ is short for $(\sin x)^5$, take $u = \sin x$, so $du = \cos x\,dx$:
@@ -504,6 +504,8 @@ export default {
             Evaluate the definite integral
 
             $$ \int_{${q.a}}^{${q.b}} ${q.dTex}\,(${q.gTex})${power}\,dx $$
+
+            A fraction or a decimal is fine.
           `,
           answer: q.answer,
           wrong: [

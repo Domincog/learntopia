@@ -164,7 +164,7 @@ export default function create(spec, env) {
       if (name) {
         const nx = len < 3 ? 0 : px / len;
         const ny = len < 3 ? -1 : py / len;
-        const gap = canDrag ? 22 : 13;
+        const gap = canDrag ? 22 : 17;
         const inside = Math.abs(x) <= R + 1e-9 && Math.abs(y) <= R + 1e-9;
         name.setAttribute('visibility', inside ? 'visible' : 'hidden');
         name.setAttribute('x', clamp(sx(x) + nx * gap, 14, W - 14).toFixed(1));

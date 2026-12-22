@@ -526,7 +526,7 @@ export default {
     r`With $x$ in radians: $\dfrac{d}{dx}\sin x = \cos x$ and $\dfrac{d}{dx}\cos x = -\sin x$.`,
     'On the unit circle the velocity of the walking point is at right angles to the radius, so its triangle is the position triangle turned through a quarter turn.',
     r`In degrees every slope would carry a factor $\frac{\pi}{180}$. Radians make that factor 1.`,
-    r`Differentiate sine twice and you get minus sine: $y'' = -y$, the signature of anything that oscillates.`,
+    r`Differentiate sine twice and you get minus sine: $y'' = -y$. For the weight on a spring, that is an acceleration that always points back towards the middle.`,
   ],
   next: 'Next: run the chain rule backwards, and integrate functions that the power rule alone could never handle.',
 };

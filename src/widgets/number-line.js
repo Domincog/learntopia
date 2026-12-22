@@ -15,7 +15,13 @@
  *
  * State: { a: 0 }  — one number per draggable point.
  */
-import { frame, handle, hue, s, clamp, snapTo, tidy, niceStep, ticks, formatNumber } from './kit.js';
+import { frame, handle, hue, s, clamp, snapTo, tidy, niceStep, ticks, formatNumber, addStyles } from './kit.js';
+
+// The numbers grow with the other chart text on a phone, but only where neighbours stay apart.
+addStyles('number-line', `
+  .widget-number-line .nl-number { font-size: 13px; }
+  @container wcanvas (max-width: 470px) { .widget-number-line .is-roomy .nl-number { font-size: 17px; } }
+`);
 
 export default function create(spec, env) {
   const min = spec.min != null ? spec.min : 0;
@@ -47,9 +53,13 @@ export default function create(spec, env) {
   if ((max - min) / minor <= 100) {
     for (const v of ticks(min, max, minor)) svg.appendChild(s('line.axis-line', { x1: sx(v), x2: sx(v), y1: y0 - 6, y2: y0 + 6, 'stroke-width': 1.5 }));
   }
-  for (const v of ticks(min, max, major)) {
-    svg.appendChild(s('line.axis-line', { x1: sx(v), x2: sx(v), y1: y0 - 10, y2: y0 + 10 }));
-    svg.appendChild(s('text.tick-label', { x: sx(v), y: y0 + 28, 'text-anchor': 'middle', style: 'font-size:13px' }, fmt(v)));
+  const numbers = ticks(min, max, major);
+  const roomy = Math.max(1, ...numbers.map((v) => String(fmt(v)).length)) * 10 + 6 <= sx(min + major) - sx(min);
+  const gNumbers = s(roomy ? 'g.is-roomy' : 'g');
+  svg.appendChild(gNumbers);
+  for (const v of numbers) {
+    gNumbers.appendChild(s('line.axis-line', { x1: sx(v), x2: sx(v), y1: y0 - 10, y2: y0 + 10 }));
+    gNumbers.appendChild(s('text.tick-label.nl-number', { x: sx(v), y: y0 + 28, 'text-anchor': 'middle' }, fmt(v)));
   }
 
   /* hops */
@@ -65,9 +75,14 @@ export default function create(spec, env) {
   }
 
   /* marks */
+  const markLabels = [];
   for (const m of spec.marks || []) {
     svg.appendChild(s('circle', { cx: sx(m.value), cy: y0, r: 7, fill: m.hollow ? 'var(--surface)' : hue(m.color || 'blue'), stroke: m.hollow ? hue(m.color || 'blue') : 'var(--edge-strong)', 'stroke-width': m.hollow ? 3 : 2 }));
-    if (m.label) svg.appendChild(s('text.fig-label', { x: sx(m.value), y: y0 - 16, 'text-anchor': 'middle', style: `fill:${hue(m.color || 'blue', 'text')}` }, m.label));
+    if (m.label) {
+      const el = s('text.fig-label', { x: sx(m.value), y: y0 - 16, 'text-anchor': 'middle', style: `fill:${hue(m.color || 'blue', 'text')}` }, m.label);
+      svg.appendChild(el);
+      markLabels.push({ el, x: sx(m.value), half: String(m.label).length * 5.2 });
+    }
   }
 
   /* ranges (dynamic) */
@@ -131,6 +146,11 @@ export default function create(spec, env) {
       rec.label.setAttribute('y', y0 - 20);
       const showValue = rec.def.showValue !== false;
       rec.label.textContent = rec.def.label ? (showValue ? `${rec.def.label} = ${fmt(v)}` : rec.def.label) : (showValue ? fmt(v) : '');
+    }
+    // a mark's name steps up a line while a point's name passes under it
+    for (const m of markLabels) {
+      const under = points.some((rec) => rec.label.textContent && Math.abs(sx(state[rec.def.id]) - m.x) < m.half + rec.label.textContent.length * 5.2 + 4);
+      m.el.setAttribute('y', under ? y0 - 40 : y0 - 16);
     }
   }
 

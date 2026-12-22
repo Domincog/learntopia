@@ -82,7 +82,9 @@ export default {
       type: 'info',
       title: 'When to review',
       text: `
-        **Review** saves questions from each lesson. Recalling an idea after a gap helps you remember it. Answer without help and the gap can grow from days to weeks. Your first try sets the date. If you miss a due question, use a hint or mark *Guessing*, it returns tomorrow.
+        **Review** saves questions from each lesson. Recalling an idea after a gap helps you remember it. Answer without help and the gap can grow from days to weeks.
+
+        If you miss a due question, it returns **tomorrow**, even if you get it right on a second try. The same happens if you use a hint, or if you tap *Guessing* when Review asks how sure you are.
 
         A new lesson can start with up to two questions due for review. You can skip this warm-up.
       `,
@@ -173,9 +175,9 @@ export default {
       text: '**Why mix topics** in a review session?',
       options: [
         { text: 'You practise choosing which idea fits', correct: true },
-        { text: 'It cuts the number of review questions in half', why: 'Mixing changes the order. You can set the session size in Settings.' },
-        { text: 'It only happens when you leave a course unfinished', why: 'Questions from finished courses still come up for review.' },
-        { text: 'Because Review cannot filter by course', why: 'You can choose a single course on the Review page.' },
+        { text: 'It makes each question feel easier', why: 'Mixing often feels harder, because you have to choose a method each time.' },
+        { text: 'You finish one topic before starting the next', why: 'That is practising in blocks. Mixing switches between topics.' },
+        { text: 'There are fewer questions to answer', why: 'Mixing changes the order. You can set the session size in Settings.' },
       ],
       explain: 'A question about a price could call for a percentage or a subtraction. Mixed practice makes you choose a method.',
     },
@@ -208,14 +210,14 @@ export default {
       type: 'multi',
       review: true,
       title: 'How lessons work',
-      text: 'You’ve started an answer in Learntopia but lost track of the example. Which actions can help you continue?',
+      text: 'You’ve started an answer in a Learntopia lesson. Which of these can you do **without losing your answer**?',
       options: [
         { text: 'Use Look back to check an earlier explanation', correct: true },
         { text: 'Open a hint if the question offers one', correct: true },
-        { text: 'Play the prompt again if read-aloud is available', correct: true },
-        { text: 'Restart the lesson to keep your draft', why: 'Restarting takes you to the beginning. Look back keeps your answer in place.' },
+        { text: 'Tap the speaker to hear the question, if your device supports it', correct: true },
+        { text: 'Start the lesson over from the beginning', why: 'Starting over clears your answer. Look back keeps it in place.' },
       ],
-      explain: 'Look back opens earlier explanations while keeping your draft. Hint offers a clue for the current question. The speaker reads the prompt aloud.',
+      explain: 'Look back opens earlier explanations while keeping your answer. Hint offers a clue for the current question. The speaker reads the question aloud.',
     },
     {
       id: 'reflect',

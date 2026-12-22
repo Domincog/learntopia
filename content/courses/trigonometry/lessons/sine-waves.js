@@ -43,13 +43,11 @@ const SWINGS = [
   { text: (hi, lo) => `In one city the longest day of the year has **${hi} hours** of daylight and the shortest has **${lo} hours**.`, pairs: [[12, 2], [12, 3.5], [12.5, 4.5], [12, 5], [12.5, 6], [12, 6.5]], unit: 'hours' },
 ];
 
-/** The standard tuning note (A above middle C, 440 Hz by international standard) and the As around it: each octave doubles the frequency. */
-const NOTES = [
-  { hz: 440, name: 'The A above middle C, the standard note for tuning instruments,' },
-  { hz: 220, name: 'The A one octave below the standard tuning note' },
-  { hz: 110, name: 'The A two octaves below the standard tuning note' },
-  { hz: 880, name: 'The A one octave above the standard tuning note' },
-];
+/**
+ * Some of the standard frequencies, in Hz, of the pure tones played in a hearing test. Source: ASHA, Guidelines for
+ * Manual Pure-Tone Threshold Audiometry, https://www.asha.org/policy/gl2005-00014/
+ */
+const TONES = [250, 500, 2000, 4000];
 
 export default {
   id: 'sine-waves',
@@ -428,24 +426,25 @@ export default {
     {
       id: 'sound',
       type: 'numeric',
+      keyboard: 'full',
       title: 'A wave you can hear',
       gen: (rng) => {
-        const note = rng.pick(NOTES);
-        const ms = 1000 / note.hz;
+        const hz = rng.pick(TONES);
+        const ms = 1000 / hz;
         return {
           text: `
-            The **frequency** of a note is its number of cycles per second, measured in hertz (Hz).
+            The **frequency** of a tone is its number of cycles per second, measured in hertz (Hz).
 
-            ${note.name} has a frequency of **${note.hz} Hz**.
+            A hearing test plays pure tones, one at a time. One of its standard tones has a frequency of **${hz} Hz**.
 
-            **How long does one cycle last, in milliseconds?** Round to 2 decimals. (1 second = 1000 milliseconds)
+            **How long does one cycle last, in milliseconds?** (1 second = 1000 milliseconds)
           `,
-          answer: Math.round(ms * 100) / 100,
+          answer: ms,
           tolerance: 0.006,
           unit: 'ms',
-          wrong: [[note.hz / 1000, `That divides ${note.hz} by 1000. You want the time for one cycle: 1000 ms shared between ${note.hz} cycles.`]],
-          hints: [`${note.hz} cycles fit into one second. So one cycle takes 1 ÷ ${note.hz} of a second.`],
-          explain: r`There are ${note.hz} cycles in each second, so one cycle lasts $\dfrac{1}{${note.hz}}$ s $= \dfrac{1000}{${note.hz}}$ ms $\approx ${num(ms, 2)}$ ms. Period and frequency are each one divided by the other. A note one octave higher has twice the frequency, and half the period.`,
+          wrong: [[hz / 1000, `That divides ${hz} by 1000. You want the time for one cycle: 1000 ms shared between ${hz} cycles.`]],
+          hints: [`${hz} cycles fit into one second. So one cycle takes 1 ÷ ${hz} of a second.`],
+          explain: r`There are ${hz} cycles in each second, so one cycle lasts $\dfrac{1}{${hz}}$ s $= \dfrac{1000}{${hz}}$ ms $= ${num(ms, 2)}$ ms. Period and frequency are each one divided by the other. A tone with twice the frequency has half the period.`,
         };
       },
     },

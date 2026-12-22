@@ -456,6 +456,8 @@ test('parabolas: the ball is highest halfway between its two roots', () => {
     const top = extremum(h, 0, land, 1 / 64, -1);
     near(top.value, step.answer, 'height of the highest point');
     near(top.at, land / 2, 'the highest point is halfway');
+    assert.ok(Number.isInteger(land / 2) && Number.isInteger(step.answer), 'whole numbers all the way: no calculator needed');
+    assert.ok(Math.abs(5 * land - step.answer) > 1e-9, 'forgetting to halve the time gives a wrong height');
     near(h(2) - 2 * h(1) + h(0), -10, 'the rule is free fall with g = 10 m/s²');
     for (const [value] of step.wrong) assert.ok(Math.abs(value - step.answer) > 1e-9, `${value} is a wrong answer`);
     assert.ok(step.explain.includes(`= ${step.answer} \\text{ m}`), 'the explanation ends at the same height');

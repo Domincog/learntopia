@@ -345,12 +345,12 @@ export default {
       text: r`
         These lines climb at the same rate from different heights. The gap of 5 never closes. They are **parallel**, so the system has **no solution**.
 
-        The algebra agrees. Setting the expressions equal gives $\mathord{2x + 2 = 2x - 3}.$ Subtract $2x$ from both sides and you are left with $2 = -3,$ which is never true. You met that once before, on a scale that would not balance.
+        The algebra agrees. Setting the expressions equal gives $\mathord{2x + 2 = 2x - 3}.$ Subtract $2x$ from both sides and you are left with $2 = -3,$ which is never true.
 
         :::key
         **Different slopes** give one crossing. Equal slopes with different intercepts give none.
 
-        What if the intercepts match too? $y = 2x + 2$ and $y = 2 + 2x$ draw the same line. Every point on it solves both equations, just as both pans with identical weights balance for any box weight.
+        If the intercepts match too, as in $\mathord{y = 2x + 2}$ and $\mathord{y = 2 + 2x},$ it is the same line twice. Every point on it solves both equations.
         :::
 
         The slope is the number multiplying $x.$ In $y = x$ it is 1, and in $y = 4$ it is 0.

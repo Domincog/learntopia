@@ -1,6 +1,6 @@
 // Trigonometry: Circles & Waves · Lesson 6 · Triangles Without a Right Angle
 import { r, num, angleDeg, dist } from '../../../kit.js';
-import { sind, cosd, fixed, tabled, roundTo, trigTable, keyFor, D2R } from '../helpers.js';
+import { sind, cosd, fixed, tabled, roundTo, trigTable, tenfold, wholeSlips, D2R } from '../helpers.js';
 
 const polar = (centre, radius, deg) => ({ x: centre.x + radius * cosd(deg), y: centre.y + radius * sind(deg) });
 
@@ -103,6 +103,32 @@ const HEIGHT = {
     '<text class="fig-label fig-math" x="186" y="198" text-anchor="middle">c</text>' +
     '<text class="fig-label fig-math text-orange" x="140" y="118" text-anchor="start">h</text>',
 };
+
+/**
+ * Triangles for the law of cosines: [a, b, C, cos C to 1 decimal, c]. With that cosine c² is a perfect square, and the
+ * true side is within 0.1 of c. None has the shape of a triangle in TIDY that is asked for by its angle.
+ */
+const SQUARES = [
+  [4, 15, 53, 0.6, 13], [14, 15, 53, 0.6, 13],
+  [6, 16, 60, 0.5, 14], [10, 16, 60, 0.5, 14],
+  [5, 12, 66, 0.4, 11], [15, 16, 66, 0.4, 17],
+  [7, 10, 78, 0.2, 11], [10, 12, 78, 0.2, 14],
+  [8, 10, 102, -0.2, 14],
+  [5, 8, 114, -0.4, 11], [4, 15, 114, -0.4, 17],
+  [7, 15, 127, -0.6, 20], [9, 10, 127, -0.6, 17],
+];
+
+/**
+ * Triangles for the law of sines: [A, B, a, b]. To 2 decimals the sines are whole tenths (0.50, 0.60, 0.80, 0.90), and
+ * a × sin B ÷ sin A is then exactly b. Other pairs can let a slip such as a × B ÷ A round to the key.
+ */
+const PAIRS = [
+  [30, 37, 15, 18], [30, 53, 5, 8], [30, 53, 10, 16], [30, 53, 15, 24], [30, 64, 5, 9], [30, 64, 10, 18],
+  [37, 64, 8, 12], [37, 64, 10, 15], [37, 64, 12, 18], [53, 30, 16, 10], [64, 30, 18, 10], [64, 37, 18, 12], [116, 30, 18, 10],
+];
+
+/** Sightings of a far point: [angle at A, angle at B, baseline in km, distance from A in km], whole in the same way. */
+const BEARINGS = [[79, 37, 12, 8], [79, 37, 18, 12], [79, 64, 8, 12], [79, 64, 10, 15], [79, 64, 12, 18], [79, 64, 16, 24]];
 
 /** Whole-number triangles whose angle opposite c is 60°, 90° or 120°: [a, b, c, C]. */
 const TIDY = [
@@ -266,43 +292,36 @@ export default {
       keyboard: 'full',
       review: true,
       gen: (rng) => {
-        for (let attempt = 0; attempt < 60; attempt++) {
-          const C = rng.pick([35, 40, 50, 60, 70, 75, 100, 110, 120, 130, 135]);
-          const a = rng.int(4, 12);
-          const b = rng.intExcept(4, 12, [a]);
-          const cosC = cosd(C);
-          const square = a * a + b * b - 2 * a * b * cosC;
-          const viaTable = a * a + b * b - 2 * a * b * tabled(cosC);
-          const key = keyFor(Math.sqrt(square), [Math.sqrt(viaTable), Math.sqrt(roundTo(viaTable, 1)), Math.sqrt(roundTo(viaTable, 0)), Math.sqrt(roundTo(square, 1))], 1);
-          const pythagoras = Math.sqrt(a * a + b * b);
-          const flipped = Math.sqrt(a * a + b * b + 2 * a * b * cosC);
-          if ([pythagoras, flipped, square].some((v) => Math.abs(v - key.answer) < 4 * key.tolerance + 0.1) || key.tolerance > 0.12) continue;
-          // the explanation takes the square root of the table-based c²: it has to round to the same answer
-          if (roundTo(Math.sqrt(roundTo(viaTable, 3)), 1) !== key.answer) continue;
-          const correction = roundTo(2 * a * b * tabled(cosC), 3);
-          return {
-            text: r`A triangle has sides $a = ${a}$ and $b = ${b}$, and the angle between them is $C = ${C}^\circ$. You may use $\cos ${C}^\circ \approx ${fixed(cosC)}$. **Find the third side $c$.** Round to 1 decimal place.`,
-            figure: triFigure({
-              a, b, C, sides: { a: String(a), b: String(b), c: '?' }, angles: { C: 'deg' },
-              alt: `A triangle drawn to scale. Sides of length ${a} and ${b} meet at the corner C, at an angle of ${C} degrees. The third side is marked with a question mark.`,
-            }),
-            ...key,
-            prefix: '$c =$',
-            wrong: [
-              [roundTo(pythagoras, 1), r`That is $\sqrt{a^2 + b^2}$, which is Pythagoras. It only works when $C$ is 90°. Take away the correction $2ab\cos C$ before the square root.`],
-              [roundTo(flipped, 1), C < 90
-                ? r`You added the correction. For an angle below 90°, $c$ must be **shorter** than Pythagoras gives: subtract $2ab\cos C$.`
-                : r`Check the sign. $\cos ${C}^\circ$ is negative, so subtracting $2ab\cos C$ **adds** to $c^2$: the third side must be longer than Pythagoras gives.`],
-              [roundTo(square, 1), r`That is $c^2$. Take the square root to get $c$.`],
-            ],
-            hints: [
-              r`$c^2 = a^2 + b^2 - 2ab\cos C = ${a}^2 + ${b}^2 - 2 \times ${a} \times ${b} \times (${fixed(cosC)})$`,
-              r`$c^2 \approx ${a * a + b * b} ${correction < 0 ? '+' : '-'} ${num(Math.abs(correction), 3)} = ${num(roundTo(viaTable, 3), 3)}$. Now take the square root.`,
-            ],
-            explain: r`$c^2 = ${a}^2 + ${b}^2 - 2 \times ${a} \times ${b} \times (${fixed(cosC)}) \approx ${a * a + b * b} ${correction < 0 ? '+' : '-'} ${num(Math.abs(correction), 3)} = ${num(roundTo(viaTable, 3), 3)}$, so $c \approx ${key.display}$. ${C < 90 ? 'The angle is below 90°, so the side is shorter than Pythagoras would give' : 'The angle is above 90°, so the side is longer than Pythagoras would give'} ($\sqrt{${a * a + b * b}} \approx ${num(pythagoras, 1)}$).`,
-          };
-        }
-        throw new Error('no clean variant found');
+        const [p, q, C, cosC, c] = rng.pick(SQUARES);
+        const [a, b] = rng.bool() ? [p, q] : [q, p];
+        const is = C === 60 ? '=' : r`\approx`;       // cos 60° is exactly 0.5
+        const squares = a * a + b * b;
+        const correction = roundTo(2 * a * b * cosC, 3);
+        const pythagoras = Math.sqrt(squares);
+        const working = `${squares} ${correction < 0 ? '+' : '-'} ${Math.abs(correction)} = ${c * c}`;
+        return {
+          text: r`A triangle has sides $a = ${a}$ and $b = ${b}$, and the angle between them is $C = ${C}^\circ$. You may use $\cos ${C}^\circ ${is} ${cosC}$. **Find the third side $c$.** Round to the nearest whole number.`,
+          figure: triFigure({
+            a, b, C, sides: { a: String(a), b: String(b), c: '?' }, angles: { C: 'deg' },
+            alt: `A triangle drawn to scale. Sides of length ${a} and ${b} meet at the corner C, at an angle of ${C} degrees. The third side is marked with a question mark.`,
+          }),
+          answer: c,
+          display: String(c),
+          tolerance: 0.15,
+          prefix: '$c =$',
+          wrong: wholeSlips([
+            [pythagoras, r`That is $\sqrt{a^2 + b^2}$, which is Pythagoras. It only works when $C$ is 90°. Take away the correction $2ab\cos C$ before the square root.`],
+            [Math.sqrt(squares + correction), C < 90
+              ? r`You added the correction. For an angle below 90°, $c$ must be **shorter** than Pythagoras gives: subtract $2ab\cos C$.`
+              : r`Check the sign. $\cos ${C}^\circ$ is negative, so subtracting $2ab\cos C$ **adds** to $c^2$: the third side must be longer than Pythagoras gives.`],
+            [c * c, r`That is $c^2$. Take the square root to get $c$.`],
+          ]),
+          hints: [
+            r`$c^2 = a^2 + b^2 - 2ab\cos C = ${a}^2 + ${b}^2 - 2 \times ${a} \times ${b} \times (${cosC})$`,
+            r`$c^2 ${is} ${working}$. Now take the square root: which whole number times itself is ${c * c}?`,
+          ],
+          explain: r`$c^2 = ${a}^2 + ${b}^2 - 2 \times ${a} \times ${b} \times (${cosC}) ${is} ${working}$, so $c ${is} ${c}$. ${C < 90 ? 'The angle is below 90°, so the side is shorter than Pythagoras would give' : 'The angle is above 90°, so the side is longer than Pythagoras would give'} ($\sqrt{${squares}} \approx ${num(pythagoras, 1)}$).`,
+        };
       },
     },
     {
@@ -509,44 +528,27 @@ export default {
       keyboard: 'full',
       review: true,
       gen: (rng) => {
-        for (let attempt = 0; attempt < 80; attempt++) {
-          const A = rng.pick([30, 35, 40, 45, 50, 55, 60, 70, 80, 100, 110]);
-          const B = rng.pick([25, 35, 40, 45, 50, 55, 65, 75].filter((v) => v !== A && v + A <= 150));
-          const a = rng.pick([6, 8, 10, 12, 15, 20]);
-          const exact = (a * sind(B)) / sind(A);
-          const sA = tabled(sind(A));
-          const sB = tabled(sind(B));
-          const key = keyFor(exact, [
-            (a * sB) / sA, roundTo(a / sA, 2) * sB, roundTo(a / sA, 1) * sB, roundTo(a * sB, 1) / sA, roundTo(a * sB, 2) / sA, a * roundTo(sB / sA, 3),
-            roundTo(a / sind(A), 1) * sind(B), roundTo(a * sind(B), 1) / sind(A),     // the same two short cuts on a calculator
-          ], 1);
-          const swapped = (a * sind(A)) / sind(B);
-          // the slips (wrong pairing, or half of the calculation left out) must not land on the answer
-          if ([swapped, a / sind(A), a * sind(B), a].some((v) => Math.abs(v - key.answer) < 4 * key.tolerance + 0.1) || key.tolerance > 0.15) continue;
-          // nor may the angles used without their sines, half of the calculation with the wrong angle, or a calculator
-          // left in radian mode (with the minus sign dropped) pass as the answer, rounded or not
-          if ([(a * B) / A, a / sind(B), a * sind(A), Math.abs((a * Math.sin(B)) / Math.sin(A))].some((v) => Math.abs(v - key.answer) <= key.tolerance + 0.05)) continue;
-          // the explanation works with the table values: they have to round to the same answer as the calculator's
-          if (roundTo((a * sB) / sA, 1) !== key.answer) continue;
-          const b = (a * sind(B)) / sind(A);
-          const C = 180 - A - B;
-          return {
-            text: `In triangle ABC, angle $A = ${A}^\\circ$, angle $B = ${B}^\\circ$, and the side facing $A$ is $a = ${a}$.\n\n${trigTable([A, B], ['sin'])}\n\n**Find $b$, the side facing angle $B$.** Round to 1 decimal place.`,
-            figure: triFigure({
-              a, b, C, sides: { a: `a = ${a}`, b: 'b = ?' }, angles: { A: `${A}°`, B: `${B}°` },
-              alt: `Triangle A B C drawn to scale. The angle at A is ${A} degrees and the angle at B is ${B} degrees. The side facing A is ${a} long, and the side facing B is marked with a question mark.`,
-            }),
-            ...key,
-            prefix: '$b =$',
-            wrong: [[roundTo(swapped, 1), r`That pairs each side with the wrong angle. $b$ goes with $\sin B$ and $a$ with $\sin A$: $\dfrac{b}{\sin B} = \dfrac{a}{\sin A}$.`]],
-            hints: [
-              r`You know a matched pair: $a = ${a}$ faces $A = ${A}^\circ$. Write $\dfrac{b}{\sin ${B}^\circ} = \dfrac{${a}}{\sin ${A}^\circ}$.`,
-              r`Multiply both sides by $\sin ${B}^\circ$: $\;b = \dfrac{${a} \times ${fixed(sind(B))}}{${fixed(sind(A))}}$.`,
-            ],
-            explain: r`$\dfrac{b}{\sin ${B}^\circ} = \dfrac{${a}}{\sin ${A}^\circ}$, so $b = \dfrac{${a} \times \sin ${B}^\circ}{\sin ${A}^\circ} \approx \dfrac{${a} \times ${fixed(sind(B))}}{${fixed(sind(A))}} \approx ${key.display}$. ${B > A ? 'Angle $B$ is the bigger angle, so $b$ is the longer side' : 'Angle $B$ is the smaller angle, so $b$ is the shorter side'}.`,
-          };
-        }
-        throw new Error('no clean variant found');
+        const [A, B, a, b] = rng.pick(PAIRS);
+        const sA = tabled(sind(A), 2);
+        const sB = tabled(sind(B), 2);
+        const top = roundTo(a * sB, 2);
+        return {
+          text: `In triangle ABC, angle $A = ${A}^\\circ$, angle $B = ${B}^\\circ$, and the side facing $A$ is $a = ${a}$.\n\n${trigTable([A, B], ['sin'], 2)}\n\n**Find $b$, the side facing angle $B$.** Round to the nearest whole number.`,
+          figure: triFigure({
+            a, b: (a * sind(B)) / sind(A), C: 180 - A - B, sides: { a: `a = ${a}`, b: 'b = ?' }, angles: { A: `${A}°`, B: `${B}°` },
+            alt: `Triangle A B C drawn to scale. The angle at A is ${A} degrees and the angle at B is ${B} degrees. The side facing A is ${a} long, and the side facing B is marked with a question mark.`,
+          }),
+          answer: b,
+          display: String(b),
+          tolerance: 0.15,
+          prefix: '$b =$',
+          wrong: wholeSlips([[(a * sA) / sB, r`That pairs each side with the wrong angle. $b$ goes with $\sin B$ and $a$ with $\sin A$: $\dfrac{b}{\sin B} = \dfrac{a}{\sin A}$.`]]),
+          hints: [
+            r`You know a matched pair: $a = ${a}$ faces $A = ${A}^\circ$. Write $\dfrac{b}{\sin ${B}^\circ} = \dfrac{${a}}{\sin ${A}^\circ}$.`,
+            r`Multiply both sides by $\sin ${B}^\circ$: $\;b \approx \dfrac{${a} \times ${fixed(sB, 2)}}{${fixed(sA, 2)}} = \dfrac{${top}}{${sA}}$. Multiply top and bottom by 10: that is the same as $${tenfold(top, sA)}$.`,
+          ],
+          explain: r`$\dfrac{b}{\sin ${B}^\circ} = \dfrac{${a}}{\sin ${A}^\circ}$, so $b = \dfrac{${a} \times \sin ${B}^\circ}{\sin ${A}^\circ} \approx \dfrac{${a} \times ${fixed(sB, 2)}}{${fixed(sA, 2)}} = ${tenfold(top, sA)} = ${b}$. ${B > A ? 'Angle $B$ is the bigger angle, so $b$ is the longer side' : 'Angle $B$ is the smaller angle, so $b$ is the shorter side'}.`,
+        };
       },
     },
     {
@@ -555,49 +557,34 @@ export default {
       keyboard: 'full',
       stretch: true,
       gen: (rng) => {
-        for (let attempt = 0; attempt < 80; attempt++) {
-          const story = rng.pick(SIGHTINGS);
-          const atA = rng.pick([35, 40, 50, 55, 65, 75]);
-          const atB = rng.pick([30, 45, 60, 70, 80].filter((v) => v !== atA && v + atA <= 140));
-          const far = 180 - atA - atB;
-          if (far === atA || far === atB) continue;      // keep the three angles different, so the table has three rows
-          const d = rng.pick([5, 6, 8, 10, 12]);
-          const exact = (d * sind(atB)) / sind(far);
-          const sB = tabled(sind(atB));
-          const sF = tabled(sind(far));
-          const key = keyFor(exact, [
-            (d * sB) / sF, roundTo(d / sF, 2) * sB, roundTo(d / sF, 1) * sB, roundTo(d * sB, 1) / sF, roundTo(d * sB, 2) / sF, d * roundTo(sB / sF, 3),
-            roundTo(d / sind(far), 1) * sind(atB), roundTo(d * sind(atB), 1) / sind(far),     // the same two short cuts on a calculator
-          ], 1);
-          const fromB = (d * sind(atA)) / sind(far);
-          const wrongPair = (d * sind(atB)) / sind(atA);
-          if ([fromB, wrongPair, d].some((v) => Math.abs(v - key.answer) < 4 * key.tolerance + 0.1) || key.tolerance > 0.15) continue;
-          // half of the calculation (which is nearly right when the far angle is close to 90°), the pair turned
-          // round, or the angles used without their sines: none of these may pass as the answer, rounded or not
-          const others = [d * sind(atB), d / sind(far), d * sind(atB) * sind(far), (d * sind(atA)) / sind(atB), (d * atB) / far];
-          if (others.some((v) => Math.abs(v - key.answer) <= key.tolerance + 0.05)) continue;
-          const b = (d * sind(atB)) / sind(far);
-          return {
-            text: `${story.text(d, atA, atB)}\n\n${trigTable([atA, atB, far].sort((u, v) => u - v), ['sin'])}\n\n**${story.ask}** Round to 1 decimal place.`,
-            figure: triFigure({
-              a: b, b: d, C: atA, names: ['B', story.thing, 'A'], sides: { a: '?', b: `${d} km` }, angles: { C: `${atA}°`, A: `${atB}°` },
-              alt: `A triangle drawn to scale. Its bottom side A B is ${d} kilometres long. The angle at A is ${atA} degrees and the angle at B is ${atB} degrees. The third corner is the ${story.thing}, and the side from A to it is marked with a question mark.`,
-            }),
-            ...key,
-            unit: story.unit,
-            wrong: [
-              [roundTo(fromB, 1), `That is the distance from B. The side from A to the ${story.thing} faces the angle at B, so it goes with sin ${atB}°.`],
-              [roundTo(wrongPair, 1), `The ${d} km baseline faces the angle at the ${story.thing}, not the angle at A. Find that third angle first.`],
-            ],
-            hints: [
-              `Find the third angle first, the one at the ${story.thing}: the three angles add up to 180°.`,
-              r`The angle at the ${story.thing} is ${far}°, and it faces the ${d} km baseline: a matched pair. The side you want faces the ${atB}° angle.`,
-              r`$\dfrac{?}{\sin ${atB}^\circ} = \dfrac{${d}}{\sin ${far}^\circ}$`,
-            ],
-            explain: r`The angle at the ${story.thing} is $180^\circ - ${atA}^\circ - ${atB}^\circ = ${far}^\circ$, and it faces the ${d} km baseline. The side from A faces the ${atB}° angle at B. So the distance is $\dfrac{${d} \times \sin ${atB}^\circ}{\sin ${far}^\circ} \approx \dfrac{${d} \times ${fixed(sind(atB))}}{${fixed(sind(far))}} \approx ${key.display}$ km.`,
-          };
-        }
-        throw new Error('no clean variant found');
+        const story = rng.pick(SIGHTINGS);
+        const [atA, atB, d, distance] = rng.pick(BEARINGS);
+        const far = 180 - atA - atB;
+        const sA = tabled(sind(atA), 2);
+        const sB = tabled(sind(atB), 2);
+        const sF = tabled(sind(far), 2);
+        const top = roundTo(d * sB, 2);
+        return {
+          text: `${story.text(d, atA, atB)}\n\n${trigTable([atA, atB, far].sort((u, v) => u - v), ['sin'], 2)}\n\n**${story.ask}** Round to the nearest whole kilometre.`,
+          figure: triFigure({
+            a: (d * sind(atB)) / sind(far), b: d, C: atA, names: ['B', story.thing, 'A'], sides: { a: '?', b: `${d} km` }, angles: { C: `${atA}°`, A: `${atB}°` },
+            alt: `A triangle drawn to scale. Its bottom side A B is ${d} kilometres long. The angle at A is ${atA} degrees and the angle at B is ${atB} degrees. The third corner is the ${story.thing}, and the side from A to it is marked with a question mark.`,
+          }),
+          answer: distance,
+          display: String(distance),
+          tolerance: 0.15,
+          unit: story.unit,
+          wrong: wholeSlips([
+            [(d * sA) / sF, `That is the distance from B. The side from A to the ${story.thing} faces the angle at B, so it goes with sin ${atB}°.`],
+            [(d * sB) / sA, `The ${d} km baseline faces the angle at the ${story.thing}, not the angle at A. Find that third angle first.`],
+          ]),
+          hints: [
+            `Find the third angle first, the one at the ${story.thing}: the three angles add up to 180°.`,
+            r`The angle at the ${story.thing} is ${far}°, and it faces the ${d} km baseline: a matched pair. The side you want faces the ${atB}° angle.`,
+            r`$\dfrac{?}{\sin ${atB}^\circ} = \dfrac{${d}}{\sin ${far}^\circ}$, so the distance is about $\dfrac{${d} \times ${fixed(sB, 2)}}{${fixed(sF, 2)}} = \dfrac{${top}}{${sF}}$. Multiply top and bottom by 10: that is the same as $${tenfold(top, sF)}$.`,
+          ],
+          explain: r`The angle at the ${story.thing} is $180^\circ - ${atA}^\circ - ${atB}^\circ = ${far}^\circ$, and it faces the ${d} km baseline. The side from A faces the ${atB}° angle at B. So the distance is $\dfrac{${d} \times \sin ${atB}^\circ}{\sin ${far}^\circ} \approx \dfrac{${d} \times ${fixed(sB, 2)}}{${fixed(sF, 2)}} = ${tenfold(top, sF)} = ${distance}$ km.`,
+        };
       },
     },
     {

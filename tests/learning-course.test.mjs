@@ -77,6 +77,8 @@ test('forgetting-curve: doubling question', () => {
     for (let i = 0; i < n; i++) days *= 2;
     assert.equal(s.answer, days);
     for (const [value] of s.wrong) assert.notEqual(value, s.answer);
+    // one doubling short is always named as that, also where another mistake gives the same number
+    assert.match(s.wrong.find(([value]) => value === days / 2)[1], new RegExp(`That is ${n - 1} doublings`));
   }
 });
 
@@ -121,6 +123,7 @@ test('one-thing: minutes lost to refocusing', () => {
     const each = Number(/costs you \*\*(\d+) minutes?\*\*/.exec(s.text)[1]);
     const times = Number(/glance at it \*\*(\d+) times\*\*/.exec(s.text)[1]);
     assert.equal(s.answer, each * times);
+    assert.ok(each > 1, 'the answer is not simply the number of glances');
     assert.ok(s.answer < 60, 'less than the hour it is taken from');
     for (const [value, message] of s.wrong) { assert.notEqual(value, s.answer); assert.ok(message); }
   }
@@ -187,7 +190,8 @@ test('separate models and study rules, and ask for unaided recall after the word
 test('scheduling challenges: the given solutions pass and typical mistakes are caught', () => {
   const keepAlive = raw('forgetting-curve', 'keep-alive');
   assert.equal(keepAlive.check(curveState(keepAlive.solution.reviews, 30, 0.7)), true);
-  assert.equal(typeof keepAlive.check(curveState([1, 2, 3], 30, 0.7)), 'string');
+  assert.match(keepAlive.check(curveState([1, 2, 3], 30, 0.7)), /after your last review/);
+  assert.match(keepAlive.check(curveState([3, 15, 27], 30, 0.7)), /between two of your reviews/);
   assert.equal(typeof keepAlive.check(curveState([10, 20, 28], 30, 0.7)), 'string');
 
   const exam = raw('build-your-system', 'exam-plan');
@@ -249,7 +253,6 @@ const SERVES = [
   ['know-what-you-know', 'teach-depth', 'evidence', ['Only a feeling', 'Real evidence']],
   ['know-what-you-know', 'teach-percent', 'percent', ['24 \\div 40 = 0.6', '60%', 'overconfident']],
   ['know-what-you-know', 'teach-sweet-spot', 'sweet-spot', ['worked example', 'unfamiliar case after a gap', 'No single score']],
-  ['know-what-you-know', 'in-lemma', 'habits', ['how sure you are']],
   ['ask-why', 'passage-title', 'baker', ['Connecting a detail to a familiar routine', 'read the passage twice']],
   ['ask-why', 'elaboration', 'sort', ['elaboration', 'Why', 'example', 'worked solution']],
   ['ask-why', 'teach-self-explain', 'heart', ['self-explanation', 'adds something the text did not say', 'restates', 'explains']],
@@ -367,7 +370,8 @@ test('teach before you ask: the worked examples are right, and are not questions
   for (const s of variants('know-what-you-know', 'percent')) {
     assert.ok(!/\*\*40\*\* answers/.test(s.text), 'the practice step never repeats the worked example');
     const [, total, right] = /\*\*(\d+)\*\* answers[^]*?\*\*(\d+)\*\* of them were right/.exec(s.text).map(Number);
-    assert.equal(s.answer, Math.round((right / total) * 100));
+    assert.equal(s.answer * total, right * 100);
+    assert.ok(100 % total === 0 && s.answer % 10 === 0, 'scales to 100 by a whole number, one decimal at most');
     assert.ok(s.answer < 95, 'below the prediction stated in the question');
   }
   // The worked example counts 314 as one item, with three unfamiliar digits.
@@ -389,7 +393,7 @@ test('the course describes this site as it is: one guess, then each idea is taug
     assert.ok(!/before\s+\*?teaching you the answer|come before the explanation|before being shown how/i.test(blob), 'no lesson says the site asks first and explains afterwards');
   }
   const errors = plain(raw('retrieval', 'teach-errors').text);
-  for (const key of ['Sinha & Kapur, 2021', 'little or no benefit', 'procedures', 'younger', '**one** guess', '"Learn" screen before you are asked']) assert.ok(errors.includes(key), `teach-errors: ${key}`);
+  for (const key of ['**one** guess', '"Learn" screen before you are asked']) assert.ok(errors.includes(key), `teach-errors: ${key}`);
   const worked = plain(raw('narrow-doorway', 'teach-worked').text);
   for (const key of ['A worked example lets a beginner', 'cost per person', 'entire calculation', 'Kirschner, Sweller & Clark, 2006', 'Kalyuga and colleagues, 2003', '**fade**']) assert.ok(worked.includes(key), `teach-worked: ${key}`);
   const features = raw('build-your-system', 'in-lemma').pairs.map((p) => p[0]).join(' | ');

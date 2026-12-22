@@ -427,19 +427,18 @@ export default {
       type: 'info',
       title: 'Back to the starting line',
       text: r`
-        A car moves forward, stops and reverses. **Velocity** includes the
-        direction. We take forward as positive. Moving backwards at 3 m/s
-        gives a velocity of $-3$ m/s and a speed of $3$ m/s.
+        A car moves forward, stops and reverses. **Velocity** is speed with
+        a direction. Forward is positive, so moving backwards at 3 m/s is a
+        velocity of $-3$ m/s.
 
-        Drag the line to 3 s. The triangle above the axis gives
-        $\tfrac12 \times 3 \times 3 = 4.5$ m forward. Continue to 6 s.
-        The triangle below the axis gives 4.5 m backwards. The lower
-        graph slopes down because its slope is the velocity.
+        **Drag the line to 3 s, then on to 6 s.** The triangle above the axis
+        is $\tfrac12 \times 3 \times 3 = 4.5$ m forward. The one below it is
+        4.5 m backwards.
 
         - **Displacement** is the change in position. The signed areas give
-          $4.5 - 4.5 = 0$ m. The car is back at the line.
-        - **Distance travelled** counts both parts of the trip. The car's
-          wheels have covered $4.5 + 4.5 = 9$ m.
+          $4.5 - 4.5 = 0$ m: the car is back at the line.
+        - **Distance travelled** counts both parts of the trip:
+          $4.5 + 4.5 = 9$ m.
       `,
       figure: {
         type: 'area-accumulator', fn: '3 - x', x: [0, 6], y: [-3, 3], xStep: 1, yStep: 1, ay: [0, 5], ayStep: 1, start: 1,

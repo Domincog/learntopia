@@ -180,7 +180,7 @@ export default function create(spec, env) {
       gFixed.appendChild(s('line.axis-line', { x1: dx(v), x2: dx(v), y1: last, y2: last + 5, 'stroke-width': 1.5 }));
       gFixed.appendChild(s('text.tick-label', { x: dx(v), y: last + 19, 'text-anchor': 'middle' }, signed(v)));
     }
-    gFixed.appendChild(s('text.axis-label', { x: (LEFT + X1) / 2, y: last + 37, 'text-anchor': 'middle' }, `${L.treat} average − ${L.control} average${unit ? ` (${L.unit})` : ''}`));
+    gFixed.appendChild(s('text.axis-label', { x: X1, y: last + 37, 'text-anchor': 'end' }, `${L.treat} average − ${L.control} average${unit ? ` (${L.unit})` : ''}`));
     const ex = dx(effect);
     gFixed.appendChild(s('line', { x1: ex, x2: ex, y1: stripTop - 4, y2: last, stroke: 'var(--ink)', 'stroke-width': 2, 'stroke-dasharray': '5 5' }));
     gFixed.appendChild(s('text.fig-label-sm', { x: ex + (ex > X1 - 150 ? -6 : 6), y: stripTop + 4, 'text-anchor': ex > X1 - 150 ? 'end' : 'start' }, `true effect: ${signed(effect) || '0'}`));

@@ -129,7 +129,7 @@ export default function create(spec, env) {
   }
   for (let t = 0; t <= MINUTES; t += 10) {
     svg.appendChild(s('line.grid-line', { x1: sx(t), x2: sx(t), y1: PY0, y2: PY1 }));
-    svg.appendChild(s('text.tick-label', { x: sx(t), y: PY1 + 18, 'text-anchor': 'middle' }, t === MINUTES ? '60 min' : String(t)));
+    svg.appendChild(s('text.tick-label', { x: sx(t), y: PY1 + 18, 'text-anchor': 'middle' }, String(t)));
   }
   svg.appendChild(s('line', { x1: PX0, x2: PX1, y1: sy(SET_POINT), y2: sy(SET_POINT), stroke: 'var(--ink)', 'stroke-width': 2, 'stroke-dasharray': '6 6' }));
   svg.appendChild(s('text.fl-band-label', { x: PX1 - 6, y: sy(BAND[1]) + 14, 'text-anchor': 'end' }, 'healthy range'));

@@ -89,7 +89,7 @@ export default function create(spec, env) {
 
   const fr = frame({ width: W, height: H, compact: env.compact, label: spec.alt || 'Blood glucose after eating' });
   const { svg } = fr;
-  const pl = plane({ x: [0, minutes], y: [4, 9], width: W, height: H, pad: { l: 50, r: 54, t: 22, b: 46 } });
+  const pl = plane({ x: [0, minutes], y: [4, 9], width: W, height: H, pad: { l: 50, r: 54, t: 34, b: 46 } });
 
   // axes: time along the bottom, mmol/L on the left, mg/dL on the right
   for (let v = 4; v <= 9; v++) {
@@ -105,8 +105,8 @@ export default function create(spec, env) {
   svg.appendChild(s('line.axis-line', { x1: pl.left, x2: pl.left, y1: pl.top, y2: pl.bottom }));
   svg.appendChild(s('line.axis-line', { x1: pl.right, x2: pl.right, y1: pl.top, y2: pl.bottom }));
   svg.appendChild(s('text.axis-label', { x: (pl.left + pl.right) / 2, y: H - 8, 'text-anchor': 'middle' }, 'minutes after eating'));
-  svg.appendChild(s('text.axis-label', { x: pl.left - 36, y: pl.top - 8, 'text-anchor': 'start' }, 'mmol/L'));
-  svg.appendChild(s('text.axis-label', { x: pl.right + 40, y: pl.top - 8, 'text-anchor': 'end' }, 'mg/dL'));
+  svg.appendChild(s('text.axis-label', { x: pl.left - 36, y: pl.top - 18, 'text-anchor': 'start' }, 'mmol/L'));
+  svg.appendChild(s('text.axis-label', { x: pl.right + 40, y: pl.top - 18, 'text-anchor': 'end' }, 'mg/dL'));
   svg.appendChild(s('line', { x1: pl.left, x2: pl.right, y1: pl.sy(START), y2: pl.sy(START), stroke: 'var(--ink-3)', 'stroke-width': 2, 'stroke-dasharray': '3 5' }));
   svg.appendChild(s('text.fig-label-sm', { x: pl.right - 6, y: pl.sy(START) + 16, 'text-anchor': 'end' }, 'level before eating'));
   const gCurves = s('g');

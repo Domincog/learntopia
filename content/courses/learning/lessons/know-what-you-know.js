@@ -129,9 +129,9 @@ export default {
         { text: 'The page looks familiar', bucket: 1, why: 'Familiarity comes from seeing something before, not from being able to use it.' },
         { text: 'You have read it three times', bucket: 1 },
         { text: 'The worked example made sense', bucket: 1, why: 'Understanding a solution is easier than finding one.' },
-        { text: 'You highlighted the important parts', bucket: 1 },
+        { text: 'You solved ten problems with the worked example beside you', bucket: 1, why: 'The example could be supplying the method. Try one with it out of sight.' },
       ],
-      explain: 'Evidence means you **did** something with the knowledge while it was out of sight.',
+      explain: 'Evidence means you **did** something with the knowledge while it was out of sight. Ten right answers with the example beside you still leave open what happens without it.',
     },
     {
       id: 'teach-percent',
@@ -167,8 +167,8 @@ export default {
       type: 'numeric',
       review: true,
       gen: (rng) => {
-        const total = rng.pick([10, 20, 25]);
-        const right = Math.round(total * rng.pick([0.6, 0.64, 0.7, 0.72, 0.8]));
+        const total = rng.pick([10, 20, 50]);
+        const right = Math.round(total * rng.pick([0.6, 0.7, 0.8]));
         const pct = Math.round((right / total) * 100);
         return {
           text: `
@@ -180,7 +180,7 @@ export default {
           answer: pct,
           unit: '%',
           wrong: [[100 - pct, 'That is the percentage you got *wrong*.']],
-          hints: [`Divide the number right by the total, then multiply by 100.`],
+          hints: [`Think of it out of 100. ${total} goes into 100 exactly ${100 / total} times, so multiply the number right by ${100 / total}.`],
           explain: r`$${right} \div ${total} = ${right / total}$, and $${right / total} \times 100 = ${pct}$, so ${pct}%. That falls below the predicted 95%. Look at the confident misses and see whether the gap persists on later sets.`,
         };
       },
@@ -230,12 +230,11 @@ export default {
       options: [
         { text: 'Mix similar problems without method labels', correct: true },
         { text: 'Explain the choice before doing the calculation', correct: true },
-        { text: 'Compare confidence with accuracy on new examples', correct: true },
         { text: 'Try a fresh mixed set next week without notes', correct: true },
         { text: 'Read every solution until the steps look familiar', why: 'The steps already look familiar. Lee needs to decide when to use them.' },
         { text: 'Label each problem with its method before testing Lee', why: 'That supplies the very decision Lee needs to make.' },
       ],
-      explain: 'The weakness appears when the method label disappears. A delayed mixed set makes Lee choose again. A record of confident mistakes shows where the choice still needs work.',
+      explain: 'The weakness appears when the method label disappears. A delayed mixed set makes Lee choose again. Explaining each choice shows where it goes wrong.',
     },
     {
       id: 'plan',

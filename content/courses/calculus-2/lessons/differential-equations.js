@@ -253,12 +253,12 @@ export default {
       template: r`
         With $h = 0.25$, each step multiplies $y$ by [[1.25]].
 
-        Four steps take $y$ from 1 to $1.25^4 \approx$ [[2.44]] (to 2 decimals).
+        Four steps take $y$ from 1 to $1.25^4$, which is about [[2|*2.44|5]].
 
         Halve the step and you need [[8]] steps to reach $t = 1$, each multiplying $y$ by 1.125.
       `,
       tolerance: 0.005,
-      hints: [r`$1.25^2 = 1.5625$, and $1.5625^2 \approx 2.4414$.`],
+      hints: [r`Two steps give $1.25 \times 1.25 \approx 1.56$. Two more multiply that by about 1.56 again: more than 2, but well short of 5.`],
       explain: r`
         $1.25^4 \approx 2.44$ is exactly what the generous bank in *Calculus in Pictures* paid on £1
         when it split 100% interest into four quarters. Compound interest **is** Euler's method

@@ -278,10 +278,12 @@ export default {
       keyboard: 'full',
       review: true,
       gen: (rng) => {
-        const a = rng.pick([2, 3, 4, 5]);
-        const r1 = rng.nonzero(-5, 5);
-        let k = rng.nonzero(-9, 9);
-        while (gcd(k, a) !== 1) k = rng.nonzero(-9, 9);
+        let a; let r1; let k;
+        do {
+          a = rng.pick([2, 3, 4, 5]);
+          r1 = rng.nonzero(-5, 5);
+          k = rng.nonzero(-9, 9);
+        } while (gcd(k, a) !== 1 || Math.abs(k + a * r1) > 15 || Math.abs(k - a * r1) > 15);   // |b| and the root of the discriminant stay at most 15
         // (x - r1)(ax - k) = ax² - (k + a·r1)x + k·r1, with the roots r1 and k/a
         const b = -(k + a * r1);
         const c = k * r1;
@@ -415,7 +417,8 @@ export default {
         let a; let b; let c;
         if (kind === 'one') {
           const p = rng.int(1, 3);
-          const q = rng.nonzero(-5, 5);
+          const most = [5, 3, 2][p - 1];
+          const q = rng.nonzero(-most, most);   // keeps |b| at most 12
           [a, b, c] = [p * p, 2 * p * q, q * q];
         } else {
           do {
@@ -450,13 +453,15 @@ export default {
     {
       id: 'balcony',
       type: 'numeric',
+      keyboard: 'full',
       stretch: true,
       gen: (rng) => {
-        const v = rng.pick([5, 10, 15, 20]);
-        const h0 = rng.pick([2, 3, 4, 6, 8]);
+        // pairs for which the discriminant is a perfect square
+        const [v, h0] = rng.pick([[2, 7], [3, 8], [4, 9], [5, 10], [7, 6], [8, 4], [10, 15], [15, 20]]);
         const D = v * v + 20 * h0;
-        const t = (v + Math.sqrt(D)) / 10;
-        const other = (v - Math.sqrt(D)) / 10;
+        const root = Math.round(Math.sqrt(D));
+        const t = (v + root) / 10;
+        const other = (v - root) / 10;
         return {
           title: 'A throw from a balcony',
           text: r`
@@ -464,7 +469,7 @@ export default {
 
             $$ h = ${quadratic(-5, v, h0, 't')} $$
 
-            **After how many seconds does it hit the ground?** Give the time to one decimal place.
+            **After how many seconds does it hit the ground?**
           `,
           answer: t,
           tolerance: 0.05,
@@ -477,14 +482,14 @@ export default {
           hints: [
             r`On the ground $h = 0$. That is a quadratic equation in $t$, with $a = -5$, $b = ${v}$ and $c = ${h0}$.`,
             r`$b^2 - 4ac = ${v * v} + ${20 * h0} = ${D}$, so $t = \dfrac{-${v} \pm \sqrt{${D}}}{-10}$.`,
-            `No calculator to hand? You can type the calculation itself as your answer: (${v} + sqrt(${D}))/10`,
+            r`$\sqrt{${D}} = ${root}$, so $t = \dfrac{-${v} \pm ${root}}{-10}$. Work out both, and keep the one that is not negative.`,
           ],
           explain: r`
             Set $h = 0$ and use the formula with $a = -5$, $b = ${v}$, $c = ${h0}$:
 
-            $$ t = \frac{-${v} \pm \sqrt{${D}}}{-10} $$
+            $$ t = \frac{-${v} \pm \sqrt{${D}}}{-10} = \frac{-${v} \pm ${root}}{-10} $$
 
-            The two solutions are $t \approx ${num(other, 2)}$ and $t \approx ${num(t, 2)}$. A negative time lies before the throw, so the ball lands after about **${num(t, 1)} seconds**.
+            The two solutions are $t = ${num(other, 1)}$ and $t = ${num(t, 1)}$. A negative time lies before the throw, so the ball lands after **${num(t, 1)} seconds**.
           `,
         };
       },

@@ -144,7 +144,7 @@ export default {
       type: 'choice',
       review: true,
       gen: (rng) => {
-        const subject = rng.pick(['Italian', 'the guitar', 'statistics', 'to write code', 'human anatomy']);
+        const subject = rng.pick(['Italian', 'guitar practice', 'statistics', 'learning to code', 'human anatomy']);
         const [total, daily] = rng.pick([['three hours', 30], ['two hours', 20], ['four hours', 40]]);
         return {
           text: `You have **${total} a week** for ${subject}. You can follow along, but a day later you struggle to get started from memory. Which plan gives you several chances to spot and correct that problem?`,

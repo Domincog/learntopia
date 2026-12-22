@@ -180,16 +180,15 @@ export default {
         - $x^2$ becomes $2x^1$, which is $2x$
         - $x$ is $x^1$, so it becomes $1x^0 = 1$ (a power of 0 counts as 1): the line $y = x$ has slope 1
 
-        You found this rule by spotting a pattern, and a pattern is not a
-        proof. But the shrinking-gap argument that explained $2x$ can be
-        carried out for every whole-number power, and it always gives this rule.
+        A pattern is not a proof. But the shrinking-gap argument that
+        explained $2x$ works for every whole-number power, and it always
+        gives this rule.
 
         :::note Two ways to write a derivative
-        $f'(x)$ is read "f prime of x". You will also meet $\dfrac{dy}{dx}$,
-        read "dee y by dee x". It is a reminder of where a derivative comes
-        from: a small change in $y$, divided by the small change in $x$ that
-        caused it, as that change shrinks toward nothing. If $y = x^3$, then
-        $\dfrac{dy}{dx} = 3x^2$.
+        You will also meet $\dfrac{dy}{dx}$, read "dee y by dee x". It means
+        the same as $f'(x)$: a small change in $y$, divided by the small change
+        in $x$ that caused it, as that change shrinks toward nothing. If
+        $y = x^3$, then $\dfrac{dy}{dx} = 3x^2$.
         :::
       `,
     },

@@ -171,6 +171,27 @@ test('link, export, import and automatic sync solve different problems', () => {
   assert.equal(seen.size, 4);
 });
 
+test('help that keeps an answer is separated from starting over', () => {
+  const step = raw('how-learning-works-here', 'check-lessons');
+  const right = step.options.filter((o) => o.correct).map((o) => o.text);
+  const wrong = step.options.filter((o) => !o.correct);
+  assert.equal(right.length, 3);
+  for (const help of [/Look back/, /hint/i, /speaker/]) assert.ok(right.some((t) => help.test(t)), `${help} keeps the answer`);
+  assert.equal(wrong.length, 1);
+  assert.match(wrong[0].text, /Start the lesson over/);
+  assert.match(wrong[0].why, /clears your answer/);
+});
+
+test('a second device needs the Dropbox account the first one uses', () => {
+  const step = raw('habits-progress-and-saving', 'order-dropbox');
+  assert.equal(step.type, 'choice');
+  assert.ok(raw('habits-progress-and-saving', 'teach-dropbox').text.includes('same Dropbox account'), 'taught before it is asked');
+  const right = step.options.filter((o) => o.correct);
+  assert.equal(right.length, 1);
+  assert.match(right[0].text, /same Dropbox account/);
+  for (const o of step.options.filter((x) => !x.correct)) assert.ok(o.why?.length > 15);
+});
+
 test('tour details match the real app (pronunciation demo word and Dropbox folder name)', () => {
   const teachLessons = raw('how-learning-works-here', 'teach-lessons');
   assert.ok(teachLessons.text.includes('alveoli'));

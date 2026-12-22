@@ -389,10 +389,14 @@ export default {
         let n = 0;
         while (2 ** n <= need) n++;
         const before = 2 ** (n - 1) / 10;         // the thickness, in mm, one fold earlier
+        const tens = Math.floor(n / 10) * 10;     // the folds the shortcut covers, and the round factor they give
+        const reached = 1000 ** (tens / 10);
         return {
           title: 'Back to the paper',
           text: `
             A sheet of paper is 0.1 mm thick, and every fold doubles the thickness of the stack.
+
+            A shortcut: every ten folds multiply the thickness by 1,024, a little more than **1,000**.
 
             **What is the smallest number of folds that makes the stack thicker than ${words}** (${commas(mm)} mm)?
           `,
@@ -404,7 +408,7 @@ export default {
           ],
           hints: [
             r`You need $0.1 \times 2^n$ to be more than ${commas(mm)}, so $2^n$ must be more than ${commas(need)}.`,
-            r`$2^{10} = 1{,}024$. Keep doubling from there and count.`,
+            `${tens} folds multiply the thickness by a little more than ${commas(reached)}. ${tens === n ? 'Is that enough already?' : 'Keep doubling from there and count the extra folds.'}`,
           ],
           explain: r`
             $2^n$ has to pass ${commas(need)}. Now $2^{${n - 1}} = ${texCommas(2 ** (n - 1))}$ is too small and $2^{${n}} = ${texCommas(2 ** n)}$ is enough, so it takes **${n} folds**.

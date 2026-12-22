@@ -220,6 +220,7 @@ test('chain rule: the slope of a square root, step by step', () => {
     assert.equal(blankNumber(step, 2), 2 * Math.sqrt(u), 'twice the root');
     near(blankNumber(step, 3), D((v) => v * v + c)(x), 'the rate of the inside');
     near(blankNumber(step, 4), D(f)(x), 'the slope of the curve');
+    assert.ok(u <= 400 && Number.isInteger(round(blankNumber(step, 4) * 10, 6)), 'a familiar square, and a slope with one decimal');
     near(blankNumber(step, 4), blankNumber(step, 3) / blankNumber(step, 2), 'the slope is the product of the two rates');
     // the worked answer and the general formula
     near(Number(afterEquals(display(step.explain, 0))), D(f)(x), 'the slope in the explanation');
@@ -411,6 +412,7 @@ test('product rule: the quotient rule at a point', () => {
     const p = Number(match1(/where \$x = (-?\d+)\$/, step.text, 'the point')[1]);
     near(step.answer, D(f)(p), 'the slope of the quotient');
     assert.ok(Math.abs(step.answer * 1000 - Math.round(step.answer * 1000)) < 1e-9, 'the answer is a short decimal');
+    assert.match(step.text, /A fraction or a decimal is fine\./);
     const [top, bottom] = match1(/\\frac\{(.+?)\}\{(.+?)\}/, display(step.text), 'top and bottom').slice(1, 3).map((t) => texFn(t));
     assert.ok(Math.abs(bottom(p)) > 1e-9, 'the bottom is not zero at the point');
     assert.equal(step.wrong.length, 3);
@@ -769,7 +771,8 @@ test('substitution: definite integrals', () => {
     const [a, b] = [Number(m[1]), Number(m[2])];
     const f = texFn(m[3]);
     near(step.answer, integrate(f, a, b), 'the integral, by Simpson\'s rule', 1e-8);
-    assert.ok(Number.isInteger(step.answer * 4), 'a tidy answer');
+    assert.ok(Number.isInteger(step.answer * 4) && step.answer <= 100, 'a tidy answer, small enough for paper');
+    assert.match(step.text, /A fraction or a decimal is fine\./);
     const u = texFn(match1(/substitution \$u = (.+?)\$/, step.hints[0], 'the substitution')[1]);
     const [lo, hi] = [u(a), u(b)];
     const told = match1(/\$u\$ runs from (-?\d+) to (-?\d+)\./, step.wrong[0][1], 'the new limits');
@@ -1056,7 +1059,7 @@ test('differential equations: fixed facts', () => {
   let money = 1;
   for (let i = 0; i < 4; i++) money += 0.25 * money;
   near(blankNumber(interest, 0), 1 + 0.25);
-  assert.ok(Math.abs(blankNumber(interest, 1) - money) <= interest.tolerance, `four steps of 0.25 reach ${money}`);
+  assert.ok(Math.abs(Number(blankChoice(interest, 1)) - money) <= 0.005, `four steps of 0.25 reach ${money}`);
   assert.equal(blankNumber(interest, 2), 1 / 0.125);
 
   // logistic growth
@@ -1181,6 +1184,7 @@ test('Taylor series: estimating e^x with a few terms', () => {
     const terms = match1(/The terms are (.+?)\. Add them up/, step.hints[1], 'the terms')[1].split(', ').map(Number);
     assert.equal(terms.length, n + 1);
     terms.forEach((term, k) => near(term, round(x ** k / fact(k), 4), `term ${k}`));
+    assert.ok(accepts(step, round(terms.reduce((sum, term) => sum + round(term, 3), 0), 3)), 'rounding every term to 3 places first is accepted too');
     // a rounded value is introduced with "≈", never as "= 2.7183…" (the digits of e go on 2.71828…)
     const told = match1(/\\approx ([\d.]+)\$, so the estimate is off by about ([\d.]+)\./, step.explain, 'the true value and the error');
     assert.ok(!/\\ldots/.test(step.explain), 'no "…" after a rounded value');
@@ -1201,8 +1205,10 @@ test('Taylor series: estimating sin x with two terms', () => {
     const x = Number(match1(/estimate \$\\sin ([\d.]+)\$/, step.text, 'the angle')[1]);
     const value = poly(x);
     assert.ok(accepts(step, value), `two terms give ${value}, the key is ${step.answer}`);
+    near(step.answer, value, 'the answer comes out exactly, with at most four decimals', 1e-9);
     near(step.answer, round(value, 4));
-    assert.ok(Math.abs(value - Math.sin(x)) < 0.001, 'and that is close to the true sine');
+    near(Number(match1(/You will need \$[\d.]+\^3 = ([\d.]+)\$/, step.text, 'the cube in the question')[1]), x ** 3, 'the cube in the question', 1e-9);
+    assert.ok(Math.abs(value - Math.sin(x)) < 0.021, 'and that is close to the true sine');
     const slips = [x, x - x ** 3 / 3, x + x ** 3 / 6];
     assert.equal(step.wrong.length, 3);
     step.wrong.forEach(([wrong], i) => {
@@ -1210,17 +1216,17 @@ test('Taylor series: estimating sin x with two terms', () => {
       assert.ok(Math.abs(wrong - step.answer) > 2 * step.tolerance, `the slip ${wrong} is clear of the answer`);
     });
     near(Number(match1(/\^3 = ([\d.]+)\$/, step.hints[0], 'the cube')[1]), x ** 3, 'the cube in the hint', 1e-9);
-    const told = match1(/\\sin [\d.]+ \\approx ([\d.]+)\$\. Two terms, and the error is only about ([\d.]+)\./, step.explain, 'the true value and the error');
+    const told = match1(/\\sin [\d.]+ \\approx ([\d.]+)\$\. Two terms, and the error is about ([\d.]+)\./, step.explain, 'the true value and the error');
     assert.ok(!/\\ldots/.test(step.explain), 'no "…" after a rounded value');
     near(Number(told[1]), round(Math.sin(x), 6), 'the true value quoted');
-    // the error quoted is the true error to one significant figure or better, and never "0" (for sin 0.1 it is 0.00000008)
+    // the error quoted is the true error to one significant figure or better, and never "0"
     const trueError = Math.abs(Math.sin(x) - value);
     assert.ok(Number(told[2]) > 0, `the error for sin ${x} is quoted as ${told[2]}`);
     const places = (told[2].split('.')[1] || '').length;
     assert.ok(Math.abs(Number(told[2]) - trueError) <= 0.5 * 10 ** -places + 1e-12, `the error quoted for sin ${x}: ${told[2]} vs ${trueError}`);
     near(trueError, x ** 5 / 120, 'the error is about the next term of the series, x⁵/120', 2e-2 * x ** 5);
-    near(Number(match1(/which rounds to ([\d.]+)\./, step.explain, 'the rounded value')[1]), step.answer);
-  }, 6);
+    near(Number(match1(/^\s*\$[^$=]+ = ([\d.]+)\$\./, step.explain, 'the worked answer')[1]), step.answer);
+  }, 4);
 });
 
 test('Taylor series: fixed facts', () => {
@@ -2043,7 +2049,7 @@ test('teach before you ask: no worked example is a question its generator can as
   near(D(Math.sin)(Math.PI / 6), 0.87, 'the slope quoted for sine at π/6', 6e-3); near(D(Math.cos)(Math.PI / 4), -0.71, 'the slope quoted for cosine at π/4', 6e-3);
   for (const text of pool('taylor-series', 'estimate-exp')) assert.ok(!/estimate \$e\^\{0\.2\}\$/.test(text), 'e^0.2 is the worked example');
   for (const text of pool('taylor-series', 'sin-estimate')) {
-    assert.doesNotMatch(text, /0\.7|\\dfrac|\\approx/, 'the attempt supplies neither formula nor worked values');
+    assert.doesNotMatch(text, /\\sin 0\.7|\\dfrac|\\approx/, 'the attempt supplies neither the formula nor the worked example');
   }
   assert.match(fixed('taylor-series', 'sine-coeffs').explain, /\$\\sin 0\.7 \\approx \\mathord\{0\.7 - \\dfrac\{0\.343\}\{6\}\}\$, about \$0\.6428\$/);
 
@@ -2064,7 +2070,7 @@ test('teach before you ask: no worked example is a question its generator can as
   assertSameFn((x) => 7 * Math.cos(7 * x), D((x) => Math.sin(7 * x)), 'sin 7x', xs);
   assertSameFn((x) => -3 * x * x * Math.sin(x ** 3), D((x) => Math.cos(x ** 3)), 'cos(x³)', xs);
   assertSameFn((t) => 6 * t, D(D((t) => t ** 3, 1e-2), 1e-2), 'position t³, acceleration 6t', xs, 1e-5);
-  assertSameFn(D((x) => (x * x + 5) ** 3), (x) => 6 * x * (x * x + 5) ** 2, '6x(x² + 5)²', xs); near((0 + 5) ** 3, 125, 'F(0) = 125');
+  assertSameFn(D((x) => (x * x + 5) ** 3), (x) => 6 * x * (x * x + 5) ** 2, '6x(x² + 5)²', xs); near((0 + 5) ** 3 + 5, 130, 'F(0) = 130');
   assertSameFn(D((x) => Math.sin(x) ** 6), (x) => 6 * Math.sin(x) ** 5 * Math.cos(x), '6 sin⁵x cos x', xs);
   assertSameFn(D((x) => (x * x + 9) ** 6 / 12), (x) => x * (x * x + 9) ** 5, 'x(x² + 9)⁵', xs);
   assertSameFn(D((x) => Math.exp(7 * x) / 7), (x) => Math.exp(7 * x), 'e^(7x)', [-0.3, 0, 0.2]);

@@ -72,7 +72,7 @@ const EXACT = {
 const EXACT_OF = { sin: { 30: 'half', 45: 'root2', 60: 'root3' }, cos: { 30: 'root3', 45: 'root2', 60: 'half' } };
 
 /** [smaller leg, larger leg, hypotenuse] */
-const TRIPLES = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29]];
+const TRIPLES = [[3, 4, 5], [5, 12, 13], [8, 15, 17]];
 
 export default {
   id: 'unit-circle',
@@ -273,11 +273,11 @@ export default {
       template: r`
         By Pythagoras, diagonal² $= 1^2 + 1^2 =$ [[2]]
 
-        So the diagonal is $\sqrt{2} \approx 1.414$, and to 3 decimals
+        So the diagonal is $\sqrt{2} \approx 1.414$. Opposite ÷ hypotenuse then gives
 
-        $\sin 45^\circ = 1 \div 1.414 \approx$ [[0.707]]
+        $\sin 45^\circ \approx$ [[*1 ÷ 1.414|1.414 ÷ 1|1 ÷ 2]], which is 0.707 to 3 decimals.
       `,
-      tolerance: 0.001,
+      hints: ['The hypotenuse is the diagonal. The side opposite the 45° angle is a side of the square.'],
       explain: r`
         $\sin 45^\circ = \dfrac{1}{\sqrt{2}} \approx 0.707$. The two shorter sides are equal, so
         $\cos 45^\circ$ is the same number.

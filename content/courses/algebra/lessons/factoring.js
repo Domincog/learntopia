@@ -200,7 +200,7 @@ export default {
         const pairs = factorPairs(product).map(([p, q]) => `$${p} \\times ${q}$`).join(', ');
         return {
           text: r`**Factor** $\;${quad(sum, product)}$. Put the smaller number first.`,
-          template: r`$${quad(sum, product)} = (x\,+$ [[${a}]] $)(x\,+$ [[${b}]] $)$`,
+          template: r`$(x\,+$ [[${a}]] $)(x\,+$ [[${b}]] $)$`,
           hints: [
             `Start with the product. Which pairs of whole numbers multiply to ${product}?`,
             `The pairs are ${pairs}. Which pair adds up to ${sum}?`,

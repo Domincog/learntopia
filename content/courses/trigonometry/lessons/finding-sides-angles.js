@@ -1,6 +1,6 @@
 // Trigonometry: Circles & Waves · Lesson 2 · Heights You Cannot Climb
 import { r, num } from '../../../kit.js';
-import { TRIG, fixed, tabled, roundTo, trigTable, keyFor } from '../helpers.js';
+import { TRIG, fixed, tabled, roundTo, trigTable, keyFor, tenfold, wholeSlips } from '../helpers.js';
 
 const R2D = 180 / Math.PI;
 const RATIO_OF = { 'hyp>opp': 'sin', 'hyp>adj': 'cos', 'adj>opp': 'tan', 'opp>hyp': 'sin', 'adj>hyp': 'cos', 'opp>adj': 'tan' };
@@ -41,41 +41,38 @@ const MULTIPLY = [
     alt: (L, a) => `A kite string ${L} metres long rising at ${a} degrees from the ground. The height of the kite is marked with a question mark.`,
   },
   {
-    known: 'adj', want: 'opp', scene: 'tower', sizes: [20, 25, 30, 40, 50], angles: [25, 32, 38, 52, 58],
+    known: 'adj', want: 'opp', scene: 'tower', sizes: [20, 30, 40, 50, 60], angles: [25, 32, 38, 52, 58],
     text: (d, a) => `A surveyor sets an instrument on the ground **${d} m** from a tower. It has to be tilted up by **${a}°** to point at the top of the tower.`,
     ask: 'How tall is the tower?',
     alt: (d, a) => `A tower seen from a point on the ground ${d} metres away. The line of sight to its top rises at ${a} degrees. The height of the tower is marked with a question mark.`,
   },
   {
-    known: 'adj', want: 'opp', scene: 'tree', sizes: [6, 8, 10, 12, 15], angles: [28, 35, 42, 50, 56],
+    known: 'adj', want: 'opp', scene: 'tree', sizes: [5, 6, 8, 10, 20], angles: [28, 35, 42, 50, 56],
     text: (d, a) => `A tree casts a shadow **${d} m** long on level ground. The sun is **${a}°** above the horizon, so the sunlight over the treetop meets the ground at ${a}°.`,
     ask: 'How tall is the tree?',
     alt: (d, a) => `A tree and its shadow, ${d} metres long. A ray of sunlight passes the treetop and meets the ground at the tip of the shadow, at ${a} degrees. The height of the tree is marked with a question mark.`,
   },
 ];
 
-/** Stories in which the unknown side is underneath (divide). */
+/**
+ * Stories in which the unknown side is underneath (divide). Each case is [size, angle]: the ratio of the angle is
+ * very nearly a whole number of tenths (sin 37° = 0.602), and the size divided by it is a whole number.
+ */
 const DIVIDE = [
   {
-    known: 'opp', want: 'hyp', scene: 'pole', sizes: [12, 15, 18, 20, 24, 30], angles: [50, 55, 60, 65, 70],
+    known: 'opp', want: 'hyp', scene: 'pole', cases: [[12, 30], [15, 30], [20, 30], [12, 37], [15, 37], [18, 37], [24, 37], [12, 53], [16, 53], [20, 53], [24, 53], [18, 64], [27, 64]],
     text: (h, a) => `A straight wire runs from the top of a mast **${h} m** tall to the ground, and meets the ground at **${a}°**.`,
     ask: 'How long is the wire?',
     alt: (h, a) => `A mast ${h} metres tall with a wire from its top to the ground. The wire meets the ground at ${a} degrees, and its length is marked with a question mark.`,
   },
   {
-    known: 'opp', want: 'hyp', scene: 'wall', sizes: [3, 4, 5, 6], angles: [65, 70, 75],
-    text: (h, a) => `A ladder has to reach a window ledge **${h} m** above the ground, and it should stand at **${a}°** to the ground.`,
-    ask: 'How long must the ladder be?',
-    alt: (h, a) => `A ladder leaning against a wall at ${a} degrees to the ground, reaching a point ${h} metres up. The length of the ladder is marked with a question mark.`,
-  },
-  {
-    known: 'opp', want: 'adj', scene: 'tower', sizes: [30, 40, 50, 60], angles: [20, 25, 30, 35, 40],
+    known: 'opp', want: 'adj', scene: 'tower', cases: [[30, 31], [36, 31], [42, 31], [48, 31], [28, 35], [35, 35], [42, 35], [56, 35], [36, 42], [45, 42], [54, 42]],
     text: (h, a) => `From a small boat, the top of a lighthouse **${h} m** tall is seen **${a}°** above the horizontal.`,
     ask: 'How far is the boat from the foot of the lighthouse?',
     alt: (h, a) => `A lighthouse ${h} metres tall, seen from a boat at sea level. The line of sight to its top rises at ${a} degrees. The distance from the boat to the lighthouse is marked with a question mark.`,
   },
   {
-    known: 'adj', want: 'hyp', scene: 'wall', sizes: [1.5, 2, 2.5, 3], angles: [65, 70, 75],
+    known: 'adj', want: 'hyp', scene: 'wall', cases: [[2, 60], [2.5, 60], [3, 60], [4, 60]],
     text: (d, a) => `The foot of a ladder is **${num(d)} m** from a wall. The ladder leans against the wall at **${a}°** to the ground.`,
     ask: 'How long is the ladder?',
     alt: (d, a) => `A ladder leaning against a wall at ${a} degrees to the ground, with its foot ${num(d)} metres from the wall. The length of the ladder is marked with a question mark.`,
@@ -85,28 +82,28 @@ const DIVIDE = [
 /** Two known sides whose angle comes out within 0.2° of a whole number. [top of the fraction, bottom]. */
 const ANGLE_STORIES = [
   {
-    fn: 'sin', pairs: [[4, 5], [7, 8], [7, 9], [9, 10], [6, 7], [3.5, 4]], scene: 'wall',
+    fn: 'sin', pairs: [[4, 5], [7, 8], [9, 10], [3.5, 4]], scene: 'wall',
     text: (a, b) => `A ladder **${num(b)} m** long leans against a wall and reaches **${num(a)} m** up it.`,
     ask: 'What angle does the ladder make with the ground?',
     sides: (a, b) => ({ opp: `${num(a)} m`, adj: '', hyp: `${num(b)} m` }),
     top: 'height reached', bottom: 'length of the ladder',
   },
   {
-    fn: 'sin', pairs: [[15, 40], [20, 30], [30, 50], [35, 40], [40, 50], [40, 70], [45, 70], [35, 80]], scene: null,
+    fn: 'sin', pairs: [[15, 40], [20, 30], [30, 50], [35, 40], [40, 50], [35, 80]], scene: null,
     text: (a, b) => `A kite is **${a} m** above the ground, at the end of a straight string **${b} m** long.`,
     ask: 'What angle does the string make with the ground?',
     sides: (a, b) => ({ opp: `${a} m`, adj: '', hyp: `${b} m` }),
     top: 'height', bottom: 'length of the string',
   },
   {
-    fn: 'cos', pairs: [[1.5, 4], [2.5, 7], [3, 5], [3, 8], [3.5, 8], [3.5, 9], [4, 7], [2, 4]], scene: 'wall',
+    fn: 'cos', pairs: [[1.5, 4], [3, 5], [3, 8], [3.5, 8], [2, 4]], scene: 'wall',
     text: (a, b) => `A ladder **${num(b)} m** long leans against a wall. Its foot is **${num(a)} m** from the wall.`,
     ask: 'What angle does the ladder make with the ground?',
     sides: (a, b) => ({ opp: '', adj: `${num(a)} m`, hyp: `${num(b)} m` }),
     top: 'distance from the wall', bottom: 'length of the ladder',
   },
   {
-    fn: 'tan', pairs: [[3, 4], [3, 5], [5, 6], [5, 8], [5, 9], [7, 10], [4, 9], [2, 5], [7, 9], [9, 10], [8, 11], [4, 11]], scene: null,
+    fn: 'tan', pairs: [[3, 4], [3, 5], [5, 6], [5, 8], [7, 10], [2, 5], [9, 10]], scene: null,
     text: (a, b) => `One side of a roof rises **${a} m** over a horizontal distance of **${b} m**.`,
     ask: 'What angle does the roof make with the horizontal?',
     sides: (a, b) => ({ opp: `${a} m`, adj: `${b} m`, hyp: '' }),
@@ -115,29 +112,35 @@ const ANGLE_STORIES = [
 ];
 
 const INV = { sin: Math.asin, cos: Math.acos, tan: Math.atan };
-const row = (angle) => trigTable([angle]);
+const row = (angle, places = 3) => trigTable([angle], ['sin', 'cos', 'tan'], places);
 
-/** A "find the side" question, for either list of stories. */
+/**
+ * A "find the side" question, for either list of stories. Multiplying uses the table to 3 decimals and asks for
+ * 1 decimal place; dividing uses 2 decimals and comes out whole.
+ */
 function sideQuestion(rng, stories, divide) {
+  const places = divide ? 2 : 3;
   for (let attempt = 0; attempt < 60; attempt++) {
     const story = rng.pick(stories);
-    const size = rng.pick(story.sizes);
-    const angle = rng.pick(story.angles);
+    const [size, angle] = divide ? rng.pick(story.cases) : [rng.pick(story.sizes), rng.pick(story.angles)];
     const fn = RATIO_OF[`${story.known}>${story.want}`];
     const value = TRIG[fn](angle);
     const exact = divide ? size / value : size * value;
-    const viaTable = divide ? size / tabled(value) : size * tabled(value);
-    const key = keyFor(exact, [viaTable, divide ? size / tabled(value, 4) : size * tabled(value, 4)], 1);
+    const viaTable = divide ? size / tabled(value, places) : size * tabled(value);
+    const whole = roundTo(viaTable, 0);
+    const key = divide
+      ? { answer: whole, tolerance: roundTo(Math.abs(exact - whole) + 0.05, 2), display: String(whole) }     // wide enough for a calculator's value
+      : keyFor(exact, [viaTable, size * tabled(value, 4)], 1);
     // the explanation works with the table value: it has to round to the same answer as the calculator's
-    if (roundTo(viaTable, 1) !== key.answer) continue;
+    if (!divide && roundTo(viaTable, 1) !== key.answer) continue;
     // what the common slips give: the wrong operation, or one of the other two ratios
-    const slips = [[divide ? size * value : size / value, divide
-      ? `That multiplies ${num(size)} by ${fixed(value)}. Here the unknown is underneath the fraction bar: divide ${num(size)} by ${fixed(value)} instead.`
+    const slips = [[divide ? size * tabled(value, places) : size / value, divide
+      ? `That multiplies ${num(size)} by ${fixed(value, places)}. Here the unknown is underneath the fraction bar: divide ${num(size)} by ${fixed(value, places)} instead.`
       : `That divides ${num(size)} by ${fixed(value)}. Here the unknown is on top of the fraction: multiply.`]];
     const others = [];
     for (const other of ['sin', 'cos', 'tan']) {
       if (other === fn) continue;
-      const v = TRIG[other](angle);
+      const v = divide ? tabled(TRIG[other](angle), places) : TRIG[other](angle);
       slips.push([divide ? size / v : size * v, `That uses the ${WORD[other]}, which is ${FN_SIDES[other]}. You know the ${SIDE[story.known]} and want the ${SIDE[story.want]}: which ratio is made of those two?`]);
       others.push(divide ? size * v : size / v);     // the wrong ratio and the wrong operation at once
     }
@@ -145,19 +148,20 @@ function sideQuestion(rng, stories, divide) {
     if ([...slips.map(([v]) => v), ...others].some((v) => Math.abs(v - key.answer) < 4 * key.tolerance + 0.1)) continue;
     const top = divide ? num(size) : '?';
     const bottom = divide ? '?' : num(size);
+    const byHand = divide ? tenfold(size, tabled(value, places)) : '';
     const setUp = `The ${SIDE[story.known]} is known and the ${SIDE[story.want]} is wanted, so use the ${WORD[fn]}`;
     return {
-      text: `${story.text(size, angle)}\n\n${row(angle)}\n\n**${story.ask}** Round to 1 decimal place.`,
+      text: `${story.text(size, angle)}\n\n${row(angle, places)}\n\n**${story.ask}** ${divide ? 'Round to the nearest metre.' : 'Round to 1 decimal place.'}`,
       figure: sketch({ angle, known: story.known, want: story.want, size, scene: story.scene, alt: story.alt(size, angle) }),
       ...key,
       unit: 'm',
-      wrong: slips.map(([v, why]) => [roundTo(v, 1), why]),
+      wrong: divide ? wholeSlips(slips) : slips.map(([v, why]) => [roundTo(v, 1), why]),
       hints: [
         `Seen from the ${angle}° angle, the ${num(size)} m is the ${SIDE[story.known]} and the unknown is the ${SIDE[story.want]}. Which ratio uses exactly those two?`,
-        r`$${TEX[fn]} ${angle}^\circ = \dfrac{${top}}{${bottom}}$, and $${TEX[fn]} ${angle}^\circ \approx ${fixed(value)}$.`,
+        r`$${TEX[fn]} ${angle}^\circ = \dfrac{${top}}{${bottom}}$, and $${TEX[fn]} ${angle}^\circ \approx ${fixed(value, places)}$.${divide ? r` Multiply top and bottom by 10: $\dfrac{${num(size)}}{${fixed(value, places)}}$ is the same as $${byHand}$.` : ''}`,
       ],
       explain: divide
-        ? r`${setUp}: $${TEX[fn]} ${angle}^\circ = \dfrac{${top}}{${bottom}}$. Multiply both sides by the unknown, then divide by $${TEX[fn]} ${angle}^\circ$: $\;? = \dfrac{${num(size)}}{${fixed(value)}} \approx ${key.display}$ m.`
+        ? r`${setUp}: $${TEX[fn]} ${angle}^\circ = \dfrac{${top}}{${bottom}}$. Multiply both sides by the unknown, then divide by $${TEX[fn]} ${angle}^\circ$: $\;? \approx \dfrac{${num(size)}}{${fixed(value, places)}}$, which is the same as $${byHand} = ${key.display}$ m.`
         : r`${setUp}: $${TEX[fn]} ${angle}^\circ = \dfrac{${top}}{${bottom}}$. Multiply both sides by ${num(size)}: $\;? = ${num(size)} \times ${fixed(value)} \approx ${key.display}$ m.`,
     };
   }
@@ -219,21 +223,21 @@ export default {
       type: 'choice',
       title: 'Which ratio?',
       text: `
-        Seen from the 40° angle, the 20 m along the ground is the [adjacent]{.blue} side: you **know** it.
-        The height is the [opposite]{.orange} side: you **want** it.
-        The [hypotenuse]{.violet} is neither known nor wanted.
+        You **know** the 20 m along the ground. You **want** the height of the tree.
+        The sloping line of sight is neither known nor wanted.
 
-        **Which ratio is made of exactly the two sides you care about?**
+        Name those two sides as seen from the 40° angle. **Which ratio is made of exactly the two sides you care about?**
       `,
-      figure: { ...TREE, text: { adj: 'adjacent: 20 m', opp: 'opposite: ?', hyp: 'hypotenuse' } },
+      figure: { ...TREE, plain: true, text: { adj: '20 m', opp: '?', hyp: '' } },
       options: [
         { text: r`$\tan 40^\circ = \dfrac{\text{opposite}}{\text{adjacent}}$`, correct: true },
         { text: r`$\sin 40^\circ = \dfrac{\text{opposite}}{\text{hypotenuse}}$`, why: 'That brings in the hypotenuse, which you do not know and do not want. One equation, two unknowns.' },
         { text: r`$\cos 40^\circ = \dfrac{\text{adjacent}}{\text{hypotenuse}}$`, why: 'That ratio does not contain the height at all.' },
       ],
       columns: 1,
+      hints: ['The height does not touch the 40° angle. The ground runs from that angle to the right angle. What are those two sides called?'],
       explain: r`
-        The tangent is opposite over adjacent, the two sides in play:
+        The ground is the adjacent side and the height is the opposite side. The tangent is opposite over adjacent:
         $$ \tan 40^\circ = \frac{\text{height}}{20} $$
         One equation with one unknown. You know how to solve those.
       `,
@@ -256,8 +260,6 @@ export default {
       hints: ['The height is being divided by 20. What undoes that?', r`$20 \times 0.839 = \;?$`],
       explain: r`
         Multiply both sides by 20: height $= 20 \times 0.839 = 16.78 \approx 16.8$ m.
-
-        A tip for this lesson: you can type a calculation such as ==20*0.839== straight into an answer box.
       `,
     },
     {
@@ -272,10 +274,12 @@ export default {
         3. **Solve** the small equation.
 
         The values of sin, cos and tan come from a calculator in **degree mode** or from a table.
-        Each question here gives you a line of the table, to 3 decimals. Round your final answer as the question asks.
+        Each question here gives you a line of the table, to 2 or 3 decimals. Round your final answer as the question asks.
 
         :::note
-        Table or calculator, you may get slightly different last digits. Both are accepted.
+        No calculator to hand? Type the sum itself, such as ==20*0.839==, into the answer box. It is worked out for you when you press Check.
+
+        A table and a calculator may give slightly different last digits. Both are accepted.
         :::
       `,
     },
@@ -310,6 +314,7 @@ export default {
     {
       id: 'pole-height',
       type: 'numeric',
+      keyboard: 'full',
       text: `
         The flagpole is **30 m** away and the angle up to its top is **35°**.
 
@@ -475,7 +480,7 @@ export default {
       gen: (rng) => {
         for (let attempt = 0; attempt < 40; attempt++) {
           const thing = rng.pick([{ name: 'building', scene: 'tower' }, { name: 'tree', scene: 'tree' }, { name: 'clock tower', scene: 'tower' }]);
-          const d = rng.pick([15, 20, 25, 30, 40]);
+          const d = rng.pick([10, 20, 30, 40]);
           const angle = rng.pick([25, 30, 35, 40, 50]);
           const eye = rng.pick([1.5, 1.6, 1.7]);
           const t = Math.tan(angle / R2D);

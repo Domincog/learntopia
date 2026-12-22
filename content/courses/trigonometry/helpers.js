@@ -20,12 +20,28 @@ export const roundTo = (v, places = 1) => { const p = 10 ** places; return Math.
  * A small table of trig values, as markdown.
  *   trigTable([35])                 one row with sin, cos and tan
  *   trigTable([35, 36, 37], ['tan'])  a strip of one function
+ *   trigTable([37], ['sin'], 2)     values to 2 decimals instead of 3
  */
-export function trigTable(angles, fns = ['sin', 'cos', 'tan']) {
+export function trigTable(angles, fns = ['sin', 'cos', 'tan'], places = 3) {
   const head = `| angle | ${fns.map((f) => `$\\${f}$`).join(' | ')} |`;
   const rule = `|:-----:|${fns.map(() => ':----:').join('|')}|`;
-  const rows = angles.map((a) => `| ${a}° | ${fns.map((f) => fixed(TRIG[f](a))).join(' | ')} |`);
+  const rows = angles.map((a) => `| ${a}° | ${fns.map((f) => fixed(TRIG[f](a), places)).join(' | ')} |`);
   return [head, rule, ...rows].join('\n');
+}
+
+/** top ÷ bottom with both multiplied by 10, so that only whole numbers are left: tenfold(10.8, 0.6) -> "108 \\div 6" (TeX). */
+export const tenfold = (top, bottom) => `${roundTo(top * 10, 4)} \\div ${roundTo(bottom * 10, 4)}`;
+
+/**
+ * The `wrong` list of a question that asks for a whole number. Each slip [value, feedback] is recognised to
+ * 1 decimal, and also rounded to a whole number unless another slip rounds to the same one.
+ */
+export function wholeSlips(slips) {
+  const whole = slips.map(([v]) => roundTo(v, 0));
+  return [
+    ...slips.map(([v, why]) => [roundTo(v, 1), why]),
+    ...slips.filter(([v], i) => roundTo(v, 1) !== whole[i] && whole.indexOf(whole[i]) === whole.lastIndexOf(whole[i])).map(([v, why]) => [roundTo(v, 0), why]),
+  ];
 }
 
 /**
